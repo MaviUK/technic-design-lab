@@ -80,14 +80,14 @@
    return {center:lo.map((v,i)=>(v+hi[i])/2),size:sub(hi,lo),floor:lo[1]};
  }
  // Generate original simplified triangular solids in local coordinates (Z = bore/shaft axis).
- function mesh(def){
+ function mesh(def,segments=32){
    const vs=[],ns=[];
    const tri=(a,b,c)=>{const n=norm(cross(sub(b,a),sub(c,a)));vs.push(...a,...b,...c);ns.push(...n,...n,...n);};
    const quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};
    const plane=(xy,z)=>[xy[0],xy[1],z];
    const circle=(t,r)=>[Math.cos(t)*r,Math.sin(t)*r];
    const crossRadius=(t,r)=>Math.min(r/Math.max(Math.abs(Math.cos(t)),Math.abs(Math.sin(t))),r*.42/Math.min(Math.max(1e-9,Math.abs(Math.cos(t))),Math.max(1e-9,Math.abs(Math.sin(t)))));
-   const N=32;
+   const N=[12,16,24,32].includes(segments)?segments:32;
    function ring(cx,outer,inner,half){
      for(let i=0;i<N;i++){
        const ta=i*2*Math.PI/N,tb=(i+1)*2*Math.PI/N;

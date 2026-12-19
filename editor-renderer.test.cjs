@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const M=require('./editor-model'),P=require('./parts');
+let fills=0,strokes=0,queued=[];
+const ctx={setTransform(){},fillRect(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){fills++;},stroke(){strokes++;}};
+const canvas={width:0,height:0,getContext(type){return type==='2d'?ctx:null;},getBoundingClientRect(){return {width:600,height:400,left:0,top:0};}};
+const scope={TechnicEditorModel:M,TechnicParts:P,devicePixelRatio:1,requestAnimationFrame(fn){queued.push(fn);return queued.length;}};scope.window=scope;
+vm.createContext(scope);vm.runInContext(fs.readFileSync('editor-renderer.js','utf8'),scope);
+const r=scope.TechnicRenderer.makeRenderer(canvas,()=>{});assert.equal(r.mode,'software');
+r.setScene([M.create('pin','2780')],'pin',()=>[.2,.5,.8]);r.fit();while(queued.length)queued.shift()();
+assert(fills>4);assert(strokes>4);assert.equal(r.pick(300,200),'pin');assert.equal(r.pick(1,1),null);
+r.orbit(40,20);r.zoom(1.2);r.pan(10,10);r.view('top');r.fit();while(queued.length)queued.shift()();assert.equal(r.pick(300,200),'pin');
+console.log('PASS software 3D projection, face rendering, camera controls and hit testing.');

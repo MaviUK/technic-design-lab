@@ -121,7 +121,7 @@
  }
  function show(){
    if(!opened){opened=true;if(!parts.length&&!undo.length)example();}
-   if(!renderer){try{renderer=TechnicRenderer.makeRenderer(q('#editor-canvas'),msg=>status(msg,true));renderer.setScene(parts,selected,colourVector);renderer.fit();}catch(e){status(e.message,true);}}
+   if(!renderer){try{renderer=TechnicRenderer.makeRenderer(q('#editor-canvas'),msg=>status(msg,true));renderer.setScene(parts,selected,colourVector);renderer.fit();if(renderer.mode==='software')q('#editor-render-mode').textContent='Software 3D';}catch(e){status(e.message,true);}}
    palette();refresh();renderer?.schedule();
  }
  function clearPrivate(){
