@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.3 (Supabase)
+# Technic Design Lab — v0.4 (3D builder + Supabase)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -6,7 +6,7 @@ Serve this directory over HTTP, for example `python3 -m http.server 3000` and vi
  
 The configured project uses a public **publishable** key, not a service-role key. Supabase Row Level Security protects each user's inventory, design records and parts lists. The source catalogue and colour/element records are readable by guests and read-only for clients. Never add a secret/service-role key to frontend files.
 
-When hosting, set the actual HTTPS host as the Supabase Authentication Site URL and add its exact redirect URL to the allowed redirect list before testing signup/confirmation. Email confirmation is still controlled by Supabase settings. No domain has been deployed by this repository yet.
+When hosting, set the actual HTTPS host as the Supabase Authentication Site URL and add its exact redirect URL to the allowed redirect list before testing signup/confirmation. Email confirmation is still controlled by Supabase settings. Production: https://papaya-otter-4fdc06.netlify.app/ (configured authentication site and exact redirect).
 
 ## Cloud integration
 - Search 2,370 source-matched parts, plus one legacy engineering ID, from a January 2026 Rebrickable snapshot; browse categories and recorded colour combinations.
@@ -17,8 +17,14 @@ When hosting, set the actual HTTPS host as the Supabase Authentication Site URL 
 
 Database migrations under `supabase/migrations/` match the migrations already applied to the configured project. Do not reapply them manually against that live project. The bulk catalogue data is already loaded in Supabase; it is not duplicated in the repository. Attribution: Rebrickable CSV snapshot mirrored by [CanardConfit/lego-inventory-tool](https://github.com/CanardConfit/lego-inventory-tool/tree/main/data/rebrickable), committed January 23, 2026.
 
+## 3D builder
+- Dependency-free WebGL viewport with original approximate geometry for the 23 nominal liftarms, axles, pins and bush. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
+- Add, select, duplicate, remove, translate in 0.5-stud increments, rotate 90° by world axis and undo/redo. Snap to a specific hole or shaft; host-to-host snap stacks holes without claiming a physical connection. Supports up to 250 pieces.
+- Recorded part-specific colours from Supabase, per-colour BOM and exact-colour inventory comparison. Save/reopen as a private 3D assembly (save creates a copy), export JSON and CSV. Sign-out clears the editor's working assembly and its history.
+- WebGL geometry is nominal, simplified and not mould-accurate. The 2,370-part catalogue is searchable, but only 23 parts are placeable today. Gears, frames, other catalogue parts, materials, dynamic motion, mould collision and real-world stability are not supported yet. The original engineering planners still work. The initial example is a four-part beam coupon and is not saved automatically.
+
 ## Tests
-`node test.cjs && node connections.test.cjs && node cloud-dom.test.cjs` exercises the calculation engine and cloud UI with simulated SDK/DOM fixtures. A full browser integration test is also available as `node cloud-ui.test.cjs` after installing Playwright and its Chromium browser (or setting CHROMIUM_PATH). The database's atomic saves, invalid-BOM rollback, cross-account isolation and permissions were separately checked using rolled-back SQL transactions. No live signup or browser deployment has been tested yet.
+`node test.cjs && node connections.test.cjs && node editor-model.test.cjs && node editor-dom.test.cjs && node cloud-dom.test.cjs` exercises the calculation engine and cloud UI with simulated SDK/DOM fixtures. A full browser integration test is also available as `node cloud-ui.test.cjs` after installing Playwright and its Chromium browser (or setting CHROMIUM_PATH). The database's atomic saves, invalid-BOM rollback, cross-account isolation and permissions were separately checked using rolled-back SQL transactions. Live v0.3 signup and email confirmation were verified; its private save paths passed rollback-only database tests.
 
 ## Implemented
 - 28 sourced part IDs: four spur gears, eight round-hole straight liftarms, one mixed round/cross liftarm, one frame, two pins, eleven axles and one bush.

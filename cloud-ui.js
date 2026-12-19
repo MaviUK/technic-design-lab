@@ -20,7 +20,7 @@
   const fallback = TechnicParts.catalog.map(p=>({part_id:p.id,name:p.name,category:p.kind,source_category:pretty(p.kind),catalogue_status:p.id==='3648'?'legacy_alias':'prototype',material:null}));
   let catalogue=fallback, byPart=new Map(fallback.map(p=>[p.part_id,p])), colourList=[], byColour=new Map(), colourByPart=new Map(), catalogueReady=false;
   let page=0, pageSize=40, loadPromise=null;
-  let session=null, authEpoch=0, inventory=[], designs=[], privateLoading=false,privateRequest=0;
+  let session=null, authEpoch=0, inventory=[], designs=[], privateLoading=false,privateRequest=0,inventoryLoaded=false;
   let editingPart=null, pendingDesign=null;
   const cfg=window.TECHNIC_CLOUD;
   let db=null;
@@ -75,6 +75,7 @@
       else if(model?.geometryStatus==='nominal')card.append(node('span','Nominal connection model','badge'));
       else if(model?.geometryStatus==='pitch-only')card.append(node('span','Pitch geometry only','badge'));
       if(p.catalogue_status==='source_matched')card.append(button('Inventory quantity',()=>openInventory(p)));
+      if(model?.geometryStatus==='nominal'&&window.TechnicEditor)card.append(button('Use in 3D builder',()=>window.TechnicEditor.selectFromCatalogue(p.part_id)));
       grid.append(card);
     }
   }
@@ -96,7 +97,7 @@
         colourByPart=new Map();for(const row of combos){if(!colourByPart.has(row.part_id))colourByPart.set(row.part_id,new Set());colourByPart.get(row.part_id).add(row.colour_id);}
         catalogueReady=true;setCloudStatus('Supabase connected',true);fillFilters();renderCatalogue();
         status('#catalog-message','');
-        renderInventory();
+        renderInventory();window.TechnicEditor?.cloudChange();
       } catch(e) {
         setCloudStatus(catalogueReady?'Previously loaded · offline':'Offline');
         status('#catalog-message',catalogueReady?'Refresh failed. Showing the last loaded catalogue.':'Cloud catalogue unavailable: '+err(e)+'. Showing local engineering parts.',true);
@@ -120,8 +121,8 @@
   }
   function setSession(next) {
     const oldId=session?.user?.id,newId=next?.user?.id;session=next;
-    if(oldId!==newId){authEpoch++;privateRequest++;inventory=[];designs=[];privateLoading=false;editingPart=null;pendingDesign=null;q('#inventory-dialog').close();q('#save-dialog').close();status('#inventory-message','');status('#saved-message','');}
-    syncAccount();renderInventory();renderSaved();
+    if(oldId!==newId){if(oldId)window.TechnicEditor?.clearPrivate();authEpoch++;privateRequest++;inventory=[];designs=[];privateLoading=false;inventoryLoaded=false;editingPart=null;pendingDesign=null;q('#inventory-dialog').close();q('#save-dialog').close();status('#inventory-message','');status('#saved-message','');}
+    syncAccount();renderInventory();renderSaved();window.TechnicEditor?.cloudChange();
     if(newId&&oldId!==newId)void loadPrivate();
   }
   let authBusy=false;
@@ -153,7 +154,7 @@
         allRows(()=>db.from('designs').select('id,name,kind,created_at,engine_version,validation_status').eq('user_id',uid).order('created_at',{ascending:false}).order('id'))
       ]);
       if(authEpoch!==epoch||privateRequest!==request)return;
-      inventory=parts;designs=saved;status('#inventory-message','');status('#saved-message','');renderInventory();renderSaved();
+      inventory=parts;designs=saved;inventoryLoaded=true;status('#inventory-message','');status('#saved-message','');renderInventory();renderSaved();window.TechnicEditor?.cloudChange();
     }catch(e){if(authEpoch===epoch&&privateRequest===request){status('#inventory-message',err(e),true);status('#saved-message',err(e),true);}}
     finally{if(authEpoch===epoch&&privateRequest===request)privateLoading=false;}
   }
@@ -228,7 +229,7 @@
     const snapshot=pendingDesign;
     q('#save-design-button').disabled=true;status('#save-dialog-message','Saving design and parts list…');
     try {
-      await checked(db.rpc('save_technic_design',{p_name:name,p_kind:snapshot.kind,p_parameters:snapshot.parameters,p_result:snapshot.result,p_parts:snapshot.parts.map(p=>({part_id:p.id,quantity:p.quantity,colour_key:'unspecified'})),p_engine_version:'0.3'}));
+      await checked(db.rpc('save_technic_design',{p_name:name,p_kind:snapshot.kind,p_parameters:snapshot.parameters,p_result:snapshot.result,p_parts:snapshot.parts.map(p=>({part_id:p.id,quantity:p.quantity,colour_key:p.colour_key||'unspecified'})),p_engine_version:snapshot.parameters?.editor==='3d-v1'?'0.4':'0.3'}));
       if(authEpoch!==epoch)return;
       q('#save-dialog').close();pendingDesign=null;
       await loadPrivate(true);
@@ -239,10 +240,10 @@
   function renderSaved(){
     const el=q('#saved-content');el.replaceChildren();
     if(!session?.user){const card=node('div',null,'panel pad');card.append(node('p','Sign in to access your saved designs.'),button('Sign in',()=>openAccount()));el.append(card);return;}
-    if(!designs.length){el.append(node('div','No saved designs. Save one from a gear train, chassis plan or connection assembly.','empty-state'));return;}
+    if(!designs.length){el.append(node('div','No saved designs. Save one from the 3D builder or an engineering planner.','empty-state'));return;}
     for(const d of designs){
       const card=node('article',null,'panel saved-card'),actions=node('div',null,'actions');
-      const kind={gear_train:'Gear train',chassis:'Chassis brief',custom:'Connection assembly'}[d.kind]||pretty(d.kind);
+      const kind={gear_train:'Gear train',chassis:'Chassis brief',custom:d.engine_version==='0.4'?'3D assembly':'Connection assembly'}[d.kind]||pretty(d.kind);
       card.append(node('h3',d.name),node('p',kind,'db-meta'),node('p',new Date(d.created_at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),'db-meta'),node('span','Concept only','badge warn'));
       actions.append(button('Open',()=>openSaved(d.id)),button('JSON',()=>exportSaved(d.id)),button('Delete',()=>deleteSaved(d),'ghost danger'));card.append(actions);el.append(card);
     }
@@ -273,10 +274,15 @@
     catch(e){status('#saved-message',err(e),true);}
   }
   window.TechCloud={tabChanged(tab){
-    if(tab==='catalog')void loadCatalogue();
+    if(tab==='catalog'||tab==='editor')void loadCatalogue();
     if(tab==='inventory'){renderInventory();void loadCatalogue();if(session?.user)void loadPrivate();}
     if(tab==='saved'){renderSaved();if(session?.user)void loadPrivate();}
-  },loadCatalogue};
+  },loadCatalogue,
+    editorColours(part){return [...(colourByPart.get(part)||[])].filter(id=>id!==-1&&id!==9999).map(id=>byColour.get(id)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));},
+    editorColour(key){return colourInfo(key);},
+    editorSignedIn(){return !!session?.user;},
+    editorQuantity(part,key){return inventoryLoaded?(inventoryRow(part,key)?.quantity||0):null;}
+  };
   for(const id of ['catalog-search','catalog-category','catalog-colour','catalog-nominal'])q('#'+id).addEventListener(id==='catalog-search'?'input':'change',()=>{page=0;renderCatalogue();});
   q('#catalog-prev').onclick=()=>{page--;renderCatalogue();};
   q('#catalog-next').onclick=()=>{page++;renderCatalogue();};

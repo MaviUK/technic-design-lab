@@ -1,0 +1,12 @@
+/* Publish only the browser application, never tests, SQL or repository metadata. */
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+const output = path.join(root, 'dist');
+const files = ['index.html', 'parts.js', 'engine.js', 'connections.js', 'connections-ui.js', 'cloud-config.js', 'cloud-ui.js', 'editor-model.js', 'editor-renderer.js', 'editor-ui.js', 'editor.css'];
+for (const file of files) assert(fs.statSync(path.join(root,file)).isFile(), 'Missing application file: '+file);
+fs.rmSync(output,{recursive:true,force:true});
+fs.mkdirSync(output,{recursive:true});
+for (const file of files) fs.copyFileSync(path.join(root,file),path.join(output,file));
+console.log('Built static Technic Design Lab:',files.length,'runtime files.');

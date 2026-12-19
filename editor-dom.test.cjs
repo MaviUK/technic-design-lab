@@ -1,0 +1,34 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const P=require('./parts'),C=require('./connections'),M=require('./editor-model');
+class Element{
+ constructor(tag='div'){this.tagName=tag;this.children=[];this.dataset={};this.style={};this.attrs={};this.events={};this._text='';this._value='';this.disabled=false;this.classes=new Set();this.classList={toggle:(k,v)=>v?this.classes.add(k):this.classes.delete(k),contains:k=>this.classes.has(k)};}
+ set className(v){this.classes=new Set(String(v).split(' '));}get className(){return [...this.classes].join(' ');}
+ set textContent(x){this._text=String(x);this.children=[];}get textContent(){return this._text+this.children.map(n=>n.textContent).join('');}
+ get options(){return this.children;}get value(){return this._value;}set value(v){this._value=String(v);}
+ append(...els){this.children.push(...els);}
+ replaceChildren(...els){this._text='';this.children=[...els];if(this.tagName==='select')this.value=els[0]?.value||'';}
+ setAttribute(k,v){this.attrs[k]=v;}querySelectorAll(tag){return this.children.filter(e=>e.tagName===tag);}
+ addEventListener(k,fn){this.events[k]=fn;}click(){this.onclick?.();}setPointerCapture(){}
+}
+const nodes=new Map(),selectors={};
+const q=s=>{if(!nodes.has(s))nodes.set(s,new Element(s.includes('colour')||s.includes('hole')||s==='#editor-category'||s==='#editor-target'||s==='#editor-side'?'select':'div'));return nodes.get(s);};
+q('#editor-side').value='1';q('#editor-offset').value='0';
+for(const [key,attr,values] of [['[data-nudge]','nudge',['0,.5','1,.5']],['[data-rotate]','rotate',['0','1','2']],['[data-editor-view]','editorView',['iso','top']]])selectors[key]=values.map(v=>{const e=new Element('button');e.dataset[attr]=v;return e;});
+let lastScene;
+const context={
+ document:{querySelector:q,querySelectorAll:s=>selectors[s]||[],createElement:t=>new Element(t),createTextNode:t=>{const n=new Element('text');n.textContent=t;return n;}},
+ TechnicEditorModel:M,TechnicParts:P,TechnicConnections:C,TechnicRenderer:{makeRenderer(){return {setScene(p,id){lastScene={p,id};},fit(){},schedule(){},view(){},zoom(){}}}},
+ TechCloud:{editorColours:()=>[{colour_id:0,name:'Black',rgb:'05131D'}],editorColour:key=>key==='rb:0'?{name:'Black',rgb:'05131D'}:{name:'Unspecified'},editorSignedIn:()=>true,editorQuantity:()=>2},
+ addEventListener(){},download(){}
+};context.window=context;vm.createContext(context);vm.runInContext(fs.readFileSync('editor-ui.js','utf8'),context);
+context.TechnicEditor.show();assert.equal(context.TechnicEditor.snapshot().result.placements.length,4);assert(context.TechnicEditor.snapshot().result.validation.ok);
+q('#editor-new').click();assert.equal(context.TechnicEditor.snapshot(),null);
+q('#editor-search').value='32524';q('#editor-search').oninput();q('#editor-add-colour').value='rb:0';q('#editor-add').click();assert.equal(context.TechnicEditor.snapshot().parts[0].colour_key,'rb:0');
+selectors['[data-nudge]'][1].click();assert.equal(context.TechnicEditor.snapshot().result.placements[0].position[1],.5);
+selectors['[data-rotate]'][1].click();assert.deepEqual(context.TechnicEditor.snapshot().result.placements[0].axis,[1,0,0]);
+q('#editor-duplicate').click();assert.equal(context.TechnicEditor.snapshot().result.placements.length,2);
+q('#editor-snap').click();assert.equal(context.TechnicEditor.snapshot().result.placements.length,2);assert(!q('#editor-message').classes.has('error'));
+q('#editor-undo').click();q('#editor-redo').click();const snapshot=context.TechnicEditor.snapshot();
+assert(context.TechnicEditor.restore(snapshot));assert.equal(context.TechnicEditor.snapshot().parts[0].quantity,2);
+assert.equal(lastScene.p.length,2);context.TechnicEditor.clearPrivate();assert.equal(context.TechnicEditor.snapshot(),null);
+console.log('PASS editor UI fixture: example, add, colour, nudge, rotation, duplicate, snap, undo/redo, restore and session clear.');
