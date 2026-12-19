@@ -6,3 +6,9 @@ assert.throws(()=>L.parse({root:'parts/test.dat',files:{'parts/test.dat':'1 16 0
 let painted;const canvas={width:100,height:70,getContext(){return{createImageData(w,h){return{data:new Uint8ClampedArray(w*h*4)}},putImageData(image){painted=image.data;}}}};
 L.render(canvas,m);assert(painted.some((v,i)=>i%4===1&&v===0),'red surface rendered');
 console.log('PASS LDraw affine transforms, inherited face colours, triangulation, missing-reference guard and depth-buffered render.');
+
+(async()=>{const gzip=require('node:zlib').gzipSync,bytes=Buffer.from(JSON.stringify(fixture));
+assert.deepEqual(await L.unpack(new Uint8Array(gzip(bytes))),fixture);
+assert.deepEqual(await L.unpack(new Uint8Array(bytes)),fixture);
+console.log('PASS compressed and transparently decoded static model downloads.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

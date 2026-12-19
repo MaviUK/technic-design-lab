@@ -105,13 +105,13 @@
 <div class="block-note"><strong>Digital check only:</strong> passing means the model satisfies the implemented nominal rules. It does not establish real-world strength, fit, retention, assembly order or mechanical motion.</div></div>
 </section>
 <section id="catalog" class="hidden">
-<div class="catalog-top"><div><h2>Parts catalogue</h2><p>Browse BrickLink parts and recorded colours. Matched mechanical parts include rotatable LDraw previews.</p></div><button type="button" class="ghost" id="catalog-refresh">Refresh</button></div>
+<div class="catalog-top"><div><h2>Parts catalogue</h2><p>Browse BrickLink parts and recorded colours. Explore rotatable LDraw previews wherever verified geometry is available.</p></div><button type="button" class="ghost" id="catalog-refresh">Refresh</button></div>
 <div class="panel pad cloud-tools">
 <label class="field">Search by ID or name<input id="catalog-search" type="search" placeholder="e.g. 2780 or liftarm" autocomplete="off"></label>
 <label class="field">Category<select id="catalog-category"><option value="">All categories</option></select></label>
 <label class="field">Colour<select id="catalog-colour"><option value="">All colours</option></select></label></div>
 <div class="catalog-top"><span class="catalog-count" id="catalog-count" aria-live="polite">Loading catalogue…</span><label class="catalog-count"><input id="catalog-nominal" type="checkbox"> Engineering-modelled parts only</label></div>
-<p class="db-meta">3D previews: The <a href="https://library.ldraw.org/" target="_blank" rel="noopener noreferrer">LDraw Parts Library</a>, <a href="ldraw-licenses/CAreadme.txt" target="_blank" rel="noopener noreferrer">Source licences</a> (CC BY 2.0 / 4.0 and CC0 as specified in source files). Images are rendered from geometry, not product photographs.</p><p id="catalog-message" class="cloud-message" role="status"></p><div class="catalog db-catalog" id="parts"></div>
+<p class="db-meta"><strong id="ldraw-coverage"></strong> 3D previews: The <a href="https://library.ldraw.org/" target="_blank" rel="noopener noreferrer">LDraw Parts Library</a>, <a href="ldraw-licenses/CAreadme.txt" target="_blank" rel="noopener noreferrer">Source licences</a> (CC BY 2.0 / 4.0 and CC0 as specified in source files). Images are rendered from geometry, not product photographs.</p><p id="catalog-message" class="cloud-message" role="status"></p><div class="catalog db-catalog" id="parts"></div>
 <div class="paging"><button class="ghost" id="catalog-prev" disabled>Previous</button><span class="catalog-count" id="catalog-page">1 / 1</span><button class="ghost" id="catalog-next" disabled>Next</button></div>
 </section>
 <section id="inventory" class="hidden"><div class="tab-panel-top save-head"><div><h2>My inventory</h2><p>Keep track of the pieces you own by part and colour.</p></div><button class="ghost" id="inventory-add">Find a part</button></div><p id="inventory-message" class="cloud-message" role="status"></p><div id="inventory-content" class="panel pad"></div></section>

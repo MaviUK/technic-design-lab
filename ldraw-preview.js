@@ -9,7 +9,7 @@
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
  const compose=(a,b)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>a[i*3]*b[j]+a[i*3+1]*b[j+3]+a[i*3+2]*b[j+6]));
  const I=[1,0,0,0,1,0,0,0,1];
- const modelId=id=>/^[a-z0-9._-]+$/.test(id)&&!id.includes('..');
+ const modelId=id=>typeof id==='string'&&/^[a-z0-9._-]+$/.test(id)&&!id.includes('..');
  function rgb(code,palette){
    let hex=code==='16'?'AAB6C1':/^0x2[0-9a-f]{6}$/i.test(code)?code.slice(3):palette[code]||'AAB6C1';
    return [0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)||0);
@@ -74,17 +74,35 @@
    }
    ctx.putImageData(data,0,0);
  }
+ const release='2026-11',staticDir='ldraw/'+release+'/';
  let manifestPromise,palettePromise,queue=[],working=0,observer;const cache=new Map();
- function available(){return manifestPromise??=(fetch('ldraw-available.json').then(r=>{if(!r.ok)throw Error('Preview manifest unavailable');return r.json();}).then(j=>new Set(j.models)).catch(()=>new Set()));}
+ async function readManifest(url){try{const r=await fetch(url);if(!r.ok)return new Set();const j=await r.json();if(j.release!==release||!Array.isArray(j.models))return new Set();return new Set(j.models.filter(modelId));}catch{return new Set();}}
+ function manifests(){return manifestPromise??=Promise.all([readManifest('ldraw-available.json'),readManifest(staticDir+'available.json')]).then(([database,hosted])=>({database,hosted,all:new Set([...database,...hosted])}));}
+ async function available(){return (await manifests()).all;}
+ function showCoverage(){void available().then(models=>{const label=document.getElementById('ldraw-coverage');if(label)label.textContent=models.size?models.size.toLocaleString('en-GB')+' rotatable 3D models available.':'3D model previews currently unavailable.';});}
+ async function unpack(bytes){
+   // Some static servers send gzip with transparent content decoding.
+   if(bytes[0]===31&&bytes[1]===139)return new Response(new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'))).json();
+   return JSON.parse(new TextDecoder().decode(bytes));
+ }
+ async function loadBundle(id){
+   const {database,hosted}=await manifests();
+   if(hosted.has(id))try{
+     const r=await fetch(staticDir+encodeURIComponent(id)+'.json.gz');if(!r.ok)throw Error('Geometry download failed');
+     return await unpack(new Uint8Array(await r.arrayBuffer()));
+   }catch(e){if(!database.has(id))throw e;}
+   if(!database.has(id))throw Error('Geometry unavailable');
+   const res=await root.TechCloud.ldrawBundle(id);
+   if(!res||typeof res.bundle_base64!=='string')throw Error('Geometry unavailable');
+   const bytes=Uint8Array.from(atob(res.bundle_base64),c=>c.charCodeAt(0));
+   if(bytes.length!==res.compressed_bytes)throw Error('Incomplete geometry bundle');
+   return unpack(bytes);
+ }
  async function get(id){
    if(!modelId(id))throw Error('Invalid model identifier');
    if(cache.has(id))return cache.get(id);
    const promise=(async()=>{
-     const [pal,res]=await Promise.all([palettePromise??=fetch('ldraw-palette.json').then(r=>r.json()),root.TechCloud.ldrawBundle(id)]);
-     if(!res||typeof res.bundle_base64!=='string')throw Error('Geometry unavailable');
-     const bytes=Uint8Array.from(atob(res.bundle_base64),c=>c.charCodeAt(0));
-     if(bytes.length!==res.compressed_bytes)throw Error('Incomplete geometry bundle');
-     const stream=new Response(bytes).body.pipeThrough(new DecompressionStream('gzip')),bundle=await new Response(stream).json();
+     const [pal,bundle]=await Promise.all([palettePromise??=fetch('ldraw-palette.json').then(r=>r.json()),loadBundle(id)]);
      return parse(bundle,pal);
    })();cache.set(id,promise);if(cache.size>15)cache.delete(cache.keys().next().value);
    promise.catch(()=>cache.delete(id));return promise;
@@ -93,7 +111,7 @@
  function drain(){while(working<2&&queue.length){const job=queue.shift();if(!job.canvas.isConnected)continue;working++;get(job.id).then(m=>{if(job.canvas.isConnected){render(job.canvas,m);job.wrap.classList.add('ready');job.button.disabled=false;}}).catch(()=>{job.wrap.remove();job.button.remove();}).finally(()=>{working--;drain();});}}
  function schedule(job){queue.push(job);drain();}
  function attach(card,p){
-   if(!p.ldraw_model_id||!modelId(p.ldraw_model_id))return;
+   if(!p.ldraw_model_id||!modelId(p.ldraw_model_id)||p.ldraw_release!==release)return;
    const source=el('a','LDraw model source','db-meta');source.href='https://library.ldraw.org/parts/list?tableSearch='+encodeURIComponent(p.ldraw_model_id+'.dat');source.target='_blank';source.rel='noopener noreferrer';card.append(source);
    void available().then(list=>{
      if(!card.isConnected||!list.has(p.ldraw_model_id))return;
@@ -118,5 +136,5 @@
    }catch(e){message.textContent='Preview unavailable: '+e.message;}
  }
  function reset(){observer?.disconnect();queue=[];}
- return {parse,render,attach,available,reset};
+ return {parse,render,attach,available,reset,unpack,showCoverage};
 });

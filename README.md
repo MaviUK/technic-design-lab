@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.7 (BrickLink catalogue + official LDraw model previews)
+# Technic Design Lab — v0.8 (expanded official LDraw geometry catalogue)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -19,8 +19,8 @@ Database migrations under `supabase/migrations/` match the migrations already ap
 
 ## LDraw model library
 - Official LDraw release 2026-11: 12,801 catalogue entries matched using explicit BrickLink metadata or exact unprinted part IDs. 766 ambiguous keyword matches are intentionally omitted; identifiers do not prove physical fit.
-- 948 priority mechanical models (Technic, rims/tyres, pneumatics and related categories) have dependency-complete gzipped text bundles stored in Supabase. The catalogue renders genuine source geometry on demand, with a rotatable single-part preview. Four texture-map-dependent models were excluded; textured surfaces are not implemented. The remaining matched parts link to their official source but have no local preview yet.
-- Original model file headers and licences are preserved within each bundle. Geometry and derivative preview credit: **The LDraw Parts Library**. See https://library.ldraw.org/documentation/licenses-and-legal/legal-information and the individual files' CC BY 2.0, CC BY 4.0 or CC0 terms. The scripts map-ldraw.py and build-ldraw.py reproduce source matching and dependency bundles from the verified official archive; the source library is not bundled with the Git repository.
+- All 12,796 distinct matched LDraw file IDs are candidates for expanded previews. The production build generates dependency-complete gzipped bundles from the verified release, runs the actual browser parser against every bundle and publishes only supported files under `ldraw/2026-11/`. Models requiring unsupported texture mapping, containing missing/circular references, or exceeding the renderer’s limits are excluded and retain their source links. 948 original priority mechanical bundles remain in Supabase as a fallback; new bundles are hosted as static assets to avoid duplicating large model data in the database.
+- Original model file headers and licences are preserved within each bundle. Geometry and derivative preview credit: **The LDraw Parts Library**. See https://library.ldraw.org/documentation/licenses-and-legal/legal-information and the individual files' CC BY 2.0, CC BY 4.0 or CC0 terms. The scripts map-ldraw.py and build-ldraw.py reproduce source matching and dependency bundles from the verified official archive; the source library is not bundled with the Git repository. Build: `node scripts/build.cjs && python3 scripts/build-ldraw.py --manifest scripts/ldraw-matched.json --output dist/ldraw/2026-11 && node scripts/validate-ldraw.cjs dist/ldraw/2026-11`. A cached or locally supplied `--archive` must match the pinned SHA-256. If the official rolling download changes, refresh the matching manifest against the new archive before deploying; the last successful deployment stays live if this build fails.
 - The existing placement engine continues using 42 nominal connection models. The LDraw previews do not replace connection geometry, provide physical verification, or simulate movements.
 
 ## 3D builder

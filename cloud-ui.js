@@ -63,7 +63,7 @@
     q('#catalog-count').textContent=total.toLocaleString('en-GB')+(total===1?' part':' parts')+(catalogueReady?'':' · offline prototype');
     q('#catalog-page').textContent=(page+1)+' / '+pages;
     q('#catalog-prev').disabled=page===0;q('#catalog-next').disabled=page+1>=pages;
-    const grid=q('#parts');window.LDrawPreview?.reset();grid.replaceChildren();
+    const grid=q('#parts');window.LDrawPreview?.reset();window.LDrawPreview?.showCoverage?.();grid.replaceChildren();
     if(!matches.length){grid.append(node('div','No matching parts. Try a different search or filter.','empty-state'));return;}
     for(const p of (catalogueReady?matches:matches.slice(page*pageSize,(page+1)*pageSize))) {
       const card=node('article',null,'panel db-card'), model=local.get(p.part_id);

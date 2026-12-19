@@ -2,14 +2,23 @@
 import argparse,collections,functools,gzip,hashlib,json,pathlib,re,urllib.request,zipfile,os,sys
 a=argparse.ArgumentParser();a.add_argument('--archive');a.add_argument('--output',default='dist/ldraw');a.add_argument('--manifest',default='scripts/ldraw-priority.json');args=a.parse_args()
 manifest=json.loads(pathlib.Path(args.manifest).read_text());expected=manifest['archive_sha256'];output=pathlib.Path(args.output);output.mkdir(parents=True,exist_ok=True)
+def digest(path):
+ with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 if args.archive: archive=pathlib.Path(args.archive)
 else:
- cache=pathlib.Path(os.environ.get('NETLIFY_BUILD_CACHE_DIR','/tmp'))/'ldraw-2026-11.zip'
- if not cache.exists():
-  print('Downloading official model library...',flush=True)
-  urllib.request.urlretrieve('https://library.ldraw.org/library/updates/complete.zip',cache)
+ cache_dir=pathlib.Path(os.environ.get('NETLIFY_BUILD_CACHE_DIR','/opt/build/cache' if os.environ.get('NETLIFY') else '/tmp'))
+ cache_dir.mkdir(parents=True,exist_ok=True);cache=cache_dir/('ldraw-'+manifest['release']+'.zip')
+ if not cache.exists() or digest(cache)!=expected:
+  print('Downloading official model library...',flush=True);temp=cache.with_suffix('.partial')
+  try:
+   with urllib.request.urlopen('https://library.ldraw.org/library/updates/complete.zip',timeout=120) as src,temp.open('wb') as dst:
+    while chunk:=src.read(1024*1024):dst.write(chunk)
+   if digest(temp)!=expected:raise ValueError('Official LDraw archive has changed; refresh and verify the model matching before deploying.')
+   temp.replace(cache)
+  finally:
+   if temp.exists():temp.unlink()
  archive=cache
-if hashlib.sha256(archive.read_bytes()).hexdigest()!=expected:raise ValueError('Official LDraw archive has changed; refresh and verify the model mapping before deploying.')
+if digest(archive)!=expected:raise ValueError('Official LDraw archive has changed; refresh and verify the model mapping before deploying.')
 z=zipfile.ZipFile(archive);files={n[len('ldraw/'):].lower():n for n in z.namelist() if n.startswith('ldraw/') and n.lower().endswith('.dat')}
 @functools.lru_cache(maxsize=3000)
 def read(n):return z.read(files[n]).decode('utf-8','replace')
@@ -50,5 +59,6 @@ for line in z.read('ldraw/LDConfig.ldr').decode('utf-8','replace').splitlines():
 (output/'available.json').write_text(json.dumps({'release':manifest['release'],'models':ready},separators=(',',':')))
 for f in ['CAreadme.txt','CAlicense.txt','CAlicense4.txt']:(output/f).write_bytes(z.read('ldraw/'+f))
 print('Packaged',len(ready),'models; excluded',len(failed),'for unsupported/missing data; total bytes',sum(p.stat().st_size for p in output.iterdir()))
+(output/'excluded.json').write_text(json.dumps(failed,ensure_ascii=False,separators=(',',':')))
 print('Excluded example:',list(failed.items())[:10])
 if not ready:raise ValueError('No usable model previews.')
