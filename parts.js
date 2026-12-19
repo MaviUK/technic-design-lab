@@ -19,17 +19,47 @@
     .map(([id,n])=>({id,kind:'beam',name:n+'-hole thick liftarm',holes:n,portTypes:Array(n).fill('round'),geometryStatus:'nominal',source:source.beams}));
   const shafts=[['32062',2],['4519',3],['3705',4],['32073',5],['3706',6],['44294',7],['3707',8],['60485',9],['3737',10],['23948',11],['3708',12]]
     .map(([id,n])=>({id,kind:'axle',name:n+'L axle',length:n,geometryStatus:'nominal',source:source.axles}));
-  const gears=[['10928',8],['4019',16],['3648',24],['3649',40]]
-    .map(([id,n])=>({id,kind:'gear',name:n+'-tooth spur gear',teeth:n,geometryStatus:'pitch-only',source:source.gears}));
+  // Preserve the four legacy planner IDs; model only canonical variants in the builder.
+  const bricklink=id=>'https://www.bricklink.com/v2/catalog/catalogitem.page?P='+id;
+  const gears=[['10928',8,'spur',true],['4019',16,'spur',true],['3648',24,'spur',true],['3649',40,'spur',true],
+    ['3648b',24,'spur',false],['94925',16,'spur',false],['32270',12,'double bevel',false],['32269',20,'double bevel',false]]
+    .map(([id,n,profile,planner])=>({id,kind:'gear',name:n+'-tooth '+profile+' gear',teeth:n,profile,planner,depth:1,pitchRadius:n/16,radius:n/16+.125,geometryStatus:id==='3648'?'pitch-only':'nominal',source:bricklink(id)}));
+  // Local X = frame length, Y = width, Z = broad-face normal. Frame pattern is alternating through/side bores.
+  function frame(id,length,width,sourceUrl){
+    const ports=[],lx=(length-1)/2,wy=(width-1)/2;
+    for(let x=-lx;x<=lx;x++)for(let y=-wy;y<=wy;y++){
+      if(Math.abs(x)!==lx&&Math.abs(y)!==wy)continue;
+      const corner=Math.abs(x)===lx&&Math.abs(y)===wy;
+      let direction='z';
+      if(!corner){
+        if(Math.abs(y)===wy)direction=(x+lx)%2===0?'z':'y';
+        else direction=width===5?'x':(y+wy)%2===0?'z':'x';
+        // 5x7 long sides have normal holes at x=±1 and corners; other positions run across the rail.
+        if(id==='64179'&&Math.abs(y)===wy)direction=Math.abs(x)%2===1?'z':'y';
+      }
+      ports.push({center:[x,y,0],axis:direction==='x'?[1,0,0]:direction==='y'?[0,1,0]:[0,0,1],type:'round',depth:1});
+    }
+    return {id,kind:'frame',name:width+' × '+length+' open-centre frame',width,length,ports,geometryStatus:'nominal',source:sourceUrl};
+  }
+  const wheels=[['55982',18,14],['56903',18,8],['2994',24,14],['66155',30,20]]
+    .map(([id,d,w])=>({id,kind:'wheel',name:'Wheel rim '+d+' × '+w+' mm (axle hole)',radius:d/16,depth:w/8,diameterMm:d,widthMm:w,geometryStatus:'nominal',source:bricklink(id)}));
+  const tyres=['30648','89201'].map(id=>({id,kind:'tyre',name:'Tyre 24 × 14 mm'+(id==='89201'?' (centre band)':''),radius:1.5,innerRadius:1.125,depth:1.75,fits:['55982'],geometryStatus:'nominal',source:bricklink(id)}));
+  const suspension=['76537','73129'].map((id,i)=>({id,kind:'shock',name:'6.5L shock absorber ('+(i?'normal':'hard')+' spring)',length:6.5,eyeSpan:5.5,geometryStatus:'nominal',source:bricklink(id)}));
+  const previews=[
+    {id:'3743',kind:'rack',name:'4L steering gear rack',length:4,geometryStatus:'preview',source:bricklink('3743')},
+    {id:'32005b',kind:'link',name:'6L steering link with stoppers',length:6,geometryStatus:'preview',source:bricklink('32005b')}
+  ];
   const catalog=[...gears,...beams,
     {id:'60483',kind:'beam',name:'2-hole liftarm (round + cross)',holes:2,portTypes:['round','cross'],geometryStatus:'nominal',source:source.mixed},
-    {id:'64179',kind:'frame',name:'5 × 7 open-centre frame',width:5,length:7,geometryStatus:'reference-only',source:source.frame},
+    frame('64179',7,5,'https://library.ldraw.org/parts/11590'),
+    frame('39794',11,7,'https://library.ldraw.org/parts/7472'),
     {id:'2780',kind:'pin',name:'2L friction pin',length:2,friction:true,geometryStatus:'nominal',source:source.pins},
     {id:'3673',kind:'pin',name:'2L frictionless pin',length:2,friction:false,geometryStatus:'nominal',source:source.pins},
     ...shafts,
-    {id:'3713',kind:'bush',name:'Full axle bush (1L)',length:1,portTypes:['cross'],geometryStatus:'nominal',source:source.bush}
+    {id:'3713',kind:'bush',name:'Full axle bush (1L)',length:1,portTypes:['cross'],geometryStatus:'nominal',source:source.bush},
+    ...wheels,...tyres,...suspension,...previews
   ];
-  for(const p of catalog){if(p.portTypes)Object.freeze(p.portTypes);Object.freeze(p);}
+  for(const p of catalog){if(p.portTypes)Object.freeze(p.portTypes);if(p.ports){for(const x of p.ports){Object.freeze(x.center);Object.freeze(x.axis);Object.freeze(x);}Object.freeze(p.ports);}if(p.fits)Object.freeze(p.fits);Object.freeze(p);}
   Object.freeze(catalog);
   const byId=Object.freeze(Object.fromEntries(catalog.map(p=>[p.id,p])));
   return Object.freeze({catalog,byId,studMm:8});

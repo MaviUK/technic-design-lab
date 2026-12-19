@@ -22,6 +22,8 @@ const context={
  addEventListener(){},download(){}
 };context.window=context;vm.createContext(context);vm.runInContext(fs.readFileSync('editor-ui.js','utf8'),context);
 context.TechnicEditor.show();assert.equal(context.TechnicEditor.snapshot().result.placements.length,4);assert(context.TechnicEditor.snapshot().result.validation.ok);
+q('#editor-example-mode').value='gear';q('#editor-example').click();assert.equal(context.TechnicEditor.snapshot().result.placements.length,5);assert(context.TechnicEditor.snapshot().result.validation.ok);
+q('#editor-example-mode').value='rolling';q('#editor-example').click();assert.equal(context.TechnicEditor.snapshot().result.placements.length,11);assert(context.TechnicEditor.snapshot().result.validation.ok);
 q('#editor-new').click();assert.equal(context.TechnicEditor.snapshot(),null);
 q('#editor-search').value='32524';q('#editor-search').oninput();q('#editor-add-colour').value='rb:0';q('#editor-add').click();assert.equal(context.TechnicEditor.snapshot().parts[0].colour_key,'rb:0');
 selectors['[data-nudge]'][1].click();assert.equal(context.TechnicEditor.snapshot().result.placements[0].position[1],.5);

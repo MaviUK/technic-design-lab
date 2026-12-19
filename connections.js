@@ -17,35 +17,82 @@
  const cardinal=v=>Array.isArray(v)&&v.length===3&&v.every(n=>[-1,0,1].includes(n))&&dot(v,v)===1;
  const axisIndex=a=>a.findIndex(v=>v!==0);
  const sameAxis=(a,b)=>Math.abs(dot(a,b))===1;
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const delta=(a,b)=>a.map((v,i)=>v-b[i]);
+ const defaultAlong=a=>[X,Y,Z].find(v=>dot(v,a)===0);
  const validPosition=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&Number.isSafeInteger(n*2)&&Math.abs(n)<10000);
  const check=(vec,name,rule)=>{if(!rule(vec))throw Error('Invalid '+name);return [...vec];};
  function makeBox(center,half){return {min:center.map((v,i)=>v-half[i]),max:center.map((v,i)=>v+half[i])};}
  const overlap=(a,b)=>a.min.every((v,i)=>Math.min(a.max[i],b.max[i])-Math.max(v,b.min[i])>EPS);
+ // Circular envelopes are tighter than the bounding square when a wheel or gear is near a beam.
+ function cellOverlap(a,b){
+   if(!overlap(a.box,b.box))return false;
+   if(!a.radial&&b.radial)return cellOverlap(b,a);
+   if(!a.radial)return true;
+   const j=axisIndex(a.radial.axis);
+   if(b.radial&&sameAxis(a.radial.axis,b.radial.axis)){
+     const d=Math.hypot(...delta(a.radial.center,b.radial.center).filter((_,k)=>k!==j));
+     return d<a.radial.radius+b.radial.radius-EPS && d+b.radial.radius>a.radial.innerRadius+EPS && d+a.radial.radius>b.radial.innerRadius+EPS;
+   }
+   if(b.radial)return true; // conservative for crossed cylinders
+   const p=a.radial.center;
+   const distance=Math.hypot(...p.map((v,k)=>k===j?0:Math.max(b.box.min[k]-v,0,v-b.box.max[k])));
+   if(distance>=a.radial.radius-EPS)return false;
+   if(a.radial.innerRadius>0){
+     const far=Math.hypot(...p.map((v,k)=>k===j?0:Math.max(Math.abs(b.box.min[k]-v),Math.abs(b.box.max[k]-v))));
+     if(far<=a.radial.innerRadius+EPS)return false;
+   }
+   return true;
+ }
  function place(raw){
   if(!raw||typeof raw.id!=='string'||!raw.id.trim())throw Error('Placement needs a unique string id');
   const def=Parts.byId[String(raw.part)];
-  if(!def||def.geometryStatus!=='nominal')throw Error('Unsupported connection geometry for part '+raw.part);
+  if(!def||!['nominal','preview'].includes(def.geometryStatus))throw Error('Unsupported connection geometry for part '+raw.part);
   const pos=check(raw.position,'position (use half-stud increments)',validPosition);
   const axis=check(raw.axis??Z,'axis (signed cardinal vector)',cardinal);
-  const out={id:raw.id,part:def.id,def,position:pos,axis,ports:[],cells:[],rod:null};
+  const along=check(raw.along??(def.kind==='beam'?X:defaultAlong(axis)),'part direction',cardinal);
+  if(dot(along,axis)!==0)throw Error('Part direction and primary axis must be perpendicular');
+  const across=cross(axis,along);
+  const vector=v=>add(add(mul(along,v[0]),mul(across,v[1])),mul(axis,v[2]));
+  const world=v=>add(pos,vector(v));
+  const out={id:raw.id,part:def.id,def,position:pos,axis,along,ports:[],cells:[],rod:null};
+  function localBox(center,half){return makeBox(world(center),[0,1,2].map(i=>Math.abs(along[i])*half[0]+Math.abs(across[i])*half[1]+Math.abs(axis[i])*half[2]));}
+  function port(center,localAxis,type,depth=1,half=[.5,.5,.5],radial=null){
+    const index=out.ports.length,globalCenter=world(center),globalAxis=vector(localAxis);
+    const p={id:raw.id+':'+index,index,owner:raw.id,type,center:globalCenter,axis:globalAxis,depth,localCenter:[...center],localAxis:[...localAxis]};
+    out.ports.push(p);out.cells.push({port:p,box:localBox(center,half),...(radial?{radial:{...radial,center:globalCenter,axis:globalAxis}}:{})});
+  }
+  function body(center,half,radial=null){out.cells.push({port:null,box:localBox(center,half),...(radial?{radial:{...radial,center:world(center),axis}}:{})});}
   if(def.kind==='beam'){
-    const along=check(raw.along??X,'beam direction',cardinal);
-    if(dot(along,axis)!==0)throw Error('Beam and hole axes must be perpendicular');
-    out.along=along;
-    for(let i=0;i<def.holes;i++){
-      const center=add(pos,mul(along,i));
-      const port={id:raw.id+':'+i,index:i,owner:raw.id,type:def.portTypes[i],center,axis,depth:1};
-      out.ports.push(port);out.cells.push({port,box:makeBox(center,[.5,.5,.5])});
-    }
+    for(let i=0;i<def.holes;i++)port([i,0,0],Z,def.portTypes[i]);
+  }else if(def.kind==='frame'){
+    for(const p of def.ports)port(p.center,p.axis,p.type,p.depth);
   }else if(def.kind==='bush'){
-    const port={id:raw.id+':0',index:0,owner:raw.id,type:'cross',center:pos,axis,depth:1};
-    out.ports.push(port);out.cells.push({port,box:makeBox(pos,[.5,.5,.5])});
+    port([0,0,0],Z,'cross');
+  }else if(def.kind==='gear'||def.kind==='wheel'){
+    const {radius,depth}=def;
+    port([0,0,0],Z,'cross',depth,[radius,radius,depth/2],{radius,innerRadius:0});
+  }else if(def.kind==='tyre'){
+    body([0,0,0],[def.radius,def.radius,def.depth/2],{radius:def.radius,innerRadius:def.innerRadius});
+  }else if(def.kind==='shock'){
+    port([0,0,0],Z,'round');port([def.eyeSpan,0,0],Z,'round');
+    body([def.eyeSpan/2,0,0],[(def.eyeSpan-1)/2,.42,.42]);
+  }else if(def.kind==='rack'||def.kind==='link'){
+    body([0,0,0],[def.length/2,.5,.5]);
   }else if(def.kind==='pin'||def.kind==='axle'){
-    // Bounding box is deliberately conservative in the two transverse directions.
     const half=[.375,.375,.375];half[axisIndex(axis)]=def.length/2;
     out.rod={kind:def.kind,center:pos,axis,length:def.length,box:makeBox(pos,half)};
   }
   return out;
+ }
+ function pitchMesh(a,b){
+   if(a.def.kind!=='gear'||b.def.kind!=='gear'||!sameAxis(a.axis,b.axis))return false;
+   const d=delta(a.position,b.position),axial=dot(d,a.axis);
+   return near(axial,0)&&near(Math.hypot(...d),a.def.pitchRadius+b.def.pitchRadius);
+ }
+ function tyreFit(a,b){
+   if(a.def.kind!=='tyre')return b.def.kind==='tyre'?tyreFit(b,a):false;
+   return b.def.kind==='wheel'&&a.def.fits.includes(b.part)&&sameAxis(a.axis,b.axis)&&a.position.every((v,i)=>near(v,b.position[i]));
  }
  // Stud coordinates are exact for supported placements. Complete bore engagement required.
  function mate(r,port){
@@ -54,7 +101,7 @@
    if(r.center.some((v,i)=>i!==j&&!near(v,port.center[i])))return null;
    if(Math.abs(port.center[j]-r.center[j])+port.depth/2>r.length/2+EPS)return null;
    if(r.kind==='pin'){
-     if(port.type!=='round')return null;
+     if(port.type!=='round'||!near(port.depth,1))return null;
      if(!near(Math.abs(port.center[j]-r.center[j]),.5))return null;
      return 'pin-joint';
    }
@@ -67,10 +114,16 @@
   const occupied=new Map(),edges=new Map(parts.map(p=>[p.id,new Set()]));
   const link=(a,b)=>{edges.get(a).add(b);edges.get(b).add(a);};
   const error=(code,message,partIds)=>issues.push({code,message,parts:partIds});
+  for(const p of parts)if(p.def.geometryStatus==='preview')error('PREVIEW_ONLY',p.id+' has unmodelled steering/rack attachment geometry',[p.id]);
   for(let i=0;i<hostParts.length;i++)for(let j=i+1;j<hostParts.length;j++){
     const a=hostParts[i],b=hostParts[j];
-    if(a.cells.some(c=>b.cells.some(d=>overlap(c.box,d.box))))error('BODY_OVERLAP',a.id+' and '+b.id+' have intersecting nominal body cells',[a.id,b.id]);
+    if(pitchMesh(a,b)){mates.push({shaft:a.id,host:b.id,port:0,type:'gear-pitch',ratio:b.def.teeth/a.def.teeth});link(a.id,b.id);continue;}
+    if(tyreFit(a,b)){mates.push({shaft:a.id,host:b.id,port:0,type:'rim-tyre'});link(a.id,b.id);continue;}
+    if(a.cells.some(c=>b.cells.some(d=>cellOverlap(c,d))))error('BODY_OVERLAP',a.id+' and '+b.id+' have intersecting nominal body envelopes',[a.id,b.id]);
   }
+  // A wheel accepts at most one matching tyre; gear pitch does not check angular tooth phase.
+  for(const tire of parts.filter(p=>p.def.kind==='tyre'))if(!parts.some(w=>tyreFit(tire,w)))error('TYRE_UNSEATED',tire.id+' needs a matching concentric rim',[tire.id]);
+
   for(let i=0;i<rods.length;i++)for(let j=i+1;j<rods.length;j++){
     const a=rods[i],b=rods[j];
     if(overlap(a.rod.box,b.rod.box))error('SHAFT_OVERLAP',a.id+' and '+b.id+' occupy overlapping shaft envelopes',[a.id,b.id]);
@@ -78,9 +131,9 @@
   for(const p of rods){
     const engaged=[];
     for(const h of hostParts)for(const cell of h.cells){
-      if(!overlap(p.rod.box,cell.box))continue;
-      const mode=mate(p.rod,cell.port);
-      if(!mode){error('INCOMPATIBLE_INTERSECTION',p.id+' intersects '+cell.port.id+' without a compatible, fully engaged coaxial bore',[p.id,h.id]);continue;}
+      if(!cellOverlap(cell,{box:p.rod.box}))continue;
+      const mode=cell.port?mate(p.rod,cell.port):null;
+      if(!mode){error('INCOMPATIBLE_INTERSECTION',p.id+' intersects '+(cell.port?.id||h.id)+' without a compatible, fully engaged coaxial bore',[p.id,h.id]);continue;}
       if(occupied.has(cell.port.id))error('PORT_OCCUPIED',cell.port.id+' is occupied by '+occupied.get(cell.port.id)+' and '+p.id,[occupied.get(cell.port.id),p.id,h.id]);
       else occupied.set(cell.port.id,p.id);
       engaged.push(cell.port);mates.push({shaft:p.id,host:h.id,port:cell.port.index,type:mode,friction:p.def.kind==='pin'?p.def.friction:undefined});link(p.id,h.id);
@@ -94,7 +147,7 @@
   for(const id of ids){if(seen.has(id))continue;const component=[],q=[id];seen.add(id);while(q.length){const cur=q.pop();component.push(cur);for(const next of edges.get(cur))if(!seen.has(next)){q.push(next);seen.add(next);}}components.push(component);}
   if(components.length>1)error('DISCONNECTED','Assembly contains '+components.length+' disconnected groups',components.map(x=>x[0]));
   return {ok:issues.length===0,issues,mates,components,partCount:parts.length,portCount:hostParts.reduce((s,p)=>s+p.ports.length,0),
-    scope:'Nominal seated connections, connectivity and conservative envelopes only; no gear mesh, material strength, axial retention, tolerances, collision-free insertion or physical verification.'};
+    scope:'Nominal seated connections, gear pitch spacing, known rim/tyre pairing, connectivity and conservative envelopes only; no tooth phase, articulation, spring motion, material strength, axial retention, tolerances or physical verification.'};
  }
  function billOfMaterials(raw){
   const tally=new Map();
@@ -124,5 +177,5 @@
     {id:'axle',part:def.id,position:[0,0,1+offset],axis:Z}];
   return {placements:raw,validation:validateAssembly(raw),bom:billOfMaterials(raw)};
  }
- return Object.freeze({place,validateAssembly,billOfMaterials,beamCoupon,axleCoupon});
+ return Object.freeze({place,validateAssembly,billOfMaterials,beamCoupon,axleCoupon,pitchMesh,tyreFit});
 });

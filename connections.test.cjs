@@ -3,10 +3,11 @@ const assert=require('node:assert/strict'), P=require('./parts.js'), C=require('
 const has=(v,code)=>v.issues.some(i=>i.code===code);
 let n=0;
 function test(name,fn){fn();n++;console.log('PASS',name);}
-test('28 unique IDs, source metadata, 23 nominal parts',()=>{
- assert.equal(P.catalog.length,28);
- assert.equal(new Set(P.catalog.map(x=>x.id)).size,28);
- assert.equal(P.catalog.filter(x=>x.geometryStatus==='nominal').length,23);
+test('43 unique IDs, source metadata, 40 nominal and 2 visual-only parts',()=>{
+ assert.equal(P.catalog.length,43);
+ assert.equal(new Set(P.catalog.map(x=>x.id)).size,43);
+ assert.equal(P.catalog.filter(x=>x.geometryStatus==='nominal').length,40);
+ assert.equal(P.catalog.filter(x=>x.geometryStatus==='preview').length,2);
  assert.ok(P.catalog.every(x=>x.source.startsWith('https://')));
 });
 test('valid two-pin beam coupon',()=>{
@@ -62,7 +63,7 @@ test('half-depth axle insertion rejected',()=>{
 });
 test('unsupported geometry and invalid inputs fail closed',()=>{
  assert.throws(()=>C.validateAssembly([{id:'g',part:'3648',position:[0,0,0]}]),/Unsupported/);
- assert.throws(()=>C.validateAssembly([{id:'f',part:'64179',position:[0,0,0]}]),/Unsupported/);
+ assert.throws(()=>C.validateAssembly([{id:'f',part:'64178',position:[0,0,0]}]),/Unsupported/);
  assert.throws(()=>C.validateAssembly([{id:'b',part:'32524',position:[.4,0,0]}]),/position/);
  assert.throws(()=>C.validateAssembly([{id:'b',part:'32524',position:[0,0,0],along:[0,0,1]}]),/perpendicular/);
  assert.throws(()=>C.validateAssembly([{id:'b',part:'32524',position:[0,0,0],axis:[1,1,0]}]),/axis/);

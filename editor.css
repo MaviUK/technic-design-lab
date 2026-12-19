@@ -1,7 +1,7 @@
 /* Responsive CAD workspace */
 .editor-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
 .editor-top h2{margin:0;font-size:21px}.editor-top p{margin:3px 0;color:var(--muted);font-size:13px}
-.editor-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.editor-actions button{white-space:nowrap}
+.editor-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.editor-actions button{white-space:nowrap}.editor-actions select{width:auto;max-width:180px;margin:0;font-size:12px;padding:8px}
 .editor-layout{display:grid;grid-template-columns:minmax(190px,235px) minmax(0,1fr) minmax(225px,265px);gap:12px;align-items:start}
 .editor-library,.editor-inspector,.editor-stage{min-width:0;overflow:hidden}
 .editor-pane-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}

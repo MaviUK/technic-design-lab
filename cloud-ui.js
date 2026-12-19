@@ -55,7 +55,7 @@
       if(catalogueReady&&p.catalogue_status==='legacy_alias'&&!(search===p.part_id||nominal))return false;
       if(cat&&(p.source_category||pretty(p.category))!==cat)return false;
       if(col&&!colourByPart.get(p.part_id)?.has(Number(col)))return false;
-      if(nominal&&!['nominal','pitch-only'].includes(local.get(p.part_id)?.geometryStatus))return false;
+      if(nominal&&!['nominal','pitch-only','preview'].includes(local.get(p.part_id)?.geometryStatus))return false;
       const hay=[p.part_id,p.name,p.source_category,p.category,p.material].filter(Boolean).join(' ').toLowerCase();
       return words.every(w=>hay.includes(w));
     }).sort((a,b)=>a.part_id===search?-1:b.part_id===search?1:a.name.localeCompare(b.name)||a.part_id.localeCompare(b.part_id));
@@ -74,15 +74,16 @@
       if(p.catalogue_status==='legacy_alias')card.append(node('span','Generic prototype ID — choose a catalogued variant','badge warn'));
       else if(model?.geometryStatus==='nominal')card.append(node('span','Nominal connection model','badge'));
       else if(model?.geometryStatus==='pitch-only')card.append(node('span','Pitch geometry only','badge'));
+      else if(model?.geometryStatus==='preview')card.append(node('span','Visual only — attachments unmodelled','badge warn'));
       if(p.catalogue_status==='source_matched')card.append(button('Inventory quantity',()=>openInventory(p)));
-      if(model?.geometryStatus==='nominal'&&window.TechnicEditor)card.append(button('Use in 3D builder',()=>window.TechnicEditor.selectFromCatalogue(p.part_id)));
+      if(['nominal','preview'].includes(model?.geometryStatus)&&window.TechnicEditor)card.append(button('Use in 3D builder',()=>window.TechnicEditor.selectFromCatalogue(p.part_id)));
       grid.append(card);
     }
   }
   async function loadCatalogue(force=false) {
     if(loadPromise)return loadPromise;
     if(catalogueReady&&!force)return;
-    if(!db){setCloudStatus('Offline');status('#catalog-message','Cloud unavailable. The 28 local engineering parts are still available.',true);return;}
+    if(!db){setCloudStatus('Offline');status('#catalog-message','Cloud unavailable. The local engineering parts are still available.',true);return;}
     status('#catalog-message','Loading catalogue and colour records…');
     q('#catalog-refresh').disabled=true;
     loadPromise=(async()=>{
@@ -229,7 +230,7 @@
     const snapshot=pendingDesign;
     q('#save-design-button').disabled=true;status('#save-dialog-message','Saving design and parts list…');
     try {
-      await checked(db.rpc('save_technic_design',{p_name:name,p_kind:snapshot.kind,p_parameters:snapshot.parameters,p_result:snapshot.result,p_parts:snapshot.parts.map(p=>({part_id:p.id,quantity:p.quantity,colour_key:p.colour_key||'unspecified'})),p_engine_version:snapshot.parameters?.editor==='3d-v1'?'0.4':'0.3'}));
+      await checked(db.rpc('save_technic_design',{p_name:name,p_kind:snapshot.kind,p_parameters:snapshot.parameters,p_result:snapshot.result,p_parts:snapshot.parts.map(p=>({part_id:p.id,quantity:p.quantity,colour_key:p.colour_key||'unspecified'})),p_engine_version:snapshot.parameters?.editor==='3d-v1'?'0.5':'0.3'}));
       if(authEpoch!==epoch)return;
       q('#save-dialog').close();pendingDesign=null;
       await loadPrivate(true);
@@ -243,7 +244,7 @@
     if(!designs.length){el.append(node('div','No saved designs. Save one from the 3D builder or an engineering planner.','empty-state'));return;}
     for(const d of designs){
       const card=node('article',null,'panel saved-card'),actions=node('div',null,'actions');
-      const kind={gear_train:'Gear train',chassis:'Chassis brief',custom:d.engine_version==='0.4'?'3D assembly':'Connection assembly'}[d.kind]||pretty(d.kind);
+      const kind={gear_train:'Gear train',chassis:'Chassis brief',custom:['0.4','0.5'].includes(d.engine_version)?'3D assembly':'Connection assembly'}[d.kind]||pretty(d.kind);
       card.append(node('h3',d.name),node('p',kind,'db-meta'),node('p',new Date(d.created_at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),'db-meta'),node('span','Concept only','badge warn'));
       actions.append(button('Open',()=>openSaved(d.id)),button('JSON',()=>exportSaved(d.id)),button('Delete',()=>deleteSaved(d),'ghost danger'));card.append(actions);el.append(card);
     }

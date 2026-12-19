@@ -8,7 +8,7 @@
  const get=()=>parts.find(p=>p.id===selected);
  const id=()=>{let x;do{x='piece-'+(++seq);}while(parts.some(p=>p.id===x));return x;};
  const label=p=>P.byId[p.part].name;
- const defaultRGB={beam:'#c9d0d0',axle:'#697d86',pin:'#2788c3',bush:'#b7c0c2'};
+ const defaultRGB={beam:'#c9d0d0',axle:'#697d86',pin:'#2788c3',bush:'#b7c0c2',gear:'#bfc9cc',frame:'#899ca0',wheel:'#8a9da2',tyre:'#27343a',shock:'#c5a347',rack:'#7f9499',link:'#9dacaf'};
  const rgb=p=>window.TechCloud?.editorColour(p.colour_key)?.rgb?('#'+window.TechCloud.editorColour(p.colour_key).rgb):defaultRGB[P.byId[p.part].kind];
  const colourName=k=>window.TechCloud?.editorColour(k)?.name||(k==='unspecified'?'Unspecified':'Colour '+k.slice(3));
  function colourVector(p){const hex=rgb(p);return /^#[0-9a-f]{6}$/i.test(hex)?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255*.88+.06):[.55,.63,.65];}
@@ -33,14 +33,19 @@
      area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="9" width="40" height="12" rx="6" fill="#607c80"/>'+Array.from({length:count},(_,i)=>'<circle cx="'+(5+i*step)+'" cy="15" r="'+Math.min(2.5,step*.36)+'" fill="#e9f0ee"/>').join('')+'</svg>';
    }else if(def.kind==='pin')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="7" y="11" width="30" height="8" rx="3" fill="#358fc0"/><rect x="19" y="8" width="6" height="14" rx="2" fill="#226c94"/></svg>';
    else if(def.kind==='axle')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="3" y="12" width="38" height="6" rx="1" fill="#53666e"/><rect x="3" y="14" width="38" height="2" fill="#94a4a5"/></svg>';
+   else if(def.kind==='frame')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="3" y="4" width="38" height="22" rx="3" fill="#607c80"/><rect x="10" y="10" width="24" height="10" rx="1" fill="#eff3f2"/><circle cx="7" cy="7" r="1.8" fill="#eff3f2"/><circle cx="37" cy="23" r="1.8" fill="#eff3f2"/></svg>';
+   else if(def.kind==='gear')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><circle cx="22" cy="15" r="10" fill="#718689" stroke="#526b70" stroke-width="5" stroke-dasharray="2 3"/><circle cx="22" cy="15" r="3" fill="#eff3f2"/></svg>';
+   else if(def.kind==='wheel'||def.kind==='tyre')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><circle cx="22" cy="15" r="12" fill="'+(def.kind==='tyre'?'#24373c':'#718689')+'"/><circle cx="22" cy="15" r="'+(def.kind==='tyre'?8:3)+'" fill="#eff3f2"/></svg>';
+   else if(def.kind==='shock')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><path d="M7 15h30M10 10l4 10 4-10 4 10 4-10 4 10 4-10" stroke="#a27e35" stroke-width="2" fill="none"/><circle cx="5" cy="15" r="4" fill="#718689"/><circle cx="39" cy="15" r="4" fill="#718689"/></svg>';
+   else if(def.kind==='rack'||def.kind==='link')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="5" y="12" width="34" height="7" rx="2" fill="#718689"/><circle cx="6" cy="15" r="3" fill="#eff3f2"/><circle cx="38" cy="15" r="3" fill="#eff3f2"/></svg>';
    else area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><circle cx="22" cy="15" r="10" fill="#718689"/><path d="M20 8h4v5h5v4h-5v5h-4v-5h-5v-4h5z" fill="#e9f0ee"/></svg>';
    return area;
  }
  function palette(){
    const term=q('#editor-search').value.trim().toLowerCase(),kind=q('#editor-category').value,list=q('#editor-palette');
-   const visible=M.nominal.filter(d=>(!kind||kind===d.kind)&&[d.name,d.id,d.kind].join(' ').toLowerCase().includes(term));
+   const visible=M.placeable.filter(d=>(!kind||kind===d.kind)&&[d.name,d.id,d.kind].join(' ').toLowerCase().includes(term));
    list.replaceChildren();
-   for(const d of visible){const b=n('button',null,'editor-part');b.type='button';b.setAttribute('aria-pressed',String(palettePart===d.id));b.dataset.partId=d.id;const desc=n('span');desc.append(n('b',d.name),n('small',d.id));b.append(thumb(d),desc);b.onclick=()=>{palettePart=d.id;palette();};list.append(b);}
+   for(const d of visible){const b=n('button',null,'editor-part');b.type='button';b.setAttribute('aria-pressed',String(palettePart===d.id));b.dataset.partId=d.id;const desc=n('span');desc.append(n('b',d.name),n('small',d.id+(d.geometryStatus==='preview'?' · Visual only':'')));b.append(thumb(d),desc);b.onclick=()=>{palettePart=d.id;palette();};list.append(b);}
    if(!visible.length)list.append(n('p','No modelled parts match.','note'));
    if(!visible.some(d=>d.id===palettePart))palettePart=visible[0]?.id||null;
    for(const b of list.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.partId===palettePart));
@@ -52,12 +57,11 @@
    if(parts.length>=M.MAX)throw Error('Assembly limit: '+M.MAX+' pieces.');
    // Add near but outside the current assembly; explicit snap or nudge controls place the piece.
    let pos=[0,0,0];
-   if(parts.length){const b=M.bounds(parts);pos=[Math.round((b.center[0]+b.size[0]/2+1.5)*2)/2,Math.round(b.center[1]*2)/2,Math.round(b.center[2]*2)/2];}
+   if(parts.length){const b=M.bounds(parts),own=M.bounds([M.create('preview',part)]);pos=[Math.ceil((b.center[0]+b.size[0]/2+1-own.center[0]+own.size[0]/2)*2)/2,Math.round(b.center[1]*2)/2,Math.round(b.center[2]*2)/2];}
    const p=M.create(id(),part,pos,colour);commit([...parts,p],p.id);renderer?.fit();return p.id;
  }
  function example(){
-   const data=C.beamCoupon({beam:'32524',pin:'2780',index:0,offset:0,secondPin:true});
-   const sample=data.placements.map(p=>M.clean({...p,colour_key:'unspecified'}));
+   const sample=M.example(q('#editor-example-mode').value||'pin');
    commit(sample,sample[0].id);renderer?.fit();
  }
  function restore(design){
@@ -66,20 +70,25 @@
    opened=true;undo=[];redo=[];setState({parts:restored,selected:restored[0].id});renderer?.fit();status('Saved 3D assembly opened.');return true;
  }
  function fillHoleSelect(el,p,prev){
-   const count=p?C.place(p).ports.length:0;
-   el.replaceChildren(...Array.from({length:count},(_,i)=>opt(i,'Hole '+(i+1))));
-   if(prev!==''&&Number(prev)<count)el.value=prev;
-   return count;
+   const placed=p?C.place(p):null,ports=placed?.ports||[];
+   el.replaceChildren(...ports.map((port,i)=>opt(i,'Hole '+(i+1)+(placed.def.kind==='frame'?' · '+port.center.join(', ')+' / '+['X','Y','Z'][port.axis.findIndex(v=>v!==0)]:''))));
+   if(prev!==''&&Number(prev)<ports.length)el.value=prev;
+   return ports.length;
  }
  function snapFields(){
    const p=get(),target=parts.find(x=>x.id===q('#editor-target').value);
    const own=q('#editor-own-hole'),tgt=q('#editor-target-hole');
    const ownN=fillHoleSelect(own,p,own.value),targetN=fillHoleSelect(tgt,target,tgt.value);
-   hidden('#editor-own-hole-label',!ownN);hidden('#editor-target-hole-label',!targetN);
-   const a=p&&P.byId[p.part],b=target&&P.byId[target.part],isAxle=[a?.kind,b?.kind].includes('axle'),twoRods=!ownN&&!targetN;
-   hidden('#editor-offset-label',!isAxle);hidden('#editor-side-label',isAxle);
-   q('#editor-snap').disabled=!p||!target||twoRods;
-   q('#editor-snap-note').textContent=!target?'Add another piece to align it.':twoRods?'Choose a host with a hole.':ownN&&targetN?'Stack two holes one stud apart. Add a shaft to connect them.':isAxle?'Align the axle with the selected bore.':'Seat a pin half a stud from the hole centre.';
+   const a=p&&P.byId[p.part],b=target&&P.byId[target.part],isAxle=[a?.kind,b?.kind].includes('axle');
+   const isGear=a?.kind==='gear'&&b?.kind==='gear',isTyre=[a?.kind,b?.kind].includes('tyre');
+   const preview=[a?.geometryStatus,b?.geometryStatus].includes('preview');
+   const compatibleTyre=isTyre&&((a?.kind==='tyre'&&b?.kind==='wheel'&&a.fits.includes(b.id))||(b?.kind==='tyre'&&a?.kind==='wheel'&&b.fits.includes(a.id)));
+   const unsupported=preview||(isTyre&&!compatibleTyre)||(!isTyre&&!isGear&&!ownN&&!targetN);
+   hidden('#editor-own-hole-label',!ownN||isGear||isTyre);hidden('#editor-target-hole-label',!targetN||isGear||isTyre);
+   hidden('#editor-offset-label',!isAxle||isTyre);hidden('#editor-side-label',isAxle||isTyre);
+   q('#editor-snap').disabled=!p||!target||unsupported;
+   q('#editor-snap').textContent=isGear?'Mesh gears':isTyre?'Fit tyre':'Align & snap';
+   q('#editor-snap-note').textContent=!target?'Add another piece to align it.':preview?'Preview only: move manually; attachment is not validated.':isGear?'Align gear pitches in the same plane. Tooth phase is not checked.':isTyre?(compatibleTyre?'Known compatible rim and tyre.':'Select a compatible rim or tyre.'):unsupported?'Choose a host with a hole.':ownN&&targetN?'Align two bores with clearance; add a shaft to connect them.':isAxle?'Align the axle with the selected bore.':'Seat a pin half a stud from the hole centre.';
  }
  function renderSelection(){
    const p=get();hidden('#editor-no-selection',!!p);hidden('#editor-selection',!p);
@@ -88,7 +97,7 @@
    for(const item of parts){const b=n('button',null,'ghost');b.setAttribute('aria-pressed',String(item.id===selected));b.dataset.instance=item.id;b.append(n('span',label(item)),n('small',item.id));b.onclick=()=>choose(item.id);list.append(b);}
    if(!parts.length)list.append(n('p','No pieces placed.','note'));
    if(!p)return;
-   q('#editor-selection-name').textContent=label(p)+' · '+p.part;
+   q('#editor-selection-name').textContent=label(p)+' · '+p.part+(P.byId[p.part].geometryStatus==='preview'?' · Visual only':'');
    for(const [i,axis] of ['x','y','z'].entries())q('#editor-'+axis).value=p.position[i];
    colourOptions(q('#editor-selected-colour'),p.part,p.colour_key);
    const target=q('#editor-target'),old=target.value,candidates=parts.filter(i=>i.id!==p.id);
@@ -103,6 +112,7 @@
    content.replaceChildren();
    if(report?.ok)content.append(n('p','No issues detected by the nominal validator.'));
    else for(const i of report?.issues.slice(0,50)||[])content.append(n('p',i.message,'error'));
+   for(const mate of report?.mates.filter(m=>m.type==='gear-pitch'||m.type==='rim-tyre')||[])content.append(n('p',mate.shaft+' / '+mate.host+(mate.type==='gear-pitch'?' · Pitch match ('+Number(mate.ratio.toFixed(3))+':1)':' · Compatible rim and tyre')));
    if(report?.issues.length>50)content.append(n('p','Plus '+(report.issues.length-50)+' additional issues.'));
    const table=q('#editor-bom');table.replaceChildren();
    const signed=window.TechCloud?.editorSignedIn()||false;
@@ -128,7 +138,7 @@
    parts=[];selected=null;undo=[];redo=[];opened=true;status('Private assembly cleared from this browser session.');refresh();renderer?.fit();
  }
  function selectFromCatalogue(part){
-   if(!M.nominal.some(p=>p.id===part))return;
+   if(!M.placeable.some(p=>p.id===part))return;
    palettePart=part;q('#editor-search').value=part;q('#editor-category').value='';q('[data-tab="editor"]').click();palette();
    status('Choose a colour and add this part.');
  }
@@ -165,5 +175,5 @@
  canvas.addEventListener('wheel',e=>{e.preventDefault();renderer?.zoom(Math.exp(-Math.max(-150,Math.min(150,e.deltaY))*.003));},{passive:false});
  window.addEventListener('resize',()=>{if(!q('#editor').classList.contains('hidden'))renderer?.schedule();});
  window.TechnicEditor={show,snapshot:()=>M.snapshot(parts),restore,clearPrivate,selectFromCatalogue,cloudChange(){if(opened){palette();refresh();}}};
- palette();refresh();
+ q('#editor-model-count').textContent=M.placeable.length+' placeable types';palette();refresh();
 })();

@@ -11,20 +11,20 @@
   <div class="editor-top">
     <div><h2>3D assembly editor</h2><p>Build on an 8 mm stud grid with modelled Technic parts.</p></div>
     <div class="editor-actions">
-      <button class="ghost" id="editor-new">New</button><button class="ghost" id="editor-example">Example</button>
+      <button class="ghost" id="editor-new">New</button><select id="editor-example-mode" aria-label="Example model"><option value="pin">Pin joint</option><option value="gear">Gear reduction</option><option value="rolling">Rolling frame</option></select><button class="ghost" id="editor-example">Example</button>
       <button class="ghost" id="editor-undo" disabled>Undo</button><button class="ghost" id="editor-redo" disabled>Redo</button>
       <button class="ghost" id="editor-export">JSON</button><button class="button" data-save-design="editor" id="editor-save">Save design</button>
     </div>
   </div>
   <div class="editor-layout">
     <article class="panel pad editor-library">
-      <div class="editor-pane-heading"><h3>Parts</h3><small>23 modelled types</small></div>
+      <div class="editor-pane-heading"><h3>Parts</h3><small id="editor-model-count">42 placeable types</small></div>
       <label class="field">Find a piece<input id="editor-search" type="search" placeholder="Part name or ID"></label>
-      <label class="field">Category<select id="editor-category"><option value="">All types</option><option value="beam">Liftarms</option><option value="pin">Pins</option><option value="axle">Axles</option><option value="bush">Bushes</option></select></label>
+      <label class="field">Category<select id="editor-category"><option value="">All types</option><option value="beam">Liftarms</option><option value="pin">Pins</option><option value="axle">Axles</option><option value="bush">Bushes</option><option value="gear">Gears</option><option value="frame">Frames</option><option value="wheel">Wheel rims</option><option value="tyre">Tyres</option><option value="shock">Suspension</option><option value="rack">Steering racks</option><option value="link">Steering links</option></select></label>
       <div id="editor-palette" class="editor-part-list" aria-label="Placeable parts"></div>
       <label class="field">Part colour<select id="editor-add-colour"><option value="unspecified">Unspecified</option></select></label>
       <button id="editor-add" class="button editor-add">Add part</button>
-      <p class="note">Other catalogue parts need geometry before they can be placed.</p>
+      <p class="note">Visual-only parts can be positioned but their attachments are not validated.</p>
     </article>
     <article class="panel editor-stage">
       <div class="diagram-header"><h3>Assembly viewport</h3><span id="editor-badge" class="badge warn">Concept only</span></div>
@@ -75,7 +75,7 @@
     </article>
   </div>
   <div class="editor-results">
-    <article class="panel pad"><h3>Connection checks</h3><div id="editor-validation-count" class="editor-validation-count"></div><div id="editor-report" class="editor-report" aria-live="polite"></div><p class="note">Nominal geometry only. Passing does not certify physical fit, strength or motion.</p></article>
+    <article class="panel pad"><h3>Connection checks</h3><div id="editor-validation-count" class="editor-validation-count"></div><div id="editor-report" class="editor-report" aria-live="polite"></div><p class="note">Nominal geometry and pitch spacing only. Passing does not certify tooth phase, physical fit, strength or motion.</p></article>
     <article class="panel pad"><div class="editor-pane-heading"><h3>Parts list</h3><button class="ghost" id="editor-bom-export">CSV</button></div><div class="tablewrap"><table><thead><tr><th>Part</th><th>Colour</th><th>Needed</th><th>Owned</th></tr></thead><tbody id="editor-bom"></tbody></table></div><p id="editor-bom-note" class="note">Sign in to compare with your inventory.</p></article>
   </div>
 </section>
@@ -144,7 +144,7 @@ function drawChassis(){const c=canvasFor('#chassis-canvas');if(!c||!chassisPlan)
 function calculateChassis(){try{$('#chassis-error').textContent='';const parameters=data($('#chassis-form'));chassisPlan=E.chassis(parameters);chassisParameters=parameters;let m=chassisPlan.mm;$('#chassis-metrics').innerHTML=metric('Model length',m.length+' mm')+metric('Width',m.width+' mm')+metric('Wheelbase',m.wheelbase+' mm')+metric('Track',m.track+' mm');drawChassis();}catch(e){chassisPlan=null;chassisParameters=null;$('#chassis-metrics').replaceChildren();canvasFor('#chassis-canvas');$('#chassis-error').textContent=e.message;}}
 $('#gear-form').onsubmit=e=>{e.preventDefault();calculateGears();};$('#chassis-form').onsubmit=e=>{e.preventDefault();calculateChassis();};$('#download-bom').onclick=()=>{if(plans[chosen])download('gear-list.csv','Design ID,Name,Quantity\n'+E.gearBOM(plans[chosen]).map(x=>[x.id,x.name,x.quantity].join(',')).join('\n'),'text/csv');};$('#download-plan').onclick=()=>{if(plans[chosen])download('gear-plan.json',JSON.stringify({plan:plans[chosen],validation:E.validate(plans[chosen])},null,2),'application/json');};$('#download-chassis').onclick=()=>{if(chassisPlan)download('chassis-brief.json',JSON.stringify(chassisPlan,null,2),'application/json');};
 all('.tabs button').forEach(b=>b.onclick=()=>{current=b.dataset.tab;all('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));['editor','gears','chassis','connections','catalog','inventory','saved'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==current));if(current==='gears')drawGears();if(current==='chassis')calculateChassis();if(current==='connections')window.updateConnections?.();if(current==='editor')window.TechnicEditor?.show();window.TechCloud?.tabChanged(current);});
-$('#parts').innerHTML=E.catalog.map(p=>'<div class="panel part pad"><div class="part-figure">'+(p.kind==='gear'?p.teeth+'T':p.kind==='beam'?p.holes+'L':p.kind==='frame'?'5×7':p.length+'L')+'</div><div><b>'+p.name+'</b><p>Design ID '+p.id+'</p><p class="note">'+(p.geometryStatus==='nominal'?'Nominal connection model':p.geometryStatus==='pitch-only'?'Pitch geometry only':'Reference only')+'</p></div></div>').join('');
+$('#parts').innerHTML=E.catalog.map(p=>'<div class="panel part pad"><div class="part-figure">'+(p.kind==='gear'?p.teeth+'T':p.kind==='beam'?p.holes+'L':p.kind==='frame'?p.width+'×'+p.length:p.diameterMm?p.diameterMm+'mm':p.length?p.length+'L':'3D')+'</div><div><b>'+p.name+'</b><p>Design ID '+p.id+'</p><p class="note">'+(p.geometryStatus==='nominal'?'Nominal connection model':p.geometryStatus==='pitch-only'?'Pitch geometry only':'Reference only')+'</p></div></div>').join('');
 window.addEventListener('resize',()=>{if(current==='gears')drawGears();if(current==='chassis')drawChassis();});calculateGears();
 function setFields(form,values){for(const [k,v] of Object.entries(values||{})){const field=form.elements.namedItem(k);if(field&&v!=null)field.value=String(v);}}
 window.technicDesignSnapshot=function(kind){

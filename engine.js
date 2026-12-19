@@ -8,7 +8,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function(parts) {
   'use strict';
   const catalog = parts.catalog;
-  const gears = catalog.filter(p=>p.kind==='gear');
+  const gears = catalog.filter(p=>p.kind==='gear'&&p.planner);
   function gcd(a,b){ while(b) [a,b]=[b,a%b]; return a; }
   function fraction(a,b){const g=gcd(a,b);return [a/g,b/g];}
   function positive(x,name){const n=Number(x);if(!Number.isFinite(n)||n<=0)throw Error(name+' must be a positive number');return n;}

@@ -10,6 +10,7 @@
  const norm=a=>mul(a,1/(Math.hypot(...a)||1));
  const copy=x=>JSON.parse(JSON.stringify(x));
  const nominal=P.catalog.filter(p=>p.geometryStatus==='nominal');
+ const placeable=P.catalog.filter(p=>['nominal','preview'].includes(p.geometryStatus));
  const defaultAlong=axis=>[X,Y,Z].find(v=>dot(v,axis)===0).slice();
  function clean(raw){
    const p=C.place(raw);
@@ -36,30 +37,56 @@
    if(![0,1,2].includes(i)||!Number.isSafeInteger(delta*2))throw Error('Use half-stud increments.');
    return clean({...p,position:add(p.position,mul(AXES[i],delta))});
  }
+ // Map an arbitrary local bore (including the perpendicular frame ports) onto a world axis.
+ const signedAxes=AXES.flatMap(v=>[v,mul(v,-1)]);
+ const transform=(v,along,axis)=>add(add(mul(along,v[0]),mul(cross(axis,along),v[1])),mul(axis,v[2]));
+ function orientFor(p,localAxis,desired){
+   const candidates=[];
+   for(const axis of signedAxes)for(const along of signedAxes){
+     if(dot(axis,along)!==0)continue;
+     const world=transform(localAxis,along,axis);
+     if(dot(world,desired)!==1)continue;
+     candidates.push({axis,along,score:dot(axis,p.axis)*2+dot(along,p.along)});
+   }
+   candidates.sort((a,b)=>b.score-a.score);
+   if(!candidates.length)throw Error('Cannot align that hole direction.');
+   return candidates[0];
+ }
  function snap(selected,target,{selectedHole=0,targetHole=0,side=1,axialOffset=0}={}){
    if(selected.id===target.id)throw Error('Select a different target.');
    if(![-1,1].includes(side)||!Number.isSafeInteger(axialOffset*2))throw Error('Invalid snap offset.');
    const a=C.place(selected),b=C.place(target);
+   if(a.def.kind==='gear'&&b.def.kind==='gear'){
+     const distance=a.def.pitchRadius+b.def.pitchRadius;
+     if(!Number.isSafeInteger(distance*2))throw Error('These gears require a quarter-stud centre spacing, outside the current grid.');
+     return clean({...selected,position:add(b.position,mul(b.along,side*distance)),axis:b.axis,along:b.along});
+   }
+   if(a.def.kind==='tyre'||b.def.kind==='tyre'){
+     const tyre=a.def.kind==='tyre'?a:b,wheel=a.def.kind==='tyre'?b:a;
+     if(wheel.def.kind!=='wheel'||!tyre.def.fits.includes(wheel.part))throw Error('Choose a known compatible wheel rim for this tyre.');
+     return clean({...selected,position:b.position,axis:b.axis,along:b.along});
+   }
+   if(a.def.geometryStatus==='preview'||b.def.geometryStatus==='preview')throw Error('Attachment for this preview-only part is not modelled. Move it manually.');
    if(a.rod&&b.rod)throw Error('A shaft needs a compatible hole as its target.');
    const port=(part,i)=>{const p=part.ports[Number(i)];if(!p)throw Error('Choose an existing hole.');return p;};
    let position,axis,along;
    if(a.rod){
      const hole=port(b,targetHole);
-     if(a.rod.kind==='pin'&&hole.type!=='round')throw Error('Pins require round holes; use an axle for a cross hole.');
+     if(a.rod.kind==='pin'&&(hole.type!=='round'||hole.depth!==1))throw Error('Pins require round holes of one-stud depth; use an axle for a cross hole.');
      axis=hole.axis;
      position=add(hole.center,mul(axis,a.rod.kind==='pin'?side*.5:axialOffset));
-     if(a.rod.kind==='axle'&&Math.abs(axialOffset)+.5>a.rod.length/2)throw Error('Axle offset leaves the bore unseated.');
+     if(a.rod.kind==='axle'&&Math.abs(axialOffset)+hole.depth/2>a.rod.length/2+1e-8)throw Error('Axle offset leaves the bore unseated.');
      along=defaultAlong(axis);
    }else{
-     const hole=port(a,selectedHole);
-     const targetPort=b.rod?null:port(b,targetHole);
-     if(b.rod?.kind==='pin'&&hole.type!=='round')throw Error('Pins require round holes.');
-     axis=b.rod?b.axis:targetPort.axis;
-     along=dot(a.along||defaultAlong(a.axis),axis)===0?(a.along||defaultAlong(a.axis)):defaultAlong(axis);
-     const offset=b.rod?(b.rod.kind==='pin'?side*.5:axialOffset):side;
-     if(b.rod?.kind==='axle'&&Math.abs(offset)+.5>b.rod.length/2)throw Error('Axle offset leaves the bore unseated.');
-     const center=add(b.rod?b.position:targetPort.center,mul(axis,offset));
-     position=sub(center,mul(along,selectedHole));
+     const hole=port(a,selectedHole),targetPort=b.rod?null:port(b,targetHole);
+     if(b.rod?.kind==='pin'&&(hole.type!=='round'||hole.depth!==1))throw Error('Pins require round holes of one-stud depth.');
+     const desired=b.rod?b.axis:targetPort.axis;
+     ({axis,along}=orientFor(a,hole.localAxis,desired));
+     const depth=targetPort?Math.ceil((hole.depth+targetPort.depth)-1e-8)/2:0;
+     const offset=b.rod?(b.rod.kind==='pin'?side*.5:axialOffset):side*depth;
+     if(b.rod?.kind==='axle'&&Math.abs(offset)+hole.depth/2>b.rod.length/2+1e-8)throw Error('Axle offset leaves the bore unseated.');
+     const center=add(b.rod?b.position:targetPort.center,mul(desired,offset));
+     position=sub(center,transform(hole.localCenter,along,axis));
    }
    return clean({...selected,position,axis,along});
  }
@@ -73,6 +100,25 @@
    return {kind:'custom',parameters:{editor:'3d-v1'},result:{placements,validation:C.validateAssembly(placements)},parts:bom(placements)};
  }
  function restore(design){if(design?.kind!=='custom'||design.parameters?.editor!=='3d-v1')return null;const p=validate(design.result?.placements);return p.length?p:null;}
+ function example(mode='pin'){
+   if(mode==='pin')return C.beamCoupon({beam:'32524',pin:'2780',index:0,offset:0,secondPin:true}).placements.map(clean);
+   if(mode==='gear'){
+     const host=create('bearing','32316'),small=create('driver','10928',[1,0,1]),large=create('driven','3648b',[3,0,1]);
+     return [host,small,large,create('shaft-1','4519',[1,0,.5]),create('shaft-2','4519',[3,0,.5])];
+   }
+   if(mode==='rolling'){
+     const result=[create('frame','64179')];
+     for(const [i,x] of [-2,2].entries()){
+       result.push(clean({id:'axle-'+i,part:'3737',position:[x,0,0],axis:Y,along:X}));
+       for(const side of [-1,1]){
+         const rim=clean({id:'rim-'+i+'-'+side,part:'55982',position:[x,side*3.5,0],axis:Y,along:X});
+         result.push(rim,snap(create('tyre-'+i+'-'+side,'30648'),rim));
+       }
+     }
+     return result;
+   }
+   throw Error('Unknown example.');
+ }
  function bounds(raw){
    const boxes=raw.map(C.place).flatMap(p=>p.rod?[p.rod.box]:p.cells.map(c=>c.box));
    if(!boxes.length)return {center:[0,0,0],size:[7,7,7],floor:-.5};
@@ -88,15 +134,18 @@
    const circle=(t,r)=>[Math.cos(t)*r,Math.sin(t)*r];
    const crossRadius=(t,r)=>Math.min(r/Math.max(Math.abs(Math.cos(t)),Math.abs(Math.sin(t))),r*.42/Math.min(Math.max(1e-9,Math.abs(Math.cos(t))),Math.max(1e-9,Math.abs(Math.sin(t)))));
    const N=[12,16,24,32].includes(segments)?segments:32;
-   function ring(cx,outer,inner,half){
-     for(let i=0;i<N;i++){
-       const ta=i*2*Math.PI/N,tb=(i+1)*2*Math.PI/N;
-       const coord=(t,fn)=>{const p=fn(t);return [p[0]+cx,p[1]];};
+   function ring(cx,outer,inner,half,{count=N,cy=0,cz=0,direction=Z}={}){
+     const along=defaultAlong(direction);
+     const world=v=>add([cx,cy,cz],transform(v,along,direction));
+     const pos=(xy,z)=>world([xy[0],xy[1],z]);
+     for(let i=0;i<count;i++){
+       const ta=i*2*Math.PI/count,tb=(i+1)*2*Math.PI/count;
+       const coord=(t,fn)=>fn(t);
        const a=coord(ta,outer),b=coord(tb,outer),c=coord(tb,inner),d=coord(ta,inner);
-       quad(plane(a,half),plane(b,half),plane(c,half),plane(d,half));
-       quad(plane(d,-half),plane(c,-half),plane(b,-half),plane(a,-half));
-       quad(plane(a,-half),plane(b,-half),plane(b,half),plane(a,half));
-       quad(plane(d,-half),plane(d,half),plane(c,half),plane(c,-half));
+       quad(pos(a,half),pos(b,half),pos(c,half),pos(d,half));
+       quad(pos(d,-half),pos(c,-half),pos(b,-half),pos(a,-half));
+       quad(pos(a,-half),pos(b,-half),pos(b,half),pos(a,half));
+       quad(pos(d,-half),pos(d,half),pos(c,half),pos(c,-half));
      }
    }
    function shaft(len,shape,z0=0){
@@ -106,17 +155,55 @@
        tri([0,0,hi],plane(a,hi),plane(b,hi));tri([0,0,lo],plane(b,lo),plane(a,lo));
      }
    }
+   function box(center,half){
+     const v=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(p=>add(center,p.map((v,i)=>v*half[i])));
+     for(const f of [[0,3,2,1],[4,5,6,7],[0,1,5,4],[3,7,6,2],[0,4,7,3],[1,2,6,5]])quad(...f.map(i=>v[i]));
+   }
+   function rodX(x0,x1,r){
+     for(let i=0;i<N;i++){
+       const a=circle(i*2*Math.PI/N,r),b=circle((i+1)*2*Math.PI/N,r);
+       const lo=p=>[x0,p[0],p[1]],hi=p=>[x1,p[0],p[1]];
+       quad(lo(a),lo(b),hi(b),hi(a));tri([x0,0,0],lo(b),lo(a));tri([x1,0,0],hi(a),hi(b));
+     }
+   }
+   const round=t=>circle(t,.30),crossHole=t=>circle(t,crossRadius(t,.30));
+   const square=t=>circle(t,Math.min(.5/Math.max(.000001,Math.abs(Math.cos(t))),.5/Math.max(.000001,Math.abs(Math.sin(t)))));
    if(def.kind==='beam'){
      for(let i=0;i<def.holes;i++){
        const outer=t=>{const x=Math.cos(t),y=Math.sin(t);const rounded=(i===0&&x<0)||(i===def.holes-1&&x>0);const r=rounded?.47:Math.min(.5/Math.max(.000001,Math.abs(x)),.47/Math.max(.000001,Math.abs(y)));return circle(t,r);};
        const inner=t=>circle(t,def.portTypes[i]==='cross'?crossRadius(t,.30):.30);
        ring(i,outer,inner,.45);
      }
+   }else if(def.kind==='frame'){
+     for(const p of def.ports)ring(p.center[0],square,round,.5,{cy:p.center[1],direction:p.axis});
+   }else if(def.kind==='gear'){
+     const n=def.teeth,root=Math.max(.38,def.pitchRadius-.14);
+     const tooth=t=>{const phase=Math.round(t/(2*Math.PI)*n*6)%6;return circle(t,[0,5].includes(phase)?root:[1,4].includes(phase)?def.pitchRadius:def.radius);};
+     ring(0,tooth,crossHole,.45,{count:n*6});
+   }else if(def.kind==='wheel'){
+     ring(0,t=>circle(t,def.radius),crossHole,def.depth/2,{count:Math.max(N,32)});
+     // Raised rim lip, centre hub remains visibly axle-keyed.
+     ring(0,t=>circle(t,def.radius),t=>circle(t,def.radius*.83),def.depth/2+.035,{count:Math.max(N,32)});
+   }else if(def.kind==='tyre'){
+     ring(0,t=>circle(t,def.radius*(Math.round(t/(2*Math.PI)*48)%2?.994:1)),t=>circle(t,def.innerRadius),def.depth/2,{count:48});
+   }else if(def.kind==='shock'){
+     ring(0,t=>circle(t,.46),round,.45);ring(def.eyeSpan,t=>circle(t,.46),round,.45);
+     rodX(.35,def.eyeSpan-.35,.19);rodX(.42,2.2,.35);
+     // Helical spring represented by eight-sided swept wire along the shock's X axis.
+     const coils=9,steps=coils*12,R=.34,wire=.065,start=1.1,end=def.eyeSpan-.65;
+     function coil(i,k){const t=i/steps*coils*2*Math.PI,psi=k/8*2*Math.PI;return [start+(end-start)*i/steps+wire*Math.sin(psi),(R+wire*Math.cos(psi))*Math.cos(t),(R+wire*Math.cos(psi))*Math.sin(t)];}
+     for(let i=0;i<steps;i++)for(let k=0;k<8;k++)quad(coil(i,k),coil(i+1,k),coil(i+1,(k+1)%8),coil(i,(k+1)%8));
+   }else if(def.kind==='rack'){
+     box([0,-.12,0],[def.length/2,.29,.44]);for(let i=0;i<10;i++)box([-1.8+i*.4,.24,0],[.12,.14,.43]);
+   }else if(def.kind==='link'){
+     ring(-(def.length-1)/2,t=>circle(t,.43),t=>circle(t,.28),.32);
+     ring((def.length-1)/2,t=>circle(t,.43),t=>circle(t,.28),.32);
+     rodX(-(def.length-1)/2+.35,(def.length-1)/2-.35,.15);
    }else if(def.kind==='bush'){ring(0,t=>circle(t,.47),t=>circle(t,crossRadius(t,.30)),.45);}
    else if(def.kind==='pin'){shaft(1.94,t=>circle(t,.25));shaft(.15,t=>circle(t,.36));shaft(.12,t=>circle(t,.29),.83);shaft(.12,t=>circle(t,.29),-.83);}
    else if(def.kind==='axle'){shaft(def.length-.05,t=>circle(t,crossRadius(t,.29)));}
    else throw Error('No nominal mesh for '+def.id);
    return {positions:new Float32Array(vs),normals:new Float32Array(ns)};
  }
- return Object.freeze({nominal,MAX,AXES,add,sub,mul,dot,cross,norm,copy,clean,validate,create,rotate,move,snap,bom,snapshot,restore,bounds,mesh});
+ return Object.freeze({nominal,placeable,MAX,AXES,add,sub,mul,dot,cross,norm,copy,clean,validate,create,rotate,move,snap,bom,snapshot,restore,bounds,mesh,example});
 });
