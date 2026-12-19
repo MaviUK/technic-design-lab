@@ -2,7 +2,7 @@
 (() => {
  const C=TechnicConnections,P=TechnicParts, f=document.querySelector('#connection-form');
  const q=s=>document.querySelector(s);
- let latest=null;
+ let latest=null,lastParameters=null;
  q('#beam-options').innerHTML=P.catalog.filter(p=>p.kind==='beam'&&p.portTypes.every(t=>t==='round')).map(p=>'<option value="'+p.id+'" '+(p.id==='32524'?'selected':'')+'>'+p.holes+' holes · '+p.id+'</option>').join('');
  q('#axle-options').innerHTML=P.catalog.filter(p=>p.kind==='axle').map(p=>'<option value="'+p.id+'" '+(p.id==='3705'?'selected':'')+'>'+p.length+'L · '+p.id+'</option>').join('');
  function draw(){
@@ -42,6 +42,7 @@
   try {
    q('#connection-error').textContent='';
    latest=isBeam?C.beamCoupon({beam:a.beam,pin:a.pin,index:Number(idx.value)-1,offset:a.offset,secondPin:a.second==='yes'}):C.axleCoupon({axle:a.axle,offset:a.offset});
+   lastParameters={...a,index:idx.value};
    const v=latest.validation;
    q('#connection-metrics').innerHTML=metric('Parts',v.partCount)+metric('Mates',v.mates.length)+metric('Groups',v.components.length)+metric('Issues',v.issues.length);
    const badge=q('#connection-badge');badge.textContent=v.ok?'Nominal checks passed':'Invalid arrangement';badge.className='badge'+(v.ok?'':' warn');
@@ -51,11 +52,12 @@
    q('#connection-mates').innerHTML=v.mates.map(m=>'<tr><td>'+m.shaft+'</td><td>'+m.host+' / '+(m.port+1)+'</td><td>'+m.type+'</td></tr>').join('')||'<tr><td colspan="3">None</td></tr>';
    q('#connection-bom').innerHTML=latest.bom.map(b=>'<tr><td>'+b.name+'</td><td>'+b.id+'</td><td>'+b.quantity+'</td></tr>').join('');
    q('#download-connection').disabled=false;draw();
-  }catch(e){q('#connection-error').textContent=e.message;latest=null;q('#download-connection').disabled=true;q('#connection-metrics').innerHTML='';q('#connection-mates').innerHTML='';q('#connection-bom').innerHTML='';q('#connection-report').replaceChildren();q('#connection-badge').textContent='Invalid input';q('#connection-badge').className='badge warn';canvasFor('#connection-canvas');}
+  }catch(e){q('#connection-error').textContent=e.message;latest=null;lastParameters=null;q('#download-connection').disabled=true;q('#connection-metrics').innerHTML='';q('#connection-mates').innerHTML='';q('#connection-bom').innerHTML='';q('#connection-report').replaceChildren();q('#connection-badge').textContent='Invalid input';q('#connection-badge').className='badge warn';canvasFor('#connection-canvas');}
  }
  f.addEventListener('submit',e=>{e.preventDefault();populate();});
  f.addEventListener('change',populate);
  q('#download-connection').onclick=()=>{if(latest)download('connection-assembly.json',JSON.stringify(latest,null,2),'application/json');};
  window.updateConnections=populate;
+ window.connectionDesignSnapshot=()=>latest&&lastParameters?{kind:'custom',parameters:{...lastParameters},result:latest,parts:latest.bom}:null;
  window.addEventListener('resize',()=>{if(!q('#connections').classList.contains('hidden'))draw();});
 })();
