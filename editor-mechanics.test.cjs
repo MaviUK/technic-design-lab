@@ -6,6 +6,7 @@ for (const mode of ['pin','gear','rolling']){
  assert.ok(v.ok,mode+' '+JSON.stringify(v.issues));assert.equal(v.components.length,1);
  assert.deepEqual(M.restore(M.snapshot(model)),model);
 }
+assert(M.example('rolling').filter(p=>P.byId[p.part].kind==='axle').every(p=>p.axis[1]===0 && p.position[1]===0));
 const driver=M.create('a','10928'),driven=M.create('b','3648b',[10,0,0]);
 const gear=M.snap(driven,driver);assert.deepEqual(gear.position,[2,0,0]);
 assert.equal(C.validateAssembly([driver,gear]).mates[0].ratio,3);

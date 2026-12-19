@@ -115,7 +115,8 @@
          result.push(rim,snap(create('tyre-'+i+'-'+side,'30648'),rim));
        }
      }
-     return result;
+     // Lay the rolling chassis flat, with axle axes horizontal and tyres vertical.
+     return result.map(p=>clean({...rotate(p,0),position:[p.position[0],-p.position[2]||0,p.position[1]]}));
    }
    throw Error('Unknown example.');
  }
