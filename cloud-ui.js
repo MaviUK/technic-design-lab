@@ -63,7 +63,7 @@
     q('#catalog-count').textContent=total.toLocaleString('en-GB')+(total===1?' part':' parts')+(catalogueReady?'':' · offline prototype');
     q('#catalog-page').textContent=(page+1)+' / '+pages;
     q('#catalog-prev').disabled=page===0;q('#catalog-next').disabled=page+1>=pages;
-    const grid=q('#parts');grid.replaceChildren();
+    const grid=q('#parts');window.LDrawPreview?.reset();grid.replaceChildren();
     if(!matches.length){grid.append(node('div','No matching parts. Try a different search or filter.','empty-state'));return;}
     for(const p of (catalogueReady?matches:matches.slice(page*pageSize,(page+1)*pageSize))) {
       const card=node('article',null,'panel db-card'), model=local.get(p.part_id);
@@ -83,7 +83,7 @@
       else if(model?.geometryStatus==='preview')card.append(node('span','Visual only — attachments unmodelled','badge warn'));
       if(p.catalogue_status==='source_matched')card.append(button('Inventory quantity',()=>openInventory(p)));
       if(['nominal','preview'].includes(model?.geometryStatus)&&window.TechnicEditor)card.append(button('Use in 3D builder',()=>window.TechnicEditor.selectFromCatalogue(p.part_id)));
-      grid.append(card);
+      grid.append(card);window.LDrawPreview?.attach(card,p);
     }
   }
   function cacheRows(rows){
@@ -302,6 +302,7 @@
     if(tab==='inventory'){renderInventory();void loadCatalogue();if(session?.user)void loadPrivate();}
     if(tab==='saved'){renderSaved();if(session?.user)void loadPrivate();}
   },loadCatalogue,
+    async ldrawBundle(id){if(!db)throw Error('Cloud unavailable');return checked(db.from('part_ldraw_assets').select('bundle_base64,compressed_bytes').eq('model_id',id).single());},
     editorColours(part){return [...(colourByPart.get(part)||[])].filter(id=>id!==-1&&id!==9999).map(id=>byColour.get(id)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));},
     editorColour(key){return colourInfo(key);},
     editorSignedIn(){return !!session?.user;},

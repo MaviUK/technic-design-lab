@@ -44,3 +44,11 @@
 .editor-results td{white-space:normal}.editor-results table{width:100%;font-size:12px}.editor-results td:nth-child(3),.editor-results td:nth-child(4){text-align:right}
 @media(max-width:1100px){.editor-layout{grid-template-columns:190px minmax(0,1fr)}.editor-inspector{grid-column:1/-1}.editor-properties{grid-template-columns:1fr 1fr}.editor-inspector .editor-piece-section{grid-column:1/-1}}
 @media(max-width:640px){.editor-layout{grid-template-columns:1fr}.editor-stage{grid-row:1}.editor-library,.editor-inspector{grid-column:1}.editor-viewport{height:350px}.editor-part-list{max-height:210px;grid-template-columns:1fr 1fr}.editor-properties{grid-template-columns:1fr}.editor-results{grid-template-columns:1fr}.editor-camera{left:7px;right:7px;top:7px}.editor-camera button{padding:5px 7px;font-size:11px}.editor-stage-footer{font-size:11px}.editor-top h2{font-size:19px}.editor-actions button{font-size:12px;padding:8px}.editor-part{grid-template-columns:34px minmax(0,1fr)}.editor-part-thumb{width:34px}.editor-part-thumb svg{width:32px}}
+
+/* Actual LDraw geometry thumbnails and single-part inspection. */
+.ldraw-thumb{aspect-ratio:8/5;background:#eff3f2;border-radius:8px;display:block;overflow:hidden}
+.ldraw-thumb.ready{display:block}.ldraw-thumb canvas{width:100%;height:100%;display:block}
+.db-card .ldraw-open{margin-top:0}.ldraw-dialog{width:min(700px,calc(100vw - 28px));max-width:700px}
+.ldraw-dialog canvas{width:100%;height:auto;background:#eff3f2;border-radius:10px;display:block;touch-action:none;cursor:grab}
+.ldraw-dialog .modal-title h2{font-size:17px;max-width:80%;overflow-wrap:anywhere}
+.ldraw-controls{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.ldraw-controls .ghost{font-size:12px;flex:1}
