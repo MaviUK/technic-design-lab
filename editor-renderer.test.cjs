@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const M=require('./editor-model'),P=require('./parts');
 let fills=0,strokes=0,queued=[];
-const ctx={setTransform(){},fillRect(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){fills++;},stroke(){strokes++;}};
+const ctx={setTransform(){},fillRect(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){fills++;},stroke(){strokes++;},getImageData(x,y,w,h){return {data:new Uint8ClampedArray(w*h*4)};},putImageData(image){fills+=image.data.some(v=>v!==0)?10:0;}};
 const canvas={width:0,height:0,getContext(type){return type==='2d'?ctx:null;},getBoundingClientRect(){return {width:600,height:400,left:0,top:0};}};
 const scope={TechnicEditorModel:M,TechnicParts:P,devicePixelRatio:1,requestAnimationFrame(fn){queued.push(fn);return queued.length;}};scope.window=scope;
 vm.createContext(scope);vm.runInContext(fs.readFileSync('editor-renderer.js','utf8'),scope);

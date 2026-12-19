@@ -5,11 +5,11 @@
  const {add,sub,mul,dot,cross,norm}=M;
 
  // Orthographic software renderer for environments without hardware WebGL.
- // Faces are depth-sorted; intersections may show painter-order artefacts.
+ // Per-pixel software depth buffer keeps occluding surfaces and bores coherent.
  function makeSoftwareRenderer(canvas,onError){
-   const ctx=canvas.getContext('2d');if(!ctx)throw Error('3D graphics unavailable. Position controls are still usable.');
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('3D graphics unavailable. Position controls are still usable.');
    const cache=new Map(),camera={yaw:.75,pitch:.62,center:[0,0,0],scale:40};
-   let current=[],selected=null,colourFor=()=>[.49,.58,.64],sceneBounds=M.bounds([]),frame=0,faces=[],dimensions=null;
+   let current=[],selected=null,colourFor=()=>[.49,.58,.64],sceneBounds=M.bounds([]),frame=0,pickBuffer=null,pixelWidth=0,pixelHeight=0;
    function basis(){
      const {yaw,pitch}=camera,forward=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],right=[Math.cos(yaw),0,-Math.sin(yaw)];
      return {forward,right,up:cross(forward,right)};
@@ -17,7 +17,7 @@
    function getMesh(id){if(!cache.has(id))cache.set(id,M.mesh(P.byId[id],16));return cache.get(id);}
    function render(){
      const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(w<1||h<1)return;
-     dimensions={w,h};const dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+     const dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1000000/(w*h))),pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
      if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#132023';ctx.fillRect(0,0,w,h);
      const b=basis(),scale=camera.scale,light=norm(add(add(b.forward,mul(b.up,.8)),mul(b.right,-.5)));
@@ -27,8 +27,25 @@
      function line(a,b,colour){const p=project(a),q=project(b);ctx.strokeStyle=colour;ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();}
      for(let n=-Math.ceil(range/step);n<=Math.ceil(range/step);n++){const t=n*step;line([cx+t,y,cz-range],[cx+t,y,cz+range],'#294247');line([cx-range,y,cz+t],[cx+range,y,cz+t],'#294247');}
      line([cx-range,y,cz],[cx+range,y,cz],'#a64a3b');line([cx,y,cz-range],[cx,y,cz+range],'#407bc3');
-     faces=[];
-     for(const p of current){
+     // Preserve the drawn grid and rasterise triangles directly into the image.
+     const image=ctx.getImageData(0,0,pw,ph),pixels=image.data,depth=new Float32Array(pw*ph);
+     depth.fill(-Infinity);pickBuffer=new Uint16Array(pw*ph);pixelWidth=pw;pixelHeight=ph;
+     function raster(a,b,c,col,id){
+       const ax=a[0]*dpr,ay=a[1]*dpr,bx=b[0]*dpr,by=b[1]*dpr,cx=c[0]*dpr,cy=c[1]*dpr;
+       const area=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(area)<1e-8)return;
+       const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(pw-1,Math.ceil(Math.max(ax,bx,cx))),y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(ph-1,Math.ceil(Math.max(ay,by,cy)));
+       if(x0>x1||y0>y1)return;
+       const inv=1/area,waX=(by-cy)*inv,waY=(cx-bx)*inv,wbX=(cy-ay)*inv,wbY=(ax-cx)*inv;
+       for(let y=y0;y<=y1;y++){
+         let wa=waX*(x0+.5-cx)+waY*(y+.5-cy),wb=wbX*(x0+.5-cx)+wbY*(y+.5-cy),index=y*pw+x0;
+         for(let x=x0;x<=x1;x++,index++,wa+=waX,wb+=wbX){
+           const wc=1-wa-wb;if(wa<-.000001||wb<-.000001||wc<-.000001)continue;
+           const z=wa*a[2]+wb*b[2]+wc*c[2];if(z<=depth[index])continue;
+           depth[index]=z;pickBuffer[index]=id;const k=index*4;pixels[k]=col[0];pixels[k+1]=col[1];pixels[k+2]=col[2];pixels[k+3]=255;
+         }
+       }
+     }
+     for(let partIndex=0;partIndex<current.length;partIndex++){const p=current[partIndex];
        const mesh=getMesh(p.part),ax=p.along,az=p.axis,ay=cross(az,ax),origin=project(p.position),base=colourFor(p);
        const rx=ax.map((_,i)=>dot([ax,ay,az][i],b.right)*scale),ry=ax.map((_,i)=>-dot([ax,ay,az][i],b.up)*scale),rz=ax.map((_,i)=>dot([ax,ay,az][i],b.forward));
        const lf=[dot(ax,light),dot(ay,light),dot(az,light)];
@@ -40,12 +57,10 @@
          if(points.every(q=>q[0]<-1)||points.every(q=>q[0]>w+1)||points.every(q=>q[1]<-1)||points.every(q=>q[1]>h+1))continue;
          const shade=.62+.38*Math.max(0,nx*lf[0]+ny*lf[1]+nz*lf[2]);
          const color=base.map((v,j)=>Math.round(255*(p.id===selected?(v*shade*.73+[.46,.98,.82][j]*.27):v*shade)));
-         faces.push({points,depth:(points[0][2]+points[1][2]+points[2][2])/3,id:p.id,color:'rgb('+color.join(',')+')'});
+         raster(points[0],points[1],points[2],color,partIndex+1);
        }
      }
-     faces.sort((a,b)=>a.depth-b.depth);
-     ctx.lineWidth=.35;
-     for(const face of faces){const [a,b,c]=face.points;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();ctx.fillStyle=face.color;ctx.fill();ctx.strokeStyle=face.color;ctx.stroke();}
+     ctx.putImageData(image,0,0);
    }
    function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();});}
    function setScene(p,id,getColour){current=p;selected=id;colourFor=getColour;sceneBounds=M.bounds(p);schedule();}
@@ -55,11 +70,10 @@
    function zoom(f){camera.scale=Math.max(.2,Math.min(180,camera.scale*f));schedule();}
    function view(which){const angles={iso:[.75,.62],front:[0,0],side:[Math.PI/2,0],top:[0,Math.PI/2-0.00001]};[camera.yaw,camera.pitch]=angles[which]||angles.iso;schedule();}
    function pick(x,y){
-     render();const r=canvas.getBoundingClientRect(),pt=[x-r.left,y-r.top];
-     const side=(p,a,b)=>(p[0]-b[0])*(a[1]-b[1])-(a[0]-b[0])*(p[1]-b[1]);
-     for(let i=faces.length-1;i>=0;i--){const f=faces[i],[a,b,c]=f.points;if(Math.abs(side(a,b,c))<.00001)continue;
-       const signs=[side(pt,a,b),side(pt,b,c),side(pt,c,a)];if(signs.every(v=>v>=0)||signs.every(v=>v<=0))return f.id;}
-     return null;
+     render();const r=canvas.getBoundingClientRect();
+     if(!pickBuffer||x<r.left||x>=r.left+r.width||y<r.top||y>=r.top+r.height)return null;
+     const px=Math.floor((x-r.left)*pixelWidth/r.width),py=Math.floor((y-r.top)*pixelHeight/r.height);
+     return current[pickBuffer[py*pixelWidth+px]-1]?.id||null;
    }
    return {setScene,fit,pick,orbit,pan,zoom,view,schedule,mode:'software'};
  }
