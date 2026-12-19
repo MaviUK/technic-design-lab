@@ -34,7 +34,10 @@ const mock=String.raw`
  }
  window.supabase={createClient:()=>({
   from:table=>new Query(table),
-  rpc:async(name,p)=>{if(name!=='save_technic_design')return {error:{message:'Unexpected RPC'}};const id='fake-'+(++seq),user_id=session.user.id;designs.push({id,user_id,name:p.p_name,kind:p.p_kind,parameters:p.p_parameters,result:p.p_result,engine_version:p.p_engine_version,created_at:new Date().toISOString(),validation_status:'concept_only'});designParts.push(...p.p_parts.map(part=>({...part,user_id,design_id:id})));return {data:id,error:null};},
+  rpc:async(name,p={})=>{
+    if(name==='catalogue_filters')return {data:{categories:[...new Set(parts.map(r=>r.source_category))].sort(),colours},error:null};
+    if(name==='catalogue_page'){const q=(p.p_query||'').toLowerCase();const rows=parts.filter(r=>(!p.p_ids||p.p_ids.includes(r.part_id))&&(!p.p_category||p.p_category===r.source_category)&&(p.p_colour_id==null||combos.some(c=>c.part_id===r.part_id&&c.colour_id===p.p_colour_id))&&q.split(/\s+/).every(w=>[r.part_id,r.name,r.source_category,r.category].join(' ').toLowerCase().includes(w))).sort((a,b)=>(b.part_id===q)-(a.part_id===q)||a.name.localeCompare(b.name)||a.part_id.localeCompare(b.part_id));return {data:{total:rows.length,rows:rows.slice(p.p_offset||0,(p.p_offset||0)+(p.p_limit||40)).map(r=>({...r,colour_ids:combos.filter(c=>c.part_id===r.part_id).map(c=>c.colour_id)}))},error:null};}
+    if(name!=='save_technic_design')return {error:{message:'Unexpected RPC'}};const id='fake-'+(++seq),user_id=session.user.id;designs.push({id,user_id,name:p.p_name,kind:p.p_kind,parameters:p.p_parameters,result:p.p_result,engine_version:p.p_engine_version,created_at:new Date().toISOString(),validation_status:'concept_only'});designParts.push(...p.p_parts.map(part=>({...part,user_id,design_id:id})));return {data:id,error:null};},
   auth:{onAuthStateChange(fn){listener=fn;queueMicrotask(()=>fn('INITIAL_SESSION',session));return {};},async signInWithPassword({email}){session={user:{email,id:'fake-user'}};listener?.('SIGNED_IN',session);return {data:{session},error:null};},async signUp(){return {data:{session:null},error:null};},async signOut(){session=null;listener?.('SIGNED_OUT',null);return {error:null};}}
  })};
 })();
@@ -57,10 +60,13 @@ async function main(){
    await page.locator('[data-tab=catalog]').click();
    await page.waitForFunction(()=>document.querySelector('#catalog-count').textContent.includes('1,103'));
    await page.locator('#catalog-search').fill('2780');
+   await page.waitForFunction(()=>document.querySelector('#catalog-count').textContent.startsWith('1 part'));
    assert.equal(await page.locator('#parts .db-card').count(),1);
    await page.locator('#catalog-colour').selectOption('1');
+   await page.waitForFunction(()=>document.querySelector('#catalog-count').textContent.startsWith('0 parts'));
    assert.equal(await page.locator('#parts .db-card').count(),0);
    await page.locator('#catalog-colour').selectOption('0');
+   await page.waitForFunction(()=>document.querySelector('#catalog-count').textContent.startsWith('1 part'));
    assert.equal(await page.locator('#parts .db-card').count(),1);
    await page.getByRole('button',{name:'Inventory quantity',exact:true}).click();
    await page.locator('#auth-form [name=email]').fill('test@example.invalid');

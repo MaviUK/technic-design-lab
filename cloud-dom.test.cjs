@@ -28,7 +28,7 @@ async function main(){
  vm.createContext(scope);vm.runInContext(mock,scope);vm.runInContext(fs.readFileSync(require.resolve('./cloud-ui.js'),'utf8'),scope);
  const wait=async(pred)=>{for(let i=0;i<100;i++){if(pred())return;await new Promise(r=>setTimeout(r,5));}throw Error('Timeout');};
  await wait(()=>q('#cloud-state').textContent==='Supabase connected');
- assert.match(q('#catalog-count').textContent,/1,103/);
+ assert.match(q('#catalog-count').textContent,/1,103/);assert.equal(q('#parts').children.length,40);await q('#catalog-next').onclick();assert.match(q('#catalog-page').textContent,/^2 /);assert.equal(q('#parts').children.length,40);
  q('#catalog-search').value='2780';await q('#catalog-search').emit('input');
  assert.equal(q('#parts').children.length,1);
  q('#catalog-colour').value='1';await q('#catalog-colour').emit('change');assert.match(q('#catalog-count').textContent,/^0 /);

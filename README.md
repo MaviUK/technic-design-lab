@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.5 (mechanical 3D builder + Supabase)
+# Technic Design Lab — v0.6 (BrickLink catalogue + mechanical 3D builder)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -9,13 +9,13 @@ The configured project uses a public **publishable** key, not a service-role key
 When hosting, set the actual HTTPS host as the Supabase Authentication Site URL and add its exact redirect URL to the allowed redirect list before testing signup/confirmation. Email confirmation is still controlled by Supabase settings. Production: https://papaya-otter-4fdc06.netlify.app/ (configured authentication site and exact redirect).
 
 ## Cloud integration
-- Search 2,370 source-matched parts, plus one legacy engineering ID, from a January 2026 Rebrickable snapshot; browse categories and recorded colour combinations.
-- 275 colour definitions and 9,922 recorded LEGO element IDs (6,895 distinct part-colour combinations). Some parts have no recorded elements in the source; colour availability is incomplete.
+- Search the complete official BrickLink parts export from 19 December 2026 (97,614 unique entries); browse categories, alternate IDs, recorded weights/dimensions and known colour combinations. Searches use server-side pagination. Original Rebrickable-only IDs remain available by exact ID and in existing designs.
+- The BrickLink export contains 215 colour references, 1,232 category definitions and 111,523 part-colour-code rows. Original Rebrickable colour IDs and 9,922 element records remain for saved designs. Identical case-insensitive colour names are matched to existing internal IDs; other named colours get distinct internal IDs. The historic colour key prefix rb: remains stable for saved designs, including newly added colours. The Not Applicable entry has no RGB or selectable colour. Element codes are not a complete colour-availability guarantee.
 - Email/password sign-in, signup and sign-out. Personal quantities and notes stored by part and colour, with a distinct unspecified-colour option.
 - Save/open/download/delete private gear trains, chassis briefs and connection assemblies. The database creates the saved design and BOM atomically using the caller's access rights. Saved results default to concept-only; there are no generated physical building steps yet.
 - The original gear and chassis planners retain their limited calculation models. Supabase geometry metadata also records all 42 editor models and distinguishes nominal connections from visual-only models. Catalogue descriptions and nominal geometry metadata are not physically verified. Generic gear ID 3648 is retained for compatibility and labelled as an alias rather than a canonical source match.
 
-Database migrations under `supabase/migrations/` match the migrations already applied to the configured project. Do not reapply them manually against that live project. The bulk catalogue data is already loaded in Supabase; it is not duplicated in the repository. Attribution: Rebrickable CSV snapshot mirrored by [CanardConfit/lego-inventory-tool](https://github.com/CanardConfit/lego-inventory-tool/tree/main/data/rebrickable), committed January 23, 2026.
+Database migrations under `supabase/migrations/` match the migrations already applied to the configured project. Do not reapply them manually against that live project. The raw official exports live in the non-exposed bricklink_import schema, with source counts and SHA-256 manifest; scripts/promote-bricklink.sql is the validated data promotion, not a standalone reimport. The source files are not committed to Git. BrickLink reuse permission is confirmed by the project owner. Original supplemental data attribution: Rebrickable CSV snapshot mirrored by [CanardConfit/lego-inventory-tool](https://github.com/CanardConfit/lego-inventory-tool/tree/main/data/rebrickable), committed January 23, 2026.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.

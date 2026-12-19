@@ -19,7 +19,7 @@
   const local = new Map(TechnicParts.catalog.map(p => [p.id,p]));
   const fallback = TechnicParts.catalog.map(p=>({part_id:p.id,name:p.name,category:p.kind,source_category:pretty(p.kind),catalogue_status:p.id==='3648'?'legacy_alias':'prototype',material:null}));
   let catalogue=fallback, byPart=new Map(fallback.map(p=>[p.part_id,p])), colourList=[], byColour=new Map(), colourByPart=new Map(), catalogueReady=false;
-  let page=0, pageSize=40, loadPromise=null;
+  let page=0, pageSize=40, loadPromise=null, pageTotal=0, pageRequest=0, categoriesFromServer=[];
   let session=null, authEpoch=0, inventory=[], designs=[], privateLoading=false,privateRequest=0,inventoryLoaded=false;
   let editingPart=null, pendingDesign=null;
   const cfg=window.TECHNIC_CLOUD;
@@ -40,18 +40,17 @@
   }
   function fillFilters() {
     const category=q('#catalog-category'), colour=q('#catalog-colour'), oldCat=category.value, oldColour=colour.value;
-    const categories=[...new Set(catalogue.map(p=>p.source_category||pretty(p.category)))].sort();
+    const categories=catalogueReady?categoriesFromServer:[...new Set(catalogue.map(p=>p.source_category||pretty(p.category)))].sort();
     category.replaceChildren(option('','All categories'),...categories.map(c=>option(c,c)));
     category.value=categories.includes(oldCat)?oldCat:'';
-    const usedColours=new Set([...colourByPart.values()].flatMap(ids=>[...ids]));
-    const knownColours=colourList.filter(c=>c.colour_id!==-1&&c.colour_id!==9999&&usedColours.has(c.colour_id)).sort((a,b)=>a.name.localeCompare(b.name));
+    const knownColours=colourList.filter(c=>c.colour_id!==-1&&c.colour_id!==9999).sort((a,b)=>a.name.localeCompare(b.name));
     colour.replaceChildren(option('','All colours'),...knownColours.map(c=>option(c.colour_id,c.name)));
     colour.value=knownColours.some(c=>String(c.colour_id)===oldColour)?oldColour:'';
   }
   function renderCatalogue() {
     const search=q('#catalog-search').value.trim().toLowerCase(), words=search.split(/\s+/).filter(Boolean);
     const cat=q('#catalog-category').value,col=q('#catalog-colour').value,nominal=q('#catalog-nominal').checked;
-    const matches=catalogue.filter(p=>{
+    const matches=catalogueReady?catalogue:catalogue.filter(p=>{
       if(catalogueReady&&p.catalogue_status==='legacy_alias'&&!(search===p.part_id||nominal))return false;
       if(cat&&(p.source_category||pretty(p.category))!==cat)return false;
       if(col&&!colourByPart.get(p.part_id)?.has(Number(col)))return false;
@@ -59,16 +58,23 @@
       const hay=[p.part_id,p.name,p.source_category,p.category,p.material].filter(Boolean).join(' ').toLowerCase();
       return words.every(w=>hay.includes(w));
     }).sort((a,b)=>a.part_id===search?-1:b.part_id===search?1:a.name.localeCompare(b.name)||a.part_id.localeCompare(b.part_id));
-    const pages=Math.max(1,Math.ceil(matches.length/pageSize)); page=Math.max(0,Math.min(page,pages-1));
-    q('#catalog-count').textContent=matches.length.toLocaleString('en-GB')+(matches.length===1?' part':' parts')+(catalogueReady?'':' · offline prototype');
+    const total=catalogueReady?pageTotal:matches.length;
+    const pages=Math.max(1,Math.ceil(total/pageSize)); page=Math.max(0,Math.min(page,pages-1));
+    q('#catalog-count').textContent=total.toLocaleString('en-GB')+(total===1?' part':' parts')+(catalogueReady?'':' · offline prototype');
     q('#catalog-page').textContent=(page+1)+' / '+pages;
     q('#catalog-prev').disabled=page===0;q('#catalog-next').disabled=page+1>=pages;
     const grid=q('#parts');grid.replaceChildren();
     if(!matches.length){grid.append(node('div','No matching parts. Try a different search or filter.','empty-state'));return;}
-    for(const p of matches.slice(page*pageSize,(page+1)*pageSize)) {
+    for(const p of (catalogueReady?matches:matches.slice(page*pageSize,(page+1)*pageSize))) {
       const card=node('article',null,'panel db-card'), model=local.get(p.part_id);
       card.append(node('span',p.part_id,'part-code'),node('h3',p.name),node('p',p.source_category||pretty(p.category),'db-meta'));
       if(p.material)card.append(node('p',p.material,'db-meta'));
+      if(p.bricklink_category_id!=null){
+        const details=[p.bricklink_weight_grams!=null?p.bricklink_weight_grams+' g':null,p.bricklink_dimensions&&!p.bricklink_dimensions.includes('?')?p.bricklink_dimensions+' (catalogue dimensions)':null].filter(Boolean);
+        if(details.length)card.append(node('p',details.join(' · '),'db-meta'));
+        if(p.bricklink_alternate_ids)card.append(node('p','Alternate IDs: '+p.bricklink_alternate_ids,'db-meta'));
+        const link=node('a','View on BrickLink','db-meta');link.href='https://www.bricklink.com/v2/catalog/catalogitem.page?P='+encodeURIComponent(p.part_id);link.target='_blank';link.rel='noopener noreferrer';card.append(link);
+      }
       const known=[...(colourByPart.get(p.part_id)||[])].filter(id=>id!==-1&&id!==9999);
       card.append(node('p',known.length?known.length+' catalogued '+(known.length===1?'colour':'colours'):'Colour data unavailable','db-meta'));
       if(p.catalogue_status==='legacy_alias')card.append(node('span','Generic prototype ID — choose a catalogued variant','badge warn'));
@@ -80,28 +86,45 @@
       grid.append(card);
     }
   }
+  function cacheRows(rows){
+    for(const p of rows){byPart.set(p.part_id,p);colourByPart.set(p.part_id,new Set(p.colour_ids||[]));}
+  }
+  async function fetchCatalogueRows(ids){
+    if(!ids.length)return;
+    for(let offset=0;offset<ids.length;offset+=100){
+      const data=await checked(db.rpc('catalogue_page',{p_ids:ids.slice(offset,offset+100),p_limit:100}));
+      cacheRows(data.rows||[]);
+    }
+  }
+  async function loadPage(){
+    if(!catalogueReady){renderCatalogue();return;}
+    const request=++pageRequest, cat=q('#catalog-category').value,col=q('#catalog-colour').value,nominal=q('#catalog-nominal').checked;
+    status('#catalog-message','Loading matching parts…');
+    try{
+      const data=await checked(db.rpc('catalogue_page',{p_query:q('#catalog-search').value.trim(),p_category:cat,p_colour_id:col===''?null:Number(col),p_ids:nominal?[...local.keys()]:null,p_offset:page*pageSize,p_limit:pageSize}));
+      if(request!==pageRequest)return;
+      catalogue=data.rows||[];pageTotal=Number(data.total)||0;
+      if(page>0&&page*pageSize>=pageTotal){page=Math.max(0,Math.ceil(pageTotal/pageSize)-1);return loadPage();}
+      cacheRows(catalogue);renderCatalogue();status('#catalog-message','');
+    }catch(e){if(request===pageRequest)status('#catalog-message','Catalogue search failed: '+err(e),true);}
+  }
   async function loadCatalogue(force=false) {
     if(loadPromise)return loadPromise;
     if(catalogueReady&&!force)return;
     if(!db){setCloudStatus('Offline');status('#catalog-message','Cloud unavailable. The local engineering parts are still available.',true);return;}
-    status('#catalog-message','Loading catalogue and colour records…');
+    status('#catalog-message','Loading catalogue filters…');
     q('#catalog-refresh').disabled=true;
     loadPromise=(async()=>{
       try {
-        const [parts,colours,combos]=await Promise.all([
-          allRows(()=>db.from('parts_catalogue').select('part_id,name,category,source_category,material,catalogue_status').order('part_id')),
-          allRows(()=>db.from('colours').select('colour_id,name,rgb,is_transparent').order('colour_id')),
-          allRows(()=>db.from('part_colours').select('part_id,colour_id').order('part_id').order('colour_id'))
-        ]);
-        if(!parts.length)throw Error('The remote catalogue is empty.');
-        catalogue=parts;byPart=new Map(parts.map(p=>[p.part_id,p]));colourList=colours;byColour=new Map(colours.map(c=>[c.colour_id,c]));
-        colourByPart=new Map();for(const row of combos){if(!colourByPart.has(row.part_id))colourByPart.set(row.part_id,new Set());colourByPart.get(row.part_id).add(row.colour_id);}
-        catalogueReady=true;setCloudStatus('Supabase connected',true);fillFilters();renderCatalogue();
-        status('#catalog-message','');
+        const filters=await checked(db.rpc('catalogue_filters'));
+        categoriesFromServer=filters.categories||[];colourList=filters.colours||[];byColour=new Map(colourList.map(c=>[c.colour_id,c]));
+        await fetchCatalogueRows([...local.keys()]);
+        catalogueReady=true;fillFilters();
+        await loadPage();setCloudStatus('Supabase connected',true);
         renderInventory();window.TechnicEditor?.cloudChange();
       } catch(e) {
         setCloudStatus(catalogueReady?'Previously loaded · offline':'Offline');
-        status('#catalog-message',catalogueReady?'Refresh failed. Showing the last loaded catalogue.':'Cloud catalogue unavailable: '+err(e)+'. Showing local engineering parts.',true);
+        status('#catalog-message','Cloud catalogue unavailable: '+err(e),true);
       } finally {q('#catalog-refresh').disabled=false;loadPromise=null;}
     })();
     return loadPromise;
@@ -155,7 +178,7 @@
         allRows(()=>db.from('designs').select('id,name,kind,created_at,engine_version,validation_status').eq('user_id',uid).order('created_at',{ascending:false}).order('id'))
       ]);
       if(authEpoch!==epoch||privateRequest!==request)return;
-      inventory=parts;designs=saved;inventoryLoaded=true;status('#inventory-message','');status('#saved-message','');renderInventory();renderSaved();window.TechnicEditor?.cloudChange();
+      await fetchCatalogueRows([...new Set(parts.map(p=>p.part_id))].filter(id=>!byPart.get(id)?.colour_ids));if(authEpoch!==epoch||privateRequest!==request)return;inventory=parts;designs=saved;inventoryLoaded=true;status('#inventory-message','');status('#saved-message','');renderInventory();renderSaved();window.TechnicEditor?.cloudChange();
     }catch(e){if(authEpoch===epoch&&privateRequest===request){status('#inventory-message',err(e),true);status('#saved-message',err(e),true);}}
     finally{if(authEpoch===epoch&&privateRequest===request)privateLoading=false;}
   }
@@ -284,9 +307,9 @@
     editorSignedIn(){return !!session?.user;},
     editorQuantity(part,key){return inventoryLoaded?(inventoryRow(part,key)?.quantity||0):null;}
   };
-  for(const id of ['catalog-search','catalog-category','catalog-colour','catalog-nominal'])q('#'+id).addEventListener(id==='catalog-search'?'input':'change',()=>{page=0;renderCatalogue();});
-  q('#catalog-prev').onclick=()=>{page--;renderCatalogue();};
-  q('#catalog-next').onclick=()=>{page++;renderCatalogue();};
+  for(const id of ['catalog-search','catalog-category','catalog-colour','catalog-nominal'])q('#'+id).addEventListener(id==='catalog-search'?'input':'change',()=>{page=0;return loadPage();});
+  q('#catalog-prev').onclick=()=>{page--;return loadPage();};
+  q('#catalog-next').onclick=()=>{page++;return loadPage();};
   q('#catalog-refresh').onclick=()=>{page=0;void loadCatalogue(true);};
   q('#account-button').onclick=()=>openAccount();
   q('#auth-form').addEventListener('submit',e=>{e.preventDefault();void authenticate(false);});
