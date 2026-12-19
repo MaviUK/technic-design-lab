@@ -2,20 +2,12 @@
  * Pitch diameter (mm) = teeth for standard module-1 spur gears.
  * Geometric grid checks are not a physical certification. */
 (function(root, factory) {
-  const engine = factory();
+  const engine = factory(typeof module === 'object' && module.exports ? require('./parts.js') : root.TechnicParts);
   if(typeof module === 'object' && module.exports) module.exports = engine;
   else root.TechnicEngine = engine;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function() {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function(parts) {
   'use strict';
-  const catalog = Object.freeze([
-    {id:'10928',kind:'gear',name:'8-tooth spur gear',teeth:8},
-    {id:'4019',kind:'gear',name:'16-tooth spur gear',teeth:16},
-    {id:'3648',kind:'gear',name:'24-tooth spur gear',teeth:24},
-    {id:'3649',kind:'gear',name:'40-tooth spur gear',teeth:40},
-    {id:'32525',kind:'beam',name:'11-hole thick liftarm',holes:11},
-    {id:'32278',kind:'beam',name:'15-hole thick liftarm',holes:15},
-    {id:'64179',kind:'frame',name:'5 × 7 open-centre frame',width:5,length:7},
-  ].map(Object.freeze));
+  const catalog = parts.catalog;
   const gears = catalog.filter(p=>p.kind==='gear');
   function gcd(a,b){ while(b) [a,b]=[b,a%b]; return a; }
   function fraction(a,b){const g=gcd(a,b);return [a/g,b/g];}
