@@ -74,11 +74,19 @@
    }
    ctx.putImageData(data,0,0);
  }
- const release='2026-11',staticDir='ldraw/'+release+'/';
+ const release='2026-11';
  let manifestPromise,palettePromise,queue=[],working=0,observer;const cache=new Map();
  async function readManifest(url){try{const r=await fetch(url);if(!r.ok)return new Set();const j=await r.json();if(j.release!==release||!Array.isArray(j.models))return new Set();return new Set(j.models.filter(modelId));}catch{return new Set();}}
- function manifests(){return manifestPromise??=Promise.all([readManifest('ldraw-available.json'),readManifest(staticDir+'available.json')]).then(([database,hosted])=>({database,hosted,all:new Set([...database,...hosted])}));}
- async function available(){return (await manifests()).all;}
+ function available(){
+   return manifestPromise??=(async()=>{
+     try{
+       const ids=await root.TechCloud.ldrawIds(release);
+       if(!Array.isArray(ids))throw Error('Invalid model list');
+       return new Set(ids.filter(modelId));
+     }catch{return readManifest('ldraw-available.json');}
+   })();
+ }
+ function refresh(){manifestPromise=undefined;cache.clear();}
  function showCoverage(){void available().then(models=>{const label=document.getElementById('ldraw-coverage');if(label)label.textContent=models.size?models.size.toLocaleString('en-GB')+' rotatable 3D models available.':'3D model previews currently unavailable.';});}
  async function unpack(bytes){
    // Some static servers send gzip with transparent content decoding.
@@ -86,13 +94,8 @@
    return JSON.parse(new TextDecoder().decode(bytes));
  }
  async function loadBundle(id){
-   const {database,hosted}=await manifests();
-   if(hosted.has(id))try{
-     const r=await fetch(staticDir+encodeURIComponent(id)+'.json.gz');if(!r.ok)throw Error('Geometry download failed');
-     return await unpack(new Uint8Array(await r.arrayBuffer()));
-   }catch(e){if(!database.has(id))throw e;}
-   if(!database.has(id))throw Error('Geometry unavailable');
-   const res=await root.TechCloud.ldrawBundle(id);
+   if(!(await available()).has(id))throw Error('Geometry unavailable');
+   const res=await root.TechCloud.ldrawBundle(id,release);
    if(!res||typeof res.bundle_base64!=='string')throw Error('Geometry unavailable');
    const bytes=Uint8Array.from(atob(res.bundle_base64),c=>c.charCodeAt(0));
    if(bytes.length!==res.compressed_bytes)throw Error('Incomplete geometry bundle');
@@ -136,5 +139,5 @@
    }catch(e){message.textContent='Preview unavailable: '+e.message;}
  }
  function reset(){observer?.disconnect();queue=[];}
- return {parse,render,attach,available,reset,unpack,showCoverage};
+ return {parse,render,attach,available,reset,unpack,showCoverage,refresh};
 });

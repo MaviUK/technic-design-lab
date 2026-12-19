@@ -302,7 +302,21 @@
     if(tab==='inventory'){renderInventory();void loadCatalogue();if(session?.user)void loadPrivate();}
     if(tab==='saved'){renderSaved();if(session?.user)void loadPrivate();}
   },loadCatalogue,
-    async ldrawBundle(id){if(!db)throw Error('Cloud unavailable');return checked(db.from('part_ldraw_assets').select('bundle_base64,compressed_bytes').eq('model_id',id).single());},
+    async ldrawIds(release){
+      if(!db)throw Error('Cloud unavailable');
+      // Keyset pagination stays correct while new model bundles are being imported.
+      const ids=[];let last='';
+      for(let page=0;page<100;page++){
+        const rows=await checked(db.from('part_ldraw_assets').select('model_id').eq('release',release).gt('model_id',last).order('model_id').limit(1000));
+        if(!Array.isArray(rows))throw Error('Unexpected model list');
+        if(!rows.length)return ids;
+        for(const row of rows)ids.push(row.model_id);
+        const next=rows[rows.length-1].model_id;if(next===last)throw Error('Model list did not advance');last=next;
+        if(rows.length<1000)return ids;
+      }
+      throw Error('Model list exceeds safe limit');
+    },
+    async ldrawBundle(id,release){if(!db)throw Error('Cloud unavailable');return checked(db.from('part_ldraw_assets').select('bundle_base64,compressed_bytes').eq('model_id',id).eq('release',release).single());},
     editorColours(part){return [...(colourByPart.get(part)||[])].filter(id=>id!==-1&&id!==9999).map(id=>byColour.get(id)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));},
     editorColour(key){return colourInfo(key);},
     editorSignedIn(){return !!session?.user;},
@@ -311,7 +325,7 @@
   for(const id of ['catalog-search','catalog-category','catalog-colour','catalog-nominal'])q('#'+id).addEventListener(id==='catalog-search'?'input':'change',()=>{page=0;return loadPage();});
   q('#catalog-prev').onclick=()=>{page--;return loadPage();};
   q('#catalog-next').onclick=()=>{page++;return loadPage();};
-  q('#catalog-refresh').onclick=()=>{page=0;void loadCatalogue(true);};
+  q('#catalog-refresh').onclick=()=>{page=0;window.LDrawPreview?.refresh?.();void loadCatalogue(true);};
   q('#account-button').onclick=()=>openAccount();
   q('#auth-form').addEventListener('submit',e=>{e.preventDefault();void authenticate(false);});
   q('#signup-button').onclick=()=>void authenticate(true);

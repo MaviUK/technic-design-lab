@@ -10,5 +10,15 @@ console.log('PASS LDraw affine transforms, inherited face colours, triangulation
 (async()=>{const gzip=require('node:zlib').gzipSync,bytes=Buffer.from(JSON.stringify(fixture));
 assert.deepEqual(await L.unpack(new Uint8Array(gzip(bytes))),fixture);
 assert.deepEqual(await L.unpack(new Uint8Array(bytes)),fixture);
-console.log('PASS compressed and transparently decoded static model downloads.');
+console.log('PASS compressed and transparently decoded model downloads.');
+ global.TechCloud={ldrawIds:async release=>{assert.equal(release,'2026-11');return ['64179','3001','../invalid',null];}};
+ L.refresh();assert.deepEqual([...await L.available()],['64179','3001']);
+ global.TechCloud.ldrawIds=async()=>['64179','3001','3002'];
+ assert.equal((await L.available()).size,2);
+ L.refresh();assert.equal((await L.available()).size,3);
+ const savedFetch=global.fetch;global.fetch=async()=>({ok:true,json:async()=>({release:'2026-11',models:['64179']})});
+ global.TechCloud.ldrawIds=async()=>{throw Error('Offline');};
+ L.refresh();assert.deepEqual([...await L.available()],['64179']);
+ global.fetch=savedFetch;delete global.TechCloud;L.refresh();
+ console.log('PASS live verified availability, refresh and stable fallback.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
