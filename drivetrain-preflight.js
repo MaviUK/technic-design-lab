@@ -64,17 +64,17 @@
  const reportAxle=(assembly,shaft)=>{
    const linked=assembly.validation.mates.filter(m=>m.shaft===shaft.id);
    const keyed=linked.filter(m=>m.type==='keyed').map(m=>assembly.byId.get(m.host)).filter(Boolean),
-     round=linked.filter(m=>m.type==='free-rotation').map(m=>assembly.byId.get(m.host))
+     roundHosts=linked.filter(m=>m.type==='free-rotation').map(m=>assembly.byId.get(m.host))
        .filter(p=>p&&(p.def.kind==='beam'||p.def.kind==='frame'));
    const centre=keyed[0]?.position||shaft.position,
      relative=p=>round(dot(sub(p.position,centre),shaft.axis)),
-     unique=[...new Map(round.map(p=>[p.id,p])).values()],
+     unique=[...new Map(roundHosts.map(p=>[p.id,p])).values()],
      before=unique.filter(p=>relative(p)<-EPS),
      after=unique.filter(p=>relative(p)>EPS),
      keyedElementCount=keyed.length,
      bilateral=before.length>0&&after.length>0,
      axleEnd=shaft.def.length/2,
-     longitudinal=round.map(p=>Math.abs(dot(sub(p.position,shaft.position),shaft.axis)));
+     longitudinal=roundHosts.map(p=>Math.abs(dot(sub(p.position,shaft.position),shaft.axis)));
    const issues=[];
    if(!keyed.length)issues.push({code:'KEYED_ELEMENT_MISSING',
      message:'This axle does not drive a seated keyed gear or bush.',parts:[shaft.id]});
