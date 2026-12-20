@@ -17,8 +17,8 @@ const context={
 };
 vm.runInNewContext(fs.readFileSync('technique-ui.js','utf8'),context);
 const cards=elements.get('#techniques-grid').children,targets=elements.get('#techniques-references').children;
-assert.equal(cards.length,4);assert.equal(targets.length,4);
-assert(targets.every(t=>t.textContent.includes('Not imported or analysed')));
+assert.equal(cards.length,4);assert.equal(targets.length,6);
+assert(targets.every(t=>t.textContent.includes('no independently checked assemblies imported')));
 for(const [i,card] of cards.entries()){
  const button=card.children.find(c=>c.tagName==='button');
  assert(button,'missing open action on '+i);
