@@ -58,7 +58,7 @@
   const across=cross(axis,along);
   const vector=v=>add(add(mul(along,v[0]),mul(across,v[1])),mul(axis,v[2]));
   const world=v=>add(pos,vector(v));
-  const out={id:raw.id,part:def.id,def,position:pos,axis,along,ports:[],candidatePorts:[],cells:[],rod:null};
+  const out={id:raw.id,part:def.id,def,position:pos,axis,along,ports:[],candidatePorts:[],candidateInterfaces:[],cells:[],rod:null};
   function localBox(center,half){return makeBox(world(center),[0,1,2].map(i=>Math.abs(along[i])*half[0]+Math.abs(across[i])*half[1]+Math.abs(axis[i])*half[2]));}
   function port(center,localAxis,type,depth=1,half=[.5,.5,.5],radial=null){
     const index=out.ports.length,globalCenter=world(center),globalAxis=vector(localAxis);
@@ -88,6 +88,9 @@
       index,type:p.type,sourcePrimitive:p.sourcePrimitive,status:'candidate',
       center:world(p.localCenter),axis:vector(p.localAxis),
       localCenter:p.localCenter,localAxis:p.localAxis
+    }));
+    out.candidateInterfaces=(def.candidateInterfaces||[]).map((p,index)=>({
+      ...p,index,center:world(p.localCenter),axis:vector(p.localAxis)
     }));
   }else if(def.kind==='rack'||def.kind==='link'){
     body([0,0,0],[def.length/2,.5,.5]);
