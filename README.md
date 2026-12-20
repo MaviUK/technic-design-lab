@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.19 preview (find LDraw candidate IDs by part name)
+# Technic Design Lab — v0.20 preview (private real-instruction recognition benchmark)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -79,6 +79,16 @@ Database migrations under `supabase/migrations/` match the migrations already ap
 - **Add model ID** inserts an ID into the existing v0.18 shortlist, capped at six. It **does not download source geometry** or automatically identify the part. Click **Compare selected LDraw models** separately to retrieve and rank those six models' silhouettes. Only selected models are loaded.
 - Search is intentionally **not an exhaustive 8,525-model visual index**: it returns matching model IDs from the *first 100 text-search catalogue rows*. For broad queries, users should narrow the text. Results remain preview-only and cannot be imported as structurally validated placements. Any image, page evidence or source model used for comparisons remains unverified; no image storage or model training is performed.
 - The read-only catalogue and LDraw model availability services may be offline; the manual ID entry and local nominal part suggestions remain available in that case.
+
+## First real-image recognition baseline: Bugatti 42083 Book Two (v0.20 preview)
+- **Source examined privately:** a user-supplied 322-page PDF of the second Bugatti Chiron 42083 instruction booklet. This is **Book Two**, starting from assembly step 480; it is **not** the gearbox assembly booklet. We visually inspected selected pages and selected five illustrative source cases: PDF/page **9 (steps 481–483)**, **27 (500–503)**, **28 (504–506)**, **29 (507–508)** and **74 (577–580)**. These show beams, pins, axles and frame-like subassemblies.
+- The PDF and source-page images are **not in this repository, deploy, database, or model training set**. A private five-page test pack was prepared separately for the user, with a source manifest and unverified labels. The repo includes only short source locators and descriptive metadata, not page graphics or exact replicated instructions.
+- The **Assisted instruction-page annotation → Real instruction-page recognition benchmark** panel lets a user load a **local** selected image above, tap a coloured part, choose the corresponding page case, and record the current nominal silhouette suggestions alongside **their own manually checked identification**.
+- Ground-truth choices are deliberately narrow: **cannot identify**, **part not modelled by our nominal library**, or an existing specific **nominal** part ID. Unknown and out-of-scope trials are counted separately, **not treated as recognition failures or successes** in the in-scope denominator.
+- After every trial, the app recalculates **human-labelled top-1 and top-5 agreement**, displaying the numerator and denominator. If no nominated parts are available, it shows **no measured result** rather than fabricating an accuracy percentage.
+- Export is a local JSON file containing only source page, source step note, selected image filename, normalised region rectangle, relative candidate ID/scores and human-entered label. **No PDF pages, image pixels or segmentation masks are exported**. No Supabase changes or server uploads.
+- These measures are **not an independently verified accuracy benchmark**: source provenance and rights, visually confirmed part IDs, annotated object segmentation, camera-view bias and exact 3D pose remain to be independently checked. No training or public instruction copying is performed, and these marks are not automatically promoted to a validated shared dataset.
+- This is infrastructure for collecting real test evidence. The first true accuracy numbers will only exist after individual ground-truth IDs have been checked against the actual physical/design references and the trial capture has been run.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
