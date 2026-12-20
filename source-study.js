@@ -81,7 +81,9 @@
        if(added.has(id))fail('Each part can be added only once across all steps.');
        added.add(id);return id;
      });
-     return {number:index+1,add,note:string(step.note??'','Step note',260,{required:false})};
+     const locator=step.locator==null?'':string(step.locator,'Step source locator',200,{required:false});
+     return {number:index+1,add,note:string(step.note??'','Step note',260,{required:false}),
+       ...(locator?{locator}:{})};
    });
    if(added.size!==placements.length)fail('Every assembly placement must appear in exactly one step.');
    const validation=C.validateAssembly(placements),parts=M.bom(placements);
