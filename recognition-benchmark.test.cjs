@@ -91,4 +91,51 @@ assert.throws(()=>B.add(session,{caseId:B.cases[0].id,region,imageWidth:100,
  imageHeight:100,answers:[],label:'nominal-id',partId:'3743'}),/modelled nominal/);
 assert.throws(()=>B.add(session,{caseId:B.cases[0].id,region,imageWidth:100,
  imageHeight:100,answers:[],label:'approved'}),/explicit human label/);
+// Onboarding a new premium set should not require repository changes, uploads,
+// a source PDF in the browser or a claim of independent verification.
+const generic=B.start();
+assert.equal(generic.books.length,2);
+const registered=B.registerBook(generic,{
+ setNumber:'42115',setName:'Lamborghini Sián',book:'Book One',pageCount:310
+});
+assert.equal(registered.sourceStatus,'user-entered-not-inspected');
+assert.equal(registered.pageCount,310);
+const firstCase=B.registerCase(generic,{
+ setNumber:'42115',book:'Book One',page:74,steps:'105–107',
+ focus:'Transmission module',target:'gears/axles'
+});
+assert.equal(firstCase.id,'local-42115-book-one-p0074');
+assert.equal(firstCase.groundTruth,'not-provided');
+assert.equal(firstCase.sourceStatus,'user-entered-not-reviewed');
+assert.equal(generic.cases.length,14);
+assert.equal(B.report(generic).byBook.length,3);
+const candidate=B.add(generic,{caseId:firstCase.id,region,imageWidth:200,imageHeight:200,
+ answers:suggestions,label:'nominal-id',partId:'2780'});
+assert.equal(candidate.sourceSetNumber,'42115');
+assert.equal(candidate.sourceBook,'Book One');
+const report=B.report(generic);
+assert.equal(report.byBook[2].setNumber,'42115');
+assert.equal(report.byBook[2].trials,1);
+assert.equal(report.byBook[0].trials,0);
+const manifest=B.manifest(generic);
+assert.equal(manifest.schema,'technic-booklet-registry-v1');
+assert.equal(manifest.books.length,3);
+assert.equal(manifest.cases.length,14);
+assert.equal(manifest.sourceReview,'not-independently-verified');
+assert.equal(manifest.rightsReview,'not-cleared-for-redistribution');
+assert.equal(manifest.trials,undefined);
+assert.equal(manifest.cases[13].sourceStatus,'user-entered-not-reviewed');
+assert(!JSON.stringify(manifest).includes('candidates'));
+assert.throws(()=>B.registerBook(generic,{setNumber:'42115',setName:'Duplicate',book:'book one'}),/already registered/);
+assert.throws(()=>B.registerBook(generic,{setNumber:'xx',setName:'Bad',book:'Book One'}),/4–7 digits/);
+assert.throws(()=>B.registerBook(generic,{setNumber:'42143',setName:'Ferrari',book:'Book One',pageCount:3000}),/Page count/);
+assert.throws(()=>B.registerCase(generic,{setNumber:'42115',book:'Book One',page:500,
+ steps:'1',focus:'Too late',target:'axles'}),/within/);
+assert.throws(()=>B.registerCase(generic,{setNumber:'42115',book:'Book One',page:74,
+ steps:'107',focus:'Duplicate page',target:'axles'}),/already a registered/);
+assert.throws(()=>B.registerCase(generic,{setNumber:'42172',book:'Book One',page:1,
+ steps:'1',focus:'Unlisted book',target:'gears'}),/Register the set/);
+assert.equal(generic.books.length,3);
+assert.equal(generic.cases.length,14);
+
 console.log('PASS two-book benchmark: eight Book One engineering and five Book Two case locators, source-book metrics, unknown exclusions, no images, and claim rejection.');
