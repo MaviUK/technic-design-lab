@@ -44,6 +44,8 @@ q('#benchmark-record').click();
 assert(q('#benchmark-status').textContent.includes('Recorded private trial'));
 assert(q('#benchmark-summary').textContent.includes('1 trials recorded'));
 assert(q('#benchmark-summary').textContent.includes('user-labelled'));
+assert(q('#benchmark-summary').textContent.includes('Error breakdown'));
+assert(q('#benchmark-summary').textContent.includes('By modelled part family'));
 q('#benchmark-export').click();
 assert.equal(downloads.length,1);
 assert.equal(downloads[0].trials.length,1);
