@@ -1,4 +1,4 @@
-/* Private, local recognition scoring for Book One and Book Two 42083 sample pages.
+/* Private, local recognition scoring for registered Technic instruction booklets.
  * Does not read PDF or upload images; records candidate rankings and reviewer
  * labels only, without ever treating labels as independently verified.
  */
@@ -9,7 +9,8 @@
  if(!B||!R||!P||!q('#benchmark-record'))return;
  const sample=q('#benchmark-case'),answer=q('#benchmark-answer'),
    step=q('#benchmark-step'),note=q('#benchmark-note'),
-   status=q('#benchmark-status'),results=q('#benchmark-summary');
+   status=q('#benchmark-status'),results=q('#benchmark-summary'),
+   registryStatus=q('#manual-registry-status'),registrySummary=q('#manual-registry-summary');
  let session=B.start();
  const el=(tag,value,cls)=>{
    const n=document.createElement(tag);if(value!==undefined)n.textContent=value;
@@ -19,10 +20,30 @@
  const reportStatus=(message,error=false)=>{
    status.textContent=message;status.classList.toggle('error',error);
  };
- for(const c of B.cases){
-   const option=el('option',c.book+' · PDF page '+c.page+' · Steps '+c.steps+' · '+c.target);
-   option.value=c.id;sample.append(option);
+ function refreshCases(selected){
+   const chosen=selected||sample.value;
+   sample.replaceChildren();
+   for(const c of session.cases){
+     const option=el('option',(c.setNumber||'42083')+' · '+c.book+
+       ' · PDF page '+c.page+' · Steps '+c.steps+' · '+c.target);
+     option.value=c.id;sample.append(option);
+   }
+   sample.value=session.cases.some(c=>c.id===chosen)?chosen:session.cases[0].id;
+   sample.onchange?.();
  }
+ function refreshRegistry(){
+   registrySummary.replaceChildren();
+   registrySummary.append(el('strong',session.books.length+' booklets · '+
+     session.cases.length+' source-page cases'));
+   for(const book of session.books){
+     const count=session.cases.filter(c=>(c.setNumber||'42083')===book.setNumber&&c.book===book.book).length;
+     registrySummary.append(el('p',book.setNumber+' · '+book.setName+' · '+book.book+
+       ' · '+count+' cases · '+book.sourceStatus,'technique-meta'));
+   }
+ }
+ const registryMessage=(message,bad=false)=>{
+   registryStatus.textContent=message;registryStatus.classList.toggle('error',bad);
+ };
  for(const [value,label] of [['unknown','Cannot identify from image'],
                               ['not-modelled','Part not in nominal model library']]){
    const option=el('option',label);option.value=value;answer.append(option);
@@ -44,16 +65,54 @@
    for(const row of s.byBook){
      const value=row.labelled?'top-1 '+row.top1+'/'+row.labelled+', top-5 '+row.top5+'/'+row.labelled:
        'no user-labelled IDs yet';
-     results.append(el('p',row.book+': '+row.trials+' trials · '+value,'technique-meta'));
+     results.append(el('p',row.setNumber+' · '+row.book+': '+row.trials+' trials · '+value,'technique-meta'));
    }
    results.append(el('p','These are comparisons with user-entered labels only, not independently verified accuracy. Original page images remain local.','note'));
  }
  sample.onchange=()=>{
-   const c=B.cases.find(c=>c.id===sample.value);
+   const c=session.cases.find(c=>c.id===sample.value);
    step.value=c?c.book+' / PDF page '+c.page+' / steps '+c.steps:'';
-   reportStatus(c?'Selected '+c.book+', PDF page '+c.page+'. Load that exact page image above, tap one part, and confirm its ID.':'');
+   reportStatus(c?'Selected '+(c.setNumber||'42083')+' · '+c.book+
+     ', PDF page '+c.page+'. Load that page image above, tap one part, and confirm its ID.':'');
  };
- sample.value=B.cases.find(c=>c.book==='Book One').id;sample.onchange();
+ refreshCases(B.cases.find(c=>c.book==='Book One').id);
+ refreshRegistry();
+ q('#manual-register-book').onclick=()=>{
+   try{
+     const count=q('#manual-page-count').value.trim();
+     const item=B.registerBook(session,{
+       setNumber:q('#manual-set-number').value.trim(),
+       setName:q('#manual-set-name').value.trim(),
+       book:q('#manual-book-name').value.trim(),
+       pageCount:count?Number(count):null
+     });
+     refreshRegistry();
+     registryMessage('Registered '+item.setNumber+' · '+item.book+
+       ' as an uninspected local reference. Add individual test pages below.');
+   }catch(e){registryMessage(e.message,true);}
+ };
+ q('#manual-register-case').onclick=()=>{
+   try{
+     const book=B.registerCase(session,{
+       setNumber:q('#manual-set-number').value.trim(),
+       book:q('#manual-book-name').value.trim(),
+       page:Number(q('#manual-case-page').value),
+       steps:q('#manual-case-steps').value.trim(),
+       focus:q('#manual-case-focus').value.trim(),
+       target:q('#manual-case-target').value.trim()
+     });
+     refreshCases(book.id);refreshRegistry();show();
+     registryMessage('Added local PDF page '+book.page+' to the unverified study queue. The image must be loaded separately.');
+   }catch(e){registryMessage(e.message,true);}
+ };
+ q('#manual-export-register').onclick=()=>{
+   const registry=B.manifest(session);
+   const blob=new Blob([JSON.stringify(registry,null,2)],{type:'application/json'});
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.download='technic-local-booklet-source-register.json';a.href=url;
+   document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+   registryMessage('Downloaded source metadata only; no PDF pages, part labels or private images.');
+ };
  q('#benchmark-record').onclick=()=>{
    try{
      const selected=root.TechnicImageSelection?.current();
@@ -73,7 +132,8 @@
        partId:!['unknown','not-modelled'].includes(expected)?expected:''
      });
      show();reportStatus('Recorded private trial for '+trial.sourceBook+', PDF page '+trial.sourcePage+
-       ' ('+trial.candidates.length+' nominal shape suggestions). The label is user-entered, not verified.');
+       ' for set '+trial.sourceSetNumber+' ('+trial.candidates.length+
+       ' nominal shape suggestions). The label is user-entered, not verified.');
    }catch(e){reportStatus(e.message,true);}
  };
  q('#benchmark-export').onclick=()=>{
@@ -82,13 +142,13 @@
      const snapshot={...session,summary:B.report(session)};
      const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'});
      const url=URL.createObjectURL(blob),a=document.createElement('a');
-     a.download='technic-42083-two-books-recognition-benchmark.json';a.href=url;
+     a.download='technic-local-recognition-benchmark.json';a.href=url;
      document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
      reportStatus('Downloaded local trial metadata. No PDF pages or image pixels are included.');
    }catch(e){reportStatus(e.message,true);}
  };
  q('#benchmark-clear').onclick=()=>{
-   session=B.start();show();reportStatus('Cleared local benchmark trials.');
+   session.trials.length=0;show();reportStatus('Cleared local benchmark trials. Booklet records are retained.');
  };
  show();
 })(window);
