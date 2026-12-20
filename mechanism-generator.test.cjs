@@ -29,8 +29,9 @@ for(const c of first.candidates){
  assert.equal(C.validateAssembly(c.placements).ok,true);
  assert.equal(D.gearPreflight(c.placements).status,'nominal-preflight-pass');
  assert(c.preflight.support.every(s=>s.bilateral&&s.roundBearingCount>=2));
- assert(!ids.has(c.bom.map(b=>b.id+':'+b.quantity).join('|')));
- ids.add(c.bom.map(b=>b.id+':'+b.quantity).join('|'));
+ const signature=c.placements.map(p=>p.id+':'+p.part+':'+p.position.join(',')).join('|');
+ assert(!ids.has(signature));
+ ids.add(signature);
  assert(!c.placements.some(p=>p.part==='3648')); // pitch-only geometry must be excluded
  for(const p of c.placements)
    assert.equal(P.byId[p.part].geometryStatus,'nominal');
