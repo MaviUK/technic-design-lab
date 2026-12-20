@@ -24,7 +24,7 @@
       <div id="editor-palette" class="editor-part-list" aria-label="Placeable parts"></div>
       <label class="field">Part colour<select id="editor-add-colour"><option value="unspecified">Unspecified</option></select></label>
       <button id="editor-add" class="button editor-add">Add part</button>
-      <p class="note">LDraw visual parts can be placed, rotated, saved and included in the parts list. They have no verified connections, collisions or stability checks. Limit: 20 LDraw pieces per assembly.</p>
+      <p class="note">LDraw visual parts can be positioned or aligned to possible bore centres detected from official primitive references. Even aligned parts remain unverified for physical fit or safe connections. Limit: 20 LDraw pieces per assembly.</p>
     </article>
     <article class="panel editor-stage">
       <div class="diagram-header"><h3>Assembly viewport</h3><span id="editor-badge" class="badge warn">Concept only</span></div>
@@ -46,7 +46,7 @@
       <div id="editor-no-selection" class="note">Tap a piece in the viewport or list to edit it.</div>
       <div id="editor-selection" class="editor-properties hidden">
         <div>
-          <strong id="editor-selection-name"></strong>
+          <strong id="editor-selection-name"></strong><p id="editor-hint-note" class="note" aria-live="polite"></p>
           <div class="editor-subhead">Position · studs (½-step)</div>
           <div class="editor-axes"><label>X<input id="editor-x" type="number" step=".5" min="-1000" max="1000"></label><label>Y<input id="editor-y" type="number" step=".5" min="-1000" max="1000"></label><label>Z<input id="editor-z" type="number" step=".5" min="-1000" max="1000"></label></div>
           <div class="editor-nudges"><button class="ghost" data-nudge="0,-.5">X −</button><button class="ghost" data-nudge="1,-.5">Y −</button><button class="ghost" data-nudge="2,-.5">Z −</button><button class="ghost" data-nudge="0,.5">X +</button><button class="ghost" data-nudge="1,.5">Y +</button><button class="ghost" data-nudge="2,.5">Z +</button></div>
@@ -166,4 +166,4 @@ window.technicOpenSaved=function(design){
  if(kind==='custom'){setFields($('#connection-form'),parameters);$('[data-tab="connections"]').click();return !!window.connectionDesignSnapshot?.();}
  return false;
 };
-</script><script src="connections-ui.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
+</script><script src="connections-ui.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
