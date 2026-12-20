@@ -97,7 +97,10 @@
  }
  function snapshot(raw){
    const placements=validate(raw); if(!placements.length)return null;
-   return {kind:'custom',parameters:{editor:'3d-v1'},result:{placements,validation:C.validateAssembly(placements)},parts:bom(placements)};
+   const modelSources=[...new Set(placements.filter(p=>P.byId[p.part].kind==='ldraw').map(p=>p.part))]
+     .map(id=>({id,modelId:P.byId[id].modelId,name:P.byId[id].name}));
+   return {kind:'custom',parameters:{editor:'3d-v1'},
+     result:{placements,modelSources,validation:C.validateAssembly(placements)},parts:bom(placements)};
  }
  function restore(design){if(design?.kind!=='custom'||design.parameters?.editor!=='3d-v1')return null;const p=validate(design.result?.placements);return p.length?p:null;}
  function example(mode='pin'){
@@ -128,6 +131,7 @@
  }
  // Generate original simplified triangular solids in local coordinates (Z = bore/shaft axis).
  function mesh(def,segments=32){
+   if(def.kind==='ldraw')return def.mesh;
    const vs=[],ns=[];
    const tri=(a,b,c)=>{const n=norm(cross(sub(b,a),sub(c,a)));vs.push(...a,...b,...c);ns.push(...n,...n,...n);};
    const quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};
