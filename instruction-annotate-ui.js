@@ -10,7 +10,7 @@
  const canvas=q('#image-canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true}),
    status=q('#image-status'),markers=q('#image-markers'),stagesPanel=q('#image-stages'),
    suggestionList=q('#image-suggestions');
- let base=null,imageName='',pending=null,annotations=[],stages=[],seq=0,last=null;
+ let base=null,imageName='',pending=null,annotations=[],stages=[],seq=0,last=null,chosenRegion=null;
  const field=id=>q('#image-'+id).value.trim();
  const text=(tag,value,klass)=>{const n=document.createElement(tag);
    if(value!==undefined)n.textContent=value;if(klass)n.className=klass;return n;};
@@ -120,7 +120,7 @@
      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
      base=ctx.getImageData(0,0,canvas.width,canvas.height);
      imageName=file.name.slice(0,120);
-     pending=null;draw();clearSuggestions();
+     pending=null;chosenRegion=null;draw();clearSuggestions();
      tell('Page image loaded locally. Click a coloured piece region, then choose the part ID and enter its 3D position.');
    }catch(e){base=null;pending=null;tell('Could not decode image: '+e.message,true);}
  };
@@ -130,6 +130,7 @@
      py=(e.clientY-box.top)/box.height*canvas.height;
    if(!Number.isFinite(px)||!Number.isFinite(py))return;
    const candidate=A.region(base,px,py);
+   chosenRegion=candidate;
    pending=candidate?{rect:candidate.rect,origin:'seeded-colour'}:
      {rect:A.pointBox(px,py,canvas.width,canvas.height),origin:'manual-point'};
    draw();showSuggestions(candidate);
@@ -199,9 +200,10 @@
  };
  q('#image-clear').onclick=()=>{
    base=null;pending=null;annotations=[];stages=[];seq=0;last=null;imageName='';
-   canvas.width=640;canvas.height=350;ctx.clearRect(0,0,canvas.width,canvas.height);
+   chosenRegion=null;canvas.width=640;canvas.height=350;ctx.clearRect(0,0,canvas.width,canvas.height);
    input.value='';render();clearSuggestions();
    tell('Cleared all local page annotations and stages.');
  };
+ root.TechnicImageSelection={current(){return chosenRegion?{region:chosenRegion,imageWidth:canvas.width,imageHeight:canvas.height}:null;}};
  render();
 })(window);
