@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.18 preview (bounded LDraw visual shape matching)
+# Technic Design Lab — v0.19 preview (find LDraw candidate IDs by part name)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -72,6 +72,13 @@ Database migrations under `supabase/migrations/` match the migrations already ap
 - Source scores remain uncalibrated 2D silhouette heuristics, **not reliable part recognition probabilities**. LDraw reference geometry is **preview only** and cannot be inserted into the nominal-only source-study assembly or counted as a verified connection. Manual part identification, source verification and real-world fit confirmation remain mandatory. The existing nominal suggestions and export pipeline are unchanged.
 - Uploaded images, segmented shape masks, and downloaded source geometry are held in browser memory only. No image upload, model training, public manual copying, premium-set extraction or inference of 3D placement has been added.
 - Matching is gated behind a user click, so thousands of LDraw bundles are **not** bulk-downloaded or compared on every image click. If the source model service is unavailable, the offline nominal-engineering builder and its suggestions remain usable.
+
+## LDraw part-name discovery for shortlists (v0.19 preview)
+- The **Assisted instruction-page annotation** workspace now offers **Find LDraw model IDs by part name**. Type a normal catalogue search such as `Technic axle`, `liftarm`, or `gear` and click **Search parts catalogue for models**. It uses the existing public, read-only `catalogue_page` RPC with a strict 100-result page cap. No additional Supabase tables, keys, write permissions or assets are created.
+- Results are filtered to exact LDraw model IDs in the existing availability list and the active 2026-11 geometry release. Each matching catalogue record shows its part name, part ID, LDraw model ID and category. Duplicates, missing models and stale releases are rejected.
+- **Add model ID** inserts an ID into the existing v0.18 shortlist, capped at six. It **does not download source geometry** or automatically identify the part. Click **Compare selected LDraw models** separately to retrieve and rank those six models' silhouettes. Only selected models are loaded.
+- Search is intentionally **not an exhaustive 8,525-model visual index**: it returns matching model IDs from the *first 100 text-search catalogue rows*. For broad queries, users should narrow the text. Results remain preview-only and cannot be imported as structurally validated placements. Any image, page evidence or source model used for comparisons remains unverified; no image storage or model training is performed.
+- The read-only catalogue and LDraw model availability services may be offline; the manual ID entry and local nominal part suggestions remain available in that case.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
