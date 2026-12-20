@@ -1,8 +1,8 @@
 /* Original nominal Technic assembly editor. No exact mould geometry. */
 (function(root,factory){
- const model=factory(typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,typeof module==='object'&&module.exports?require('./connections.js'):root.TechnicConnections);
+ const model=factory(typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,typeof module==='object'&&module.exports?require('./connections.js'):root.TechnicConnections,typeof module==='object'&&module.exports?require('./ldraw-interfaces.js'):root.LDrawInterfaces);
  if(typeof module==='object'&&module.exports)module.exports=model;else root.TechnicEditorModel=model;
-})(typeof globalThis!=='undefined'?globalThis:this,function(P,C){
+})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,I){
  'use strict';
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],AXES=[X,Y,Z],MAX=250;
  const add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,n)=>a.map(v=>v*n), sub=(a,b)=>add(a,mul(b,-1)), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
@@ -68,14 +68,21 @@
      return clean({...selected,position:b.position,axis:b.axis,along:b.along});
    }
    if(a.def.kind==='ldraw'){
-     // Geometric alignment only. Candidate primitive references do not imply a
-     // workable pin/axle, body clearance, strength or retained joint.
-     if(b.def.geometryStatus!=='nominal')throw Error('Choose a modelled engineering part as target.');
-     const hint=a.candidatePorts[Number(selectedHole)],targetPort=b.ports[Number(targetHole)];
-     if(!hint||!targetPort)throw Error('Choose a source-derived hole and a target hole.');
-     if(hint.type!==targetPort.type)throw Error('Preview holes must have matching round/cross profiles.');
-     const orientation=orientFor(a,hint.localAxis,targetPort.axis);
-     const position=sub(add(targetPort.center,mul(targetPort.axis,side)),transform(hint.localCenter,orientation.along,orientation.axis));
+     // Source refs provide possible interface alignment, never a mechanically
+     // certified joint, actual seating depth, tooth phase, or collision result.
+     const options=[...a.candidatePorts,...a.candidateInterfaces];
+     const hint=options[Number(selectedHole)],targetPort=b.ports[Number(targetHole)];
+     if(!hint)throw Error('Choose a source-derived connector candidate.');
+     const judgement=I.checkCandidatePair(hint,b.def,targetPort);
+     if(!judgement.possible)throw Error(judgement.reason);
+     const targetAxis=hint.kind==='gear'?b.axis:targetPort.axis;
+     const orientation=orientFor(a,hint.localAxis,targetAxis);
+     const anchor=hint.kind==='gear'
+       ?add(b.position,mul(b.along,side*judgement.pitchDistanceStuds))
+       :hint.kind==='axle'||hint.kind==='pin'
+         ?targetPort.center
+         :add(targetPort.center,mul(targetPort.axis,side));
+     const position=sub(anchor,transform(hint.localCenter,orientation.along,orientation.axis));
      return clean({...selected,position,axis:orientation.axis,along:orientation.along});
    }
    if(a.def.geometryStatus==='preview'||b.def.geometryStatus==='preview')throw Error('Attachment for this preview-only part is not modelled. Move it manually.');
