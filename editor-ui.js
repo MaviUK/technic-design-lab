@@ -126,6 +126,15 @@
    else for(const i of report?.issues.slice(0,50)||[])content.append(n('p',i.message,'error'));
    for(const mate of report?.mates.filter(m=>m.type==='gear-pitch'||m.type==='rim-tyre')||[])content.append(n('p',mate.shaft+' / '+mate.host+(mate.type==='gear-pitch'?' · Pitch match ('+Number(mate.ratio.toFixed(3))+':1)':' · Compatible rim and tyre')));
    if(report?.issues.length>50)content.append(n('p','Plus '+(report.issues.length-50)+' additional issues.'));
+   if(parts.some(p=>P.byId[p.part].kind==='ldraw')){
+     const clearance=window.LDrawClearance.screen(parts);
+     content.append(n('p','Visual clearance screening: '+clearance.potentialIntersections.length+
+       ' potential overlaps across '+clearance.screenedPairs+' source-to-nominal pairs'+
+       (clearance.skipped.length?' ('+clearance.skipped.length+' source meshes skipped)':'')+'.'));
+     for(const hit of clearance.potentialIntersections.slice(0,12))
+       content.append(n('p',hit.parts.join(' / ')+' · Possible geometric overlap; inspect manually.','error'));
+     content.append(n('p',clearance.note,'note'));
+   }
    const table=q('#editor-bom');table.replaceChildren();
    const signed=window.TechCloud?.editorSignedIn()||false;
    for(const item of M.bom(parts)){
