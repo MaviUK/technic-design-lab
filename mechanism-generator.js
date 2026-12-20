@@ -207,7 +207,7 @@
      status:proposals.length?'candidates-found':'no-nominal-solution',
      message:proposals.length?
        'Original nominal candidates only; physical fit, load and gear tooth motion remain unverified.':
-       'No nominal candidate is within 25% of the desired ratio and satisfies your parts, footprint and preflight constraints. Try a different target, parts or space.'
+       'No nominal candidate is within 25% of the desired ratio and satisfies your parts, footprint and preflight constraints. Try a different target, parts or space.',
      sourceProvenance:'Generated from original simplified nominal geometry only; no copied official instruction steps.',
      physicalVerification:'not-tested',readyForPublicLearning:false
    };
