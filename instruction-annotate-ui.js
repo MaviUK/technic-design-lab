@@ -10,7 +10,8 @@
  const canvas=q('#image-canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true}),
    status=q('#image-status'),markers=q('#image-markers'),stagesPanel=q('#image-stages'),
    suggestionList=q('#image-suggestions');
- let base=null,imageName='',pending=null,annotations=[],stages=[],seq=0,last=null,chosenRegion=null;
+ let base=null,imageName='',pending=null,annotations=[],stages=[],seq=0,last=null,chosenRegion=null,
+   cropMode=false,cropStart=null;
  const field=id=>q('#image-'+id).value.trim();
  const text=(tag,value,klass)=>{const n=document.createElement(tag);
    if(value!==undefined)n.textContent=value;if(klass)n.className=klass;return n;};
@@ -75,6 +76,10 @@
    catch(e){tell('Shape comparison unavailable: '+e.message,true);return;}
    suggestionList.append(text('p',
      'Possible part matches from simplified 3D silhouettes. Scores are relative shape similarity, NOT identification probabilities.','note'));
+   const diagnostic=R.review(candidate,results,{imageWidth:canvas.width,imageHeight:canvas.height});
+   suggestionList.append(text('p',diagnostic.reasons.length?
+     'Review warnings: '+diagnostic.reasons.join('; '):
+     'No automatic warning detected. Identification and fit still require manual confirmation.','note'));
    if(!results.length){suggestionList.append(text('p',
      'Not enough segmented pixels for a meaningful comparison. Choose manually.','note'));return;}
    for(const item of results){
@@ -120,22 +125,37 @@
      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
      base=ctx.getImageData(0,0,canvas.width,canvas.height);
      imageName=file.name.slice(0,120);
-     pending=null;chosenRegion=null;draw();clearSuggestions();
+     pending=null;chosenRegion=null;cropStart=null;cropMode=false;draw();clearSuggestions();
      tell('Page image loaded locally. Click a coloured piece region, then choose the part ID and enter its 3D position.');
    }catch(e){base=null;pending=null;tell('Could not decode image: '+e.message,true);}
+ };
+ q('#image-box-mode').onclick=()=>{
+   cropMode=!cropMode;cropStart=null;pending=null;chosenRegion=null;
+   clearSuggestions();draw();
+   tell(cropMode?'Full-piece crop mode: tap the first corner, then the opposite corner of the piece. Leave a little background border.':
+     'Back to colour-region selection.');
  };
  canvas.onclick=e=>{
    if(!base){tell('Load a page image first.',true);return;}
    const box=canvas.getBoundingClientRect(),px=(e.clientX-box.left)/box.width*canvas.width,
      py=(e.clientY-box.top)/box.height*canvas.height;
    if(!Number.isFinite(px)||!Number.isFinite(py))return;
-   const candidate=A.region(base,px,py);
+   let candidate;
+   if(cropMode){
+     if(!cropStart){
+       cropStart=[px,py];pending=null;chosenRegion=null;clearSuggestions();draw();
+       tell('First corner marked. Tap the opposite corner to analyse the full piece.');return;
+     }
+     try{candidate=A.regionBox(base,cropStart[0],cropStart[1],px,py);}
+     catch(error){tell('Could not mark full piece: '+error.message,true);return;}
+     cropStart=null;cropMode=false;
+   }else candidate=A.regionStable(base,px,py);
    chosenRegion=candidate;
-   pending=candidate?{rect:candidate.rect,origin:'seeded-colour'}:
+   pending=candidate?{rect:candidate.rect,origin:candidate.origin||'seeded-colour'}:
      {rect:A.pointBox(px,py,canvas.width,canvas.height),origin:'manual-point'};
    draw();showSuggestions(candidate);
-   tell(candidate?'Highlighted a possible colour-connected region ('+candidate.pixels+
-     ' pixels). Confirm its part number and exact 3D placement manually.':
+   tell(candidate?'Highlighted a possible piece region ('+candidate.pixels+
+     ' pixels; '+pending.origin+'). Confirm its part number and exact 3D placement manually.':
      'Placed a manual reference marker; no reliable colour region was detected.');
  };
  q('#image-add-part').onclick=()=>{
@@ -200,7 +220,7 @@
  };
  q('#image-clear').onclick=()=>{
    base=null;pending=null;annotations=[];stages=[];seq=0;last=null;imageName='';
-   chosenRegion=null;canvas.width=640;canvas.height=350;ctx.clearRect(0,0,canvas.width,canvas.height);
+   chosenRegion=null;cropMode=false;cropStart=null;canvas.width=640;canvas.height=350;ctx.clearRect(0,0,canvas.width,canvas.height);
    input.value='';render();clearSuggestions();
    tell('Cleared all local page annotations and stages.');
  };
