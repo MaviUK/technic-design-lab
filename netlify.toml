@@ -1,7 +1,7 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 [build]
-  command = "node test.cjs && node connections.test.cjs && node editor-model.test.cjs && node editor-mechanics.test.cjs && node editor-renderer.test.cjs && node ldraw-preview.test.cjs && node ldraw-ports.test.cjs && node ldraw-interfaces.test.cjs && node ldraw-clearance.test.cjs && node ldraw-editor.test.cjs && node technique-library.test.cjs && node technique-ui.test.cjs && node source-study.test.cjs && node source-study-ui.test.cjs && node step-import.test.cjs && node step-import-ui.test.cjs && node instruction-image.test.cjs && node part-suggestions.test.cjs && node ldraw-on-demand.test.cjs && node ldraw-match-ui.test.cjs && node instruction-annotate-ui.test.cjs && node editor-dom.test.cjs && node cloud-dom.test.cjs && node scripts/build.cjs"
+  command = "node test.cjs && node connections.test.cjs && node editor-model.test.cjs && node editor-mechanics.test.cjs && node editor-renderer.test.cjs && node ldraw-preview.test.cjs && node ldraw-ports.test.cjs && node ldraw-interfaces.test.cjs && node ldraw-clearance.test.cjs && node ldraw-editor.test.cjs && node technique-library.test.cjs && node technique-ui.test.cjs && node source-study.test.cjs && node source-study-ui.test.cjs && node step-import.test.cjs && node step-import-ui.test.cjs && node instruction-image.test.cjs && node part-suggestions.test.cjs && node ldraw-on-demand.test.cjs && node ldraw-match-ui.test.cjs && node ldraw-candidate-search.test.cjs && node ldraw-candidate-ui.test.cjs && node instruction-annotate-ui.test.cjs && node editor-dom.test.cjs && node cloud-dom.test.cjs && node scripts/build.cjs"
   publish = "dist"
 
 [build.environment]
