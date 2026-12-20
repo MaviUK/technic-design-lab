@@ -67,3 +67,17 @@
 .technique-reference{display:flex;flex-direction:column;gap:5px;padding:13px;border:1px solid var(--line,#d4dfdc);border-radius:9px}
 .technique-reference strong{font-size:13px}.technique-reference span{font-size:11px}
 @media(max-width:640px){.technique-grid{grid-template-columns:1fr}.technique-card button{width:100%}}
+
+/* Local-first subassembly source inspector. Untrusted source notes use text nodes. */
+.study-import{margin-top:16px;margin-bottom:16px}
+.study-import h3{font-size:16px;margin-bottom:8px}
+.study-import .field{margin-top:12px}
+.study-import textarea{min-height:160px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.study-import input[type=file]{font-size:13px}
+.study-import .actions .button{width:auto}
+.study-results{border-top:1px solid var(--border);padding-top:13px;margin-top:12px}
+.study-results:empty{display:none}
+.study-results h3{margin:0 0 4px}.study-results p{font-size:12px;margin:4px 0;overflow-wrap:anywhere}
+.study-results .actions{margin-top:14px}
+.study-import button{max-width:100%}
+@media(max-width:600px){.study-import .actions button{width:100%}.technique-reference button{max-width:100%}}
