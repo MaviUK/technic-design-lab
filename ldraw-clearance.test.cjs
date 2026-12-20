@@ -4,7 +4,7 @@ const cube=new Float32Array([
  -.3,-.3,-.3,.3,-.3,-.3,-.3,.3,-.3,
  -.3,-.3,.3,.3,-.3,.3,-.3,.3,.3
 ]);
-const geometry={faces:new Float32Array([0,0,0,20,0,0,0,20,0,0,0,0]),center:[0,0,0],size:[20,20,20]};
+const geometry={faces:new Float32Array([0,0,0,20,0,0,0,20,0,0,0,0,0,0,0,20,0,0,0,20,0,0,0,0]),center:[0,0,0],size:[20,20,20]};
 const def=P.registerVisualPart({id:'vclearance1',name:'Fixture visual',modelId:'99991',model:geometry});
 def.mesh.positions.set(cube);
 const beam={id:'beam',part:'32524',position:[0,0,0],axis:[0,0,1],along:[1,0,0]};
