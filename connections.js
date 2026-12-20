@@ -48,14 +48,17 @@
   if(!raw||typeof raw.id!=='string'||!raw.id.trim())throw Error('Placement needs a unique string id');
   const def=Parts.byId[String(raw.part)];
   if(!def||!['nominal','preview'].includes(def.geometryStatus))throw Error('Unsupported connection geometry for part '+raw.part);
-  const pos=check(raw.position,'position (use half-stud increments)',validPosition);
+  // Source-geometry centres are often offset from whole studs after bounding-box
+  // centring. Sub-stud coordinates are allowed only for visual-only pieces.
+  const visualPosition=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<10000);
+  const pos=check(raw.position,'position (use half-stud increments for engineered pieces)',def.kind==='ldraw'?visualPosition:validPosition);
   const axis=check(raw.axis??Z,'axis (signed cardinal vector)',cardinal);
   const along=check(raw.along??(def.kind==='beam'?X:defaultAlong(axis)),'part direction',cardinal);
   if(dot(along,axis)!==0)throw Error('Part direction and primary axis must be perpendicular');
   const across=cross(axis,along);
   const vector=v=>add(add(mul(along,v[0]),mul(across,v[1])),mul(axis,v[2]));
   const world=v=>add(pos,vector(v));
-  const out={id:raw.id,part:def.id,def,position:pos,axis,along,ports:[],cells:[],rod:null};
+  const out={id:raw.id,part:def.id,def,position:pos,axis,along,ports:[],candidatePorts:[],cells:[],rod:null};
   function localBox(center,half){return makeBox(world(center),[0,1,2].map(i=>Math.abs(along[i])*half[0]+Math.abs(across[i])*half[1]+Math.abs(axis[i])*half[2]));}
   function port(center,localAxis,type,depth=1,half=[.5,.5,.5],radial=null){
     const index=out.ports.length,globalCenter=world(center),globalAxis=vector(localAxis);
@@ -78,8 +81,14 @@
     port([0,0,0],Z,'round');port([def.eyeSpan,0,0],Z,'round');
     body([def.eyeSpan/2,0,0],[(def.eyeSpan-1)/2,.42,.42]);
   }else if(def.kind==='ldraw'){
-    // Visual-only bounding box informs camera framing; it is not a collision primitive.
+    // Visual-only bounds are for camera framing; anchors never enter the
+    // mechanical occupancy / collision / connection validator.
     body([0,0,0],def.sizeStuds.map(n=>n/2));
+    out.candidatePorts=def.candidatePorts.map((p,index)=>({
+      index,type:p.type,sourcePrimitive:p.sourcePrimitive,status:'candidate',
+      center:world(p.localCenter),axis:vector(p.localAxis),
+      localCenter:p.localCenter,localAxis:p.localAxis
+    }));
   }else if(def.kind==='rack'||def.kind==='link'){
     body([0,0,0],[def.length/2,.5,.5]);
   }else if(def.kind==='pin'||def.kind==='axle'){
