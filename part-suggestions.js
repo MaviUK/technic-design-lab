@@ -161,7 +161,42 @@
    return ranked.slice(0,limit);
  }
  function rank(region,options={}){return rankExtra(region,index(),options);}
+ // A decision aid, not a calibrated classifier. Real page art often splits
+ // long beams into dark fragments and creates near-ties across beam lengths.
+ function review(region,candidates,{imageWidth=1,imageHeight=1}={}){
+   if(!Array.isArray(candidates)||candidates.length>12||
+     !candidates.every(x=>x&&typeof x.id==='string'&&Number.isFinite(x.score)))
+     throw Error('Invalid shape-suggestion list.');
+   const reasons=[];
+   if(!region||!Array.isArray(region.rect)||region.rect.length!==4){
+     return {status:'no-usable-region',reasons:['No reliable object segmentation'],gap:null,
+       requiresHumanCheck:true};
+   }
+   if(!Number.isFinite(imageWidth)||!Number.isFinite(imageHeight)||
+     imageWidth<=0||imageHeight<=0)throw Error('Invalid page dimensions.');
+   const [x,y,w,h]=region.rect;
+   if(![x,y,w,h].every(Number.isFinite)||w<=0||h<=0||
+     x<0||y<0||x+w>1.000001||y+h>1.000001)
+     throw Error('Invalid selected region.');
+   const area=(w*imageWidth)*(h*imageHeight);
+   const coverage=Number.isFinite(region.coverage)?region.coverage:null;
+   if(region.origin==='manual-point')reasons.push('A point marker cannot provide a part outline');
+   if(region.pixels<50||area<90)reasons.push('Very small segmented object');
+   if(coverage!==null&&coverage<.08)reasons.push('Fragmented or mostly empty silhouette');
+   if(coverage!==null&&coverage>.94)reasons.push('Mostly solid region; possible background selection');
+   if(x<.002||y<.002||x+w>.998||y+h>.998)
+     reasons.push('Selection touches the image edge');
+   if(!candidates.length)reasons.push('No model candidate could be compared');
+   const gap=candidates.length>1?Math.round((candidates[0].score-candidates[1].score)*10)/10:null;
+   if(gap!==null&&gap<8)reasons.push('Top candidates have similar shape scores');
+   if(candidates[0]?.score<45)reasons.push('Poor silhouette overlap with available models');
+   const status=(!candidates.length||region.origin==='manual-point')?'no-usable-region':
+     reasons.length?'review-required':'tentative-only';
+   return {status,reasons,gap,requiresHumanCheck:true,
+     note:'Uncalibrated silhouette ranking only. Never an independently identified part.'};
+ }
 
- return Object.freeze({rank,rankExtra,renderTemplate,renderLDrawTemplate,views:views.map(x=>x.name),
+
+ return Object.freeze({rank,rankExtra,review,renderTemplate,renderLDrawTemplate,views:views.map(x=>x.name),
    scope:'Relative geometric silhouette ranking of simplified nominal CAD only; not an identity probability, OCR, full BrickLink search, calibrated recognition, pose recovery or guaranteed match.'});
 });
