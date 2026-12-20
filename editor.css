@@ -168,3 +168,9 @@
 .manual-intake-summary strong{font-size:13px}
 .manual-intake-summary p{font-size:12px;margin:7px 0;overflow-wrap:anywhere}
 @media(max-width:540px){.manual-intake .actions button{width:100%}.manual-intake>button{width:100%}}
+
+/* v0.23: full-object two-corner selection and cautious recognition warnings. */
+#image-box-mode{margin-bottom:8px;max-width:100%}
+.image-part-suggestions .note{overflow-wrap:anywhere}
+.benchmark-summary strong{margin-top:4px}
+@media(max-width:540px){#image-box-mode{width:100%}}
