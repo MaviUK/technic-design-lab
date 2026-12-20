@@ -81,3 +81,18 @@
 .study-results .actions{margin-top:14px}
 .study-import button{max-width:100%}
 @media(max-width:600px){.study-import .actions button{width:100%}.technique-reference button{max-width:100%}}
+
+/* v0.15 progressive build-stage importer and self-attested review checklist. */
+.step-import{margin:16px 0}.step-import h3{font-size:16px;margin-bottom:8px}
+.step-import .field{margin-top:13px}.step-import .field textarea{min-height:150px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.step-import .actions .button{width:auto}
+.step-output{border-top:1px solid var(--border);padding-top:14px;margin-top:14px}
+.step-output:empty{display:none}.step-output h4{font-size:15px;margin:0 0 7px}
+.stage-record{border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0;background:white}
+.stage-record h4{font-size:14px;margin:0 0 6px}
+.stage-record p{font-size:12px;margin:5px 0;overflow-wrap:anywhere}
+.stage-record button{margin-top:11px;max-width:100%}
+.stage-review{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.stage-review .field{margin:0}.stage-review select,.stage-review textarea{margin-top:5px;min-height:40px;font:inherit;font-size:13px}
+.stage-review textarea{resize:vertical;min-height:60px}
+@media(max-width:640px){.stage-review{grid-template-columns:1fr}.step-import .actions button{width:100%}}
