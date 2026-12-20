@@ -122,6 +122,12 @@
      canvas.width=240;canvas.height=150;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','LDraw geometry preview of '+p.name);
      button.disabled=true;button.type='button';button.onclick=()=>void open(p);wrap.append(canvas);
      card.insertBefore(wrap,card.firstChild);card.append(button);
+     // Unlike the original 42 nominal models, these source meshes are visual only.
+     if(!root.TechnicParts?.byId[p.part_id]&&root.TechnicEditor){
+       const add=el('button','Add visual model to 3D builder','ghost ldraw-open');
+       add.type='button';add.onclick=()=>void root.TechnicEditor.addFromLDrawCatalogue(p);
+       card.append(add);
+     }
      const job={id:p.ldraw_model_id,canvas,wrap,button};
      if('IntersectionObserver' in root){observer??=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);schedule(e.target.previewJob);}}, {rootMargin:'100px'});canvas.previewJob=job;observer.observe(canvas);}else schedule(job);
    });
@@ -139,5 +145,5 @@
    }catch(e){message.textContent='Preview unavailable: '+e.message;}
  }
  function reset(){observer?.disconnect();queue=[];}
- return {parse,render,attach,available,reset,unpack,showCoverage,refresh};
+ return {parse,render,get,attach,available,reset,unpack,showCoverage,refresh};
 });
