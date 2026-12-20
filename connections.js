@@ -77,6 +77,9 @@
   }else if(def.kind==='shock'){
     port([0,0,0],Z,'round');port([def.eyeSpan,0,0],Z,'round');
     body([def.eyeSpan/2,0,0],[(def.eyeSpan-1)/2,.42,.42]);
+  }else if(def.kind==='ldraw'){
+    // Visual-only bounding box informs camera framing; it is not a collision primitive.
+    body([0,0,0],def.sizeStuds.map(n=>n/2));
   }else if(def.kind==='rack'||def.kind==='link'){
     body([0,0,0],[def.length/2,.5,.5]);
   }else if(def.kind==='pin'||def.kind==='axle'){
@@ -110,11 +113,11 @@
  function validateAssembly(raw){
   if(!Array.isArray(raw)||raw.length===0||raw.length>500)throw Error('Assembly must contain 1–500 placements');
   const ids=new Set(),parts=raw.map(p=>{const q=place(p);if(ids.has(q.id))throw Error('Duplicate placement id '+q.id);ids.add(q.id);return q;});
-  const issues=[],mates=[],hostParts=parts.filter(p=>p.cells.length),rods=parts.filter(p=>p.rod);
+  const issues=[],mates=[],hostParts=parts.filter(p=>p.cells.length&&p.def.kind!=='ldraw'),rods=parts.filter(p=>p.rod);
   const occupied=new Map(),edges=new Map(parts.map(p=>[p.id,new Set()]));
   const link=(a,b)=>{edges.get(a).add(b);edges.get(b).add(a);};
   const error=(code,message,partIds)=>issues.push({code,message,parts:partIds});
-  for(const p of parts)if(p.def.geometryStatus==='preview')error('PREVIEW_ONLY',p.id+' has unmodelled steering/rack attachment geometry',[p.id]);
+  for(const p of parts)if(p.def.geometryStatus==='preview')error('PREVIEW_ONLY',p.id+' is visual-only: connection ports and physical fit are not verified',[p.id]);
   for(let i=0;i<hostParts.length;i++)for(let j=i+1;j<hostParts.length;j++){
     const a=hostParts[i],b=hostParts[j];
     if(pitchMesh(a,b)){mates.push({shaft:a.id,host:b.id,port:0,type:'gear-pitch',ratio:b.def.teeth/a.def.teeth});link(a.id,b.id);continue;}
