@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.25 preview (cross-car engineering studies)
+# Technic Design Lab — v0.26 preview (nominal drivetrain preflight)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -147,6 +147,18 @@ The **Technique library → Compare engineering techniques across premium cars**
 - The Technique Library's premium reference list now includes all six cars and distinguishes **source-page indexing** from **independently checked assembly imports**.
 - No source-derived rule is marked as verified, and no real-world recognition improvement is claimed. The next step is a carefully chosen small set of real page regions with individually checked element IDs, and original coupon testing to evaluate hypotheses before building an independently validated design-rule library.
 - This is a **stacked draft preview**. No Supabase schema or data write changes; no merge to main without approval.
+
+## v0.26 original mechanism preflight: two-sided supported axles and spur gears
+Under **Technique library → Original drivetrain geometry preflight**, load one of two fully original, editable models into the 3D builder or check a compatible existing 3D assembly. Both examples are constructed from nominal shapes already modelled in this project. Neither is recovered from proprietary LEGO Technic manual diagrams.
+
+- **Supported axle coupon:** One 5L axle and a keyed 1L bush between two distinct 5-hole liftarm bearings. The engine checks nominal coaxial/fully engaged bore geometry, keying into the working part, and one distinct round-bearing support on each axial side. Missing or one-sided supports, unseated axles and incompatible intersections trigger explicit preflight issues.
+- **Spur-gear coupon:** An original 8-tooth driver and 24-tooth driven gear, using two 5L axles held in two separate bearing liftarms. The nominal shaft-centre spacing is **2 studs (16 mm)**; the ideal speed relation is driven degrees = **−1/3 × driver degrees** when their coordinate axes point the same direction. The check covers expected vs placed centre distance, co-planarity, one fully seated keyed axle per gear, bilateral bearing support and inherited static collision/port warnings.
+- **Ideal rotation samples** are algebraic predictions (0°, 45°, 90°, 180°, 270°, 360° and the user-entered angle). This is **not a moving 3D animation or rotating-tooth collision simulation**. Gear phase, backlash, friction, axial retention, structural flex, loaded power transfer, physical motion and mould tolerances remain untested.
+- The previous editor validator permits some single-bearing arrangements. This stricter **mechanism preflight** requires separate round supports on opposite sides of each keyed working element. A model that passes basic nominal connection validation can fail because it needs two supports.
+- The original models use only the supported **nominal** small engineering catalogue. LDraw visual-only parts or unsupported part geometry cannot enter this calculation. Bevel gearing is not covered by a straight-spur model.
+- **Check current 3D assembly** reads the editor snapshot without editing it, **Open original prototype** loads the selected example and **Download preflight report** saves geometry results, ideal angles, flagged issues and remaining verification tasks.
+- A displayed **nominal-preflight-pass** means **only simplified software checks passed**. Physical verification is always **not tested**, and public learning status is always **false**. No manufacturing certification, permission to publish source manual diagrams or physical strength validation is implied. No Supabase changes, training, image storage or production merge.
+- Regression tests cover both positive original examples and failures for one-sided axle supports, incomplete gear shafts, wrong pitch distance, gear axial misalignment, incompatible gear profiles and browser export.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
