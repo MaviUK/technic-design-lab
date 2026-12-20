@@ -5,7 +5,7 @@ const faces=new Float32Array([
   0,0,0,20,0,0,0,20,0,180,180,180,
   20,0,0,20,20,0,0,20,0,180,180,180
 ]);
-const parsed={faces,center:[10,10,0],size:[20,20,0],candidatePorts:[{type:'round',localCenter:[.5,0,0],localAxis:[0,0,1],sourcePrimitive:'connhole.dat',status:'candidate'},{type:'cross',localCenter:[0,0,0],localAxis:[0,1,0],sourcePrimitive:'axlehole.dat',status:'candidate'}]};
+const parsed={faces,center:[10,10,0],size:[20,20,0],candidatePorts:[{type:'round',localCenter:[.5,0,0],localAxis:[0,0,1],sourcePrimitive:'connhole.dat',status:'candidate'},{type:'cross',localCenter:[0,0,0],localAxis:[0,1,0],sourcePrimitive:'axlehole.dat',status:'candidate'}],candidateInterfaces:[{kind:'pin',profile:'round',friction:true,localCenter:[0,0,0],localAxis:[0,0,1],lengthStuds:null,sourcePrimitive:'confric.dat',status:'candidate'},{kind:'axle',profile:'cross',localCenter:[.25,0,0],localAxis:[0,0,1],lengthStuds:2,sourcePrimitive:'axle.dat',status:'candidate'},{kind:'gear',profile:'spur',teeth:8,pitchRadiusStuds:.5,localCenter:[.5,0,0],localAxis:[0,0,1],sourcePrimitive:'tooth8.dat',status:'candidate'}]};
 assert.throws(()=>P.registerVisualPart({id:'../bad',name:'Unsafe',modelId,model:parsed}),/Invalid/);
 assert.throws(()=>P.registerVisualPart({id,name:'Unsafe',modelId:'../bad',model:parsed}),/Invalid/);
 assert.throws(()=>P.registerVisualPart({id:'32524',name:'Clash',modelId,model:parsed}),/already/);
@@ -37,7 +37,19 @@ const aligned=M.snap(part,host,{selectedHole:0,targetHole:1,side:-1});
 const fitted=C.place(aligned).candidatePorts[0],target=C.place(host).ports[1];
 assert.deepEqual(fitted.center,target.center.map((v,i)=>v-target.axis[i]));
 assert(C.validateAssembly([host,aligned]).issues.some(i=>i.code==='PREVIEW_ONLY'));
-assert.throws(()=>M.snap(part,host,{selectedHole:1,targetHole:0}),/matching round\/cross/);
+assert.throws(()=>M.snap(part,host,{selectedHole:1,targetHole:0}),/incompatible/);
+assert.equal(def.candidateInterfaces.length,3);
+const pinAligned=M.snap(part,host,{selectedHole:2,targetHole:0});
+assert.deepEqual(C.place(pinAligned).candidateInterfaces[0].center,C.place(host).ports[0].center);
+const crossHost=M.create('cross-host','60483');
+const axleAligned=M.snap(part,crossHost,{selectedHole:3,targetHole:1});
+assert.deepEqual(C.place(axleAligned).candidateInterfaces[1].center,C.place(crossHost).ports[1].center);
+const targetGear=M.create('gear-target','94925');
+const gearAligned=M.snap(part,targetGear,{selectedHole:4,side:1});
+const gearAnchor=C.place(gearAligned).candidateInterfaces[2].center;
+assert.deepEqual(gearAnchor,[1.5,0,0]);
+assert(C.validateAssembly([targetGear,gearAligned]).issues.some(i=>i.code==='PREVIEW_ONLY'));
+assert.throws(()=>M.snap(part,host,{selectedHole:4}),/spur gears/);
 const subStud={...aligned,id:'substud',position:[.25,.125,0]};
 assert.equal(C.place(subStud).position[0],.25);
 assert.throws(()=>C.place({...host,position:[.25,0,0]}),/half-stud/);
