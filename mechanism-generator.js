@@ -25,7 +25,7 @@
    axles=catalogue.filter(p=>p.kind==='axle'&&p.length>=3)
      .sort((a,b)=>a.length-b.length||a.id.localeCompare(b.id)),
    bushes=catalogue.filter(p=>p.kind==='bush');
- const RULES=Object.freeze({maxProposals:5,searchGearPairs:30,
+ const RULES=Object.freeze({maxProposals:5,searchGearPairs:30,maxRatioErrorPct:25,
    minGridDistanceStuds:1,maxInventoryTypes:60});
  const placement=(id,part,position)=>M.clean({id,part,position,axis:Z,along:X});
  function stock(text=''){
@@ -133,9 +133,10 @@
        if(opts.inventory&&(!opts.inventory.get(driver.id)||
            !opts.inventory.get(driven.id)||
            (driver.id===driven.id&&opts.inventory.get(driver.id)<2)))continue;
-       const ratio=driven.teeth/driver.teeth;
-       pairs.push({driver,driven,spacing:distance,ratio,
-         error:Math.abs(ratio-opts.targetRatio)/opts.targetRatio});
+       const ratio=driven.teeth/driver.teeth,
+         error=Math.abs(ratio-opts.targetRatio)/opts.targetRatio;
+       if(error*100>RULES.maxRatioErrorPct+EPS)continue;
+       pairs.push({driver,driven,spacing:distance,ratio,error});
      }
      pairs.sort((a,b)=>a.error-b.error||a.spacing-b.spacing||
        a.driver.id.localeCompare(b.driver.id)||a.driven.id.localeCompare(b.driven.id));
@@ -206,7 +207,7 @@
      status:proposals.length?'candidates-found':'no-nominal-solution',
      message:proposals.length?
        'Original nominal candidates only; physical fit, load and gear tooth motion remain unverified.':
-       'No nominal candidate fits the chosen part quantities, footprint and preflight constraints. Try more supported parts or more space.',
+       'No nominal candidate is within 25% of the desired ratio and satisfies your parts, footprint and preflight constraints. Try a different target, parts or space.'
      sourceProvenance:'Generated from original simplified nominal geometry only; no copied official instruction steps.',
      physicalVerification:'not-tested',readyForPublicLearning:false
    };
