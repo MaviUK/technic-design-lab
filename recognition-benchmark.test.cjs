@@ -138,4 +138,21 @@ assert.throws(()=>B.registerCase(generic,{setNumber:'42172',book:'Book One',page
 assert.equal(generic.books.length,3);
 assert.equal(generic.cases.length,14);
 
+const modeStudy=B.start();
+for(const [origin,quality] of [['seeded-colour','not-assessed'],['manual-foreground','review-needed']]){
+ const input={...region,origin,quality};
+ const point=B.add(modeStudy,{caseId:B.cases[0].id,region:input,imageWidth:1000,imageHeight:700,
+   answers:suggestions,label:'nominal-id',partId:origin==='manual-foreground'?'2780':'32524'});
+ assert.equal(point.selectionMethod,origin);
+ assert.equal(point.segmentationQuality,quality);
+ assert.equal(point.mask,undefined);
+}
+const byMode=B.report(modeStudy).bySelection;
+assert.equal(byMode.find(x=>x.method==='seeded-colour').trials,1);
+assert.equal(byMode.find(x=>x.method==='seeded-colour').top1,1);
+assert.equal(byMode.find(x=>x.method==='manual-foreground').trials,1);
+assert.equal(byMode.find(x=>x.method==='manual-foreground').top1,0);
+assert.equal(byMode.find(x=>x.method==='manual-foreground').top5,1);
+assert(!JSON.stringify(modeStudy).includes('mask'));
+
 console.log('PASS two-book benchmark: eight Book One engineering and five Book Two case locators, source-book metrics, unknown exclusions, no images, and claim rejection.');
