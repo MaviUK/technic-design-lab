@@ -146,6 +146,14 @@
     <section class="ldraw-compare" aria-labelledby="ldraw-compare-heading">
       <h4 id="ldraw-compare-heading">Compare a shortlist against LDraw 3D models</h4>
       <p class="note">This optional lookup compares a clicked image region against up to six LDraw model IDs that you supply. There are thousands of stored visual models, but this does <strong>not</strong> search them all. LDraw matches are for visual inspection only, not automatically valid engineering parts.</p>
+      <div class="ldraw-catalogue-search">
+        <label class="field" for="ldraw-catalogue-search">Find LDraw model IDs by part name
+          <input id="ldraw-catalogue-search" type="text" maxlength="80" placeholder="e.g. Technic liftarm, axle, gear" autocomplete="off">
+        </label>
+        <button id="ldraw-catalogue-find" type="button" class="ghost">Search parts catalogue for models</button>
+        <p id="ldraw-catalogue-status" class="cloud-message" role="status" aria-live="polite"></p>
+        <div id="ldraw-catalogue-results" class="ldraw-catalogue-results"></div>
+      </div>
       <label class="field" for="ldraw-compare-ids">Candidate model IDs (comma-separated, maximum six)
         <input id="ldraw-compare-ids" type="text" value="2780, 10928" maxlength="180" spellcheck="false" placeholder="e.g. 2780, 10928">
       </label>
@@ -267,4 +275,4 @@ window.technicOpenSaved=function(design){
  if(kind==='custom'){setFields($('#connection-form'),parameters);$('[data-tab="connections"]').click();return !!window.connectionDesignSnapshot?.();}
  return false;
 };
-</script><script src="connections-ui.js"></script><script src="ldraw-interfaces.js"></script><script src="ldraw-clearance.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="technique-library.js"></script><script src="technique-ui.js"></script><script src="source-study.js"></script><script src="source-study-ui.js"></script><script src="step-import.js"></script><script src="step-import-ui.js"></script><script src="instruction-image.js"></script><script src="part-suggestions.js"></script><script src="ldraw-on-demand.js"></script><script src="instruction-annotate-ui.js"></script><script src="ldraw-match-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
+</script><script src="connections-ui.js"></script><script src="ldraw-interfaces.js"></script><script src="ldraw-clearance.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="technique-library.js"></script><script src="technique-ui.js"></script><script src="source-study.js"></script><script src="source-study-ui.js"></script><script src="step-import.js"></script><script src="step-import-ui.js"></script><script src="instruction-image.js"></script><script src="part-suggestions.js"></script><script src="ldraw-on-demand.js"></script><script src="ldraw-candidate-search.js"></script><script src="instruction-annotate-ui.js"></script><script src="ldraw-match-ui.js"></script><script src="ldraw-candidate-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
