@@ -4,10 +4,10 @@
  * "Agreement" below never means independently verified recognition accuracy.
  */
 (function(root,factory){
- const api=factory();
+ const api=factory(typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts);
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.TechnicRecognitionBenchmark=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(){
+})(typeof globalThis!=='undefined'?globalThis:this,function(P){
  'use strict';
  const SCHEMA='technic-local-recognition-benchmark-v1';
  const CASES=Object.freeze([
@@ -29,7 +29,7 @@
      cases:CASES.map(c=>({...c,groundTruth:'not-provided'})),trials:[],
      note:'User-provided labels are not independently verified. Scores are silhouette heuristics, not calibrated probabilities.'};
  }
- function add(session,{caseId,region,imageWidth,imageHeight,answers,label='',note='',step=''}){
+ function add(session,{caseId,region,imageWidth,imageHeight,answers,label='',partId:enteredId='',note='',step=''}){
    if(!session||session.schema!==SCHEMA||!Array.isArray(session.trials)||
      session.trials.length>=100||!IDS.has(caseId))fail('Invalid benchmark session or case.');
    if(!region||!Array.isArray(region.rect)||region.rect.length!==4||
@@ -50,7 +50,7 @@
        !good(a.score)||a.score<0||a.score>100)fail('Invalid or duplicate candidate result.');
      ids.add(a.id);return {id:a.id,score:Math.round(a.score*10)/10};
    });
-   const partId=label==='nominal-id'?notePart(session,arguments[1].partId):null;
+   const partId=label==='nominal-id'?notePart(enteredId):null;
    const item={
      caseId,sourcePage:CASES.find(c=>c.id===caseId).page,
      sourceStep:step.trim(),kind:label,partId,
@@ -65,8 +65,9 @@
    session.trials.push(item);
    return item;
  }
- function notePart(session,id){
-   if(typeof id!=='string'||!TEXT.test(id))fail('Enter an exact nominal part ID.');
+ function notePart(id){
+   if(typeof id!=='string'||!TEXT.test(id)||P.byId[id]?.geometryStatus!=='nominal')
+     fail('Choose a modelled nominal part ID.');
    return id;
  }
  function report(session){
