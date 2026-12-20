@@ -55,5 +55,8 @@ const provisional=S.inspect(official);
 assert.equal(provisional.record.source.setNumber,'42083');
 assert.equal(provisional.sourceReview,'not-independently-verified');
 assert.equal(provisional.readyForPublicLearning,false);
+const withLocators=update(r=>{r.steps[0].locator='Original build log, page 1, stage 1';});
+assert.equal(S.inspect(withLocators).record.steps[0].locator,'Original build log, page 1, stage 1');
+assert.throws(()=>S.inspect(update(r=>r.steps[0].locator='a'.repeat(201))),/Step source locator/);
 assert(S.template('42143').source.setNumber==='42143');
 console.log('PASS source records: exact parts and steps, invalid input, provenance, false verification claims, source reuse controls and conservative pattern classification.');
