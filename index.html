@@ -134,8 +134,9 @@
       <label class="field">Local page image<input id="image-page" type="file" accept="image/jpeg,image/png,image/webp"></label>
       <label class="field">Current book/page/step locator<input id="image-stage" placeholder="Book 1 / page 12 / step 42" maxlength="200"></label>
     </div>
-    <canvas id="image-canvas" width="640" height="350" aria-label="Click this page image to mark a possible LEGO piece region"></canvas>
-    <p class="note">Coloured patches are only visual hints. A connected region may contain several parts or part of one part. Click accurately and confirm every part manually.</p>
+    <div class="actions"><button id="image-box-mode" class="ghost" type="button">Select full piece with two taps</button></div>
+    <canvas id="image-canvas" width="640" height="350" aria-label="Click to mark a LEGO piece; use the full-piece button to select two corners when colour detection selects fragments"></canvas>
+    <p class="note">Coloured patches are only visual hints. If clicking a beam selects a small shading fragment, choose <strong>Select full piece with two taps</strong> and tap opposite corners around the whole piece. The crop still needs manual verification; results now flag weak and near-tied suggestions.</p>
     <section class="image-part-suggestions" aria-label="Possible part shape matches">
       <h4>Possible matches from 3D silhouettes</h4>
       <p class="note">Select a possible match to fill the part dropdown. Results compare simplified model shapes only, not the full LEGO catalogue. They are not identity probabilities.</p>
