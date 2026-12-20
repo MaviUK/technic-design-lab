@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const A=require('./instruction-image.js'),I=require('./step-import.js'),
+const A=require('./instruction-image.js'),R=require('./part-suggestions.js'),I=require('./step-import.js'),
   M=require('./editor-model.js'),P=require('./parts.js');
 class Element{
  constructor(tag='div'){this.tagName=tag;this.children=[];this._text='';this.value='';
@@ -13,7 +13,7 @@ class Element{
 const ids=['#image-page','#image-canvas','#image-status','#image-markers','#image-stages',
  '#image-set','#image-title','#image-focus','#image-source','#image-stage','#image-part',
  '#image-x','#image-y','#image-z','#image-note','#image-add-part','#image-add-stage',
- '#image-export','#image-open','#image-clear','#image-remaining','[data-tab="editor"]'];
+ '#image-export','#image-open','#image-clear','#image-remaining','#image-suggestions','[data-tab="editor"]'];
 const nodes=new Map(ids.map(id=>[id,new Element('div')]));
 const q=id=>nodes.get(id)||null;
 for(const key of ['x','y','z'])q('#image-'+key).value='0';
@@ -35,7 +35,7 @@ const downloaded=[];
 let opened=null,clicked=0;
 q('[data-tab="editor"]').onclick=()=>clicked++;
 const globalCtx={
- window:{TechnicImageAssist:A,TechnicStepImporter:I,TechnicEditorModel:M,TechnicParts:P,
+ window:{TechnicImageAssist:A,TechnicPartSuggestions:R,TechnicStepImporter:I,TechnicEditorModel:M,TechnicParts:P,
   TechnicEditor:{loadTechnique(parts){opened=parts;}}},
  document:{querySelector:q,createElement:t=>new Element(t),body:{append(){}}},
  createImageBitmap:async()=>({width:40,height:30,close(){}}),
@@ -51,7 +51,14 @@ q('#image-page').files=[{size:800,type:'image/png',name:'original-sheet.png'}];
  assert(q('#image-status').textContent.includes('Page image loaded'));
  picture.onclick({clientX:10,clientY:12});
  assert(q('#image-status').textContent.includes('possible colour-connected region'));
+ const proposals=q('#image-suggestions').children.filter(x=>x.tagName==='button');
+ assert.equal(proposals.length,5);
+ const nominated=proposals[0].children[0].textContent.split(' · ')[0];
+ proposals[0].click();
+ assert.equal(q('#image-part').value,nominated);
+ assert(q('#image-status').textContent.includes('tentative suggestion'));
  q('#image-add-part').click();
+ assert.equal(q('#image-suggestions').children.length,0);
  assert.equal(q('#image-markers').children.length,1);
  q('#image-add-stage').click();
  assert.equal(q('#image-stages').children.length,2);
