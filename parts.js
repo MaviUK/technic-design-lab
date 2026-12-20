@@ -103,8 +103,28 @@
       return Object.freeze({type:p.type,localCenter:Object.freeze([...center]),localAxis:Object.freeze([...axis]),
         sourcePrimitive:p.sourcePrimitive,status:'candidate'});
     }));
+    const interfaces=model.candidateInterfaces||[];
+    if(!Array.isArray(interfaces)||interfaces.length>96)throw Error('Invalid LDraw interface list.');
+    const candidateInterfaces=Object.freeze(interfaces.map(p=>{
+      if(!['axle','pin','gear'].includes(p.kind)||!['round','cross','spur'].includes(p.profile)||
+        (p.kind==='axle'&&p.profile!=='cross')||(p.kind==='pin'&&p.profile!=='round')||
+        (p.kind==='gear'&&p.profile!=='spur')||
+        !Array.isArray(p.localCenter)||p.localCenter.length!==3||
+        !p.localCenter.every(n=>Number.isFinite(n)&&Math.abs(n)<=1000)||
+        !Array.isArray(p.localAxis)||p.localAxis.length!==3||
+        !p.localAxis.every(n=>[-1,0,1].includes(n))||
+        p.localAxis.reduce((sum,n)=>sum+n*n,0)!==1||
+        !/^[a-z0-9_-]+\.dat$/.test(p.sourcePrimitive||''))throw Error('Invalid source interface.');
+      if(p.kind==='gear'&&(![8,16,24,40].includes(p.teeth)||p.pitchRadiusStuds!==p.teeth/16))
+        throw Error('Invalid source gear clue.');
+      if(p.kind==='axle'&&(!Number.isFinite(p.lengthStuds)||p.lengthStuds<=0||p.lengthStuds>100))
+        throw Error('Invalid source axle span.');
+      return Object.freeze({...p,localCenter:Object.freeze([...p.localCenter]),
+        localAxis:Object.freeze([...p.localAxis]),status:'candidate'});
+    }));
     const def=Object.freeze({id,name:name.trim(),kind:'ldraw',geometryStatus:'preview',modelId,
-      sizeStuds:size.map(v=>Math.max(.04,v/20)),mesh:{positions,normals},candidatePorts,source:'https://library.ldraw.org/'});
+      sizeStuds:size.map(v=>Math.max(.04,v/20)),mesh:{positions,normals},
+      candidatePorts,candidateInterfaces,source:'https://library.ldraw.org/'});
     byId[id]=def;visual.set(id,def);return def;
   }
   return Object.freeze({catalog,byId,visualParts:()=>[...visual.values()],registerVisualPart,studMm:8});
