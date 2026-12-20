@@ -49,7 +49,17 @@
    if(count<10)return null;
    const rw=maxX-minX+1,rh=maxY-minY+1;
    if(rw<=1||rh<=1||rw*rh>width*height*.35)return null;
+   // A tiny, non-exported silhouette occupancy grid. Coordinates come from
+   // the actual connected pixels, not merely the bounding rectangle.
+   const maskSize=28,mask=new Uint8Array(maskSize*maskSize);
+   for(let k=0;k<head;k++){
+     const index=queue[k],cx=index%width,cy=Math.floor(index/width);
+     const mx=Math.min(maskSize-1,Math.floor((cx-minX+.5)/rw*maskSize));
+     const my=Math.min(maskSize-1,Math.floor((cy-minY+.5)/rh*maskSize));
+     mask[my*maskSize+mx]=1;
+   }
    return {
+     mask,maskSize,coverage:round(count/(rw*rh)),
      rect:[round(minX/w),round(minY/h),round(rw/w),round(rh/h)],
      center:[round((minX+maxX+1)/(2*w)),round((minY+maxY+1)/(2*h))],
      colour:tot.map(n=>Math.round(n/count)),
