@@ -210,3 +210,18 @@
 .drivetrain-untested strong{display:block;margin-bottom:6px}
 .drivetrain-untested p{margin:4px 0}
 @media(max-width:540px){.drivetrain-preflight .actions button{width:100%}}
+
+/* v0.27: original, locally generated nominal mechanism shortlist */
+.mechanism-generator{margin:16px 0}
+.mechanism-generator h3{margin:0 0 8px}
+.mechanism-generator .field{margin:9px 0}
+.mechanism-generator .actions{display:flex;gap:9px;flex-wrap:wrap}
+.mechanism-generator .actions button{width:auto;max-width:100%}
+.mechanism-results{margin-top:12px;display:flex;flex-direction:column;gap:11px}
+.mechanism-results:empty{display:none}
+.mechanism-results p{margin:0;font-size:12px;overflow-wrap:anywhere}
+.mechanism-proposal-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px}
+.mechanism-proposal{padding:12px;border:1px solid var(--border);border-radius:10px;background:#fff;display:flex;flex-direction:column;gap:8px;min-width:0}
+.mechanism-proposal strong{font-size:14px}
+.mechanism-proposal .ghost{align-self:flex-start;font-size:12px}
+@media(max-width:540px){.mechanism-generator .actions button{width:100%}.mechanism-proposal-list{grid-template-columns:1fr}.mechanism-proposal .ghost{width:100%}}
