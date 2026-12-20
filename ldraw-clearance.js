@@ -8,7 +8,9 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(C){
  'use strict';
  const EPS=1e-6;
- const overlap=(a,b)=>a.min.every((v,i)=>Math.min(a.max[i],b.max[i])-Math.max(v,b.min[i])>EPS);
+ // Triangles are two-dimensional surfaces, so their AABBs can have zero thickness.
+ // Inclusive slab intersection avoids missing planar triangles within solid envelopes.
+ const overlap=(a,b)=>a.min.every((v,i)=>Math.min(a.max[i],b.max[i])>=Math.max(v,b.min[i])-EPS);
  const vec=(v,a,b,c)=>[
    a[0]*v[0]+b[0]*v[1]+c[0]*v[2],
    a[1]*v[0]+b[1]*v[1]+c[1]*v[2],
