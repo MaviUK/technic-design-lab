@@ -4,10 +4,13 @@
  * "Agreement" below never means independently verified recognition accuracy.
  */
 (function(root,factory){
- const api=factory(typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts);
+ const api=factory(
+   typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,
+   typeof module==='object'&&module.exports?require('./premium-manual-library.js'):root.TechnicPremiumManuals
+ );
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.TechnicRecognitionBenchmark=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(P){
+})(typeof globalThis!=='undefined'?globalThis:this,function(P,Premium){
  'use strict';
  const SCHEMA='technic-local-recognition-benchmark-v1';
  const CASES=Object.freeze([
@@ -29,17 +32,19 @@
    Object.freeze({setNumber:'42083',setName:'Bugatti Chiron',book:'Book One',pageCount:308,sourceStatus:'privately-inspected-reference'}),
    Object.freeze({setNumber:'42083',setName:'Bugatti Chiron',book:'Book Two',pageCount:322,sourceStatus:'privately-inspected-reference'})
  ]);
+ const ALL_CASES=Object.freeze([...CASES,...(Premium?.cases||[])]);
+ const ALL_BOOKS=Object.freeze([...STARTER_BOOKS,...(Premium?.books||[])]);
  const BOOK_KEY=(set,book)=>set+'::'+book.toLowerCase();
  const TEXT=/^[a-z0-9][a-z0-9._-]{0,79}$/;
  const good=(n)=>typeof n==='number'&&Number.isFinite(n);
  const fail=message=>{throw Error(message);};
  function start(){
    return {schema:SCHEMA,setNumber:'42083',book:'Book One and Book Two',
-     books:STARTER_BOOKS.map(x=>({...x})),
+     books:ALL_BOOKS.map(x=>({...x})), 
      source:'User-supplied instruction PDFs, examined privately',
      sourceReview:'not-independently-verified',
      rightsReview:'private-test-only; do not publish page images',
-     cases:CASES.map(c=>({...c,groundTruth:'not-provided'})),trials:[],
+     cases:ALL_CASES.map(c=>({...c,groundTruth:'not-provided'})),trials:[],
      note:'User-provided labels are not independently verified. Scores are silhouette heuristics, not calibrated probabilities.'};
  }
  // User-created entries are local research leads, not evidence that a PDF
@@ -169,7 +174,7 @@
      unmodelled=session.trials.filter(t=>t.kind==='not-modelled').length;
    const top1=labelled.filter(t=>t.candidates[0]?.id===t.partId).length;
    const top5=labelled.filter(t=>t.candidates.some(c=>c.id===t.partId)).length;
-   const byBook=(session.books||STARTER_BOOKS).map(manual=>{
+   const byBook=(session.books||ALL_BOOKS).map(manual=>{
      const {setNumber,book}=manual;
      const trials=session.trials.filter(t=>(t.sourceSetNumber||'42083')===setNumber&&t.sourceBook===book),
        labels=trials.filter(t=>t.kind==='nominal-id');
@@ -193,5 +198,5 @@
      coverageByCase:session.cases.map(c=>({id:c.id,attempts:session.trials.filter(t=>t.caseId===c.id).length})),
      meaning:'Agreement with human-entered nominal IDs among labelled trials only; not independently verified accuracy or all-parts coverage.'};
  }
- return Object.freeze({schema:SCHEMA,cases:CASES,start,registerBook,registerCase,manifest,add,report});
+ return Object.freeze({schema:SCHEMA,cases:ALL_CASES,start,registerBook,registerCase,manifest,add,report});
 });
