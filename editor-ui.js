@@ -8,7 +8,7 @@
  const get=()=>parts.find(p=>p.id===selected);
  const id=()=>{let x;do{x='piece-'+(++seq);}while(parts.some(p=>p.id===x));return x;};
  const label=p=>P.byId[p.part].name;
- const defaultRGB={beam:'#c9d0d0',axle:'#697d86',pin:'#2788c3',bush:'#b7c0c2',gear:'#bfc9cc',frame:'#899ca0',wheel:'#8a9da2',tyre:'#27343a',shock:'#c5a347',rack:'#7f9499',link:'#9dacaf'};
+ const defaultRGB={beam:'#c9d0d0',axle:'#697d86',pin:'#2788c3',bush:'#b7c0c2',gear:'#bfc9cc',frame:'#899ca0',wheel:'#8a9da2',tyre:'#27343a',shock:'#c5a347',rack:'#7f9499',link:'#9dacaf',ldraw:'#a5bbc0'};
  const rgb=p=>window.TechCloud?.editorColour(p.colour_key)?.rgb?('#'+window.TechCloud.editorColour(p.colour_key).rgb):defaultRGB[P.byId[p.part].kind];
  const colourName=k=>window.TechCloud?.editorColour(k)?.name||(k==='unspecified'?'Unspecified':'Colour '+k.slice(3));
  function colourVector(p){const hex=rgb(p);return /^#[0-9a-f]{6}$/i.test(hex)?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255*.88+.06):[.55,.63,.65];}
@@ -43,7 +43,7 @@
  }
  function palette(){
    const term=q('#editor-search').value.trim().toLowerCase(),kind=q('#editor-category').value,list=q('#editor-palette');
-   const visible=M.placeable.filter(d=>(!kind||kind===d.kind)&&[d.name,d.id,d.kind].join(' ').toLowerCase().includes(term));
+   const visible=[...M.placeable,...P.visualParts()].filter(d=>(!kind||kind===d.kind)&&[d.name,d.id,d.kind].join(' ').toLowerCase().includes(term));
    list.replaceChildren();
    for(const d of visible){const b=n('button',null,'editor-part');b.type='button';b.setAttribute('aria-pressed',String(palettePart===d.id));b.dataset.partId=d.id;const desc=n('span');desc.append(n('b',d.name),n('small',d.id+(d.geometryStatus==='preview'?' · Visual only':'')));b.append(thumb(d),desc);b.onclick=()=>{palettePart=d.id;palette();};list.append(b);}
    if(!visible.length)list.append(n('p','No modelled parts match.','note'));
@@ -142,6 +142,30 @@
    palettePart=part;q('#editor-search').value=part;q('#editor-category').value='';q('[data-tab="editor"]').click();palette();
    status('Choose a colour and add this part.');
  }
+ async function addFromLDrawCatalogue(p){
+   try{
+     if(p?.ldraw_release!=='2026-11'||!p.ldraw_model_id)throw Error('No supported LDraw geometry for this part.');
+     status('Loading LDraw geometry…');
+     if(!P.byId[p.part_id]){
+       const model=await window.LDrawPreview.get(p.ldraw_model_id);
+       P.registerVisualPart({id:p.part_id,name:p.name,modelId:p.ldraw_model_id,model});
+     }
+     if(P.byId[p.part_id]?.kind!=='ldraw')throw Error('This part already has a nominal engineering model.');
+     palettePart=p.part_id;q('#editor-search').value=p.part_id;q('#editor-category').value='';
+     q('[data-tab="editor"]').click();palette();addPart(p.part_id);
+     status('LDraw model added for visual layout only. Connections, collisions and stability are not verified.');
+   }catch(e){status('Could not add visual model: '+e.message,true);}
+ }
+ async function hydrate(design){
+   const sources=design?.result?.modelSources||[];
+   if(!Array.isArray(sources)||sources.length>30)throw Error('Invalid saved visual-model list.');
+   const used=new Set(design?.result?.placements?.map(p=>p.part)||[]);
+   for(const entry of sources){
+     if(!used.has(entry.id)||P.byId[entry.id])continue;
+     const model=await window.LDrawPreview.get(entry.modelId);
+     P.registerVisualPart({id:entry.id,name:entry.name,modelId:entry.modelId,model});
+   }
+ }
  q('#editor-search').oninput=palette;q('#editor-category').onchange=palette;
  q('#editor-add').onclick=guarded(()=>{if(palettePart)addPart(palettePart,q('#editor-add-colour').value);});
  q('#editor-new').onclick=guarded(()=>{if(parts.length)commit([],null);renderer?.fit();});
@@ -174,6 +198,6 @@
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('wheel',e=>{e.preventDefault();renderer?.zoom(Math.exp(-Math.max(-150,Math.min(150,e.deltaY))*.003));},{passive:false});
  window.addEventListener('resize',()=>{if(!q('#editor').classList.contains('hidden'))renderer?.schedule();});
- window.TechnicEditor={show,snapshot:()=>M.snapshot(parts),restore,clearPrivate,selectFromCatalogue,cloudChange(){if(opened){palette();refresh();}}};
- q('#editor-model-count').textContent=M.placeable.length+' placeable types';palette();refresh();
+ window.TechnicEditor={show,snapshot:()=>M.snapshot(parts),restore,hydrate,addFromLDrawCatalogue,clearPrivate,selectFromCatalogue,cloudChange(){if(opened){palette();refresh();}}};
+ q('#editor-model-count').textContent=M.placeable.length+' nominal/preview types + loaded LDraw models';palette();refresh();
 })();
