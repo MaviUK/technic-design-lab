@@ -52,3 +52,18 @@
 .ldraw-dialog canvas{width:100%;height:auto;background:#eff3f2;border-radius:10px;display:block;touch-action:none;cursor:grab}
 .ldraw-dialog .modal-title h2{font-size:17px;max-width:80%;overflow-wrap:anywhere}
 .ldraw-controls{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.ldraw-controls .ghost{font-size:12px;flex:1}
+
+/* Small, source-labelled engineering technique library. */
+.technique-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px;align-items:stretch}
+.technique-card{display:flex;flex-direction:column;gap:9px}
+.technique-card h3{font-size:17px;margin:0}.technique-card p{margin:0;font-size:13px;line-height:1.45}
+.technique-eyebrow{font-size:11px!important;font-weight:750;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.technique-meta{color:var(--muted);font-size:12px}
+.technique-card button{margin-top:auto;align-self:flex-start}
+.technique-status{font-size:12px;font-weight:700;color:#238573}
+.technique-status.warning{color:#b26824}
+.technique-sources{margin-top:16px}.technique-sources h3{margin:0 0 9px}
+.technique-reference-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:15px}
+.technique-reference{display:flex;flex-direction:column;gap:5px;padding:13px;border:1px solid var(--line,#d4dfdc);border-radius:9px}
+.technique-reference strong{font-size:13px}.technique-reference span{font-size:11px}
+@media(max-width:640px){.technique-grid{grid-template-columns:1fr}.technique-card button{width:100%}}
