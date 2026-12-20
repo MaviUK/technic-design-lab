@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.20 preview (private real-instruction recognition benchmark)
+# Technic Design Lab — v0.21 preview (Bugatti two-book learning benchmark)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -89,6 +89,14 @@ Database migrations under `supabase/migrations/` match the migrations already ap
 - Export is a local JSON file containing only source page, source step note, selected image filename, normalised region rectangle, relative candidate ID/scores and human-entered label. **No PDF pages, image pixels or segmentation masks are exported**. No Supabase changes or server uploads.
 - These measures are **not an independently verified accuracy benchmark**: source provenance and rights, visually confirmed part IDs, annotated object segmentation, camera-view bias and exact 3D pose remain to be independently checked. No training or public instruction copying is performed, and these marks are not automatically promoted to a validated shared dataset.
 - This is infrastructure for collecting real test evidence. The first true accuracy numbers will only exist after individual ground-truth IDs have been checked against the actual physical/design references and the trial capture has been run.
+
+## Both Bugatti 42083 booklets: 13 private source-reference cases (v0.21 preview)
+- **New private source received:** The user uploaded the **308-page Book One** PDF. We rendered and visually checked eight real instruction pages: **PDF page 24 (steps 1–4)** initial pinned structural connector; **35 (21–23)** frame and gearing; **67 (73–75)** shaft/gear transmission; **80 (102)** gearbox layout; **88 (115)** gear meshing diagram; **112 (152)** W16 crankshaft building sequence; **120 (167–169)** W16 crankshaft gearing; **142 (200–202)** Box Two twin liftarm chassis support.
+- The eight visually checked Book One cases join the existing **five Book Two cases** (9, 27, 28, 29, 74), giving **13 source-referenced test scenarios** spanning mechanical assemblies and bodywork/structural connections. Page numbers are **1-based PDF page positions**. Source descriptions indicate visible engineering topics only; they are not source-extracted ground-truth element IDs.
+- The **Real instruction-page recognition benchmark** now labels its selectable cases **Book One** or **Book Two** and uses a book-specific source locator. The exported JSON stores the source booklet for each local trial and reports **human-labelled top-1/top-5 agreement separately for each booklet**, along with the overall total. Unknown/unmodelled trials are excluded from the denominators, never counted as correct.
+- A separate **private Book One ZIP test pack** includes the eight selected page images, a manifest and a disclaimer for testing. It is **not** part of GitHub, the web app, Supabase or any training store. The 308-page PDF is not uploaded to the project servers.
+- The existing model still **cannot** automatically infer accurate part IDs, 3D positions or moving drivetrain geometry from those pages. User-entered labels are not independently verified ground truth, and no performance percentage is claimed until individual comparisons are completed.
+- Both booklet references are only **private study leads**, not permission to redistribute instruction imagery, to publish source-derived assembly copies or to train an AI on that material. All existing source and rights-review safeguards remain in force.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
