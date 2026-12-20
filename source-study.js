@@ -100,7 +100,7 @@
            annotation.rect[1]+annotation.rect[3]>1.000001)
            fail('Image annotation rectangle must be normalised within the page.');
          const origin=annotation.origin;
-         if(!['seeded-colour','manual-point'].includes(origin))
+         if(!['seeded-colour','manual-point','manual-box'].includes(origin))
            fail('Unknown image annotation method.');
          return {placementId:annotation.placementId,imageRef,
            rect:annotation.rect.map(v=>Math.round(v*1000000)/1000000),
