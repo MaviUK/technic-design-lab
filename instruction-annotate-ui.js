@@ -204,6 +204,6 @@
    input.value='';render();clearSuggestions();
    tell('Cleared all local page annotations and stages.');
  };
- root.TechnicImageSelection={current(){return chosenRegion?{region:chosenRegion,imageWidth:canvas.width,imageHeight:canvas.height}:null;}};
+ root.TechnicImageSelection={current(){return chosenRegion?{region:chosenRegion,imageWidth:canvas.width,imageHeight:canvas.height,imageName}:null;}};
  render();
 })(window);
