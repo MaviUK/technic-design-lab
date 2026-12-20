@@ -106,7 +106,8 @@
    if(cache.has(id))return cache.get(id);
    const promise=(async()=>{
      const [pal,bundle]=await Promise.all([palettePromise??=fetch('ldraw-palette.json').then(r=>r.json()),loadBundle(id)]);
-     return parse(bundle,pal);
+     const parsed=parse(bundle,pal);
+     return {...parsed,candidatePorts:root.LDrawPorts?.extractCandidatePorts(bundle,parsed)||[]};
    })();cache.set(id,promise);if(cache.size>15)cache.delete(cache.keys().next().value);
    promise.catch(()=>cache.delete(id));return promise;
  }
@@ -140,7 +141,7 @@
      const draw=()=>render(canvas,m,yaw,pitch);draw();
      for(const [label,dx,dy] of [['Rotate left',-.45,0],['Rotate right',.45,0],['Tilt up',0,.3],['Tilt down',0,-.3]]){const b=el('button',label,'ghost');b.type='button';b.onclick=()=>{yaw+=dx;pitch=Math.max(-1.5,Math.min(1.5,pitch+dy));draw();};controls.append(b);}
      let frame=0;canvas.addEventListener('pointerdown',e=>{prev=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(!prev)return;yaw+=(e.clientX-prev[0])*.009;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-prev[1])*.009));prev=[e.clientX,e.clientY];if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});});for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{prev=null;});
-     message.textContent='LDraw '+p.ldraw_model_id+'.dat • '+p.ldraw_release+' • Preview colour is illustrative. Connection validation remains nominal.';
+     message.textContent='LDraw '+p.ldraw_model_id+'.dat • '+p.ldraw_release+' • '+(m.candidatePorts?.length||0)+' possible connector centres detected from official primitives. These are unverified alignment hints, not validated LEGO connections.';
      const credit=el('p','Geometry: The LDraw Parts Library · '+p.ldraw_license,'db-meta');dlg.append(credit);
    }catch(e){message.textContent='Preview unavailable: '+e.message;}
  }
