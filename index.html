@@ -85,6 +85,53 @@
     <p>Open reusable original examples with nominal checks. Passing these software checks does not prove a real-world build will work.</p></div>
   <p id="techniques-message" class="cloud-message" role="status"></p>
   <div class="technique-grid" id="techniques-grid"></div>
+  <article class="panel pad engineering-comparison" aria-labelledby="engineering-heading">
+    <h3 id="engineering-heading">Compare engineering techniques across premium cars</h3>
+    <p class="note">Research the 31 private page references from six premium Technic sets by mechanism. These are keyword-matched source leads, <strong>not extracted instructions or verified build rules</strong>. Record your own observations and optional self-reported checks; no manual images leave your browser, and nothing is submitted for training.</p>
+    <div class="image-form-grid">
+      <label class="field" for="engineering-topic">Mechanism to compare
+        <select id="engineering-topic"></select>
+      </label>
+      <label class="field" for="engineering-case">Reference page to review
+        <select id="engineering-case"></select>
+      </label>
+      <label class="field" for="engineering-assessment">Is this page relevant?
+        <select id="engineering-assessment">
+          <option value="needs-review">Not yet assessed</option>
+          <option value="candidate">Possible example (user assessment)</option>
+          <option value="not-relevant">Not relevant to this mechanism</option>
+        </select>
+      </label>
+      <label class="field" for="engineering-part-check">Part numbers checked
+        <select id="engineering-part-check">
+          <option value="not-checked">Not checked</option>
+          <option value="user-reported">I checked them (not independently verified)</option>
+        </select>
+      </label>
+      <label class="field" for="engineering-geometry-check">Connections and moving clearance
+        <select id="engineering-geometry-check">
+          <option value="not-checked">Not checked</option>
+          <option value="user-reported">I checked them (not independently verified)</option>
+        </select>
+      </label>
+      <label class="field" for="engineering-physical-test">Physical prototype
+        <select id="engineering-physical-test">
+          <option value="not-tested">Not built or tested</option>
+          <option value="user-reported">I built/tested one (self-reported)</option>
+        </select>
+      </label>
+    </div>
+    <label class="field" for="engineering-observation">Original research observation (max 400 characters; no copied instruction text)
+      <textarea id="engineering-observation" rows="2" maxlength="400" placeholder="e.g. Shafts appear supported either side of the gear; verify the individual elements and motion."></textarea>
+    </label>
+    <div class="actions">
+      <button id="engineering-record" class="button" type="button">Save local research note</button>
+      <button id="engineering-open-example" class="ghost" type="button">Open original nominal example</button>
+      <button id="engineering-export" class="ghost" type="button">Export research metadata</button>
+    </div>
+    <p id="engineering-status" class="cloud-message" role="status" aria-live="polite"></p>
+    <div id="engineering-summary" class="engineering-summary"></div>
+  </article>
   <article class="panel pad study-import">
     <h3>Source-backed subassembly studies</h3>
     <p class="note">Inspect a manually prepared JSON study with an exact book/page/step reference, part placements and ordered build steps. Files are checked locally in this browser only—nothing is uploaded, saved to the cloud or automatically used for learning.</p>
@@ -126,6 +173,8 @@
           <option value="42056">42056 · Porsche 911 GT3 RS</option>
           <option value="42115">42115 · Lamborghini Sián</option>
           <option value="42143">42143 · Ferrari Daytona SP3</option>
+          <option value="42172">42172 · McLaren P1</option>
+          <option value="42232">42232 · Koenigsegg Sadair's Spear</option>
         </select>
       </label>
       <label class="field">Study title<input id="image-title" value="Original illustrated assembly study" maxlength="120"></label>
@@ -344,4 +393,4 @@ window.technicOpenSaved=function(design){
  if(kind==='custom'){setFields($('#connection-form'),parameters);$('[data-tab="connections"]').click();return !!window.connectionDesignSnapshot?.();}
  return false;
 };
-</script><script src="connections-ui.js"></script><script src="ldraw-interfaces.js"></script><script src="ldraw-clearance.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="technique-library.js"></script><script src="technique-ui.js"></script><script src="source-study.js"></script><script src="source-study-ui.js"></script><script src="step-import.js"></script><script src="step-import-ui.js"></script><script src="instruction-image.js"></script><script src="instruction-crop.js"></script><script src="part-suggestions.js"></script><script src="premium-manual-library.js"></script><script src="recognition-benchmark.js"></script><script src="ldraw-on-demand.js"></script><script src="ldraw-candidate-search.js"></script><script src="instruction-annotate-ui.js"></script><script src="ldraw-match-ui.js"></script><script src="ldraw-candidate-ui.js"></script><script src="recognition-benchmark-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
+</script><script src="connections-ui.js"></script><script src="ldraw-interfaces.js"></script><script src="ldraw-clearance.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="technique-library.js"></script><script src="technique-ui.js"></script><script src="source-study.js"></script><script src="source-study-ui.js"></script><script src="step-import.js"></script><script src="step-import-ui.js"></script><script src="instruction-image.js"></script><script src="instruction-crop.js"></script><script src="part-suggestions.js"></script><script src="premium-manual-library.js"></script><script src="recognition-benchmark.js"></script><script src="engineering-comparison.js"></script><script src="engineering-comparison-ui.js"></script><script src="ldraw-on-demand.js"></script><script src="ldraw-candidate-search.js"></script><script src="instruction-annotate-ui.js"></script><script src="ldraw-match-ui.js"></script><script src="ldraw-candidate-ui.js"></script><script src="recognition-benchmark-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
