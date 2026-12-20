@@ -50,7 +50,8 @@
        seen.add(clean.id);placements.push(clean);ids.push(clean.id);
        if(placements.length>MAX_PARTS)fail('Step sequence exceeds 100 total placements.');
      }
-     steps.push({number:i+1,add:ids,note,locator});
+     steps.push({number:i+1,add:ids,note,locator,
+       ...(raw.annotations!==undefined?{annotations:raw.annotations}:{})});
    }
    const inspected=S.inspect({schema:S.schema,title,focus,source,placements,steps});
    const record=inspected.record;
@@ -66,7 +67,7 @@
        placements:prefix.map(p=>({...p,position:[...p.position],axis:[...p.axis],along:[...p.along]})),
        nominalIssues:checks.issues.map(i=>({code:i.code,parts:[...i.parts]})),
        connectedGroups:checks.components.length,introducedMates,
-       stageStatus:checks.ok?'nominal-pass':'nominal-review',
+       annotations:step.annotations||[],stageStatus:checks.ok?'nominal-pass':'nominal-review',
        sourceReview:'not-independently-verified',physicalReview:'not-tested'});
    }
    return {schema:SCHEMA,record,stages:groups,parts:inspected.parts,
