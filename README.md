@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.15 preview (manual step sequence import and review worksheets)
+# Technic Design Lab — v0.16 preview (assisted local instruction-image annotation)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -48,6 +48,14 @@ Database migrations under `supabase/migrations/` match the migrations already ap
 - The **review worksheet** lets a user record one of *not reviewed*, *compared with source (self-attested)* or *needs correction*, plus personal notes, and download those as a local JSON file. It is never treated as an independent verification, publishing permission, a physical fit test or approval to train on a copyrighted source. Review metadata passed in a source import is ignored.
 - Use **Load original two-stage example** to test the workflow. Set 42083 / 42056 / 42115 / 42143 cards provide **blank stage-sequence templates**, with no invented book/page numbers, steps, parts or evidence. No official premium-set instruction contents have yet been studied or imported.
 - No database schema changes, no automatic uploads, no model training and no publication of source-derived designs. A human source check, rights review and mechanical confirmation remain necessary before accepting any premium-set patterns into a shared verified library.
+
+## Assisted instruction image annotation (v0.16 preview)
+- The **Technique library → Assisted instruction-page annotation** workspace accepts a locally selected PNG, JPEG or WebP page (maximum 12 MB). It scales the image to a maximum of 1,000 display pixels per side. The image pixels stay **in volatile browser memory only**: no cloud upload, no Supabase changes, no transmission, no image data in exported JSON, no permanent storage.
+- Click on a plausible LEGO piece in the image. A bounded, seeded **colour-connected region** algorithm can highlight part of the clicked patch. If that is unreliable, it falls back to a tiny manual marker. This is **NOT a part identification model**: colour segmentation can mis-select multiple pieces, part fragments or backgrounds and does not infer a part ID, quantity, orientation, or 3D pose.
+- A human **must** choose a modelled nominal part ID, manually enter x/y/z stud coordinates, set the overall original or permitted instruction-source details, and provide a unique page/step locator. Every marker is linked to one placement ID and retained as **unverified** normalised (0–1) rectangle metadata, alongside the local page filename (not the page bytes). Only the original 42 nominal engineering part types are currently candidates; unmodelled parts cannot be invented.
+- **Record this stage** performs the same v0.15 nominal checks, then adds the marked placements to a cumulative stage sequence. **Export annotated study JSON** writes a `technic-step-sequence-v1` draft; **Open assembled draft in 3D builder** loads manually entered coordinates. The existing step importer validates annotation ID ownership, counts, bounds and origin labels, and **overrides any asserted verification status** to `unverified-annotation`.
+- No OCR, no automatic manual page extraction, no automatic part recognition, no 2D-to-3D reconstruction, no licence/source verification, no physical connection certification, and **no model training**. Premium-set study references are blank until actual permitted material is examined. Every record remains `readyForPublicLearning:false`.
+- Region search is bounded for responsiveness and rejects likely paper/background areas. A highlighted patch is evidence of a visual colour area only. Coordinates and mechanical feasibility must be independently checked before using any result to build.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
