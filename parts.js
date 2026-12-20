@@ -90,8 +90,21 @@
       const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n)||1;
       for(const point of tri){positions.set(point,j);normals.set(n.map(x=>x/len),j);j+=3;}
     }
+    // Only complete LDraw primitive references produce these *candidate* bores.
+    // They remain separate from nominal ports and cannot certify physical fit.
+    const hints=model.candidatePorts||[];
+    if(!Array.isArray(hints)||hints.length>128)throw Error('Invalid LDraw connection hint list.');
+    const candidatePorts=Object.freeze(hints.map(p=>{
+      const center=p.localCenter,axis=p.localAxis;
+      if(!['round','cross'].includes(p.type)||!Array.isArray(center)||center.length!==3||
+        !center.every(x=>Number.isFinite(x)&&Math.abs(x)<=1000)||
+        !Array.isArray(axis)||axis.length!==3||!axis.every(x=>[-1,0,1].includes(x))||
+        axis.reduce((sum,x)=>sum+x*x,0)!==1||!/^([a-z0-9_-]+)\.dat$/.test(p.sourcePrimitive||''))throw Error('Invalid LDraw connection hint.');
+      return Object.freeze({type:p.type,localCenter:Object.freeze([...center]),localAxis:Object.freeze([...axis]),
+        sourcePrimitive:p.sourcePrimitive,status:'candidate'});
+    }));
     const def=Object.freeze({id,name:name.trim(),kind:'ldraw',geometryStatus:'preview',modelId,
-      sizeStuds:size.map(v=>Math.max(.04,v/20)),mesh:{positions,normals},source:'https://library.ldraw.org/'});
+      sizeStuds:size.map(v=>Math.max(.04,v/20)),mesh:{positions,normals},candidatePorts,source:'https://library.ldraw.org/'});
     byId[id]=def;visual.set(id,def);return def;
   }
   return Object.freeze({catalog,byId,visualParts:()=>[...visual.values()],registerVisualPart,studMm:8});
