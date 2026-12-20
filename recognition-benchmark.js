@@ -141,6 +141,10 @@
      sourceBook:matchedCase.book,sourcePage:matchedCase.page,
      sourceStep:step.trim(),sourceFileName:sourceFileName.trim(),kind:label,partId,
      reviewerNote:note.trim(),
+     selectionMethod:['seeded-colour','manual-foreground','manual-point'].includes(region.origin)?
+       region.origin:'unknown',
+     segmentationQuality:['candidate-only','review-needed'].includes(region.quality)?
+       region.quality:'not-assessed',
      region:region.rect.map(x=>Math.round(x*1000000)/1000000),
      imageSize:[Math.round(imageWidth),Math.round(imageHeight)],
      candidates:matches,
@@ -174,7 +178,16 @@
      return {setNumber,book,trials:trials.length,labelled:labels.length,top1:first,top5:five,
        top1Rate:labels.length?first/labels.length:null,top5Rate:labels.length?five/labels.length:null};
    });
-   return {total,labelled:labelled.length,unknown,unmodelled,byBook,
+   const bySelection=['seeded-colour','manual-foreground','manual-point','unknown'].map(method=>{
+     const trials=session.trials.filter(t=>(t.selectionMethod||'unknown')===method),
+       labels=trials.filter(t=>t.kind==='nominal-id'),
+       top1=labels.filter(t=>t.candidates[0]?.id===t.partId).length,
+       top5=labels.filter(t=>t.candidates.some(c=>c.id===t.partId)).length;
+     return {method,trials:trials.length,labelled:labels.length,top1,top5,
+       top1Rate:labels.length?top1/labels.length:null,
+       top5Rate:labels.length?top5/labels.length:null};
+   });
+   return {total,labelled:labelled.length,unknown,unmodelled,byBook,bySelection,
      top1,top5,top1Rate:labelled.length?top1/labelled.length:null,
      top5Rate:labelled.length?top5/labelled.length:null,
      coverageByCase:session.cases.map(c=>({id:c.id,attempts:session.trials.filter(t=>t.caseId===c.id).length})),
