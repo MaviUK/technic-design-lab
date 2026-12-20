@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.26 preview (nominal drivetrain preflight)
+# Technic Design Lab — v0.27 preview (original mechanism generator)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -159,6 +159,19 @@ Under **Technique library → Original drivetrain geometry preflight**, load one
 - **Check current 3D assembly** reads the editor snapshot without editing it, **Open original prototype** loads the selected example and **Download preflight report** saves geometry results, ideal angles, flagged issues and remaining verification tasks.
 - A displayed **nominal-preflight-pass** means **only simplified software checks passed**. Physical verification is always **not tested**, and public learning status is always **false**. No manufacturing certification, permission to publish source manual diagrams or physical strength validation is implied. No Supabase changes, training, image storage or production merge.
 - Regression tests cover both positive original examples and failures for one-sided axle supports, incomplete gear shafts, wrong pitch distance, gear axial misalignment, incompatible gear profiles and browser export.
+
+## v0.27: first automatic original mechanism proposals
+The **Technique library → Generate an original Technic mechanism** panel generates up to **five small, original nominal design candidates** in response to user-supplied design constraints. It does not read official LEGO instructions or photos, and does not build finished cars.
+
+**Inputs:** (1) either a supported straight spur-gear pair or keyed supported axle; (2) target gear reduction of **0.125–8×** for two gears (defined as driven teeth / driver teeth); (3) maximum X/Y/Z bounding dimensions in stud units (1 stud = 8 mm); (4) optional quantities of owned parts, e.g. **32316:2, 10928:1, 3648b:1, 4519:2**. Stock limits are exact quantities of nominal part IDs, not merely a wishlist. If blank, all 40 original nominal-model part types are eligible; unsupported catalogue-only/LDraw visual geometries are *excluded*.
+
+**Engine:** Enumerates permitted straight-spur gear pairs in a bounded small library, allows only **whole-stud parallel shaft spacing** with individually aligned bearing bores, and builds original modelled coupons with two supports on opposite axial sides and fully seated keyed axles. The selected 5-hole/7-hole/etc bearing beams must have sufficient hole positions. Axle lengths begin at 3L to seat both supports. The complete 3D nominal bounding boxes (including gear radius, not just hole-to-hole spacing) must fit within all X/Y/Z limits. The engine rejects proposed models if the basic assembly validator or v0.26 stricter axle/gear preflight returns any issues.
+
+**Results:** Sort by ratio error, occupied bounding-box volume and deterministic part IDs, return up to five candidate layouts with accurate **actual** reduction and target error, dimensions in studs/mm, six-piece/two-shaft or four-piece/single-shaft placement lists and exact BOM quantities. In the default 3:1 setup, one candidate is an 8-tooth driver and 24-tooth driven gear on a 2-stud centre distance, with two 5-hole beam supports and two 3L axles. A target that isn't possible on supported whole-stud spacing (e.g., 2:1 under the current gear set) is explicitly labelled as an **approximation**, not an exact ratio. The engine also returns a clear **no nominal solution** outcome for insufficient stock or a footprint that is too small.
+
+**Actions:** Clicking **Generate candidate designs** performs only a local browser search and does not modify the user's existing model. **Select candidate** chooses the desired alternative; **Open selected candidate in 3D** then loads the original result into the editor for further changes; **Download chosen design + parts list** saves locally calculated JSON including placements, nominal preflight measurements, BOM, target ratio and footprint.
+
+**Limits and safety:** The proposals use the simplified original nominal geometry library and preflight checkers. The generator is **not** a proof of physical assembly, real gear tooth interference clearance, gear phase, shaft retention, backlash, force, durability, build sequence or source permissions. No physical builds were checked. It cannot search the whole BrickLink catalogue, place arbitrary Technic pieces, choose multi-stage gearboxes or turn a photograph into a build. All candidates and exports remain explicitly **nominal only**, **physical verification not tested**, and **not ready for public learning**. No Supabase writes, PDF images, model training or production merge.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
