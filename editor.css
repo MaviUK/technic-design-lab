@@ -96,3 +96,16 @@
 .stage-review .field{margin:0}.stage-review select,.stage-review textarea{margin-top:5px;min-height:40px;font:inherit;font-size:13px}
 .stage-review textarea{resize:vertical;min-height:60px}
 @media(max-width:640px){.stage-review{grid-template-columns:1fr}.step-import .actions button{width:100%}}
+
+/* v0.16: local instruction-page marking; never treat image hints as part recognition. */
+.image-import{margin:16px 0}.image-import h3{font-size:17px;margin:0 0 7px}
+.image-import .field{margin:9px 0}.image-import select{width:100%}
+.image-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 13px;margin:13px 0}
+.image-import canvas{display:block;max-width:100%;height:auto;border:1px solid var(--border);border-radius:10px;background:#f1f5f3;cursor:crosshair;touch-action:manipulation}
+.image-import .actions{gap:9px}.image-import .actions button{width:auto;max-width:100%}
+.image-markers,.image-stages{margin:12px 0}
+.image-mark-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.image-mark-row span{overflow-wrap:anywhere}.image-mark-row button{flex:none}
+.image-stages h4{margin:5px 0 8px;font-size:14px}
+@media(max-width:900px){.image-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.image-form-grid{grid-template-columns:1fr}.image-import .actions button{width:100%}}
