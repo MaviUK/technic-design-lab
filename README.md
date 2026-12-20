@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.17 preview (tentative geometric part suggestions)
+# Technic Design Lab — v0.18 preview (bounded LDraw visual shape matching)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -64,6 +64,14 @@ Database migrations under `supabase/migrations/` match the migrations already ap
 - Clicking a candidate **only fills the manual part selector**. It does not add parts automatically. The reviewer still confirms the actual piece and manually enters each x/y/z position, source references and stage data; existing checks continue to reject unsupported and preview-only geometry.
 - If the user taps a background, outline, or tiny patch and segmentation fails, no ranked suggestions are returned; the manual selector remains available.
 - Segmented masks and uploaded images are used only in the browser session. They are **not** included in exported study JSON, sent to a server, or used for model training. Source/rights review and physical verification remain unverified; no automatic publishing. All v0.16 safeguards remain.
+
+## On-demand LDraw visual shape comparison (v0.18 preview)
+- In **Technique library → Assisted instruction-page annotation**, first click a region of a **local** image, then optionally enter **1–6 explicit LDraw model IDs** (for example `2780, 10928`) and click **Compare selected LDraw models**.
+- The tool checks which of those IDs are available in the project's **existing read-only LDraw model service**, loads up to six named source meshes, converts source coordinates to the editor's nominal stud frame, and compares five rasterised model projections against the selected image region. Very detailed source geometries are bounded/sampled to at most 12,000 triangles per model per view. The existing `LDrawPreview` model loader/cache is reused; no database schema or write operations are required.
+- Results show visual-only LDraw candidate IDs, relative silhouette shape-agreement scores, source links to the LDraw Parts Library and static thumbnails. **The shortlist is NOT an exhaustive search of all imported models.** Model IDs must be supplied by the user, and missing/unavailable model IDs produce explicit warnings.
+- Source scores remain uncalibrated 2D silhouette heuristics, **not reliable part recognition probabilities**. LDraw reference geometry is **preview only** and cannot be inserted into the nominal-only source-study assembly or counted as a verified connection. Manual part identification, source verification and real-world fit confirmation remain mandatory. The existing nominal suggestions and export pipeline are unchanged.
+- Uploaded images, segmented shape masks, and downloaded source geometry are held in browser memory only. No image upload, model training, public manual copying, premium-set extraction or inference of 3D placement has been added.
+- Matching is gated behind a user click, so thousands of LDraw bundles are **not** bulk-downloaded or compared on every image click. If the source model service is unavailable, the offline nominal-engineering builder and its suggestions remain usable.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
