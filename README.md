@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.21 preview (Bugatti two-book learning benchmark)
+# Technic Design Lab — v0.22 preview (multi-set local instruction booklet register)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -97,6 +97,14 @@ Database migrations under `supabase/migrations/` match the migrations already ap
 - A separate **private Book One ZIP test pack** includes the eight selected page images, a manifest and a disclaimer for testing. It is **not** part of GitHub, the web app, Supabase or any training store. The 308-page PDF is not uploaded to the project servers.
 - The existing model still **cannot** automatically infer accurate part IDs, 3D positions or moving drivetrain geometry from those pages. User-entered labels are not independently verified ground truth, and no performance percentage is claimed until individual comparisons are completed.
 - Both booklet references are only **private study leads**, not permission to redistribute instruction imagery, to publish source-derived assembly copies or to train an AI on that material. All existing source and rights-review safeguards remain in force.
+
+## Multi-set booklet intake and flexible source-page benchmarks (v0.22 preview)
+- In **Technique library → Assisted instruction-page annotation → Local premium-set booklet register**, a reviewer can register a new Technic set number, descriptive set name, booklet label and optional total PDF page count (up to 2,000). Add any specific PDF page number, the printed building steps, an engineering focus and target part categories. The corresponding case becomes selectable immediately in the recognition benchmark.
+- The 13 private Bugatti Chiron 42083 sample cases from Book One and Book Two remain preloaded. Additional sets do **not** require hard-coded JavaScript changes. Each manually entered booklet and page is explicitly marked **user-entered-not-inspected / user-entered-not-reviewed**; this action does **not** mean its source PDF was uploaded, analysed or cleared for public distribution.
+- Recognition trials now capture both a **set number** and **booklet**, avoiding collisions between different cars' 'Book One'. Reports calculate conditional top-1/top-5 agreement per set/booklet, as well as overall, and preserve the existing human-label limitations and separate unknown/out-of-model counts. The app still recognises only simplified nominal-model candidates, not the complete catalogue.
+- **Download booklet register** creates `technic-booklet-registry-v1` JSON with metadata about booklets and nominated test pages. It contains **no PDF/image bytes, geometry, part-label results, training records or user credentials**. The existing **Download benchmark results** exports locally collected trial metadata separately. Both are manual downloads; by default entries exist only in browser session memory, not persistent cloud storage.
+- Intake bounds: up to 24 booklets, 240 page cases and 100 recognition trials per session. Booklet duplicates, out-of-range pages, invalid set IDs and duplicate case pages are rejected. No Supabase schemas, service credentials, uploads, training or publication changes.
+- The next step after additional premium manuals are supplied is to visually inspect small mechanism-specific page samples, label actual parts with proper reference checks, then evaluate candidate ranking on held-out pages. Registering titles alone does not train an AI or prove a design mechanism.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
