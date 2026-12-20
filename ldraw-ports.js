@@ -19,7 +19,7 @@
  const compose=(a,b)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>a[3*i]*b[j]+a[3*i+1]*b[j+3]+a[3*i+2]*b[j+6]));
  const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
  const magnitude=a=>Math.hypot(...a);
- const round=n=>Math.round(n*100000)/100000;
+ const round=n=>{const value=Math.round(n*100000)/100000;return value===0?0:value;};
  function resolve(bundle,parent,name){
    const normalized=name.replace(/\\/g,'/').toLowerCase();
    if(normalized.startsWith('/')||normalized.split('/').includes('..'))throw Error('Invalid LDraw subfile');
