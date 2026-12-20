@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.24 preview (six-car premium Technic source library)
+# Technic Design Lab — v0.25 preview (cross-car engineering studies)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -135,6 +135,18 @@ The **nine new PDFs total 3,844 reported pages**, with a small number of **PDF p
 - `premium-manual-library.test.cjs` checks uniqueness, accurate per-book page metadata, page-case bounds, six-car integration and absence of source imagery or false approval fields. Existing DOM and benchmark tests are updated for the expanded library.
 - The original PDFs remain in the user's private conversation. The separately supplied local private manifest includes original filenames and hashes, but this private artefact is **not included in the public GitHub repository** and is provided for the user's own records.
 - Continue with real page-region selection and independently checked element IDs before attempting model training or a claimed recognition accuracy score. A successful synthetic test is not evidence of good performance on these actual instruction pages.
+
+## Six-car engineering comparison and prototype planning (v0.25 draft)
+The **Technique library → Compare engineering techniques across premium cars** panel groups **31 selected private instruction-page reference cases across six cars** into five research areas: **gear transmissions**, **axle/bearing support**, **suspension and steering**, **chassis bracing**, and **pinned linkages/body attachments**.
+
+- The new `engineering-comparison.js` generates **reference-only** source-page shortlists using keyword matches on the existing short, manually written page descriptions. A match means a page is potentially relevant, **not** that the actual building technique or exact part arrangement was identified in a manual. Unrepresented sets show an **indexing gap**, not evidence their car lacks that mechanism. No OCR or download of the source manual pages.
+- Each topic offers an **original engineering hypothesis**, checks for dimensions, fit and motion, and a small independent **prototype experiment**. These are design proposals, not recovered proprietary LEGO assembly instructions.
+- The UI lets the reviewer record a short original observation for a specific set, booklet and PDF page, and optionally self-report part-ID, geometry or physical checks. These claims are always **unverified user reports** and never automatically become approved rules or evidence for model training.
+- **Export research metadata** saves `technic-engineering-comparison-v1` JSON of source-page locators, original research hypotheses and local observations. **No instruction PDF pages, photos, cropped diagrams, source images, LDraw models, 3D reconstruction or training dataset is exported.** Nothing is uploaded or persisted server-side.
+- The UI can open original nominal 3D coupons for gear pairs, axle support, joints and rolling frames. A software nominal validation is **not** evidence of strength, physical fit or accurate gear transmission behaviour.
+- The Technique Library's premium reference list now includes all six cars and distinguishes **source-page indexing** from **independently checked assembly imports**.
+- No source-derived rule is marked as verified, and no real-world recognition improvement is claimed. The next step is a carefully chosen small set of real page regions with individually checked element IDs, and original coupon testing to evaluate hypotheses before building an independently validated design-rule library.
+- This is a **stacked draft preview**. No Supabase schema or data write changes; no merge to main without approval.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
