@@ -6,7 +6,7 @@
 .header-actions{display:flex;align-items:center;gap:10px}.cloud-state{font-size:12px;color:var(--muted);white-space:nowrap}.cloud-state.online{color:var(--accent)}.tabs{border-bottom:1px solid var(--border);padding-bottom:10px}.cloud-tools{display:grid;grid-template-columns:minmax(210px,1.6fr) minmax(160px,1fr) minmax(160px,1fr);gap:12px;margin-bottom:16px}.cloud-tools .field{margin:0}.cloud-tools .field input,.cloud-tools .field select{margin-top:4px}.catalog-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.catalog-top h2{margin:0}.catalog-count{font-size:13px;color:var(--muted)}.db-card{display:flex;flex-direction:column;gap:9px;padding:16px;min-width:0}.db-card h3{font-size:15px;margin:0;line-height:1.35;overflow-wrap:anywhere}.db-meta{color:var(--muted);font-size:12px}.db-card .ghost{align-self:flex-start;margin-top:auto}.db-card .badge{align-self:flex-start;max-width:100%;white-space:normal}.db-catalog{grid-template-columns:repeat(auto-fill,minmax(235px,1fr))}.part-code{font-family:ui-monospace,monospace;font-weight:700;font-size:13px;color:var(--accent);letter-spacing:.02em}.paging{display:flex;justify-content:center;align-items:center;gap:12px;margin:18px 0}.paging button:disabled,.ghost:disabled{opacity:.45;cursor:not-allowed}.cloud-message{min-height:20px;margin:10px 0;font-size:13px;color:var(--muted)}.cloud-message.error{color:#9b341f}.empty-state{padding:24px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted)}.inventory-table td{vertical-align:middle}.inventory-table th:last-child,.inventory-table td:last-child{text-align:right}.colour-dot{width:12px;height:12px;border-radius:50%;border:1px solid #9daaa8;display:inline-block;margin-right:6px;vertical-align:-1px}.save-head{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.save-head h2{margin:0}.saved-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.saved-card{padding:18px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.saved-card h3{font-size:17px;margin:0}.saved-card .actions{margin-top:auto}dialog{width:min(440px,calc(100vw - 28px));border:1px solid var(--border);border-radius:14px;padding:22px;color:var(--ink);background:#fff;max-height:90vh;overflow:auto;box-shadow:0 20px 60px #18262630}dialog::backdrop{background:#162c3180}.modal-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.modal-title h2{margin:0}.modal-title button{padding:5px 10px}.danger{color:#a33422}.tab-panel-top{margin-bottom:16px}.tab-panel-top h2{margin-bottom:4px}textarea{font:inherit;width:100%;min-height:72px;border:1px solid #c6d0cd;border-radius:8px;margin-top:5px;padding:10px;color:var(--ink);resize:vertical}.inventory-note{font-size:12px;color:var(--muted);max-width:260px;overflow-wrap:anywhere}.cloud-busy{opacity:.6;pointer-events:none}@media(max-width:760px){.cloud-tools{grid-template-columns:1fr 1fr}.cloud-tools .field:first-child{grid-column:1/-1}.header-actions{gap:6px}.cloud-state{display:none}.db-catalog{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.db-card{padding:13px}.header-actions .ghost{padding:8px 9px}.brand{font-size:17px}.brand-mark{width:30px;height:30px;font-size:23px}}@media(max-width:430px){.cloud-tools{grid-template-columns:1fr}.db-catalog{grid-template-columns:1fr 1fr}.db-card h3{font-size:13px}.db-card .ghost{font-size:12px;padding:7px}.db-card .db-meta{font-size:11px}}
 </style><link rel="stylesheet" href="editor.css"></head><body><header><div class="brand"><span class="brand-mark">⚙</span> Technic Design Lab</div><div class="header-actions"><span class="cloud-state" id="cloud-state" aria-live="polite">Connecting…</span><button type="button" id="account-button" class="ghost">Sign in</button></div></header>
 <main><div class="hero"><div><h1>Engineer the build.</h1><p>Plan custom Technic builds, explore parts and keep your designs together.</p></div></div>
-<nav class="tabs" aria-label="Design tools"><button data-tab="editor" aria-selected="false">3D builder</button><button data-tab="gears" aria-selected="true">Gear train</button><button data-tab="chassis" aria-selected="false">Chassis planner</button><button data-tab="connections" aria-selected="false">Connection lab</button><button data-tab="catalog" aria-selected="false">Parts catalogue</button><button data-tab="inventory" aria-selected="false">My inventory</button><button data-tab="saved" aria-selected="false">Saved designs</button></nav>
+<nav class="tabs" aria-label="Design tools"><button data-tab="editor" aria-selected="false">3D builder</button><button data-tab="techniques" aria-selected="false">Technique library</button><button data-tab="gears" aria-selected="true">Gear train</button><button data-tab="chassis" aria-selected="false">Chassis planner</button><button data-tab="connections" aria-selected="false">Connection lab</button><button data-tab="catalog" aria-selected="false">Parts catalogue</button><button data-tab="inventory" aria-selected="false">My inventory</button><button data-tab="saved" aria-selected="false">Saved designs</button></nav>
 <section id="editor" class="hidden">
   <div class="editor-top">
     <div><h2>3D assembly editor</h2><p>Build on an 8 mm stud grid with modelled Technic parts.</p></div>
@@ -80,6 +80,292 @@
   </div>
 </section>
 
+<section id="techniques" class="workspace hidden" aria-labelledby="techniques-heading">
+  <div class="tab-panel-top"><h2 id="techniques-heading">Technic construction techniques</h2>
+    <p>Open reusable original examples with nominal checks. Passing these software checks does not prove a real-world build will work.</p></div>
+  <p id="techniques-message" class="cloud-message" role="status"></p>
+  <div class="technique-grid" id="techniques-grid"></div>
+  <article class="panel pad mechanism-generator" aria-labelledby="generator-title">
+    <h3 id="generator-title">Generate an original Technic mechanism</h3>
+    <p class="note">Choose a gear reduction or a supported axle, set the available 3D space and optionally list the part quantities you actually have. The generator searches only our small nominal engineering catalogue, builds original layouts, then runs the drivetrain preflight before presenting any candidate. <strong>Physical fit, rotation under load, tooth phase and axle retention remain untested.</strong></p>
+    <div class="image-form-grid">
+      <label class="field" for="mechanism-type">What to generate?
+        <select id="mechanism-type">
+          <option value="spur-gear-pair">Single-stage spur-gear reduction</option>
+          <option value="supported-axle">Supported axle with keyed bush</option>
+        </select>
+      </label>
+      <label class="field" for="mechanism-ratio">Desired gear reduction (e.g. 3 means 3:1)
+        <input id="mechanism-ratio" type="number" inputmode="decimal" min="0.2" max="8" step="0.25" value="3">
+      </label>
+      <label class="field" for="mechanism-tolerance">Maximum ratio error (%)
+        <input id="mechanism-tolerance" type="number" inputmode="decimal" min="0" max="100" step="1" value="10">
+      </label>
+      <label class="field" for="mechanism-width">Available width, X (studs)
+        <input id="mechanism-width" type="number" min="2" max="40" step="0.5" value="9">
+      </label>
+      <label class="field" for="mechanism-depth">Available depth, Y (studs)
+        <input id="mechanism-depth" type="number" min="1" max="30" step="0.5" value="6">
+      </label>
+      <label class="field" for="mechanism-height">Available height, Z (studs)
+        <input id="mechanism-height" type="number" min="3" max="20" step="0.5" value="5">
+      </label>
+    </div>
+    <label class="field" for="mechanism-inventory">Optional available parts (exact IDs and counts, comma-separated)
+      <textarea id="mechanism-inventory" rows="2" maxlength="2500" spellcheck="false" placeholder="Example: 10928:1, 3648b:1, 32316:2, 4519:2"></textarea>
+    </label>
+    <p class="note">Leave quantities blank to explore designs without a stock limit. If quantities are entered, <strong>all unlisted parts are unavailable</strong>. The tool does not read your online inventory or use unverified LDraw geometry. Dimensions are nominal envelopes and may underestimate required assembly access.</p>
+    <div class="actions">
+      <button id="mechanism-generate" class="button" type="button">Generate and validate layouts</button>
+      <button id="mechanism-export" class="ghost" type="button" disabled>Download candidate parts and positions</button>
+    </div>
+    <p id="mechanism-status" class="cloud-message" role="status" aria-live="polite"></p>
+    <div id="mechanism-results" class="mechanism-results" aria-live="polite"></div>
+  </article>
+  <article class="panel pad drivetrain-preflight" aria-labelledby="drivetrain-title">
+    <h3 id="drivetrain-title">Original drivetrain geometry preflight</h3>
+    <p class="note">Check two original Technic mechanisms before building: supported axles and parallel spur-gear pairs. The engine measures nominal bore engagement, independent round bearings on both sides of the keyed part, gear centre spacing and ideal rotation ratios. This is <strong>not</strong> a physical build test, dynamic tooth simulation, strength calculation or a verified instruction-derived rule.</p>
+    <div class="image-form-grid">
+      <label class="field" for="drivetrain-kind">Mechanism
+        <select id="drivetrain-kind">
+          <option value="spur-gear-pair">Two-shaft spur-gear pair</option>
+          <option value="supported-axle">Supported axle with keyed element</option>
+        </select>
+      </label>
+      <label class="field" for="drivetrain-angle">Driver rotation, degrees (ideal estimate)
+        <input id="drivetrain-angle" type="number" value="90" min="-3600" max="3600" step="15">
+      </label>
+    </div>
+    <div class="actions">
+      <button id="drivetrain-load" type="button" class="button">Open original prototype in 3D</button>
+      <button id="drivetrain-check" type="button" class="ghost">Check current 3D assembly</button>
+      <button id="drivetrain-export" type="button" class="ghost">Download preflight report</button>
+    </div>
+    <p id="drivetrain-status" class="cloud-message" role="status" aria-live="polite"></p>
+    <div id="drivetrain-results" class="drivetrain-results" aria-live="polite"></div>
+  </article>
+  <article class="panel pad engineering-comparison" aria-labelledby="engineering-heading">
+    <h3 id="engineering-heading">Compare engineering techniques across premium cars</h3>
+    <p class="note">Research the 31 private page references from six premium Technic sets by mechanism. These are keyword-matched source leads, <strong>not extracted instructions or verified build rules</strong>. Record your own observations and optional self-reported checks; no manual images leave your browser, and nothing is submitted for training.</p>
+    <div class="image-form-grid">
+      <label class="field" for="engineering-topic">Mechanism to compare
+        <select id="engineering-topic"></select>
+      </label>
+      <label class="field" for="engineering-case">Reference page to review
+        <select id="engineering-case"></select>
+      </label>
+      <label class="field" for="engineering-assessment">Is this page relevant?
+        <select id="engineering-assessment">
+          <option value="needs-review">Not yet assessed</option>
+          <option value="candidate">Possible example (user assessment)</option>
+          <option value="not-relevant">Not relevant to this mechanism</option>
+        </select>
+      </label>
+      <label class="field" for="engineering-part-check">Part numbers checked
+        <select id="engineering-part-check">
+          <option value="not-checked">Not checked</option>
+          <option value="user-reported">I checked them (not independently verified)</option>
+        </select>
+      </label>
+      <label class="field" for="engineering-geometry-check">Connections and moving clearance
+        <select id="engineering-geometry-check">
+          <option value="not-checked">Not checked</option>
+          <option value="user-reported">I checked them (not independently verified)</option>
+        </select>
+      </label>
+      <label class="field" for="engineering-physical-test">Physical prototype
+        <select id="engineering-physical-test">
+          <option value="not-tested">Not built or tested</option>
+          <option value="user-reported">I built/tested one (self-reported)</option>
+        </select>
+      </label>
+    </div>
+    <label class="field" for="engineering-observation">Original research observation (max 400 characters; no copied instruction text)
+      <textarea id="engineering-observation" rows="2" maxlength="400" placeholder="e.g. Shafts appear supported either side of the gear; verify the individual elements and motion."></textarea>
+    </label>
+    <div class="actions">
+      <button id="engineering-record" class="button" type="button">Save local research note</button>
+      <button id="engineering-open-example" class="ghost" type="button">Open original nominal example</button>
+      <button id="engineering-export" class="ghost" type="button">Export research metadata</button>
+    </div>
+    <p id="engineering-status" class="cloud-message" role="status" aria-live="polite"></p>
+    <div id="engineering-summary" class="engineering-summary"></div>
+  </article>
+  <article class="panel pad study-import">
+    <h3>Source-backed subassembly studies</h3>
+    <p class="note">Inspect a manually prepared JSON study with an exact book/page/step reference, part placements and ordered build steps. Files are checked locally in this browser only—nothing is uploaded, saved to the cloud or automatically used for learning.</p>
+    <label class="field" for="study-json">Source-study JSON
+      <textarea id="study-json" rows="8" spellcheck="false" placeholder="Paste a technic-source-study-v1 JSON record here"></textarea>
+    </label>
+    <label class="field" for="study-file">Or choose a local .json record
+      <input id="study-file" type="file" accept=".json,application/json">
+    </label>
+    <div class="actions"><button id="study-demo" class="ghost" type="button">Load original worked example</button>
+      <button id="study-inspect" class="button" type="button">Inspect local study</button></div>
+    <p id="study-status" class="cloud-message" role="status" aria-live="polite"></p>
+    <div id="study-output" class="study-results" aria-live="polite"></div>
+  </article>
+  <article class="panel pad step-import">
+    <h3>Step-by-step assembly importer</h3>
+    <p class="note">Import manually recorded build stages with part IDs, positions and a distinct book/page/step locator for each stage. The 3D preview shows the assembly growing one stage at a time. This does not read instruction PDFs or photos, and nothing is uploaded or approved automatically.</p>
+    <label class="field" for="step-json">Step-sequence JSON
+      <textarea id="step-json" rows="8" spellcheck="false" placeholder="Paste technic-step-sequence-v1 JSON"></textarea>
+    </label>
+    <label class="field" for="step-file">Or choose a local step-sequence .json
+      <input id="step-file" type="file" accept=".json,application/json">
+    </label>
+    <div class="actions">
+      <button id="step-demo" class="ghost" type="button">Load original two-stage example</button>
+      <button id="step-inspect" class="button" type="button">Import &amp; inspect stages</button>
+    </div>
+    <p id="step-status" class="cloud-message" role="status" aria-live="polite"></p>
+    <div id="step-output" class="step-output" aria-live="polite"></div>
+  </article>
+  <article class="panel pad image-import">
+    <h3>Assisted instruction-page annotation</h3>
+    <p class="note">Choose a permitted PNG/JPEG/WebP page (up to 12 MB). Click on a coloured region to highlight a candidate piece area, then confirm the actual part ID and enter its 3D position. This is <strong>not</strong> automatic LEGO recognition or automatic building-instruction extraction. Your page images stay in this browser session, and exported JSON contains only part descriptions and marker coordinates—not images.</p>
+    <div class="image-form-grid">
+      <label class="field">Study set
+        <select id="image-set">
+          <option value="">Original design</option>
+          <option value="42083">42083 · Bugatti Chiron</option>
+          <option value="42056">42056 · Porsche 911 GT3 RS</option>
+          <option value="42115">42115 · Lamborghini Sián</option>
+          <option value="42143">42143 · Ferrari Daytona SP3</option>
+          <option value="42172">42172 · McLaren P1</option>
+          <option value="42232">42232 · Koenigsegg Sadair's Spear</option>
+        </select>
+      </label>
+      <label class="field">Study title<input id="image-title" value="Original illustrated assembly study" maxlength="120"></label>
+      <label class="field">Engineering focus<input id="image-focus" value="Structural layout" maxlength="240"></label>
+      <label class="field">Overall source reference<input id="image-source" placeholder="Original notebook or instruction book" maxlength="200"></label>
+      <label class="field">Local page image<input id="image-page" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <label class="field">Current book/page/step locator<input id="image-stage" placeholder="Book 1 / page 12 / step 42" maxlength="200"></label>
+    </div>
+    <div class="image-crop-controls">
+      <button id="image-crop-mode" class="ghost" type="button">Draw box around a whole part</button>
+      <p class="note"><strong>For real instruction pages:</strong> shaded grey pieces often break into separate colour regions. Draw a box around one full part, with a little grey or white background on every side. On mobile, drag with your finger. The crop uses local background contrast, not automatic part recognition.</p>
+    </div>
+    <canvas id="image-canvas" width="640" height="350" aria-label="Instruction page preview: click a coloured part or drag a rectangular crop when the selection tool is enabled"></canvas>
+    <p class="note">Both methods create unverified visual hints. Cropped regions can contain multiple parts, shadows, holes or labels. Always confirm the real part ID manually.</p>
+    <section class="image-part-suggestions" aria-label="Possible part shape matches">
+      <h4>Possible matches from 3D silhouettes</h4>
+      <p class="note">Select a possible match to fill the part dropdown. Results compare simplified model shapes only, not the full LEGO catalogue. They are not identity probabilities.</p>
+      <div id="image-suggestions" class="image-suggestions" aria-live="polite">
+        <p class="note">Click a coloured region in the page image to compare it with modelled parts.</p>
+      </div>
+    </section>
+    <section class="manual-intake" aria-labelledby="manual-intake-heading">
+      <h4 id="manual-intake-heading">Local premium-set booklet register</h4>
+      <p class="note">Nine newly supplied premium-car manuals are already indexed as metadata alongside both Bugatti books. No source-page images are stored on this website. Add further booklets and individual PDF pages as local test cases; your new entries stay in this browser session unless downloaded. Lamborghini Sián Book One has some PDF page-access errors and may need a clean replacement for affected pages.</p>
+      <div class="image-form-grid">
+        <label class="field" for="manual-set-number">Set number
+          <input id="manual-set-number" maxlength="7" placeholder="e.g. 42115" inputmode="numeric">
+        </label>
+        <label class="field" for="manual-set-name">Set name
+          <input id="manual-set-name" maxlength="100" placeholder="e.g. Lamborghini Sián">
+        </label>
+        <label class="field" for="manual-book-name">Booklet label
+          <input id="manual-book-name" maxlength="60" placeholder="e.g. Book One">
+        </label>
+        <label class="field" for="manual-page-count">Number of PDF pages (optional)
+          <input id="manual-page-count" type="number" min="1" max="2000" placeholder="e.g. 310">
+        </label>
+      </div>
+      <button id="manual-register-book" class="ghost" type="button">Register booklet locally</button>
+      <h5>Choose a page to study</h5>
+      <div class="image-form-grid">
+        <label class="field" for="manual-case-page">PDF page number
+          <input id="manual-case-page" type="number" min="1" max="2000" placeholder="e.g. 40">
+        </label>
+        <label class="field" for="manual-case-steps">Building step(s)
+          <input id="manual-case-steps" maxlength="40" placeholder="e.g. 112–114">
+        </label>
+        <label class="field" for="manual-case-focus">What is being built?
+          <input id="manual-case-focus" maxlength="160" placeholder="e.g. gearbox support">
+        </label>
+        <label class="field" for="manual-case-target">Parts to test
+          <input id="manual-case-target" maxlength="60" placeholder="e.g. gears/axles">
+        </label>
+      </div>
+      <div class="actions">
+        <button id="manual-register-case" class="ghost" type="button">Add page to recognition tests</button>
+        <button id="manual-export-register" class="button" type="button">Download booklet register</button>
+      </div>
+      <p id="manual-registry-status" class="cloud-message" role="status" aria-live="polite"></p>
+      <div id="manual-registry-summary" class="manual-intake-summary"></div>
+    </section>
+    <section class="recognition-baseline" aria-labelledby="recognition-benchmark-heading">
+      <h4 id="recognition-benchmark-heading">Real instruction-page recognition benchmark</h4>
+      <p class="note">The original 13 Bugatti Chiron studies plus 18 page references from the Porsche 42056, Lamborghini 42115, Ferrari 42143, McLaren P1 42172 and Koenigsegg 42232 are preloaded (11 booklets across six sets). You can register further sets locally, without uploading the PDFs. Part IDs and physical fit are not independently verified. No instruction-page images are hosted here. Select the matching booklet and PDF page below, load that page image locally above, click a coloured piece and record your own checked part label. These are user-labelled comparisons, not verified recognition accuracy.</p>
+      <div class="image-form-grid">
+        <label class="field" for="benchmark-case">Source page and steps
+          <select id="benchmark-case"></select>
+        </label>
+        <label class="field" for="benchmark-answer">My manual part identification
+          <select id="benchmark-answer"></select>
+        </label>
+        <label class="field" for="benchmark-step">Detailed source locator (optional)
+          <input id="benchmark-step" maxlength="80" placeholder="Book Two / page 9 / step 481">
+        </label>
+        <label class="field" for="benchmark-note">Reviewer notes (optional)
+          <input id="benchmark-note" maxlength="300" placeholder="e.g. two pieces overlap in image">
+        </label>
+      </div>
+      <div class="actions">
+        <button id="benchmark-record" type="button" class="ghost">Record local comparison</button>
+        <button id="benchmark-export" type="button" class="button">Download benchmark results</button>
+        <button id="benchmark-clear" type="button" class="ghost">Clear trials</button>
+      </div>
+      <p id="benchmark-status" class="cloud-message" role="status" aria-live="polite"></p>
+      <div id="benchmark-summary" class="benchmark-summary" aria-live="polite"></div>
+    </section>
+    <section class="ldraw-compare" aria-labelledby="ldraw-compare-heading">
+      <h4 id="ldraw-compare-heading">Compare a shortlist against LDraw 3D models</h4>
+      <p class="note">This optional lookup compares a clicked image region against up to six LDraw model IDs that you supply. There are thousands of stored visual models, but this does <strong>not</strong> search them all. LDraw matches are for visual inspection only, not automatically valid engineering parts.</p>
+      <div class="ldraw-catalogue-search">
+        <label class="field" for="ldraw-catalogue-search">Find LDraw model IDs by part name
+          <input id="ldraw-catalogue-search" type="text" maxlength="80" placeholder="e.g. Technic liftarm, axle, gear" autocomplete="off">
+        </label>
+        <button id="ldraw-catalogue-find" type="button" class="ghost">Search parts catalogue for models</button>
+        <p id="ldraw-catalogue-status" class="cloud-message" role="status" aria-live="polite"></p>
+        <div id="ldraw-catalogue-results" class="ldraw-catalogue-results"></div>
+      </div>
+      <label class="field" for="ldraw-compare-ids">Candidate model IDs (comma-separated, maximum six)
+        <input id="ldraw-compare-ids" type="text" value="2780, 10928" maxlength="180" spellcheck="false" placeholder="e.g. 2780, 10928">
+      </label>
+      <button id="ldraw-compare" type="button" class="ghost">Compare selected LDraw models</button>
+      <p id="ldraw-compare-status" class="cloud-message" role="status" aria-live="polite"></p>
+      <div id="ldraw-compare-results" class="ldraw-compare-results"></div>
+    </section>
+    <div class="image-form-grid">
+      <label class="field">Modelled part (manually identify)
+        <select id="image-part"></select>
+      </label>
+      <label class="field">Position X (studs)<input id="image-x" type="number" step=".5" value="0"></label>
+      <label class="field">Position Y (studs)<input id="image-y" type="number" step=".5" value="0"></label>
+      <label class="field">Position Z (studs)<input id="image-z" type="number" step=".5" value="0"></label>
+      <label class="field">Stage note (optional)<input id="image-note" maxlength="260" placeholder="Add the support beam, then pins"></label>
+    </div>
+    <div class="actions">
+      <button id="image-add-part" class="ghost" type="button">Add marked part</button>
+      <button id="image-add-stage" class="ghost" type="button">Record this stage</button>
+      <button id="image-export" class="button" type="button">Export annotated study JSON</button>
+    </div>
+    <div class="actions"><button id="image-open" class="ghost" type="button">Open assembled draft in 3D builder</button>
+      <button id="image-clear" class="ghost" type="button">Clear local session</button></div>
+    <p id="image-remaining" class="note" aria-live="polite"></p>
+    <p id="image-status" class="cloud-message" role="status" aria-live="polite"></p>
+    <div id="image-markers" class="image-markers"></div>
+    <div id="image-stages" class="image-stages"></div>
+  </article>
+  <article class="panel pad technique-sources">
+    <h3>Premium set study queue</h3>
+    <p class="note">These are potential engineering references only. No LEGO instruction pages, step-by-step assembly data or mechanical designs from these sets have been imported or analysed yet.</p>
+    <div id="techniques-references" class="technique-reference-list"></div>
+  </article>
+</section>
+
 <section id="gears" class="workspace">
 <form class="panel pad" id="gear-form"><h2>Transmission brief</h2><label class="field">Target reduction <span class="unit">(input : output)</span><input name="target" type="number" value="9" min=".01" max="625" step="any" required></label><label class="field">Maximum gear stages<select name="maxStages"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label><label class="field">Maximum axle span <span class="unit">(studs)</span><input name="maxSpan" type="number" value="6" min="1" max="24" required></label><label class="field">Ratio tolerance <span class="unit">(%)</span><input name="tolerance" type="number" value="2" min="0" max="100" step="any" required></label><button class="button" type="submit">Calculate gear train</button><p class="note">Searches standard spur gears with exact 8 mm hole spacing. Each compound stage is in a separate gear plane; bearing layout is not included.</p><p id="gear-error" class="error" role="alert"></p></form>
 <div class="results"><div class="metrics" id="gear-metrics"></div><article class="panel"><div class="diagram-header"><h2>Gear stage schematic</h2><span id="gear-badge" class="badge">Pitch geometry</span></div><div class="viewport"><canvas id="gear-canvas" aria-label="Gear pairs to scale, one plane per stage"></canvas></div><div class="diagram-footer"><span>Pitch circles · compound shafts share rotation between rows</span><span>Technic pitch: 1 stud = 8 mm</span></div></article>
@@ -143,7 +429,7 @@ function calculateGears(){try{$('#gear-error').textContent='';const parameters=d
 function drawChassis(){const c=canvasFor('#chassis-canvas');if(!c||!chassisPlan)return;const [ctx,w,h]=c;grid(ctx,w,h);const {dims,frontAxle,rearAxle}=chassisPlan;let k=Math.min((w-90)/dims.length,(h-75)/dims.width),x=(w-dims.length*k)/2,y=(h-dims.width*k)/2;let xx=s=>x+s*k,yy=s=>y+s*k;ctx.fillStyle='#23474a';ctx.fillRect(x,y,dims.length*k,dims.width*k);ctx.strokeStyle='#76cfbe';ctx.lineWidth=1.4;ctx.strokeRect(x,y,dims.length*k,dims.width*k);const mid=dims.width/2,tA=mid-dims.track/2,tB=mid+dims.track/2;ctx.setLineDash([6,5]);ctx.strokeStyle='#8aafa9';ctx.beginPath();ctx.moveTo(x,yy(mid));ctx.lineTo(xx(dims.length),yy(mid));ctx.stroke();ctx.setLineDash([]);for(const axle of [frontAxle,rearAxle]){ctx.strokeStyle='#e4c77a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(xx(axle),yy(tA));ctx.lineTo(xx(axle),yy(tB));ctx.stroke();for(const t of [tA,tB]){ctx.beginPath();ctx.arc(xx(axle),yy(t),6,0,Math.PI*2);ctx.fillStyle='#e4c77a';ctx.fill();}}ctx.fillStyle='#3b776b';ctx.fillRect(xx(frontAxle),yy(mid)-12,(rearAxle-frontAxle)*k,24);ctx.fillStyle='#e2f2ef';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('TRANSMISSION ZONE',(xx(frontAxle)+xx(rearAxle))/2,yy(mid)+4);ctx.fillText('FRONT',xx(frontAxle),y-10);ctx.fillText('REAR',xx(rearAxle),y-10);ctx.strokeStyle='#b6d4ce';ctx.lineWidth=1;const bottom=y+dims.width*k+20;ctx.beginPath();ctx.moveTo(xx(frontAxle),bottom-5);ctx.lineTo(xx(frontAxle),bottom+5);ctx.moveTo(xx(frontAxle),bottom);ctx.lineTo(xx(rearAxle),bottom);ctx.moveTo(xx(rearAxle),bottom-5);ctx.lineTo(xx(rearAxle),bottom+5);ctx.stroke();ctx.fillText('Wheelbase '+dims.wheelbase+' studs',w/2,bottom+16);}
 function calculateChassis(){try{$('#chassis-error').textContent='';const parameters=data($('#chassis-form'));chassisPlan=E.chassis(parameters);chassisParameters=parameters;let m=chassisPlan.mm;$('#chassis-metrics').innerHTML=metric('Model length',m.length+' mm')+metric('Width',m.width+' mm')+metric('Wheelbase',m.wheelbase+' mm')+metric('Track',m.track+' mm');drawChassis();}catch(e){chassisPlan=null;chassisParameters=null;$('#chassis-metrics').replaceChildren();canvasFor('#chassis-canvas');$('#chassis-error').textContent=e.message;}}
 $('#gear-form').onsubmit=e=>{e.preventDefault();calculateGears();};$('#chassis-form').onsubmit=e=>{e.preventDefault();calculateChassis();};$('#download-bom').onclick=()=>{if(plans[chosen])download('gear-list.csv','Design ID,Name,Quantity\n'+E.gearBOM(plans[chosen]).map(x=>[x.id,x.name,x.quantity].join(',')).join('\n'),'text/csv');};$('#download-plan').onclick=()=>{if(plans[chosen])download('gear-plan.json',JSON.stringify({plan:plans[chosen],validation:E.validate(plans[chosen])},null,2),'application/json');};$('#download-chassis').onclick=()=>{if(chassisPlan)download('chassis-brief.json',JSON.stringify(chassisPlan,null,2),'application/json');};
-all('.tabs button').forEach(b=>b.onclick=()=>{current=b.dataset.tab;all('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));['editor','gears','chassis','connections','catalog','inventory','saved'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==current));if(current==='gears')drawGears();if(current==='chassis')calculateChassis();if(current==='connections')window.updateConnections?.();if(current==='editor')window.TechnicEditor?.show();window.TechCloud?.tabChanged(current);});
+all('.tabs button').forEach(b=>b.onclick=()=>{current=b.dataset.tab;all('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));['editor','techniques','gears','chassis','connections','catalog','inventory','saved'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==current));if(current==='gears')drawGears();if(current==='chassis')calculateChassis();if(current==='connections')window.updateConnections?.();if(current==='editor')window.TechnicEditor?.show();window.TechCloud?.tabChanged(current);});
 $('#parts').innerHTML=E.catalog.map(p=>'<div class="panel part pad"><div class="part-figure">'+(p.kind==='gear'?p.teeth+'T':p.kind==='beam'?p.holes+'L':p.kind==='frame'?p.width+'×'+p.length:p.diameterMm?p.diameterMm+'mm':p.length?p.length+'L':'3D')+'</div><div><b>'+p.name+'</b><p>Design ID '+p.id+'</p><p class="note">'+(p.geometryStatus==='nominal'?'Nominal connection model':p.geometryStatus==='pitch-only'?'Pitch geometry only':'Reference only')+'</p></div></div>').join('');
 window.addEventListener('resize',()=>{if(current==='gears')drawGears();if(current==='chassis')drawChassis();});calculateGears();
 function setFields(form,values){for(const [k,v] of Object.entries(values||{})){const field=form.elements.namedItem(k);if(field&&v!=null)field.value=String(v);}}
@@ -166,4 +452,4 @@ window.technicOpenSaved=function(design){
  if(kind==='custom'){setFields($('#connection-form'),parameters);$('[data-tab="connections"]').click();return !!window.connectionDesignSnapshot?.();}
  return false;
 };
-</script><script src="connections-ui.js"></script><script src="ldraw-interfaces.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
+</script><script src="connections-ui.js"></script><script src="ldraw-interfaces.js"></script><script src="ldraw-clearance.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="technique-library.js"></script><script src="technique-ui.js"></script><script src="source-study.js"></script><script src="source-study-ui.js"></script><script src="step-import.js"></script><script src="step-import-ui.js"></script><script src="instruction-image.js"></script><script src="instruction-crop.js"></script><script src="part-suggestions.js"></script><script src="premium-manual-library.js"></script><script src="recognition-benchmark.js"></script><script src="engineering-comparison.js"></script><script src="engineering-comparison-ui.js"></script><script src="drivetrain-preflight.js"></script><script src="drivetrain-preflight-ui.js"></script><script src="mechanism-generator.js"></script><script src="mechanism-generator-ui.js"></script><script src="ldraw-on-demand.js"></script><script src="ldraw-candidate-search.js"></script><script src="instruction-annotate-ui.js"></script><script src="ldraw-match-ui.js"></script><script src="ldraw-candidate-ui.js"></script><script src="recognition-benchmark-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
