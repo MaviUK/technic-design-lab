@@ -143,9 +143,49 @@
         <p class="note">Click a coloured region in the page image to compare it with modelled parts.</p>
       </div>
     </section>
+    <section class="manual-intake" aria-labelledby="manual-intake-heading">
+      <h4 id="manual-intake-heading">Local premium-set booklet register</h4>
+      <p class="note">Register the set and booklet before its instruction images are examined. Entries stay in this browser session and are not uploaded or treated as verified. Add individual PDF pages as test cases, then use the recognition benchmark below.</p>
+      <div class="image-form-grid">
+        <label class="field" for="manual-set-number">Set number
+          <input id="manual-set-number" maxlength="7" placeholder="e.g. 42115" inputmode="numeric">
+        </label>
+        <label class="field" for="manual-set-name">Set name
+          <input id="manual-set-name" maxlength="100" placeholder="e.g. Lamborghini Sián">
+        </label>
+        <label class="field" for="manual-book-name">Booklet label
+          <input id="manual-book-name" maxlength="60" placeholder="e.g. Book One">
+        </label>
+        <label class="field" for="manual-page-count">Number of PDF pages (optional)
+          <input id="manual-page-count" type="number" min="1" max="2000" placeholder="e.g. 310">
+        </label>
+      </div>
+      <button id="manual-register-book" class="ghost" type="button">Register booklet locally</button>
+      <h5>Choose a page to study</h5>
+      <div class="image-form-grid">
+        <label class="field" for="manual-case-page">PDF page number
+          <input id="manual-case-page" type="number" min="1" max="2000" placeholder="e.g. 40">
+        </label>
+        <label class="field" for="manual-case-steps">Building step(s)
+          <input id="manual-case-steps" maxlength="40" placeholder="e.g. 112–114">
+        </label>
+        <label class="field" for="manual-case-focus">What is being built?
+          <input id="manual-case-focus" maxlength="160" placeholder="e.g. gearbox support">
+        </label>
+        <label class="field" for="manual-case-target">Parts to test
+          <input id="manual-case-target" maxlength="60" placeholder="e.g. gears/axles">
+        </label>
+      </div>
+      <div class="actions">
+        <button id="manual-register-case" class="ghost" type="button">Add page to recognition tests</button>
+        <button id="manual-export-register" class="button" type="button">Download booklet register</button>
+      </div>
+      <p id="manual-registry-status" class="cloud-message" role="status" aria-live="polite"></p>
+      <div id="manual-registry-summary" class="manual-intake-summary"></div>
+    </section>
     <section class="recognition-baseline" aria-labelledby="recognition-benchmark-heading">
       <h4 id="recognition-benchmark-heading">Real instruction-page recognition benchmark</h4>
-      <p class="note">Thirteen source-page cases from both user-supplied Bugatti Chiron 42083 booklets: eight Book One pages covering the early chassis, gearbox and W16 engine, and five Book Two pages covering bodywork and connections. No instruction-page images are hosted here. Select the matching booklet and PDF page below, load that page image locally above, click a coloured piece and record your own checked part label. These are user-labelled comparisons, not verified recognition accuracy.</p>
+      <p class="note">The existing 13 Bugatti Chiron 42083 source-page cases are preloaded. Additional sets, booklets and PDF pages can now be registered in the private study queue above, without editing the app. No instruction-page images are hosted here. Select the matching booklet and PDF page below, load that page image locally above, click a coloured piece and record your own checked part label. These are user-labelled comparisons, not verified recognition accuracy.</p>
       <div class="image-form-grid">
         <label class="field" for="benchmark-case">Source page and steps
           <select id="benchmark-case"></select>
