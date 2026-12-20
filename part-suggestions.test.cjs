@@ -24,6 +24,21 @@ for(const id of ['32524','2780','3705','10928','64179']){
  assert.deepEqual(ranked,R.rank(region,{imageWidth:100,imageHeight:100,limit:12}));
  assert(ranked.every((x,i)=>i===0||ranked[i-1].score>=x.score));
 }
+const good=R.review({rect:[.1,.1,.5,.3],pixels:500,coverage:.3},
+ [{id:'32524',score:90},{id:'32278',score:85}],{imageWidth:200,imageHeight:200});
+assert.equal(good.status,'review-required');
+assert(good.reasons.some(x=>x.includes('similar shape')));
+assert.equal(good.gap,5);
+assert.equal(good.requiresHumanCheck,true);
+const clearer=R.review({rect:[.1,.1,.5,.3],pixels:500,coverage:.3},
+ [{id:'32278',score:93},{id:'2780',score:40}],{imageWidth:200,imageHeight:200});
+assert.equal(clearer.status,'tentative-only');
+assert.equal(clearer.requiresHumanCheck,true);
+assert.equal(R.review(null,[]).status,'no-usable-region');
+assert(R.review({rect:[0,.1,.004,.006],pixels:15,coverage:.01},
+ [{id:'2780',score:18}],{imageWidth:100,imageHeight:100}).reasons.length>=2);
+assert.throws(()=>R.review({rect:[.1,.1,.5,.2],pixels:100},
+ [{id:'2780',score:20}],{imageWidth:0}),/Invalid page dimensions/);
 const shape=R.renderTemplate(P.byId['32524'],0);
 const region={mask:shape.mask,maskSize:28,rect:[.05,.05,.5,.12],pixels:250};
 assert.deepEqual(R.rank({...region,pixels:12}),[]);
