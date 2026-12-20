@@ -232,18 +232,48 @@
  }
  function safeExport(result){
    if(!result||result.schema!==SCHEMA||!Array.isArray(result.candidates)||
-      !result.options)throw Error('Invalid original generator result.');
-   // Assemble an allowlist, preventing arbitrary persisted verification claims.
-   return {schema:SCHEMA,options:{...result.options},
-     candidates:result.candidates.map(c=>({
-       id:c.id,kind:c.kind,ratio:c.reduction,errorPercent:c.errorPercent,
-       envelope:{...c.envelope},placements:M.validate(c.placements),
-       bom:bill(c.placements),status:c.preflight?.status||'unverified',
-       physicalVerification:'not-tested',readyForPublicLearning:false,
-       provenance:'Original nominal generated geometry, no instruction-derived source'
-     })),
-     physicalVerification:'not-tested',readyForPublicLearning:false,
-     note:'Generated original layouts only. Every candidate needs independent measurement and a physical test; not manufacturer-approved instructions.'
+     result.candidates.length>12||!result.options)
+     throw Error('Invalid original generator result.');
+   // Re-run the preflight from actual modelled placements. Never copy
+   // caller-provided claimed approvals, physical checks or status fields.
+   const rows=result.candidates.map(c=>{
+     if(!c||!['supported-axle','spur-gear-pair'].includes(c.kind))
+       throw Error('Unsupported original generated mechanism.');
+     const placements=M.validate(c.placements);
+     const checked=c.kind==='spur-gear-pair'?
+       D.gearPreflight(placements):D.axlePreflight(placements);
+     if(checked.status!=='nominal-preflight-pass')
+       throw Error('Cannot export a candidate that fails nominal preflight.');
+     const containers=placements.map(C.place)
+       .flatMap(p=>p.rod?[p.rod.box]:p.cells.map(cell=>cell.box));
+     const lo=[0,1,2].map(axis=>Math.min(...containers.map(b=>b.min[axis]))),
+       hi=[0,1,2].map(axis=>Math.max(...containers.map(b=>b.max[axis]))),
+       measured={widthStuds:round(hi[0]-lo[0]),
+         depthStuds:round(hi[1]-lo[1]),heightStuds:round(hi[2]-lo[2]),
+         volumeStuds3:round((hi[0]-lo[0])*(hi[1]-lo[1])*(hi[2]-lo[2])),
+         ranges:{x:[round(lo[0]),round(hi[0])],
+           y:[round(lo[1]),round(hi[1])],z:[round(lo[2]),round(hi[2])]}};
+     const reduction=checked.kind==='spur-gear-pair'?
+       round(checked.driven.teeth/checked.driver.teeth):null;
+     return {id:String(c.id).slice(0,128),kind:c.kind,
+       ratio:reduction,nominalEnvelope:measured,placements,bom:bill(placements),
+       status:'nominal-preflight-pass',physicalVerification:'not-tested',
+       readyForPublicLearning:false,
+       provenance:'Original nominal generated geometry, no instruction-derived source'};
+   });
+   return {schema:SCHEMA,
+     options:{
+       kind:result.options.kind,
+       targetReduction:result.options.targetReduction,
+       maxWidthStuds:result.options.maxWidthStuds,
+       maxDepthStuds:result.options.maxDepthStuds,
+       maxHeightStuds:result.options.maxHeightStuds,
+       tolerancePercent:result.options.tolerancePercent,
+       inventoryRestricted:result.options.inventoryRestricted===true
+     },
+     candidates:rows,physicalVerification:'not-tested',
+     readyForPublicLearning:false,
+     note:'Generated original layouts only. Every candidate needs independent measurement and physical testing; not manufacturer-approved instructions.'
    };
  }
  return Object.freeze({schema:SCHEMA,parseInventory,generate,safeExport,
