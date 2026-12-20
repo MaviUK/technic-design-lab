@@ -156,3 +156,15 @@
 .benchmark-summary p{margin:0;font-size:12px}
 .benchmark-summary strong{font-size:14px}
 @media(max-width:540px){.recognition-baseline .actions button{width:100%}}
+
+/* v0.22: source-only premium Technic booklet registry, local session only. */
+.manual-intake{border:1px solid var(--border);border-radius:12px;padding:14px;margin:16px 0;background:#f9fbfa}
+.manual-intake h4{font-size:15px;margin:0 0 8px}
+.manual-intake h5{font-size:13px;margin:15px 0 4px}
+.manual-intake .field{margin:8px 0}
+.manual-intake .actions{display:flex;gap:8px;flex-wrap:wrap}
+.manual-intake .actions button{width:auto;max-width:100%}
+.manual-intake-summary{border-top:1px solid var(--border);padding-top:10px;margin-top:10px}
+.manual-intake-summary strong{font-size:13px}
+.manual-intake-summary p{font-size:12px;margin:7px 0;overflow-wrap:anywhere}
+@media(max-width:540px){.manual-intake .actions button{width:100%}.manual-intake>button{width:100%}}
