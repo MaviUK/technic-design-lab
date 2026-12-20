@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.13 preview (reusable construction technique library)
+# Technic Design Lab — v0.14 preview (source-backed assembly study records)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -32,6 +32,14 @@ Database migrations under `supabase/migrations/` match the migrations already ap
 - A passing nominal software check is not proof of strength, fit, axial retention, friction behaviour, motion or safe physical build. The library labels the validation scope and supports no claims about stress or stability.
 - The premium reference study queue lists Bugatti Chiron 42083, Porsche 911 GT3 RS 42056, Lamborghini Sián 42115 and Ferrari Daytona SP3 42143 as potential future research examples only. **No premium set manual has yet been parsed or incorporated into the technique examples.** This keeps provenance explicit and prevents unsupported assertions that the engine has learned from official set instructions.
 - Future work may attach permitted, reviewed source-derived subassemblies with a record of model ID, instruction reference, human verification, and permitted reuse rights. The current examples are the project's own baseline.
+
+## Source-backed subassembly study records (v0.14 preview)
+- In the **Technique library** tab, paste or choose a **local JSON** file in the `technic-source-study-v1` format. No file leaves your browser and the app does **not** publish, upload, store in Supabase, train a model, or automatically accept imported claims as verified.
+- A source record contains a title, engineering focus, a declared source kind (`official-instructions`, `licensed-model`, or `original-design`), creator, set number where applicable, precise book/page/step or model locator, source-use category and notes, **actual placement records**, and an ordered `steps` list whose `add` arrays reference each placement ID exactly once.
+- The local inspector validates part IDs and orientation against the **existing nominal-only** engineerable models (1–100 placements), rejects incomplete/duplicate step sequences, derives the BOM from placements, runs nominal connection checks and extracts connection pattern counts, part-family counts and bounds. It **does not** accept incoming "verified" or BOM assertions. Source authenticity, rights, mechanical/physical clearance and reuse status remain `not-independently-verified` or `not-tested`. Every study is `readyForPublicLearning:false`, even if the nominal connection checks pass.
+- Choose **Load original worked example** for an original two-beam pinned-joint record with 2 build stages, then inspect it, open the draft in the 3D editor, or download the reviewed *format* as a JSON **draft** (not a vetted/approved learning example).
+- For the premium Bugatti/Porsche/Sián/Ferrari study queue, **Download blank study template** creates an incomplete record with the relevant set number but no invented source page, steps or part placements. Blank templates cannot pass inspection until accurate information is supplied. The site **has not** ingested or verified official build manuals.
+- Study JSON is limited to 160 KB; only text is displayed from untrusted source metadata. Import does not add permanent catalogue entries, create a server record, upload source pages or grant reproduction rights. Future human reviewers can validate permitted evidence before any public technique-learning dataset is created.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
