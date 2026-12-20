@@ -40,7 +40,7 @@ const secondOpen=secondCard.children.find(x=>x.tagName==='button');
 firstOpen.click();assert.equal(opened.length,2);assert.equal(clicked,1);
 secondOpen.click();assert.equal(opened.length,4);assert.equal(clicked,2);
 const review=firstCard.children.at(-1);
-const select=review.children[0].children[0],note=review.children[1].children[1-0];
+const select=review.children[0].children[0],note=review.children[1].children[0];
 assert.equal(select.tagName,'select');
 select.value='compared-by-user';
 note.value='My visual comparison, not a proof.';
