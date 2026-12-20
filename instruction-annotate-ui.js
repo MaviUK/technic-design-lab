@@ -5,12 +5,13 @@
 (function(root){
  'use strict';
  const A=root.TechnicImageAssist,I=root.TechnicStepImporter,M=root.TechnicEditorModel,
-   P=root.TechnicParts,R=root.TechnicPartSuggestions,q=s=>document.querySelector(s);
+   P=root.TechnicParts,R=root.TechnicPartSuggestions,F=root.TechnicForegroundCrop,q=s=>document.querySelector(s);
  if(!A||!I||!q('#image-page'))return;
  const canvas=q('#image-canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true}),
    status=q('#image-status'),markers=q('#image-markers'),stagesPanel=q('#image-stages'),
    suggestionList=q('#image-suggestions');
  let base=null,imageName='',pending=null,annotations=[],stages=[],seq=0,last=null,chosenRegion=null;
+ let cropMode=false,cropStart=null,suppressClick=false;
  const field=id=>q('#image-'+id).value.trim();
  const text=(tag,value,klass)=>{const n=document.createElement(tag);
    if(value!==undefined)n.textContent=value;if(klass)n.className=klass;return n;};
@@ -120,22 +121,74 @@
      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
      base=ctx.getImageData(0,0,canvas.width,canvas.height);
      imageName=file.name.slice(0,120);
-     pending=null;chosenRegion=null;draw();clearSuggestions();
+     pending=null;chosenRegion=null;cropStart=null;cropMode=false;
+     q('#image-crop-mode').textContent='Draw box around a whole part';
+     canvas.style.touchAction='manipulation';
+     draw();clearSuggestions();
      tell('Page image loaded locally. Click a coloured piece region, then choose the part ID and enter its 3D position.');
    }catch(e){base=null;pending=null;tell('Could not decode image: '+e.message,true);}
  };
- canvas.onclick=e=>{
+ function canvasPoint(e){
+   const box=canvas.getBoundingClientRect();
+   return [(e.clientX-box.left)/box.width*canvas.width,
+           (e.clientY-box.top)/box.height*canvas.height];
+ }
+ function acceptRegion(candidate){
+   chosenRegion=candidate;
+   pending=candidate?{rect:candidate.rect,origin:candidate.origin||'seeded-colour'}:null;
+   draw();showSuggestions(candidate);
+ }
+ q('#image-crop-mode').onclick=()=>{
+   cropMode=!cropMode;cropStart=null;
+   q('#image-crop-mode').textContent=cropMode?
+     'Cancel rectangle selection':'Draw box around a whole part';
+   canvas.style.touchAction=cropMode?'none':'manipulation';
+   tell(cropMode?'Drag a rectangle tightly around one whole part, leaving a little surrounding page background.':
+     'Rectangle crop cancelled. Click a coloured part for the original single-colour method.');
+ };
+ canvas.onpointerdown=e=>{
+   if(!cropMode)return;
    if(!base){tell('Load a page image first.',true);return;}
-   const box=canvas.getBoundingClientRect(),px=(e.clientX-box.left)/box.width*canvas.width,
-     py=(e.clientY-box.top)/box.height*canvas.height;
+   cropStart=canvasPoint(e);
+   if(typeof canvas.setPointerCapture==='function'&&e.pointerId!=null)
+     canvas.setPointerCapture(e.pointerId);
+ };
+ canvas.onpointermove=e=>{
+   if(!cropMode||!cropStart||!base)return;
+   const [x,y]=canvasPoint(e);
+   draw();
+   ctx.strokeStyle='#d45b18';ctx.lineWidth=2;
+   ctx.strokeRect(cropStart[0],cropStart[1],x-cropStart[0],y-cropStart[1]);
+ };
+ canvas.onpointerup=e=>{
+   if(!cropMode||!cropStart||!base)return;
+   const [x,y]=canvasPoint(e),start=cropStart;
+   cropStart=null;suppressClick=true;
+   try{
+     const candidate=F.crop(base,start[0],start[1],x,y);
+     if(!candidate)throw Error('No reliable foreground found. Select only one part with a little surrounding page background.');
+     acceptRegion(candidate);
+     const warning=candidate.quality==='review-needed'?
+       ' Crop quality needs review: background or boundaries may be inaccurate.':'';
+     tell('Extracted a provisional whole-part foreground ('+candidate.pixels+
+       ' coloured/ink pixels, contrast '+candidate.contrast+').'+warning+
+       ' Confirm the part ID manually.');
+   }catch(err){draw();tell(err.message,true);}
+   cropMode=false;q('#image-crop-mode').textContent='Draw box around a whole part';
+   canvas.style.touchAction='manipulation';
+ };
+ canvas.onpointercancel=()=>{cropStart=null;draw();};
+ canvas.onclick=e=>{
+   if(suppressClick){suppressClick=false;return;}
+   if(cropMode)return;
+   if(!base){tell('Load a page image first.',true);return;}
+   const [px,py]=canvasPoint(e);
    if(!Number.isFinite(px)||!Number.isFinite(py))return;
    const candidate=A.region(base,px,py);
-   chosenRegion=candidate;
-   pending=candidate?{rect:candidate.rect,origin:'seeded-colour'}:
-     {rect:A.pointBox(px,py,canvas.width,canvas.height),origin:'manual-point'};
-   draw();showSuggestions(candidate);
+   acceptRegion(candidate);
+   if(!candidate)pending={rect:A.pointBox(px,py,canvas.width,canvas.height),origin:'manual-point'};
    tell(candidate?'Highlighted a possible colour-connected region ('+candidate.pixels+
-     ' pixels). Confirm its part number and exact 3D placement manually.':
+     ' pixels). For multi-shaded parts use the rectangular crop above.':
      'Placed a manual reference marker; no reliable colour region was detected.');
  };
  q('#image-add-part').onclick=()=>{
@@ -200,7 +253,10 @@
  };
  q('#image-clear').onclick=()=>{
    base=null;pending=null;annotations=[];stages=[];seq=0;last=null;imageName='';
-   chosenRegion=null;canvas.width=640;canvas.height=350;ctx.clearRect(0,0,canvas.width,canvas.height);
+   chosenRegion=null;cropMode=false;cropStart=null;suppressClick=false;
+   canvas.style.touchAction='manipulation';
+   q('#image-crop-mode').textContent='Draw box around a whole part';
+   canvas.width=640;canvas.height=350;ctx.clearRect(0,0,canvas.width,canvas.height);
    input.value='';render();clearSuggestions();
    tell('Cleared all local page annotations and stages.');
  };
