@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.16 preview (assisted local instruction-image annotation)
+# Technic Design Lab — v0.17 preview (tentative geometric part suggestions)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -56,6 +56,14 @@ Database migrations under `supabase/migrations/` match the migrations already ap
 - **Record this stage** performs the same v0.15 nominal checks, then adds the marked placements to a cumulative stage sequence. **Export annotated study JSON** writes a `technic-step-sequence-v1` draft; **Open assembled draft in 3D builder** loads manually entered coordinates. The existing step importer validates annotation ID ownership, counts, bounds and origin labels, and **overrides any asserted verification status** to `unverified-annotation`.
 - No OCR, no automatic manual page extraction, no automatic part recognition, no 2D-to-3D reconstruction, no licence/source verification, no physical connection certification, and **no model training**. Premium-set study references are blank until actual permitted material is examined. Every record remains `readyForPublicLearning:false`.
 - Region search is bounded for responsiveness and rejects likely paper/background areas. A highlighted patch is evidence of a visual colour area only. Coordinates and mechanical feasibility must be independently checked before using any result to build.
+
+## Tentative part suggestions from nominal 3D shapes (v0.17 preview)
+- In **Technique library → Assisted instruction-page annotation**, click a coloured region of a **locally loaded image**. Besides the previous marked region, the new tool can rank up to five **possible part IDs** by comparing its binary occupancy silhouette with reference views generated from the project's **existing nominal engineering meshes**. This is a **limited subset** of the catalogue, not a model trained against the entire BrickLink or LDraw inventory.
+- Reference silhouettes are generated on demand from the project's original, approximate nominal part models. Five 2D projections (front, top, side, two diagonals) are rasterised into 28×28 masks. A bounded region mask from the previous local colour segmentation is compared using rotated/mirrored intersection-over-union, plus an aspect-ratio heuristic.
+- A score such as `72/100` is only **relative, uncalibrated shape agreement**, **not a probability of correct identification**. The algorithm cannot guarantee correct part number, exact physical scale, Lego mould subtype, colour, orientation, quantity or pose. Occlusion, lighting, perspective, image shading and segmentation errors can produce weak or misleading matches. The engine still does not use full 98k+ catalogue rows or learn from premium manuals.
+- Clicking a candidate **only fills the manual part selector**. It does not add parts automatically. The reviewer still confirms the actual piece and manually enters each x/y/z position, source references and stage data; existing checks continue to reject unsupported and preview-only geometry.
+- If the user taps a background, outline, or tiny patch and segmentation fails, no ranked suggestions are returned; the manual selector remains available.
+- Segmented masks and uploaded images are used only in the browser session. They are **not** included in exported study JSON, sent to a server, or used for model training. Source/rights review and physical verification remain unverified; no automatic publishing. All v0.16 safeguards remain.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
