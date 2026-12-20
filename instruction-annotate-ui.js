@@ -5,10 +5,11 @@
 (function(root){
  'use strict';
  const A=root.TechnicImageAssist,I=root.TechnicStepImporter,M=root.TechnicEditorModel,
-   P=root.TechnicParts,q=s=>document.querySelector(s);
+   P=root.TechnicParts,R=root.TechnicPartSuggestions,q=s=>document.querySelector(s);
  if(!A||!I||!q('#image-page'))return;
  const canvas=q('#image-canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true}),
-   status=q('#image-status'),markers=q('#image-markers'),stagesPanel=q('#image-stages');
+   status=q('#image-status'),markers=q('#image-markers'),stagesPanel=q('#image-stages'),
+   suggestionList=q('#image-suggestions');
  let base=null,imageName='',pending=null,annotations=[],stages=[],seq=0,last=null;
  const field=id=>q('#image-'+id).value.trim();
  const text=(tag,value,klass)=>{const n=document.createElement(tag);
@@ -64,6 +65,31 @@
    q('#image-remaining').textContent=(100-stages.reduce((n,s)=>n+s.add.length,annotations.length))+
       ' part placements remaining (maximum 100 per study).';
  }
+ function clearSuggestions(){suggestionList.replaceChildren();}
+ function showSuggestions(candidate){
+   clearSuggestions();
+   if(!candidate||!R){suggestionList.append(text('p',
+     'No reliable colour region for shape matching. Choose the part ID manually.','note'));return;}
+   let results;
+   try{results=R.rank(candidate,{imageWidth:canvas.width,imageHeight:canvas.height,limit:5});}
+   catch(e){tell('Shape comparison unavailable: '+e.message,true);return;}
+   suggestionList.append(text('p',
+     'Possible part matches from simplified 3D silhouettes. Scores are relative shape similarity, NOT identification probabilities.','note'));
+   if(!results.length){suggestionList.append(text('p',
+     'Not enough segmented pixels for a meaningful comparison. Choose manually.','note'));return;}
+   for(const item of results){
+     const button=text('button',undefined,'image-suggestion');
+     button.type='button';
+     button.append(text('strong',item.id+' · '+item.name));
+     button.append(text('small','Shape score '+item.score+'/100 · '+item.view+
+       ' view · '+item.maskAgreement+'% silhouette overlap'));
+     button.onclick=()=>{
+       partSelect.value=item.id;
+       tell('Selected '+item.id+' as a tentative suggestion. Check the actual element and 3D position before adding.');
+     };
+     suggestionList.append(button);
+   }
+ }
  const partSelect=q('#image-part');
  for(const part of P.catalog.filter(p=>p.geometryStatus==='nominal')){
    const option=text('option',part.name+' · '+part.id);option.value=part.id;partSelect.append(option);
@@ -94,7 +120,7 @@
      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
      base=ctx.getImageData(0,0,canvas.width,canvas.height);
      imageName=file.name.slice(0,120);
-     pending=null;draw();
+     pending=null;draw();clearSuggestions();
      tell('Page image loaded locally. Click a coloured piece region, then choose the part ID and enter its 3D position.');
    }catch(e){base=null;pending=null;tell('Could not decode image: '+e.message,true);}
  };
@@ -106,7 +132,7 @@
    const candidate=A.region(base,px,py);
    pending=candidate?{rect:candidate.rect,origin:'seeded-colour'}:
      {rect:A.pointBox(px,py,canvas.width,canvas.height),origin:'manual-point'};
-   draw();
+   draw();showSuggestions(candidate);
    tell(candidate?'Highlighted a possible colour-connected region ('+candidate.pixels+
      ' pixels). Confirm its part number and exact 3D placement manually.':
      'Placed a manual reference marker; no reliable colour region was detected.');
@@ -127,7 +153,7 @@
      annotations.push({id,part:placed.part,position:placed.position,axis:placed.axis,
        along:placed.along,colour_key:placed.colour_key,imageRef:imageName,
        rect:[...pending.rect],origin:pending.origin});
-     pending=null;draw();render();tell('Added candidate '+part+' as manually positioned piece '+id+
+     pending=null;draw();render();clearSuggestions();tell('Added candidate '+part+' as manually positioned piece '+id+
        '. The image alone did not identify its part or 3D position.');
    }catch(e){tell(e.message,true);}
  };
@@ -174,7 +200,7 @@
  q('#image-clear').onclick=()=>{
    base=null;pending=null;annotations=[];stages=[];seq=0;last=null;imageName='';
    canvas.width=640;canvas.height=350;ctx.clearRect(0,0,canvas.width,canvas.height);
-   input.value='';render();
+   input.value='';render();clearSuggestions();
    tell('Cleared all local page annotations and stages.');
  };
  render();
