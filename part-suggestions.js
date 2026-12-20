@@ -100,7 +100,34 @@
    }
    return union?intersection/union:0;
  }
- function rank(region,{imageWidth=1,imageHeight=1,limit=6}={}){
+ // Read and subsample a bounded number of triangles from one *already loaded*
+ // LDraw visual model. Exact mould detail and physical fit remain unverified.
+ function renderLDrawTemplate(model,modelId,viewIndex=0){
+   if(typeof modelId!=='string'||!/^[a-z0-9][a-z0-9._-]{0,79}$/.test(modelId)||
+     modelId.includes('..')||!(model?.faces instanceof Float32Array)||
+     model.faces.length%12||!model.faces.length||model.faces.length>12*180000||
+     !Array.isArray(model.center)||model.center.length!==3||
+     !model.center.every(Number.isFinite))
+     throw Error('Invalid visual LDraw model.');
+   const triangles=model.faces.length/12,step=Math.ceil(triangles/12000),
+     positions=new Float32Array(Math.ceil(triangles/step)*9);
+   let cursor=0;
+   for(let i=0;i<triangles;i+=step){
+     for(let k=0;k<9;k+=3){
+       const j=i*12+k,v=model.faces;
+       const x=(v[j]-model.center[0])/20,y=-(v[j+1]-model.center[1])/20,
+         z=(v[j+2]-model.center[2])/20;
+       if(![x,y,z].every(n=>Number.isFinite(n)&&Math.abs(n)<=10000))
+         throw Error('Invalid LDraw mesh coordinate.');
+       positions[cursor++]=x;positions[cursor++]=y;positions[cursor++]=z;
+     }
+   }
+   const template=renderTemplate({id:modelId,name:'LDraw '+modelId,
+     kind:'ldraw',geometryStatus:'nominal',mesh:{positions}},viewIndex);
+   return template&&{...template,kind:'ldraw',source:'LDraw visual geometry',
+     sampled:step>1,sourceTriangles:triangles};
+ }
+ function rankExtra(region,records,{imageWidth=1,imageHeight=1,limit=6}={}){
    if(!region||!(region.mask instanceof Uint8Array)||region.maskSize!==N||
      region.mask.length!==N*N||!Array.isArray(region.rect)||region.rect.length!==4||
      !region.rect.every(Number.isFinite)||
@@ -110,10 +137,15 @@
    if(region.pixels<20||region.origin==='manual-point')return [];
    const rect=region.rect,rawRatio=(rect[2]*imageWidth)/(rect[3]*imageHeight);
    if(!Number.isFinite(rawRatio)||rawRatio<.01||rawRatio>100)return [];
+   if(!(records instanceof Map)||records.size>100)
+     throw Error('Invalid bounded part matching index.');
    const ranked=[];
-   for(const [part,templates] of index()){
+   for(const [part,templates] of records){
+     if(!Array.isArray(templates)||templates.length>5)continue;
      let best=null;
      for(const t of templates)for(let flip=0;flip<2;flip++)for(let turn=0;turn<4;turn++){
+       if(!(t?.mask instanceof Uint8Array)||t.mask.length!==N*N||
+         !Number.isFinite(t.ratio)||t.ratio<=0)continue;
        const referenceRatio=turn%2===0?t.ratio:1/t.ratio;
        const aspect=Math.exp(-Math.abs(Math.log(rawRatio/referenceRatio))*1.65);
        const match=similarity(region.mask,t.mask,flip,turn);
@@ -128,6 +160,8 @@
    ranked.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
    return ranked.slice(0,limit);
  }
- return Object.freeze({rank,renderTemplate,views:views.map(x=>x.name),
+ function rank(region,options={}){return rankExtra(region,index(),options);}
+
+ return Object.freeze({rank,rankExtra,renderTemplate,renderLDrawTemplate,views:views.map(x=>x.name),
    scope:'Relative geometric silhouette ranking of simplified nominal CAD only; not an identity probability, OCR, full BrickLink search, calibrated recognition, pose recovery or guaranteed match.'});
 });
