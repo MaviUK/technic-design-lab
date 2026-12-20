@@ -52,10 +52,13 @@
    // A tiny, non-exported silhouette occupancy grid. Coordinates come from
    // the actual connected pixels, not merely the bounding rectangle.
    const maskSize=28,mask=new Uint8Array(maskSize*maskSize);
+   const longer=Math.max(rw,rh),maskW=(maskSize-2.5)*rw/longer,
+     maskH=(maskSize-2.5)*rh/longer;
+   const offX=(maskSize-maskW)/2,offY=(maskSize-maskH)/2;
    for(let k=0;k<head;k++){
      const index=queue[k],cx=index%width,cy=Math.floor(index/width);
-     const mx=Math.min(maskSize-1,Math.floor((cx-minX+.5)/rw*maskSize));
-     const my=Math.min(maskSize-1,Math.floor((cy-minY+.5)/rh*maskSize));
+     const mx=Math.max(0,Math.min(maskSize-1,Math.floor(offX+(cx-minX+.5)/rw*maskW)));
+     const my=Math.max(0,Math.min(maskSize-1,Math.floor(offY+(cy-minY+.5)/rh*maskH)));
      mask[my*maskSize+mx]=1;
    }
    return {
