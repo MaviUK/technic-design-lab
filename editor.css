@@ -168,3 +168,10 @@
 .manual-intake-summary strong{font-size:13px}
 .manual-intake-summary p{font-size:12px;margin:7px 0;overflow-wrap:anywhere}
 @media(max-width:540px){.manual-intake .actions button{width:100%}.manual-intake>button{width:100%}}
+
+/* v0.23: real-page multi-shade extraction by user-selected crop, mobile friendly. */
+.image-crop-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:13px 0 8px}
+.image-crop-controls button{flex:none}
+.image-crop-controls p{flex:1;min-width:220px;margin:0;font-size:12px}
+#image-canvas{cursor:crosshair}
+@media(max-width:520px){.image-crop-controls button{width:100%}.image-crop-controls p{min-width:0}}
