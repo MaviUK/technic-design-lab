@@ -67,6 +67,16 @@
        'no user-labelled IDs yet';
      results.append(el('p',row.setNumber+' · '+row.book+': '+row.trials+' trials · '+value,'technique-meta'));
    }
+   for(const row of s.bySelection.filter(row=>row.trials)){
+     const name={ 'seeded-colour':'Single-colour tap',
+       'manual-foreground':'Whole-part crop',
+       'manual-point':'Manual point','unknown':'Unspecified region method'}[row.method];
+     const measured=row.labelled?
+       'top-1 '+row.top1+'/'+row.labelled+', top-5 '+row.top5+'/'+row.labelled:
+       'no reviewed nominal labels';
+     results.append(el('p',name+': '+row.trials+' trials · '+measured,'technique-meta'));
+   }
+   results.append(el('p','Region-method comparisons use human-entered labels and may involve different parts or difficulty levels. They are not controlled recognition accuracy tests.','note'));
    results.append(el('p','These are comparisons with user-entered labels only, not independently verified accuracy. Original page images remain local.','note'));
  }
  sample.onchange=()=>{
