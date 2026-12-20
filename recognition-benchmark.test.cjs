@@ -1,7 +1,12 @@
 const assert=require('node:assert/strict');
 const B=require('./recognition-benchmark.js'),R=require('./part-suggestions.js'),
  P=require('./parts.js');
-assert.equal(B.cases.length,5);
+assert.equal(B.cases.length,13);
+assert.equal(B.cases.filter(c=>c.book==='Book One').length,8);
+assert.equal(B.cases.filter(c=>c.book==='Book Two').length,5);
+assert.deepEqual(B.cases.filter(c=>c.book==='Book One').map(c=>c.page),[24,35,67,80,88,112,120,142]);
+assert.deepEqual(B.cases.filter(c=>c.book==='Book One').map(c=>c.steps),['1–4','21–23','73–75','102','115','152','167–169','200–202']);
+assert(new Set(B.cases.map(c=>c.id)).size===13);
 assert.deepEqual(B.cases.map(c=>c.page),[9,27,28,29,74]);
 assert.deepEqual(B.cases[0].steps,'481–483');
 const session=B.start();
@@ -24,6 +29,7 @@ const trial=B.add(session,{caseId:B.cases[0].id,region,imageWidth:1000,imageHeig
  verified:true,approved:true});
 assert.equal(trial.partId,'32524');
 assert.equal(trial.sourcePage,9);
+assert.equal(trial.sourceBook,'Book Two');
 assert.equal(trial.sourceFileName,'book2_pdf_page_009.png');
 assert.equal(trial.region.length,4);
 assert.equal(trial.candidates.length,2);
@@ -57,6 +63,21 @@ assert.equal(metrics.total,4);
 assert.equal(metrics.unknown,1);
 assert.equal(metrics.unmodelled,1);
 assert.equal(metrics.labelled,2);
+const firstBook=B.cases.find(c=>c.book==='Book One');
+const additional=B.add(session,{caseId:firstBook.id,region,imageWidth:1000,imageHeight:700,
+ answers:suggestions,label:'nominal-id',partId:'32524',sourceFileName:'page-024.png'});
+assert.equal(additional.sourceBook,'Book One');
+assert.equal(additional.sourcePage,24);
+assert.equal(additional.sourceFileName,'page-024.png');
+metrics=B.report(session);
+assert.equal(metrics.total,5);
+assert.equal(metrics.byBook.length,2);
+assert.deepEqual(metrics.byBook.map(c=>c.trials),[1,4]);
+assert.deepEqual(metrics.byBook.map(c=>c.labelled),[1,2]);
+assert.equal(metrics.byBook[0].top1,1);
+assert.equal(metrics.byBook[1].top1,1);
+assert.equal(metrics.top1,2);
+assert.equal(metrics.top5,3);
 assert(metrics.meaning.includes('not independently'));
 assert(!JSON.stringify(session).includes('mask'));
 assert.throws(()=>B.add(session,{caseId:'unlisted',region,answers:suggestions,label:'unknown'}),/Invalid benchmark session/);
@@ -70,4 +91,4 @@ assert.throws(()=>B.add(session,{caseId:B.cases[0].id,region,imageWidth:100,
  imageHeight:100,answers:[],label:'nominal-id',partId:'3743'}),/modelled nominal/);
 assert.throws(()=>B.add(session,{caseId:B.cases[0].id,region,imageWidth:100,
  imageHeight:100,answers:[],label:'approved'}),/explicit human label/);
-console.log('PASS real-source benchmark: five actual Bugatti Book Two locators, human-labelled top1/top5 metrics, unknown exclusions, no images, and claim rejection.');
+console.log('PASS two-book benchmark: eight Book One engineering and five Book Two case locators, source-book metrics, unknown exclusions, no images, and claim rejection.');
