@@ -17,7 +17,7 @@ for(const [key,attr,values] of [['[data-nudge]','nudge',['0,.5','1,.5']],['[data
 let lastScene;
 const context={
  document:{querySelector:q,querySelectorAll:s=>selectors[s]||[],createElement:t=>new Element(t),createTextNode:t=>{const n=new Element('text');n.textContent=t;return n;}},
- TechnicEditorModel:M,TechnicParts:P,TechnicConnections:C,TechnicRenderer:{makeRenderer(){return {setScene(p,id){lastScene={p,id};},fit(){},schedule(){},view(){},zoom(){}}}},
+ TechnicEditorModel:M,TechnicParts:P,TechnicConnections:C,LDrawClearance:require('./ldraw-clearance.js'),LDrawInterfaces:require('./ldraw-interfaces.js'),TechnicRenderer:{makeRenderer(){return {setScene(p,id){lastScene={p,id};},fit(){},schedule(){},view(){},zoom(){}}}},
  TechCloud:{editorColours:()=>[{colour_id:0,name:'Black',rgb:'05131D'}],editorColour:key=>key==='rb:0'?{name:'Black',rgb:'05131D'}:{name:'Unspecified'},editorSignedIn:()=>true,editorQuantity:()=>2},
  addEventListener(){},download(){}
 };context.window=context;vm.createContext(context);vm.runInContext(fs.readFileSync('editor-ui.js','utf8'),context);
