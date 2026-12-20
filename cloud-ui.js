@@ -279,6 +279,8 @@
   async function openSaved(id) {
     const epoch=authEpoch;status('#saved-message','Opening design…');
     try{const design=await getDesign(id);if(authEpoch!==epoch)return;
+      if(design.kind==='custom'&&design.parameters?.editor==='3d-v1')await window.TechnicEditor?.hydrate?.(design);
+      if(authEpoch!==epoch)return;
       if(!window.technicOpenSaved(design)){q('[data-tab="saved"]').click();throw Error('This saved design cannot be reconstructed by this version. Its original JSON is still available.');}
       status('#saved-message','');
     }catch(e){status('#saved-message',err(e),true);}
