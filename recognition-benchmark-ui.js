@@ -62,6 +62,25 @@
      ' ('+(100*s.top5Rate).toFixed(0)+'%).':
      'No independently checkable part-ID accuracy available. Label parts to measure top-1 and top-5 agreement.';
    results.append(el('p',line,'technique-meta'));
+   const f=s.failures;
+   results.append(el('p',
+     'Error breakdown (human-labelled subset): '+f.top1Correct+' top-1 matches, '+
+     f.inTop5ButNotFirst+' in top-five but misranked, '+
+     f.absentFromTop5+' absent from top-five, '+f.noCandidates+
+     ' without usable suggestions.','technique-meta'));
+   if(s.confusions.length){
+     results.append(el('strong','Frequent misidentifications (user-entered labels)'));
+     for(const row of s.confusions.slice(0,5))
+       results.append(el('p','Marked '+row.expected+' → suggested '+row.predicted+
+         ' ('+row.count+' trials)','technique-meta'));
+   }
+   if(s.byKind.length){
+     results.append(el('strong','By modelled part family'));
+     for(const row of s.byKind)
+       results.append(el('p',row.kind+': top-1 '+row.top1+'/'+row.labelled+
+         ', top-five '+row.top5+'/'+row.labelled+
+         (row.missing?' · '+row.missing+' no candidate':''),'technique-meta'));
+   }
    for(const row of s.byBook){
      const value=row.labelled?'top-1 '+row.top1+'/'+row.labelled+', top-5 '+row.top5+'/'+row.labelled:
        'no user-labelled IDs yet';
@@ -122,6 +141,9 @@
      const ranked=R.rank(selected.region,{
        imageWidth:selected.imageWidth,imageHeight:selected.imageHeight,limit:5
      });
+     const quality=R.review(selected.region,ranked,{
+       imageWidth:selected.imageWidth,imageHeight:selected.imageHeight
+     });
      const trial=B.add(session,{
        caseId:sample.value,region:selected.region,
        imageWidth:selected.imageWidth,imageHeight:selected.imageHeight,
@@ -133,7 +155,7 @@
      });
      show();reportStatus('Recorded private trial for '+trial.sourceBook+', PDF page '+trial.sourcePage+
        ' for set '+trial.sourceSetNumber+' ('+trial.candidates.length+
-       ' nominal shape suggestions). The label is user-entered, not verified.');
+       ' nominal shape suggestions; '+quality.status+'). The label is user-entered, not verified.');
    }catch(e){reportStatus(e.message,true);}
  };
  q('#benchmark-export').onclick=()=>{
