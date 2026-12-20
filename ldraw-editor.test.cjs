@@ -5,7 +5,7 @@ const faces=new Float32Array([
   0,0,0,20,0,0,0,20,0,180,180,180,
   20,0,0,20,20,0,0,20,0,180,180,180
 ]);
-const parsed={faces,center:[10,10,0],size:[20,20,0]};
+const parsed={faces,center:[10,10,0],size:[20,20,0],candidatePorts:[{type:'round',localCenter:[.5,0,0],localAxis:[0,0,1],sourcePrimitive:'connhole.dat',status:'candidate'},{type:'cross',localCenter:[0,0,0],localAxis:[0,1,0],sourcePrimitive:'axlehole.dat',status:'candidate'}]};
 assert.throws(()=>P.registerVisualPart({id:'../bad',name:'Unsafe',modelId,model:parsed}),/Invalid/);
 assert.throws(()=>P.registerVisualPart({id,name:'Unsafe',modelId:'../bad',model:parsed}),/Invalid/);
 assert.throws(()=>P.registerVisualPart({id:'32524',name:'Clash',modelId,model:parsed}),/already/);
@@ -31,4 +31,14 @@ const collection=[...Array.from({length:21},(_,i)=>({...part,id:'v-'+i}))];
 assert.throws(()=>M.validate(collection),/20 visual LDraw/);
 assert.equal(M.placeable.length,42);
 assert(P.visualParts().some(p=>p.id===id));
+assert.equal(def.candidatePorts.length,2);
+const host=M.create('host','32524');
+const aligned=M.snap(part,host,{selectedHole:0,targetHole:1,side:-1});
+const fitted=C.place(aligned).candidatePorts[0],target=C.place(host).ports[1];
+assert.deepEqual(fitted.center,target.center.map((v,i)=>v-target.axis[i]));
+assert(C.validateAssembly([host,aligned]).issues.some(i=>i.code==='PREVIEW_ONLY'));
+assert.throws(()=>M.snap(part,host,{selectedHole:1,targetHole:0}),/matching round\/cross/);
+const subStud={...aligned,id:'substud',position:[.25,.125,0]};
+assert.equal(C.place(subStud).position[0],.25);
+assert.throws(()=>C.place({...host,position:[.25,0,0]}),/half-stud/);
 console.log('PASS visual source geometry units, safe registration, conversion, BOM, persistence, unverified fit and viewport bounds.');
