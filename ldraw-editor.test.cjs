@@ -26,7 +26,7 @@ assert.equal(snapshot.result.validation.ok,false);
 assert(snapshot.result.validation.issues.some(i=>i.code==='PREVIEW_ONLY'));
 assert.deepEqual(M.restore(snapshot),[part]);
 const bbox=M.bounds([part]);assert(bbox.size[0]>0&&bbox.size[1]>0);
-assert.throws(()=>M.snap(part,M.create('beam','32524')),/not modelled/);
+assert.equal(M.snap(part,M.create('beam','32524')).part,id);
 const collection=[...Array.from({length:21},(_,i)=>({...part,id:'v-'+i}))];
 assert.throws(()=>M.validate(collection),/20 visual LDraw/);
 assert.equal(M.placeable.length,42);
