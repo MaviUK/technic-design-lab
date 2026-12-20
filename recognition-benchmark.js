@@ -165,6 +165,31 @@
      unmodelled=session.trials.filter(t=>t.kind==='not-modelled').length;
    const top1=labelled.filter(t=>t.candidates[0]?.id===t.partId).length;
    const top5=labelled.filter(t=>t.candidates.some(c=>c.id===t.partId)).length;
+   // Errors are analysed only where the user supplied an explicit nominal
+   // part label. They are not independently validated ground truth.
+   const failures={top1Correct:top1,inTop5ButNotFirst:top5-top1,
+     absentFromTop5:labelled.filter(t=>t.candidates.length&&!t.candidates.some(c=>c.id===t.partId)).length,
+     noCandidates:labelled.filter(t=>!t.candidates.length).length};
+   const confusion=new Map(),byKind=new Map();
+   for(const t of labelled){
+     const kind=P.byId[t.partId]?.kind||'unclassified';
+     const previous=byKind.get(kind)||{kind,labelled:0,top1:0,top5:0,missing:0};
+     previous.labelled++;
+     if(t.candidates[0]?.id===t.partId)previous.top1++;
+     if(t.candidates.some(c=>c.id===t.partId))previous.top5++;
+     if(!t.candidates.length)previous.missing++;
+     byKind.set(kind,previous);
+     if(t.candidates[0]&&t.candidates[0].id!==t.partId){
+       const key=t.partId+'|'+t.candidates[0].id,
+         entry=confusion.get(key)||{expected:t.partId,predicted:t.candidates[0].id,count:0};
+       entry.count++;
+       confusion.set(key,entry);
+     }
+   }
+   const confusions=[...confusion.values()].sort((a,b)=>b.count-a.count||
+     a.expected.localeCompare(b.expected)||a.predicted.localeCompare(b.predicted)).slice(0,12);
+   const byKindSummary=[...byKind.values()].sort((a,b)=>a.kind.localeCompare(b.kind));
+
    const byBook=(session.books||STARTER_BOOKS).map(manual=>{
      const {setNumber,book}=manual;
      const trials=session.trials.filter(t=>(t.sourceSetNumber||'42083')===setNumber&&t.sourceBook===book),
@@ -174,7 +199,7 @@
      return {setNumber,book,trials:trials.length,labelled:labels.length,top1:first,top5:five,
        top1Rate:labels.length?first/labels.length:null,top5Rate:labels.length?five/labels.length:null};
    });
-   return {total,labelled:labelled.length,unknown,unmodelled,byBook,
+   return {total,labelled:labelled.length,unknown,unmodelled,byBook,failures,confusions,byKind:byKindSummary,
      top1,top5,top1Rate:labelled.length?top1/labelled.length:null,
      top5Rate:labelled.length?top5/labelled.length:null,
      coverageByCase:session.cases.map(c=>({id:c.id,attempts:session.trials.filter(t=>t.caseId===c.id).length})),
