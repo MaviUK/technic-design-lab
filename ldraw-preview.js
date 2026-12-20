@@ -123,7 +123,7 @@
      button.disabled=true;button.type='button';button.onclick=()=>void open(p);wrap.append(canvas);
      card.insertBefore(wrap,card.firstChild);card.append(button);
      // Unlike the original 42 nominal models, these source meshes are visual only.
-     if(!root.TechnicParts?.byId[p.part_id]&&root.TechnicEditor){
+     if((!root.TechnicParts?.byId[p.part_id]||root.TechnicParts.byId[p.part_id].kind==='ldraw')&&root.TechnicEditor){
        const add=el('button','Add visual model to 3D builder','ghost ldraw-open');
        add.type='button';add.onclick=()=>void root.TechnicEditor.addFromLDrawCatalogue(p);
        card.append(add);
