@@ -1,13 +1,13 @@
 const assert=require('node:assert/strict');
 const B=require('./recognition-benchmark.js'),R=require('./part-suggestions.js'),
  P=require('./parts.js');
-assert.equal(B.cases.length,13);
-assert.equal(B.cases.filter(c=>c.book==='Book One').length,8);
-assert.equal(B.cases.filter(c=>c.book==='Book Two').length,5);
-assert.deepEqual(B.cases.filter(c=>c.book==='Book One').map(c=>c.page),[24,35,67,80,88,112,120,142]);
-assert.deepEqual(B.cases.filter(c=>c.book==='Book One').map(c=>c.steps),['1–4','21–23','73–75','102','115','152','167–169','200–202']);
-assert(new Set(B.cases.map(c=>c.id)).size===13);
-assert.deepEqual(B.cases.filter(c=>c.book==='Book Two').map(c=>c.page),[9,27,28,29,74]);
+assert.equal(B.cases.length,31);
+assert.equal(B.cases.filter(c=>c.setNumber==null&&c.book==='Book One').length,8);
+assert.equal(B.cases.filter(c=>c.setNumber==null&&c.book==='Book Two').length,5);
+assert.deepEqual(B.cases.filter(c=>c.setNumber==null&&c.book==='Book One').map(c=>c.page),[24,35,67,80,88,112,120,142]);
+assert.deepEqual(B.cases.filter(c=>c.setNumber==null&&c.book==='Book One').map(c=>c.steps),['1–4','21–23','73–75','102','115','152','167–169','200–202']);
+assert(new Set(B.cases.map(c=>c.id)).size===31);
+assert.deepEqual(B.cases.filter(c=>c.setNumber==null&&c.book==='Book Two').map(c=>c.page),[9,27,28,29,74]);
 assert.deepEqual(B.cases[0].steps,'481–483');
 const session=B.start();
 assert.equal(session.schema,'technic-local-recognition-benchmark-v1');
@@ -71,9 +71,9 @@ assert.equal(additional.sourcePage,24);
 assert.equal(additional.sourceFileName,'page-024.png');
 metrics=B.report(session);
 assert.equal(metrics.total,5);
-assert.equal(metrics.byBook.length,2);
-assert.deepEqual(metrics.byBook.map(c=>c.trials),[1,4]);
-assert.deepEqual(metrics.byBook.map(c=>c.labelled),[1,2]);
+assert.equal(metrics.byBook.length,11);
+assert.deepEqual(metrics.byBook.slice(0,2).map(c=>c.trials),[1,4]);
+assert.deepEqual(metrics.byBook.slice(0,2).map(c=>c.labelled),[1,2]);
 assert.equal(metrics.byBook[0].top1,1);
 assert.equal(metrics.byBook[1].top1,1);
 assert.equal(metrics.top1,2);
@@ -94,49 +94,49 @@ assert.throws(()=>B.add(session,{caseId:B.cases[0].id,region,imageWidth:100,
 // Onboarding a new premium set should not require repository changes, uploads,
 // a source PDF in the browser or a claim of independent verification.
 const generic=B.start();
-assert.equal(generic.books.length,2);
+assert.equal(generic.books.length,11);
 const registered=B.registerBook(generic,{
- setNumber:'42115',setName:'Lamborghini Sián',book:'Book One',pageCount:310
+ setNumber:'49999',setName:'Example test vehicle',book:'Book One',pageCount:310
 });
 assert.equal(registered.sourceStatus,'user-entered-not-inspected');
 assert.equal(registered.pageCount,310);
 const firstCase=B.registerCase(generic,{
- setNumber:'42115',book:'Book One',page:74,steps:'105–107',
+ setNumber:'49999',book:'Book One',page:74,steps:'105–107',
  focus:'Transmission module',target:'gears/axles'
 });
-assert.equal(firstCase.id,'local-42115-book-one-p0074');
+assert.equal(firstCase.id,'local-49999-book-one-p0074');
 assert.equal(firstCase.groundTruth,'not-provided');
 assert.equal(firstCase.sourceStatus,'user-entered-not-reviewed');
-assert.equal(generic.cases.length,14);
-assert.equal(B.report(generic).byBook.length,3);
+assert.equal(generic.cases.length,32);
+assert.equal(B.report(generic).byBook.length,12);
 const candidate=B.add(generic,{caseId:firstCase.id,region,imageWidth:200,imageHeight:200,
  answers:suggestions,label:'nominal-id',partId:'2780'});
-assert.equal(candidate.sourceSetNumber,'42115');
+assert.equal(candidate.sourceSetNumber,'49999');
 assert.equal(candidate.sourceBook,'Book One');
 const report=B.report(generic);
-assert.equal(report.byBook[2].setNumber,'42115');
-assert.equal(report.byBook[2].trials,1);
+assert.equal(report.byBook[11].setNumber,'49999');
+assert.equal(report.byBook[11].trials,1);
 assert.equal(report.byBook[0].trials,0);
 const manifest=B.manifest(generic);
 assert.equal(manifest.schema,'technic-booklet-registry-v1');
-assert.equal(manifest.books.length,3);
-assert.equal(manifest.cases.length,14);
+assert.equal(manifest.books.length,12);
+assert.equal(manifest.cases.length,32);
 assert.equal(manifest.sourceReview,'not-independently-verified');
 assert.equal(manifest.rightsReview,'not-cleared-for-redistribution');
 assert.equal(manifest.trials,undefined);
-assert.equal(manifest.cases[13].sourceStatus,'user-entered-not-reviewed');
+assert.equal(manifest.cases[31].sourceStatus,'user-entered-not-reviewed');
 assert(!JSON.stringify(manifest).includes('candidates'));
-assert.throws(()=>B.registerBook(generic,{setNumber:'42115',setName:'Duplicate',book:'book one'}),/already registered/);
+assert.throws(()=>B.registerBook(generic,{setNumber:'49999',setName:'Duplicate',book:'book one'}),/already registered/);
 assert.throws(()=>B.registerBook(generic,{setNumber:'xx',setName:'Bad',book:'Book One'}),/4–7 digits/);
 assert.throws(()=>B.registerBook(generic,{setNumber:'42143',setName:'Ferrari',book:'Book One',pageCount:3000}),/Page count/);
-assert.throws(()=>B.registerCase(generic,{setNumber:'42115',book:'Book One',page:500,
+assert.throws(()=>B.registerCase(generic,{setNumber:'49999',book:'Book One',page:500,
  steps:'1',focus:'Too late',target:'axles'}),/within/);
-assert.throws(()=>B.registerCase(generic,{setNumber:'42115',book:'Book One',page:74,
+assert.throws(()=>B.registerCase(generic,{setNumber:'49999',book:'Book One',page:74,
  steps:'107',focus:'Duplicate page',target:'axles'}),/already a registered/);
-assert.throws(()=>B.registerCase(generic,{setNumber:'42172',book:'Book One',page:1,
+assert.throws(()=>B.registerCase(generic,{setNumber:'40000',book:'Book One',page:1,
  steps:'1',focus:'Unlisted book',target:'gears'}),/Register the set/);
-assert.equal(generic.books.length,3);
-assert.equal(generic.cases.length,14);
+assert.equal(generic.books.length,12);
+assert.equal(generic.cases.length,32);
 
 const modeStudy=B.start();
 for(const [origin,quality] of [['seeded-colour','not-assessed'],['manual-foreground','review-needed']]){
