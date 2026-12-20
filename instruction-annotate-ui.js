@@ -147,7 +147,7 @@
      'Rectangle crop cancelled. Click a coloured part for the original single-colour method.');
  };
  canvas.onpointerdown=e=>{
-   if(!cropMode)return;
+   if(!cropMode){suppressClick=false;return;}
    if(!base){tell('Load a page image first.',true);return;}
    cropStart=canvasPoint(e);
    if(typeof canvas.setPointerCapture==='function'&&e.pointerId!=null)
