@@ -67,6 +67,17 @@
      if(wheel.def.kind!=='wheel'||!tyre.def.fits.includes(wheel.part))throw Error('Choose a known compatible wheel rim for this tyre.');
      return clean({...selected,position:b.position,axis:b.axis,along:b.along});
    }
+   if(a.def.kind==='ldraw'){
+     // Geometric alignment only. Candidate primitive references do not imply a
+     // workable pin/axle, body clearance, strength or retained joint.
+     if(b.def.geometryStatus!=='nominal')throw Error('Choose a modelled engineering part as target.');
+     const hint=a.candidatePorts[Number(selectedHole)],targetPort=b.ports[Number(targetHole)];
+     if(!hint||!targetPort)throw Error('Choose a source-derived hole and a target hole.');
+     if(hint.type!==targetPort.type)throw Error('Preview holes must have matching round/cross profiles.');
+     const orientation=orientFor(a,hint.localAxis,targetPort.axis);
+     const position=sub(add(targetPort.center,mul(targetPort.axis,side)),transform(hint.localCenter,orientation.along,orientation.axis));
+     return clean({...selected,position,axis:orientation.axis,along:orientation.along});
+   }
    if(a.def.geometryStatus==='preview'||b.def.geometryStatus==='preview')throw Error('Attachment for this preview-only part is not modelled. Move it manually.');
    if(a.rod&&b.rod)throw Error('A shaft needs a compatible hole as its target.');
    const port=(part,i)=>{const p=part.ports[Number(i)];if(!p)throw Error('Choose an existing hole.');return p;};
