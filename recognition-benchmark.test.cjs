@@ -7,7 +7,7 @@ assert.equal(B.cases.filter(c=>c.book==='Book Two').length,5);
 assert.deepEqual(B.cases.filter(c=>c.book==='Book One').map(c=>c.page),[24,35,67,80,88,112,120,142]);
 assert.deepEqual(B.cases.filter(c=>c.book==='Book One').map(c=>c.steps),['1–4','21–23','73–75','102','115','152','167–169','200–202']);
 assert(new Set(B.cases.map(c=>c.id)).size===13);
-assert.deepEqual(B.cases.map(c=>c.page),[9,27,28,29,74]);
+assert.deepEqual(B.cases.filter(c=>c.book==='Book Two').map(c=>c.page),[9,27,28,29,74]);
 assert.deepEqual(B.cases[0].steps,'481–483');
 const session=B.start();
 assert.equal(session.schema,'technic-local-recognition-benchmark-v1');
