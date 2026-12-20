@@ -22,6 +22,7 @@
  function validate(raw){
    if(!Array.isArray(raw)||raw.length>MAX)throw Error('Use up to '+MAX+' pieces per assembly.');
    const cleaned=raw.map(clean);
+   if(cleaned.filter(p=>P.byId[p.part].kind==='ldraw').length>20)throw Error('Use no more than 20 visual LDraw parts per assembly for responsive editing.');
    if(new Set(cleaned.map(p=>p.id)).size!==cleaned.length)throw Error('Duplicate piece IDs.');
    return cleaned;
  }
