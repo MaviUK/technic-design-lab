@@ -82,8 +82,33 @@
        added.add(id);return id;
      });
      const locator=step.locator==null?'':string(step.locator,'Step source locator',200,{required:false});
+     let annotations;
+     if(step.annotations!==undefined){
+       if(!Array.isArray(step.annotations)||step.annotations.length>add.length)
+         fail('Step image annotations must match added parts.');
+       const markerIds=new Set();
+       annotations=step.annotations.map(annotation=>{
+         if(!annotation||typeof annotation!=='object'||Array.isArray(annotation)||
+           typeof annotation.placementId!=='string'||!add.includes(annotation.placementId)||
+           markerIds.has(annotation.placementId))fail('Image annotation must refer to one unique part in its step.');
+         markerIds.add(annotation.placementId);
+         const imageRef=string(annotation.imageRef,'Page image label',120);
+         if(!Array.isArray(annotation.rect)||annotation.rect.length!==4||
+           annotation.rect.some(v=>typeof v!=='number'||!Number.isFinite(v)||v<0||v>1)||
+           annotation.rect[2]<=0||annotation.rect[3]<=0||
+           annotation.rect[0]+annotation.rect[2]>1.000001||
+           annotation.rect[1]+annotation.rect[3]>1.000001)
+           fail('Image annotation rectangle must be normalised within the page.');
+         const origin=annotation.origin;
+         if(!['seeded-colour','manual-point'].includes(origin))
+           fail('Unknown image annotation method.');
+         return {placementId:annotation.placementId,imageRef,
+           rect:annotation.rect.map(v=>Math.round(v*1000000)/1000000),
+           origin,status:'unverified-annotation'};
+       });
+     }
      return {number:index+1,add,note:string(step.note??'','Step note',260,{required:false}),
-       ...(locator?{locator}:{})};
+       ...(locator?{locator}:{}),...(annotations?{annotations}:{})};
    });
    if(added.size!==placements.length)fail('Every assembly placement must appear in exactly one step.');
    const validation=C.validateAssembly(placements),parts=M.bom(placements);
