@@ -109,3 +109,15 @@
 .image-stages h4{margin:5px 0 8px;font-size:14px}
 @media(max-width:900px){.image-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.image-form-grid{grid-template-columns:1fr}.image-import .actions button{width:100%}}
+
+/* v0.17 tentative shape-based suggestions; ranking is not a confidence estimate. */
+.image-part-suggestions{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:#f8fbfa}
+.image-part-suggestions h4{font-size:14px;margin:0 0 4px}
+.image-part-suggestions .note{margin:5px 0}
+.image-suggestions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:8px;margin-top:10px}
+.image-suggestion{border:1px solid var(--border);border-radius:9px;padding:10px;background:white;color:var(--ink);text-align:left;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.image-suggestion:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.image-suggestion:hover{background:#e7f5ef;border-color:var(--accent)}
+.image-suggestion strong{font-size:12px;overflow-wrap:anywhere}
+.image-suggestion small{font-size:11px;color:var(--muted);line-height:1.35}
+@media(max-width:520px){.image-suggestions{grid-template-columns:1fr}}
