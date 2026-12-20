@@ -210,3 +210,19 @@
 .drivetrain-untested strong{display:block;margin-bottom:6px}
 .drivetrain-untested p{margin:4px 0}
 @media(max-width:540px){.drivetrain-preflight .actions button{width:100%}}
+
+/* v0.27: constraints-based original Technic gear and axle proposal generator */
+.mechanism-generator{margin:16px 0}
+.mechanism-generator h3{margin:0 0 8px}
+.mechanism-generator .field{margin:9px 0}
+.mechanism-generator textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;max-width:100%}
+.mechanism-generator .actions{display:flex;gap:9px;flex-wrap:wrap}
+.mechanism-generator .actions button{width:auto;max-width:100%}
+.mechanism-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;margin:12px 0}
+.mechanism-results>p{grid-column:1/-1}
+.mechanism-card{border:1px solid var(--border);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:9px;min-width:0;background:#fafcfb}
+.mechanism-card h5{font-size:13px;line-height:1.45;margin:0;overflow-wrap:anywhere}
+.mechanism-card p{font-size:12px;margin:0;overflow-wrap:anywhere}
+.mechanism-card button{margin-top:auto;width:100%}
+.mechanism-bom{font-size:11px!important;border-top:1px solid var(--border);padding-top:8px}
+@media(max-width:540px){.mechanism-generator .actions button{width:100%}.mechanism-results{grid-template-columns:1fr}}
