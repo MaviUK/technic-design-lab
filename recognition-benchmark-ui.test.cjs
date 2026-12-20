@@ -14,7 +14,11 @@ class Element{
  remove(){}
 }
 const ids=['#benchmark-case','#benchmark-answer','#benchmark-step','#benchmark-note',
- '#benchmark-status','#benchmark-summary','#benchmark-record','#benchmark-export','#benchmark-clear'];
+ '#benchmark-status','#benchmark-summary','#benchmark-record','#benchmark-export','#benchmark-clear',
+ '#manual-set-number','#manual-set-name','#manual-book-name','#manual-page-count',
+ '#manual-case-page','#manual-case-steps','#manual-case-focus','#manual-case-target',
+ '#manual-register-book','#manual-register-case','#manual-export-register',
+ '#manual-registry-status','#manual-registry-summary'];
 const nodes=new Map(ids.map(id=>[id,new Element()]));
 const q=id=>nodes.get(id)||null;
 const t=R.renderTemplate(P.byId['32524'],0);
@@ -51,9 +55,32 @@ assert.equal(downloads[0].summary.byBook[1].trials,0);
 assert.equal(downloads[0].sourceReview,'not-independently-verified');
 assert.equal(downloads[0].summary.labelled,1);
 assert.equal(downloads[0].trials[0].mask,undefined);
+// Registering an entirely new set is local and does not download source images.
+q('#manual-set-number').value='42115';
+q('#manual-set-name').value='Lamborghini Sián';
+q('#manual-book-name').value='Book One';
+q('#manual-page-count').value='300';
+q('#manual-register-book').click();
+assert(q('#manual-registry-status').textContent.includes('uninspected local reference'));
+assert(q('#manual-registry-summary').textContent.includes('3 booklets'));
+q('#manual-case-page').value='28';
+q('#manual-case-steps').value='61–62';
+q('#manual-case-focus').value='First gearbox support';
+q('#manual-case-target').value='gears/axles';
+q('#manual-register-case').click();
+assert(q('#manual-registry-status').textContent.includes('Added local PDF page'));
+assert.equal(q('#benchmark-case').children.length,14);
+assert.equal(q('#benchmark-case').value,'local-42115-book-one-p0028');
+assert(q('#benchmark-step').value.includes('PDF page 28'));
+q('#manual-export-register').click();
+assert.equal(downloads.length,2);
+assert.equal(downloads[1].schema,'technic-booklet-registry-v1');
+assert.equal(downloads[1].books.length,3);
+assert.equal(downloads[1].trials,undefined);
 q('#benchmark-clear').click();
 assert(q('#benchmark-summary').textContent.includes('0 trials recorded'));
+assert(q('#manual-registry-summary').textContent.includes('3 booklets'));
 selected=false;q('#benchmark-record').click();
 assert(q('#benchmark-status').textContent.includes('click a coloured part'));
 assert.equal(q('#benchmark-summary').textContent.includes('0 trials recorded'),true);
-console.log('PASS benchmark UI: Book One and Book Two case list, source labels, local-only metadata, per-book summary and controls.');
+console.log('PASS benchmark UI: custom booklet registration, source page cases, metadata-only export, trial clearing and legacy Bugatti cases.');
