@@ -92,13 +92,22 @@
    turn===2?[N-1-x,N-1-y]:[y,N-1-x];
  function similarity(a,b,flip,turn){
    let intersection=0,union=0;
+   const rowsA=new Uint16Array(N),rowsB=new Uint16Array(N),
+     colsA=new Uint16Array(N),colsB=new Uint16Array(N);
    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
      const [xx,yy]=rot(flip?N-1-x:x,y,turn);
      const first=a[y*N+x],second=b[yy*N+xx];
+     if(first){rowsA[y]++;colsA[x]++;}
+     if(second){rowsB[y]++;colsB[x]++;}
      if(first&&second)intersection++;
      if(first||second)union++;
    }
-   return union?intersection/union:0;
+   let common=0,total=0;
+   for(let i=0;i<N;i++){
+     common+=Math.min(rowsA[i],rowsB[i])+Math.min(colsA[i],colsB[i]);
+     total+=Math.max(rowsA[i],rowsB[i])+Math.max(colsA[i],colsB[i]);
+   }
+   return {iou:union?intersection/union:0,projection:total?common/total:0};
  }
  // Read and subsample a bounded number of triangles from one *already loaded*
  // LDraw visual model. Exact mould detail and physical fit remain unverified.
@@ -149,10 +158,12 @@
        const referenceRatio=turn%2===0?t.ratio:1/t.ratio;
        const aspect=Math.exp(-Math.abs(Math.log(rawRatio/referenceRatio))*1.65);
        const match=similarity(region.mask,t.mask,flip,turn);
-       // IoU is the main signal; orientation/size are not inferred from it.
-       const score=100*(.79*match+.21*aspect);
+       // Shape projection profiles tolerate mild changes in shading and
+       // silhouette occupancy. Scores are still uncalibrated heuristics.
+       const score=100*(.61*match.iou+.18*match.projection+.21*aspect);
        if(!best||score>best.score)best={id:part,name:t.name,kind:t.kind,view:t.view,
-         score:Math.round(score*10)/10,maskAgreement:Math.round(match*100),
+         score:Math.round(score*10)/10,maskAgreement:Math.round(match.iou*100),
+         projectionAgreement:Math.round(match.projection*100),
          aspectAgreement:Math.round(aspect*100)};
      }
      if(best)ranked.push(best);
