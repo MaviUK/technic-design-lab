@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.14 preview (source-backed assembly study records)
+# Technic Design Lab — v0.15 preview (manual step sequence import and review worksheets)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -40,6 +40,14 @@ Database migrations under `supabase/migrations/` match the migrations already ap
 - Choose **Load original worked example** for an original two-beam pinned-joint record with 2 build stages, then inspect it, open the draft in the 3D editor, or download the reviewed *format* as a JSON **draft** (not a vetted/approved learning example).
 - For the premium Bugatti/Porsche/Sián/Ferrari study queue, **Download blank study template** creates an incomplete record with the relevant set number but no invented source page, steps or part placements. Blank templates cannot pass inspection until accurate information is supplied. The site **has not** ingested or verified official build manuals.
 - Study JSON is limited to 160 KB; only text is displayed from untrusted source metadata. Import does not add permanent catalogue entries, create a server record, upload source pages or grant reproduction rights. Future human reviewers can validate permitted evidence before any public technique-learning dataset is created.
+
+## Progressive step-sequence importer (v0.15 preview)
+- The **Technique library → Step-by-step assembly importer** accepts only **manually prepared local JSON** using the `technic-step-sequence-v1` schema. A stage includes an exact book/page/step or original-design locator plus full nominal part placement objects in an `add` list. It does **not** extract part placement geometry from PDF pages, photographs or videos, and does **not** fetch, download or store premium-set instructions.
+- The importer strictly checks source description and rights-use category, distinct per-stage locators, consecutive stage numbering, unique placement IDs and the existing nominal part geometry constraints. Limits are 160 KB JSON and 1–100 stages / 1–100 pieces, with a total of 100 placed pieces per study. Incomplete or incorrect manually entered geometry is not silently repaired.
+- It converts the ordered placements to a compatible `technic-source-study-v1` record **preserving each stage's source locator**. The app calculates the cumulative assembly, new nominal mates, connected groups, nominal issues at each stage, and the final source-study BOM. Each stage can be opened in the **3D builder**. Early stages may legitimately appear disconnected or unseated; a nominal check is not physical validation.
+- The **review worksheet** lets a user record one of *not reviewed*, *compared with source (self-attested)* or *needs correction*, plus personal notes, and download those as a local JSON file. It is never treated as an independent verification, publishing permission, a physical fit test or approval to train on a copyrighted source. Review metadata passed in a source import is ignored.
+- Use **Load original two-stage example** to test the workflow. Set 42083 / 42056 / 42115 / 42143 cards provide **blank stage-sequence templates**, with no invented book/page numbers, steps, parts or evidence. No official premium-set instruction contents have yet been studied or imported.
+- No database schema changes, no automatic uploads, no model training and no publication of source-derived designs. A human source check, rights review and mechanical confirmation remain necessary before accepting any premium-set patterns into a shared verified library.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
