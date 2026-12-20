@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.23 preview (real-page multi-shade crop matching)
+# Technic Design Lab — v0.24 preview (six-car premium Technic source library)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -114,6 +114,27 @@ Database migrations under `supabase/migrations/` match the migrations already ap
 - The recognition benchmark now records **selection method** (`seeded-colour`, `manual-foreground`, `manual-point` or unknown) and flags suspect crop quality. It displays **human-labelled top-one/top-five agreement separately by method**, as well as by booklet. Different difficulty levels, selection bias and reviewer mistakes mean these are *not* controlled accuracy numbers; no real-world recognition-improvement percentage is claimed until paired and independently checked trials exist.
 - New synthetic shaded-object tests exercise the foreground method on two distinct greys against a light page background, compare the existing single-colour click, check candidate rankings, and reject untrusted verification claims. The full build and existing automated tests are required to pass.
 - Limitations: images are chosen and cropped locally; there is **no OCR, independent licence check, automatic 3D reconstruction, exhaustive LDraw image index, or model training**. We still need genuine, independently labelled part IDs and held-out instruction pages to measure recognition accuracy reliably.
+
+## Premium supercar booklet collection — private source intake (v0.24 preview)
+The user supplied **nine instruction PDFs**, supplementing the two previously supplied Bugatti Chiron 42083 booklets. We confirmed these sets and 1-based PDF page counts:
+
+| Set | Car | Booklet(s) | PDF pages reported |
+| --- | --- | --- | --- |
+| 42056 | Porsche 911 GT3 RS | Single combined instruction PDF | 580 |
+| 42083 | Bugatti Chiron | Book One, Book Two | 308, 322 (previously provided) |
+| 42115 | Lamborghini Sián FKP 37 | Book One, Book Two | 324, 332 |
+| 42143 | Ferrari Daytona SP3 | Book One, Book Two | 404, 420 |
+| 42172 | McLaren P1 | Book One, Book Two | 420, 388 |
+| 42232 | Koenigsegg Sadair's Spear | Book One, Book Two | 496, 480 |
+
+The **nine new PDFs total 3,844 reported pages**, with a small number of **PDF page-tree errors in Lamborghini 42115 Book One** (e.g. some early pages cannot be addressed, but the two inspected samples at PDF pages 141 and 181 render). Other files were inspected at selected page references; page counts do not guarantee that every single page is intact. For this feature we made an additional **18 visually inspected page-case leads**, two in each new booklet, in the local premium source register: Porsche pages 46/96; Lamborghini Book One 141/181, Book Two 6/71; Ferrari Book One 46/96, Book Two 4/10; McLaren Book One 46/96, Book Two 7/20; Koenigsegg Book One 46/96, Book Two 7/46.
+
+- The new `premium-manual-library.js` contains **ONLY metadata** (set number, booklet label, page counts, non-verified study step ranges and engineering topics), and is bundled into the v0.24 private-study **draft preview** alongside the original Bugatti cases. Initial app register therefore holds **six sets, 11 booklets and 31 selectable study cases**. Existing users may still add further booklets locally.
+- No supplied instruction PDFs, scanned pages, cropped illustrations, full proprietary instruction text, PDF hashes, locally generated contact sheets, or part-position reconstructions are committed, hosted, fetched, or uploaded to Supabase.
+- The new page-case entries are **NOT verified part IDs or engineering connections**, and the app continues to report top-1/top-5 agreement against user labels only when trials are actually recorded. There is no new ML training or inference claim; these are preselected private reference leads.
+- `premium-manual-library.test.cjs` checks uniqueness, accurate per-book page metadata, page-case bounds, six-car integration and absence of source imagery or false approval fields. Existing DOM and benchmark tests are updated for the expanded library.
+- The original PDFs remain in the user's private conversation. The separately supplied local private manifest includes original filenames and hashes, but this private artefact is **not included in the public GitHub repository** and is provided for the user's own records.
+- Continue with real page-region selection and independently checked element IDs before attempting model training or a claimed recognition accuracy score. A successful synthetic test is not evidence of good performance on these actual instruction pages.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
