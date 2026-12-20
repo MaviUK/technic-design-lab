@@ -24,7 +24,7 @@
    const other=placed.filter(p=>p.def.kind!=='ldraw');
    const suspects=[],skipped=[],pairs=new Set();let tested=0;
    const add=(a,b,reason)=>{const key=[a,b].sort().join('|');if(pairs.has(key))return;
-     pairs.add(key);suspects.push({parts:[a,b],reason,status:'possible-overlap'});};
+     pairs.add(key);suspects.push({parts:key.split('|'),reason,status:'possible-overlap'});};
    for(const p of visual){
      const m=p.def.mesh?.positions;
      if(!(m instanceof Float32Array)||m.length%9||m.length>maxTriangles*9||m.some(v=>!Number.isFinite(v))){
