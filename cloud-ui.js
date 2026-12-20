@@ -319,6 +319,19 @@
       throw Error('Model list exceeds safe limit');
     },
     async ldrawBundle(id,release){if(!db)throw Error('Cloud unavailable');return checked(db.from('part_ldraw_assets').select('bundle_base64,compressed_bytes').eq('model_id',id).eq('release',release).single());},
+    async searchLDrawCatalogue(query){
+      if(!db)throw Error('Cloud catalogue unavailable');
+      if(typeof query!=='string'||query.trim().length<2||query.trim().length>80)
+        throw Error('Enter a part name containing 2–80 characters.');
+      // Use the same read-only, paginated public catalogue RPC as the main
+      // Parts tab. Never download model geometry from a text search.
+      const page=await checked(db.rpc('catalogue_page',{
+        p_query:query.trim(),p_offset:0,p_limit:100
+      }));
+      if(!page||!Array.isArray(page.rows))throw Error('Catalogue search returned invalid data.');
+      return {rows:page.rows,total:Number(page.total)||0,
+        truncated:Number(page.total)>100};
+    },
     editorColours(part){return [...(colourByPart.get(part)||[])].filter(id=>id!==-1&&id!==9999).map(id=>byColour.get(id)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));},
     editorColour(key){return colourInfo(key);},
     editorSignedIn(){return !!session?.user;},

@@ -69,6 +69,13 @@
    // Opening another saved design must not expose the former account's undo history.
    opened=true;undo=[];redo=[];setState({parts:restored,selected:restored[0].id});renderer?.fit();status('Saved 3D assembly opened.');return true;
  }
+ function loadTechnique(raw){
+   const sample=M.validate(raw);
+   if(!sample.length)throw Error('Technique has no editable parts.');
+   opened=true;commit(sample,sample[0].id);renderer?.fit();
+   status('Construction example loaded. Nominal checks do not certify physical fit.');
+   return true;
+ }
  function fillHoleSelect(el,p,prev){
    const placed=p?C.place(p):null,visual=placed?.def.kind==='ldraw';
    const ports=visual?[...placed.candidatePorts,...placed.candidateInterfaces]:(placed?.ports||[]);
@@ -126,6 +133,15 @@
    else for(const i of report?.issues.slice(0,50)||[])content.append(n('p',i.message,'error'));
    for(const mate of report?.mates.filter(m=>m.type==='gear-pitch'||m.type==='rim-tyre')||[])content.append(n('p',mate.shaft+' / '+mate.host+(mate.type==='gear-pitch'?' · Pitch match ('+Number(mate.ratio.toFixed(3))+':1)':' · Compatible rim and tyre')));
    if(report?.issues.length>50)content.append(n('p','Plus '+(report.issues.length-50)+' additional issues.'));
+   if(parts.some(p=>P.byId[p.part].kind==='ldraw')){
+     const clearance=window.LDrawClearance.screen(parts);
+     content.append(n('p','Visual clearance screening: '+clearance.potentialIntersections.length+
+       ' potential overlaps across '+clearance.screenedPairs+' source-to-nominal pairs'+
+       (clearance.skipped.length?' ('+clearance.skipped.length+' source meshes skipped)':'')+'.'));
+     for(const hit of clearance.potentialIntersections.slice(0,12))
+       content.append(n('p',hit.parts.join(' / ')+' · Possible geometric overlap; inspect manually.','error'));
+     content.append(n('p',clearance.note,'note'));
+   }
    const table=q('#editor-bom');table.replaceChildren();
    const signed=window.TechCloud?.editorSignedIn()||false;
    for(const item of M.bom(parts)){
@@ -210,6 +226,6 @@
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('wheel',e=>{e.preventDefault();renderer?.zoom(Math.exp(-Math.max(-150,Math.min(150,e.deltaY))*.003));},{passive:false});
  window.addEventListener('resize',()=>{if(!q('#editor').classList.contains('hidden'))renderer?.schedule();});
- window.TechnicEditor={show,snapshot:()=>M.snapshot(parts),restore,hydrate,addFromLDrawCatalogue,clearPrivate,selectFromCatalogue,cloudChange(){if(opened){palette();refresh();}}};
+ window.TechnicEditor={show,snapshot:()=>M.snapshot(parts),restore,loadTechnique,hydrate,addFromLDrawCatalogue,clearPrivate,selectFromCatalogue,cloudChange(){if(opened){palette();refresh();}}};
  q('#editor-model-count').textContent=M.placeable.length+' nominal/preview types + loaded LDraw models';palette();refresh();
 })();
