@@ -39,7 +39,7 @@ vm.runInNewContext(fs.readFileSync('engineering-comparison-ui.js','utf8'),ctx);
 assert.equal(q('#engineering-topic').children.length,5);
 assert(q('#engineering-case').children.length>=3);
 assert(q('#engineering-summary').textContent.includes('Original engineering hypothesis'));
-assert(q('#engineering-summary').textContent.includes('source-page references'));
+assert(q('#engineering-summary').textContent.includes('candidate instruction-page references'));
 assert(q('#engineering-summary').textContent.includes('No page lead selected')||
  q('#engineering-summary').textContent.includes('source-page leads'));
 q('#engineering-case').value=Engine.references('gear-transmission')[0].caseId;
