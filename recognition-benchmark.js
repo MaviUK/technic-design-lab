@@ -84,7 +84,7 @@
      top1,top5,top1Rate:labelled.length?top1/labelled.length:null,
      top5Rate:labelled.length?top5/labelled.length:null,
      coverageByCase:CASES.map(c=>({id:c.id,attempts:session.trials.filter(t=>t.caseId===c.id).length})),
-     meaning:'Agreement with human-entered nominal IDs among labelled trials only. Not independently verified accuracy or all-parts coverage.'};
+     meaning:'Agreement with human-entered nominal IDs among labelled trials only; not independently verified accuracy or all-parts coverage.'};
  }
  return Object.freeze({schema:SCHEMA,cases:CASES,start,add,report});
 });
