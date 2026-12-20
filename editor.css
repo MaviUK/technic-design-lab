@@ -175,3 +175,19 @@
 .image-crop-controls p{flex:1;min-width:220px;margin:0;font-size:12px}
 #image-canvas{cursor:crosshair}
 @media(max-width:520px){.image-crop-controls button{width:100%}.image-crop-controls p{min-width:0}}
+
+/* v0.25: private reference comparison and original engineering hypotheses */
+.engineering-comparison{margin:16px 0}
+.engineering-comparison h3{margin:0 0 8px}
+.engineering-comparison .field{display:block;margin:10px 0}
+.engineering-comparison .actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.engineering-comparison .actions button{width:auto;max-width:100%}
+.engineering-summary{margin:14px 0;display:flex;flex-direction:column;gap:12px}
+.engineering-hypothesis{border-left:3px solid var(--accent);padding:12px 14px;background:#f2f8f6;border-radius:8px}
+.engineering-hypothesis strong{display:block;margin-bottom:5px;font-size:13px}
+.engineering-hypothesis p{font-size:12px;margin:5px 0;overflow-wrap:anywhere}
+.engineering-car{border:1px solid var(--border);border-radius:10px;padding:11px;background:#fff}
+.engineering-car h5{margin:0 0 7px;font-size:13px}
+.engineering-reference{font-size:12px;color:var(--muted);margin:6px 0;overflow-wrap:anywhere}
+.engineering-review{font-size:12px;margin:2px 0;border-left:2px solid #b5bec1;padding:4px 9px;overflow-wrap:anywhere}
+@media(max-width:540px){.engineering-comparison .actions button{width:100%}}
