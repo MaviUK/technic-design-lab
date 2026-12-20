@@ -13,7 +13,7 @@ class Element{
 const ids=['#image-page','#image-canvas','#image-status','#image-markers','#image-stages',
  '#image-set','#image-title','#image-focus','#image-source','#image-stage','#image-part',
  '#image-x','#image-y','#image-z','#image-note','#image-add-part','#image-add-stage',
- '#image-export','#image-open','#image-clear','#image-remaining','#image-suggestions','[data-tab="editor"]'];
+ '#image-export','#image-open','#image-clear','#image-box-mode','#image-remaining','#image-suggestions','[data-tab="editor"]'];
 const nodes=new Map(ids.map(id=>[id,new Element('div')]));
 const q=id=>nodes.get(id)||null;
 for(const key of ['x','y','z'])q('#image-'+key).value='0';
@@ -50,7 +50,7 @@ q('#image-page').files=[{size:800,type:'image/png',name:'original-sheet.png'}];
  assert.equal(picture.width,40);
  assert(q('#image-status').textContent.includes('Page image loaded'));
  picture.onclick({clientX:10,clientY:12});
- assert(q('#image-status').textContent.includes('possible colour-connected region'));
+ assert(q('#image-status').textContent.includes('possible piece region'));
  const proposals=q('#image-suggestions').children.filter(x=>x.tagName==='button');
  assert.equal(proposals.length,5);
  const nominated=proposals[0].children[0].textContent.split(' · ')[0];
@@ -71,7 +71,22 @@ q('#image-page').files=[{size:800,type:'image/png',name:'original-sheet.png'}];
  assert.equal(downloaded[0].steps[0].annotations[0].origin,'seeded-colour');
  assert.equal(I.parse(downloaded[0]).readyForPublicLearning,false);
  q('#image-open').click();assert.equal(opened.length,1);assert.equal(clicked,1);
+// A human can now mark the full object even if the colour flood stops at a shaded fragment.
+q('#image-box-mode').click();
+assert(q('#image-status').textContent.includes('Full-piece crop mode'));
+picture.onclick({clientX:5,clientY:7});
+assert(q('#image-status').textContent.includes('First corner marked'));
+picture.onclick({clientX:20,clientY:20});
+assert(q('#image-status').textContent.includes('manual-box'));
+q('#image-add-part').click();
+assert(q('#image-markers').textContent.includes('manual-box'));
+q('#image-stage').value='Original sheet / stage 2';
+q('#image-add-stage').click();
+assert.equal(q('#image-stages').children.length,3);
+q('#image-export').click();
+assert.equal(downloaded[1].steps[1].annotations[0].origin,'manual-box');
+assert.equal(I.parse(downloaded[1]).readyForPublicLearning,false);
  q('#image-clear').click();assert.equal(q('#image-stages').children.length,0);
  assert(q('#image-status').textContent.includes('Cleared all local page annotations'));
- console.log('PASS image-annotation UI: load page, mark colour region, add a part/stage, export unverified evidence, open draft and clear.');
+ console.log('PASS image-annotation UI: colour and full-piece crop modes, stage export, review labels, 3D preview and clear.');
 })().catch(err=>{console.error(err);process.exitCode=1;});
