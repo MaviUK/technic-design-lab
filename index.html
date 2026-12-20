@@ -85,6 +85,43 @@
     <p>Open reusable original examples with nominal checks. Passing these software checks does not prove a real-world build will work.</p></div>
   <p id="techniques-message" class="cloud-message" role="status"></p>
   <div class="technique-grid" id="techniques-grid"></div>
+  <article class="panel pad mechanism-generator" aria-labelledby="generator-title">
+    <h3 id="generator-title">Generate an original Technic mechanism</h3>
+    <p class="note">Choose a gear reduction or a supported axle, set the available 3D space and optionally list the part quantities you actually have. The generator searches only our small nominal engineering catalogue, builds original layouts, then runs the drivetrain preflight before presenting any candidate. <strong>Physical fit, rotation under load, tooth phase and axle retention remain untested.</strong></p>
+    <div class="image-form-grid">
+      <label class="field" for="mechanism-type">What to generate?
+        <select id="mechanism-type">
+          <option value="spur-gear-pair">Single-stage spur-gear reduction</option>
+          <option value="supported-axle">Supported axle with keyed bush</option>
+        </select>
+      </label>
+      <label class="field" for="mechanism-ratio">Desired gear reduction (e.g. 3 means 3:1)
+        <input id="mechanism-ratio" type="number" inputmode="decimal" min="0.2" max="8" step="0.25" value="3">
+      </label>
+      <label class="field" for="mechanism-tolerance">Maximum ratio error (%)
+        <input id="mechanism-tolerance" type="number" inputmode="decimal" min="0" max="100" step="1" value="10">
+      </label>
+      <label class="field" for="mechanism-width">Available width, X (studs)
+        <input id="mechanism-width" type="number" min="2" max="40" step="0.5" value="9">
+      </label>
+      <label class="field" for="mechanism-depth">Available depth, Y (studs)
+        <input id="mechanism-depth" type="number" min="1" max="30" step="0.5" value="6">
+      </label>
+      <label class="field" for="mechanism-height">Available height, Z (studs)
+        <input id="mechanism-height" type="number" min="3" max="20" step="0.5" value="5">
+      </label>
+    </div>
+    <label class="field" for="mechanism-inventory">Optional available parts (exact IDs and counts, comma-separated)
+      <textarea id="mechanism-inventory" rows="2" maxlength="2500" spellcheck="false" placeholder="Example: 10928:1, 3648b:1, 32316:2, 4519:2"></textarea>
+    </label>
+    <p class="note">Leave quantities blank to explore designs without a stock limit. If quantities are entered, <strong>all unlisted parts are unavailable</strong>. The tool does not read your online inventory or use unverified LDraw geometry. Dimensions are nominal envelopes and may underestimate required assembly access.</p>
+    <div class="actions">
+      <button id="mechanism-generate" class="button" type="button">Generate and validate layouts</button>
+      <button id="mechanism-export" class="ghost" type="button" disabled>Download candidate parts and positions</button>
+    </div>
+    <p id="mechanism-status" class="cloud-message" role="status" aria-live="polite"></p>
+    <div id="mechanism-results" class="mechanism-results" aria-live="polite"></div>
+  </article>
   <article class="panel pad drivetrain-preflight" aria-labelledby="drivetrain-title">
     <h3 id="drivetrain-title">Original drivetrain geometry preflight</h3>
     <p class="note">Check two original Technic mechanisms before building: supported axles and parallel spur-gear pairs. The engine measures nominal bore engagement, independent round bearings on both sides of the keyed part, gear centre spacing and ideal rotation ratios. This is <strong>not</strong> a physical build test, dynamic tooth simulation, strength calculation or a verified instruction-derived rule.</p>
@@ -415,4 +452,4 @@ window.technicOpenSaved=function(design){
  if(kind==='custom'){setFields($('#connection-form'),parameters);$('[data-tab="connections"]').click();return !!window.connectionDesignSnapshot?.();}
  return false;
 };
-</script><script src="connections-ui.js"></script><script src="ldraw-interfaces.js"></script><script src="ldraw-clearance.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="technique-library.js"></script><script src="technique-ui.js"></script><script src="source-study.js"></script><script src="source-study-ui.js"></script><script src="step-import.js"></script><script src="step-import-ui.js"></script><script src="instruction-image.js"></script><script src="instruction-crop.js"></script><script src="part-suggestions.js"></script><script src="premium-manual-library.js"></script><script src="recognition-benchmark.js"></script><script src="engineering-comparison.js"></script><script src="engineering-comparison-ui.js"></script><script src="drivetrain-preflight.js"></script><script src="drivetrain-preflight-ui.js"></script><script src="ldraw-on-demand.js"></script><script src="ldraw-candidate-search.js"></script><script src="instruction-annotate-ui.js"></script><script src="ldraw-match-ui.js"></script><script src="ldraw-candidate-ui.js"></script><script src="recognition-benchmark-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
+</script><script src="connections-ui.js"></script><script src="ldraw-interfaces.js"></script><script src="ldraw-clearance.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="technique-library.js"></script><script src="technique-ui.js"></script><script src="source-study.js"></script><script src="source-study-ui.js"></script><script src="step-import.js"></script><script src="step-import-ui.js"></script><script src="instruction-image.js"></script><script src="instruction-crop.js"></script><script src="part-suggestions.js"></script><script src="premium-manual-library.js"></script><script src="recognition-benchmark.js"></script><script src="engineering-comparison.js"></script><script src="engineering-comparison-ui.js"></script><script src="drivetrain-preflight.js"></script><script src="drivetrain-preflight-ui.js"></script><script src="mechanism-generator.js"></script><script src="mechanism-generator-ui.js"></script><script src="ldraw-on-demand.js"></script><script src="ldraw-candidate-search.js"></script><script src="instruction-annotate-ui.js"></script><script src="ldraw-match-ui.js"></script><script src="ldraw-candidate-ui.js"></script><script src="recognition-benchmark-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
