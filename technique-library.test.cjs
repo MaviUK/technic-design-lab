@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict');
 const T=require('./technique-library.js'),C=require('./connections.js'),M=require('./editor-model.js');
 assert.deepEqual(T.records.map(x=>x.id),['two-beam-pin','supported-axle','spur-gear-pair','rolling-frame']);
-assert.equal(T.referenceQueue.length,4);
-assert(T.referenceQueue.every(x=>x.status==='not-imported'));
-assert(new Set(T.referenceQueue.map(x=>x.set)).size===4);
+assert.equal(T.referenceQueue.length,6);
+assert(T.referenceQueue.every(x=>x.status==='reference-only'));
+assert(new Set(T.referenceQueue.map(x=>x.set)).size===6);
 for(const entry of T.records){
  const result=T.build(entry.id),data=T.summary(entry.id);
  assert.equal(result.techniqueId,entry.id);
