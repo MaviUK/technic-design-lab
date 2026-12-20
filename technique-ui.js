@@ -36,7 +36,7 @@
    const card=make('article',null,'technique-reference');
    card.append(make('strong',item.set+' · '+item.name));
    card.append(make('span','Study topics: '+item.topics.join(', '),'technique-meta'));
-   card.append(make('span','Not imported or analysed','note'));
+   card.append(make('span','Selected source pages indexed privately; no independently checked assemblies imported.','note'));
    references.append(card);
  }
 })(window);
