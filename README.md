@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.22 preview (multi-set local instruction booklet register)
+# Technic Design Lab — v0.23 preview (real-page segmentation and recognition diagnostics)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -105,6 +105,15 @@ Database migrations under `supabase/migrations/` match the migrations already ap
 - **Download booklet register** creates `technic-booklet-registry-v1` JSON with metadata about booklets and nominated test pages. It contains **no PDF/image bytes, geometry, part-label results, training records or user credentials**. The existing **Download benchmark results** exports locally collected trial metadata separately. Both are manual downloads; by default entries exist only in browser session memory, not persistent cloud storage.
 - Intake bounds: up to 24 booklets, 240 page cases and 100 recognition trials per session. Booklet duplicates, out-of-range pages, invalid set IDs and duplicate case pages are rejected. No Supabase schemas, service credentials, uploads, training or publication changes.
 - The next step after additional premium manuals are supplied is to visually inspect small mechanism-specific page samples, label actual parts with proper reference checks, then evaluate candidate ranking on held-out pages. Registering titles alone does not train an AI or prove a design mechanism.
+
+## Real-instruction failure modes and conservative recognition (v0.23 preview)
+- Privately examined the 42083 Book One page **142, steps 200–202**: the parts callout clearly shows a black **15-hole thick liftarm (catalogue part 32278)**, but shaded dark pixels and white ring markings make the current single-seed colour flood break into small disconnected regions. This is a **known image segmentation weakness**, not an independently measured part-recognition accuracy result.
+- **Nearby-seed stabilisation** tries up to nine bounded pixel seeds around a tap and selects a candidate using pixel count and proximity. It does not identify a LEGO part and cannot reliably merge overlapping pieces.
+- The annotator now supports **Select full piece with two taps**. Tap opposite corners around one visible piece (leave a little background margin). A bounded border-median contrast mask is produced from the manually selected rectangle, preserving its aspect ratio. This can recover a whole-piece silhouette when colour-connected selection highlights only shading fragments. It does not reconstruct hidden features or recover 3D pose, and multi-part crops remain possible.
+- **Quality and ambiguity warnings** accompany the existing shape ranking. Small/mostly empty/cropped regions, near-tied candidates and weak overlap show "review required" messages. No output is presented as a probability, certification, or autonomous classification. All parts still require manually confirmed ID and 3D placement.
+- **Recognition benchmark diagnosis** now separates top-1 matches, correct IDs ranked in positions 2–5, labelled IDs absent from the top five, and labelled items with no generated candidates. It also shows the most frequent user-labelled misidentification pairs and per-nominal-part-family breakdown, with the existing conditional top-1/top-5 denominators and per-book reports.
+- The full-piece marker is recorded as `manual-box` with `unverified-annotation` status. No PDF pages, image pixels, shadow patches or derived masks are exported, uploaded, served or used for model training. The system does **not** have independently reviewed ground-truth recognition accuracy; actual part recognition needs additional labelled validation and comparison on held-out pages.
+- This is deliberately **not** an automatic image-to-LEGO solver: colour floods, border contrast and simplified nominal CAD shapes are experimental. Source authenticity, rights, model limitations and physical mechanisms remain under manual review.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
