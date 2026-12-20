@@ -1,8 +1,8 @@
 /* Original nominal Technic assembly editor. No exact mould geometry. */
 (function(root,factory){
- const model=factory(typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,typeof module==='object'&&module.exports?require('./connections.js'):root.TechnicConnections);
+ const model=factory(typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,typeof module==='object'&&module.exports?require('./connections.js'):root.TechnicConnections,typeof module==='object'&&module.exports?require('./ldraw-interfaces.js'):root.LDrawInterfaces);
  if(typeof module==='object'&&module.exports)module.exports=model;else root.TechnicEditorModel=model;
-})(typeof globalThis!=='undefined'?globalThis:this,function(P,C){
+})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,I){
  'use strict';
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],AXES=[X,Y,Z],MAX=250;
  const add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,n)=>a.map(v=>v*n), sub=(a,b)=>add(a,mul(b,-1)), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
@@ -22,6 +22,7 @@
  function validate(raw){
    if(!Array.isArray(raw)||raw.length>MAX)throw Error('Use up to '+MAX+' pieces per assembly.');
    const cleaned=raw.map(clean);
+   if(cleaned.filter(p=>P.byId[p.part].kind==='ldraw').length>20)throw Error('Use no more than 20 visual LDraw parts per assembly for responsive editing.');
    if(new Set(cleaned.map(p=>p.id)).size!==cleaned.length)throw Error('Duplicate piece IDs.');
    return cleaned;
  }
@@ -66,6 +67,24 @@
      if(wheel.def.kind!=='wheel'||!tyre.def.fits.includes(wheel.part))throw Error('Choose a known compatible wheel rim for this tyre.');
      return clean({...selected,position:b.position,axis:b.axis,along:b.along});
    }
+   if(a.def.kind==='ldraw'){
+     // Source refs provide possible interface alignment, never a mechanically
+     // certified joint, actual seating depth, tooth phase, or collision result.
+     const options=[...a.candidatePorts,...a.candidateInterfaces];
+     const hint=options[Number(selectedHole)],targetPort=b.ports[Number(targetHole)];
+     if(!hint)throw Error('Choose a source-derived connector candidate.');
+     const judgement=I.checkCandidatePair(hint,b.def,targetPort);
+     if(!judgement.possible)throw Error(judgement.reason);
+     const targetAxis=hint.kind==='gear'?b.axis:targetPort.axis;
+     const orientation=orientFor(a,hint.localAxis,targetAxis);
+     const anchor=hint.kind==='gear'
+       ?add(b.position,mul(b.along,side*judgement.pitchDistanceStuds))
+       :hint.kind==='axle'||hint.kind==='pin'
+         ?targetPort.center
+         :add(targetPort.center,mul(targetPort.axis,side));
+     const position=sub(anchor,transform(hint.localCenter,orientation.along,orientation.axis));
+     return clean({...selected,position,axis:orientation.axis,along:orientation.along});
+   }
    if(a.def.geometryStatus==='preview'||b.def.geometryStatus==='preview')throw Error('Attachment for this preview-only part is not modelled. Move it manually.');
    if(a.rod&&b.rod)throw Error('A shaft needs a compatible hole as its target.');
    const port=(part,i)=>{const p=part.ports[Number(i)];if(!p)throw Error('Choose an existing hole.');return p;};
@@ -97,7 +116,10 @@
  }
  function snapshot(raw){
    const placements=validate(raw); if(!placements.length)return null;
-   return {kind:'custom',parameters:{editor:'3d-v1'},result:{placements,validation:C.validateAssembly(placements)},parts:bom(placements)};
+   const modelSources=[...new Set(placements.filter(p=>P.byId[p.part].kind==='ldraw').map(p=>p.part))]
+     .map(id=>({id,modelId:P.byId[id].modelId,name:P.byId[id].name}));
+   return {kind:'custom',parameters:{editor:'3d-v1'},
+     result:{placements,modelSources,validation:C.validateAssembly(placements)},parts:bom(placements)};
  }
  function restore(design){if(design?.kind!=='custom'||design.parameters?.editor!=='3d-v1')return null;const p=validate(design.result?.placements);return p.length?p:null;}
  function example(mode='pin'){
@@ -128,6 +150,7 @@
  }
  // Generate original simplified triangular solids in local coordinates (Z = bore/shaft axis).
  function mesh(def,segments=32){
+   if(def.kind==='ldraw')return def.mesh;
    const vs=[],ns=[];
    const tri=(a,b,c)=>{const n=norm(cross(sub(b,a),sub(c,a)));vs.push(...a,...b,...c);ns.push(...n,...n,...n);};
    const quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};

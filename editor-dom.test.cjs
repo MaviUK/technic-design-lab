@@ -34,3 +34,15 @@ q('#editor-undo').click();q('#editor-redo').click();const snapshot=context.Techn
 assert(context.TechnicEditor.restore(snapshot));assert.equal(context.TechnicEditor.snapshot().parts[0].quantity,2);
 assert.equal(lastScene.p.length,2);context.TechnicEditor.clearPrivate();assert.equal(context.TechnicEditor.snapshot(),null);
 console.log('PASS editor UI fixture: example, add, colour, nudge, rotation, duplicate, snap, undo/redo, restore and session clear.');
+const model={faces:new Float32Array([0,0,0,20,0,0,0,20,0,180,180,180]),center:[10,10,0],size:[20,20,0]};
+context.LDrawPreview={get:async id=>{assert.equal(id,'99002');return model;}};
+context.TechnicEditor.addFromLDrawCatalogue({part_id:'99002v',ldraw_model_id:'99002',ldraw_release:'2026-11',name:'Visual catalogue part'}).then(async()=>{
+ const design=context.TechnicEditor.snapshot();
+ assert.equal(design.parts[0].id,'99002v');
+ assert.equal(design.result.modelSources[0].modelId,'99002');
+ assert(design.result.validation.issues.some(issue=>issue.code==='PREVIEW_ONLY'));
+ context.TechnicEditor.clearPrivate();
+ await context.TechnicEditor.hydrate(design);
+ assert(context.TechnicEditor.restore(design));
+ console.log('PASS catalogue-to-editor visual model integration, save, and reopen.');
+}).catch(error=>{console.error(error);process.exitCode=1;});

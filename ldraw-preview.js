@@ -106,7 +106,9 @@
    if(cache.has(id))return cache.get(id);
    const promise=(async()=>{
      const [pal,bundle]=await Promise.all([palettePromise??=fetch('ldraw-palette.json').then(r=>r.json()),loadBundle(id)]);
-     return parse(bundle,pal);
+     const parsed=parse(bundle,pal);
+     return {...parsed,candidatePorts:root.LDrawPorts?.extractCandidatePorts(bundle,parsed)||[],
+       candidateInterfaces:root.LDrawInterfaces?.extractCandidateInterfaces(bundle,parsed)||[]};
    })();cache.set(id,promise);if(cache.size>15)cache.delete(cache.keys().next().value);
    promise.catch(()=>cache.delete(id));return promise;
  }
@@ -122,6 +124,12 @@
      canvas.width=240;canvas.height=150;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','LDraw geometry preview of '+p.name);
      button.disabled=true;button.type='button';button.onclick=()=>void open(p);wrap.append(canvas);
      card.insertBefore(wrap,card.firstChild);card.append(button);
+     // Unlike the original 42 nominal models, these source meshes are visual only.
+     if((!root.TechnicParts?.byId[p.part_id]||root.TechnicParts.byId[p.part_id].kind==='ldraw')&&root.TechnicEditor){
+       const add=el('button','Add visual model to 3D builder','ghost ldraw-open');
+       add.type='button';add.onclick=()=>void root.TechnicEditor.addFromLDrawCatalogue(p);
+       card.append(add);
+     }
      const job={id:p.ldraw_model_id,canvas,wrap,button};
      if('IntersectionObserver' in root){observer??=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);schedule(e.target.previewJob);}}, {rootMargin:'100px'});canvas.previewJob=job;observer.observe(canvas);}else schedule(job);
    });
@@ -134,10 +142,10 @@
      const draw=()=>render(canvas,m,yaw,pitch);draw();
      for(const [label,dx,dy] of [['Rotate left',-.45,0],['Rotate right',.45,0],['Tilt up',0,.3],['Tilt down',0,-.3]]){const b=el('button',label,'ghost');b.type='button';b.onclick=()=>{yaw+=dx;pitch=Math.max(-1.5,Math.min(1.5,pitch+dy));draw();};controls.append(b);}
      let frame=0;canvas.addEventListener('pointerdown',e=>{prev=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(!prev)return;yaw+=(e.clientX-prev[0])*.009;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-prev[1])*.009));prev=[e.clientX,e.clientY];if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});});for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{prev=null;});
-     message.textContent='LDraw '+p.ldraw_model_id+'.dat • '+p.ldraw_release+' • Preview colour is illustrative. Connection validation remains nominal.';
+     message.textContent='LDraw '+p.ldraw_model_id+'.dat • '+p.ldraw_release+' • '+(m.candidatePorts?.length||0)+' possible bore centres and '+(m.candidateInterfaces?.length||0)+' shaft/pin/gear clues detected from LDraw. These are unverified alignment hints, not validated LEGO connections.';
      const credit=el('p','Geometry: The LDraw Parts Library · '+p.ldraw_license,'db-meta');dlg.append(credit);
    }catch(e){message.textContent='Preview unavailable: '+e.message;}
  }
  function reset(){observer?.disconnect();queue=[];}
- return {parse,render,attach,available,reset,unpack,showCoverage,refresh};
+ return {parse,render,get,attach,available,reset,unpack,showCoverage,refresh};
 });

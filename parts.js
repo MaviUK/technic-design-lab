@@ -61,6 +61,71 @@
   ];
   for(const p of catalog){if(p.portTypes)Object.freeze(p.portTypes);if(p.ports){for(const x of p.ports){Object.freeze(x.center);Object.freeze(x.axis);Object.freeze(x);}Object.freeze(p.ports);}if(p.fits)Object.freeze(p.fits);Object.freeze(p);}
   Object.freeze(catalog);
-  const byId=Object.freeze(Object.fromEntries(catalog.map(p=>[p.id,p])));
-  return Object.freeze({catalog,byId,studMm:8});
+  // Source-geometry parts are registered only after their LDraw mesh has been
+  // fetched and parsed. They deliberately have no mechanically verified ports.
+  const byId=Object.fromEntries(catalog.map(p=>[p.id,p])),visual=new Map();
+  function registerVisualPart({id,name,modelId,model}){
+    if(typeof id!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(id)||id.includes('..'))throw Error('Invalid catalogue part ID.');
+    if(typeof modelId!=='string'||!/^[a-z0-9][a-z0-9._-]*$/.test(modelId)||modelId.includes('..'))throw Error('Invalid LDraw model ID.');
+    if(byId[id]){
+      if(byId[id].kind==='ldraw'&&byId[id].modelId===modelId)return byId[id];
+      throw Error('Part already has a different builder model.');
+    }
+    if(typeof name!=='string'||!name.trim()||name.length>180)throw Error('Invalid part name.');
+    const faces=model?.faces,center=model?.center,size=model?.size;
+    if(!(faces instanceof Float32Array)||!faces.length||faces.length%12||faces.length>12*25000||
+      !Array.isArray(center)||center.length!==3||!Array.isArray(size)||size.length!==3||
+      ![...center,...size].every(Number.isFinite)||size.some(v=>v<0||v>6000))throw Error('This model is too large or invalid for assembly editing.');
+    const positions=new Float32Array(faces.length/12*9),normals=new Float32Array(positions.length);
+    let j=0;
+    for(let i=0;i<faces.length;i+=12){
+      // LDraw is Y-down with 20 LDU per stud. Centre the visual geometry
+      // so rotation and placement use the editor's existing stud grid.
+      const tri=[0,3,6].map(k=>[
+        (faces[i+k]-center[0])/20,
+        -(faces[i+k+1]-center[1])/20,
+        (faces[i+k+2]-center[2])/20
+      ]);
+      const a=tri[0],b=tri[1],c=tri[2],u=b.map((v,k)=>v-a[k]),v=c.map((x,k)=>x-a[k]);
+      const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n)||1;
+      for(const point of tri){positions.set(point,j);normals.set(n.map(x=>x/len),j);j+=3;}
+    }
+    // Only complete LDraw primitive references produce these *candidate* bores.
+    // They remain separate from nominal ports and cannot certify physical fit.
+    const hints=model.candidatePorts||[];
+    if(!Array.isArray(hints)||hints.length>128)throw Error('Invalid LDraw connection hint list.');
+    const candidatePorts=Object.freeze(hints.map(p=>{
+      const center=p.localCenter,axis=p.localAxis;
+      if(!['round','cross'].includes(p.type)||!Array.isArray(center)||center.length!==3||
+        !center.every(x=>Number.isFinite(x)&&Math.abs(x)<=1000)||
+        !Array.isArray(axis)||axis.length!==3||!axis.every(x=>[-1,0,1].includes(x))||
+        axis.reduce((sum,x)=>sum+x*x,0)!==1||!/^([a-z0-9_-]+)\.dat$/.test(p.sourcePrimitive||''))throw Error('Invalid LDraw connection hint.');
+      return Object.freeze({type:p.type,localCenter:Object.freeze([...center]),localAxis:Object.freeze([...axis]),
+        sourcePrimitive:p.sourcePrimitive,status:'candidate'});
+    }));
+    const interfaces=model.candidateInterfaces||[];
+    if(!Array.isArray(interfaces)||interfaces.length>96)throw Error('Invalid LDraw interface list.');
+    const candidateInterfaces=Object.freeze(interfaces.map(p=>{
+      if(!['axle','pin','gear'].includes(p.kind)||!['round','cross','spur'].includes(p.profile)||
+        (p.kind==='axle'&&p.profile!=='cross')||(p.kind==='pin'&&p.profile!=='round')||
+        (p.kind==='gear'&&p.profile!=='spur')||
+        !Array.isArray(p.localCenter)||p.localCenter.length!==3||
+        !p.localCenter.every(n=>Number.isFinite(n)&&Math.abs(n)<=1000)||
+        !Array.isArray(p.localAxis)||p.localAxis.length!==3||
+        !p.localAxis.every(n=>[-1,0,1].includes(n))||
+        p.localAxis.reduce((sum,n)=>sum+n*n,0)!==1||
+        !/^[a-z0-9_-]+\.dat$/.test(p.sourcePrimitive||''))throw Error('Invalid source interface.');
+      if(p.kind==='gear'&&(![8,16,24,40].includes(p.teeth)||p.pitchRadiusStuds!==p.teeth/16))
+        throw Error('Invalid source gear clue.');
+      if(p.kind==='axle'&&(!Number.isFinite(p.lengthStuds)||p.lengthStuds<=0||p.lengthStuds>100))
+        throw Error('Invalid source axle span.');
+      return Object.freeze({...p,localCenter:Object.freeze([...p.localCenter]),
+        localAxis:Object.freeze([...p.localAxis]),status:'candidate'});
+    }));
+    const def=Object.freeze({id,name:name.trim(),kind:'ldraw',geometryStatus:'preview',modelId,
+      sizeStuds:size.map(v=>Math.max(.04,v/20)),mesh:{positions,normals},
+      candidatePorts,candidateInterfaces,source:'https://library.ldraw.org/'});
+    byId[id]=def;visual.set(id,def);return def;
+  }
+  return Object.freeze({catalog,byId,visualParts:()=>[...visual.values()],registerVisualPart,studMm:8});
 });

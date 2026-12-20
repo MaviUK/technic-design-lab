@@ -8,7 +8,7 @@
  const get=()=>parts.find(p=>p.id===selected);
  const id=()=>{let x;do{x='piece-'+(++seq);}while(parts.some(p=>p.id===x));return x;};
  const label=p=>P.byId[p.part].name;
- const defaultRGB={beam:'#c9d0d0',axle:'#697d86',pin:'#2788c3',bush:'#b7c0c2',gear:'#bfc9cc',frame:'#899ca0',wheel:'#8a9da2',tyre:'#27343a',shock:'#c5a347',rack:'#7f9499',link:'#9dacaf'};
+ const defaultRGB={beam:'#c9d0d0',axle:'#697d86',pin:'#2788c3',bush:'#b7c0c2',gear:'#bfc9cc',frame:'#899ca0',wheel:'#8a9da2',tyre:'#27343a',shock:'#c5a347',rack:'#7f9499',link:'#9dacaf',ldraw:'#a5bbc0'};
  const rgb=p=>window.TechCloud?.editorColour(p.colour_key)?.rgb?('#'+window.TechCloud.editorColour(p.colour_key).rgb):defaultRGB[P.byId[p.part].kind];
  const colourName=k=>window.TechCloud?.editorColour(k)?.name||(k==='unspecified'?'Unspecified':'Colour '+k.slice(3));
  function colourVector(p){const hex=rgb(p);return /^#[0-9a-f]{6}$/i.test(hex)?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255*.88+.06):[.55,.63,.65];}
@@ -43,7 +43,7 @@
  }
  function palette(){
    const term=q('#editor-search').value.trim().toLowerCase(),kind=q('#editor-category').value,list=q('#editor-palette');
-   const visible=M.placeable.filter(d=>(!kind||kind===d.kind)&&[d.name,d.id,d.kind].join(' ').toLowerCase().includes(term));
+   const visible=[...M.placeable,...P.visualParts()].filter(d=>(!kind||kind===d.kind)&&[d.name,d.id,d.kind].join(' ').toLowerCase().includes(term));
    list.replaceChildren();
    for(const d of visible){const b=n('button',null,'editor-part');b.type='button';b.setAttribute('aria-pressed',String(palettePart===d.id));b.dataset.partId=d.id;const desc=n('span');desc.append(n('b',d.name),n('small',d.id+(d.geometryStatus==='preview'?' · Visual only':'')));b.append(thumb(d),desc);b.onclick=()=>{palettePart=d.id;palette();};list.append(b);}
    if(!visible.length)list.append(n('p','No modelled parts match.','note'));
@@ -70,8 +70,13 @@
    opened=true;undo=[];redo=[];setState({parts:restored,selected:restored[0].id});renderer?.fit();status('Saved 3D assembly opened.');return true;
  }
  function fillHoleSelect(el,p,prev){
-   const placed=p?C.place(p):null,ports=placed?.ports||[];
-   el.replaceChildren(...ports.map((port,i)=>opt(i,'Hole '+(i+1)+(placed.def.kind==='frame'?' · '+port.center.join(', ')+' / '+['X','Y','Z'][port.axis.findIndex(v=>v!==0)]:''))));
+   const placed=p?C.place(p):null,visual=placed?.def.kind==='ldraw';
+   const ports=visual?[...placed.candidatePorts,...placed.candidateInterfaces]:(placed?.ports||[]);
+   el.replaceChildren(...ports.map((port,i)=>opt(i,visual
+     ?'Candidate '+(i+1)+' · '+(port.kind==='gear'?port.teeth+'T spur gear':
+        port.kind==='axle'?'Axle shaft':port.kind==='pin'?(port.friction?'Friction pin':'Pin'):
+        port.type==='cross'?'Cross bore':'Round bore')+' · '+port.sourcePrimitive
+     :'Hole '+(i+1)+(placed.def.kind==='frame'?' · '+port.center.join(', ')+' / '+['X','Y','Z'][port.axis.findIndex(v=>v!==0)]:''))));
    if(prev!==''&&Number(prev)<ports.length)el.value=prev;
    return ports.length;
  }
@@ -83,12 +88,17 @@
    const isGear=a?.kind==='gear'&&b?.kind==='gear',isTyre=[a?.kind,b?.kind].includes('tyre');
    const preview=[a?.geometryStatus,b?.geometryStatus].includes('preview');
    const compatibleTyre=isTyre&&((a?.kind==='tyre'&&b?.kind==='wheel'&&a.fits.includes(b.id))||(b?.kind==='tyre'&&a?.kind==='wheel'&&b.fits.includes(a.id)));
-   const unsupported=preview||(isTyre&&!compatibleTyre)||(!isTyre&&!isGear&&!ownN&&!targetN);
-   hidden('#editor-own-hole-label',!ownN||isGear||isTyre);hidden('#editor-target-hole-label',!targetN||isGear||isTyre);
-   hidden('#editor-offset-label',!isAxle||isTyre);hidden('#editor-side-label',isAxle||isTyre);
+   const provisional=a?.kind==='ldraw'&&b?.geometryStatus==='nominal'&&ownN>0;
+   const placed=provisional?C.place(p):null;
+   const ownHint=provisional?[...placed.candidatePorts,...placed.candidateInterfaces][Number(own.value)]:null;
+   const otherPort=provisional?C.place(target).ports[Number(tgt.value)]:null;
+   const verdict=provisional?window.LDrawInterfaces.checkCandidatePair(ownHint,b,otherPort):null;
+   const unsupported=provisional?!verdict?.possible:preview||(isTyre&&!compatibleTyre)||(!isTyre&&!isGear&&!ownN&&!targetN);
+   hidden('#editor-own-hole-label',!ownN||isGear||isTyre);hidden('#editor-target-hole-label',!targetN||isGear||isTyre||provisional&&ownHint?.kind==='gear');
+   hidden('#editor-offset-label',provisional||!isAxle||isTyre);hidden('#editor-side-label',!provisional&&(isAxle||isTyre));
    q('#editor-snap').disabled=!p||!target||unsupported;
-   q('#editor-snap').textContent=isGear?'Mesh gears':isTyre?'Fit tyre':'Align & snap';
-   q('#editor-snap-note').textContent=!target?'Add another piece to align it.':preview?'Preview only: move manually; attachment is not validated.':isGear?'Align gear pitches in the same plane. Tooth phase is not checked.':isTyre?(compatibleTyre?'Known compatible rim and tyre.':'Select a compatible rim or tyre.'):unsupported?'Choose a host with a hole.':ownN&&targetN?'Align two bores with clearance; add a shaft to connect them.':isAxle?'Align the axle with the selected bore.':'Seat a pin half a stud from the hole centre.';
+   q('#editor-snap').textContent=provisional?'Align candidate interface':isGear?'Mesh gears':isTyre?'Fit tyre':'Align & snap';
+   q('#editor-snap-note').textContent=a?.kind==='ldraw'&&!ownN?'No complete, supported Technic interface primitives detected for this model.':!target?'Add a nominal engineering part as a target.':provisional?(verdict.reason+(verdict.possible?' Connection, clearance and strength remain unverified.':'')):preview?'Select the LDraw piece to align its candidate with a nominal part; other previews remain manual only.':isGear?'Align gear pitches in the same plane. Tooth phase is not checked.':isTyre?(compatibleTyre?'Known compatible rim and tyre.':'Select a compatible rim or tyre.'):unsupported?'Choose a host with a hole.':ownN&&targetN?'Align two bores with clearance; add a shaft to connect them.':isAxle?'Align the axle with the selected bore.':'Seat a pin half a stud from the hole centre.';
  }
  function renderSelection(){
    const p=get();hidden('#editor-no-selection',!!p);hidden('#editor-selection',!p);
@@ -98,7 +108,9 @@
    if(!parts.length)list.append(n('p','No pieces placed.','note'));
    if(!p)return;
    q('#editor-selection-name').textContent=label(p)+' · '+p.part+(P.byId[p.part].geometryStatus==='preview'?' · Visual only':'');
-   for(const [i,axis] of ['x','y','z'].entries())q('#editor-'+axis).value=p.position[i];
+   const source=P.byId[p.part],hintLabel=q('#editor-hint-note');
+   hintLabel.textContent=source.kind==='ldraw'?(source.candidatePorts.length+' bore centres and '+(source.candidateInterfaces||[]).length+' possible axle/pin/gear interfaces. These are unverified geometry clues.'):'';
+   for(const [i,axis] of ['x','y','z'].entries()){const input=q('#editor-'+axis);input.value=p.position[i];input.step=source.kind==='ldraw'?'any':'.5';}
    colourOptions(q('#editor-selected-colour'),p.part,p.colour_key);
    const target=q('#editor-target'),old=target.value,candidates=parts.filter(i=>i.id!==p.id);
    target.replaceChildren(...candidates.map(i=>opt(i.id,i.id+' · '+label(i))));if(candidates.some(i=>i.id===old))target.value=old;
@@ -142,6 +154,30 @@
    palettePart=part;q('#editor-search').value=part;q('#editor-category').value='';q('[data-tab="editor"]').click();palette();
    status('Choose a colour and add this part.');
  }
+ async function addFromLDrawCatalogue(p){
+   try{
+     if(p?.ldraw_release!=='2026-11'||!p.ldraw_model_id)throw Error('No supported LDraw geometry for this part.');
+     status('Loading LDraw geometry…');
+     if(!P.byId[p.part_id]){
+       const model=await window.LDrawPreview.get(p.ldraw_model_id);
+       P.registerVisualPart({id:p.part_id,name:p.name,modelId:p.ldraw_model_id,model});
+     }
+     if(P.byId[p.part_id]?.kind!=='ldraw')throw Error('This part already has a nominal engineering model.');
+     palettePart=p.part_id;q('#editor-search').value=p.part_id;q('#editor-category').value='';
+     q('[data-tab="editor"]').click();palette();addPart(p.part_id);
+     status('LDraw model added for visual layout only. Connections, collisions and stability are not verified.');
+   }catch(e){status('Could not add visual model: '+e.message,true);}
+ }
+ async function hydrate(design){
+   const sources=design?.result?.modelSources||[];
+   if(!Array.isArray(sources)||sources.length>30)throw Error('Invalid saved visual-model list.');
+   const used=new Set(design?.result?.placements?.map(p=>p.part)||[]);
+   for(const entry of sources){
+     if(!used.has(entry.id)||P.byId[entry.id])continue;
+     const model=await window.LDrawPreview.get(entry.modelId);
+     P.registerVisualPart({id:entry.id,name:entry.name,modelId:entry.modelId,model});
+   }
+ }
  q('#editor-search').oninput=palette;q('#editor-category').onchange=palette;
  q('#editor-add').onclick=guarded(()=>{if(palettePart)addPart(palettePart,q('#editor-add-colour').value);});
  q('#editor-new').onclick=guarded(()=>{if(parts.length)commit([],null);renderer?.fit();});
@@ -174,6 +210,6 @@
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('wheel',e=>{e.preventDefault();renderer?.zoom(Math.exp(-Math.max(-150,Math.min(150,e.deltaY))*.003));},{passive:false});
  window.addEventListener('resize',()=>{if(!q('#editor').classList.contains('hidden'))renderer?.schedule();});
- window.TechnicEditor={show,snapshot:()=>M.snapshot(parts),restore,clearPrivate,selectFromCatalogue,cloudChange(){if(opened){palette();refresh();}}};
- q('#editor-model-count').textContent=M.placeable.length+' placeable types';palette();refresh();
+ window.TechnicEditor={show,snapshot:()=>M.snapshot(parts),restore,hydrate,addFromLDrawCatalogue,clearPrivate,selectFromCatalogue,cloudChange(){if(opened){palette();refresh();}}};
+ q('#editor-model-count').textContent=M.placeable.length+' nominal/preview types + loaded LDraw models';palette();refresh();
 })();
