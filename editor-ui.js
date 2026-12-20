@@ -71,9 +71,11 @@
  }
  function fillHoleSelect(el,p,prev){
    const placed=p?C.place(p):null,visual=placed?.def.kind==='ldraw';
-   const ports=visual?placed.candidatePorts:(placed?.ports||[]);
+   const ports=visual?[...placed.candidatePorts,...placed.candidateInterfaces]:(placed?.ports||[]);
    el.replaceChildren(...ports.map((port,i)=>opt(i,visual
-     ?'Candidate '+(i+1)+' · '+(port.type==='cross'?'Cross axle':'Round')+' bore · '+port.sourcePrimitive
+     ?'Candidate '+(i+1)+' · '+(port.kind==='gear'?port.teeth+'T spur gear':
+        port.kind==='axle'?'Axle shaft':port.kind==='pin'?(port.friction?'Friction pin':'Pin'):
+        port.type==='cross'?'Cross bore':'Round bore')+' · '+port.sourcePrimitive
      :'Hole '+(i+1)+(placed.def.kind==='frame'?' · '+port.center.join(', ')+' / '+['X','Y','Z'][port.axis.findIndex(v=>v!==0)]:''))));
    if(prev!==''&&Number(prev)<ports.length)el.value=prev;
    return ports.length;
@@ -86,16 +88,17 @@
    const isGear=a?.kind==='gear'&&b?.kind==='gear',isTyre=[a?.kind,b?.kind].includes('tyre');
    const preview=[a?.geometryStatus,b?.geometryStatus].includes('preview');
    const compatibleTyre=isTyre&&((a?.kind==='tyre'&&b?.kind==='wheel'&&a.fits.includes(b.id))||(b?.kind==='tyre'&&a?.kind==='wheel'&&b.fits.includes(a.id)));
-   const provisional=a?.kind==='ldraw'&&b?.geometryStatus==='nominal'&&ownN>0&&targetN>0;
-   const ownHint=provisional?C.place(p).candidatePorts[Number(own.value)]:null;
+   const provisional=a?.kind==='ldraw'&&b?.geometryStatus==='nominal'&&ownN>0;
+   const placed=provisional?C.place(p):null;
+   const ownHint=provisional?[...placed.candidatePorts,...placed.candidateInterfaces][Number(own.value)]:null;
    const otherPort=provisional?C.place(target).ports[Number(tgt.value)]:null;
-   const compatibleHint=provisional&&ownHint?.type===otherPort?.type;
-   const unsupported=provisional?!compatibleHint:preview||(isTyre&&!compatibleTyre)||(!isTyre&&!isGear&&!ownN&&!targetN);
-   hidden('#editor-own-hole-label',!ownN||isGear||isTyre);hidden('#editor-target-hole-label',!targetN||isGear||isTyre);
+   const verdict=provisional?window.LDrawInterfaces.checkCandidatePair(ownHint,b,otherPort):null;
+   const unsupported=provisional?!verdict?.possible:preview||(isTyre&&!compatibleTyre)||(!isTyre&&!isGear&&!ownN&&!targetN);
+   hidden('#editor-own-hole-label',!ownN||isGear||isTyre);hidden('#editor-target-hole-label',!targetN||isGear||isTyre||provisional&&ownHint?.kind==='gear');
    hidden('#editor-offset-label',provisional||!isAxle||isTyre);hidden('#editor-side-label',!provisional&&(isAxle||isTyre));
    q('#editor-snap').disabled=!p||!target||unsupported;
-   q('#editor-snap').textContent=provisional?'Align preview holes':isGear?'Mesh gears':isTyre?'Fit tyre':'Align & snap';
-   q('#editor-snap-note').textContent=a?.kind==='ldraw'&&!ownN?'No complete, axis-aligned Technic hole primitives detected for this LDraw model.':!target?'Add a nominal engineering part as a target.':provisional?(compatibleHint?'Align the source-derived hole with a modelled hole, approximately 1 stud apart. Alignment is unverified: fit, collisions and connection remain unchecked.':'Round and cross hole profiles differ; choose matching types.'):preview?'Select the visual LDraw piece to align it to a nominal part; other preview parts remain manual-only.':isGear?'Align gear pitches in the same plane. Tooth phase is not checked.':isTyre?(compatibleTyre?'Known compatible rim and tyre.':'Select a compatible rim or tyre.'):unsupported?'Choose a host with a hole.':ownN&&targetN?'Align two bores with clearance; add a shaft to connect them.':isAxle?'Align the axle with the selected bore.':'Seat a pin half a stud from the hole centre.';
+   q('#editor-snap').textContent=provisional?'Align candidate interface':isGear?'Mesh gears':isTyre?'Fit tyre':'Align & snap';
+   q('#editor-snap-note').textContent=a?.kind==='ldraw'&&!ownN?'No complete, supported Technic interface primitives detected for this model.':!target?'Add a nominal engineering part as a target.':provisional?(verdict.reason+(verdict.possible?' Connection, clearance and strength remain unverified.':'')):preview?'Select the LDraw piece to align its candidate with a nominal part; other previews remain manual only.':isGear?'Align gear pitches in the same plane. Tooth phase is not checked.':isTyre?(compatibleTyre?'Known compatible rim and tyre.':'Select a compatible rim or tyre.'):unsupported?'Choose a host with a hole.':ownN&&targetN?'Align two bores with clearance; add a shaft to connect them.':isAxle?'Align the axle with the selected bore.':'Seat a pin half a stud from the hole centre.';
  }
  function renderSelection(){
    const p=get();hidden('#editor-no-selection',!!p);hidden('#editor-selection',!p);
@@ -106,7 +109,7 @@
    if(!p)return;
    q('#editor-selection-name').textContent=label(p)+' · '+p.part+(P.byId[p.part].geometryStatus==='preview'?' · Visual only':'');
    const source=P.byId[p.part],hintLabel=q('#editor-hint-note');
-   hintLabel.textContent=source.kind==='ldraw'?(source.candidatePorts.length+' source-derived potential bore centres. Not a physical fit or movement certification.'):'';
+   hintLabel.textContent=source.kind==='ldraw'?(source.candidatePorts.length+' bore centres and '+(source.candidateInterfaces||[]).length+' possible axle/pin/gear interfaces. These are unverified geometry clues.'):'';
    for(const [i,axis] of ['x','y','z'].entries()){const input=q('#editor-'+axis);input.value=p.position[i];input.step=source.kind==='ldraw'?'any':'.5';}
    colourOptions(q('#editor-selected-colour'),p.part,p.colour_key);
    const target=q('#editor-target'),old=target.value,candidates=parts.filter(i=>i.id!==p.id);
