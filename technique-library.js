@@ -41,12 +41,15 @@
      provenance:'Original nominal editor example (not extracted from an official set).'
    })
  ]);
- // Reference targets are explicitly NOT imported source material or engineering findings.
+ // Source-page references exist, but none of these manuals have been
+ // reconstructed into independently checked engineering assemblies.
  const referenceQueue=Object.freeze([
-   Object.freeze({set:'42083',name:'Bugatti Chiron',topics:['Gearbox','All-wheel drive','Chassis'],status:'not-imported'}),
-   Object.freeze({set:'42056',name:'Porsche 911 GT3 RS',topics:['Transmission','Modular chassis'],status:'not-imported'}),
-   Object.freeze({set:'42115',name:'Lamborghini Sián',topics:['Suspension','Transmission','Body attachments'],status:'not-imported'}),
-   Object.freeze({set:'42143',name:'Ferrari Daytona SP3',topics:['Gearbox','Structural bracing'],status:'not-imported'})
+   Object.freeze({set:'42083',name:'Bugatti Chiron',topics:['Gearbox','Engine','Chassis'],status:'reference-only'}),
+   Object.freeze({set:'42056',name:'Porsche 911 GT3 RS',topics:['Transmission','Structural frame'],status:'reference-only'}),
+   Object.freeze({set:'42115',name:'Lamborghini Sián',topics:['Linkages','Transmission','Body attachments'],status:'reference-only'}),
+   Object.freeze({set:'42143',name:'Ferrari Daytona SP3',topics:['Gearbox','Structural bracing'],status:'reference-only'}),
+   Object.freeze({set:'42172',name:'McLaren P1',topics:['Suspension','Steering','Gears'],status:'reference-only'}),
+   Object.freeze({set:'42232',name:"Koenigsegg Sadair's Spear",topics:['Transmission','Chassis','Exterior panels'],status:'reference-only'})
  ]);
  const byId=new Map(records.map(x=>[x.id,x]));
  function build(id){
