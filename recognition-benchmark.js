@@ -29,7 +29,7 @@
      cases:CASES.map(c=>({...c,groundTruth:'not-provided'})),trials:[],
      note:'User-provided labels are not independently verified. Scores are silhouette heuristics, not calibrated probabilities.'};
  }
- function add(session,{caseId,region,imageWidth,imageHeight,answers,label='',partId:enteredId='',note='',step=''}){
+ function add(session,{caseId,region,imageWidth,imageHeight,answers,label='',partId:enteredId='',note='',step='',sourceFileName=''}){
    if(!session||session.schema!==SCHEMA||!Array.isArray(session.trials)||
      session.trials.length>=100||!IDS.has(caseId))fail('Invalid benchmark session or case.');
    if(!region||!Array.isArray(region.rect)||region.rect.length!==4||
@@ -42,7 +42,8 @@
    if(!Array.isArray(answers)||answers.length>5)fail('Invalid comparison shortlist.');
    if(!['unknown','not-modelled','nominal-id'].includes(label))
      fail('Choose an explicit human label type.');
-   if(typeof note!=='string'||note.length>300||typeof step!=='string'||step.length>80)
+   if(typeof note!=='string'||note.length>300||typeof step!=='string'||step.length>80||
+     typeof sourceFileName!=='string'||sourceFileName.length>120)
      fail('Benchmark note or step locator is too long.');
    const ids=new Set();
    const matches=answers.map(a=>{
@@ -53,7 +54,7 @@
    const partId=label==='nominal-id'?notePart(enteredId):null;
    const item={
      caseId,sourcePage:CASES.find(c=>c.id===caseId).page,
-     sourceStep:step.trim(),kind:label,partId,
+     sourceStep:step.trim(),sourceFileName:sourceFileName.trim(),kind:label,partId,
      reviewerNote:note.trim(),
      region:region.rect.map(x=>Math.round(x*1000000)/1000000),
      imageSize:[Math.round(imageWidth),Math.round(imageHeight)],
