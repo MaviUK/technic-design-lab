@@ -1,4 +1,4 @@
-/* v0.50: one evidence snapshot, never a physical buildability decision.
+/* v0.51: one evidence snapshot, never a physical buildability decision.
  * Recompute existing reviewers from canonical original placements.
  * CAD reference geometry is optional; no measurement claims or data writes.
  */
@@ -13,9 +13,10 @@
    local?require('./gearbox-measurement-evidence'):root.TechnicGearboxMeasurementEvidence,
    local?require('./cad-axial-envelope'):root.TechnicCadAxialEnvelope,
    local?require('./cad-spacer-contact-study'):root.TechnicCadSpacerStudy,
-   local?require('./cad-frame-clearance'):root.TechnicCadFrameClearance);
+   local?require('./cad-frame-clearance'):root.TechnicCadFrameClearance,
+   local?require('./cad-bearing-rotation'):root.TechnicCadBearingRotation);
  if(local)module.exports=api;else root.TechnicGearboxVerification=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh,Physical,CadAxial,CadStudy,CadFrame){
+})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh,Physical,CadAxial,CadStudy,CadFrame,BearingRotation){
  'use strict';
  const schema='technic-gearbox-evidence-review-v1',maxParts=30;
  const scope='Evidence snapshot for an original compound gearbox. Each check has its own assumptions; no combined pass score, physical certification, automatic buildability promotion or public learning.';
@@ -23,7 +24,7 @@
    if(!Array.isArray(raw)||raw.length<9||raw.length>maxParts)throw Error('Load an original two-stage gearbox with 9–30 nominal placements.');
    if(typeof cadRequested!=='boolean'||typeof axialCadRequested!=='boolean')throw Error('Invalid CAD request setting.');
    const placements=M.validate(raw),preflight=S.review(placements),ok=preflight.status==='nominal-preflight-pass',
-     evidence={preflight,axialRange:null,motion:null,assembly:null,cadSections:null,cadAxialEnvelopes:null,cadSpacerStudy:null,cadFrame:null},
+     evidence={preflight,axialRange:null,motion:null,assembly:null,cadSections:null,cadAxialEnvelopes:null,cadSpacerStudy:null,cadFrame:null,cadBearingRotation:null},
      checks=[],add=(id,title,status,detail)=>checks.push({id,title,status,detail}),
      skip=(id,title)=>add(id,title,'not-run','Withheld because the original static geometry did not pass.'),
      frame=preflight.frameReview,stack=preflight.axialReview;
@@ -109,6 +110,15 @@
        n.nonMatingChecked+' non-mating moving/frame pairs checked, '+n.nonMatingUnchecked+' unchecked; '+n.nonMatingOverlapWarnings+' possible overlap(s), '+n.nonMatingContacts+' possible contact(s). '+
        n.intendedBearingChecked+' intended axle/bearing pairs checked, '+n.intendedBearingUnchecked+' unchecked; '+n.intendedBearingOverlapWarnings+' bore-envelope warning(s), '+n.intendedBearingContacts+' possible contact(s). Surface-envelope screen only, not solid collision or real bore fit.');
    }catch(e){add('cad-frame','LDraw CAD frame and bearing surfaces','unavailable','Frame CAD review could not run: '+String(e.message).slice(0,180));}
+   if(!ok)skip('cad-bearing','LDraw CAD bearing rotation sections');
+   else if(!axialCadRequested)add('cad-bearing','LDraw CAD bearing rotation sections','not-run','Load axial and stationary CAD references to compare intended bearing profiles through a sampled rotation.');
+   else if(!evidence.cadFrame)add('cad-bearing','LDraw CAD bearing rotation sections','unavailable','Requires exact moving and bearing CAD coverage from the frame review.');
+   else try{
+     const x=evidence.cadBearingRotation=BearingRotation.analyse(placements,evidence.cadAxialEnvelopes,evidence.cadFrame,axialMeshes),n=x.counts;
+     add('cad-bearing','LDraw CAD bearing rotation sections',n.negativeGapPairs?'warning':!n.checked?'unavailable':'limited',
+       n.checked+' intended bearing profiles checked, '+n.unchecked+' unchecked; '+n.negativeGapPairs+' with negative sampled radial gaps. '+
+       n.noNegativeCircleSensitivityPairs+' without negative gap beyond numerical tolerance in the circular sensitivity diagnostic. 720 rotation phases, seven bore depths and up to three shaft positions. No physical clearance or continuous fit conclusion.');
+   }catch(e){add('cad-bearing','LDraw CAD bearing rotation sections','unavailable','Bearing profile review could not run: '+String(e.message).slice(0,180));}
    if(!ok)skip('assembly','Nominal assembly sequence');
    else{
      const r=evidence.assembly=A.analyse(placements,{externalFixtureRequired:preflight.externalFixtureRequired});

@@ -97,6 +97,19 @@
      p.status.startsWith('possible')?'drivetrain-issue':'note'));
    details.append(el('p',x.scope,'note'),el('p',x.limitations,'note'));row.append(details);
  }
+ function showBearingRotation(row,x){
+   if(!x)return;
+   const details=el('details',null,'verification-measurements');details.append(el('summary','Bearing rotation phases and circular sensitivity'));
+   for(const p of x.pairs){
+     const f=p.finePhaseCounts,w=p.worstWitness,c=p.coarsePhaseCounts;
+     details.append(el('strong',p.movingId+' / '+p.stationaryId+' · LDraw '+p.partIds.join(' / ')),
+       el('p',f.negative+' of 720 sampled phases with negative radial gap; '+f['near-zero']+' near-zero; '+f.positive+' positive. Worst sampled gap '+w.gapMm+' mm at '+w.phaseDegrees+'° (bearing depth '+w.bearingDepthStuds+' studs, shaft shift '+w.shaftShiftStuds+' studs).','note'),
+       el('p','1° replay: '+c.negative+' of 360 negative, '+p.sharedPhaseDisagreements+' shared-phase classification disagreements. '+p.sectionCombinations+' depth/shaft-position combinations.','note'),
+       el('p','Circular sensitivity minimum '+p.circularSensitivityMinimumGapStuds+' studs ('+p.circularSensitivityClassification+'); counterfactual radius only, not a fit clearance.','note'));
+   }
+   for(const p of x.unchecked)details.append(el('p',p.movingId+' / '+p.stationaryId+': '+p.reason,'note'));
+   details.append(el('p',x.scope,'note'),el('p',x.interpretation,'note'),el('p',x.limitations,'note'));row.append(details);
+ }
  function show(r){
    report=r;output.replaceChildren();
    output.append(el('strong',r.ratio+':1 gearbox · '+r.partCount+' pieces · '+r.supportLayout.replaceAll('-',' ')));
@@ -128,6 +141,7 @@
        showSpacerStudy(row,r.evidence.cadSpacerStudy);
      }
      if(c.id==='cad-frame')showFrameCAD(row,r.evidence.cadFrame);
+     if(c.id==='cad-bearing')showBearingRotation(row,r.evidence.cadBearingRotation);
      if(c.id==='physical')showPhysical(row,r.evidence.physicalMeasurements);
      cards.append(row);
    }

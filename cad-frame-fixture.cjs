@@ -23,4 +23,13 @@ function stationaryFixture(id){
  }
  return {faces:new Float32Array(faces)};
 }
-module.exports={boxFaces,stationaryFixture};
+function crossProfile(){
+ const quadrant=[[.3,0],[.25,.1],[.1,.1],[.1,.25]];
+ return Array.from({length:4},(_,k)=>quadrant.map(([x,y])=>[x*Math.cos(k*Math.PI/2)-y*Math.sin(k*Math.PI/2),x*Math.sin(k*Math.PI/2)+y*Math.cos(k*Math.PI/2)])).flat();
+}
+function crossAxleFixture(){
+ const cross=crossProfile(),faces=[];
+ for(let i=0;i<cross.length;i++){const a=cross[i],b=cross[(i+1)%cross.length],v=(z,p)=>[z,...p.map(x=>x*20)];faces.push(...v(-119.5,a),...v(119.5,a),...v(119.5,b),0,0,0,...v(-119.5,a),...v(119.5,b),...v(-119.5,b),0,0,0);}
+ return {faces:new Float32Array(faces)};
+}
+module.exports={boxFaces,stationaryFixture,crossProfile,crossAxleFixture};
