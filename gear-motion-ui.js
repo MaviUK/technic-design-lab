@@ -10,7 +10,7 @@
    q=id=>document.querySelector(id);
  if(!Motion||!S||!Tooth||!Render||!q('#motion-load'))return;
  const canvas=q('#motion-canvas'),angle=q('#motion-angle'),
-   speed=q('#motion-speed'),play=q('#motion-play'),
+   speed=q('#motion-speed'),phaseMode=q('#motion-phase-mode'),play=q('#motion-play'),
    reset=q('#motion-reset'),status=q('#motion-status'),
    details=q('#motion-details');
  let prepared=null,toothReview=null,renderer=null,running=false,frameId=null,lastTimestamp=null,
@@ -66,7 +66,7 @@
        stage.overlapFrames+'/'+stage.testedFrames+
        ' sampled input angles show assumed 2D tooth-polygon overlaps.','technique-meta'));
    }
-   details.append(el('p','Assumed-tooth screening: '+
+   details.append(el('p','Assumed-tooth screening ('+toothReview.phaseMode+'): '+
      toothReview.status.replaceAll('-',' ')+
      '. This is not a proof of meshing, collision-free movement or true assembly indexing.','note'));
    for(const issue of toothReview.issues)
@@ -98,7 +98,7 @@
          S.generate().proposals[0];
      if(!candidate)throw Error('No nominal two-stage design is available.');
      prepared=Motion.prepare(candidate.placements);
-     toothReview=Tooth.study(prepared);
+     toothReview=Tooth.study(prepared,{phaseMode:phaseMode.value});
      currentAngle=0;direction=1;
      renderer=renderer||Render.makeRenderer(canvas,msg=>say(msg,true));
      renderer.setMeshOverrides?.(Tooth.previewMeshes());
@@ -120,6 +120,17 @@
    if(!prepared)return;
    stop();currentAngle=Math.max(0,Math.min(360,Number(angle.value)||0));
    display();say('Scrubbed ideal gear rotation. Physical tooth contact is not simulated.');
+ };
+ phaseMode.onchange=()=>{
+   if(!prepared)return;
+   stop();
+   try{
+     toothReview=Tooth.study(prepared,{phaseMode:phaseMode.value});
+     display();
+     say(phaseMode.value==='zero'?
+       'Re-screened deliberately unphased teeth: provisional overlap warnings are shown.':
+       'Re-screened estimated gear phase. Sampled non-overlap is not physical clearance proof.');
+   }catch(e){say('Cannot evaluate tooth phase: '+e.message,true);}
  };
  play.onclick=()=>{
    if(!prepared){say('Load an original gearbox before playing.',true);return;}
