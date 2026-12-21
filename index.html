@@ -130,7 +130,7 @@
     <div id="mechanism-results" class="mechanism-results" aria-live="polite"></div>
     <div id="mechanism-review-output" class="mechanism-results" aria-live="polite"></div>
   </article>
-  <article class="panel pad gear-motion-preview" aria-labelledby="assembly-heading">
+  <article class="panel pad gear-motion-preview assembly-panel" aria-labelledby="assembly-heading">
     <h3 id="assembly-heading">Assembly order &amp; axle access — v0.37</h3>
     <p class="note">Find an original one-piece-at-a-time assembly sequence by reversing nominal disassembly paths. Check both axle withdrawal directions and see which parts block a path. This is a fixed-orientation envelope screen, not physically verified instructions or a retention guarantee.</p>
     <div class="actions">
@@ -139,19 +139,23 @@
       <button id="assembly-export" type="button" class="ghost" disabled>Download assembly review</button>
     </div>
     <p id="assembly-status" class="cloud-message" role="status" aria-live="polite"></p>
+    <div class="assembly-layout">
     <div id="assembly-results" class="mechanism-results" aria-live="polite"></div>
+    <div class="assembly-preview">
     <div class="actions">
       <button id="assembly-prev" type="button" class="ghost" disabled>Previous step</button>
       <button id="assembly-next" type="button" class="ghost" disabled>Next step</button>
-      <button id="assembly-view-iso" type="button" class="ghost">3D view</button>
-      <button id="assembly-view-side" type="button" class="ghost">Side view</button>
-      <button id="assembly-view-top" type="button" class="ghost">Top view</button>
+      <button id="assembly-view-iso" type="button" class="ghost" disabled>3D view</button>
+      <button id="assembly-view-side" type="button" class="ghost" disabled>Side view</button>
+      <button id="assembly-view-top" type="button" class="ghost" disabled>Top view</button>
     </div>
     <label class="field" for="assembly-step">Assembly step (new part highlighted in orange)
       <input id="assembly-step" type="range" min="1" max="1" value="1" step="1" disabled>
     </label>
     <canvas id="assembly-canvas" width="720" height="400" hidden aria-label="Cumulative nominal assembly step preview"></canvas>
     <div id="assembly-step-details" class="mechanism-results" aria-live="polite"></div>
+    </div>
+    </div>
   </article>
   <article class="panel pad gear-motion-preview" aria-labelledby="motion-heading">
     <h3 id="motion-heading">Moving gearbox preview — nominal tooth phase analysis</h3>

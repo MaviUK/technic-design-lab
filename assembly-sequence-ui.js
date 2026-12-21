@@ -6,12 +6,14 @@
  const status=q('#assembly-status'),output=q('#assembly-results'),step=q('#assembly-step'),
    view=q('#assembly-canvas'),prev=q('#assembly-prev'),next=q('#assembly-next'),save=q('#assembly-export'),
    stepDetails=q('#assembly-step-details');
+ const views=['#assembly-view-iso','#assembly-view-side','#assembly-view-top'].map(q);
  let report=null,renderer=null,index=0;
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const say=(text,error=false)=>{status.textContent=text;status.classList.toggle('error',error);};
  function clear(){
    report=null;index=0;output.replaceChildren();stepDetails.replaceChildren();
    view.hidden=true;step.disabled=prev.disabled=next.disabled=save.disabled=true;
+   for(const button of views)button.disabled=true;
    step.value='1';step.max='1';
  }
  function placeDescription(p){return p.position.map(v=>Number(v.toFixed(2))).join(', ');}
@@ -49,7 +51,7 @@
    for(const note of result.assumptions)output.append(el('p',note,'note'));
    save.disabled=false;
    if(found){
-     view.hidden=false;step.disabled=false;step.max=String(result.steps.length);index=0;showStep();
+     view.hidden=false;step.disabled=false;for(const button of views)button.disabled=false;step.max=String(result.steps.length);index=0;showStep();
    }
    say(found?'Loaded a local prototype sequence. The highlighted part is new at each step; retainers and physical fit are not verified.':'Review complete; no assembly sequence is offered for this layout.',!found);
  }

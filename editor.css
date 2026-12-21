@@ -260,5 +260,11 @@
 .physical-results-table td:nth-child(n+2):nth-child(-n+5){font-variant-numeric:tabular-nums}
 @media(max-width:540px){.physical-reading-row{grid-template-columns:1fr;gap:6px}.physical-gear-panel .actions button{width:100%}}
 
-#assembly-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:220px;background:#17212b;border:1px solid var(--line);border-radius:12px}
+#assembly-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:220px;background:#17212b;border:1px solid var(--border);border-radius:12px}
 #assembly-canvas[hidden]{display:none}
+
+.assembly-panel{grid-column:1 / -1;min-width:0}
+.assembly-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:22px;align-items:start}
+.assembly-preview{min-width:0}
+.assembly-preview #assembly-canvas{min-height:220px}
+@media(max-width:780px){.assembly-layout{grid-template-columns:1fr;gap:12px}.assembly-preview #assembly-canvas{min-height:190px}}
