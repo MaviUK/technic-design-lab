@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),
  fs=require('node:fs'),vm=require('node:vm');
 const Motion=require('./gear-motion.js'),S=require('./two-stage-gearbox.js'),
- P=require('./parts.js');
+ P=require('./parts.js'),Cal=require('./gear-calibration.js');
 class Element{
  constructor(tag='div'){this.tagName=tag;this.children=[];this._text='';this.value='';
    this.onclick=null;this.oninput=null;this.disabled=false;this.className='';
@@ -15,7 +15,8 @@ class Element{
  remove(){}
 }
 const ids=['#motion-load','#motion-play','#motion-reset','#motion-export',
- '#motion-angle','#motion-speed','#motion-status','#motion-details','#motion-canvas'];
+ '#motion-angle','#motion-speed','#motion-status','#motion-details','#motion-canvas',
+ '#motion-cad-compare','#motion-cad-results'];
 const nodes=new Map(ids.map(id=>[id,new Element()]));
 const q=id=>nodes.get(id)||null;
 q('#motion-angle').value='0';
@@ -24,6 +25,7 @@ let selected=null,scenes=0,frameUpdates=[],fitted=0,downloads=[];
 const scheduled=new Map();let nextId=0;
 const root={
  TechnicGearMotion:Motion,TechnicTwoStageGearboxes:S,TechnicParts:P,
+ TechnicGearCalibration:Cal,
  TechnicMechanismSelection:{current:()=>selected},
  requestAnimationFrame(cb){let id=++nextId;scheduled.set(id,cb);return id;},
  cancelAnimationFrame(id){scheduled.delete(id);},
@@ -48,12 +50,14 @@ const ctx={window:root,
 vm.runInNewContext(fs.readFileSync('gear-motion-ui.js','utf8'),ctx);
 assert.equal(q('#motion-play').disabled,true);
 assert.equal(q('#motion-angle').disabled,true);
+assert.equal(q('#motion-cad-compare').disabled,true);
 assert(q('#motion-status').textContent.includes('Load the selected'));
 q('#motion-load').click();
 assert.equal(scenes,1);assert.equal(fitted,1);
 assert.equal(q('#motion-play').disabled,false);
 assert.equal(q('#motion-export').disabled,false);
 assert.equal(q('#motion-angle').disabled,false);
+assert.equal(q('#motion-cad-compare').disabled,false);
 assert.equal(frameUpdates.at(-1).length,9);
 assert(q('#motion-status').textContent.includes('9:1 demonstration'));
 assert(q('#motion-details').textContent.includes('Input 0°'));
@@ -63,6 +67,14 @@ assert(q('#motion-details').textContent.includes('98 sampled planar gear-tooth')
 assert(q('#motion-details').textContent.includes('both middle gears')||
  q('#motion-details').textContent.includes('Both middle gears'));
 assert(q('#motion-details').textContent.includes('undercuts'));
+q('#motion-cad-compare').click();
+assert(q('#motion-cad-results').textContent.includes('LDraw community CAD reference'));
+assert(q('#motion-cad-results').textContent.includes('original nominal model 35'));
+assert(q('#motion-cad-results').textContent.includes('LDraw landmark-derived model 0'));
+assert(q('#motion-cad-results').textContent.includes('CC BY 4.0'));
+assert(q('#motion-cad-results').textContent.includes('not an exact physical measurement'));
+const beforeCAD=frameUpdates.length;assert(beforeCAD>0);
+assert.equal(downloads.length,0);
 q('#motion-angle').value='90';q('#motion-angle').oninput();
 assert(q('#motion-details').textContent.includes('Intermediate -30°'));
 assert(q('#motion-details').textContent.includes('Output 10°'));
@@ -103,5 +115,7 @@ selected={kind:'two-stage-gearbox',placements:[
  {...selected.placements[0],id:'changed'},...selected.placements.slice(1)]};
 q('#motion-load').click();
 assert.equal(q('#motion-play').disabled,true);
+assert.equal(q('#motion-cad-compare').disabled,true);
+assert(q('#motion-cad-results').children.length===0);
 assert(q('#motion-status').textContent.includes('Cannot load motion preview'));
 console.log('PASS motion UI: original or selected gearbox, independent rendered poses, scrub/play/pause/reset, 9:1 and 15:1 angles, local safe report and invalid design refusal.');
