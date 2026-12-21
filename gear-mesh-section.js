@@ -36,7 +36,7 @@
  const sourceFor=id=>C.sourceRecords.find(s=>s.id===id)||EXTRA_SOURCES[id];
  function supportedGearboxIds(placements){
    if(!T.twoStageLayout(placements))
-     fail('Load an original nine-piece or thirteen-piece offset two-stage gearbox.');
+     fail('Load an original nine-piece, thirteen-piece or seventeen-piece two-stage base, with optional nominal bush stack.');
    const stageIds=['stage1-driver','stage1-driven','stage2-driver','stage2-driven'],
      gears=stageIds.map(id=>placements.find(p=>p.id===id));
    if(gears.some(p=>!p))fail('Two-stage gearbox lacks required gear placements.');
@@ -210,7 +210,7 @@
    const sum=k=>stages.reduce((s,v)=>s+v[k],0);
    return {
      schema:SCHEMA,release:RELEASE,supportLayout:T.twoStageLayout(placements),externalFixtureRequired:T.twoStageLayout(placements)==='external-fixture-offset',
-     fixtureNotice:T.twoStageLayout(placements)==='external-fixture-offset'?'Independent offset bearings require an external, unmodelled rigid fixture. Gear section review does not check that fixture.':T.twoStageLayout(placements)==='studded-frame-offset'?'Nominal connected frame; gear section review does not establish structural rigidity or physical fit.':null,sourceUnit:'20 LDU = 1 stud',
+     fixtureNotice:T.twoStageLayout(placements)==='external-fixture-offset'?'Independent offset bearings require an external, unmodelled rigid fixture. Gear section review does not check that fixture.':['studded-frame-offset','studded-frame-whole'].includes(T.twoStageLayout(placements))?'Nominal connected frame; gear section review does not establish structural rigidity or physical fit.':null,sourceUnit:'20 LDU = 1 stud',
      method:'outer radial polygons from triangle-plane intersections; holes and internal surfaces not solid-tested',
      axialOffsetsStuds:[...OFFSETS],radialSamples:[COARSE,FINE],shoulderOffsetsStuds:[...SHOULDER_OFFSETS],phasesDegrees:phase.phasesDegrees,
      parts:parts.map(({sections,...part})=>({...part,slices:sections.map(({polygon,radii,...summary})=>summary)})),

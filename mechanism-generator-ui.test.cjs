@@ -13,7 +13,7 @@ class Element{
  remove(){}
 }
 const ids=['#mechanism-kind','#mechanism-ratio','#mechanism-width','#mechanism-depth',
- '#mechanism-height','#mechanism-offset','#mechanism-retain','#mechanism-clearance','#mechanism-max-play','#mechanism-min-overlap','#mechanism-range-filter','#mechanism-search-spacers','#mechanism-ratio-error','#mechanism-stock','#mechanism-status','#mechanism-results',
+ '#mechanism-height','#mechanism-offset','#mechanism-whole-frame-option','#mechanism-retain','#mechanism-clearance','#mechanism-max-play','#mechanism-min-overlap','#mechanism-range-filter','#mechanism-search-spacers','#mechanism-ratio-error','#mechanism-stock','#mechanism-status','#mechanism-results',
  '#mechanism-generate','#mechanism-open','#mechanism-export',
  '#mechanism-review-current','#mechanism-review-output','[data-tab="editor"]'];
 const nodes=new Map(ids.map(id=>[id,new Element()]));
@@ -209,3 +209,16 @@ assert.equal(copies.at(-1).ratio,4);assert.equal(copies.at(-1).axialRangeScreen.
 q('#mechanism-open').click();assert.equal(current.length,30);
 q('#mechanism-review-current').click();assert(q('#mechanism-review-output').textContent.includes('Shared spacer: 0.2 / 0.3'));
 console.log('PASS v0.43 alternate spacer controls, exact ratio selection, 3D and recomputed export.');
+
+q('#mechanism-offset').value='whole-stud-frame';q('#mechanism-offset').onchange();
+assert(!q('#mechanism-whole-frame-option').disabled);
+q('#mechanism-ratio').value='9';q('#mechanism-width').value='10';q('#mechanism-generate').click();
+assert(q('#mechanism-results').textContent.includes('combined 9:1'));
+assert(q('#mechanism-results').textContent.includes('Whole-stud interconnected frame'));
+assert(q('#mechanism-results').textContent.includes('0 potential interference pairs'));
+q('#mechanism-export').click();assert.equal(copies.at(-1).ratio,9);assert.equal(copies.at(-1).supportLayout,'studded-frame-whole');
+assert(copies.at(-1).wholeStudFrameOnly);assert.equal(copies.at(-1).placements.length,30);
+q('#mechanism-open').click();q('#mechanism-review-current').click();assert(q('#mechanism-review-output').textContent.includes('Whole-stud interconnected frame'));
+q('#mechanism-width').value='9';q('#mechanism-generate').click();assert(q('#mechanism-open').disabled);
+q('#mechanism-kind').value='gear-pair';q('#mechanism-kind').onchange();assert(q('#mechanism-whole-frame-option').disabled);assert.equal(q('#mechanism-offset').value,'studded-frame');
+console.log('PASS v0.44 whole-stud mode, exact 9:1 and strict constraints, editor, export and mode restriction.');

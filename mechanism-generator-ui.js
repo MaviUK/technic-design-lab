@@ -8,7 +8,7 @@
  const kind=q('#mechanism-kind'),ratio=q('#mechanism-ratio'),
    width=q('#mechanism-width'),depth=q('#mechanism-depth'),
    height=q('#mechanism-height'),stock=q('#mechanism-stock'),offset=q('#mechanism-offset'),retain=q('#mechanism-retain'),
-   clearance=q('#mechanism-clearance'),maxPlay=q('#mechanism-max-play'),minOverlap=q('#mechanism-min-overlap'),rangeFilter=q('#mechanism-range-filter'),spacerSearch=q('#mechanism-search-spacers'),ratioError=q('#mechanism-ratio-error'),
+   clearance=q('#mechanism-clearance'),maxPlay=q('#mechanism-max-play'),minOverlap=q('#mechanism-min-overlap'),rangeFilter=q('#mechanism-range-filter'),wholeFrameOption=q('#mechanism-whole-frame-option'),spacerSearch=q('#mechanism-search-spacers'),ratioError=q('#mechanism-ratio-error'),
    status=q('#mechanism-status'),results=q('#mechanism-results'),
    open=q('#mechanism-open'),save=q('#mechanism-export'),
    reviewButton=q('#mechanism-review-current'),reviewOutput=q('#mechanism-review-output');
@@ -30,6 +30,8 @@
  function controls(){
    ratio.disabled=kind.value==='supported-axle';
    if(offset)offset.disabled=kind.value==='supported-axle';
+   if(wholeFrameOption)wholeFrameOption.disabled=kind.value!=='two-stage-gearbox';
+   if(kind.value!=='two-stage-gearbox'&&offset?.value==='whole-stud-frame')offset.value='studded-frame';
    if(retain)retain.disabled=kind.value==='supported-axle';
    const adjustable=kind.value==='two-stage-gearbox'&&retain?.checked===true;
    if(clearance)clearance.disabled=!adjustable;
@@ -72,7 +74,7 @@
      axialRangeFilter:rangeFilter&&!rangeFilter.disabled?rangeFilter.checked!==false:true,
      searchSpacerLayouts:spacerSearch&&!spacerSearch.disabled?spacerSearch.checked!==false:true,
      maxRatioErrorPct:ratioError&&!ratioError.disabled?number(ratioError,'maximum ratio error'):25,
-     availableParts:stock.value,retainAxles:retain?.checked===true&&kind.value!=='supported-axle',offsetOnly:offset?.value==='half-stud'&&kind.value!=='supported-axle',connectedFrameOnly:offset?.value==='studded-frame'&&kind.value!=='supported-axle'
+     availableParts:stock.value,retainAxles:retain?.checked===true&&kind.value!=='supported-axle',offsetOnly:offset?.value==='half-stud'&&kind.value!=='supported-axle',connectedFrameOnly:offset?.value==='studded-frame'&&kind.value!=='supported-axle',wholeStudFrameOnly:offset?.value==='whole-stud-frame'&&kind.value==='two-stage-gearbox'
    };
  }
  function show(list){
@@ -113,6 +115,7 @@
        ' · shaft spacing '+model.shaftCentreStuds+' studs':
        'One keyed element, two axial round supports.';
      card.append(el('p',description,'technique-meta'));
+     if(model.supportLayout==='studded-frame-whole')card.append(el('p','Whole-stud interconnected frame · no separate external fixture in nominal topology.','note'));
      if(model.externalFixtureRequired)card.append(el('p',model.fixtureNotice,'drivetrain-issue'));
      if(model.axialReview)card.append(el('p',model.axialReview.exteriorBushCount+' exterior retaining bushes + '+model.axialReview.interiorSpacerCount+
        ' gear spacers · '+model.axialReview.shafts.map(s=>s.totalTravelStuds).join(' / ')+' studs conditional axial travel. Assumes bush grip; no measured clearance.','note'));
@@ -203,6 +206,7 @@
      reviewOutput.append(el('p',report.ratio+':1 combined nominal reduction · '+
        report.gearCount+' gears · '+report.shaftCount+' shafts · '+
        report.bearingCount+' bearing supports.','technique-meta'));
+     if(report.supportLayout==='studded-frame-whole')reviewOutput.append(el('p','Whole-stud interconnected frame','note'));
      if(report.externalFixtureRequired)reviewOutput.append(el('p',report.fixtureNotice,'drivetrain-issue'));
      if(report.axialReview)reviewOutput.append(el('p',report.axialReview.status.replaceAll('-',' ')+': '+report.axialReview.exteriorBushCount+' exterior bushes · '+report.axialReview.interiorSpacerCount+' spacers. '+report.axialReview.scope+' '+(report.axialReview.spacerLayoutDescription??''),'note'));
      if(axialRange)reviewOutput.append(el('p','Edited layout axial range: '+axialRange.warningPairCount+' potential envelope interference pairs · '+axialRange.nominalContactPairCount+' zero-gap face contacts. '+(axialRange.status==='nominal-range-screen-pass'?'No envelope warning flagged.':'Potential problem; inspect axial motion warning poses.'),axialRange.status==='nominal-range-screen-pass'?'note':'drivetrain-issue'));

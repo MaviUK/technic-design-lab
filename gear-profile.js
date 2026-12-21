@@ -162,8 +162,14 @@
    const working=['stage1-driver','stage1-driven','stage2-driver','stage2-driven','input-axle','intermediate-axle','output-axle'];
    const supports=offset?['input','intermediate','output'].flatMap(id=>['support-front-'+id,'support-back-'+id]):['support-front','support-back'];
    const frame=connected?['frame-cross-front','frame-cross-back','frame-rail-left','frame-rail-right']:[];
-   return ids.size===placements.length&&[...working,...supports,...frame].every(id=>ids.has(id))?
-     (connected?'studded-frame-offset':offset?'external-fixture-offset':'shared-beams'):null;
+   if(ids.size!==placements.length||![...working,...supports,...frame].every(id=>ids.has(id)))return null;
+   const position=id=>base.find(p=>p.id===id)?.position;
+   const whole=connected&&[['stage1-driver','stage1-driven'],['stage2-driver','stage2-driven']].every(([a,b])=>{
+     const u=position(a),v=position(b);
+     return Array.isArray(u)&&Array.isArray(v)&&u.length===3&&v.length===3&&u.every(finite)&&v.every(finite)&&
+       Number.isInteger(Math.hypot(v[0]-u[0],v[1]-u[1]));
+   });
+   return connected?(whole?'studded-frame-whole':'studded-frame-offset'):offset?'external-fixture-offset':'shared-beams';
  }
  function phaseStudy(placements,byId,options={}){
    if(!twoStageLayout(placements)||

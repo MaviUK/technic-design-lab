@@ -54,13 +54,13 @@
      s2=stage2Driver.pitchRadius+stage2Driven.pitchRadius;
    const offset=G.halfSpacing(s1)||G.halfSpacing(s2);
    if(!Number.isSafeInteger(s1*2)||!Number.isSafeInteger(s2*2)||
-     (offset?((!connectedFrameOnly&&!G.offsetBearings.includes(bearing))||!defs.slice(0,4).every(p=>G.offsetGearIds.includes(p.id))):bearing.holes<2+s1+s2))
+     ((connectedFrameOnly||offset)?((!connectedFrameOnly&&!G.offsetBearings.includes(bearing))||!defs.slice(0,4).every(p=>G.offsetGearIds.includes(p.id))):bearing.holes<2+s1+s2))
      fail('Shaft spacing must fit the shared beams or use exact CAD gears with independent offset bearings.');
    const x0=1,x1=x0+s1,x2=x1+s2;
    const frame=connectedFrameOnly?G.studdedFrame([{id:'input',x:x0,radius:stage1Driver.radius},
      {id:'intermediate',x:x1,radius:Math.max(stage1Driven.radius,stage2Driver.radius)},
      {id:'output',x:x2,radius:stage2Driven.radius}],6,bearing.id):null;
-   if(connectedFrameOnly&&(!offset||!frame))return null;
+   if(connectedFrameOnly&&!frame)return null;
    return M.validate([
      ...(connectedFrameOnly?frame:offset?G.offsetSupports(bearing,[{id:'input',x:x0},{id:'intermediate',x:x1},{id:'output',x:x2}],6):[
        place('support-front',bearing.id,0,0),
@@ -88,10 +88,14 @@
    if(runningClearanceStuds&&options.retainAxles!==true)fail('Adjustable running clearance requires the retaining bush stack.');
    if(options.axialRangeFilter!==undefined&&typeof options.axialRangeFilter!=='boolean')fail('axialRangeFilter must be a boolean.');
    if(options.searchSpacerLayouts!==undefined&&typeof options.searchSpacerLayouts!=='boolean')fail('searchSpacerLayouts must be a boolean.');
+   if(options.wholeStudFrameOnly!==undefined&&typeof options.wholeStudFrameOnly!=='boolean')fail('wholeStudFrameOnly must be a boolean.');
+   const wholeStudFrameOnly=options.wholeStudFrameOnly===true;
+   if(wholeStudFrameOnly&&options.offsetOnly===true)fail('Choose either whole-stud or half-stud shaft spacing.');
+   const connectedFrameOnly=options.connectedFrameOnly===true||wholeStudFrameOnly;
    const axialRangeFilter=runningClearanceStuds>0&&options.axialRangeFilter!==false,
      maxRatioErrorPct=number('maxRatioErrorPct',options.maxRatioErrorPct??RULES.maxRatioErrorPct,0,RULES.maxRatioErrorPct);
    return {
-     runningClearanceStuds,maxAxialPlayStuds,minFaceOverlapStuds,axialRangeFilter,searchSpacerLayouts:axialRangeFilter&&options.searchSpacerLayouts!==false,maxRatioErrorPct,retainAxles:options.retainAxles===true,connectedFrameOnly:options.connectedFrameOnly===true,offsetOnly:options.offsetOnly===true||options.connectedFrameOnly===true,
+     runningClearanceStuds,maxAxialPlayStuds,minFaceOverlapStuds,axialRangeFilter,searchSpacerLayouts:axialRangeFilter&&options.searchSpacerLayouts!==false,maxRatioErrorPct,retainAxles:options.retainAxles===true,connectedFrameOnly,wholeStudFrameOnly,offsetOnly:!wholeStudFrameOnly&&(options.offsetOnly===true||connectedFrameOnly),
      targetRatio:number('targetRatio',options.targetRatio??9,.0625,64),
      maxWidth:number('maxWidth',options.maxWidth??11,1,40),
      maxDepth:number('maxDepth',options.maxDepth??6,1,40),
@@ -149,9 +153,10 @@
            failures.push({code:'OFFSET_SUPPORT_POSITION',origin:'whole-assembly',message:'Independent bearing must remain centred on its own shaft at the prescribed plane.',parts:[id,shaft.id]});
        }
      }
-     if(!cases.some(t=>G.halfSpacing(t.preflight.pitch.actualCentreStuds)))
+     if(!connected&&!cases.some(t=>G.halfSpacing(t.preflight.pitch.actualCentreStuds)))
        failures.push({code:'HALF_STUD_STAGE_REQUIRED',origin:'whole-assembly',message:'An offset experiment requires at least one half-stud pitch-centre stage.',parts:WORKING.slice(0,4)});
    }
+   const wholeStudFrame=connected&&cases.every(t=>Number.isInteger(t.preflight.pitch.actualCentreStuds));
    const frameCheck=connected?G.frameReview(base):null;
    const axialReview=hasAxial?R.review(placed):null;
    if(axialReview)failures.push(...axialReview.issues.map(i=>({...i,origin:'axial-stack'})));
@@ -200,7 +205,7 @@
      stages:teeth.map((t,i)=>({...t,pitch:cases[i].preflight.pitch,
        nominalStatus:cases[i].preflight.status})),
      ratio:round(ratio),shaftCount:3,gearCount:4,
-     bearingCount:bearingIds.length,supportLayout:connected?'studded-frame-offset':offset?'external-fixture-offset':'shared-beams',
+     bearingCount:bearingIds.length,supportLayout:connected?(wholeStudFrame?'studded-frame-whole':'studded-frame-offset'):offset?'external-fixture-offset':'shared-beams',
      externalFixtureRequired:offset&&!connected,fixtureNotice:connected?G.studdedNotice:offset?G.offsetNotice:null,frameReview:frameCheck,axialReview,axles:shafts.shafts,footprint:G.footprint(placed),
      idealMotion:{
        relation:'Two external straight-spur stages on one keyed intermediate axle.',
@@ -232,7 +237,8 @@
    for(const driver of gears)for(const driven of gears){
      const spacing=driver.pitchRadius+driven.pitchRadius;
      if(spacing<1||!Number.isSafeInteger(spacing*2)||
-       (o.offsetOnly?![driver,driven].every(p=>G.offsetGearIds.includes(p.id)):!Number.isInteger(spacing)))continue;
+       ((o.connectedFrameOnly||o.offsetOnly)&&![driver,driven].every(p=>G.offsetGearIds.includes(p.id)))||
+       (!o.offsetOnly&&!Number.isInteger(spacing)))continue;
      pairs.push({driver,driven,spacing,ratio:driven.teeth/driver.teeth});
    }
    stats.eligiblePairs=pairs.length;
@@ -308,7 +314,7 @@
        stats.stockRejected++;continue;
      }
      for(const bearing of o.connectedFrameOnly?G.plateChoices:o.offsetOnly?G.offsetBearings:supports){
-       if(!o.offsetOnly&&bearing.holes<pair.span+2)continue;
+       if(!o.connectedFrameOnly&&!o.offsetOnly&&bearing.holes<pair.span+2)continue;
        if(o.inventory&&(o.inventory.get(bearing.id)||0)<(o.connectedFrameOnly?2:o.offsetOnly?6:2)){
          stats.stockRejected++;continue;
        }
@@ -341,7 +347,7 @@
        b.footprint.widthStuds*b.footprint.depthStuds*b.footprint.heightStuds||
      a.id.localeCompare(b.id));
    return {
-     schema:SCHEMA,kind:'two-stage-gearbox',offsetOnly:o.offsetOnly,connectedFrameOnly:o.connectedFrameOnly,retainAxles:o.retainAxles,runningClearanceStuds:o.runningClearanceStuds,maxAxialPlayStuds:o.maxAxialPlayStuds,minFaceOverlapStuds:o.minFaceOverlapStuds,axialRangeFilter:o.axialRangeFilter,searchSpacerLayouts:o.searchSpacerLayouts,maxRatioErrorPct:o.maxRatioErrorPct,targetRatio:o.targetRatio,
+     schema:SCHEMA,kind:'two-stage-gearbox',offsetOnly:o.offsetOnly,connectedFrameOnly:o.connectedFrameOnly,wholeStudFrameOnly:o.wholeStudFrameOnly,retainAxles:o.retainAxles,runningClearanceStuds:o.runningClearanceStuds,maxAxialPlayStuds:o.maxAxialPlayStuds,minFaceOverlapStuds:o.minFaceOverlapStuds,axialRangeFilter:o.axialRangeFilter,searchSpacerLayouts:o.searchSpacerLayouts,maxRatioErrorPct:o.maxRatioErrorPct,targetRatio:o.targetRatio,
      spaceLimitStuds:{width:o.maxWidth,depth:o.maxDepth,height:o.maxHeight},
      stockRestricted:!!o.inventory,stats,axialRangeRejectionExamples:rejectionExamples,
      searchedCandidateCount:results.length,
@@ -361,6 +367,13 @@
    const p=result.proposals[index],analysis=review(p.placements);
    if(analysis.status!=='nominal-preflight-pass'||result.retainAxles&&analysis.axialReview?.status!=='conditional-nominal-stack-pass')
      fail('Selected nominal gearbox no longer passes its checks.');
+   if(result.wholeStudFrameOnly!==undefined&&typeof result.wholeStudFrameOnly!=='boolean')fail('Invalid whole-stud frame setting.');
+   if(result.wholeStudFrameOnly===true&&analysis.supportLayout!=='studded-frame-whole'||
+      result.connectedFrameOnly===true&&result.wholeStudFrameOnly!==true&&analysis.supportLayout!=='studded-frame-offset'||
+      result.offsetOnly===true&&result.connectedFrameOnly!==true&&analysis.supportLayout!=='external-fixture-offset')
+     fail('Selected gearbox no longer matches the requested support layout.');
+   if(result.spaceLimitStuds&&!within(analysis.footprint,{maxWidth:result.spaceLimitStuds.width,maxDepth:result.spaceLimitStuds.depth,maxHeight:result.spaceLimitStuds.height}))
+     fail('Selected gearbox no longer fits the requested dimensions.');
    const requested=R.clearanceValue(result.runningClearanceStuds??0);
    if(requested!==(analysis.axialReview?.runningClearanceStuds??0))fail('Selected stack no longer matches the requested running clearance.');
    if(result.searchSpacerLayouts!==undefined&&typeof result.searchSpacerLayouts!=='boolean')fail('Invalid spacer search setting.');
@@ -378,7 +391,7 @@
    if(!Number.isFinite(result.targetRatio)||result.targetRatio<=0||!Number.isFinite(maxRatioErrorPct)||maxRatioErrorPct<0||
       maxRatioErrorPct>RULES.maxRatioErrorPct||ratioErrorPct>maxRatioErrorPct+EPS)fail('Selected gearbox no longer fits the requested ratio tolerance.');
    return {
-     clearanceScreen,axialRangeScreen,axialRangeFilter:rangeFilter,searchSpacerLayouts:rangeFilter&&result.searchSpacerLayouts===true,spacerLayout:analysis.axialReview?.spacerLayout??null,maxRatioErrorPct,
+     clearanceScreen,axialRangeScreen,wholeStudFrameOnly:result.wholeStudFrameOnly===true,axialRangeFilter:rangeFilter,searchSpacerLayouts:rangeFilter&&result.searchSpacerLayouts===true,spacerLayout:analysis.axialReview?.spacerLayout??null,maxRatioErrorPct,
      schema:SCHEMA,kind:'two-stage-gearbox',title:p.title,
      ratio:analysis.ratio,targetRatio:result.targetRatio,ratioErrorPct:round(ratioErrorPct),selectedIndex:index,
      footprint:analysis.footprint,
