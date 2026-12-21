@@ -64,6 +64,9 @@
    }
    function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();});}
    function setScene(p,id,getColour){current=p;selected=id;colourFor=getColour;sceneBounds=M.bounds(p);schedule();}
+   // Renderer-only motion poses may contain non-cardinal XY orientation vectors.
+   // Keep original static scene bounds; do not feed these to M.bounds/C.place.
+   function setAnimatedFrame(p){current=p;schedule();}
    function fit(){const r=canvas.getBoundingClientRect(),span=Math.max(5,Math.hypot(...sceneBounds.size));camera.center=sceneBounds.center.slice();camera.scale=Math.max(.2,Math.min(105,Math.min(r.width||320,r.height||380)*.78/span));schedule();}
    function orbit(dx,dy){camera.yaw-=dx*.009;camera.pitch=Math.max(-1.54,Math.min(1.54,camera.pitch+dy*.009));schedule();}
    function pan(dx,dy){const b=basis();camera.center=add(camera.center,add(mul(b.right,-dx/camera.scale),mul(b.up,dy/camera.scale)));schedule();}
@@ -75,7 +78,7 @@
      const px=Math.floor((x-r.left)*pixelWidth/r.width),py=Math.floor((y-r.top)*pixelHeight/r.height);
      return current[pickBuffer[py*pixelWidth+px]-1]?.id||null;
    }
-   return {setScene,fit,pick,orbit,pan,zoom,view,schedule,mode:'software'};
+   return {setScene,setAnimatedFrame,fit,pick,orbit,pan,zoom,view,schedule,mode:'software'};
  }
 
  function makeRenderer(canvas,onError){
@@ -157,6 +160,8 @@
    }
    function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();});}
    function setScene(placements,id,getColour){current=placements;selected=id;colourFor=getColour;sceneBounds=M.bounds(placements);schedule();}
+   // Fractional animated orientations bypass static snap/connection validation.
+   function setAnimatedFrame(placements){current=placements;schedule();}
    function fit(){
      const rect=canvas.getBoundingClientRect();camera.center=sceneBounds.center.slice();
      const span=Math.max(5,Math.hypot(...sceneBounds.size));camera.scale=Math.max(.2,Math.min(105,Math.min(rect.width||320,rect.height||380)*.78/span));schedule();
@@ -172,7 +177,7 @@
    function zoom(factor){camera.scale=Math.max(.2,Math.min(180,camera.scale*factor));schedule();}
    function view(which){const angles={iso:[.75,.62],front:[0,0],side:[Math.PI/2,0],top:[0,Math.PI/2-0.00001]};[camera.yaw,camera.pitch]=angles[which]||angles.iso;schedule();}
    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;onError('3D graphics paused. Reload the page to restore the renderer.');});
-   return {setScene,fit,pick,orbit,pan,zoom,view,schedule,mode:'webgl'};
+   return {setScene,setAnimatedFrame,fit,pick,orbit,pan,zoom,view,schedule,mode:'webgl'};
  }
  window.TechnicRenderer={makeRenderer};
 })();
