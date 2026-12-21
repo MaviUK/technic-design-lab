@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.27 preview (original mechanism generator)
+# Technic Design Lab — v0.28 preview (original two-stage gearboxes)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -172,6 +172,21 @@ The **Technique library → Generate an original Technic mechanism** panel gener
 **Actions:** Clicking **Generate candidate designs** performs only a local browser search and does not modify the user's existing model. **Select candidate** chooses the desired alternative; **Open selected candidate in 3D** then loads the original result into the editor for further changes; **Download chosen design + parts list** saves locally calculated JSON including placements, nominal preflight measurements, BOM, target ratio and footprint.
 
 **Limits and safety:** The proposals use the simplified original nominal geometry library and preflight checkers. The generator is **not** a proof of physical assembly, real gear tooth interference clearance, gear phase, shaft retention, backlash, force, durability, build sequence or source permissions. No physical builds were checked. It cannot search the whole BrickLink catalogue, place arbitrary Technic pieces, choose multi-stage gearboxes or turn a photograph into a build. All candidates and exports remain explicitly **nominal only**, **physical verification not tested**, and **not ready for public learning**. No Supabase writes, PDF images, model training or production merge.
+
+## v0.28 original compound two-stage gearbox generator
+
+The **Technique library → Generate original Technic mechanisms and two-stage gearboxes** panel now supports **Two-stage compound gearbox (3 shafts)**. It composes two straight-spur gear pairs on separate axial planes using one shared intermediate axle. The layouts are **original nine-piece nominal engineering prototypes**, not copied premium-car assemblies.
+
+- **Layout:** Two beams support three parallel axles. The beams are in the Z=0 and Z=6 planes; four gears are in the Z=2 and Z=4 planes. All three axles are at least 7L long. The middle axle must seat both the first-stage driven gear and the second-stage driver gear in their separate planes. Each shaft must be supported by round-bearing holes on both axial sides of its working gear(s).
+- **Inputs:** target compound reduction from 0.0625 to 64, maximum width/depth/height in studs and optional exact nominal part quantities. An example stock constraint for the 9:1 case is **32524:2, 10928:2, 3648b:2, 44294:3**.
+- **Nominal checks:** Complete-assembly intersections, two distinct gear-pitch meshes, three supported shafts, correct shared keying of the intermediate axle, complete axle engagement, individual v0.26 gear-pair preflights, stock quantities and 3D footprint bounds. Candidates with any nominal issues are excluded. Only supported whole-stud shaft spacings and straight spur gears are considered.
+- **Worked arithmetic:** Two stages of 8-tooth driver and 24-tooth driven give **3 × 3 = 9:1**. Ideal +360-degree input produces −120 degrees on the middle shaft and +40 degrees at the output. The first candidate has **two 7-hole beams, two 8T gears, two 24T gears, three 7L axles** (nine pieces); the nominal model envelope is **7.125 × 3.25 × 7 studs**.
+- **Shortlists:** Up to five ranked designs, each with stage-by-stage ratios, the combined actual ratio, error against the requested target, full BOM, dimensions and remaining physical tests. If an exact ratio is unsupported, the display labels the nearest candidate an **approximation** (for example, 6:1 may produce a proposed 5:1 layout).
+- **Bounded search:** The generator checks at most 150 full layouts to remain usable in a browser. Search truncation is explicitly disclosed, and the shortlist is not exhaustive.
+- **Editable 3D prototype:** Open a selected design in the existing 3D editor, then use **Recheck edited two-stage gearbox** to inspect changed geometry. The recheck intentionally requires the original nine named placements, and it flags misaligned gear shafts, broken mesh spacing, keyed middle-gear failures and related nominal issues.
+- **Local export:** Saves original placement coordinates, stage tooth counts, ideal rotations, generated BOM, dimension checks, nominal review issues and safe physical-verification labels. It contains no official manual images or source-derived building steps.
+- **Safety:** These results **are not tested physical gearboxes**. Tooth phase, friction, backlash, load transfer, continuous rotating collision clearance, shaft retention, material stiffness, tolerance stack-up and assembly order are still unverified. They are not independently validated construction rules. No Supabase changes, manual data distribution, model training or production merge without explicit approval.
+- Regression tests cover compound ratio math, real nominal centre spacing, edited-layout failures, exact stock shortages, no-solution cases, 15:1 combinations, approximate ratios and the complete local edit/export flow.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
