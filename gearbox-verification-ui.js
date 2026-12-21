@@ -12,7 +12,7 @@
  const labels={'nominal-pass':'Nominal check passed','conditional':'Conditional model','warning':'Warning',
    'limited':'Limited evidence','sampled-no-warning':'No sampled CAD warning','not-run':'Not checked',
    'screened-no-warning':'No CAD envelope warning','unavailable':'Unavailable','not-tested':'Not tested','user-reported':'User-reported evidence'};
- let bearingForm=null;
+ let bearingForm=null,dashboard=null;
  let report=null,source='',revision=0,worksheets={},cadState={cadRequested:false,meshes:null,axialCadRequested:false,axialMeshes:null};
  const el=(tag,value,cls)=>{
    const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n;
@@ -23,9 +23,9 @@
    if(picker)picker.disabled=busy||!report||report.status==='static-review-rejected';
    if(template)template.disabled=busy||!report||report.externalFixtureRequired||!(report.evidence.preflight.axialReview?.runningClearanceStuds>0)||report.status==='static-review-rejected';
    if(remove)remove.disabled=busy||!report||!worksheets.axialWorksheet&&!worksheets.gearWorksheet&&!worksheets.bearingWorksheet;
-   bearingForm?.busy(busy);
+   bearingForm?.busy(busy);dashboard?.busy(busy);
  }
- function clear(){++revision;report=null;source='';worksheets={};cadState={cadRequested:false,meshes:null,axialCadRequested:false,axialMeshes:null};output.replaceChildren();bearingForm?.set(null);cad.disabled=true;save.disabled=true;controls();}
+ function clear(){++revision;report=null;source='';worksheets={};cadState={cadRequested:false,meshes:null,axialCadRequested:false,axialMeshes:null};output.replaceChildren();bearingForm?.set(null);dashboard?.set(null);cad.disabled=true;save.disabled=true;controls();}
  function showPhysical(row,m){
    if(!m?.axial&&!m?.gear&&!m?.bearing)return;
    const details=el('details',null,'verification-measurements'),metric=(title,x,unit='mm')=>{
@@ -161,6 +161,7 @@
      cards.append(row);
    }
    output.append(cards,el('p',r.scope,'note'));
+   dashboard?.set(r,worksheets);
    cad.disabled=!r.cad.supported;save.disabled=false;controls();
  }
  function capture(raw,label){
@@ -284,5 +285,15 @@
      worksheets=next;show(reviewed);say('Attached bearing worksheet from validated readings. CAD warnings remain visible.');return true;
    }catch(e){say('Cannot attach bearing readings: '+e.message,true);return false;}
  }});
+ const dashboardContainer=q('#gearbox-verification-dashboard');
+ if(dashboardContainer&&root.TechnicGearboxValidationDashboardUI)dashboard=root.TechnicGearboxValidationDashboardUI.create(dashboardContainer,{
+   download,say,hasUnattachedEdits:()=>!!bearingForm?.dirty(),
+   open(entry){
+     if(!entry)throw Error('Tracked design no longer exists.');
+     const next=V.analyse(entry.placements,entry.worksheets);
+     clear();source='Tracked design: '+entry.title;worksheets=entry.worksheets;show(next);
+     if(next.status!=='static-review-rejected')bearingForm?.set(next.placements,worksheets.bearingWorksheet??null);
+     say('Opened exact raw snapshot and attached worksheets. Load CAD references again to recompute CAD evidence; tracked session summary is retained until explicitly updated.');
+   }});
  clear();say('Generate or open a nominal two-stage gearbox to begin.');
 })(window);

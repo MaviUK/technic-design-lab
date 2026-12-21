@@ -297,3 +297,13 @@
 .bearing-measure-form .physical-measure-group{min-width:0;overflow-wrap:anywhere}
 .bearing-measure-form .field{min-width:0}
 .bearing-measure-form .field input,.bearing-measure-form .field textarea,.bearing-measure-form .field select{max-width:100%;box-sizing:border-box}
+.validation-dashboard{border:1px solid var(--line,#d9e0e3);border-radius:12px;padding:14px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
+.validation-dashboard h4{margin:14px 0 7px}
+.validation-dashboard-head h4{margin-top:0}
+.validation-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.validation-summary-tile{border:1px solid var(--line,#d9e0e3);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.validation-summary-tile strong{font-size:1.4rem}
+.validation-summary-tile span{font-size:.8rem}
+.validation-dashboard .actions .field{min-width:0;max-width:100%}
+.validation-dashboard .actions input{max-width:100%}
+@media(max-width:700px){.validation-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

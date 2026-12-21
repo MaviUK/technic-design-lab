@@ -8,7 +8,7 @@ class E{
  click(){return this.onclick?.();}
  remove(){}
 }
-const nodes=Object.fromEntries(['bearing-entry','selected','editor','cad','axial-cad','export','status','results','import','template','clear-measurements'].map(id=>['#gearbox-verification-'+id,new E()]));
+const nodes=Object.fromEntries(['dashboard','bearing-entry','selected','editor','cad','axial-cad','export','status','results','import','template','clear-measurements'].map(id=>['#gearbox-verification-'+id,new E()]));
 const q=id=>nodes[id],get=id=>q('#gearbox-verification-'+id),copies=[];
 const options={wholeStudFrameOnly:true,targetRatio:9,maxRatioErrorPct:0,maxWidth:10,maxDepth:6,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
 const a=S.generate(options).proposals[0],b=S.generate({...options,wholeStudFrameOnly:false,connectedFrameOnly:true,targetRatio:4,maxWidth:16}).proposals[0];
@@ -30,7 +30,7 @@ function axialFixture(id){
  for(const [a,b,c,d] of [[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]])for(const t of [[a,b,c],[a,c,d]])faces.push(...t.flatMap(i=>v[i]),0,0,0);
  return {faces:new Float32Array(faces)};
 }
-const root={TechnicBearingPhysicalCalibration:require('./bearing-physical-calibration'),TechnicGearboxVerification:V,TechnicGearboxMeasurementEvidence:Physical,TechnicMechanismSelection:{current:()=>current},TechnicEditor:{snapshot:()=>snapshot},LDrawPreview:{
+const root={TechnicGearboxValidationRegister:require('./gearbox-validation-register'),TechnicBearingPhysicalCalibration:require('./bearing-physical-calibration'),TechnicGearboxVerification:V,TechnicGearboxMeasurementEvidence:Physical,TechnicMechanismSelection:{current:()=>current},TechnicEditor:{snapshot:()=>snapshot},LDrawPreview:{
  parse:require('./ldraw-preview').parse,
  get(id){if(requestMode==='fail')return Promise.reject(Error('unavailable'));
    if(requestMode==='defer')return new Promise(resolve=>deferred.push([id,resolve]));
@@ -46,6 +46,7 @@ const ctx={window:root,fetch:async url=>{
 },document:{querySelector:q,createElement:tag=>new E(tag),body:{append(){}}},
  Blob:class {constructor(chunks){this.data=chunks.join('');}},URL:{createObjectURL(blob){copies.push(JSON.parse(blob.data));return 'blob:local';},revokeObjectURL(){}}};
 vm.runInNewContext(fs.readFileSync('bearing-physical-calibration-ui.js','utf8'),ctx);
+vm.runInNewContext(fs.readFileSync('gearbox-validation-dashboard-ui.js','utf8'),ctx);
 vm.runInNewContext(fs.readFileSync('gearbox-verification-ui.js','utf8'),ctx);
 (async()=>{
  assert(get('export').disabled&&get('cad').disabled&&get('axial-cad').disabled);
@@ -130,6 +131,16 @@ vm.runInNewContext(fs.readFileSync('gearbox-verification-ui.js','utf8'),ctx);
  const axialPending=get('axial-cad').click();assert(get('export').disabled&&get('cad').disabled);
  current=b;get('selected').click();for(const [id,resolve] of deferred)resolve(axialFixture(id));await axialPending;
  get('export').click();assert.equal(copies.at(-1).ratio,4);assert.equal(copies.at(-1).axialCad.requested,false);
+ assert(get('dashboard').textContent.includes('Validation dashboard'));
+ const findDashboard=(n,fn)=>fn(n)?n:n.children.map(c=>findDashboard(c,fn)).find(Boolean);
+ const dashboardButton=t=>findDashboard(get('dashboard'),n=>n.tagName==='button'&&n.textContent===t);
+ dashboardButton('Track / update current review').click();assert(get('dashboard').textContent.includes('current design'));
+ current=a;get('selected').click();dashboardButton('Track / update current review').click();
+ dashboardButton('Download design register').click();assert.equal(copies.at(-1).entries.length,2);
+ dashboardButton('Open raw review').click();assert(get('results').textContent.includes('4:1 gearbox'));
+ get('export').click();assert.equal(copies.at(-1).ratio,4);assert(!copies.at(-1).cad.requested);
+ assert(copies.at(-1).validationPlan);assert(!copies.at(-1).validationPlan.physicalFitCertified);
+ console.log('PASS v0.53 verification UI integration: track two captured reviews, reopen exact raw geometry, export validation queue.');
  console.log('PASS v0.51 bearing section UI: invalid geometry marked unchecked, cross-shaped fixture phase evidence, sensitivity detail and JSON export.');
  console.log('PASS v0.49 contact and reserve details, complete/partial study handling, JSON export and previous evidence preservation.');
  console.log('PASS v0.48 axial CAD UI: both official half-bush variants, partial and full coverage, independent CAD phases, export, stale request excluded.');

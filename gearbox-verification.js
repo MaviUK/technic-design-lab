@@ -1,4 +1,4 @@
-/* v0.52: one evidence snapshot, never a physical buildability decision.
+/* v0.53: one evidence snapshot, never a physical buildability decision.
  * Recompute existing reviewers from canonical original placements.
  * CAD reference geometry is optional; no measurement claims or data writes.
  */
@@ -14,9 +14,10 @@
    local?require('./cad-axial-envelope'):root.TechnicCadAxialEnvelope,
    local?require('./cad-spacer-contact-study'):root.TechnicCadSpacerStudy,
    local?require('./cad-frame-clearance'):root.TechnicCadFrameClearance,
-   local?require('./cad-bearing-rotation'):root.TechnicCadBearingRotation);
+   local?require('./cad-bearing-rotation'):root.TechnicCadBearingRotation,
+   local?require('./gearbox-validation-plan'):root.TechnicGearboxValidationPlan);
  if(local)module.exports=api;else root.TechnicGearboxVerification=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh,Physical,CadAxial,CadStudy,CadFrame,BearingRotation){
+})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh,Physical,CadAxial,CadStudy,CadFrame,BearingRotation,Plan){
  'use strict';
  const schema='technic-gearbox-evidence-review-v1',maxParts=30;
  const scope='Evidence snapshot for an original compound gearbox. Each check has its own assumptions; no combined pass score, physical certification, automatic buildability promotion or public learning.';
@@ -130,11 +131,12 @@
    evidence.physicalMeasurements={axial:physical.axial,gear:physical.gear,bearing:physical.bearing};
    add('physical','Physical evidence',physical.status,physical.detail);
    const counts=Object.fromEntries(['nominal-pass','conditional','warning','limited','sampled-no-warning','screened-no-warning','not-run','unavailable','not-tested','user-reported'].map(s=>[s,checks.filter(c=>c.status===s).length]));
-   return {schema,scope,placements,partCount:placements.length,bom:C.billOfMaterials(placements),ratio:preflight.ratio,
+   const result={schema,scope,placements,partCount:placements.length,bom:C.billOfMaterials(placements),ratio:preflight.ratio,
      supportLayout:preflight.supportLayout,externalFixtureRequired:preflight.externalFixtureRequired,footprint:preflight.footprint,
      checks,counts,cad:{requested:cadRequested,supported:cadAvailable,partIds:cadIds},axialCad:{requested:axialCadRequested,supported:axialCadAvailable,partIds:axialCadIds,loadIds:CadAxial.loadIds(axialCadIds)},frameCad:{partIds:frameCadIds,loadIds:frameLoadIds},evidence,
      status:!ok?'static-review-rejected':physical.status==='warning'?'reported-measurement-concerns':counts.warning?'model-warnings-present':'no-warning-in-completed-model-checks',
      physicalVerification:physical.physicalVerification,physicalFitCertified:false,buildabilityPromoted:false,readyForPublicLearning:false};
+   result.validationPlan=Plan.analyse(result);return result;
  }
  return Object.freeze({schema,analyse});
 });
