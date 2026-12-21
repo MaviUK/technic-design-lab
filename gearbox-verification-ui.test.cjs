@@ -12,6 +12,7 @@ const nodes=Object.fromEntries(['selected','editor','cad','axial-cad','export','
 const q=id=>nodes[id],get=id=>q('#gearbox-verification-'+id),copies=[];
 const options={wholeStudFrameOnly:true,targetRatio:9,maxRatioErrorPct:0,maxWidth:10,maxDepth:6,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
 const a=S.generate(options).proposals[0],b=S.generate({...options,wholeStudFrameOnly:false,connectedFrameOnly:true,targetRatio:4,maxWidth:16}).proposals[0];
+let halfMode='complete',localRequests=0;
 let current=a,snapshot={kind:'custom',result:{placements:b.placements}},requestMode='fail',deferred=[];
 function prism(poly){
  const faces=[],tri=(a,b,c)=>faces.push(...a,...b,...c,0,0,0);
@@ -30,13 +31,18 @@ function axialFixture(id){
  return {faces:new Float32Array(faces)};
 }
 const root={TechnicGearboxVerification:V,TechnicGearboxMeasurementEvidence:Physical,TechnicMechanismSelection:{current:()=>current},TechnicEditor:{snapshot:()=>snapshot},LDrawPreview:{
+ parse:require('./ldraw-preview').parse,
  get(id){if(requestMode==='fail')return Promise.reject(Error('unavailable'));
    if(requestMode==='defer')return new Promise(resolve=>deferred.push([id,resolve]));
    if(requestMode==='axial')return Promise.resolve(axialFixture(id));
    return Promise.resolve(prism(T.polygon(P.byId[id])));
  }
 }};
-const ctx={window:root,document:{querySelector:q,createElement:tag=>new E(tag),body:{append(){}}},
+const ctx={window:root,fetch:async url=>{
+ assert.equal(url,'cad-axial-half-bushes.json');localRequests++;
+ const bundle=require('./cad-axial-half-bushes.json');
+ return {ok:halfMode!=='failed',json:async()=>halfMode==='partial'?{'32123a':bundle['32123a']}:bundle};
+},document:{querySelector:q,createElement:tag=>new E(tag),body:{append(){}}},
  Blob:class {constructor(chunks){this.data=chunks.join('');}},URL:{createObjectURL(blob){copies.push(JSON.parse(blob.data));return 'blob:local';},revokeObjectURL(){}}};
 vm.runInNewContext(fs.readFileSync('gearbox-verification-ui.js','utf8'),ctx);
 (async()=>{
@@ -51,8 +57,12 @@ vm.runInNewContext(fs.readFileSync('gearbox-verification-ui.js','utf8'),ctx);
  requestMode='success';await get('cad').click();assert(get('results').textContent.includes('resolution disagreements'));
  get('export').click();assert(copies.at(-1).evidence.cadSections);assert.equal(copies.at(-1).ratio,9);
  assert(!copies.at(-1).physicalFitCertified);
- requestMode='axial';await get('axial-cad').click();
- assert(get('results').textContent.includes('105 unchecked'));assert(get('results').textContent.includes('4265c'));
+ requestMode='axial';halfMode='partial';await get('axial-cad').click();
+ assert(get('results').textContent.includes('105 unchecked'));assert(get('results').textContent.includes('4265c'));assert(get('results').textContent.includes('32123b'));
+ halfMode='complete';await get('axial-cad').click();
+ assert(get('results').textContent.includes('171 non-intended CAD envelope pairs checked; 0 unchecked'));
+ assert(get('results').textContent.includes('LDraw 32123a'));assert(get('results').textContent.includes('LDraw 32123b'));
+ assert.equal(localRequests,2);
  get('export').click();assert(copies.at(-1).evidence.cadSections);assert(copies.at(-1).evidence.cadAxialEnvelopes);
  assert.equal(copies.at(-1).axialCad.requested,true);
  requestMode='defer';const pending=get('cad').click();assert(get('export').disabled);
@@ -92,7 +102,7 @@ vm.runInNewContext(fs.readFileSync('gearbox-verification-ui.js','utf8'),ctx);
  const axialPending=get('axial-cad').click();assert(get('export').disabled&&get('cad').disabled);
  current=b;get('selected').click();for(const [id,resolve] of deferred)resolve(axialFixture(id));await axialPending;
  get('export').click();assert.equal(copies.at(-1).ratio,4);assert.equal(copies.at(-1).axialCad.requested,false);
- console.log('PASS v0.47 axial CAD UI: independent CAD phases, explicit partial coverage, export, stale request excluded.');
+ console.log('PASS v0.48 axial CAD UI: both official half-bush variants, partial and full coverage, independent CAD phases, export, stale request excluded.');
  console.log('PASS v0.46 UI: blank bound template, real-entry attachment from JSON, specific discrepancies, rejected mismatch, CAD retention, clear and stale import exclusion.');
  console.log('PASS unified report UI: capture, independent snapshots, export, failed/successful CAD, stale async request suppression, invalid input clearing, no physical approval.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

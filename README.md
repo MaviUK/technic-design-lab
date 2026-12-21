@@ -554,3 +554,59 @@ Local real-reference tests: set LDRAW_GEAR_BUNDLE_DIR to the private folder
 containing the four original LDraw bundle JSON files for this 9:1 layout and
 run `node cad-axial-envelope.test.cjs`. CI exercises offline synthetic fixture
 contracts and explicit incomplete-coverage behavior without network access.
+
+### v0.48 — exact catalogue mapping for both half-bush moulds; axle coverage
+
+BrickLink [4265c](https://www.bricklink.com/v2/catalog/catalogitem.page?P=4265c)
+covers two axle-hole mould variants. The official LDraw parts
+[32123a](https://library.ldraw.org/parts/5578) (Steve Bliss) and
+[32123b](https://library.ldraw.org/parts/5579) (J.C. Tchang) both explicitly
+identify BrickLink 4265c. Both official source archives were downloaded on
+2026-12-21 and parsed from their original DAT files and dependencies.
+Their source axes are Z, centered at zero, with outer source dimensions
+18 × 18 × 10 LDU. No 4265a toothed bush is substituted.
+
+The preview includes the original CC BY 4.0 source DAT bundles in
+`cad-axial-half-bushes.json`; original authors, history, and dependency
+headers are retained and the LDraw license texts ship with the site.
+Archive sources and SHA-256 hashes are recorded in the reviewer:
+- [32123a.zip](https://library.ldraw.org/library/official/parts/32123a.zip) —
+  c66b3deb6130fec24fb1f3e5ce78ca1ed8065b15c57f94fa8f5fedb6a893cf98
+- [32123b.zip](https://library.ldraw.org/library/official/parts/32123b.zip) —
+  640e80421f4c6fd9ae13cb47f7e3d6000353f9a075e080802c59f318972261cd
+
+The half-bush reviewer takes the union of the two source outer radius
+profiles, not an inferred choice of physical mould. It requires **both**
+valid source bundles; if either fails, affected pairs and axle-host
+extents remain unchecked. This is an outer envelope only, not a
+cross-hole or friction validation. Other source meshes continue to
+load from the existing imported LDraw 2026-11 service; no Supabase
+data, permissions or main-site deployment changed.
+
+The real references for all eleven nominal axle variants (2L–12L,
+including notched 32062) were individually parsed and axes/origins
+verified. All run along source X, centered at zero, with 12 × 12 LDU
+transverse extent and length `20 * axleLength - 1` LDU. Runtime validation
+uses the measured CAD extents, without scaling to nominal length.
+
+Real-reference local regression, all 30-part layouts, 171 non-intended
+component pairs plus 17 keyed axle-host outer-extent checks in each:
+
+| Layout | Pairs unchecked | Envelope overlaps | Possible contacts | Extent overhangs |
+|---|---:|---:|---:|---:|
+| Current 9:1 whole-stud | 0 | 0 | 4 | 0 |
+| Current 4:1 connected | 0 | 0 | 8 | 0 |
+| Current 15:1 | 0 | 0 | 6 | 0 |
+| Historical 9:1 (nominal range filter disabled) | 0 | 1 | 4 | 0 |
+
+These are full **in-scope** conservative envelope checks, not all solid
+interactions. The current 9:1's four possible contacts are the two
+faces of each 8T driver against adjoining half-bush spacers. The
+historical configuration remains flagged. Intended tooth mates, bore
+fit and stationary supports are excluded from this new CAD screen;
+the earlier nominal and sampled tooth tests remain independent.
+No friction, measured clearance, running load or physical buildability
+claim is made, and no generator ranking is changed. Offline CI runs
+the actual bundled half-bush geometry plus synthetic contract fixtures;
+local real-reference tests also load all eleven axle and four gear
+bundles from LDRAW_GEAR_BUNDLE_DIR.

@@ -73,8 +73,11 @@
        const x=r.evidence.cadAxialEnvelopes,details=el('details');
        details.append(el('summary','CAD pair evidence and missing variants'));
        for(const m of x.models){
-         const link=el('a','LDraw '+m.id+' · '+m.author+' · source axis '+m.sourceAxis+' (CC BY 4.0)');
-         link.href=m.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';const line=el('p');line.append(link);details.append(line);
+         if(m.mappingScope)details.append(el('p',m.mappingScope,'note'));
+         for(const variant of m.sourceVariants||[m]){
+           const link=el('a','LDraw '+variant.id+' · '+variant.author+' · source axis '+variant.sourceAxis+' (CC BY 4.0)');
+           link.href=variant.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';const line=el('p');line.append(link);details.append(line);
+         }
        }
        for(const m of x.missing)details.append(el('p',m.id+': '+m.reason,'note'));
        for(const p of x.pairs.filter(p=>p.status.startsWith('possible')))details.append(el('p',p.placementIds.join(' / ')+': '+p.status.replaceAll('-',' ')+' · axial gap at witness '+p.axialGapAtWitnessStuds+' studs','drivetrain-issue'));
@@ -131,7 +134,24 @@
    const request=++revision,active=report;
    cad.disabled=true;save.disabled=true;controls(true);
    say('Loading exact gear, bush and axle CAD references for the captured stack…');
-   const settled=await Promise.allSettled(active.axialCad.loadIds.map(async id=>[id,await root.LDrawPreview.get(id)]));
+   // Both documented half-bush variants are original official LDraw
+   // source archives shipped with this preview; other CAD comes from
+   // the existing release service. No database/catalogue mutation.
+   const halfIds=['32123a','32123b'];
+   const local=active.axialCad.loadIds.some(id=>halfIds.includes(id))?
+     Promise.resolve().then(async()=>{
+       const response=await fetch('cad-axial-half-bushes.json');
+       if(!response.ok)throw Error('Official half-bush bundle unavailable.');
+       return response.json();
+     }):null;
+   const settled=await Promise.allSettled(active.axialCad.loadIds.map(async id=>{
+     if(halfIds.includes(id)){
+       const bundle=(await local)?.[id];
+       if(bundle?.root!=='parts/'+id+'.dat')throw Error('Wrong half-bush source bundle.');
+       return [id,root.LDrawPreview.parse(bundle)];
+     }
+     return [id,await root.LDrawPreview.get(id)];
+   }));
    if(request!==revision||report!==active)return;
    try{
      const nextCAD={...cadState,axialCadRequested:true,axialMeshes:Object.fromEntries(settled.filter(x=>x.status==='fulfilled').map(x=>x.value))};

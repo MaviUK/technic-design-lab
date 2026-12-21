@@ -1,4 +1,4 @@
-/* v0.47: conservative, rotation-independent axial envelopes of supported
+/* v0.48: conservative, rotation-independent axial envelopes of supported
  * community CAD triangles. No solid Boolean, radial bore fit or certification. */
 (function(root,factory){
  const local=typeof module==='object'&&module.exports;
@@ -7,17 +7,37 @@
  if(local)module.exports=api;else root.TechnicCadAxialEnvelope=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(C,Range){
  'use strict';
- const schema='technic-cad-axial-envelope-v1',step=.05,EPS=1e-6,release='2026-11';
+ const schema='technic-cad-axial-envelope-v2',step=.05,EPS=1e-6,release='2026-11';
  // Source axes inspected in the actual LDraw bundles. Do not silently
- // substitute 4265a (type 1) for 4265c, or assume other axle axes.
+ // substitute 4265a (type 1) for 4265c. BrickLink 4265c maps to
+ // two official LDraw variants; bound both because the catalogue ID
+ // does not identify the internal hole mould. All axle axes inspected.
  const refs=Object.freeze({
    '10928':{axis:2,size:[24.86,24.86,20],author:'Daniele Benedettelli [benedettelli]'},
    '3648b':{axis:2,size:[64.78,64.78,19.25],author:'Remco Braak'},
    '4019':{axis:2,size:[43.28,43.28,20],author:'James Jessiman'},
    '3649':{axis:2,size:[104.7,104.7,20],author:'Adriano Aicardi'},
    '3713':{axis:2,size:[18,18,20],author:'James Jessiman'},
-   '3708':{axis:0,size:[239,12,12],author:'James Jessiman'}
+   '32062':{axis:0,size:[39,12,12],author:'Steve Bliss [sbliss]'},
+   '4519':{axis:0,size:[59,12,12],author:'James Jessiman'},
+   '3705':{axis:0,size:[79,12,12],author:'James Jessiman'},
+   '32073':{axis:0,size:[99,12,12],author:'Magnus Forsberg [MagFors]'},
+   '3706':{axis:0,size:[119,12,12],author:'James Jessiman'},
+   '44294':{axis:0,size:[139,12,12],author:'Magnus Forsberg [MagFors]'},
+   '3707':{axis:0,size:[159,12,12],author:'James Jessiman'},
+   '60485':{axis:0,size:[179,12,12],author:'Philippe Hurbain [Philo]'},
+   '3737':{axis:0,size:[199,12,12],author:'James Jessiman'},
+   '23948':{axis:0,size:[219,12,12],author:'Rolf Osterthun [Rolf]'},
+   '3708':{axis:0,size:[239,12,12],author:'James Jessiman'},
+   '32123a':{axis:2,size:[18,18,10],author:'Steve Bliss [sbliss]',sourceUrl:'https://library.ldraw.org/parts/5578',
+     archiveSha256:'c66b3deb6130fec24fb1f3e5ce78ca1ed8065b15c57f94fa8f5fedb6a893cf98'},
+   '32123b':{axis:2,size:[18,18,10],author:'J.C. Tchang [tchang]',sourceUrl:'https://library.ldraw.org/parts/5579',
+     archiveSha256:'640e80421f4c6fd9ae13cb47f7e3d6000353f9a075e080802c59f318972261cd'}
  });
+ const halfBushIds=Object.freeze(['32123a','32123b']);
+ const supportedIds=Object.freeze([...Object.keys(refs).filter(id=>!halfBushIds.includes(id)),'4265c']);
+ function sourceIds(id){return id==='4265c'?[...halfBushIds]:supportedIds.includes(id)?[id]:[];}
+ function loadIds(partIds){return [...new Set(partIds.flatMap(sourceIds))];}
  const round=x=>Math.round(x*1e6)/1e6,fail=x=>{throw Error(x);},
    kinds=new Set(['gear','bush','axle']),clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
  function requiredIds(raw){
@@ -67,9 +87,31 @@
    if(!radius||!Number.isFinite(radius))fail('Degenerate CAD envelope.');
    const fallbackSlabs=slabs.filter(s=>!s.radius).length;
    for(const s of slabs)if(!s.radius)s.radius=radius;
-   return {id,release,sourceUrl:'https://library.ldraw.org/parts/list?tableSearch='+id+'.dat',author:ref.author,
+   return {id,release:ref.archiveSha256?'official-download-2026-12-21':release,
+     sourceUrl:ref.sourceUrl||'https://library.ldraw.org/parts/list?tableSearch='+id+'.dat',author:ref.author,
+     ...(ref.archiveSha256?{archiveUrl:'https://library.ldraw.org/library/official/parts/'+id+'.zip',archiveSha256:ref.archiveSha256,
+       bundleScope:'Original official DAT files with dependencies, bundled locally; see original source headers.'}:{}),
      license:'CC BY 4.0; see bundled LDraw attribution',sourceAxis:['X','Y','Z'][ref.axis],sourceOriginLdu:[0,0,0],
      triangleCount:triangles.length,axialMin:min,axialMax:max,radialMax:radius,slabs,fallbackSlabs};
+ }
+ // Take the union of both verified half-bush outer envelopes. An
+ // unknown internal mould cannot be screened by only one variant.
+ function extractPart(id,meshes){
+   if(id!=='4265c')return extract(id,meshes?.[id]);
+   const models=[],errors=[];
+   for(const sourceId of halfBushIds){
+     try{models.push(extract(sourceId,meshes?.[sourceId]));}
+     catch(e){errors.push(sourceId+': '+String(e.message).slice(0,100));}
+   }
+   if(errors.length)fail('Both mapped LDraw variants required; '+errors.join('; '));
+   const [a,b]=models;
+   if(a.slabs.length!==b.slabs.length||a.slabs.some((x,i)=>Math.abs(x.min-b.slabs[i].min)>EPS||Math.abs(x.max-b.slabs[i].max)>EPS))
+     fail('Mapped half-bush variants do not share the validated axial grid.');
+   const slabs=a.slabs.map((x,i)=>({min:Math.min(x.min,b.slabs[i].min),max:Math.max(x.max,b.slabs[i].max),radius:Math.max(x.radius,b.slabs[i].radius)}));
+   return {id,sourceVariants:models,sourceAxis:'Z',sourceOriginLdu:[0,0,0],axialMin:Math.min(a.axialMin,b.axialMin),axialMax:Math.max(a.axialMax,b.axialMax),
+     radialMax:Math.max(a.radialMax,b.radialMax),slabs,
+     mappingScope:'BrickLink 4265c covers LDraw 32123a and 32123b. Union of both outer envelopes; internal hole geometry is not checked.',
+     catalogueUrl:'https://www.bricklink.com/v2/catalog/catalogitem.page?P=4265c'};
  }
  function relative(a,b,coords){
    let min=0,max=0;const minPose={},maxPose={};
@@ -116,7 +158,7 @@
      required=requiredIds(raw),models={},missing=[];
    if(placed.some(p=>Math.abs(p.axis[2])!==1))fail('CAD axial screen requires parallel Z shafts.');
    for(const id of required){
-     try{models[id]=extract(id,meshes?.[id]);}catch(e){missing.push({id,reason:String(e.message).slice(0,180)});}
+     try{models[id]=extractPart(id,meshes);}catch(e){missing.push({id,reason:String(e.message).slice(0,180)});}
    }
    const mates=C.validateAssembly(raw).mates,
      intended=new Set(mates.filter(m=>m.type==='gear-pitch').map(m=>Range.key(m.shaft,m.host))),
@@ -142,14 +184,14 @@
    }
    const warnings=pairs.filter(p=>p.status==='possible-envelope-overlap'),contacts=pairs.filter(p=>p.status==='possible-envelope-contact'),
      overhangs=coverage.filter(p=>p.status==='possible-host-extent-overhang');
-   return {schema,release,slabMaximumWidthStuds:step,coordinates:coords,requiredIds:required,missing,
+   return {schema,release,sourceSet:'Imported LDraw 2026-11 plus official half-bush archives downloaded 2026-12-21',slabMaximumWidthStuds:step,coordinates:coords,requiredIds:required,missing,
      models:Object.values(models),pairs,unchecked,coverage,excluded,
      counts:{checkedPairs:pairs.length,uncheckedPairs:unchecked.length,overlapWarnings:warnings.length,possibleContacts:contacts.length,
        extentChecks:coverage.filter(p=>p.status!=='unavailable').length,uncheckedExtentChecks:coverage.filter(p=>p.status==='unavailable').length,extentOverhangWarnings:overhangs.length},
-     status:warnings.length||overhangs.length?'possible-cad-envelope-warning':missing.length?'incomplete-cad-coverage':'no-warning-in-cad-envelope-screen',
+     status:warnings.length||overhangs.length?'possible-cad-envelope-warning':missing.length?'incomplete-cad-coverage':contacts.length?'possible-cad-envelope-contact':'no-warning-in-cad-envelope-screen',
      scope:'Non-intended gear, bush and axle pairs only. Entire conditional affine Z range, with shared-shaft translation cancelled. Each clipped triangle slab uses its outer radius for all rotation phases; bores/voids are filled in the envelope. Intended tooth mates and axle-host bore mates excluded; axle-host outer extent coverage reported separately. Stationary supports still use existing nominal checks.',
-     limitations:'Community CAD, not mould measurements. Independent coordinate box may include inaccessible positions. Slab envelopes may overlap without solid contact; no physical backlash, bore fit, friction, load or tolerance model. Missing exact variants are not substituted. No generator filtering.',
+     limitations:'Community CAD, not mould measurements. Independent coordinate box may include inaccessible positions. Slab envelopes may overlap without solid contact; no physical backlash, bore fit, friction, load or tolerance model. BrickLink 4265c uses the union of both documented official variants; missing references are not substituted. No generator filtering.',
      physicalVerification:'not-tested',buildabilityPromoted:false};
  }
- return Object.freeze({schema,requiredIds,extract,analyse,relative,comparePair,supportedIds:Object.freeze(Object.keys(refs))});
+ return Object.freeze({schema,requiredIds,extract,analyse,relative,comparePair,supportedIds,sourceIds,loadIds,extractPart});
 });

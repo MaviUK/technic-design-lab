@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),
- A=require('./cad-axial-envelope'),C=require('./connections'),S=require('./two-stage-gearbox'),V=require('./gearbox-verification'),L=require('./ldraw-preview');
+ A=require('./cad-axial-envelope'),C=require('./connections'),S=require('./two-stage-gearbox'),V=require('./gearbox-verification'),L=require('./ldraw-preview'),P=require('./parts');
 const settings={wholeStudFrameOnly:true,targetRatio:9,maxRatioErrorPct:0,maxWidth:10,maxDepth:6,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
 const raw=S.generate(settings).proposals[0].placements,original=JSON.stringify(raw);
 function box(size){
@@ -46,12 +46,52 @@ assert.equal(reviewed.checks.find(x=>x.id==='cad-axial').status,'warning');
 assert.equal(reviewed.checks.find(x=>x.id==='tooth').status,'warning');
 assert(!reviewed.physicalFitCertified&&!reviewed.buildabilityPromoted);
 assert.equal(V.analyse(raw,{axialCadRequested:true}).checks.find(x=>x.id==='cad-axial').status,'unavailable');
+// Bundled official source geometry is exercised in CI without network.
+const bushBundles=require('./cad-axial-half-bushes.json'),bushMeshes=Object.fromEntries(Object.entries(bushBundles).map(([id,b])=>[id,L.parse(b)]));
+assert.deepEqual(A.sourceIds('4265c'),['32123a','32123b']);
+assert.deepEqual(A.loadIds(['4265c','3708','4265c']),['32123a','32123b','3708']);
+for(const id of ['32123a','32123b']){
+ assert.equal(bushBundles[id].root,'parts/'+id+'.dat');
+ assert.match(bushBundles[id].files[bushBundles[id].root],/BrickLink 4265c/);
+ const m=A.extract(id,bushMeshes[id]);assert.equal(m.sourceAxis,'Z');assert.equal(m.axialMax,.25);
+ assert(m.archiveSha256.length===64);assert.equal(m.release,'official-download-2026-12-21');
+}
+const half=A.extractPart('4265c',bushMeshes);
+assert.equal(half.sourceVariants.length,2);assert.equal(half.slabs.length,10);
+assert(half.radialMax>.449&&half.radialMax<.451);
+for(let i=0;i<half.slabs.length;i++)assert.equal(half.slabs[i].radius,Math.max(...half.sourceVariants.map(v=>v.slabs[i].radius)));
+assert.throws(()=>A.extractPart('4265c',{'32123a':bushMeshes['32123a']}),/32123b/);
+assert.throws(()=>A.extractPart('4265c',{'32123a':bushMeshes['32123a'],'32123b':fake['3713']}),/32123b/);
+const incomplete=A.analyse(raw,{...fake,'32123a':bushMeshes['32123a']});
+assert.equal(incomplete.counts.uncheckedPairs,105);assert.match(incomplete.missing[0].reason,/32123b/);
+const complete=A.analyse(raw,{...fake,...bushMeshes});
+assert.equal(complete.counts.checkedPairs,171);assert.equal(complete.counts.uncheckedPairs,0);
+assert.equal(complete.counts.extentChecks,17);assert.equal(complete.counts.uncheckedExtentChecks,0);
+assert.equal(complete.missing.length,0);
+const axleDefs=P.catalog.filter(p=>p.kind==='axle'&&p.geometryStatus==='nominal');
+assert.equal(axleDefs.length,11);
+for(const p of axleDefs){
+ assert(A.supportedIds.includes(p.id));
+ const m=A.extract(p.id,box([20*p.length-1,12,12]));
+ assert.equal(m.sourceAxis,'X');assert.equal(m.axialMax,p.length/2-.025);
+ assert.throws(()=>A.extract(p.id,box([12,12,20*p.length-1])),/dimensions\/origin/);
+}
+console.log('PASS v0.48: official half-bush source bundles and union, both variants required, complete coverage with synthetic other parts, 11 axle mappings.');
 console.log('PASS v0.47: clipped CAD slabs, validated source axes/dimensions, shared-shaft cancellation, gap/contact/overlap, axis reversal, partial and missing geometry, independent review.');
 if(process.env.LDRAW_GEAR_BUNDLE_DIR){
- const meshes=Object.fromEntries(Object.keys(fake).map(id=>[id,L.parse(JSON.parse(fs.readFileSync(path.join(process.env.LDRAW_GEAR_BUNDLE_DIR,id+'.json'),'utf8')))]));
- const r=V.analyse(raw,{axialCadRequested:true,axialMeshes:meshes}),x=r.evidence.cadAxialEnvelopes;
- assert.equal(r.checks.find(c=>c.id==='cad-axial').status,'limited');
- assert.deepEqual(x.counts,{checkedPairs:66,uncheckedPairs:105,overlapWarnings:0,possibleContacts:0,extentChecks:10,uncheckedExtentChecks:7,extentOverhangWarnings:0});
- assert.equal(r.evidence.motion.sampledToothInterference.totalOverlapFrames,35);
- console.log('PASS actual LDraw 9:1: 66 pairs screened, 105 unchecked; 10 extent checks, 7 unchecked; no envelope overlaps/contacts or extent overhang in checked subset; exact half-bush missing.');
+ const load=id=>L.parse(JSON.parse(fs.readFileSync(path.join(process.env.LDRAW_GEAR_BUNDLE_DIR,id+'.json'),'utf8')));
+ for(const p of axleDefs){
+   const m=A.extract(p.id,load(p.id));
+   assert.equal(m.axialMax,p.length/2-.025);assert.equal(m.sourceAxis,'X');
+ }
+ const allMeshes={...bushMeshes,...Object.fromEntries([...new Set(['10928','3648b','4019','3649','3713',...axleDefs.map(p=>p.id)])].map(id=>[id,load(id)]))};
+ for(const [opts,overlap,contacts] of [[settings,0,4],[{...settings,wholeStudFrameOnly:false,connectedFrameOnly:true,targetRatio:4,maxWidth:16},0,8],
+   [{...settings,wholeStudFrameOnly:false,targetRatio:15,maxWidth:20},0,6],[{...settings,axialRangeFilter:false},1,4]]){
+   const p=S.generate(opts).proposals[0],r=V.analyse(p.placements,{axialCadRequested:true,axialMeshes:allMeshes}),x=r.evidence.cadAxialEnvelopes;
+   assert.equal(r.checks.find(c=>c.id==='cad-axial').status,overlap?'warning':'limited');
+   assert.deepEqual(x.counts,{checkedPairs:171,uncheckedPairs:0,overlapWarnings:overlap,possibleContacts:contacts,extentChecks:17,uncheckedExtentChecks:0,extentOverhangWarnings:0});
+   assert.equal(x.missing.length,0);assert.equal(x.status,overlap?'possible-cad-envelope-warning':'possible-cad-envelope-contact');assert(!r.physicalFitCertified&&!r.buildabilityPromoted);
+   console.log('PASS actual LDraw '+r.ratio+':1 ('+(opts.axialRangeFilter===false?'historical layout':'current layout')+'): '+overlap+' overlap warnings, '+contacts+' contacts, all 171 pairs and 17 extents checked.');
+ }
+ console.log('PASS all eleven real LDraw axle bundles (2L–12L), including the notched 2L model.');
 }

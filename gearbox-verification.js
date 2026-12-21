@@ -1,4 +1,4 @@
-/* v0.47: one evidence snapshot, never a physical buildability decision.
+/* v0.48: one evidence snapshot, never a physical buildability decision.
  * Recompute existing reviewers from canonical original placements.
  * CAD reference geometry is optional; no measurement claims or data writes.
  */
@@ -103,7 +103,7 @@
    const counts=Object.fromEntries(['nominal-pass','conditional','warning','limited','sampled-no-warning','screened-no-warning','not-run','unavailable','not-tested','user-reported'].map(s=>[s,checks.filter(c=>c.status===s).length]));
    return {schema,scope,placements,partCount:placements.length,bom:C.billOfMaterials(placements),ratio:preflight.ratio,
      supportLayout:preflight.supportLayout,externalFixtureRequired:preflight.externalFixtureRequired,footprint:preflight.footprint,
-     checks,counts,cad:{requested:cadRequested,supported:cadAvailable,partIds:cadIds},axialCad:{requested:axialCadRequested,supported:axialCadAvailable,partIds:axialCadIds,loadIds:axialCadIds.filter(id=>CadAxial.supportedIds.includes(id))},evidence,
+     checks,counts,cad:{requested:cadRequested,supported:cadAvailable,partIds:cadIds},axialCad:{requested:axialCadRequested,supported:axialCadAvailable,partIds:axialCadIds,loadIds:CadAxial.loadIds(axialCadIds)},evidence,
      status:!ok?'static-review-rejected':physical.status==='warning'?'reported-measurement-concerns':counts.warning?'model-warnings-present':'no-warning-in-completed-model-checks',
      physicalVerification:physical.physicalVerification,physicalFitCertified:false,buildabilityPromoted:false,readyForPublicLearning:false};
  }
