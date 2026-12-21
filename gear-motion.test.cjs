@@ -15,6 +15,11 @@ assert.equal(prepared.readyForPublicLearning,false);
 assert.equal(prepared.envelope.status,'no-static-envelope-warning');
 assert.deepEqual(prepared.envelope.issues,[]);
 assert.equal(prepared.envelope.minimumSampledSupportGapStuds,1);
+assert.equal(prepared.toothPhase.totalFramesTested,98);
+assert.equal(prepared.toothPhase.status,'sampled-2d-overlap-warning');
+assert(prepared.toothPhase.totalOverlapFrames>0);
+assert.equal(prepared.toothPhase.phasesDegrees['stage1-driven'],
+ prepared.toothPhase.phasesDegrees['stage2-driver']);
 for(const degrees of [0,45,90,180,360,-90,720]){
  const frame=Motion.sample(prepared,degrees);
  assert.equal(frame.inputDegrees,degrees);
@@ -48,8 +53,9 @@ assert.equal(Motion.sample(prepared,360).meshAngles['stage2-driven'],40);
 assert.equal(JSON.stringify(proposal.placements),original,'Animation must not modify editable snap-grid model');
 const frame=Motion.sample(prepared,90);
 const expected=frame.placements.find(p=>p.id==='stage1-driver');
-assert(Math.abs(expected.along[0])<1e-10);
-assert(Math.abs(expected.along[1]-1)<1e-10);
+const offset=(90+prepared.toothPhase.phasesDegrees['stage1-driver'])*Math.PI/180;
+assert(Math.abs(expected.along[0]-Math.cos(offset))<1e-10);
+assert(Math.abs(expected.along[1]-Math.sin(offset))<1e-10);
 assert.throws(()=>C.place(expected),/cardinal|direction/i,
  'Non-cardinal animation poses must never go through static connection validation');
 const alternate=S.generate({targetRatio:15,maxWidth:14,maxDepth:8,maxHeight:8}).proposals[0];
@@ -62,12 +68,14 @@ const warnings=Motion.analyse(proposal.placements,{inputDegrees:360});
 assert.equal(warnings.totalReduction,9);
 assert.equal(warnings.pose.inputDegrees,360);
 assert.equal(warnings.pose.outputDegrees,40);
-assert.equal(warnings.dynamicCollisionSimulation,'not-performed');
-assert.equal(warnings.toothPhase,'not-modelled');
+assert.equal(warnings.dynamicCollisionSimulation,'sampled-2d-nominal-polygon-overlap-only');
+assert.equal(warnings.toothPhase,'modelled-not-calibrated');
+assert.equal(warnings.sampledToothInterference.totalFramesTested,98);
+assert.equal(warnings.sampledToothInterference.readyForPublicLearning,false);
 assert.equal(warnings.physicalVerification,'not-tested');
 assert.equal(warnings.readyForPublicLearning,false);
 assert.equal(warnings.nominalEnvelope.physicalClearance,'not-verified');
-assert(warnings.warnings.some(w=>w.includes('not constrained')));
+assert(warnings.warnings.some(w=>w.includes('not verified against genuine')));
 assert(!JSON.stringify(warnings).includes('verified-tooth-phase'));
 const displaced=proposal.placements.map(p=>p.id==='stage2-driven'?
  {...p,position:[p.position[0]+.5,p.position[1],p.position[2]]}:p);
