@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.34 preview (expanded straight-spur CAD validation)
+# Technic Design Lab — v0.35 preview (experimental half-stud axle layouts)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -367,3 +367,12 @@ Part-level source URLs are recorded in `parts.js`.
 - Related academic work: https://arxiv.org/abs/2007.02245
 
 No third-party geometry assets are included. LEGO and Technic are trademarks of the LEGO Group. This independent project is not sponsored or endorsed by LEGO.
+
+## v0.35 — experimental half-stud axle layouts
+
+In **Technique library → Generate original Technic mechanisms and two-stage gearboxes → Axle spacing layout**, select **Experimental half-stud (external fixture required)**. Whole-stud shared-beam mode remains the default and unchanged. Offset mode searches single pairs at 1.5, 2.5 or 3.5 studs, plus compound trains with at least one half-stud stage, across the exact CAD-supported 10928, 4019, 3648b and 3649 variants. The original 94925 variant is not substituted into this experimental search. Compound layouts may mix whole and half spacing.
+
+- Two round-hole liftarms per axle (2L/3L, aligned perpendicular to the gear centre line); eight pieces for a pair and thirteen for a compound train. Stock and footprint include these supports but **not an external fixture**. The isolated supports do not form a rigid LEGO frame. Gear-pitch connectivity must not be mistaken for rigid frame connectivity. No physical build or clamping method is approved.
+- Nominal static checks require coaxial bearings on both sides, keyed shafts, exact pitch spacing and non-overlapping conservative static envelopes. The compound review rejects misplaced independent supports. Animated frames and nominal swept support-envelope screens support the thirteen-placement layout; exports retain the fixture requirement.
+- Three repeated-pair compound prototypes were tested against the existing four LDraw CAD references. 8T/16T at 1.5 studs (12 mm): 194 dense sampled states, 0 overlaps; 16T/24T at 2.5 studs (20 mm): 242, 0; 16T/40T at 3.5 studs (28 mm): 242, 0. Total: 678 stage-state samples, no dense overlaps or coarse/fine disagreements. Each had a nominal axial support-envelope gap of 1 stud. These are three finite CAD tests, not physical clearance or a continuous 3D collision proof. Real gear dimensions, phase, tolerances, fixture rigidity, axle retention, assembly order and load remain unverified.
+- CI includes synthetic tests and the original regression suite. The CAD integration is reproducible with `LDRAW_GEAR_BUNDLE_DIR` pointing to the existing four licensed bundles; those bundles are not republished here.

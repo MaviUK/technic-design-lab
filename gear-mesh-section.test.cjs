@@ -75,6 +75,12 @@ assert.equal(dense.sourceProfile.denseTotalFrameComparisons,914);
 assert.throws(()=>M.supportedGearboxIds(mix.map(p=>p.id==='stage1-driver'?{...p,part:'94925'}:p)),/supports only/);
 const noncoplanar=placements.map(p=>p.id==='stage1-driver'?{...p,position:[...p.position.slice(0,2),p.position[2]+.1]}:p);
 assert.throws(()=>M.compareGearbox(noncoplanar,meshes),/coplanar/);
+const offset=S.generate({offsetOnly:true,targetRatio:4,maxWidth:15,maxHeight:8}).proposals[0].placements;
+const offsetReport=M.compareGearbox(offset,meshes);
+assert.equal(offsetReport.externalFixtureRequired,true);
+assert.equal(offsetReport.supportLayout,'external-fixture-offset');
+assert.deepEqual(offsetReport.stages.map(s=>s.centreDistanceStuds),[1.5,1.5]);
+assert.equal(offsetReport.physicalVerification,'not-tested');
 console.log('PASS CAD mesh section geometry, radial sampling, density checks, gaps, shared phases, export safety and explicit non-certification.');
 // Optional integration test against the existing read-only project bundles.
 // No actual CAD asset is checked into this repository or requested during CI.
@@ -113,5 +119,18 @@ if(process.env.LDRAW_GEAR_BUNDLE_DIR){
  assert.equal(fastReal.sourceProfile.denseTotalFrameComparisons,914);
  assert.equal(fastReal.sourceProfile.denseMeshOverlapFrames,0);
  assert(fastReal.stages[1].denseSamplingCapped);
+ const halfPairs=[['10928','4019',1.5,194],['4019','3648b',2.5,242],['4019','3649',3.5,242]];
+ for(const [a,b,spacing,frames] of halfPairs){
+   const p=S.build({stage1Driver:P.byId[a],stage1Driven:P.byId[b],stage2Driver:P.byId[a],stage2Driven:P.byId[b],
+     bearing:P.byId['43857'],axle:P.byId['44294']});
+   const r=M.compareGearbox(p,real);
+   assert.equal(S.review(p).status,'nominal-preflight-pass');
+   assert.equal(r.externalFixtureRequired,true);
+   assert.deepEqual(r.stages.map(s=>s.centreDistanceStuds),[spacing,spacing]);
+   assert.equal(r.sourceProfile.denseTotalFrameComparisons,frames);
+   assert.equal(r.sourceProfile.denseMeshOverlapFrames,0);
+   assert.equal(r.sourceProfile.resolutionDisagreementFrames,0);
+ }
+ console.log('PASS existing LDraw: three repeated half-stud pairs, 678 dense samples, zero sampled overlaps (external fixture unverified).');
  console.log('PASS existing LDraw 2026-11: four meshes, seven unordered integer-grid repeated-pair examples (2,270 dense stage frames), and capped high-speed 40T input test.');
 }

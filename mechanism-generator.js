@@ -19,6 +19,13 @@
    rounded=n=>Math.round(n*1000000)/1000000,
    fail=message=>{throw Error(message);};
  const catalogue=P.catalog.filter(p=>p.geometryStatus==='nominal');
+ const offsetGearIds=['10928','4019','3648b','3649'];
+ const offsetBearings=catalogue.filter(p=>p.kind==='beam'&&p.holes>=2&&p.holes<=3&&p.portTypes.every(t=>t==='round'));
+ const halfSpacing=n=>Number.isSafeInteger(n*2)&&!Number.isInteger(n);
+ const offsetNotice='Experimental independent bearing supports require an external rigid fixture (not modelled or included in the parts list).';
+ function offsetSupports(bearing,shafts,zBack){
+   return shafts.flatMap(({id,x})=>[0,zBack].map((z,i)=>M.clean({id:'support-'+(i?'back':'front')+'-'+id,part:bearing.id,position:[x,0,z],axis:Z,along:[0,1,0]})));
+ }
  const gears=catalogue.filter(p=>p.kind==='gear'&&p.profile==='spur'),
    bearings=catalogue.filter(p=>p.kind==='beam'&&p.holes>=5&&
      p.portTypes.every(v=>v==='round')).sort((a,b)=>a.holes-b.holes||a.id.localeCompare(b.id)),
@@ -77,7 +84,7 @@
      return v;
    };
    return {
-     kind,targetRatio:kind==='gear-pair'?number('targetRatio',3,.125,8):null,
+     kind,offsetOnly:kind==='gear-pair'&&options.offsetOnly===true,targetRatio:kind==='gear-pair'?number('targetRatio',3,.125,8):null,
      maxWidth:number('maxWidth',9,1,40),
      maxDepth:number('maxDepth',6,1,40),
      maxHeight:number('maxHeight',5,1,20),
@@ -101,9 +108,12 @@
      originalDesign:true};
  }
  function gearModel(driver,driven,bearing,axle,spacing){
+   const offset=halfSpacing(spacing);
+   if(offset&&(!offsetBearings.includes(bearing)||![driver,driven].every(p=>offsetGearIds.includes(p.id))))fail('Half-stud experiments require exact CAD-supported gears and 2L/3L round-hole beams.');
    return M.validate([
-     placement('support-front',bearing.id,[0,0,0]),
-     placement('support-back',bearing.id,[0,0,2]),
+     ...(offset?offsetSupports(bearing,[{id:'driver',x:1},{id:'driven',x:1+spacing}],2):[
+       placement('support-front',bearing.id,[0,0,0]),
+       placement('support-back',bearing.id,[0,0,2])]),
      placement('driver',driver.id,[1,0,1]),
      placement('driven',driven.id,[1+spacing,0,1]),
      placement('driver-axle',axle.id,[1,0,1]),
@@ -128,8 +138,8 @@
    if(opts.kind==='gear-pair'){
      for(const driver of gears)for(const driven of gears){
        const distance=driver.pitchRadius+driven.pitchRadius;
-       if(Math.abs(distance-Math.round(distance))>EPS||
-         distance<RULES.minGridDistanceStuds)continue;
+       if(distance<RULES.minGridDistanceStuds||
+         (opts.offsetOnly?(!halfSpacing(distance)||![driver,driven].every(p=>offsetGearIds.includes(p.id))):!Number.isInteger(distance)))continue;
        if(opts.inventory&&(!opts.inventory.get(driver.id)||
            !opts.inventory.get(driven.id)||
            (driver.id===driven.id&&opts.inventory.get(driver.id)<2)))continue;
@@ -142,9 +152,9 @@
        a.driver.id.localeCompare(b.driver.id)||a.driven.id.localeCompare(b.driven.id));
      stats.gearPairsEligible=pairs.length;
      for(const pair of pairs.slice(0,RULES.searchGearPairs)){
-       for(const bearing of bearings){
-         if(bearing.holes<pair.spacing+2)continue;
-         if(opts.inventory&&(opts.inventory.get(bearing.id)||0)<2)continue;
+       for(const bearing of opts.offsetOnly?offsetBearings:bearings){
+         if(!opts.offsetOnly&&bearing.holes<pair.spacing+2)continue;
+         if(opts.inventory&&(opts.inventory.get(bearing.id)||0)<(opts.offsetOnly?4:2))continue;
          for(const axle of axles){
            if(opts.inventory&&(opts.inventory.get(axle.id)||0)<2)continue;
            const model=gearModel(pair.driver,pair.driven,bearing,axle,pair.spacing);
@@ -156,6 +166,8 @@
            const preflight=D.gearPreflight(model,{inputDegrees:360});
            if(preflight.status!=='nominal-preflight-pass'){stats.nominalRejected++;continue;}
            const found=candidate(model,opts,preflight,{
+             supportLayout:opts.offsetOnly?'external-fixture-offset':'shared-beams',
+             externalFixtureRequired:opts.offsetOnly,fixtureNotice:opts.offsetOnly?offsetNotice:null,
              id:'gear-'+pair.driver.id+'-'+pair.driven.id+'-'+bearing.id+'-'+axle.id,
              kind:'gear-pair',title:pair.driver.teeth+'T → '+pair.driven.teeth+
                'T supported spur gears',driverId:pair.driver.id,drivenId:pair.driven.id,
@@ -197,7 +209,7 @@
        (b.footprint.widthStuds*b.footprint.depthStuds*b.footprint.heightStuds)||
      a.placements.length-b.placements.length||a.id.localeCompare(b.id));
    return {
-     schema:SCHEMA,kind:opts.kind,
+     schema:SCHEMA,kind:opts.kind,offsetOnly:opts.offsetOnly,
      targetRatio:opts.targetRatio,spaceLimitStuds:{
        width:opts.maxWidth,depth:opts.maxDepth,height:opts.maxHeight
      },
@@ -224,6 +236,8 @@
      targetRatio:result.targetRatio,
      ratio:proposal.ratio??null,
      footprint:proposal.footprint,
+     supportLayout:proposal.supportLayout??'shared-beams',externalFixtureRequired:proposal.externalFixtureRequired===true,fixtureNotice:proposal.fixtureNotice??null,
+     shaftCentreStuds:proposal.shaftCentreStuds??null,
      placements:proposal.placements.map(p=>({...p,
        position:[...p.position],axis:[...p.axis],along:[...p.along]})),
      bom:proposal.bom.map(p=>({id:p.id,name:p.name,quantity:p.quantity})),
@@ -235,5 +249,6 @@
    };
  }
  return Object.freeze({schema:SCHEMA,rules:RULES,stock,normalise,footprint,
+   offsetGearIds:Object.freeze(offsetGearIds),offsetBearings:Object.freeze(offsetBearings),halfSpacing,offsetSupports,offsetNotice,
    originalGearModel:gearModel,originalAxleModel:axleModel,generate:results,safeExport});
 });

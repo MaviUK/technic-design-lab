@@ -48,6 +48,7 @@
    details.append(el('p','Gearbox '+prepared.ratio+':1 reduction · '+
      prepared.stages[0].driverTeeth+'T→'+prepared.stages[0].drivenTeeth+'T / '+
      prepared.stages[1].driverTeeth+'T→'+prepared.stages[1].drivenTeeth+'T','technique-meta'));
+   if(prepared.externalFixtureRequired)details.append(el('p',prepared.fixtureNotice,'drivetrain-issue'));
    const phase=prepared.toothPhase;
    details.append(el('strong','Tooth phase study · uncalibrated 2D model'));
    details.append(el('p','Proposed initial shaft phases: input '+

@@ -67,8 +67,8 @@
    };
  }
  function prepare(raw){
-   if(!Array.isArray(raw)||raw.length!==9)
-     fail('Choose one original nine-piece two-stage gearbox.');
+   if(!Tooth.twoStageLayout(raw))
+     fail('Choose one original nine-piece or thirteen-piece offset two-stage gearbox.');
    const geometry=S.review(raw,{inputDegrees:360});
    if(geometry.status!=='nominal-preflight-pass')
      fail('Gearbox must pass the original nominal assembly preflight before animation.');
@@ -90,6 +90,7 @@
      ratios:{stage1Speed:round(r1),stage2Speed:round(r2),
        totalSpeed:round(r1*r2)},
      staticReview:geometry.status,envelope:sweep,toothPhase,
+     supportLayout:geometry.supportLayout,externalFixtureRequired:geometry.externalFixtureRequired,fixtureNotice:geometry.fixtureNotice,
      sourceProvenance:'Original nominal gearbox; no proprietary instruction reconstruction.',
      approximateMotion:true,independentToothReview:'not-reviewed',
      physicalClearance:'not-verified',physicalVerification:'not-tested',
@@ -98,7 +99,7 @@
  }
  function sample(prepared,inputDegrees=0){
    if(!prepared||prepared.schema!==SCHEMA||
-     !Array.isArray(prepared.base)||prepared.base.length!==9)
+     !Tooth.twoStageLayout(prepared.base))
      fail('Prepare a valid nominal two-stage model first.');
    if(!Number.isFinite(inputDegrees)||Math.abs(inputDegrees)>36000)
      fail('Motion angle must be within -36000 to +36000 degrees.');
@@ -148,7 +149,8 @@
        intermediateDegrees:pose.intermediateDegrees,
        outputDegrees:pose.outputDegrees
      },
-     nominalEnvelope:prepared.envelope,
+     nominalEnvelope:prepared.envelope,supportLayout:prepared.supportLayout,
+     externalFixtureRequired:prepared.externalFixtureRequired,fixtureNotice:prepared.fixtureNotice,
      staticGeometryStatus:prepared.staticReview,
      sampledToothInterference:prepared.toothPhase,
      dynamicCollisionSimulation:'sampled-2d-nominal-polygon-overlap-only',

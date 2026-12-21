@@ -96,6 +96,12 @@
           <option value="supported-axle">Keyed supported axle</option>
         </select>
       </label>
+      <label class="field" for="mechanism-offset">Axle spacing layout
+        <select id="mechanism-offset">
+          <option value="whole-stud">Whole-stud shared bearing beams</option>
+          <option value="half-stud">Experimental half-stud (external fixture required)</option>
+        </select>
+      </label>
       <label class="field" for="mechanism-ratio">Target gear reduction (output teeth / input teeth)
         <input id="mechanism-ratio" type="number" value="3" min="0.0625" max="64" step="0.25" inputmode="decimal">
       </label>
@@ -112,7 +118,7 @@
     <label class="field" for="mechanism-stock">Part quantities available (optional — leave blank to search all nominal parts)
       <textarea id="mechanism-stock" rows="2" maxlength="1500" placeholder="32316:2, 10928:1, 3648b:1, 4519:2"></textarea>
     </label>
-    <p class="note">Inventory format: part ID:quantity, separated by commas or new lines. Two-stage gearboxes require two long bearing beams, three axles of at least 7L, and four gears on two separate planes; they normally need at least 7 studs of height. Default two-stage reduction is 9:1. Only modelled nominal pieces participate in this search, not the entire parts research catalogue. Real tooth movement and assembly order are not validated.</p>
+    <p class="note">Inventory format: part ID:quantity, separated by commas or new lines. Standard two-stage gearboxes require two long bearing beams, three axles of at least 7L, and four gears on two separate planes; they normally need at least 7 studs of height. Experimental half-stud layouts use four (single pair) or six (compound) independent round-hole bearing beams, requiring a rigid external fixture that is not modelled or included in the parts list. The mode searches only layouts with at least one half-stud stage, using exact CAD-supported gears (10928, 4019, 3648b, 3649). Default two-stage reduction is 9:1. Only modelled nominal pieces participate in this search, not the entire parts research catalogue. Real tooth movement and assembly order are not validated.</p>
     <div class="actions">
       <button id="mechanism-generate" class="button" type="button">Generate candidate designs</button>
       <button id="mechanism-open" class="ghost" type="button" disabled>Open selected candidate in 3D</button>

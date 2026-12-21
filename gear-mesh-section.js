@@ -35,8 +35,8 @@
  const hasLandmarks=id=>C.sourceRecords.some(s=>s.id===id);
  const sourceFor=id=>C.sourceRecords.find(s=>s.id===id)||EXTRA_SOURCES[id];
  function supportedGearboxIds(placements){
-   if(!Array.isArray(placements)||placements.length!==9||new Set(placements.map(p=>p?.id)).size!==9)
-     fail('Load an original nine-piece two-stage gearbox.');
+   if(!T.twoStageLayout(placements))
+     fail('Load an original nine-piece or thirteen-piece offset two-stage gearbox.');
    const stageIds=['stage1-driver','stage1-driven','stage2-driver','stage2-driven'],
      gears=stageIds.map(id=>placements.find(p=>p.id===id));
    if(gears.some(p=>!p))fail('Two-stage gearbox lacks required gear placements.');
@@ -202,14 +202,15 @@
        centers=[x.position.slice(0,2),y.position.slice(0,2)],
        landmark=hasLandmarks(x.part)&&hasLandmarks(y.part)?
          C.stageCadTrial(x.part,y.part,centers,phases,speed,{frames}).overlapFrames:null;
-     return {id,driverPartId:x.part,drivenPartId:y.part,nominalOverlapFrames:phase.stages[index].trial.overlapFrames,
+     return {id,driverPartId:x.part,drivenPartId:y.part,centreDistanceStuds:round(Math.hypot(...x.position.map((n,i)=>n-y.position[i]))),nominalOverlapFrames:phase.stages[index].trial.overlapFrames,
        landmarkOverlapFrames:landmark,...trial(byId[x.part],byId[y.part],phases,speed,centers,frames)};
    };
    const stages=[stage(a,b,[1,-s1],'stage1',0),stage(c,d,[-s1,s1*s2],'stage2',1)];
    const landmarkStages=stages.filter(s=>s.landmarkOverlapFrames!==null);
    const sum=k=>stages.reduce((s,v)=>s+v[k],0);
    return {
-     schema:SCHEMA,release:RELEASE,sourceUnit:'20 LDU = 1 stud',
+     schema:SCHEMA,release:RELEASE,supportLayout:T.twoStageLayout(placements),externalFixtureRequired:placements.length===13,
+     fixtureNotice:placements.length===13?'Independent offset bearings require an external, unmodelled rigid fixture. Gear section review does not check that fixture.':null,sourceUnit:'20 LDU = 1 stud',
      method:'outer radial polygons from triangle-plane intersections; holes and internal surfaces not solid-tested',
      axialOffsetsStuds:[...OFFSETS],radialSamples:[COARSE,FINE],shoulderOffsetsStuds:[...SHOULDER_OFFSETS],phasesDegrees:phase.phasesDegrees,
      parts:parts.map(({sections,...part})=>({...part,slices:sections.map(({polygon,radii,...summary})=>summary)})),

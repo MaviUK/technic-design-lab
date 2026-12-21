@@ -7,7 +7,7 @@
  if(!G||!q('#mechanism-generate'))return;
  const kind=q('#mechanism-kind'),ratio=q('#mechanism-ratio'),
    width=q('#mechanism-width'),depth=q('#mechanism-depth'),
-   height=q('#mechanism-height'),stock=q('#mechanism-stock'),
+   height=q('#mechanism-height'),stock=q('#mechanism-stock'),offset=q('#mechanism-offset'),
    status=q('#mechanism-status'),results=q('#mechanism-results'),
    open=q('#mechanism-open'),save=q('#mechanism-export'),
    reviewButton=q('#mechanism-review-current'),reviewOutput=q('#mechanism-review-output');
@@ -28,6 +28,7 @@
  }
  function controls(){
    ratio.disabled=kind.value==='supported-axle';
+   if(offset)offset.disabled=kind.value==='supported-axle';
    reviewButton.disabled=kind.value!=='two-stage-gearbox';
    if(kind.value==='two-stage-gearbox'){
      if(Number(height.value)<7)height.value='8';
@@ -48,7 +49,7 @@
      maxWidth:number(width,'maximum width'),
      maxDepth:number(depth,'maximum depth'),
      maxHeight:number(height,'maximum height'),
-     availableParts:stock.value
+     availableParts:stock.value,offsetOnly:offset?.value==='half-stud'&&kind.value!=='supported-axle'
    };
  }
  function show(list){
@@ -72,13 +73,14 @@
        'T · stage 2: '+model.stages[1].driverTeeth+'T → '+model.stages[1].drivenTeeth+
        'T · combined '+model.ratio+':1 · '+
        (model.exactRatio?'exact nominal ratio':'approximation, '+model.ratioErrorPct+'% error')+
-       ' · shared intermediate axle':
+       ' · shared intermediate axle · centres '+model.stages.map(s=>s.pitch.actualCentreStuds).join(' / ')+' studs':
        model.kind==='gear-pair'?
        'Ratio '+model.ratio+':1 · target '+model.targetRatio+
        ':1 · '+(model.exactRatio?'exact nominal ratio':'approximation, '+model.ratioErrorPct+'% error')+
        ' · shaft spacing '+model.shaftCentreStuds+' studs':
        'One keyed element, two axial round supports.';
      card.append(el('p',description,'technique-meta'));
+     if(model.externalFixtureRequired)card.append(el('p',model.fixtureNotice,'drivetrain-issue'));
      card.append(el('p','Footprint '+model.footprint.widthStuds+' × '+
        model.footprint.depthStuds+' × '+model.footprint.heightStuds+
        ' studs · '+model.placements.length+' pieces','technique-meta'));
@@ -102,6 +104,7 @@
    open.disabled=false;save.disabled=false;
  }
  kind.onchange=controls;
+ if(offset)offset.onchange=controls;
  q('#mechanism-generate').onclick=()=>{
    try{
      clear();
@@ -149,6 +152,7 @@
      reviewOutput.append(el('p',report.ratio+':1 combined nominal reduction · '+
        report.gearCount+' gears · '+report.shaftCount+' shafts · '+
        report.bearingCount+' bearing beams.','technique-meta'));
+     if(report.externalFixtureRequired)reviewOutput.append(el('p',report.fixtureNotice,'drivetrain-issue'));
      reviewOutput.append(el('p','Ideal 360° input → '+report.idealMotion.sampleAngles[5].outputDegrees+
        '° output; rotating teeth and physical clearance are not simulated.','note'));
      for(const issue of report.issues.slice(0,15))

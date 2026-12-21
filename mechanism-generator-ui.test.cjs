@@ -13,7 +13,7 @@ class Element{
  remove(){}
 }
 const ids=['#mechanism-kind','#mechanism-ratio','#mechanism-width','#mechanism-depth',
- '#mechanism-height','#mechanism-stock','#mechanism-status','#mechanism-results',
+ '#mechanism-height','#mechanism-offset','#mechanism-stock','#mechanism-status','#mechanism-results',
  '#mechanism-generate','#mechanism-open','#mechanism-export',
  '#mechanism-review-current','#mechanism-review-output','[data-tab="editor"]'];
 const nodes=new Map(ids.map(id=>[id,new Element()]));
@@ -132,4 +132,17 @@ assert.equal(q('#mechanism-ratio').value,'3');
 assert.equal(q('#mechanism-review-output').children.length,0);
 q('#mechanism-generate').click();
 assert.equal(q('#mechanism-open').disabled,false);
+q('#mechanism-offset').value='half-stud';q('#mechanism-offset').onchange();
+q('#mechanism-ratio').value='2';q('#mechanism-generate').click();
+assert(q('#mechanism-results').textContent.includes('1.5 studs'));
+assert(q('#mechanism-results').textContent.includes('external rigid fixture'));
+q('#mechanism-open').click();assert.equal(current.length,8);
+q('#mechanism-export').click();assert.equal(copies.at(-1).externalFixtureRequired,true);
+q('#mechanism-kind').value='two-stage-gearbox';q('#mechanism-kind').onchange();
+q('#mechanism-ratio').value='4';q('#mechanism-generate').click();
+assert(q('#mechanism-results').textContent.includes('centres 1.5 / 1.5 studs'));
+q('#mechanism-open').click();assert.equal(current.length,13);
+q('#mechanism-review-current').click();
+assert(q('#mechanism-review-output').textContent.includes('external rigid fixture'));
+q('#mechanism-export').click();assert.equal(copies.at(-1).externalFixtureRequired,true);
 console.log('PASS generator UI: single-stage and two-stage candidates, input constraints, compound ratios, 3D open, edited-model review, unsafe model detection and private BOM exports.');

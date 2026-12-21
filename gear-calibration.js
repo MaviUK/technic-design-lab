@@ -151,8 +151,8 @@
      result:hits?'cad-reference-planar-overlap-warning':'no-cad-reference-overlap-sampled'};
  }
  function compareGearbox(placements,{frames=49}={}){
-   if(!Array.isArray(placements)||placements.length!==9)
-     fail('Load an original nine-piece two-stage gearbox.');
+   if(!T.twoStageLayout(placements))
+     fail('Load an original nine-piece or thirteen-piece offset two-stage gearbox.');
    if(!Number.isInteger(frames)||frames<17||frames>121)
      fail('Use 17–121 bounded CAD comparison frames.');
    const byId=new Map(placements.map(p=>[p.id,p]));

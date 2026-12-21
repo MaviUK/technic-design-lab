@@ -17,8 +17,11 @@
  'use strict';
  const SCHEMA='technic-original-two-stage-gearboxes-v1',EPS=1e-7,
    AXIS=[0,0,1],ALONG=[1,0,0],
-   PIECES=['support-front','support-back','stage1-driver','stage1-driven',
+   WORKING=['stage1-driver','stage1-driven',
      'stage2-driver','stage2-driven','input-axle','intermediate-axle','output-axle'],
+   SHARED=['support-front','support-back'],
+   SHAFTS=['input','intermediate','output'],
+   OFFSET=SHAFTS.flatMap(id=>['support-front-'+id,'support-back-'+id]),
    STAGES=[
      {id:'stage1',driver:'stage1-driver',driven:'stage1-driven',
        shafts:['input-axle','intermediate-axle']},
@@ -47,13 +50,15 @@
      fail('The two-stage generator supports only spur gears, straight round-hole beams and 7L+ axles.');
    const s1=stage1Driver.pitchRadius+stage1Driven.pitchRadius,
      s2=stage2Driver.pitchRadius+stage2Driven.pitchRadius;
-   if(!Number.isInteger(s1)||!Number.isInteger(s2)||
-     bearing.holes<2+s1+s2)
-     fail('Shaft spacing must be an integer grid and fit in the supporting beams.');
+   const offset=G.halfSpacing(s1)||G.halfSpacing(s2);
+   if(!Number.isSafeInteger(s1*2)||!Number.isSafeInteger(s2*2)||
+     (offset?(!G.offsetBearings.includes(bearing)||!defs.slice(0,4).every(p=>G.offsetGearIds.includes(p.id))):bearing.holes<2+s1+s2))
+     fail('Shaft spacing must fit the shared beams or use exact CAD gears with independent offset bearings.');
    const x0=1,x1=x0+s1,x2=x1+s2;
    return M.validate([
-     place('support-front',bearing.id,0,0),
-     place('support-back',bearing.id,0,6),
+     ...(offset?G.offsetSupports(bearing,[{id:'input',x:x0},{id:'intermediate',x:x1},{id:'output',x:x2}],6):[
+       place('support-front',bearing.id,0,0),
+       place('support-back',bearing.id,0,6)]),
      place('stage1-driver',stage1Driver.id,x0,2),
      place('stage1-driven',stage1Driven.id,x1,2),
      place('stage2-driver',stage2Driver.id,x1,4),
@@ -72,6 +77,7 @@
      return value;
    };
    return {
+     offsetOnly:options.offsetOnly===true,
      targetRatio:number('targetRatio',options.targetRatio??9,.0625,64),
      maxWidth:number('maxWidth',options.maxWidth??11,1,40),
      maxDepth:number('maxDepth',options.maxDepth??6,1,40),
@@ -92,15 +98,19 @@
    if(!Number.isFinite(inputDegrees)||Math.abs(inputDegrees)>3600)
      fail('Driver angle must be between -3600 and 3600 degrees.');
    const placed=M.validate(raw);
-   if(placed.length!==9||new Set(placed.map(p=>p.id)).size!==9||
-     PIECES.some(id=>!placed.some(p=>p.id===id)))
-     fail('Two-stage preflight requires the original nine named mechanism placements.');
+   const offset=placed.length===13, bearingIds=offset?OFFSET:SHARED, expected=[...WORKING,...bearingIds];
+   if(placed.length!==expected.length||expected.some(id=>!placed.some(p=>p.id===id)))
+     fail('Two-stage preflight requires the original nine named placements or thirteen named independent-offset placements.');
+   if(bearingIds.some(id=>{const p=placed.find(p=>p.id===id);return P.byId[p.part]?.kind!=='beam'||!P.byId[p.part].portTypes.every(t=>t==='round');}))
+     fail('Bearing locations require modelled round-hole beams.');
    if(placed.some(p=>P.byId[p.part]?.geometryStatus!=='nominal'))
      fail('Two-stage mechanism analysis requires modelled nominal parts.');
    const part=new Map(placed.map(p=>[p.id,p])),
      full=C.validateAssembly(placed),
      cases=STAGES.map(t=>{
-       const subset=[part.get('support-front'),part.get('support-back'),
+       const selectedSupports=offset?t.shafts.flatMap(id=>{
+         const stem=id.replace('-axle','');return ['support-front-'+stem,'support-back-'+stem];}):SHARED;
+       const subset=[...selectedSupports.map(id=>part.get(id)),
          part.get(t.driver),part.get(t.driven),...t.shafts.map(id=>part.get(id))];
        return {id:t.id,driverId:t.driver,drivenId:t.driven,
          preflight:D.gearPreflight(subset,{driverId:t.driver,inputDegrees})};
@@ -111,6 +121,21 @@
        ...shafts.issues.map(i=>({...i,origin:'axle-check'})),
        ...cases.flatMap(t=>t.preflight.issues.map(i=>({...i,origin:t.id})))
      ];
+   if(offset){
+     if(!WORKING.slice(0,4).every(id=>G.offsetGearIds.includes(part.get(id).part)))fail('Offset experiments require exact CAD-supported gear variants.');
+     for(const stem of SHAFTS){
+       const shaft=part.get(stem+'-axle');
+       for(const side of ['front','back']){
+         const id='support-'+side+'-'+stem,p=part.get(id);
+         if(!G.offsetBearings.includes(P.byId[p.part])||p.along.some((n,i)=>n!==[0,1,0][i])||
+            p.position[0]!==shaft.position[0]||p.position[1]!==shaft.position[1]||
+            p.position[2]!== (side==='front'?0:6))
+           failures.push({code:'OFFSET_SUPPORT_POSITION',origin:'whole-assembly',message:'Independent bearing must remain centred on its own shaft at the prescribed plane.',parts:[id,shaft.id]});
+       }
+     }
+     if(!cases.some(t=>G.halfSpacing(t.preflight.pitch.actualCentreStuds)))
+       failures.push({code:'HALF_STUD_STAGE_REQUIRED',origin:'whole-assembly',message:'An offset experiment requires at least one half-stud pitch-centre stage.',parts:WORKING.slice(0,4)});
+   }
    const keyed=full.mates.filter(m=>m.type==='keyed'),
      stageMates=full.mates.filter(m=>m.type==='gear-pitch'),
      expectedPairs=STAGES.every(t=>stageMates.some(m=>
@@ -155,7 +180,8 @@
      stages:teeth.map((t,i)=>({...t,pitch:cases[i].preflight.pitch,
        nominalStatus:cases[i].preflight.status})),
      ratio:round(ratio),shaftCount:3,gearCount:4,
-     bearingCount:2,axles:shafts.shafts,footprint:G.footprint(placed),
+     bearingCount:bearingIds.length,supportLayout:offset?'external-fixture-offset':'shared-beams',
+     externalFixtureRequired:offset,fixtureNotice:offset?G.offsetNotice:null,axles:shafts.shafts,footprint:G.footprint(placed),
      idealMotion:{
        relation:'Two external straight-spur stages on one keyed intermediate axle.',
        direction:'input and output co-rotate in the shared world axis for two gear meshes',
@@ -178,11 +204,13 @@
        stockRejected:0,spaceRejected:0,nominalRejected:0,searchTruncated:false};
    for(const driver of gears)for(const driven of gears){
      const spacing=driver.pitchRadius+driven.pitchRadius;
-     if(spacing<1||Math.abs(spacing-Math.round(spacing))>EPS)continue;
+     if(spacing<1||!Number.isSafeInteger(spacing*2)||
+       (o.offsetOnly?![driver,driven].every(p=>G.offsetGearIds.includes(p.id)):!Number.isInteger(spacing)))continue;
      pairs.push({driver,driven,spacing,ratio:driven.teeth/driver.teeth});
    }
    stats.eligiblePairs=pairs.length;
    for(const first of pairs)for(const second of pairs){
+     if(o.offsetOnly&&!G.halfSpacing(first.spacing)&&!G.halfSpacing(second.spacing))continue;
      const ratio=first.ratio*second.ratio,
        error=Math.abs(ratio-o.targetRatio)/o.targetRatio;
      if(error*100>RULES.maxRatioErrorPct+EPS)continue;
@@ -202,9 +230,9 @@
      if(o.inventory&&[...gearCounts].some(([id,n])=>(o.inventory.get(id)||0)<n)){
        stats.stockRejected++;continue;
      }
-     for(const bearing of supports){
-       if(bearing.holes<pair.span+2)continue;
-       if(o.inventory&&(o.inventory.get(bearing.id)||0)<2){
+     for(const bearing of o.offsetOnly?G.offsetBearings:supports){
+       if(!o.offsetOnly&&bearing.holes<pair.span+2)continue;
+       if(o.inventory&&(o.inventory.get(bearing.id)||0)<(o.offsetOnly?6:2)){
          stats.stockRejected++;continue;
        }
        for(const axle of axles){
@@ -233,6 +261,7 @@
            ratio:round(pair.ratio),targetRatio:o.targetRatio,
            ratioErrorPct:round(pair.error*100),exactRatio:pair.error<.000001,
            stages:preflight.stages,shaftCount:3,gearCount:4,
+           supportLayout:preflight.supportLayout,externalFixtureRequired:preflight.externalFixtureRequired,fixtureNotice:preflight.fixtureNotice,
            bearingId:bearing.id,axleId:axle.id,
            placements:model,bom,footprint:size,preflight,
            status:'nominal-preflight-pass',physicalVerification:'not-tested',
@@ -247,7 +276,7 @@
        b.footprint.widthStuds*b.footprint.depthStuds*b.footprint.heightStuds||
      a.id.localeCompare(b.id));
    return {
-     schema:SCHEMA,kind:'two-stage-gearbox',targetRatio:o.targetRatio,
+     schema:SCHEMA,kind:'two-stage-gearbox',offsetOnly:o.offsetOnly,targetRatio:o.targetRatio,
      spaceLimitStuds:{width:o.maxWidth,depth:o.maxDepth,height:o.maxHeight},
      stockRestricted:!!o.inventory,stats,
      searchedCandidateCount:results.length,
@@ -271,7 +300,7 @@
      schema:SCHEMA,kind:'two-stage-gearbox',title:p.title,
      ratio:analysis.ratio,targetRatio:result.targetRatio,selectedIndex:index,
      footprint:analysis.footprint,
-     stages:analysis.stages,
+     stages:analysis.stages,supportLayout:analysis.supportLayout,externalFixtureRequired:analysis.externalFixtureRequired,fixtureNotice:analysis.fixtureNotice,
      placements:p.placements.map(x=>M.clean(x)),
      bom:C.billOfMaterials(p.placements),
      preflight:analysis,
