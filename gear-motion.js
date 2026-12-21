@@ -31,7 +31,7 @@
  function envelope(placements){
    const all=placements.map(C.place),
      discs=all.filter(p=>p.def.kind==='gear'),
-     fixed=all.filter(p=>p.def.kind==='beam'||p.def.kind==='frame'),
+     fixed=all.filter(p=>['beam','frame','plate','technic-brick'].includes(p.def.kind)),
      issues=[],gaps=[];
    for(const disc of discs)for(const fixedPart of fixed){
      for(const c of fixedPart.cells){
@@ -76,7 +76,7 @@
      stages=geometry.stages,
      r1=stages[0].driverTeeth/stages[0].drivenTeeth,
      r2=stages[1].driverTeeth/stages[1].drivenTeeth;
-   if(raw.some(p=>p.axis[0]!==0||p.axis[1]!==0||p.axis[2]!==1))
+   if(raw.some(p=>ANGLES[p.id]&&(p.axis[0]!==0||p.axis[1]!==0||p.axis[2]!==1)))
      fail('Only aligned +Z gear and axle axes are supported.');
    const sweep=envelope(raw),
      toothPhase=Tooth.phaseStudy(raw,P.byId,{frames:49,phaseSteps:16});
@@ -90,7 +90,7 @@
      ratios:{stage1Speed:round(r1),stage2Speed:round(r2),
        totalSpeed:round(r1*r2)},
      staticReview:geometry.status,envelope:sweep,toothPhase,
-     supportLayout:geometry.supportLayout,externalFixtureRequired:geometry.externalFixtureRequired,fixtureNotice:geometry.fixtureNotice,
+     supportLayout:geometry.supportLayout,externalFixtureRequired:geometry.externalFixtureRequired,fixtureNotice:geometry.fixtureNotice,frameReview:geometry.frameReview,
      sourceProvenance:'Original nominal gearbox; no proprietary instruction reconstruction.',
      approximateMotion:true,independentToothReview:'not-reviewed',
      physicalClearance:'not-verified',physicalVerification:'not-tested',
@@ -150,7 +150,7 @@
        outputDegrees:pose.outputDegrees
      },
      nominalEnvelope:prepared.envelope,supportLayout:prepared.supportLayout,
-     externalFixtureRequired:prepared.externalFixtureRequired,fixtureNotice:prepared.fixtureNotice,
+     externalFixtureRequired:prepared.externalFixtureRequired,fixtureNotice:prepared.fixtureNotice,frameReview:prepared.frameReview,
      staticGeometryStatus:prepared.staticReview,
      sampledToothInterference:prepared.toothPhase,
      dynamicCollisionSimulation:'sampled-2d-nominal-polygon-overlap-only',

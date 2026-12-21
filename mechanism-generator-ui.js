@@ -29,6 +29,10 @@
  function controls(){
    ratio.disabled=kind.value==='supported-axle';
    if(offset)offset.disabled=kind.value==='supported-axle';
+   if(offset?.value==='studded-frame'&&kind.value!=='supported-axle'){
+     if(Number(height.value)<(kind.value==='two-stage-gearbox'?10:6))height.value=kind.value==='two-stage-gearbox'?'10':'6';
+     if(Number(width.value)<(kind.value==='two-stage-gearbox'?16:10))width.value=kind.value==='two-stage-gearbox'?'16':'10';
+   }
    reviewButton.disabled=kind.value!=='two-stage-gearbox';
    if(kind.value==='two-stage-gearbox'){
      if(Number(height.value)<7)height.value='8';
@@ -49,7 +53,7 @@
      maxWidth:number(width,'maximum width'),
      maxDepth:number(depth,'maximum depth'),
      maxHeight:number(height,'maximum height'),
-     availableParts:stock.value,offsetOnly:offset?.value==='half-stud'&&kind.value!=='supported-axle'
+     availableParts:stock.value,offsetOnly:offset?.value==='half-stud'&&kind.value!=='supported-axle',connectedFrameOnly:offset?.value==='studded-frame'&&kind.value!=='supported-axle'
    };
  }
  function show(list){
@@ -81,6 +85,7 @@
        'One keyed element, two axial round supports.';
      card.append(el('p',description,'technique-meta'));
      if(model.externalFixtureRequired)card.append(el('p',model.fixtureNotice,'drivetrain-issue'));
+     if(model.frameReview)card.append(el('p',model.frameReview.twoStudJoints+' multi-stud stationary joints · '+model.frameReview.studContacts+' nominal stud contacts · '+model.fixtureNotice,'note'));
      card.append(el('p','Footprint '+model.footprint.widthStuds+' × '+
        model.footprint.depthStuds+' × '+model.footprint.heightStuds+
        ' studs · '+model.placements.length+' pieces','technique-meta'));
@@ -151,8 +156,9 @@
        'Original gearbox nominal checks passed':'Gearbox layout needs review'));
      reviewOutput.append(el('p',report.ratio+':1 combined nominal reduction · '+
        report.gearCount+' gears · '+report.shaftCount+' shafts · '+
-       report.bearingCount+' bearing beams.','technique-meta'));
+       report.bearingCount+' bearing supports.','technique-meta'));
      if(report.externalFixtureRequired)reviewOutput.append(el('p',report.fixtureNotice,'drivetrain-issue'));
+     if(report.frameReview)reviewOutput.append(el('p',report.frameReview.status.replaceAll('-',' ')+' · '+report.frameReview.twoStudJoints+' multi-stud joints. '+report.fixtureNotice,'note'));
      reviewOutput.append(el('p','Ideal 360° input → '+report.idealMotion.sampleAngles[5].outputDegrees+
        '° output; rotating teeth and physical clearance are not simulated.','note'));
      for(const issue of report.issues.slice(0,15))

@@ -65,7 +65,7 @@
    const linked=assembly.validation.mates.filter(m=>m.shaft===shaft.id);
    const keyed=linked.filter(m=>m.type==='keyed').map(m=>assembly.byId.get(m.host)).filter(Boolean),
      roundHosts=linked.filter(m=>m.type==='free-rotation').map(m=>assembly.byId.get(m.host))
-       .filter(p=>p&&(p.def.kind==='beam'||p.def.kind==='frame'));
+       .filter(p=>p&&(p.def.kind==='beam'||p.def.kind==='frame'||p.def.kind==='technic-brick'));
    const centre=keyed[0]?.position||shaft.position,
      relative=p=>round(dot(sub(p.position,centre),shaft.axis)),
      unique=[...new Map(roundHosts.map(p=>[p.id,p])).values()],

@@ -131,6 +131,17 @@ if(process.env.LDRAW_GEAR_BUNDLE_DIR){
    assert.equal(r.sourceProfile.denseMeshOverlapFrames,0);
    assert.equal(r.sourceProfile.resolutionDisagreementFrames,0);
  }
+ for(const [a,b,spacing,frames] of halfPairs){
+   const ratio=(P.byId[b].teeth/P.byId[a].teeth)**2;
+   const p=S.generate({connectedFrameOnly:true,targetRatio:ratio,maxWidth:16,maxHeight:10,maxDepth:8}).proposals[0].placements;
+   const r=M.compareGearbox(p,real);
+   assert.equal(r.supportLayout,'studded-frame-offset');
+   assert.equal(r.externalFixtureRequired,false);
+   assert.deepEqual(r.stages.map(s=>s.centreDistanceStuds),[spacing,spacing]);
+   assert.equal(r.sourceProfile.denseTotalFrameComparisons,frames);
+   assert.equal(r.sourceProfile.denseMeshOverlapFrames,0);
+ }
+ console.log('PASS existing LDraw: three interconnected studded-frame compound prototypes, 678 dense CAD samples, zero warnings.');
  console.log('PASS existing LDraw: three repeated half-stud pairs, 678 dense samples, zero sampled overlaps (external fixture unverified).');
  console.log('PASS existing LDraw 2026-11: four meshes, seven unordered integer-grid repeated-pair examples (2,270 dense stage frames), and capped high-speed 40T input test.');
 }

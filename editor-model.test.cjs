@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const M=require('./editor-model.js'),C=require('./connections.js'),P=require('./parts.js');
-assert.equal(M.nominal.length,40);assert.equal(M.placeable.length,42);
+assert.equal(M.nominal.length,48);assert.equal(M.placeable.length,50);
 for(const def of M.placeable){
  const mesh=M.mesh(def);assert(mesh.positions.length>0);assert.equal(mesh.positions.length,mesh.normals.length);
  assert.equal(mesh.positions.length%9,0);assert(mesh.positions.every(Number.isFinite));assert(mesh.normals.every(Number.isFinite));
@@ -26,4 +26,4 @@ const parts=[a,b2,pin2,{...pin2,id:'p2',colour_key:'rb:1',position:[6,0,.5]}],s=
 assert(s.result.validation.ok);assert.equal(s.parts.length,3);assert.equal(s.parts.find(p=>p.id==='32524').quantity,2);
 assert.deepEqual(M.restore(s),parts);assert.equal(M.restore({kind:'custom',parameters:{mode:'beam'}}),null);
 assert.equal(M.snapshot([]),null);assert(M.bounds(parts).size.every(v=>v>0));
-console.log('PASS all 42 meshes; half-stud placement, cardinal rotations, snap geometry, compatible holes, validation, bounds, coloured BOM, snapshot/restore and limits.');
+console.log('PASS all 50 meshes; half-stud placement, cardinal rotations, snap geometry, compatible holes, validation, bounds, coloured BOM, snapshot/restore and limits.');

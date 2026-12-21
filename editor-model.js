@@ -192,7 +192,17 @@
    }
    const round=t=>circle(t,.30),crossHole=t=>circle(t,crossRadius(t,.30));
    const square=t=>circle(t,Math.min(.5/Math.max(.000001,Math.abs(Math.cos(t))),.5/Math.max(.000001,Math.abs(Math.sin(t)))));
-   if(def.kind==='beam'){
+   if(def.kind==='technic-brick'){
+     const half=def.holeXs.length===1?1:.5;
+     for(const x of def.holeXs){
+       const outer=t=>{const c=Math.cos(t),s=Math.sin(t);return circle(t,Math.min(half/Math.max(1e-8,Math.abs(c)),(s>=0?.5:.7)/Math.max(1e-8,Math.abs(s))));};
+       ring(x,outer,round,.5);
+     }
+     for(const x of def.studXs)ring(x,t=>circle(t,.3),t=>circle(t,.22),.09,{cy:.59,direction:Y});
+   }else if(def.kind==='plate'){
+     box([(def.length-1)/2,-.2,(def.width-1)/2],[def.length/2,.2,def.width/2]);
+     for(let x=0;x<def.length;x++)for(let z=0;z<def.width;z++)ring(x,t=>circle(t,.3),t=>circle(t,.001),.09,{cy:.09,cz:z,direction:Y});
+   }else if(def.kind==='beam'){
      for(let i=0;i<def.holes;i++){
        const outer=t=>{const x=Math.cos(t),y=Math.sin(t);const rounded=(i===0&&x<0)||(i===def.holes-1&&x>0);const r=rounded?.47:Math.min(.5/Math.max(.000001,Math.abs(x)),.47/Math.max(.000001,Math.abs(y)));return circle(t,r);};
        const inner=t=>circle(t,def.portTypes[i]==='cross'?crossRadius(t,.30):.30);

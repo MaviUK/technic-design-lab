@@ -154,12 +154,13 @@
      result:count?'model-overlap-detected':'no-overlap-in-sampled-model'};
  }
  function twoStageLayout(placements){
-   if(!Array.isArray(placements)||![9,13].includes(placements.length))return null;
-   const ids=new Set(placements.map(p=>p?.id)),offset=placements.length===13;
+   if(!Array.isArray(placements)||![9,13,17].includes(placements.length))return null;
+   const ids=new Set(placements.map(p=>p?.id)),offset=placements.length!==9,connected=placements.length===17;
    const working=['stage1-driver','stage1-driven','stage2-driver','stage2-driven','input-axle','intermediate-axle','output-axle'];
    const supports=offset?['input','intermediate','output'].flatMap(id=>['support-front-'+id,'support-back-'+id]):['support-front','support-back'];
-   return ids.size===placements.length&&[...working,...supports].every(id=>ids.has(id))?
-     (offset?'external-fixture-offset':'shared-beams'):null;
+   const frame=connected?['frame-cross-front','frame-cross-back','frame-rail-left','frame-rail-right']:[];
+   return ids.size===placements.length&&[...working,...supports,...frame].every(id=>ids.has(id))?
+     (connected?'studded-frame-offset':offset?'external-fixture-offset':'shared-beams'):null;
  }
  function phaseStudy(placements,byId,options={}){
    if(!twoStageLayout(placements)||

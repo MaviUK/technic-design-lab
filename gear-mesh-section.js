@@ -210,7 +210,7 @@
    const sum=k=>stages.reduce((s,v)=>s+v[k],0);
    return {
      schema:SCHEMA,release:RELEASE,supportLayout:T.twoStageLayout(placements),externalFixtureRequired:placements.length===13,
-     fixtureNotice:placements.length===13?'Independent offset bearings require an external, unmodelled rigid fixture. Gear section review does not check that fixture.':null,sourceUnit:'20 LDU = 1 stud',
+     fixtureNotice:placements.length===13?'Independent offset bearings require an external, unmodelled rigid fixture. Gear section review does not check that fixture.':placements.length===17?'Nominal connected frame; gear section review does not establish structural rigidity or physical fit.':null,sourceUnit:'20 LDU = 1 stud',
      method:'outer radial polygons from triangle-plane intersections; holes and internal surfaces not solid-tested',
      axialOffsetsStuds:[...OFFSETS],radialSamples:[COARSE,FINE],shoulderOffsetsStuds:[...SHOULDER_OFFSETS],phasesDegrees:phase.phasesDegrees,
      parts:parts.map(({sections,...part})=>({...part,slices:sections.map(({polygon,radii,...summary})=>summary)})),

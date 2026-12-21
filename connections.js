@@ -51,22 +51,35 @@
   // Source-geometry centres are often offset from whole studs after bounding-box
   // centring. Sub-stud coordinates are allowed only for visual-only pieces.
   const visualPosition=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<10000);
-  const pos=check(raw.position,'position (use half-stud increments for engineered pieces)',def.kind==='ldraw'?visualPosition:validPosition);
+  const studdedPosition=p=>visualPosition(p)&&p.every(n=>near(n*10,Math.round(n*10)));
+  const pos=check(raw.position,'position (half-stud grid, tenth-stud grid for studded parts)',def.kind==='ldraw'?visualPosition:['plate','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
   const axis=check(raw.axis??Z,'axis (signed cardinal vector)',cardinal);
   const along=check(raw.along??(def.kind==='beam'?X:defaultAlong(axis)),'part direction',cardinal);
   if(dot(along,axis)!==0)throw Error('Part direction and primary axis must be perpendicular');
   const across=cross(axis,along);
   const vector=v=>add(add(mul(along,v[0]),mul(across,v[1])),mul(axis,v[2]));
   const world=v=>add(pos,vector(v));
-  const out={id:raw.id,part:def.id,def,position:pos,axis,along,ports:[],candidatePorts:[],candidateInterfaces:[],cells:[],rod:null};
+  const out={id:raw.id,part:def.id,def,position:pos,axis,along,ports:[],studs:[],sockets:[],candidatePorts:[],candidateInterfaces:[],cells:[],rod:null};
   function localBox(center,half){return makeBox(world(center),[0,1,2].map(i=>Math.abs(along[i])*half[0]+Math.abs(across[i])*half[1]+Math.abs(axis[i])*half[2]));}
-  function port(center,localAxis,type,depth=1,half=[.5,.5,.5],radial=null){
+  function port(center,localAxis,type,depth=1,half=[.5,.5,.5],radial=null,boxCenter=center){
     const index=out.ports.length,globalCenter=world(center),globalAxis=vector(localAxis);
     const p={id:raw.id+':'+index,index,owner:raw.id,type,center:globalCenter,axis:globalAxis,depth,localCenter:[...center],localAxis:[...localAxis]};
-    out.ports.push(p);out.cells.push({port:p,box:localBox(center,half),...(radial?{radial:{...radial,center:globalCenter,axis:globalAxis}}:{})});
+    out.ports.push(p);out.cells.push({port:p,box:localBox(boxCenter,half),...(radial?{radial:{...radial,center:globalCenter,axis:globalAxis}}:{})});
   }
   function body(center,half,radial=null){out.cells.push({port:null,box:localBox(center,half),...(radial?{radial:{...radial,center:world(center),axis}}:{})});}
-  if(def.kind==='beam'){
+  function clutch(x,z,top,bottom){
+    const normal=vector(Y),i=out.studs.length;
+    out.studs.push({id:raw.id+':stud:'+i,center:world([x,top,z]),normal});
+    out.sockets.push({id:raw.id+':socket:'+i,center:world([x,bottom,z]),normal});
+  }
+  if(def.kind==='technic-brick'){
+    for(const x of def.holeXs)port([x,0,0],Z,'round',1,[def.holeXs.length===1?1:.5,.6,.5],null,[x,-.1,0]);
+    for(const x of def.studXs)clutch(x,0,.5,-.7);
+  }else if(def.kind==='plate'){
+    for(let x=0;x<def.length;x++)for(let z=0;z<def.width;z++){
+      body([x,-.2,z],[.5,.2,.5]);clutch(x,z,0,-.4);
+    }
+  }else if(def.kind==='beam'){
     for(let i=0;i<def.holes;i++)port([i,0,0],Z,def.portTypes[i]);
   }else if(def.kind==='frame'){
     for(const p of def.ports)port(p.center,p.axis,p.type,p.depth);
@@ -157,6 +170,18 @@
       const j=axisIndex(p.axis),offsets=engaged.map(v=>v.center[j]-p.position[j]);
       if(engaged.length!==2||new Set(engaged.map(x=>x.owner)).size!==2||!offsets.some(x=>near(x,-.5))||!offsets.some(x=>near(x,.5)))error('PIN_NOT_SEATED',p.id+' must join two distinct adjacent round holes, one on each half',[p.id]);
     }else if(engaged.length===0)error('AXLE_UNSUPPORTED',p.id+' has no fully engaged bore',[p.id]);
+  }
+  // Stud-to-socket contact uses coincident nominal mating planes and matched
+  // normal directions. It is topology, not a clutch strength/solid-fit test.
+  const usedStud=new Set(),usedSocket=new Set();
+  for(const lower of parts)for(const upper of parts){
+    if(lower===upper||!lower.studs.length||!upper.sockets.length)continue;
+    for(const a of lower.studs)for(const b of upper.sockets){
+      if(dot(a.normal,b.normal)!==1||!a.center.every((n,i)=>near(n,b.center[i])))continue;
+      if(usedStud.has(a.id)||usedSocket.has(b.id)){error('STUD_OCCUPIED','Duplicate nominal stud or socket contact',[lower.id,upper.id]);continue;}
+      usedStud.add(a.id);usedSocket.add(b.id);
+      mates.push({shaft:lower.id,host:upper.id,type:'stud-clutch',stud:a.id,socket:b.id,center:a.center});link(lower.id,upper.id);
+    }
   }
   const components=[],seen=new Set();
   for(const id of ids){if(seen.has(id))continue;const component=[],q=[id];seen.add(id);while(q.length){const cur=q.pop();component.push(cur);for(const next of edges.get(cur))if(!seen.has(next)){q.push(next);seen.add(next);}}components.push(component);}

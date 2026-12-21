@@ -49,7 +49,15 @@
     {id:'3743',kind:'rack',name:'4L steering gear rack',length:4,geometryStatus:'preview',source:bricklink('3743')},
     {id:'32005b',kind:'link',name:'6L steering link with stoppers',length:6,geometryStatus:'preview',source:bricklink('32005b')}
   ];
-  const catalog=[...gears,...beams,
+  // Original nominal studded bearing geometry, not source CAD meshes.
+  // Local X = first stud or centred hole, Y up, Z hole direction.
+  const studded=[
+    {id:'3700',kind:'technic-brick',name:'Technic 1×2 brick, single central hole',holeXs:[0],studXs:[-.5,.5],source:'https://library.ldraw.org/parts/6755'},
+    {id:'32000',kind:'technic-brick',name:'Technic 1×2 brick, two stud-aligned holes',holeXs:[0,1],studXs:[0,1],source:'https://library.ldraw.org/parts/5489'},
+    ...[['3034',8,2,'4321'],['3832',10,2,'7216'],['2445',12,2,'2423'],['4282',16,2,'8476'],['3666',6,1,null],['4477',10,1,'8805']]
+      .map(([id,length,width,ref])=>({id,kind:'plate',name:'Plate '+width+' × '+length,length,width,source:ref?'https://library.ldraw.org/parts/'+ref:'https://library.ldraw.org/parts/list?tableSearch='+id+'.dat'}))
+  ].map(p=>({...p,geometryStatus:'nominal'}));
+  const catalog=[...gears,...beams,...studded,
     {id:'60483',kind:'beam',name:'2-hole liftarm (round + cross)',holes:2,portTypes:['round','cross'],geometryStatus:'nominal',source:source.mixed},
     frame('64179',7,5,'https://library.ldraw.org/parts/11590'),
     frame('39794',11,7,'https://library.ldraw.org/parts/7472'),
@@ -59,7 +67,7 @@
     {id:'3713',kind:'bush',name:'Full axle bush (1L)',length:1,portTypes:['cross'],geometryStatus:'nominal',source:source.bush},
     ...wheels,...tyres,...suspension,...previews
   ];
-  for(const p of catalog){if(p.portTypes)Object.freeze(p.portTypes);if(p.ports){for(const x of p.ports){Object.freeze(x.center);Object.freeze(x.axis);Object.freeze(x);}Object.freeze(p.ports);}if(p.fits)Object.freeze(p.fits);Object.freeze(p);}
+  for(const p of catalog){if(p.holeXs)Object.freeze(p.holeXs);if(p.studXs)Object.freeze(p.studXs);if(p.portTypes)Object.freeze(p.portTypes);if(p.ports){for(const x of p.ports){Object.freeze(x.center);Object.freeze(x.axis);Object.freeze(x);}Object.freeze(p.ports);}if(p.fits)Object.freeze(p.fits);Object.freeze(p);}
   Object.freeze(catalog);
   // Source-geometry parts are registered only after their LDraw mesh has been
   // fetched and parsed. They deliberately have no mechanically verified ports.

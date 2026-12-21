@@ -40,23 +40,27 @@
  const fail=s=>{throw Error(s);};
  const round=n=>Math.round(n*1000000)/1000000;
  const place=(id,part,x,z)=>M.clean({id,part,position:[x,0,z],axis:AXIS,along:ALONG});
- function build({stage1Driver,stage1Driven,stage2Driver,stage2Driven,bearing,axle}){
+ function build({stage1Driver,stage1Driven,stage2Driver,stage2Driven,bearing,axle,connectedFrameOnly=false}){
    const defs=[stage1Driver,stage1Driven,stage2Driver,stage2Driven,bearing,axle];
    if(defs.some(p=>!p||p.geometryStatus!=='nominal'))
      fail('Use modelled nominal parts only.');
    if([stage1Driver,stage1Driven,stage2Driver,stage2Driven].some(p=>p.kind!=='gear'||p.profile!=='spur')||
-     bearing.kind!=='beam'||bearing.portTypes.some(t=>t!=='round')||
+     (connectedFrameOnly?bearing.kind!=='plate':bearing.kind!=='beam'||bearing.portTypes.some(t=>t!=='round'))||
      axle.kind!=='axle'||axle.length<7)
      fail('The two-stage generator supports only spur gears, straight round-hole beams and 7L+ axles.');
    const s1=stage1Driver.pitchRadius+stage1Driven.pitchRadius,
      s2=stage2Driver.pitchRadius+stage2Driven.pitchRadius;
    const offset=G.halfSpacing(s1)||G.halfSpacing(s2);
    if(!Number.isSafeInteger(s1*2)||!Number.isSafeInteger(s2*2)||
-     (offset?(!G.offsetBearings.includes(bearing)||!defs.slice(0,4).every(p=>G.offsetGearIds.includes(p.id))):bearing.holes<2+s1+s2))
+     (offset?((!connectedFrameOnly&&!G.offsetBearings.includes(bearing))||!defs.slice(0,4).every(p=>G.offsetGearIds.includes(p.id))):bearing.holes<2+s1+s2))
      fail('Shaft spacing must fit the shared beams or use exact CAD gears with independent offset bearings.');
    const x0=1,x1=x0+s1,x2=x1+s2;
+   const frame=connectedFrameOnly?G.studdedFrame([{id:'input',x:x0,radius:stage1Driver.radius},
+     {id:'intermediate',x:x1,radius:Math.max(stage1Driven.radius,stage2Driver.radius)},
+     {id:'output',x:x2,radius:stage2Driven.radius}],6,bearing.id):null;
+   if(connectedFrameOnly&&(!offset||!frame))return null;
    return M.validate([
-     ...(offset?G.offsetSupports(bearing,[{id:'input',x:x0},{id:'intermediate',x:x1},{id:'output',x:x2}],6):[
+     ...(connectedFrameOnly?frame:offset?G.offsetSupports(bearing,[{id:'input',x:x0},{id:'intermediate',x:x1},{id:'output',x:x2}],6):[
        place('support-front',bearing.id,0,0),
        place('support-back',bearing.id,0,6)]),
      place('stage1-driver',stage1Driver.id,x0,2),
@@ -77,7 +81,7 @@
      return value;
    };
    return {
-     offsetOnly:options.offsetOnly===true,
+     connectedFrameOnly:options.connectedFrameOnly===true,offsetOnly:options.offsetOnly===true||options.connectedFrameOnly===true,
      targetRatio:number('targetRatio',options.targetRatio??9,.0625,64),
      maxWidth:number('maxWidth',options.maxWidth??11,1,40),
      maxDepth:number('maxDepth',options.maxDepth??6,1,40),
@@ -98,10 +102,11 @@
    if(!Number.isFinite(inputDegrees)||Math.abs(inputDegrees)>3600)
      fail('Driver angle must be between -3600 and 3600 degrees.');
    const placed=M.validate(raw);
-   const offset=placed.length===13, bearingIds=offset?OFFSET:SHARED, expected=[...WORKING,...bearingIds];
+   const connected=placed.length===17,offset=placed.length===13||connected,bearingIds=offset?OFFSET:SHARED,
+     expected=[...WORKING,...bearingIds,...(connected?G.frameIds:[])];
    if(placed.length!==expected.length||expected.some(id=>!placed.some(p=>p.id===id)))
-     fail('Two-stage preflight requires the original nine named placements or thirteen named independent-offset placements.');
-   if(bearingIds.some(id=>{const p=placed.find(p=>p.id===id);return P.byId[p.part]?.kind!=='beam'||!P.byId[p.part].portTypes.every(t=>t==='round');}))
+     fail('Two-stage preflight requires the original nine named placements or thirteen named independent-offset or seventeen named studded-frame placements.');
+   if(bearingIds.some(id=>{const p=placed.find(p=>p.id===id);return connected?P.byId[p.part]?.kind!=='technic-brick':P.byId[p.part]?.kind!=='beam'||!P.byId[p.part].portTypes.every(t=>t==='round');}))
      fail('Bearing locations require modelled round-hole beams.');
    if(placed.some(p=>P.byId[p.part]?.geometryStatus!=='nominal'))
      fail('Two-stage mechanism analysis requires modelled nominal parts.');
@@ -127,15 +132,18 @@
        const shaft=part.get(stem+'-axle');
        for(const side of ['front','back']){
          const id='support-'+side+'-'+stem,p=part.get(id);
-         if(!G.offsetBearings.includes(P.byId[p.part])||p.along.some((n,i)=>n!==[0,1,0][i])||
-            p.position[0]!==shaft.position[0]||p.position[1]!==shaft.position[1]||
-            p.position[2]!== (side==='front'?0:6))
+         const correct=connected?full.mates.some(m=>m.type==='free-rotation'&&m.shaft===shaft.id&&m.host===id)&&
+           p.position[2]===(side==='front'?0:6):
+           G.offsetBearings.includes(P.byId[p.part])&&p.along.every((n,i)=>n===[0,1,0][i])&&p.position[0]===shaft.position[0]&&p.position[1]===shaft.position[1]&&p.position[2]===(side==='front'?0:6);
+         if(!correct)
            failures.push({code:'OFFSET_SUPPORT_POSITION',origin:'whole-assembly',message:'Independent bearing must remain centred on its own shaft at the prescribed plane.',parts:[id,shaft.id]});
        }
      }
      if(!cases.some(t=>G.halfSpacing(t.preflight.pitch.actualCentreStuds)))
        failures.push({code:'HALF_STUD_STAGE_REQUIRED',origin:'whole-assembly',message:'An offset experiment requires at least one half-stud pitch-centre stage.',parts:WORKING.slice(0,4)});
    }
+   const frameCheck=connected?G.frameReview(placed):null;
+   if(frameCheck)failures.push(...frameCheck.issues.map(i=>({...i,origin:'stationary-frame'})));
    const keyed=full.mates.filter(m=>m.type==='keyed'),
      stageMates=full.mates.filter(m=>m.type==='gear-pitch'),
      expectedPairs=STAGES.every(t=>stageMates.some(m=>
@@ -156,7 +164,7 @@
      failures.push({code:'COMPOUND_SHAFT_WRONG_GEARS',origin:'whole-assembly',
        message:'The intermediate axle must connect the first driven and second driver gears.',
        parts:['intermediate-axle','stage1-driven','stage2-driver']});
-   if(placed.some(p=>p.axis.some((v,i)=>v!==AXIS[i])))
+   if(placed.some(p=>!G.frameIds.includes(p.id)&&p.axis.some((v,i)=>v!==AXIS[i])))
      failures.push({code:'ORIENTATION_OUT_OF_SCOPE',origin:'whole-assembly',
        message:'Only common-direction parallel vertical shaft axes are checked in this two-stage prototype.',
        parts:['input-axle','intermediate-axle','output-axle']});
@@ -180,8 +188,8 @@
      stages:teeth.map((t,i)=>({...t,pitch:cases[i].preflight.pitch,
        nominalStatus:cases[i].preflight.status})),
      ratio:round(ratio),shaftCount:3,gearCount:4,
-     bearingCount:bearingIds.length,supportLayout:offset?'external-fixture-offset':'shared-beams',
-     externalFixtureRequired:offset,fixtureNotice:offset?G.offsetNotice:null,axles:shafts.shafts,footprint:G.footprint(placed),
+     bearingCount:bearingIds.length,supportLayout:connected?'studded-frame-offset':offset?'external-fixture-offset':'shared-beams',
+     externalFixtureRequired:offset&&!connected,fixtureNotice:connected?G.studdedNotice:offset?G.offsetNotice:null,frameReview:frameCheck,axles:shafts.shafts,footprint:G.footprint(placed),
      idealMotion:{
        relation:'Two external straight-spur stages on one keyed intermediate axle.',
        direction:'input and output co-rotate in the shared world axis for two gear meshes',
@@ -230,9 +238,9 @@
      if(o.inventory&&[...gearCounts].some(([id,n])=>(o.inventory.get(id)||0)<n)){
        stats.stockRejected++;continue;
      }
-     for(const bearing of o.offsetOnly?G.offsetBearings:supports){
+     for(const bearing of o.connectedFrameOnly?G.plateChoices:o.offsetOnly?G.offsetBearings:supports){
        if(!o.offsetOnly&&bearing.holes<pair.span+2)continue;
-       if(o.inventory&&(o.inventory.get(bearing.id)||0)<(o.offsetOnly?6:2)){
+       if(o.inventory&&(o.inventory.get(bearing.id)||0)<(o.connectedFrameOnly?2:o.offsetOnly?6:2)){
          stats.stockRejected++;continue;
        }
        for(const axle of axles){
@@ -243,8 +251,9 @@
            stats.searchTruncated=true;break outer;
          }
          const model=build({stage1Driver:first.driver,stage1Driven:first.driven,
-           stage2Driver:second.driver,stage2Driven:second.driven,bearing,axle});
+           stage2Driver:second.driver,stage2Driven:second.driven,bearing,axle,connectedFrameOnly:o.connectedFrameOnly});
          stats.layoutsChecked++;
+         if(!model){stats.nominalRejected++;continue;}
          const size=G.footprint(model);
          if(!within(size,o)){stats.spaceRejected++;continue;}
          const bom=C.billOfMaterials(model);
@@ -261,7 +270,7 @@
            ratio:round(pair.ratio),targetRatio:o.targetRatio,
            ratioErrorPct:round(pair.error*100),exactRatio:pair.error<.000001,
            stages:preflight.stages,shaftCount:3,gearCount:4,
-           supportLayout:preflight.supportLayout,externalFixtureRequired:preflight.externalFixtureRequired,fixtureNotice:preflight.fixtureNotice,
+           supportLayout:preflight.supportLayout,externalFixtureRequired:preflight.externalFixtureRequired,fixtureNotice:preflight.fixtureNotice,frameReview:preflight.frameReview,
            bearingId:bearing.id,axleId:axle.id,
            placements:model,bom,footprint:size,preflight,
            status:'nominal-preflight-pass',physicalVerification:'not-tested',
@@ -276,7 +285,7 @@
        b.footprint.widthStuds*b.footprint.depthStuds*b.footprint.heightStuds||
      a.id.localeCompare(b.id));
    return {
-     schema:SCHEMA,kind:'two-stage-gearbox',offsetOnly:o.offsetOnly,targetRatio:o.targetRatio,
+     schema:SCHEMA,kind:'two-stage-gearbox',offsetOnly:o.offsetOnly,connectedFrameOnly:o.connectedFrameOnly,targetRatio:o.targetRatio,
      spaceLimitStuds:{width:o.maxWidth,depth:o.maxDepth,height:o.maxHeight},
      stockRestricted:!!o.inventory,stats,
      searchedCandidateCount:results.length,
@@ -300,7 +309,7 @@
      schema:SCHEMA,kind:'two-stage-gearbox',title:p.title,
      ratio:analysis.ratio,targetRatio:result.targetRatio,selectedIndex:index,
      footprint:analysis.footprint,
-     stages:analysis.stages,supportLayout:analysis.supportLayout,externalFixtureRequired:analysis.externalFixtureRequired,fixtureNotice:analysis.fixtureNotice,
+     stages:analysis.stages,supportLayout:analysis.supportLayout,externalFixtureRequired:analysis.externalFixtureRequired,fixtureNotice:analysis.fixtureNotice,frameReview:analysis.frameReview,
      placements:p.placements.map(x=>M.clean(x)),
      bom:C.billOfMaterials(p.placements),
      preflight:analysis,
