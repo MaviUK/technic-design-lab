@@ -17,7 +17,7 @@ r.setMeshOverrides(T.previewMeshes());
 r.setScene([gear],null,()=>[.85,.45,.12]);
 while(queued.length)queued.shift()();
 assert.equal(r.mode,'software');
-assert.equal(r.setAnimatedFrame instanceof Function,true);
+assert.equal(typeof r.setAnimatedFrame,'function');
 const pose=T.poseWithPhase(
  {placements:[gear],status:'nominal-render-pose-only'},
  {schema:T.schema,phaseOffsets:{intermediateDegrees:7.5,outputDegrees:5}});
