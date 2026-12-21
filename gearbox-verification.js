@@ -1,4 +1,4 @@
-/* v0.45: one evidence snapshot, never a physical buildability decision.
+/* v0.47: one evidence snapshot, never a physical buildability decision.
  * Recompute existing reviewers from canonical original placements.
  * CAD reference geometry is optional; no measurement claims or data writes.
  */
@@ -10,17 +10,18 @@
    local?require('./gear-motion'):root.TechnicGearMotion,
    local?require('./assembly-sequence'):root.TechnicAssemblySequence,
    local?require('./gear-mesh-section'):root.TechnicGearMeshSection,
-   local?require('./gearbox-measurement-evidence'):root.TechnicGearboxMeasurementEvidence);
+   local?require('./gearbox-measurement-evidence'):root.TechnicGearboxMeasurementEvidence,
+   local?require('./cad-axial-envelope'):root.TechnicCadAxialEnvelope);
  if(local)module.exports=api;else root.TechnicGearboxVerification=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh,Physical){
+})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh,Physical,CadAxial){
  'use strict';
  const schema='technic-gearbox-evidence-review-v1',maxParts=30;
  const scope='Evidence snapshot for an original compound gearbox. Each check has its own assumptions; no combined pass score, physical certification, automatic buildability promotion or public learning.';
- function analyse(raw,{cadRequested=false,meshes=null,axialWorksheet=null,gearWorksheet=null}={}){
+ function analyse(raw,{cadRequested=false,meshes=null,axialCadRequested=false,axialMeshes=null,axialWorksheet=null,gearWorksheet=null}={}){
    if(!Array.isArray(raw)||raw.length<9||raw.length>maxParts)throw Error('Load an original two-stage gearbox with 9–30 nominal placements.');
-   if(typeof cadRequested!=='boolean')throw Error('Invalid CAD request setting.');
+   if(typeof cadRequested!=='boolean'||typeof axialCadRequested!=='boolean')throw Error('Invalid CAD request setting.');
    const placements=M.validate(raw),preflight=S.review(placements),ok=preflight.status==='nominal-preflight-pass',
-     evidence={preflight,axialRange:null,motion:null,assembly:null,cadSections:null},
+     evidence={preflight,axialRange:null,motion:null,assembly:null,cadSections:null,cadAxialEnvelopes:null},
      checks=[],add=(id,title,status,detail)=>checks.push({id,title,status,detail}),
      skip=(id,title)=>add(id,title,'not-run','Withheld because the original static geometry did not pass.'),
      frame=preflight.frameReview,stack=preflight.axialReview;
@@ -73,6 +74,22 @@
        }
      }
    }
+   let axialCadIds=[],axialCadAvailable=false;
+   if(!ok)skip('cad-axial','LDraw CAD axial side-face envelopes');
+   else if(!(stack?.runningClearanceStuds>0))add('cad-axial','LDraw CAD axial side-face envelopes','not-run','Requires a positive-clearance retaining stack.');
+   else{
+     axialCadIds=CadAxial.requiredIds(placements);
+     axialCadAvailable=axialCadIds.some(id=>CadAxial.supportedIds.includes(id));
+     if(!axialCadAvailable)add('cad-axial','LDraw CAD axial side-face envelopes','unavailable','No supported exact CAD variants in this stack.');
+     else if(!axialCadRequested)add('cad-axial','LDraw CAD axial side-face envelopes','not-run','Optional: screen gear, bush and axle reference envelopes across the full conditional travel; missing exact CAD variants remain unchecked.');
+     else try{
+       const r=evidence.cadAxialEnvelopes=CadAxial.analyse(placements,axialMeshes),n=r.counts;
+       add('cad-axial','LDraw CAD axial side-face envelopes',
+         n.overlapWarnings||n.extentOverhangWarnings?'warning':!n.checkedPairs&&!n.extentChecks?'unavailable':r.missing.length||n.possibleContacts?'limited':'screened-no-warning',
+         n.checkedPairs+' non-intended CAD envelope pairs checked; '+n.uncheckedPairs+' unchecked; '+n.overlapWarnings+' possible overlap(s), '+n.possibleContacts+' possible contact(s). '+n.extentChecks+' axle-host extent checks; '+n.extentOverhangWarnings+' possible overhang(s). '+
+         (r.missing.length?'Exact CAD missing/unvalidated: '+r.missing.map(m=>m.id).join(', ')+'. ':'')+'Conservative continuous travel, not solid collision or bore fit.');
+     }catch(e){add('cad-axial','LDraw CAD axial side-face envelopes','unavailable','CAD axial review could not run: '+String(e.message).slice(0,180));}
+   }
    if(!ok)skip('assembly','Nominal assembly sequence');
    else{
      const r=evidence.assembly=A.analyse(placements,{externalFixtureRequired:preflight.externalFixtureRequired});
@@ -83,10 +100,10 @@
    const physical=Physical.review(placements,{axialWorksheet,gearWorksheet,meshes});
    evidence.physicalMeasurements={axial:physical.axial,gear:physical.gear};
    add('physical','Physical evidence',physical.status,physical.detail);
-   const counts=Object.fromEntries(['nominal-pass','conditional','warning','limited','sampled-no-warning','not-run','unavailable','not-tested','user-reported'].map(s=>[s,checks.filter(c=>c.status===s).length]));
+   const counts=Object.fromEntries(['nominal-pass','conditional','warning','limited','sampled-no-warning','screened-no-warning','not-run','unavailable','not-tested','user-reported'].map(s=>[s,checks.filter(c=>c.status===s).length]));
    return {schema,scope,placements,partCount:placements.length,bom:C.billOfMaterials(placements),ratio:preflight.ratio,
      supportLayout:preflight.supportLayout,externalFixtureRequired:preflight.externalFixtureRequired,footprint:preflight.footprint,
-     checks,counts,cad:{requested:cadRequested,supported:cadAvailable,partIds:cadIds},evidence,
+     checks,counts,cad:{requested:cadRequested,supported:cadAvailable,partIds:cadIds},axialCad:{requested:axialCadRequested,supported:axialCadAvailable,partIds:axialCadIds,loadIds:axialCadIds.filter(id=>CadAxial.supportedIds.includes(id))},evidence,
      status:!ok?'static-review-rejected':physical.status==='warning'?'reported-measurement-concerns':counts.warning?'model-warnings-present':'no-warning-in-completed-model-checks',
      physicalVerification:physical.physicalVerification,physicalFitCertified:false,buildabilityPromoted:false,readyForPublicLearning:false};
  }

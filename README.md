@@ -520,3 +520,37 @@ Exact matching compares canonical placement IDs, part variants, positions includ
 The original gear specimen worksheet is deliberately treated differently: one identified physical specimen per exact part variant cannot prove that every matching gear placement was measured. Existing unbound gear worksheets attach as **part-variant reference only**; only exact variants present in the captured gearbox are included. The new **Link gearbox in 3D editor** action in Physical gear measurement and calibration adds a canonical digital reference to the exported gear worksheet. It is preserved and validated when resumed, can be unlinked explicitly, and a linked worksheet is rejected against a different digital snapshot. Linking is not independent confirmation that a measured specimen was installed. The separate 8T → 24T pair-rig data is included only when that ordered pair is present in a stage, and is always labelled separate from assembled-gearbox observations. Irrelevant part and rig readings are not incorporated. CAD specimen dimensions are recomputed only from meshes loaded for this captured gearbox, not from imported estimates; without available references the comparisons remain unavailable.
 
 The verification panel keeps user-reported physical evidence separate from the nine model/check rows. Reported binding, contradictory dimensions, out-of-expanded-range observations and excessive repeatability spreads appear as concerns without erasing nominal-model warnings or changing the original simulation evidence. Even a free-turn observation, a reference inside an expanded observed range, or completed readings cannot establish physical buildability. The physical verification flag changes only from not-tested to not-independently-verified when actual entries/observations are supplied. Individual raw measurement values and descriptive comparisons are included in the local JSON export, but no files/readings are uploaded or persisted in the database. Changing captures discards the local attachments and stale asynchronous CAD or file-load results; reloading CAD for the same snapshot recomputes applicable specimen comparisons and retains the accepted worksheet inputs. All test fixture readings are synthetic and reside only in test files, never prefilled in the application. Physical certification, automated model calibration and public learning remain disabled.
+
+### v0.47 — conditional CAD axial side-face evidence
+
+In **Gearbox verification**, capture an original positive-clearance two-stage
+gearbox and select **Include CAD axial envelopes**. This independent optional
+check retains the nominal movement and sampled tooth checks and any attached
+physical readings. No geometry, generator filtering, data import or public
+learning is changed.
+
+The reviewer validates the source axis, origin and dimensions for the LDraw
+2026-11 gear variants 10928, 4019, 3648b, 3649, the full bush 3713, and 12L
+axle 3708. Triangles are clipped into slabs at most 0.05 stud wide; their
+maximum outer radius bounds all rotation phases. The existing seven
+conditional axial movement coordinates give an analytic relative-shift
+interval per pair (shared shaft movement cancels). The report retains
+possible overlaps, contacts, witness offsets, missing pairs and a separate
+outer axial extent check for keyed axle-host pairs. Intended gear mates and
+axle-bore intersections are excluded from envelope comparison. Stationary
+supports remain covered by the existing nominal checks only.
+
+Real-reference local 9:1 / 30-piece test: 66 non-intended pairs checked, zero
+possible CAD envelope overlaps or contacts; 105 pairs unchecked because
+the exact 4265c half-bush is missing from the imported release. 10 axle-host
+extent checks found no overhang, 7 remained unchecked. The report is
+**limited**, not a pass. The 4265a type-1 bush is not substituted.
+Other axle variants also require verified source mappings. The original
+35/98 uncalibrated tooth warning samples remain visible. Envelope
+intersection is not solid contact; missing geometry is not clearance;
+CAD dimensions are not physical measurements. No mechanical certification.
+
+Local real-reference tests: set LDRAW_GEAR_BUNDLE_DIR to the private folder
+containing the four original LDraw bundle JSON files for this 9:1 layout and
+run `node cad-axial-envelope.test.cjs`. CI exercises offline synthetic fixture
+contracts and explicit incomplete-coverage behavior without network access.

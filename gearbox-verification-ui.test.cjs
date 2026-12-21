@@ -8,7 +8,7 @@ class E{
  click(){return this.onclick?.();}
  remove(){}
 }
-const nodes=Object.fromEntries(['selected','editor','cad','export','status','results','import','template','clear-measurements'].map(id=>['#gearbox-verification-'+id,new E()]));
+const nodes=Object.fromEntries(['selected','editor','cad','axial-cad','export','status','results','import','template','clear-measurements'].map(id=>['#gearbox-verification-'+id,new E()]));
 const q=id=>nodes[id],get=id=>q('#gearbox-verification-'+id),copies=[];
 const options={wholeStudFrameOnly:true,targetRatio:9,maxRatioErrorPct:0,maxWidth:10,maxDepth:6,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
 const a=S.generate(options).proposals[0],b=S.generate({...options,wholeStudFrameOnly:false,connectedFrameOnly:true,targetRatio:4,maxWidth:16}).proposals[0];
@@ -22,9 +22,17 @@ function prism(poly){
  const size=[0,1].map(k=>(Math.max(...poly.map(p=>p[k]))-Math.min(...poly.map(p=>p[k])))*20);
  return {faces:new Float32Array(faces),center:[0,0,0],size:[...size,20]};
 }
+function axialFixture(id){
+ const sizes={'10928':[24.86,24.86,20],'3648b':[64.78,64.78,19.25],'3713':[18,18,20],'3708':[239,12,12]};
+ if(!sizes[id])throw Error('Fixture missing');
+ const [x,y,z]=sizes[id].map(v=>v/2),v=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]],faces=[];
+ for(const [a,b,c,d] of [[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]])for(const t of [[a,b,c],[a,c,d]])faces.push(...t.flatMap(i=>v[i]),0,0,0);
+ return {faces:new Float32Array(faces)};
+}
 const root={TechnicGearboxVerification:V,TechnicGearboxMeasurementEvidence:Physical,TechnicMechanismSelection:{current:()=>current},TechnicEditor:{snapshot:()=>snapshot},LDrawPreview:{
  get(id){if(requestMode==='fail')return Promise.reject(Error('unavailable'));
    if(requestMode==='defer')return new Promise(resolve=>deferred.push([id,resolve]));
+   if(requestMode==='axial')return Promise.resolve(axialFixture(id));
    return Promise.resolve(prism(T.polygon(P.byId[id])));
  }
 }};
@@ -32,7 +40,7 @@ const ctx={window:root,document:{querySelector:q,createElement:tag=>new E(tag),b
  Blob:class {constructor(chunks){this.data=chunks.join('');}},URL:{createObjectURL(blob){copies.push(JSON.parse(blob.data));return 'blob:local';},revokeObjectURL(){}}};
 vm.runInNewContext(fs.readFileSync('gearbox-verification-ui.js','utf8'),ctx);
 (async()=>{
- assert(get('export').disabled&&get('cad').disabled);
+ assert(get('export').disabled&&get('cad').disabled&&get('axial-cad').disabled);
  get('selected').click();assert(get('results').textContent.includes('9:1 gearbox · 30 pieces'));
  assert(get('results').textContent.includes('35 / 98 overlap samples'));
  assert(get('results').textContent.includes('Not tested'));assert(!get('cad').disabled);
@@ -43,6 +51,10 @@ vm.runInNewContext(fs.readFileSync('gearbox-verification-ui.js','utf8'),ctx);
  requestMode='success';await get('cad').click();assert(get('results').textContent.includes('resolution disagreements'));
  get('export').click();assert(copies.at(-1).evidence.cadSections);assert.equal(copies.at(-1).ratio,9);
  assert(!copies.at(-1).physicalFitCertified);
+ requestMode='axial';await get('axial-cad').click();
+ assert(get('results').textContent.includes('105 unchecked'));assert(get('results').textContent.includes('4265c'));
+ get('export').click();assert(copies.at(-1).evidence.cadSections);assert(copies.at(-1).evidence.cadAxialEnvelopes);
+ assert.equal(copies.at(-1).axialCad.requested,true);
  requestMode='defer';const pending=get('cad').click();assert(get('export').disabled);
  get('editor').click();assert(get('results').textContent.includes('4:1 gearbox'));assert(!get('export').disabled);
  for(const [id,resolve] of deferred)resolve(prism(T.polygon(P.byId[id])));
@@ -76,6 +88,11 @@ vm.runInNewContext(fs.readFileSync('gearbox-verification-ui.js','utf8'),ctx);
  let finish;get('import').files=[{size:100,text:()=>new Promise(resolve=>finish=resolve)}];
  const stale=get('import').onchange();assert(get('export').disabled);current=b;get('selected').click();finish(JSON.stringify(testReport));await stale;
  get('export').click();assert.equal(copies.at(-1).ratio,4);assert.equal(copies.at(-1).evidence.physicalMeasurements.axial,null);
+ current=a;get('selected').click();requestMode='defer';deferred=[];
+ const axialPending=get('axial-cad').click();assert(get('export').disabled&&get('cad').disabled);
+ current=b;get('selected').click();for(const [id,resolve] of deferred)resolve(axialFixture(id));await axialPending;
+ get('export').click();assert.equal(copies.at(-1).ratio,4);assert.equal(copies.at(-1).axialCad.requested,false);
+ console.log('PASS v0.47 axial CAD UI: independent CAD phases, explicit partial coverage, export, stale request excluded.');
  console.log('PASS v0.46 UI: blank bound template, real-entry attachment from JSON, specific discrepancies, rejected mismatch, CAD retention, clear and stale import exclusion.');
  console.log('PASS unified report UI: capture, independent snapshots, export, failed/successful CAD, stale async request suppression, invalid input clearing, no physical approval.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

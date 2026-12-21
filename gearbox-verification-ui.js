@@ -6,23 +6,24 @@
  const V=root.TechnicGearboxVerification,Physical=root.TechnicGearboxMeasurementEvidence,q=id=>document.querySelector(id);
  if(!V||!q('#gearbox-verification-selected'))return;
  const selected=q('#gearbox-verification-selected'),editor=q('#gearbox-verification-editor'),
-   cad=q('#gearbox-verification-cad'),save=q('#gearbox-verification-export'),
+   cad=q('#gearbox-verification-cad'),axialCad=q('#gearbox-verification-axial-cad'),save=q('#gearbox-verification-export'),
    status=q('#gearbox-verification-status'),output=q('#gearbox-verification-results'),
    picker=q('#gearbox-verification-import'),template=q('#gearbox-verification-template'),remove=q('#gearbox-verification-clear-measurements');
  const labels={'nominal-pass':'Nominal check passed','conditional':'Conditional model','warning':'Warning',
    'limited':'Limited evidence','sampled-no-warning':'No sampled CAD warning','not-run':'Not checked',
-   'unavailable':'Unavailable','not-tested':'Not tested','user-reported':'User-reported evidence'};
- let report=null,source='',revision=0,worksheets={},cadState={cadRequested:false,meshes:null};
+   'screened-no-warning':'No CAD envelope warning','unavailable':'Unavailable','not-tested':'Not tested','user-reported':'User-reported evidence'};
+ let report=null,source='',revision=0,worksheets={},cadState={cadRequested:false,meshes:null,axialCadRequested:false,axialMeshes:null};
  const el=(tag,value,cls)=>{
    const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n;
  };
  const say=(message,bad=false)=>{status.textContent=message;status.classList.toggle('error',bad);};
  function controls(busy=false){
+   if(axialCad)axialCad.disabled=busy||!report?.axialCad.supported;
    if(picker)picker.disabled=busy||!report||report.status==='static-review-rejected';
    if(template)template.disabled=busy||!report||report.externalFixtureRequired||!(report.evidence.preflight.axialReview?.runningClearanceStuds>0)||report.status==='static-review-rejected';
    if(remove)remove.disabled=busy||!report||!worksheets.axialWorksheet&&!worksheets.gearWorksheet;
  }
- function clear(){++revision;report=null;source='';worksheets={};cadState={cadRequested:false,meshes:null};output.replaceChildren();cad.disabled=true;save.disabled=true;controls();}
+ function clear(){++revision;report=null;source='';worksheets={};cadState={cadRequested:false,meshes:null,axialCadRequested:false,axialMeshes:null};output.replaceChildren();cad.disabled=true;save.disabled=true;controls();}
  function showPhysical(row,m){
    if(!m?.axial&&!m?.gear)return;
    const details=el('details',null,'verification-measurements'),metric=(title,x,unit='mm')=>{
@@ -68,6 +69,18 @@
      if(c.id==='cad'&&r.evidence.cadSections)for(const part of r.evidence.cadSections.parts){
        const link=el('a','LDraw '+part.id+' · '+part.author+' (CC BY 4.0)');link.href=part.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';row.append(link);
      }
+     if(c.id==='cad-axial'&&r.evidence.cadAxialEnvelopes){
+       const x=r.evidence.cadAxialEnvelopes,details=el('details');
+       details.append(el('summary','CAD pair evidence and missing variants'));
+       for(const m of x.models){
+         const link=el('a','LDraw '+m.id+' · '+m.author+' · source axis '+m.sourceAxis+' (CC BY 4.0)');
+         link.href=m.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';const line=el('p');line.append(link);details.append(line);
+       }
+       for(const m of x.missing)details.append(el('p',m.id+': '+m.reason,'note'));
+       for(const p of x.pairs.filter(p=>p.status.startsWith('possible')))details.append(el('p',p.placementIds.join(' / ')+': '+p.status.replaceAll('-',' ')+' · axial gap at witness '+p.axialGapAtWitnessStuds+' studs','drivetrain-issue'));
+       for(const p of x.coverage.filter(p=>p.status==='possible-host-extent-overhang'))details.append(el('p',p.placementIds.join(' / ')+': outer axial extent margin '+p.minimumAxialExtentMarginStuds+' studs','drivetrain-issue'));
+       details.append(el('p',x.scope,'note'),el('p',x.limitations,'note'));row.append(details);
+     }
      if(c.id==='physical')showPhysical(row,r.evidence.physicalMeasurements);
      cards.append(row);
    }
@@ -106,12 +119,27 @@
    }catch(e){/* missing CAD data is a distinct unavailable state, not a pass */}
    if(request!==revision||report!==active)return;
    try{
-     const nextCAD={cadRequested:true,meshes};
+     const nextCAD={...cadState,cadRequested:true,meshes};
      const next=V.analyse(active.placements,{...nextCAD,...worksheets});
      cadState=nextCAD;show(next);
      const checked=report.checks.find(c=>c.id==='cad');
      say(checked.status==='unavailable'?'CAD review unavailable; other recomputed checks are retained.':'CAD comparison completed for the captured geometry. Nominal-model warnings remain visible.',checked.status==='unavailable');
    }catch(e){show(active);say('Cannot complete CAD review: '+e.message,true);}
+ };
+ if(axialCad)axialCad.onclick=async()=>{
+   if(!report?.axialCad.supported||axialCad.disabled)return;
+   const request=++revision,active=report;
+   cad.disabled=true;save.disabled=true;controls(true);
+   say('Loading exact gear, bush and axle CAD references for the captured stack…');
+   const settled=await Promise.allSettled(active.axialCad.loadIds.map(async id=>[id,await root.LDrawPreview.get(id)]));
+   if(request!==revision||report!==active)return;
+   try{
+     const nextCAD={...cadState,axialCadRequested:true,axialMeshes:Object.fromEntries(settled.filter(x=>x.status==='fulfilled').map(x=>x.value))};
+     const next=V.analyse(active.placements,{...nextCAD,...worksheets});
+     cadState=nextCAD;show(next);
+     const checked=report.checks.find(c=>c.id==='cad-axial');
+     say(checked.status==='unavailable'?'CAD axial review unavailable; nominal checks remain visible.':'CAD axial envelope review completed for this snapshot. Missing variants and possible interactions remain explicit.',checked.status==='unavailable');
+   }catch(e){show(active);say('Cannot complete CAD axial review: '+e.message,true);}
  };
  const download=(payload,name)=>{
    const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),a=el('a');
