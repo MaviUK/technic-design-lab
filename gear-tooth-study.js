@@ -184,8 +184,26 @@
    }
    return best;
  }
+ function scoreFixed(a,b,d,phase,{
+   samples=MODE.angularSamples,driverAt=()=>0,drivenAt=()=>0
+ }={}){
+   if(!Number.isInteger(samples)||samples<5||samples>72)
+     fail('Use 5–72 angular samples.');
+   let overlaps=0,first=null;
+   for(let i=0;i<samples;i++){
+     const input=i*360/(samples-1);
+     if(contact(a,b,d,driverAt(input),drivenAt(input)+phase)){
+       overlaps++;
+       if(first===null)first=round(input);
+     }
+   }
+   return {phaseOffsetDegrees:round(phase),overlapFrames:overlaps,
+     testedFrames:samples,firstOverlapInputDegrees:first};
+ }
  function study(prepared,opts={}){
    const base=prepared?.base;
+   const phaseMode=opts.phaseMode||'optimised';
+   if(!['optimised','zero'].includes(phaseMode))fail('Choose an available assumed tooth-phase mode.');
    if(!Array.isArray(base)||base.length!==9||prepared.kind!=='two-stage-gearbox'||
      prepared.staticReview!=='nominal-preflight-pass')
      fail('Prepare a static-valid original two-stage gearbox before studying teeth.');
@@ -201,11 +219,21 @@
          distance:centre,ratio:driver.teeth/driven.teeth};
      });
    const [one,two]=definitions,
-     phase1=scanPair(one.driver,one.driven,one.distance,{
-       ...opts,driverAt:t=>t,drivenAt:t=>-t*one.ratio}),
-     phase2=scanPair(two.driver,two.driven,two.distance,{
-       ...opts,driverAt:t=>phase1.phaseOffsetDegrees-t*one.ratio,
-       drivenAt:t=>t*one.ratio*two.ratio});
+     phase1=(phaseMode==='zero'?scoreFixed:scanPair)(one.driver,one.driven,one.distance,
+       phaseMode==='zero'?0:{
+         ...opts,driverAt:t=>t,drivenAt:t=>-t*one.ratio
+       },phaseMode==='zero'?{
+         samples:opts.samples,driverAt:t=>t,drivenAt:t=>-t*one.ratio
+       }:undefined),
+     phase2=(phaseMode==='zero'?scoreFixed:scanPair)(two.driver,two.driven,two.distance,
+       phaseMode==='zero'?0:{
+         ...opts,driverAt:t=>phase1.phaseOffsetDegrees-t*one.ratio,
+         drivenAt:t=>t*one.ratio*two.ratio
+       },phaseMode==='zero'?{
+         samples:opts.samples,
+         driverAt:t=>phase1.phaseOffsetDegrees-t*one.ratio,
+         drivenAt:t=>t*one.ratio*two.ratio
+       }:undefined);
    const issues=[];
    for(const [i,result] of [phase1,phase2].entries()){
      if(result.overlapFrames)
@@ -216,7 +244,7 @@
          meaning:'Potential polygon interference under assumed tooth shape; cannot establish real LEGO binding.'});
    }
    return {
-     schema:SCHEMA,
+     schema:SCHEMA,phaseMode,
      profileModel:{
        pressureAngleDegrees:MODE.pressureAngleDegrees,
        moduleStuds:MODE.moduleStuds,
