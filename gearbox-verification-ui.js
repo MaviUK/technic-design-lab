@@ -55,6 +55,31 @@
    }
    row.append(details);
  }
+ function showSpacerStudy(row,x){
+   if(!x)return;
+   const details=el('details',null,'verification-measurements');details.append(el('summary','Gear-to-spacer contact and clearance study'));
+   if(x.status!=='conditional-study'){
+     details.append(el('p',x.detail||'CAD study unavailable.','note'));row.append(details);return;
+   }
+   details.append(el('p',x.possibleTravelStopContacts+' of '+x.gearFlankCount+' adjacent gear flanks have possible contact at their travel stop; '+x.otherPossibleInteractions.length+' other potential CAD envelope interactions.','note'),
+     el('p','Minimum adjacent full-travel outer gap: '+x.minimumFullTravelAdjacentOuterGapStuds+' studs. This is an extent comparison, not a friction or solid contact test.','note'));
+   for(const g of x.gears){
+     details.append(el('strong',g.gearId+' · '+g.partId));
+     for(const f of g.flanks)details.append(el('p',f.side+' spacer: '+f.centeredCadGapStuds+' studs at reference placement; '+f.fullTravelMinGapStuds+' studs minimum at full travel · '+f.status.replaceAll('-',' '),'note'));
+   }
+   details.append(el('strong','Illustrative operating reserve · not physically enforced'));
+   for(const v of x.reserveSensitivity){
+     details.append(el('p',v.marginStuds+' studs ('+v.marginMm+' mm): '+v.gears.filter(g=>g.positiveWidth).length+'/4 gears retain a positive-width interior range'+
+       (v.minimumNominalMeshFaceOverlapInInteriorStuds!=null?'; '+v.minimumNominalMeshFaceOverlapInInteriorStuds+' studs minimum nominal face overlap in that restricted range.':'; no simultaneous interior range.'),'note'));
+     for(const g of v.gears)details.append(el('p',g.gearId+': '+(g.interiorRangeStuds?g.interiorRangeStuds.join(' to ')+' studs relative movement':'no allowable interior range'),'note'));
+   }
+   details.append(el('strong','Compare existing spacer layouts (same gears, frame and axles)'),
+     el('p','Default nominal thresholds: shaft travel ≤ '+x.nominalStudyThresholds.maxAxialPlayStuds+' studs; gear-face overlap ≥ '+x.nominalStudyThresholds.minFaceOverlapStuds+' studs.','note'));
+   for(const v of x.layoutStudy)details.append(el('p',
+     v.clearanceStuds+' studs ('+v.clearanceMm+' mm): '+v.eligibleCount+'/'+v.candidateCount+' pass nominal stack and full-range screens; best static-valid face overlap '+(v.bestStaticValidNominalFaceOverlapStuds??'not available')+
+     ' studs; '+v.cadScreenedCount+' eligible CAD screens, '+v.cadNoOverlapOrContactCount+' without overlap/contact/extent warnings.','note'));
+   details.append(el('p',x.interpretation,'note'),el('p',x.limitations,'note'));row.append(details);
+ }
  function show(r){
    report=r;output.replaceChildren();
    output.append(el('strong',r.ratio+':1 gearbox · '+r.partCount+' pieces · '+r.supportLayout.replaceAll('-',' ')));
@@ -83,6 +108,7 @@
        for(const p of x.pairs.filter(p=>p.status.startsWith('possible')))details.append(el('p',p.placementIds.join(' / ')+': '+p.status.replaceAll('-',' ')+' · axial gap at witness '+p.axialGapAtWitnessStuds+' studs','drivetrain-issue'));
        for(const p of x.coverage.filter(p=>p.status==='possible-host-extent-overhang'))details.append(el('p',p.placementIds.join(' / ')+': outer axial extent margin '+p.minimumAxialExtentMarginStuds+' studs','drivetrain-issue'));
        details.append(el('p',x.scope,'note'),el('p',x.limitations,'note'));row.append(details);
+       showSpacerStudy(row,r.evidence.cadSpacerStudy);
      }
      if(c.id==='physical')showPhysical(row,r.evidence.physicalMeasurements);
      cards.append(row);

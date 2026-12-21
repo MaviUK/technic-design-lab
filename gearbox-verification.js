@@ -1,4 +1,4 @@
-/* v0.48: one evidence snapshot, never a physical buildability decision.
+/* v0.49: one evidence snapshot, never a physical buildability decision.
  * Recompute existing reviewers from canonical original placements.
  * CAD reference geometry is optional; no measurement claims or data writes.
  */
@@ -11,9 +11,10 @@
    local?require('./assembly-sequence'):root.TechnicAssemblySequence,
    local?require('./gear-mesh-section'):root.TechnicGearMeshSection,
    local?require('./gearbox-measurement-evidence'):root.TechnicGearboxMeasurementEvidence,
-   local?require('./cad-axial-envelope'):root.TechnicCadAxialEnvelope);
+   local?require('./cad-axial-envelope'):root.TechnicCadAxialEnvelope,
+   local?require('./cad-spacer-contact-study'):root.TechnicCadSpacerStudy);
  if(local)module.exports=api;else root.TechnicGearboxVerification=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh,Physical,CadAxial){
+})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh,Physical,CadAxial,CadStudy){
  'use strict';
  const schema='technic-gearbox-evidence-review-v1',maxParts=30;
  const scope='Evidence snapshot for an original compound gearbox. Each check has its own assumptions; no combined pass score, physical certification, automatic buildability promotion or public learning.';
@@ -21,7 +22,7 @@
    if(!Array.isArray(raw)||raw.length<9||raw.length>maxParts)throw Error('Load an original two-stage gearbox with 9–30 nominal placements.');
    if(typeof cadRequested!=='boolean'||typeof axialCadRequested!=='boolean')throw Error('Invalid CAD request setting.');
    const placements=M.validate(raw),preflight=S.review(placements),ok=preflight.status==='nominal-preflight-pass',
-     evidence={preflight,axialRange:null,motion:null,assembly:null,cadSections:null,cadAxialEnvelopes:null},
+     evidence={preflight,axialRange:null,motion:null,assembly:null,cadSections:null,cadAxialEnvelopes:null,cadSpacerStudy:null},
      checks=[],add=(id,title,status,detail)=>checks.push({id,title,status,detail}),
      skip=(id,title)=>add(id,title,'not-run','Withheld because the original static geometry did not pass.'),
      frame=preflight.frameReview,stack=preflight.axialReview;
@@ -89,6 +90,10 @@
          n.checkedPairs+' non-intended CAD envelope pairs checked; '+n.uncheckedPairs+' unchecked; '+n.overlapWarnings+' possible overlap(s), '+n.possibleContacts+' possible contact(s). '+n.extentChecks+' axle-host extent checks; '+n.extentOverhangWarnings+' possible overhang(s). '+
          (r.missing.length?'Exact CAD missing/unvalidated: '+r.missing.map(m=>m.id).join(', ')+'. ':'')+'Conservative continuous travel, not solid collision or bore fit.');
      }catch(e){add('cad-axial','LDraw CAD axial side-face envelopes','unavailable','CAD axial review could not run: '+String(e.message).slice(0,180));}
+   }
+   if(evidence.cadAxialEnvelopes){
+     try{evidence.cadSpacerStudy=CadStudy.analyse(placements,evidence.cadAxialEnvelopes,axialMeshes);}
+     catch(e){evidence.cadSpacerStudy={schema:CadStudy.schema,status:'unavailable',detail:String(e.message).slice(0,180),physicalVerification:'not-tested',buildabilityPromoted:false};}
    }
    if(!ok)skip('assembly','Nominal assembly sequence');
    else{

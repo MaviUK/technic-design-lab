@@ -610,3 +610,84 @@ claim is made, and no generator ranking is changed. Offline CI runs
 the actual bundled half-bush geometry plus synthetic contract fixtures;
 local real-reference tests also load all eleven axle and four gear
 bundles from LDRAW_GEAR_BUNDLE_DIR.
+
+### v0.49 — gear-to-spacer contact diagnosis and nominal clearance alternatives
+
+In **Technique library → Gearbox verification report**, capture a valid
+positive-clearance gearbox and select **Include CAD axial envelopes**.
+Expand **Gear-to-spacer contact and clearance study** under the CAD
+axial result. The study is automatically recomputed from the captured
+geometry when all in-scope CAD pairs and axle-host extents are covered;
+partial coverage withholds the study without deleting the other checks.
+Reports include the eight adjacent flanks, exact outer axial extent
+differences, witness offsets, and three illustrative reserve windows.
+
+Each adjacent gear/bush references the same keyed shaft. Shared shaft
+translation cancels, and the CAD min-gap comparison is made across
+the existing independent gear-relative coordinate. A possible CAD
+contact is classified as a **possible travel-stop contact** only when
+the nearest retaining half-bush is on that shaft, the full-range
+outer axial minimum is zero, the CAD pair reports contact (not
+overlap), and the witness lies at that gear's prescribed movement
+endpoint. This does not convert contact into clearance or erase any
+other interaction. The historical 9:1's one other potential
+overlap remains reported.
+
+Current real-reference 9:1: the four 8T-driver flanks are possible
+travel-stop contacts; all four 24T-driven flanks have 0.01875 studs
+(0.15 mm) positive outer extent separation at the nominal endpoints.
+The narrower reference CAD width is not a physical tolerance claim.
+
+The illustrative 0.05-stud (0.4 mm) reserve at both adjacent spacers
+would require restricted relative travel, not simply moving the
+retaining bushes farther out. The resulting hypothetical windows
+for the 9:1 (studs, relative to captured gear position) are:
+
+| Gear | Original interval | Interior interval at 0.05-stud reserve |
+|---|---|---|
+| Stage 1 driver | -0.20 to 0.35 | -0.15 to 0.30 |
+| Stage 1 driven | -0.05 to 0.20 | -0.01875 to 0.16875 |
+| Stage 2 driver | -0.30 to 0.20 | -0.25 to 0.15 |
+| Stage 2 driven | -0.05 to 0.05 | -0.01875 to 0.01875 |
+
+The nominal minimum face overlap across that **hypothetical** interior
+coordinate box (shaft movement unchanged) is 0.58125 studs, versus
+0.5 for the full captured nominal range. A 0.10-stud reserve is not
+simultaneously feasible with the existing outer extents. No independent
+physical stops enforce these windows. The study only bounds the two
+adjacent outer axial extents per gear and does not certify tooth flank
+engagement, radial bore fit or other contacts.
+
+The finite layout comparison independently rebuilds the existing
+standard and staggered spacer arrangements for the **same captured
+unretained frame, gears and axles**. It uses the generator's default
+nominal references (maximum shaft travel 0.20 studs and minimum
+nominal mesh-face overlap 0.50 studs), the existing nominal range
+screen, and CAD screens all eligible candidates. It does not search
+beyond the existing layout family and does not alter ranking,
+placements, stock, or mechanical buildability. Actual 9:1 example:
+
+| Requested nominal clearance (studs) | Candidate layouts | Both nominal screens pass | Best face overlap among static-valid layouts (studs) | Eligible CAD without contact/overlap/extent-overhang |
+|---|---:|---:|---:|---:|
+| 0.05 | 14 | 5 | 0.60 | 0 |
+| 0.10 | 6 | 0 | 0.45 | 0 |
+| 0.15 | 1 | 0 | 0.30 | 0 |
+| 0.20 | 1 | 0 | 0.15 | 0 |
+
+At 0.05 studs the best **eligible** nominal face overlap is 0.55
+studs; all five eligible real-CAD layouts retain the four potential
+stop contacts. 4:1 and 15:1 layouts have analogous 8 and 6 possible
+stop contacts respectively. Raising the nominal clearance alone
+is not supported by these tested layouts under the unchanged
+thresholds. The evidence does not establish how much real running
+clearance is required; measured part dimensions, endplay, actual
+contact/rotation tests and a physical constraint to maintain an
+interior reserve would be needed. Nothing is automatically changed.
+
+CI tests synthetic other CAD components with both official bundled
+half-bush meshes, then check endpoint classification, other warnings,
+two-sided reserve inequalities, empty windows, partial CAD
+withholding, layout re-evaluation and immutable capture. Local
+real-reference tests additionally load the original gear/axle
+bundles from LDRAW_GEAR_BUNDLE_DIR for 9:1, 4:1, 15:1 and historical
+9:1.
