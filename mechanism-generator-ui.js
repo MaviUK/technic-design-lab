@@ -32,7 +32,8 @@
    if(kind.value==='two-stage-gearbox'){
      if(Number(height.value)<7)height.value='8';
      if(ratio.value==='3')ratio.value='9';
-   }
+   }else if(kind.value==='gear-pair'&&
+     (Number(ratio.value)>8||Number(ratio.value)<.125))ratio.value='3';
    clear();
    say('Choose constraints and generate original nominal candidates.');
  }
@@ -95,6 +96,8 @@
      card.append(choose);cards.append(card);
    });
    results.append(cards);
+   if(list.stats?.searchTruncated)results.append(el('p',
+     'Search stopped at its bounded evaluation limit; this is a shortlist, not a complete search of possible gearboxes.','note'));
    results.append(el('p','Every candidate passed simplified nominal connection and preflight checks, but real gear teeth, friction, strength, movement, tolerances and step-by-step assembly are not verified.','note'));
    open.disabled=false;save.disabled=false;
  }
