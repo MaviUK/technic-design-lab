@@ -25,7 +25,7 @@ function prism(poly){
 }
 function axialFixture(id){
  const sizes={'10928':[24.86,24.86,20],'3648b':[64.78,64.78,19.25],'3713':[18,18,20],'3708':[239,12,12]};
- if(!sizes[id])throw Error('Fixture missing');
+ if(!sizes[id])return require('./cad-frame-fixture.cjs').stationaryFixture(id);
  const [x,y,z]=sizes[id].map(v=>v/2),v=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]],faces=[];
  for(const [a,b,c,d] of [[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]])for(const t of [[a,b,c],[a,c,d]])faces.push(...t.flatMap(i=>v[i]),0,0,0);
  return {faces:new Float32Array(faces)};
@@ -68,8 +68,10 @@ vm.runInNewContext(fs.readFileSync('gearbox-verification-ui.js','utf8'),ctx);
  assert(get('results').textContent.includes('5/14 pass nominal stack'));
  assert(get('results').textContent.includes('no simultaneous interior range'));
  assert.equal(localRequests,2);
+ assert(get('results').textContent.includes('194 non-mating moving/frame pairs checked, 0 unchecked'));
+ assert(get('results').textContent.includes('Intended free-rotation axle / bearing mates'));
  get('export').click();assert(copies.at(-1).evidence.cadSections);assert(copies.at(-1).evidence.cadAxialEnvelopes);
- assert.equal(copies.at(-1).axialCad.requested,true);assert.equal(copies.at(-1).evidence.cadSpacerStudy.possibleTravelStopContacts,4);
+ assert.equal(copies.at(-1).axialCad.requested,true);assert.equal(copies.at(-1).evidence.cadFrame.counts.intendedBearingChecked,6);assert.equal(copies.at(-1).evidence.cadSpacerStudy.possibleTravelStopContacts,4);
  requestMode='defer';const pending=get('cad').click();assert(get('export').disabled);
  get('editor').click();assert(get('results').textContent.includes('4:1 gearbox'));assert(!get('export').disabled);
  for(const [id,resolve] of deferred)resolve(prism(T.polygon(P.byId[id])));

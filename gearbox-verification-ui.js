@@ -80,6 +80,23 @@
      ' studs; '+v.cadScreenedCount+' eligible CAD screens, '+v.cadNoOverlapOrContactCount+' without overlap/contact/extent warnings.','note'));
    details.append(el('p',x.interpretation,'note'),el('p',x.limitations,'note'));row.append(details);
  }
+ function showFrameCAD(row,x){
+   if(!x)return;
+   const details=el('details',null,'verification-measurements');details.append(el('summary','Frame contacts, intended bearing mates and source references'));
+   for(const m of x.stationaryModels){
+     const link=el('a','LDraw '+m.id+' · '+m.author+' (CC BY 4.0)');
+     link.href=m.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';
+     const line=el('p');line.append(link);details.append(line,el('p',m.mapping+' · '+m.boreSectionChecks.length+' CAD hole anchors checked.','note'));
+   }
+   for(const m of x.missingStationary)details.append(el('p',m.id+': '+m.reason,'note'));
+   if(x.missingMoving.length)details.append(el('p','Missing moving references: '+x.missingMoving.join(', '),'note'));
+   for(const p of x.pairs.filter(p=>p.status.startsWith('possible')))details.append(el('p',p.movingId+' / '+p.stationaryId+': '+p.status.replaceAll('-',' ')+(p.witnessReachesSweptZInterior?'':' (axial boundary)')+' · radial envelope difference '+p.surfaceRadialGapAtWitnessStuds+' studs','drivetrain-issue'));
+   details.append(el('strong','Intended free-rotation axle / bearing mates'));
+   for(const p of x.bearingPairs)details.append(el('p',p.movingId+' / '+p.stationaryId+' · '+p.status.replaceAll('-',' ')+
+     (p.centralSectionEnvelopeDifferenceStuds!=null?' · CAD central-section radius '+p.sectionSurfaceRadiusStuds+' studs, axle envelope radius '+p.axleOuterRadiusStuds+' studs, difference '+p.centralSectionEnvelopeDifferenceStuds+' studs':''),
+     p.status.startsWith('possible')?'drivetrain-issue':'note'));
+   details.append(el('p',x.scope,'note'),el('p',x.limitations,'note'));row.append(details);
+ }
  function show(r){
    report=r;output.replaceChildren();
    output.append(el('strong',r.ratio+':1 gearbox · '+r.partCount+' pieces · '+r.supportLayout.replaceAll('-',' ')));
@@ -110,6 +127,7 @@
        details.append(el('p',x.scope,'note'),el('p',x.limitations,'note'));row.append(details);
        showSpacerStudy(row,r.evidence.cadSpacerStudy);
      }
+     if(c.id==='cad-frame')showFrameCAD(row,r.evidence.cadFrame);
      if(c.id==='physical')showPhysical(row,r.evidence.physicalMeasurements);
      cards.append(row);
    }
@@ -159,7 +177,7 @@
    if(!report?.axialCad.supported||axialCad.disabled)return;
    const request=++revision,active=report;
    cad.disabled=true;save.disabled=true;controls(true);
-   say('Loading exact gear, bush and axle CAD references for the captured stack…');
+   say('Loading exact gear, bush, axle and stationary frame CAD for the captured stack…');
    // Both documented half-bush variants are original official LDraw
    // source archives shipped with this preview; other CAD comes from
    // the existing release service. No database/catalogue mutation.
@@ -170,7 +188,8 @@
        if(!response.ok)throw Error('Official half-bush bundle unavailable.');
        return response.json();
      }):null;
-   const settled=await Promise.allSettled(active.axialCad.loadIds.map(async id=>{
+   const loadIds=[...new Set([...active.axialCad.loadIds,...active.frameCad.loadIds])];
+   const settled=await Promise.allSettled(loadIds.map(async id=>{
      if(halfIds.includes(id)){
        const bundle=(await local)?.[id];
        if(bundle?.root!=='parts/'+id+'.dat')throw Error('Wrong half-bush source bundle.');
@@ -184,7 +203,7 @@
      const next=V.analyse(active.placements,{...nextCAD,...worksheets});
      cadState=nextCAD;show(next);
      const checked=report.checks.find(c=>c.id==='cad-axial');
-     say(checked.status==='unavailable'?'CAD axial review unavailable; nominal checks remain visible.':'CAD axial envelope review completed for this snapshot. Missing variants and possible interactions remain explicit.',checked.status==='unavailable');
+     say(checked.status==='unavailable'?'CAD axial review unavailable; nominal checks remain visible.':'CAD axial and stationary frame reviews completed for this snapshot. Missing variants and possible interactions remain explicit.',checked.status==='unavailable');
    }catch(e){show(active);say('Cannot complete CAD axial review: '+e.message,true);}
  };
  const download=(payload,name)=>{

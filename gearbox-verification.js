@@ -1,4 +1,4 @@
-/* v0.49: one evidence snapshot, never a physical buildability decision.
+/* v0.50: one evidence snapshot, never a physical buildability decision.
  * Recompute existing reviewers from canonical original placements.
  * CAD reference geometry is optional; no measurement claims or data writes.
  */
@@ -12,9 +12,10 @@
    local?require('./gear-mesh-section'):root.TechnicGearMeshSection,
    local?require('./gearbox-measurement-evidence'):root.TechnicGearboxMeasurementEvidence,
    local?require('./cad-axial-envelope'):root.TechnicCadAxialEnvelope,
-   local?require('./cad-spacer-contact-study'):root.TechnicCadSpacerStudy);
+   local?require('./cad-spacer-contact-study'):root.TechnicCadSpacerStudy,
+   local?require('./cad-frame-clearance'):root.TechnicCadFrameClearance);
  if(local)module.exports=api;else root.TechnicGearboxVerification=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh,Physical,CadAxial,CadStudy){
+})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh,Physical,CadAxial,CadStudy,CadFrame){
  'use strict';
  const schema='technic-gearbox-evidence-review-v1',maxParts=30;
  const scope='Evidence snapshot for an original compound gearbox. Each check has its own assumptions; no combined pass score, physical certification, automatic buildability promotion or public learning.';
@@ -22,7 +23,7 @@
    if(!Array.isArray(raw)||raw.length<9||raw.length>maxParts)throw Error('Load an original two-stage gearbox with 9–30 nominal placements.');
    if(typeof cadRequested!=='boolean'||typeof axialCadRequested!=='boolean')throw Error('Invalid CAD request setting.');
    const placements=M.validate(raw),preflight=S.review(placements),ok=preflight.status==='nominal-preflight-pass',
-     evidence={preflight,axialRange:null,motion:null,assembly:null,cadSections:null,cadAxialEnvelopes:null,cadSpacerStudy:null},
+     evidence={preflight,axialRange:null,motion:null,assembly:null,cadSections:null,cadAxialEnvelopes:null,cadSpacerStudy:null,cadFrame:null},
      checks=[],add=(id,title,status,detail)=>checks.push({id,title,status,detail}),
      skip=(id,title)=>add(id,title,'not-run','Withheld because the original static geometry did not pass.'),
      frame=preflight.frameReview,stack=preflight.axialReview;
@@ -95,6 +96,19 @@
      try{evidence.cadSpacerStudy=CadStudy.analyse(placements,evidence.cadAxialEnvelopes,axialMeshes);}
      catch(e){evidence.cadSpacerStudy={schema:CadStudy.schema,status:'unavailable',detail:String(e.message).slice(0,180),physicalVerification:'not-tested',buildabilityPromoted:false};}
    }
+   const frameCadIds=ok?CadFrame.requiredIds(placements):[],frameLoadIds=frameCadIds.filter(id=>CadFrame.supportedIds.includes(id));
+   if(!ok)skip('cad-frame','LDraw CAD frame and bearing surfaces');
+   else if(!(stack?.runningClearanceStuds>0))add('cad-frame','LDraw CAD frame and bearing surfaces','not-run','Requires a positive-clearance retaining stack.');
+   else if(!axialCadRequested)add('cad-frame','LDraw CAD frame and bearing surfaces','not-run','Load axial and stationary CAD references together to screen moving parts against the frame.');
+   else if(!evidence.cadAxialEnvelopes)add('cad-frame','LDraw CAD frame and bearing surfaces','unavailable','Moving axial reference evidence unavailable; no frame clearance conclusion.');
+   else try{
+     const x=evidence.cadFrame=CadFrame.analyse(placements,evidence.cadAxialEnvelopes,axialMeshes),n=x.counts;
+     add('cad-frame','LDraw CAD frame and bearing surfaces',
+       n.nonMatingOverlapWarnings||n.intendedBearingOverlapWarnings?'warning':!n.nonMatingChecked&&!n.intendedBearingChecked?'unavailable':
+       x.unchecked.length||n.nonMatingContacts||n.intendedBearingContacts?'limited':'screened-no-warning',
+       n.nonMatingChecked+' non-mating moving/frame pairs checked, '+n.nonMatingUnchecked+' unchecked; '+n.nonMatingOverlapWarnings+' possible overlap(s), '+n.nonMatingContacts+' possible contact(s). '+
+       n.intendedBearingChecked+' intended axle/bearing pairs checked, '+n.intendedBearingUnchecked+' unchecked; '+n.intendedBearingOverlapWarnings+' bore-envelope warning(s), '+n.intendedBearingContacts+' possible contact(s). Surface-envelope screen only, not solid collision or real bore fit.');
+   }catch(e){add('cad-frame','LDraw CAD frame and bearing surfaces','unavailable','Frame CAD review could not run: '+String(e.message).slice(0,180));}
    if(!ok)skip('assembly','Nominal assembly sequence');
    else{
      const r=evidence.assembly=A.analyse(placements,{externalFixtureRequired:preflight.externalFixtureRequired});
@@ -108,7 +122,7 @@
    const counts=Object.fromEntries(['nominal-pass','conditional','warning','limited','sampled-no-warning','screened-no-warning','not-run','unavailable','not-tested','user-reported'].map(s=>[s,checks.filter(c=>c.status===s).length]));
    return {schema,scope,placements,partCount:placements.length,bom:C.billOfMaterials(placements),ratio:preflight.ratio,
      supportLayout:preflight.supportLayout,externalFixtureRequired:preflight.externalFixtureRequired,footprint:preflight.footprint,
-     checks,counts,cad:{requested:cadRequested,supported:cadAvailable,partIds:cadIds},axialCad:{requested:axialCadRequested,supported:axialCadAvailable,partIds:axialCadIds,loadIds:CadAxial.loadIds(axialCadIds)},evidence,
+     checks,counts,cad:{requested:cadRequested,supported:cadAvailable,partIds:cadIds},axialCad:{requested:axialCadRequested,supported:axialCadAvailable,partIds:axialCadIds,loadIds:CadAxial.loadIds(axialCadIds)},frameCad:{partIds:frameCadIds,loadIds:frameLoadIds},evidence,
      status:!ok?'static-review-rejected':physical.status==='warning'?'reported-measurement-concerns':counts.warning?'model-warnings-present':'no-warning-in-completed-model-checks',
      physicalVerification:physical.physicalVerification,physicalFitCertified:false,buildabilityPromoted:false,readyForPublicLearning:false};
  }

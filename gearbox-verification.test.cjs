@@ -5,7 +5,7 @@ const raw=S.generate(settings).proposals[0].placements,original=JSON.stringify(r
 const row=(r,id)=>r.checks.find(c=>c.id===id);
 const r=V.analyse(raw);
 assert.equal(r.schema,V.schema);assert.equal(r.ratio,9);assert.equal(r.partCount,30);
-assert.equal(r.checks.length,10);assert.equal(r.status,'model-warnings-present');assert.equal(r.counts['nominal-pass'],5);
+assert.equal(r.checks.length,11);assert.equal(r.status,'model-warnings-present');assert.equal(r.counts['nominal-pass'],5);
 assert.equal(row(r,'frame').status,'nominal-pass');assert.equal(row(r,'stack').status,'conditional');
 assert.equal(row(r,'range').status,'nominal-pass');assert.equal(row(r,'tooth').status,'warning');
 assert.equal(row(r,'cad').status,'not-run');assert.equal(row(r,'physical').status,'not-tested');
@@ -46,7 +46,7 @@ const sampled=V.analyse(raw,{cadRequested:true,meshes:fake});
 assert(sampled.evidence.cadSections);assert.equal(row(sampled,'cad').status,'warning');
 assert.equal(row(sampled,'tooth').status,'warning');assert.equal(sampled.status,'model-warnings-present');
 assert.equal(row(sampled,'physical').status,'not-tested');
-console.log('PASS v0.45 unified verification: ten independent checks, immutable snapshot, original warnings preserved, static failure blocking, fixture/legacy/unsupported CAD, missing/invalid references and synthetic CAD warning preservation.');
+console.log('PASS v0.45 unified verification: eleven independent checks, immutable snapshot, original warnings preserved, static failure blocking, fixture/legacy/unsupported CAD, missing/invalid references and synthetic CAD warning preservation.');
 if(process.env.LDRAW_GEAR_BUNDLE_DIR){
  const meshes=Object.fromEntries(r.cad.partIds.map(id=>[id,L.parse(JSON.parse(fs.readFileSync(path.join(process.env.LDRAW_GEAR_BUNDLE_DIR,id+'.json'),'utf8')))]));
  const reviewed=V.analyse(raw,{cadRequested:true,meshes});
