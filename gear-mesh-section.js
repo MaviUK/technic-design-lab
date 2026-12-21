@@ -1,0 +1,193 @@
+/* v0.32: sample transverse sections of the existing LDraw meshes.
+ * Source meshes are community CAD from LDraw 2026-11 (CC BY 4.0),
+ * not measured manufactured gears. No replacement geometry is invented.
+ * In LDraw 10928 and 3648b, the axle runs along Z and the teeth lie in XY.
+ */
+(function(root,factory){
+ const api=factory(
+   typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,
+   typeof module==='object'&&module.exports?require('./gear-profile.js'):root.TechnicToothProfile,
+   typeof module==='object'&&module.exports?require('./gear-calibration.js'):root.TechnicGearCalibration
+ );
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.TechnicGearMeshSection=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(P,T,C){
+ 'use strict';
+ const SCHEMA='technic-ldraw-mesh-section-review-v1', RELEASE='2026-11',
+   LDU=20, EPS=1e-7, IDS=['10928','3648b'],
+   // Same physical offsets on both models, within the CAD tooth face.
+   OFFSETS=[-.18,0,.18], SHOULDER_OFFSETS=[-.35,.35], COARSE=360,FINE=720;
+ const fail=s=>{throw Error(s);};
+ const finite=x=>typeof x==='number'&&Number.isFinite(x);
+ const round=x=>Math.round(x*1e6)/1e6;
+ const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+ const delta=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+ const equal=(a,b)=>Math.hypot(...delta(a,b))<EPS;
+ const unique=(pts,p)=>{if(!pts.some(q=>equal(p,q)))pts.push(p);};
+ function model(id){if(!IDS.includes(id))fail('Mesh section review supports only 10928 and 3648b.');return P.byId[id];}
+ // LDrawPreview.parse emits 9 coordinates and 3 colour values per triangle.
+ // Intersect every triangle with the constant-Z plane, keeping coplanar
+ // edges too. This is a surface slice, not a solid Boolean operation.
+ function sectionSegments(mesh,zStuds){
+   const f=mesh?.faces,z=zStuds*LDU;
+   if(!(Array.isArray(f)||ArrayBuffer.isView(f))||!f.length||f.length%12||
+      f.length>12*180000||!finite(zStuds)||Math.abs(zStuds)>2)
+     fail('Invalid bounded LDraw triangle mesh or section offset.');
+   const segments=[];
+   function segment(a,b){if(!equal(a,b))segments.push([a,b]);}
+   for(let i=0;i<f.length;i+=12){
+     const pts=[0,3,6].map(j=>[f[i+j],f[i+j+1],f[i+j+2]]);
+     if(pts.some(p=>!p.every(finite)))fail('Non-finite CAD vertex.');
+     const d=pts.map(p=>p[2]-z),xy=p=>[p[0]/LDU,p[1]/LDU];
+     if(d.every(a=>Math.abs(a)<=EPS)){
+       for(let k=0;k<3;k++)segment(xy(pts[k]),xy(pts[(k+1)%3]));
+       continue;
+     }
+     const hits=[];
+     for(let k=0;k<3;k++){
+       const j=(k+1)%3,a=pts[k],b=pts[j];
+       if(Math.abs(d[k])<=EPS)unique(hits,xy(a));
+       if((d[k]<-EPS&&d[j]>EPS)||(d[k]>EPS&&d[j]<-EPS)){
+         const t=d[k]/(d[k]-d[j]);
+         unique(hits,[(a[0]+t*(b[0]-a[0]))/LDU,(a[1]+t*(b[1]-a[1]))/LDU]);
+       }
+     }
+     if(hits.length===2)segment(hits[0],hits[1]);
+   }
+   if(!segments.length)fail('No CAD surface intersections at the requested plane.');
+   return segments;
+ }
+ function outerRadius(segments,theta){
+   const u=[Math.cos(theta),Math.sin(theta)];
+   let outer=null;
+   for(const [a,b] of segments){
+     const v=delta(b,a),det=cross(u,v);
+     if(Math.abs(det)<1e-12){
+       if(Math.abs(cross(u,a))<EPS&&Math.abs(cross(u,b))<EPS){
+         const t=Math.max(a[0]*u[0]+a[1]*u[1],b[0]*u[0]+b[1]*u[1]);
+         if(t>=0)outer=Math.max(outer??0,t);
+       }
+       continue;
+     }
+     const t=cross(a,v)/det,s=cross(a,u)/det;
+     if(t>=0&&s>=-EPS&&s<=1+EPS)outer=Math.max(outer??0,t);
+   }
+   return outer;
+ }
+ const lines=poly=>poly.map((p,i)=>[p,poly[(i+1)%poly.length]]);
+ function outline(segments,samples){
+   const radii=[],polygon=[];
+   for(let i=0;i<samples;i++){
+     const theta=2*Math.PI*i/samples,r=outerRadius(segments,theta);
+     // Refuse gaps instead of silently smoothing/filling absent measurements.
+     if(r===null||r<=EPS)fail('CAD section lacks full radial surface coverage.');
+     radii.push(r);polygon.push([r*Math.cos(theta),r*Math.sin(theta)]);
+   }
+   return {radii,polygon};
+ }
+ function stats(radii){
+   return {minimumOuterRadiusStuds:round(Math.min(...radii)),maximumOuterRadiusStuds:round(Math.max(...radii))};
+ }
+ function profileGap(a,b){
+   const errors=a.map((r,i)=>Math.abs(r-b[i]));
+   return {rmsRadialDifferenceStuds:round(Math.sqrt(errors.reduce((s,d)=>s+d*d,0)/errors.length)),
+     maximumRadialDifferenceStuds:round(Math.max(...errors))};
+ }
+ function extract(id,mesh){
+   const def=model(id);
+   if(!mesh||!Array.isArray(mesh.center)||mesh.center.length!==3||
+      !mesh.center.every(x=>finite(x)&&Math.abs(x)<.01)||
+      !Array.isArray(mesh.size)||mesh.size.length!==3||
+      !mesh.size.every(x=>finite(x)&&x>0)||
+      Math.abs(mesh.size[0]-mesh.size[1])>.1||
+      mesh.size[0]/LDU>2*def.radius+.1||mesh.size[0]/LDU<2*def.radius-.2)
+     fail('CAD mesh does not match the supported centred Z-axis gear dimensions.');
+   const nominal=outline(lines(T.polygon(def)),FINE),
+     landmark=outline(lines(C.referenceOutline(id)),FINE);
+   const sections=OFFSETS.map(z=>{
+     const segments=sectionSegments(mesh,z),profile=outline(segments,FINE);
+     return {zStuds:z,segments:segments.length,polygon:profile.polygon,radii:profile.radii,
+       ...stats(profile.radii),
+       nominalGap:profileGap(nominal.radii,profile.radii),
+       landmarkGap:profileGap(landmark.radii,profile.radii)};
+   });
+   // Inspect outside the main tooth face too, without constructing fictitious
+   // closed polygons when spokes or an open cross-section leave gaps.
+   const shoulderSlices=SHOULDER_OFFSETS.map(z=>{
+     const segments=sectionSegments(mesh,z),radii=[];
+     for(let i=0;i<FINE;i++){
+       const r=outerRadius(segments,2*Math.PI*i/FINE);
+       if(r!==null&&r>EPS)radii.push(r);
+     }
+     return {zStuds:z,segments:segments.length,coveredRays:radii.length,totalRays:FINE,
+       maximumObservedOuterRadiusStuds:radii.length?round(Math.max(...radii)):null,
+       result:'descriptive-shoulder-section-not-overlap-tested'};
+   });
+   const source=C.sourceRecords.find(s=>s.id===id);
+   return {id,teeth:def.teeth,sourceUrl:source.gear,author:source.author,
+     licence:'LDraw Parts Library, CC BY 4.0',release:RELEASE,
+     triangles:mesh.faces.length/12,sizeStuds:mesh.size.map(x=>round(x/LDU)), sections,shoulderSlices};
+ }
+ function pose(poly,degrees,center){
+   const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+   return poly.map(([x,y])=>[center[0]+x*c-y*s,center[1]+x*s+y*c]);
+ }
+ function trial(a,b,phase,speeds,centers,frames){
+   const warnings={coarse:0,fine:0,dense:0,disagreements:0,bySlice:OFFSETS.map(z=>({zStuds:z,coarse:0,fine:0}))};
+   const prepare=(sections,step)=>sections.map(s=>s.polygon.filter((_,i)=>i%step===0));
+   const variants=[['coarse',2],['fine',1]].map(([key,step])=>({key,a:prepare(a.sections,step),b:prepare(b.sections,step)}));
+   for(let f=0;f<frames;f++){
+     const theta=360*f/(frames-1), angles=phase.map((p,i)=>p+theta*speeds[i]);
+     const hit={};
+     for(const v of variants){
+       hit[v.key]=false;
+       for(let i=0;i<OFFSETS.length;i++){
+         if(T.overlaps(pose(v.a[i],angles[0],centers[0]),pose(v.b[i],angles[1],centers[1]))){
+           warnings.bySlice[i][v.key]++;hit[v.key]=true;
+         }
+       }
+       if(hit[v.key])warnings[v.key]++;
+     }
+     if(hit.coarse!==hit.fine)warnings.disagreements++;
+     if(hit.fine)warnings.dense++;
+     if(f<frames-1){
+       const between=360*(f+.5)/(frames-1),angles2=phase.map((p,i)=>p+between*speeds[i]),
+         v=variants[1];
+       if(OFFSETS.some((_,i)=>T.overlaps(pose(v.a[i],angles2[0],centers[0]),pose(v.b[i],angles2[1],centers[1]))))
+         warnings.dense++;
+     }
+   }
+   return {framesTested:frames,coarseOverlapFrames:warnings.coarse,fineOverlapFrames:warnings.fine,
+     resolutionDisagreementFrames:warnings.disagreements,denseFramesTested:frames*2-1,denseOverlapFrames:warnings.dense,
+     slices:warnings.bySlice.map(s=>({zStuds:s.zStuds,coarseOverlapFrames:s.coarse,fineOverlapFrames:s.fine}))};
+ }
+ function compareGearbox(placements,meshes,{frames=49}={}){
+   // Re-use the exact coupled nominal starting phases and baseline counts.
+   const baseline=C.compareGearbox(placements,{frames});
+   const parts=IDS.map(id=>extract(id,meshes?.[id])),byId=Object.fromEntries(parts.map(p=>[p.id,p])),
+     byPlacement=Object.fromEntries(placements.map(p=>[p.id,p]));
+   const [a,b,c,d]=['stage1-driver','stage1-driven','stage2-driver','stage2-driven'].map(id=>byPlacement[id]);
+   for(const [x,y] of [[a,b],[c,d]])if(Math.abs(x.position[2]-y.position[2])>EPS)
+     fail('Mesh section comparison requires coplanar gear centres within each stage.');
+   const s1=model(a.part).teeth/model(b.part).teeth,s2=model(c.part).teeth/model(d.part).teeth;
+   const stage=(x,y,speed,id)=>({id,...trial(byId[x.part],byId[y.part],
+     [baseline.phasesDegrees[x.id],baseline.phasesDegrees[y.id]],speed,
+     [x.position.slice(0,2),y.position.slice(0,2)],frames)});
+   const stages=[stage(a,b,[1,-s1],'stage1'),stage(c,d,[-s1,s1*s2],'stage2')];
+   const sum=k=>stages.reduce((s,v)=>s+v[k],0);
+   return {
+     schema:SCHEMA,release:RELEASE,sourceUnit:'20 LDU = 1 stud',
+     method:'outer radial polygons from triangle-plane intersections; holes and internal surfaces not solid-tested',
+     axialOffsetsStuds:[...OFFSETS],radialSamples:[COARSE,FINE],shoulderOffsetsStuds:[...SHOULDER_OFFSETS],phasesDegrees:baseline.phasesDegrees,
+     parts:parts.map(({sections,...part})=>({...part,slices:sections.map(({polygon,radii,...summary})=>summary)})),
+     stages,sourceProfile:{...baseline.sourceProfile,
+       coarseMeshOverlapFrames:sum('coarseOverlapFrames'),fineMeshOverlapFrames:sum('fineOverlapFrames'),
+       resolutionDisagreementFrames:sum('resolutionDisagreementFrames'),denseMeshOverlapFrames:sum('denseOverlapFrames'),denseTotalFrameComparisons:2*(frames*2-1)},
+     result:'sampled-cad-outer-envelope-only',
+     limitations:'Both resolutions test three discrete planes and 49 frames/stage by default; the fine outline also tests intermediate angles (97 frames/stage by default). Shoulder slices are descriptive only. Filled radial polygons omit holes, and discrete sampling can miss contact. CAD tooth/axle phase is not physically verified.',
+     realToothDimensions:'not-measured',physicalVerification:'not-tested',
+     dynamic3dCollision:'not-performed',readyForPublicLearning:false
+   };
+ }
+ return Object.freeze({schema:SCHEMA,sectionSegments,outerRadius,extract,compareGearbox});
+});

@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.31 preview (LDraw CAD gear reference comparison)
+# Technic Design Lab — v0.32 preview (LDraw mesh-section validation)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -234,6 +234,35 @@ The **Technique library → Moving gearbox preview → Compare LDraw CAD gear ou
 - **Verification status:** Every report remains **physicalVerification: not-tested**, **realToothDimensions: not-measured**, and **readyForPublicLearning: false**. There is no dynamic 3D tooth contact, backlash, friction, loaded strength, exact mould tolerance, assembly sequence or physical prototype validation.
 - **Next:** Obtain independently checked physical part dimensions/clearance observations and improve the 3D gear contact representation before using tooth overlap results for safety-critical or automatic buildable-design judgments.
 - **Release:** This is a stacked preview and draft PR only. No source manuals, Supabase data/schema writes, cloud uploads, or production merge without explicit approval.
+
+
+## v0.32: transverse sections of complete LDraw CAD preview meshes
+
+**Technique library → Moving gearbox preview → Review full CAD mesh sections** loads the project's existing dependency-complete LDraw 2026-11 assets for **10928** (8T, 544 triangles) and **3648b** (24T, 2,568 triangles) through the existing read-only CAD preview service. It does not commit or republish raw CAD files, change database data, or use manual pages for model training. Credits and original licence links are retained: LDraw Parts Library, CC BY 4.0; part/primitive authors credited in v0.31.
+
+The independent section algorithm intersects source triangles with transverse planes centered on the CAD Z axis and measures the farthest positive radial surface intersection at each ray. Three planes within the tooth face (−0.18, 0, +0.18 studs) are converted to outer-radius polygons, at 360 and 720 angular samples, with no filled gaps for missing rays. Two additional shoulder planes (±0.35 studs) report observed radial coverage and maximum observed radius only; they are not used for overlap checks. The same v0.31 coupled shaft phases and 49 frame angles are replayed at both resolutions, then each intermediate angle is added to the 720-ray replay (97 angles/stage). A stage-frame warning is counted once if any tested tooth-face plane overlaps; per-plane counts and resolution-disagreement counts are exported separately.
+
+### Integration result with existing LDraw 2026-11 assets
+The downloaded original compressed bundles were verified against the project's stored SHA-256 checksums during local testing. This is source-file integrity for that test, not metrology.
+
+| Default original 9:1 gearbox | Stage-frame warnings | Stage-frame comparisons |
+| --- | ---: | ---: |
+| v0.30 nominal outlines | 35 | 98 |
+| v0.31 selected CAD landmarks | 0 | 98 |
+| v0.32 360-ray mesh sections | 0 | 98 |
+| v0.32 720-ray mesh sections | 0 | 98 |
+| v0.32 720-ray sections + intermediate angles | 0 | 194 |
+
+The two mesh resolutions disagree on 0 of 98 common stage-frame classifications. Across the central section, nominal-to-mesh RMS radial error is 0.045960 studs (10928) and 0.024657 studs (3648b), versus 0.000029 and 0.000042 studs for the v0.31 landmark approximation. This supports the earlier CAD approximation for these sections only; it does not validate the gear manufacturer dimensions. At ±0.35 studs, 3648b has only 630/720 rays intersecting surfaces, illustrating why a full axial section cannot be blindly represented as a solid outer polygon.
+
+**Important limitations:** the polygon is a radial outer envelope, not a solid mesh cross-section with holes; supports, internal surfaces, bearing/shaft fit, gears with other IDs, axial offsets, true contact, torque, backlash, and unsampled 3D intersections remain unverified. All tests assume the original coplanar gear stages and the prior phase alignment. No general buildability classification, public learning or promotion of verified rules is enabled. Missing geometry or incomplete tooth-face coverage fails explicitly and produces no report. Changing designs or a failed request clears prior results; the locally downloaded motion JSON contains `meshSectionReview` only after successful analysis.
+
+### Next: physical measurement and repeatable test rig
+- Identify the actual mould/part variant and take at least three readings with a zeroed calliper: maximum opposing tooth-tip diameter, overall axial width, tooth-face width, and (where accessible) opposing root/valley diameter. Record measurement repeatability and instrument resolution, not just an average.
+- Mount the original 8T/24T pair on parallel supported axles at the intended 2-stud centre spacing. Inspect engagement, gradual full rotations, axial float and binding by hand; do not infer torque ratings from a free-spinning test.
+- Record tolerances, part IDs, gear condition and mesh phase with photographs of the test setup (not instructional assets). Measurements still require independent validation; CAD and tests remain distinct evidence fields.
+- Offline regression tests use original synthetic triangular prisms. To reproduce the research integration test against the project's existing separately downloaded, checksum-verified uncompressed CAD JSON bundles, run `LDRAW_GEAR_BUNDLE_DIR=/path/to/bundles node gear-mesh-section.test.cjs`. CI does not download CAD or rely on network access.
+
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
