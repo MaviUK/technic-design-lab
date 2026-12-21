@@ -307,3 +307,5 @@
 .validation-dashboard .actions .field{min-width:0;max-width:100%}
 .validation-dashboard .actions input{max-width:100%}
 @media(max-width:700px){.validation-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.prototype-step-canvas{display:block;width:100%;height:auto;max-width:720px;margin:8px auto;border:1px solid var(--line,#d9e0e3);border-radius:8px;background:#fff}
+.prototype-step-canvas[hidden]{display:none}

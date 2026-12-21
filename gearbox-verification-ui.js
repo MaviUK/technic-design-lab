@@ -12,7 +12,7 @@
  const labels={'nominal-pass':'Nominal check passed','conditional':'Conditional model','warning':'Warning',
    'limited':'Limited evidence','sampled-no-warning':'No sampled CAD warning','not-run':'Not checked',
    'screened-no-warning':'No CAD envelope warning','unavailable':'Unavailable','not-tested':'Not tested','user-reported':'User-reported evidence'};
- let bearingForm=null,dashboard=null;
+ let bearingForm=null,dashboard=null,prototypePack=null;
  let report=null,source='',revision=0,worksheets={},cadState={cadRequested:false,meshes:null,axialCadRequested:false,axialMeshes:null};
  const el=(tag,value,cls)=>{
    const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n;
@@ -23,9 +23,9 @@
    if(picker)picker.disabled=busy||!report||report.status==='static-review-rejected';
    if(template)template.disabled=busy||!report||report.externalFixtureRequired||!(report.evidence.preflight.axialReview?.runningClearanceStuds>0)||report.status==='static-review-rejected';
    if(remove)remove.disabled=busy||!report||!worksheets.axialWorksheet&&!worksheets.gearWorksheet&&!worksheets.bearingWorksheet;
-   bearingForm?.busy(busy);dashboard?.busy(busy);
+   bearingForm?.busy(busy);dashboard?.busy(busy);prototypePack?.busy(busy);
  }
- function clear(){++revision;report=null;source='';worksheets={};cadState={cadRequested:false,meshes:null,axialCadRequested:false,axialMeshes:null};output.replaceChildren();bearingForm?.set(null);dashboard?.set(null);cad.disabled=true;save.disabled=true;controls();}
+ function clear(){++revision;report=null;source='';worksheets={};cadState={cadRequested:false,meshes:null,axialCadRequested:false,axialMeshes:null};output.replaceChildren();bearingForm?.set(null);dashboard?.set(null);prototypePack?.set(null);cad.disabled=true;save.disabled=true;controls();}
  function showPhysical(row,m){
    if(!m?.axial&&!m?.gear&&!m?.bearing)return;
    const details=el('details',null,'verification-measurements'),metric=(title,x,unit='mm')=>{
@@ -161,7 +161,7 @@
      cards.append(row);
    }
    output.append(cards,el('p',r.scope,'note'));
-   dashboard?.set(r,worksheets);
+   dashboard?.set(r,worksheets);prototypePack?.set(r);
    cad.disabled=!r.cad.supported;save.disabled=false;controls();
  }
  function capture(raw,label){
@@ -237,10 +237,11 @@
      say(checked.status==='unavailable'?'CAD axial review unavailable; nominal checks remain visible.':'CAD axial and stationary frame reviews completed for this snapshot. Missing variants and possible interactions remain explicit.',checked.status==='unavailable');
    }catch(e){show(active);say('Cannot complete CAD axial review: '+e.message,true);}
  };
- const download=(payload,name)=>{
-   const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),a=el('a');
+ const downloadFile=(content,name,mime)=>{
+   const url=URL.createObjectURL(new Blob([content],{type:mime})),a=el('a');
    a.href=url;a.download=name;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
  };
+ const download=(payload,name)=>downloadFile(JSON.stringify(payload,null,2),name,'application/json');
  if(template)template.onclick=()=>{
    if(template.disabled||!report)return;
    try{download(Physical.axialTemplate(report.placements),'technic-axial-measurement-template.json');say('Downloaded a blank axial worksheet tied to this exact placement snapshot. Open it in Physical axle clearance calibration.');}
@@ -295,5 +296,7 @@
      if(next.status!=='static-review-rejected')bearingForm?.set(next.placements,worksheets.bearingWorksheet??null);
      say('Opened exact raw snapshot and attached worksheets. Load CAD references again to recompute CAD evidence; tracked session summary is retained until explicitly updated.');
    }});
+ const packContainer=q('#gearbox-verification-prototype-pack');
+ if(packContainer&&root.TechnicGearboxPrototypePackUI)prototypePack=root.TechnicGearboxPrototypePackUI.create(packContainer,{downloadFile,say,hasUnattachedEdits:()=>!!bearingForm?.dirty()});
  clear();say('Generate or open a nominal two-stage gearbox to begin.');
 })(window);
