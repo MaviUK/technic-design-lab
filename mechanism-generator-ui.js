@@ -1,0 +1,170 @@
+/* Private original mechanism proposal UI. Generation is local and read-only
+ * until the user explicitly chooses to open a candidate in the editor.
+ */
+(function(root){
+ 'use strict';
+ const G=root.TechnicMechanismGenerator,S=root.TechnicTwoStageGearboxes,q=id=>document.querySelector(id);
+ if(!G||!q('#mechanism-generate'))return;
+ const kind=q('#mechanism-kind'),ratio=q('#mechanism-ratio'),
+   width=q('#mechanism-width'),depth=q('#mechanism-depth'),
+   height=q('#mechanism-height'),stock=q('#mechanism-stock'),
+   status=q('#mechanism-status'),results=q('#mechanism-results'),
+   open=q('#mechanism-open'),save=q('#mechanism-export'),
+   reviewButton=q('#mechanism-review-current'),reviewOutput=q('#mechanism-review-output');
+ let current=null,selected=0;
+ const el=(tag,value,cls)=>{
+   const n=document.createElement(tag);
+   if(value!=null)n.textContent=value;
+   if(cls)n.className=cls;
+   return n;
+ };
+ const say=(value,error=false)=>{
+   status.textContent=value;
+   status.classList.toggle('error',error);
+ };
+ function clear(){
+   current=null;selected=0;results.replaceChildren();
+   reviewOutput.replaceChildren();open.disabled=true;save.disabled=true;
+ }
+ function controls(){
+   ratio.disabled=kind.value==='supported-axle';
+   reviewButton.disabled=kind.value!=='two-stage-gearbox';
+   if(kind.value==='two-stage-gearbox'){
+     if(Number(height.value)<7)height.value='8';
+     if(ratio.value==='3')ratio.value='9';
+   }else if(kind.value==='gear-pair'&&
+     (Number(ratio.value)>8||Number(ratio.value)<.125))ratio.value='3';
+   clear();
+   say('Choose constraints and generate original nominal candidates.');
+ }
+ function fields(){
+   const number=(node,name)=>{
+     const v=Number(node.value);
+     if(!node.value.trim()||!Number.isFinite(v))throw Error('Enter a valid '+name+'.');
+     return v;
+   };
+   return {
+     kind:kind.value,targetRatio:kind.value!=='supported-axle'?number(ratio,'target reduction'):3,
+     maxWidth:number(width,'maximum width'),
+     maxDepth:number(depth,'maximum depth'),
+     maxHeight:number(height,'maximum height'),
+     availableParts:stock.value
+   };
+ }
+ function show(list){
+   current=list;selected=0;results.replaceChildren();
+   if(!list.proposals.length){
+     results.append(el('p',list.message,'note'));
+     const hint=el('p','No proposal has been approved or added to your 3D builder. Loosen the space or inventory limits to try again.','note');
+     results.append(hint);
+     open.disabled=true;save.disabled=true;
+     return;
+   }
+   results.append(el('p',
+     list.proposals.length+' shortlisted, '+list.searchedCandidateCount+
+     ' nominal candidates fit constraints. All require physical testing.','technique-meta'));
+   const cards=el('div',null,'mechanism-proposal-list');
+   list.proposals.forEach((model,index)=>{
+     const card=el('div',null,'mechanism-proposal');
+     card.append(el('strong',(index+1)+'. '+model.title));
+     const description=model.kind==='two-stage-gearbox'?
+       'Stage 1: '+model.stages[0].driverTeeth+'T → '+model.stages[0].drivenTeeth+
+       'T · stage 2: '+model.stages[1].driverTeeth+'T → '+model.stages[1].drivenTeeth+
+       'T · combined '+model.ratio+':1 · '+
+       (model.exactRatio?'exact nominal ratio':'approximation, '+model.ratioErrorPct+'% error')+
+       ' · shared intermediate axle':
+       model.kind==='gear-pair'?
+       'Ratio '+model.ratio+':1 · target '+model.targetRatio+
+       ':1 · '+(model.exactRatio?'exact nominal ratio':'approximation, '+model.ratioErrorPct+'% error')+
+       ' · shaft spacing '+model.shaftCentreStuds+' studs':
+       'One keyed element, two axial round supports.';
+     card.append(el('p',description,'technique-meta'));
+     card.append(el('p','Footprint '+model.footprint.widthStuds+' × '+
+       model.footprint.depthStuds+' × '+model.footprint.heightStuds+
+       ' studs · '+model.placements.length+' pieces','technique-meta'));
+     card.append(el('p',model.bom.map(p=>p.id+' ×'+p.quantity).join(' · '),'note'));
+     const choose=el('button',index===selected?'Selected — inspect in 3D':'Select candidate','ghost');
+     choose.type='button';choose.onclick=()=>{
+       selected=index;
+       for(const item of cards.children){
+         const button=item.children.find(c=>c.tagName==='button');
+         if(button)button.textContent='Select candidate';
+       }
+       choose.textContent='Selected — inspect in 3D';
+       say('Selected candidate '+(index+1)+'. Open in the 3D builder when ready.');
+     };
+     card.append(choose);cards.append(card);
+   });
+   results.append(cards);
+   if(list.stats?.searchTruncated)results.append(el('p',
+     'Search stopped at its bounded evaluation limit; this is a shortlist, not a complete search of possible gearboxes.','note'));
+   results.append(el('p','Every candidate passed simplified nominal connection and preflight checks, but real gear teeth, friction, strength, movement, tolerances and step-by-step assembly are not verified.','note'));
+   open.disabled=false;save.disabled=false;
+ }
+ kind.onchange=controls;
+ q('#mechanism-generate').onclick=()=>{
+   try{
+     clear();
+     const settings=fields(),report=settings.kind==='two-stage-gearbox'?
+       S.generate(settings):G.generate(settings);
+     show(report);
+     say(report.proposals.length?
+       'Generated original candidates from nominal parts only. Select and inspect a design.':
+       'No nominal solution found for these constraints.');
+   }catch(e){clear();say('Cannot generate: '+e.message,true);}
+ };
+ open.onclick=()=>{
+   try{
+     if(!current?.proposals[selected])throw Error('Generate and select a candidate first.');
+     const item=current.proposals[selected];
+     root.TechnicEditor.loadTechnique(item.placements);
+     q('[data-tab="editor"]').click();
+     say('Opened candidate '+(selected+1)+' in the editable 3D builder. Physical buildability is not verified.');
+   }catch(e){say('Cannot open generated design: '+e.message,true);}
+ };
+ save.onclick=()=>{
+   try{
+     if(!current?.proposals[selected])throw Error('Generate and select a candidate first.');
+     const data=current.kind==='two-stage-gearbox'?
+       S.safeExport(current,selected):G.safeExport(current,selected),
+       blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),
+       url=URL.createObjectURL(blob),a=document.createElement('a');
+     a.href=url;a.download='technic-original-mechanism-'+(selected+1)+'.json';
+     document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+     say('Downloaded a nominal design and bill of materials; no PDF images or physical certification.');
+   }catch(e){say('Cannot download design: '+e.message,true);}
+ };
+ reviewButton.onclick=()=>{
+   try{
+     if(kind.value!=='two-stage-gearbox')
+       throw Error('Choose the two-stage gearbox mechanism first.');
+     const snapshot=root.TechnicEditor?.snapshot?.();
+     if(!snapshot||snapshot.kind!=='custom'||snapshot.parameters?.editor!=='3d-v1'||
+        !Array.isArray(snapshot.result?.placements))
+       throw Error('Open a two-stage proposal in the 3D builder first.');
+     const report=S.review(snapshot.result.placements);
+     reviewOutput.replaceChildren();
+     reviewOutput.append(el('strong',report.status==='nominal-preflight-pass'?
+       'Original gearbox nominal checks passed':'Gearbox layout needs review'));
+     reviewOutput.append(el('p',report.ratio+':1 combined nominal reduction · '+
+       report.gearCount+' gears · '+report.shaftCount+' shafts · '+
+       report.bearingCount+' bearing beams.','technique-meta'));
+     reviewOutput.append(el('p','Ideal 360° input → '+report.idealMotion.sampleAngles[5].outputDegrees+
+       '° output; rotating teeth and physical clearance are not simulated.','note'));
+     for(const issue of report.issues.slice(0,15))
+       reviewOutput.append(el('p',issue.code+' ('+issue.origin+'): '+issue.message,'drivetrain-issue'));
+     say(report.status==='nominal-preflight-pass'?
+       'Rechecked edited model: nominal geometry passes; physical testing is still required.':
+       'Rechecked edited model: '+report.issues.length+' nominal concern(s).');
+   }catch(e){
+     reviewOutput.replaceChildren();
+     say('Cannot recheck two-stage layout: '+e.message,true);
+   }
+ };
+ // Read-only bridge: a motion preview may inspect the selected generated
+ // candidate, but can never replace the editor model or source image.
+ root.TechnicMechanismSelection=Object.freeze({
+   current:()=>current?.proposals?.[selected]||null
+ });
+ controls();
+})(window);

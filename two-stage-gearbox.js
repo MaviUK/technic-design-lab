@@ -1,0 +1,285 @@
+/* v0.28 Original two-stage Technic gearbox proposal generator.
+ * Fixed-scope 3-shaft, 2-plane compound train, using only nominal parts.
+ * The output is NOT an independently verified physical build, tooth-phase
+ * simulation, gearbox selector, or reproduction of manual instructions.
+ */
+(function(root,factory){
+ const api=factory(
+   typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,
+   typeof module==='object'&&module.exports?require('./connections.js'):root.TechnicConnections,
+   typeof module==='object'&&module.exports?require('./editor-model.js'):root.TechnicEditorModel,
+   typeof module==='object'&&module.exports?require('./drivetrain-preflight.js'):root.TechnicDrivetrainPreflight,
+   typeof module==='object'&&module.exports?require('./mechanism-generator.js'):root.TechnicMechanismGenerator
+ );
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.TechnicTwoStageGearboxes=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,M,D,G){
+ 'use strict';
+ const SCHEMA='technic-original-two-stage-gearboxes-v1',EPS=1e-7,
+   AXIS=[0,0,1],ALONG=[1,0,0],
+   PIECES=['support-front','support-back','stage1-driver','stage1-driven',
+     'stage2-driver','stage2-driven','input-axle','intermediate-axle','output-axle'],
+   STAGES=[
+     {id:'stage1',driver:'stage1-driver',driven:'stage1-driven',
+       shafts:['input-axle','intermediate-axle']},
+     {id:'stage2',driver:'stage2-driver',driven:'stage2-driven',
+       shafts:['intermediate-axle','output-axle']}
+   ];
+ const PARTS=P.catalog.filter(p=>p.geometryStatus==='nominal');
+ const gears=PARTS.filter(p=>p.kind==='gear'&&p.profile==='spur'),
+   supports=PARTS.filter(p=>p.kind==='beam'&&p.holes>=7&&p.portTypes.every(t=>t==='round'))
+     .sort((a,b)=>a.holes-b.holes||a.id.localeCompare(b.id)),
+   axles=PARTS.filter(p=>p.kind==='axle'&&p.length>=7)
+     .sort((a,b)=>a.length-b.length||a.id.localeCompare(b.id));
+ const RULES=Object.freeze({maxResults:5,maxCheckedLayouts:150,
+   maxRatioErrorPct:25,minAxleLengthStuds:7,
+   stagePlanesStuds:[2,4],bearingPlanesStuds:[0,6]});
+ const fail=s=>{throw Error(s);};
+ const round=n=>Math.round(n*1000000)/1000000;
+ const place=(id,part,x,z)=>M.clean({id,part,position:[x,0,z],axis:AXIS,along:ALONG});
+ function build({stage1Driver,stage1Driven,stage2Driver,stage2Driven,bearing,axle}){
+   const defs=[stage1Driver,stage1Driven,stage2Driver,stage2Driven,bearing,axle];
+   if(defs.some(p=>!p||p.geometryStatus!=='nominal'))
+     fail('Use modelled nominal parts only.');
+   if([stage1Driver,stage1Driven,stage2Driver,stage2Driven].some(p=>p.kind!=='gear'||p.profile!=='spur')||
+     bearing.kind!=='beam'||bearing.portTypes.some(t=>t!=='round')||
+     axle.kind!=='axle'||axle.length<7)
+     fail('The two-stage generator supports only spur gears, straight round-hole beams and 7L+ axles.');
+   const s1=stage1Driver.pitchRadius+stage1Driven.pitchRadius,
+     s2=stage2Driver.pitchRadius+stage2Driven.pitchRadius;
+   if(!Number.isInteger(s1)||!Number.isInteger(s2)||
+     bearing.holes<2+s1+s2)
+     fail('Shaft spacing must be an integer grid and fit in the supporting beams.');
+   const x0=1,x1=x0+s1,x2=x1+s2;
+   return M.validate([
+     place('support-front',bearing.id,0,0),
+     place('support-back',bearing.id,0,6),
+     place('stage1-driver',stage1Driver.id,x0,2),
+     place('stage1-driven',stage1Driven.id,x1,2),
+     place('stage2-driver',stage2Driver.id,x1,4),
+     place('stage2-driven',stage2Driven.id,x2,4),
+     place('input-axle',axle.id,x0,3),
+     place('intermediate-axle',axle.id,x1,3),
+     place('output-axle',axle.id,x2,3)
+   ]);
+ }
+ function normalise(options={}){
+   if(options===null||typeof options!=='object'||Array.isArray(options))
+     fail('Provide gearbox generation settings.');
+   const number=(name,value,lo,hi)=>{
+     if(typeof value!=='number'||!Number.isFinite(value)||value<lo||value>hi)
+       fail(name+' must be a number between '+lo+' and '+hi+'.');
+     return value;
+   };
+   return {
+     targetRatio:number('targetRatio',options.targetRatio??9,.0625,64),
+     maxWidth:number('maxWidth',options.maxWidth??11,1,40),
+     maxDepth:number('maxDepth',options.maxDepth??6,1,40),
+     maxHeight:number('maxHeight',options.maxHeight??8,1,20),
+     inventory:G.stock(options.availableParts??''),
+     inputDegrees:number('inputDegrees',options.inputDegrees??360,-3600,3600)
+   };
+ }
+ function inventoryHas(bom,inventory){
+   return !inventory||bom.every(row=>row.quantity<=(inventory.get(row.id)||0));
+ }
+ function within(size,o){
+   return size.widthStuds<=o.maxWidth+EPS&&
+     size.depthStuds<=o.maxDepth+EPS&&
+     size.heightStuds<=o.maxHeight+EPS;
+ }
+ function review(raw,{inputDegrees=360}={}){
+   if(!Number.isFinite(inputDegrees)||Math.abs(inputDegrees)>3600)
+     fail('Driver angle must be between -3600 and 3600 degrees.');
+   const placed=M.validate(raw);
+   if(placed.length!==9||new Set(placed.map(p=>p.id)).size!==9||
+     PIECES.some(id=>!placed.some(p=>p.id===id)))
+     fail('Two-stage preflight requires the original nine named mechanism placements.');
+   if(placed.some(p=>P.byId[p.part]?.geometryStatus!=='nominal'))
+     fail('Two-stage mechanism analysis requires modelled nominal parts.');
+   const part=new Map(placed.map(p=>[p.id,p])),
+     full=C.validateAssembly(placed),
+     cases=STAGES.map(t=>{
+       const subset=[part.get('support-front'),part.get('support-back'),
+         part.get(t.driver),part.get(t.driven),...t.shafts.map(id=>part.get(id))];
+       return {id:t.id,driverId:t.driver,drivenId:t.driven,
+         preflight:D.gearPreflight(subset,{driverId:t.driver,inputDegrees})};
+     }),
+     shafts=D.axlePreflight(placed),
+     failures=[
+       ...full.issues.map(i=>({...i,origin:'whole-assembly'})),
+       ...shafts.issues.map(i=>({...i,origin:'axle-check'})),
+       ...cases.flatMap(t=>t.preflight.issues.map(i=>({...i,origin:t.id})))
+     ];
+   const keyed=full.mates.filter(m=>m.type==='keyed'),
+     stageMates=full.mates.filter(m=>m.type==='gear-pitch'),
+     expectedPairs=STAGES.every(t=>stageMates.some(m=>
+       (m.shaft===t.driver&&m.host===t.driven)||
+       (m.shaft===t.driven&&m.host===t.driver)));
+   if(stageMates.length!==2||!expectedPairs)
+     failures.push({code:'TWO_GEAR_MESHES_REQUIRED',origin:'whole-assembly',
+       message:'The assembly must contain exactly its two intended gear-pitch mates.',
+       parts:STAGES.flatMap(t=>[t.driver,t.driven])});
+   for(const [id,count] of [['input-axle',1],['intermediate-axle',2],['output-axle',1]]){
+     const actual=keyed.filter(m=>m.shaft===id).length;
+     if(actual!==count)failures.push({code:'COMPOUND_SHAFT_KEYING',origin:'whole-assembly',
+       message:id+' must seat exactly '+count+' keyed working gear(s), not '+actual+'.',
+       parts:[id]});
+   }
+   const middle=keyed.filter(m=>m.shaft==='intermediate-axle').map(m=>m.host);
+   if(!middle.includes('stage1-driven')||!middle.includes('stage2-driver'))
+     failures.push({code:'COMPOUND_SHAFT_WRONG_GEARS',origin:'whole-assembly',
+       message:'The intermediate axle must connect the first driven and second driver gears.',
+       parts:['intermediate-axle','stage1-driven','stage2-driver']});
+   if(placed.some(p=>p.axis.some((v,i)=>v!==AXIS[i])))
+     failures.push({code:'ORIENTATION_OUT_OF_SCOPE',origin:'whole-assembly',
+       message:'Only common-direction parallel vertical shaft axes are checked in this two-stage prototype.',
+       parts:['input-axle','intermediate-axle','output-axle']});
+   const teeth=STAGES.map(t=>{
+     const driver=P.byId[part.get(t.driver).part],
+       driven=P.byId[part.get(t.driven).part];
+     return {id:t.id,driverPartId:driver.id,drivenPartId:driven.id,
+       driverTeeth:driver.teeth,drivenTeeth:driven.teeth,
+       ratio:round(driven.teeth/driver.teeth)};
+   });
+   const ratio=(teeth[0].drivenTeeth/teeth[0].driverTeeth)*
+     (teeth[1].drivenTeeth/teeth[1].driverTeeth);
+   const idealAt=degrees=>({
+     inputDegrees:round(degrees),
+     intermediateDegrees:round(-degrees*teeth[0].driverTeeth/teeth[0].drivenTeeth),
+     outputDegrees:round(degrees/ratio)
+   });
+   return {
+     schema:SCHEMA,kind:'two-stage-gearbox',
+     status:failures.length?'review-needed':'nominal-preflight-pass',
+     stages:teeth.map((t,i)=>({...t,pitch:cases[i].preflight.pitch,
+       nominalStatus:cases[i].preflight.status})),
+     ratio:round(ratio),shaftCount:3,gearCount:4,
+     bearingCount:2,axles:shafts.shafts,footprint:G.footprint(placed),
+     idealMotion:{
+       relation:'Two external straight-spur stages on one keyed intermediate axle.',
+       direction:'input and output co-rotate in the shared world axis for two gear meshes',
+       inputToOutputSpeed:round(1/ratio),
+       selected:idealAt(inputDegrees),
+       sampleAngles:[0,45,90,180,270,360].map(idealAt)
+     },
+     issues:failures,componentCount:full.components.length,
+     physicalVerification:'not-tested',readyForPublicLearning:false,
+     sourceProvenance:'Original nominal component layout, not recovered from official manuals.',
+     untested:['Physical tooth phase, backlash and torque under load',
+       'Axle retention, friction, bending and tolerances',
+       'Part insertion order and whether the complete frame can be assembled',
+       'Continuous gear rotation and collision-free moving clearances']
+   };
+ }
+ function generate(options={}){
+   const o=normalise(options),pairs=[],combos=[],results=[],
+     stats={eligiblePairs:0,gearTrainsConsidered:0,layoutsChecked:0,
+       stockRejected:0,spaceRejected:0,nominalRejected:0,searchTruncated:false};
+   for(const driver of gears)for(const driven of gears){
+     const spacing=driver.pitchRadius+driven.pitchRadius;
+     if(spacing<1||Math.abs(spacing-Math.round(spacing))>EPS)continue;
+     pairs.push({driver,driven,spacing,ratio:driven.teeth/driver.teeth});
+   }
+   stats.eligiblePairs=pairs.length;
+   for(const first of pairs)for(const second of pairs){
+     const ratio=first.ratio*second.ratio,
+       error=Math.abs(ratio-o.targetRatio)/o.targetRatio;
+     if(error*100>RULES.maxRatioErrorPct+EPS)continue;
+     combos.push({first,second,ratio,error,span:first.spacing+second.spacing});
+   }
+   combos.sort((a,b)=>a.error-b.error||a.span-b.span||
+     a.first.driver.id.localeCompare(b.first.driver.id)||
+     a.first.driven.id.localeCompare(b.first.driven.id)||
+     a.second.driver.id.localeCompare(b.second.driver.id)||
+     a.second.driven.id.localeCompare(b.second.driven.id));
+   stats.gearTrainsConsidered=combos.length;
+   outer:for(const pair of combos){
+     const {first,second}=pair,
+       gearCounts=new Map();
+     for(const p of [first.driver,first.driven,second.driver,second.driven])
+       gearCounts.set(p.id,(gearCounts.get(p.id)||0)+1);
+     if(o.inventory&&[...gearCounts].some(([id,n])=>(o.inventory.get(id)||0)<n)){
+       stats.stockRejected++;continue;
+     }
+     for(const bearing of supports){
+       if(bearing.holes<pair.span+2)continue;
+       if(o.inventory&&(o.inventory.get(bearing.id)||0)<2){
+         stats.stockRejected++;continue;
+       }
+       for(const axle of axles){
+         if(o.inventory&&(o.inventory.get(axle.id)||0)<3){
+           stats.stockRejected++;continue;
+         }
+         if(stats.layoutsChecked>=RULES.maxCheckedLayouts){
+           stats.searchTruncated=true;break outer;
+         }
+         const model=build({stage1Driver:first.driver,stage1Driven:first.driven,
+           stage2Driver:second.driver,stage2Driven:second.driven,bearing,axle});
+         stats.layoutsChecked++;
+         const size=G.footprint(model);
+         if(!within(size,o)){stats.spaceRejected++;continue;}
+         const bom=C.billOfMaterials(model);
+         if(!inventoryHas(bom,o.inventory)){stats.stockRejected++;continue;}
+         const preflight=review(model,{inputDegrees:o.inputDegrees});
+         if(preflight.status!=='nominal-preflight-pass'){
+           stats.nominalRejected++;continue;
+         }
+         results.push({
+           id:'two-stage-'+[first.driver.id,first.driven.id,second.driver.id,
+             second.driven.id,bearing.id,axle.id].join('-'),
+           kind:'two-stage-gearbox',title:'Compound '+first.driver.teeth+'T → '+
+             first.driven.teeth+'T / '+second.driver.teeth+'T → '+second.driven.teeth+'T',
+           ratio:round(pair.ratio),targetRatio:o.targetRatio,
+           ratioErrorPct:round(pair.error*100),exactRatio:pair.error<.000001,
+           stages:preflight.stages,shaftCount:3,gearCount:4,
+           bearingId:bearing.id,axleId:axle.id,
+           placements:model,bom,footprint:size,preflight,
+           status:'nominal-preflight-pass',physicalVerification:'not-tested',
+           readyForPublicLearning:false,independentPartReview:'not-reviewed',
+           originalDesign:true
+         });
+       }
+     }
+   }
+   results.sort((a,b)=>a.ratioErrorPct-b.ratioErrorPct||
+     a.footprint.widthStuds*a.footprint.depthStuds*a.footprint.heightStuds-
+       b.footprint.widthStuds*b.footprint.depthStuds*b.footprint.heightStuds||
+     a.id.localeCompare(b.id));
+   return {
+     schema:SCHEMA,kind:'two-stage-gearbox',targetRatio:o.targetRatio,
+     spaceLimitStuds:{width:o.maxWidth,depth:o.maxDepth,height:o.maxHeight},
+     stockRestricted:!!o.inventory,stats,
+     searchedCandidateCount:results.length,
+     proposals:results.slice(0,RULES.maxResults),
+     status:results.length?'candidates-found':'no-nominal-solution',
+     message:results.length?
+       'Nominal compound gearbox candidates only. No physical tooth or assembly test completed.':
+       'No two-stage nominal candidate fits the selected ratio (within 25%), part quantities, dimensions and geometry checks.',
+     physicalVerification:'not-tested',readyForPublicLearning:false,
+     sourceProvenance:'Original nominal geometry only; no manual imagery, derived assembly or verified construction rules.'
+   };
+ }
+ function safeExport(result,index=0){
+   if(!result||result.schema!==SCHEMA||!Array.isArray(result.proposals)||
+     !Number.isInteger(index)||index<0||index>=result.proposals.length)
+     fail('Choose a valid two-stage candidate.');
+   const p=result.proposals[index],analysis=review(p.placements);
+   if(analysis.status!=='nominal-preflight-pass')
+     fail('Selected nominal gearbox no longer passes its checks.');
+   return {
+     schema:SCHEMA,kind:'two-stage-gearbox',title:p.title,
+     ratio:analysis.ratio,targetRatio:result.targetRatio,selectedIndex:index,
+     footprint:analysis.footprint,
+     stages:analysis.stages,
+     placements:p.placements.map(x=>M.clean(x)),
+     bom:C.billOfMaterials(p.placements),
+     preflight:analysis,
+     status:'nominal-proposal-only',
+     physicalVerification:'not-tested',readyForPublicLearning:false,
+     rightsReview:'original prototype only; no instructions republished',
+     sourceProvenance:'Generated original three-shaft, two-plane compound gear design; not independently verified.'
+   };
+ }
+ return Object.freeze({schema:SCHEMA,rules:RULES,build,review,generate,safeExport});
+});

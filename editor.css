@@ -52,3 +52,190 @@
 .ldraw-dialog canvas{width:100%;height:auto;background:#eff3f2;border-radius:10px;display:block;touch-action:none;cursor:grab}
 .ldraw-dialog .modal-title h2{font-size:17px;max-width:80%;overflow-wrap:anywhere}
 .ldraw-controls{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.ldraw-controls .ghost{font-size:12px;flex:1}
+
+/* Small, source-labelled engineering technique library. */
+.technique-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px;align-items:stretch}
+.technique-card{display:flex;flex-direction:column;gap:9px}
+.technique-card h3{font-size:17px;margin:0}.technique-card p{margin:0;font-size:13px;line-height:1.45}
+.technique-eyebrow{font-size:11px!important;font-weight:750;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.technique-meta{color:var(--muted);font-size:12px}
+.technique-card button{margin-top:auto;align-self:flex-start}
+.technique-status{font-size:12px;font-weight:700;color:#238573}
+.technique-status.warning{color:#b26824}
+.technique-sources{margin-top:16px}.technique-sources h3{margin:0 0 9px}
+.technique-reference-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:15px}
+.technique-reference{display:flex;flex-direction:column;gap:5px;padding:13px;border:1px solid var(--line,#d4dfdc);border-radius:9px}
+.technique-reference strong{font-size:13px}.technique-reference span{font-size:11px}
+@media(max-width:640px){.technique-grid{grid-template-columns:1fr}.technique-card button{width:100%}}
+
+/* Local-first subassembly source inspector. Untrusted source notes use text nodes. */
+.study-import{margin-top:16px;margin-bottom:16px}
+.study-import h3{font-size:16px;margin-bottom:8px}
+.study-import .field{margin-top:12px}
+.study-import textarea{min-height:160px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.study-import input[type=file]{font-size:13px}
+.study-import .actions .button{width:auto}
+.study-results{border-top:1px solid var(--border);padding-top:13px;margin-top:12px}
+.study-results:empty{display:none}
+.study-results h3{margin:0 0 4px}.study-results p{font-size:12px;margin:4px 0;overflow-wrap:anywhere}
+.study-results .actions{margin-top:14px}
+.study-import button{max-width:100%}
+@media(max-width:600px){.study-import .actions button{width:100%}.technique-reference button{max-width:100%}}
+
+/* v0.15 progressive build-stage importer and self-attested review checklist. */
+.step-import{margin:16px 0}.step-import h3{font-size:16px;margin-bottom:8px}
+.step-import .field{margin-top:13px}.step-import .field textarea{min-height:150px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.step-import .actions .button{width:auto}
+.step-output{border-top:1px solid var(--border);padding-top:14px;margin-top:14px}
+.step-output:empty{display:none}.step-output h4{font-size:15px;margin:0 0 7px}
+.stage-record{border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0;background:white}
+.stage-record h4{font-size:14px;margin:0 0 6px}
+.stage-record p{font-size:12px;margin:5px 0;overflow-wrap:anywhere}
+.stage-record button{margin-top:11px;max-width:100%}
+.stage-review{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.stage-review .field{margin:0}.stage-review select,.stage-review textarea{margin-top:5px;min-height:40px;font:inherit;font-size:13px}
+.stage-review textarea{resize:vertical;min-height:60px}
+@media(max-width:640px){.stage-review{grid-template-columns:1fr}.step-import .actions button{width:100%}}
+
+/* v0.16: local instruction-page marking; never treat image hints as part recognition. */
+.image-import{margin:16px 0}.image-import h3{font-size:17px;margin:0 0 7px}
+.image-import .field{margin:9px 0}.image-import select{width:100%}
+.image-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 13px;margin:13px 0}
+.image-import canvas{display:block;max-width:100%;height:auto;border:1px solid var(--border);border-radius:10px;background:#f1f5f3;cursor:crosshair;touch-action:manipulation}
+.image-import .actions{gap:9px}.image-import .actions button{width:auto;max-width:100%}
+.image-markers,.image-stages{margin:12px 0}
+.image-mark-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.image-mark-row span{overflow-wrap:anywhere}.image-mark-row button{flex:none}
+.image-stages h4{margin:5px 0 8px;font-size:14px}
+@media(max-width:900px){.image-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.image-form-grid{grid-template-columns:1fr}.image-import .actions button{width:100%}}
+
+/* v0.17 tentative shape-based suggestions; ranking is not a confidence estimate. */
+.image-part-suggestions{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:#f8fbfa}
+.image-part-suggestions h4{font-size:14px;margin:0 0 4px}
+.image-part-suggestions .note{margin:5px 0}
+.image-suggestions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:8px;margin-top:10px}
+.image-suggestion{border:1px solid var(--border);border-radius:9px;padding:10px;background:white;color:var(--ink);text-align:left;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.image-suggestion:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.image-suggestion:hover{background:#e7f5ef;border-color:var(--accent)}
+.image-suggestion strong{font-size:12px;overflow-wrap:anywhere}
+.image-suggestion small{font-size:11px;color:var(--muted);line-height:1.35}
+@media(max-width:520px){.image-suggestions{grid-template-columns:1fr}}
+
+/* v0.18: opt-in LDraw model geometry comparisons, visual only. */
+.ldraw-compare{margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:12px;background:white}
+.ldraw-compare h4{margin:0 0 6px;font-size:14px}
+.ldraw-compare .field{display:block;margin:10px 0}
+.ldraw-compare .ghost{max-width:100%;margin-bottom:6px}
+.ldraw-compare-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:12px}
+.ldraw-compare-card{border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;background:#f8fbfa}
+.ldraw-compare-card strong{overflow-wrap:anywhere;font-size:13px}
+.ldraw-compare-card canvas{display:block;max-width:100%;height:auto;background:#eff3f2;border-radius:8px}
+.ldraw-compare-link{font-size:12px;color:var(--accent);overflow-wrap:anywhere}
+.ldraw-compare-card .note{margin:0}
+
+/* v0.19: discovery by catalogue text before optional mesh comparisons. */
+.ldraw-catalogue-search{padding:10px 0;margin:9px 0;border-bottom:1px solid var(--border)}
+.ldraw-catalogue-search .field{margin:8px 0}
+.ldraw-catalogue-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px;margin:9px 0 13px}
+.ldraw-catalogue-row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;border:1px solid var(--border);border-radius:9px;padding:9px;background:#f8fbfa}
+.ldraw-catalogue-description{min-width:0;display:flex;flex-direction:column;gap:3px}
+.ldraw-catalogue-description strong{font-size:12px;overflow-wrap:anywhere}
+.ldraw-catalogue-description small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.ldraw-catalogue-row button{flex:none;font-size:11px;padding:7px 8px}
+@media(max-width:560px){.ldraw-catalogue-results{grid-template-columns:1fr}}
+
+/* v0.20: private human-labelled recognition trials, not a public accuracy claim. */
+.recognition-baseline{border:1px solid var(--border);border-radius:12px;background:#f9fbfa;padding:14px;margin:14px 0}
+.recognition-baseline h4{font-size:14px;margin:0 0 6px}
+.recognition-baseline p{overflow-wrap:anywhere}
+.recognition-baseline .field{margin:9px 0}
+.recognition-baseline .actions{display:flex;gap:9px;flex-wrap:wrap}
+.recognition-baseline .actions button{width:auto;max-width:100%}
+.benchmark-summary{display:flex;flex-direction:column;gap:6px;padding-top:10px;margin-top:10px;border-top:1px solid var(--border)}
+.benchmark-summary p{margin:0;font-size:12px}
+.benchmark-summary strong{font-size:14px}
+@media(max-width:540px){.recognition-baseline .actions button{width:100%}}
+
+/* v0.22: source-only premium Technic booklet registry, local session only. */
+.manual-intake{border:1px solid var(--border);border-radius:12px;padding:14px;margin:16px 0;background:#f9fbfa}
+.manual-intake h4{font-size:15px;margin:0 0 8px}
+.manual-intake h5{font-size:13px;margin:15px 0 4px}
+.manual-intake .field{margin:8px 0}
+.manual-intake .actions{display:flex;gap:8px;flex-wrap:wrap}
+.manual-intake .actions button{width:auto;max-width:100%}
+.manual-intake-summary{border-top:1px solid var(--border);padding-top:10px;margin-top:10px}
+.manual-intake-summary strong{font-size:13px}
+.manual-intake-summary p{font-size:12px;margin:7px 0;overflow-wrap:anywhere}
+@media(max-width:540px){.manual-intake .actions button{width:100%}.manual-intake>button{width:100%}}
+
+/* v0.23: real-page multi-shade extraction by user-selected crop, mobile friendly. */
+.image-crop-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:13px 0 8px}
+.image-crop-controls button{flex:none}
+.image-crop-controls p{flex:1;min-width:220px;margin:0;font-size:12px}
+#image-canvas{cursor:crosshair}
+@media(max-width:520px){.image-crop-controls button{width:100%}.image-crop-controls p{min-width:0}}
+
+/* v0.25: private reference comparison and original engineering hypotheses */
+.engineering-comparison{margin:16px 0}
+.engineering-comparison h3{margin:0 0 8px}
+.engineering-comparison .field{display:block;margin:10px 0}
+.engineering-comparison .actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.engineering-comparison .actions button{width:auto;max-width:100%}
+.engineering-summary{margin:14px 0;display:flex;flex-direction:column;gap:12px}
+.engineering-hypothesis{border-left:3px solid var(--accent);padding:12px 14px;background:#f2f8f6;border-radius:8px}
+.engineering-hypothesis strong{display:block;margin-bottom:5px;font-size:13px}
+.engineering-hypothesis p{font-size:12px;margin:5px 0;overflow-wrap:anywhere}
+.engineering-car{border:1px solid var(--border);border-radius:10px;padding:11px;background:#fff}
+.engineering-car h5{margin:0 0 7px;font-size:13px}
+.engineering-reference{font-size:12px;color:var(--muted);margin:6px 0;overflow-wrap:anywhere}
+.engineering-review{font-size:12px;margin:2px 0;border-left:2px solid #b5bec1;padding:4px 9px;overflow-wrap:anywhere}
+@media(max-width:540px){.engineering-comparison .actions button{width:100%}}
+
+/* v0.26 nominal, original supported axle / spur gear engineering preflight. */
+.drivetrain-preflight{margin:16px 0}
+.drivetrain-preflight h3{margin:0 0 8px}
+.drivetrain-preflight .field{margin:9px 0}
+.drivetrain-preflight .actions{display:flex;gap:9px;flex-wrap:wrap}
+.drivetrain-preflight .actions button{width:auto;max-width:100%}
+.drivetrain-results{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.drivetrain-results:empty{display:none}
+.drivetrain-results h4{font-size:15px;margin:0}
+.drivetrain-results p{overflow-wrap:anywhere;margin:0;font-size:12px}
+.drivetrain-results strong{font-size:13px}
+.drivetrain-shaft-list{display:flex;flex-direction:column;gap:5px}
+.drivetrain-shaft{padding:8px 10px;background:#f6faf8;border:1px solid var(--border);border-radius:8px}
+.drivetrain-issue{padding:8px 10px;border-left:3px solid #9c5a24;background:#fff7ed;border-radius:4px}
+.drivetrain-untested{padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#fafafa}
+.drivetrain-untested strong{display:block;margin-bottom:6px}
+.drivetrain-untested p{margin:4px 0}
+@media(max-width:540px){.drivetrain-preflight .actions button{width:100%}}
+
+/* v0.27: original, locally generated nominal mechanism shortlist */
+.mechanism-generator{margin:16px 0}
+.mechanism-generator h3{margin:0 0 8px}
+.mechanism-generator .field{margin:9px 0}
+.mechanism-generator .actions{display:flex;gap:9px;flex-wrap:wrap}
+.mechanism-generator .actions button{width:auto;max-width:100%}
+.mechanism-results{margin-top:12px;display:flex;flex-direction:column;gap:11px}
+.mechanism-results:empty{display:none}
+.mechanism-results p{margin:0;font-size:12px;overflow-wrap:anywhere}
+.mechanism-proposal-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px}
+.mechanism-proposal{padding:12px;border:1px solid var(--border);border-radius:10px;background:#fff;display:flex;flex-direction:column;gap:8px;min-width:0}
+.mechanism-proposal strong{font-size:14px}
+.mechanism-proposal .ghost{align-self:flex-start;font-size:12px}
+@media(max-width:540px){.mechanism-generator .actions button{width:100%}.mechanism-proposal-list{grid-template-columns:1fr}.mechanism-proposal .ghost{width:100%}}
+
+/* v0.29: independent nominal motion viewport; does not mutate snap-grid editor. */
+.gear-motion-preview{margin:16px 0}
+.gear-motion-preview h3{margin:0 0 8px}
+.gear-motion-preview .actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.gear-motion-preview .actions button{width:auto;max-width:100%}
+.gear-motion-preview .field{margin:9px 0}
+#motion-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:240px;
+  border-radius:10px;background:#132023;border:1px solid var(--border);touch-action:pan-y}
+.gear-motion-preview .motion-readout{font-variant-numeric:tabular-nums;font-size:15px;
+  font-weight:700;color:var(--text)}
+.gear-motion-preview input[type="range"]{width:100%;accent-color:var(--accent)}
+@media(max-width:540px){.gear-motion-preview .actions button{width:100%}
+ #motion-canvas{min-height:190px}}
