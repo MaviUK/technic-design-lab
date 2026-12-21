@@ -169,6 +169,14 @@
    };
    const a=get('stage1-driver'),b=get('stage1-driven'),
      c=get('stage2-driver'),d=get('stage2-driven');
+   // This first research tool assumes both gear centre lines run in +X.
+   // Rotating the entire frame would require including contact-line angles
+   // in the tooth-slot phase equations. Refuse rather than mis-score it.
+   if(Math.abs(a.p.position[1]-b.p.position[1])>EPS||
+      Math.abs(c.p.position[1]-d.p.position[1])>EPS||
+      b.p.position[0]<=a.p.position[0]+EPS||
+      d.p.position[0]<=c.p.position[0]+EPS)
+     fail('Nominal tooth-phase studies currently require +X horizontal gear centre lines.');
    const r1=a.part.teeth/b.part.teeth,
      r2=c.part.teeth/d.part.teeth;
    const check=(driver,driven,pIn,pOut,vIn,vOut)=>
