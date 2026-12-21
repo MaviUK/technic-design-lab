@@ -225,3 +225,17 @@
 .mechanism-proposal strong{font-size:14px}
 .mechanism-proposal .ghost{align-self:flex-start;font-size:12px}
 @media(max-width:540px){.mechanism-generator .actions button{width:100%}.mechanism-proposal-list{grid-template-columns:1fr}.mechanism-proposal .ghost{width:100%}}
+
+/* v0.29: independent nominal motion viewport; does not mutate snap-grid editor. */
+.gear-motion-preview{margin:16px 0}
+.gear-motion-preview h3{margin:0 0 8px}
+.gear-motion-preview .actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.gear-motion-preview .actions button{width:auto;max-width:100%}
+.gear-motion-preview .field{margin:9px 0}
+#motion-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:240px;
+  border-radius:10px;background:#132023;border:1px solid var(--border);touch-action:pan-y}
+.gear-motion-preview .motion-readout{font-variant-numeric:tabular-nums;font-size:15px;
+  font-weight:700;color:var(--text)}
+.gear-motion-preview input[type="range"]{width:100%;accent-color:var(--accent)}
+@media(max-width:540px){.gear-motion-preview .actions button{width:100%}
+ #motion-canvas{min-height:190px}}
