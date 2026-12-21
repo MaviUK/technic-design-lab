@@ -5,13 +5,15 @@
 (function(root){
  'use strict';
  const Motion=root.TechnicGearMotion,S=root.TechnicTwoStageGearboxes,
+   Cal=root.TechnicGearCalibration,
    Render=root.TechnicRenderer,P=root.TechnicParts,
    q=id=>document.querySelector(id);
  if(!Motion||!S||!Render||!q('#motion-load'))return;
  const canvas=q('#motion-canvas'),angle=q('#motion-angle'),
    speed=q('#motion-speed'),play=q('#motion-play'),
    reset=q('#motion-reset'),status=q('#motion-status'),
-   details=q('#motion-details');
+   details=q('#motion-details'),
+   compare=q('#motion-cad-compare'),cadResults=q('#motion-cad-results');
  let prepared=null,renderer=null,running=false,frameId=null,lastTimestamp=null,
    currentAngle=0,direction=1;
  const el=(tag,value,cls)=>{
@@ -97,6 +99,7 @@
          S.generate().proposals[0];
      if(!candidate)throw Error('No nominal two-stage design is available.');
      prepared=Motion.prepare(candidate.placements);
+     cadResults.replaceChildren();compare.disabled=false;
      currentAngle=0;direction=1;
      renderer=renderer||Render.makeRenderer(canvas,msg=>say(msg,true));
      renderer.setScene(prepared.base,null,palette);
@@ -109,6 +112,7 @@
        'Loaded 9:1 demonstration with nominal tooth phase screening. Physical gear contact remains unverified.');
    }catch(e){
      prepared=null;details.replaceChildren();
+     cadResults.replaceChildren();compare.disabled=true;
      play.disabled=true;reset.disabled=true;q('#motion-export').disabled=true;
      angle.disabled=true;say('Cannot load motion preview: '+e.message,true);
    }
@@ -141,7 +145,35 @@
      say('Downloaded ideal-motion measurements and envelope warnings, without images or certification.');
    }catch(e){say('Cannot export motion review: '+e.message,true);}
  };
+ compare.onclick=()=>{
+   try{
+     if(!prepared||!Cal)throw Error('Load an original two-stage gearbox first.');
+     const benchmark=Cal.compareGearbox(prepared.base);
+     cadResults.replaceChildren();
+     cadResults.append(el('strong','LDraw community CAD reference — not physical calibration'));
+     cadResults.append(el('p','Same 98 sampled gear-stage angles: original nominal model '+
+       benchmark.sourceProfile.nominalOverlapFrames+' profile overlaps; '+
+       'LDraw landmark-derived model '+
+       benchmark.sourceProfile.cadReferenceOverlapFrames+
+       ' overlaps. A lower count does NOT establish physical clearance.','drivetrain-issue'));
+     for(const part of benchmark.parts){
+       const label=part.partId+' ('+part.teeth+'T): nominal vs LDraw tip radius '+
+         part.nominalTipRadiusStuds+' / '+part.cadTipRadiusStuds+
+         ' studs; radial outline RMS difference '+
+         part.rmsRadialDifferenceStuds+' studs. ';
+       cadResults.append(el('p',label+' Source: '+part.author+
+         ', LDraw (CC BY 4.0).','technique-meta'));
+       const link=el('a','LDraw part '+part.partId);
+       link.href=part.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';
+       cadResults.append(link);
+     }
+     cadResults.append(el('p','LDraw geometry is third-party community CAD, not an exact physical measurement. The reference outline uses selected tooth landmarks, not full 3D surfaces. Neither simulated result is certified.','note'));
+     say('LDraw CAD landmark comparison completed locally. Both tooth models remain unverified.');
+   }catch(e){
+     cadResults.replaceChildren();say('CAD reference comparison unavailable: '+e.message,true);
+   }
+ };
  play.disabled=true;reset.disabled=true;angle.disabled=true;
- q('#motion-export').disabled=true;
+ compare.disabled=true;q('#motion-export').disabled=true;
  say('Load the selected two-stage design or the original 9:1 example to preview ideal movement.');
 })(window);
