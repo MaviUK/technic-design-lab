@@ -161,5 +161,10 @@
      say('Cannot recheck two-stage layout: '+e.message,true);
    }
  };
+ // Read-only bridge: a motion preview may inspect the selected generated
+ // candidate, but can never replace the editor model or source image.
+ root.TechnicMechanismSelection=Object.freeze({
+   current:()=>current?.proposals?.[selected]||null
+ });
  controls();
 })(window);
