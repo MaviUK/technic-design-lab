@@ -57,7 +57,7 @@ assert.equal(q('#motion-angle').disabled,false);
 assert.equal(frameUpdates.at(-1).length,9);
 assert(q('#motion-status').textContent.includes('9:1 demonstration'));
 assert(q('#motion-details').textContent.includes('Input 0°'));
-assert(q('#motion-details').textContent.includes('nominal swept-envelope'));
+assert(q('#motion-details').textContent.includes('Nominal swept-envelope screen'));
 assert(q('#motion-details').textContent.includes('phase'));
 q('#motion-angle').value='90';q('#motion-angle').oninput();
 assert(q('#motion-details').textContent.includes('Intermediate -30°'));
