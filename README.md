@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.29 preview (ideal animated gearbox motion)
+# Technic Design Lab — v0.30 preview (nominal gear teeth and coupled phase screening)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -201,6 +201,18 @@ The **Technique library → Moving gearbox preview — ideal gear rotation** pan
 - **Export:** Download a local ideal-motion summary with angles, stage ratios, static envelope warnings and explicit flags **dynamicCollisionSimulation: not-performed**, **physicalVerification: not-tested**, **readyForPublicLearning: false**. The export contains no manual artwork or proprietary instruction steps.
 - **Tests:** Exercise 9:1 and 15:1 angle relationships, shared intermediate shaft co-rotation, fixed support geometry, positive stationary-obstacle warning cases, defensive rejection of invalid nominal gearboxes, browser scrub/playback/reset and safe metadata exports.
 - **No Supabase writes, auto-training, instruction imagery uploads or production publishing.** This remains a stacked draft preview. The next credible engineering step is to introduce carefully validated high-fidelity tooth profiles and verified nominal phase/clearance examples, before claiming true interference-free motion.
+
+## v0.30: involute-inspired tooth profiles and sampled 2D gear-interference screening
+
+The Technique library now provides a **moving gearbox preview with nominal tooth phase analysis**. Straight-spur nominal gears use one original **involute-inspired, 20-degree pressure-angle 2D tooth outline** shared by the rendered 3D mesh and sampled planar overlap tests. This is a mathematical approximation, **not a measured LEGO gear-tooth profile**; it lacks known profile shifts/undercuts, especially on 8-tooth gears.
+
+- **Linked starting phases:** The two gears keyed on the same intermediate shaft must start at the same angular position. The engine tries 16 middle-shaft starts and derives first-stage input and second-stage output phase suggestions. It tests 49 input angles per stage, choosing the candidate with the fewest sampled nominal polygon-overlap frames. The search is bounded, not exhaustive.
+- **Current 9:1 result:** Two 8T-to-24T stages preserve ideal +360 degrees input, -120 degrees intermediate and +40 degrees output. The best tested nominal starting arrangement still yields **35 model-overlap samples across 98 stage/frame comparisons**. These warnings may be artefacts of the model, **not 35 confirmed physical LEGO collisions**. A zero-overlap model would also not certify physical clearance.
+- **3D preview:** The same polygon outline appears on animated spur gears. Input, intermediate and output shafts show separate but mathematically linked rotations. Playback/scrubbing only changes renderer poses, never saved editor placements or snap-grid geometry.
+- **Review:** The viewer reports starting shaft phases, each stage's overlap sample count and the independent conservative radial sweep against stationary beam supports. Exports include nominal phase screening, ideal angles, warning labels, and hard-coded statements that physical verification is not tested and that no design is approved for public learning.
+- **Not validated:** The experiment does not evaluate true involute contact or undercut dimensions, 3D continuous-time collisions, proper flank clearance, backlash, shaft flex, real LEGO tolerances, loaded torque, friction, retention, step-by-step assembly or robustness. It is a **diagnostic model only**, not a validated mechanical rule.
+- **Release/privacy:** The profiles are original math rather than copied instruction assets; no manual images are uploaded or republished, no database is changed, and no model is trained. Production remains unchanged until explicit approval.
+- **Tests:** matching profile/3D geometry, reproducible 2D overlap results, misaligned profile detection, shared-middle-axle phase, original 9:1 and 15:1 examples, safe exported labels, and the browser 3D motion controls.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
