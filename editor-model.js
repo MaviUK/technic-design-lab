@@ -1,8 +1,8 @@
 /* Original nominal Technic assembly editor. No exact mould geometry. */
 (function(root,factory){
- const model=factory(typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,typeof module==='object'&&module.exports?require('./connections.js'):root.TechnicConnections,typeof module==='object'&&module.exports?require('./ldraw-interfaces.js'):root.LDrawInterfaces);
+ const model=factory(typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,typeof module==='object'&&module.exports?require('./connections.js'):root.TechnicConnections,typeof module==='object'&&module.exports?require('./ldraw-interfaces.js'):root.LDrawInterfaces,typeof module==='object'&&module.exports?require('./gear-profile.js'):root.TechnicToothProfile);
  if(typeof module==='object'&&module.exports)module.exports=model;else root.TechnicEditorModel=model;
-})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,I){
+})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,I,Tooth){
  'use strict';
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],AXES=[X,Y,Z],MAX=250;
  const add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,n)=>a.map(v=>v*n), sub=(a,b)=>add(a,mul(b,-1)), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
@@ -201,9 +201,27 @@
    }else if(def.kind==='frame'){
      for(const p of def.ports)ring(p.center[0],square,round,.5,{cy:p.center[1],direction:p.axis});
    }else if(def.kind==='gear'){
-     const n=def.teeth,root=Math.max(.38,def.pitchRadius-.14);
-     const tooth=t=>{const phase=Math.round(t/(2*Math.PI)*n*6)%6;return circle(t,[0,5].includes(phase)?root:[1,4].includes(phase)?def.pitchRadius:def.radius);};
-     ring(0,tooth,crossHole,.45,{count:n*6});
+     if(def.profile==='spur'&&def.geometryStatus==='nominal'&&Tooth){
+       // The 3D nominal gear's polygon samples now match the same 2D
+       // involute-inspired outline used in the phase trial. It is NOT
+       // measured mould geometry or a verified involute tooth profile.
+       const outline=Tooth.outline(def),inner=v=>crossHole(v.theta);
+       const outer=(v,z)=>[v.x,v.y,z],
+         bore=(v,z)=>[...inner(v),z];
+       for(let i=0;i<outline.length;i++){
+         const a=outline[i],b=outline[(i+1)%outline.length];
+         quad(outer(a,.45),outer(b,.45),bore(b,.45),bore(a,.45));
+         quad(bore(a,-.45),bore(b,-.45),outer(b,-.45),outer(a,-.45));
+         quad(outer(a,-.45),outer(b,-.45),outer(b,.45),outer(a,.45));
+         quad(bore(a,-.45),bore(a,.45),bore(b,.45),bore(b,-.45));
+       }
+     }else{
+       // The preview-only non-spur/pitch-only gears keep legacy diagrammatic
+       // meshes; they never participate in the nominal phase validator.
+       const n=def.teeth,root=Math.max(.38,def.pitchRadius-.14);
+       const tooth=t=>{const phase=Math.round(t/(2*Math.PI)*n*6)%6;return circle(t,[0,5].includes(phase)?root:[1,4].includes(phase)?def.pitchRadius:def.radius);};
+       ring(0,tooth,crossHole,.45,{count:n*6});
+     }
    }else if(def.kind==='wheel'){
      ring(0,t=>circle(t,def.radius),crossHole,def.depth/2,{count:Math.max(N,32)});
      // Raised rim lip, centre hub remains visibly axle-keyed.
