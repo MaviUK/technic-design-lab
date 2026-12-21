@@ -81,8 +81,12 @@
        fail(name+' must be a number between '+lo+' and '+hi+'.');
      return value;
    };
+   const runningClearanceStuds=R.clearanceValue(options.runningClearanceStuds??0),
+     maxAxialPlayStuds=number('maxAxialPlayStuds',options.maxAxialPlayStuds??.2,0,1),
+     minFaceOverlapStuds=number('minFaceOverlapStuds',options.minFaceOverlapStuds??.5,0,1);
+   if(runningClearanceStuds&&options.retainAxles!==true)fail('Adjustable running clearance requires the retaining bush stack.');
    return {
-     retainAxles:options.retainAxles===true,connectedFrameOnly:options.connectedFrameOnly===true,offsetOnly:options.offsetOnly===true||options.connectedFrameOnly===true,
+     runningClearanceStuds,maxAxialPlayStuds,minFaceOverlapStuds,retainAxles:options.retainAxles===true,connectedFrameOnly:options.connectedFrameOnly===true,offsetOnly:options.offsetOnly===true||options.connectedFrameOnly===true,
      targetRatio:number('targetRatio',options.targetRatio??9,.0625,64),
      maxWidth:number('maxWidth',options.maxWidth??11,1,40),
      maxDepth:number('maxDepth',options.maxDepth??6,1,40),
@@ -212,7 +216,7 @@
  function generate(options={}){
    const o=normalise(options),pairs=[],combos=[],results=[],
      stats={eligiblePairs:0,gearTrainsConsidered:0,layoutsChecked:0,
-       stockRejected:0,spaceRejected:0,nominalRejected:0,searchTruncated:false};
+       stockRejected:0,spaceRejected:0,nominalRejected:0,clearanceRejected:0,searchTruncated:false};
    for(const driver of gears)for(const driven of gears){
      const spacing=driver.pitchRadius+driven.pitchRadius;
      if(spacing<1||!Number.isSafeInteger(spacing*2)||
@@ -253,10 +257,10 @@
          if(stats.layoutsChecked>=RULES.maxCheckedLayouts){
            stats.searchTruncated=true;break outer;
          }
-         if(o.retainAxles&&axle.length<11)continue;
+         if(o.retainAxles&&axle.length<(o.runningClearanceStuds?12:11))continue;
          const base=build({stage1Driver:first.driver,stage1Driven:first.driven,
            stage2Driver:second.driver,stage2Driven:second.driven,bearing,axle,connectedFrameOnly:o.connectedFrameOnly});
-         const model=o.retainAxles&&base?R.add(base):base;
+         const model=o.retainAxles&&base?R.add(base,{clearanceStuds:o.runningClearanceStuds}):base;
          stats.layoutsChecked++;
          if(!model){stats.nominalRejected++;continue;}
          const size=G.footprint(model);
@@ -267,8 +271,10 @@
          if(preflight.status!=='nominal-preflight-pass'){
            stats.nominalRejected++;continue;
          }
+         const clearanceScreen=o.runningClearanceStuds?R.screen(preflight.axialReview,o):null;
+         if(clearanceScreen&&clearanceScreen.status!=='conditional-clearance-screen-pass'){stats.clearanceRejected++;continue;}
          results.push({
-           id:'two-stage-'+[first.driver.id,first.driven.id,second.driver.id,
+           clearanceScreen,id:'two-stage-'+[first.driver.id,first.driven.id,second.driver.id,
              second.driven.id,bearing.id,axle.id].join('-'),
            kind:'two-stage-gearbox',title:'Compound '+first.driver.teeth+'T → '+
              first.driven.teeth+'T / '+second.driver.teeth+'T → '+second.driven.teeth+'T',
@@ -290,7 +296,7 @@
        b.footprint.widthStuds*b.footprint.depthStuds*b.footprint.heightStuds||
      a.id.localeCompare(b.id));
    return {
-     schema:SCHEMA,kind:'two-stage-gearbox',offsetOnly:o.offsetOnly,connectedFrameOnly:o.connectedFrameOnly,retainAxles:o.retainAxles,targetRatio:o.targetRatio,
+     schema:SCHEMA,kind:'two-stage-gearbox',offsetOnly:o.offsetOnly,connectedFrameOnly:o.connectedFrameOnly,retainAxles:o.retainAxles,runningClearanceStuds:o.runningClearanceStuds,maxAxialPlayStuds:o.maxAxialPlayStuds,minFaceOverlapStuds:o.minFaceOverlapStuds,targetRatio:o.targetRatio,
      spaceLimitStuds:{width:o.maxWidth,depth:o.maxDepth,height:o.maxHeight},
      stockRestricted:!!o.inventory,stats,
      searchedCandidateCount:results.length,
@@ -298,7 +304,7 @@
      status:results.length?'candidates-found':'no-nominal-solution',
      message:results.length?
        'Nominal compound gearbox candidates only. No physical tooth or assembly test completed.':
-       'No two-stage nominal candidate fits the selected ratio (within 25%), part quantities, dimensions and geometry checks.',
+       'No two-stage nominal candidate fits the selected ratio (within 25%), part quantities, dimensions and geometry checks.'+(stats.clearanceRejected?' '+stats.clearanceRejected+' layouts failed the selected nominal clearance thresholds.':''),
      physicalVerification:'not-tested',readyForPublicLearning:false,
      sourceProvenance:'Original nominal geometry only; no manual imagery, derived assembly or verified construction rules.'
    };
@@ -310,7 +316,12 @@
    const p=result.proposals[index],analysis=review(p.placements);
    if(analysis.status!=='nominal-preflight-pass'||result.retainAxles&&analysis.axialReview?.status!=='conditional-nominal-stack-pass')
      fail('Selected nominal gearbox no longer passes its checks.');
+   const requested=R.clearanceValue(result.runningClearanceStuds??0);
+   if(requested!==(analysis.axialReview?.runningClearanceStuds??0))fail('Selected stack no longer matches the requested running clearance.');
+   const clearanceScreen=requested?R.screen(analysis.axialReview,result):null;
+   if(clearanceScreen&&clearanceScreen.status!=='conditional-clearance-screen-pass')fail('Selected stack no longer passes nominal clearance screening.');
    return {
+     clearanceScreen,
      schema:SCHEMA,kind:'two-stage-gearbox',title:p.title,
      ratio:analysis.ratio,targetRatio:result.targetRatio,selectedIndex:index,
      footprint:analysis.footprint,

@@ -251,7 +251,7 @@
      ring(-(def.length-1)/2,t=>circle(t,.43),t=>circle(t,.28),.32);
      ring((def.length-1)/2,t=>circle(t,.43),t=>circle(t,.28),.32);
      rodX(-(def.length-1)/2+.35,(def.length-1)/2-.35,.15);
-   }else if(def.kind==='bush'){ring(0,t=>circle(t,.47),t=>circle(t,crossRadius(t,.30)),.45);}
+   }else if(def.kind==='bush'){ring(0,t=>circle(t,def.radius??.47),t=>circle(t,crossRadius(t,.30)),.45*def.length);}
    else if(def.kind==='pin'){shaft(1.94,t=>circle(t,.25));shaft(.15,t=>circle(t,.36));shaft(.12,t=>circle(t,.29),.83);shaft(.12,t=>circle(t,.29),-.83);}
    else if(def.kind==='axle'){shaft(def.length-.05,t=>circle(t,crossRadius(t,.29)));}
    else throw Error('No nominal mesh for '+def.id);

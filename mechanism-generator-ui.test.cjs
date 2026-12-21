@@ -13,7 +13,7 @@ class Element{
  remove(){}
 }
 const ids=['#mechanism-kind','#mechanism-ratio','#mechanism-width','#mechanism-depth',
- '#mechanism-height','#mechanism-offset','#mechanism-retain','#mechanism-stock','#mechanism-status','#mechanism-results',
+ '#mechanism-height','#mechanism-offset','#mechanism-retain','#mechanism-clearance','#mechanism-max-play','#mechanism-min-overlap','#mechanism-stock','#mechanism-status','#mechanism-results',
  '#mechanism-generate','#mechanism-open','#mechanism-export',
  '#mechanism-review-current','#mechanism-review-output','[data-tab="editor"]'];
 const nodes=new Map(ids.map(id=>[id,new Element()]));
@@ -21,7 +21,7 @@ const q=id=>nodes.get(id)||null;
 for(const [id,value] of [
  ['#mechanism-kind','gear-pair'],['#mechanism-ratio','3'],
  ['#mechanism-width','9'],['#mechanism-depth','6'],['#mechanism-height','5'],
- ['#mechanism-stock','']])q(id).value=value;
+ ['#mechanism-stock',''],['#mechanism-clearance','0'],['#mechanism-max-play','0.20'],['#mechanism-min-overlap','0.50']])q(id).value=value;
 const copies=[];let current=null,opened=0,tab=0;
 q('[data-tab="editor"]').onclick=()=>{tab++;};
 const root={TechnicMechanismGenerator:G,TechnicTwoStageGearboxes:S,TechnicEditor:{
@@ -160,3 +160,14 @@ q('#mechanism-review-current').click();assert(q('#mechanism-review-output').text
 q('#mechanism-retain').checked=false;q('#mechanism-retain').onchange();q('#mechanism-generate').click();
 q('#mechanism-open').click();assert.equal(current.length,17);
 console.log('PASS generator UI: single-stage and two-stage candidates, input constraints, compound ratios, 3D open, edited-model review, unsafe model detection and private BOM exports.');
+
+q('#mechanism-retain').checked=true;q('#mechanism-retain').onchange();
+q('#mechanism-clearance').value='0.05';q('#mechanism-clearance').onchange();
+assert.equal(q('#mechanism-height').value,'12');assert.equal(q('#mechanism-max-play').disabled,false);
+q('#mechanism-generate').click();assert(q('#mechanism-results').textContent.includes('min gear-face overlap 0.6'));
+q('#mechanism-open').click();assert.equal(current.length,30);
+q('#mechanism-export').click();assert.equal(copies.at(-1).clearanceScreen.status,'conditional-clearance-screen-pass');
+q('#mechanism-clearance').value='0.10';q('#mechanism-clearance').onchange();q('#mechanism-generate').click();
+assert(q('#mechanism-results').textContent.includes('failed the selected nominal clearance thresholds'));
+assert(q('#mechanism-open').disabled);
+q('#mechanism-kind').value='gear-pair';q('#mechanism-kind').onchange();assert(q('#mechanism-clearance').disabled);

@@ -94,7 +94,7 @@
      p.portTypes.every(v=>v==='round')).sort((a,b)=>a.holes-b.holes||a.id.localeCompare(b.id)),
    axles=catalogue.filter(p=>p.kind==='axle'&&p.length>=3)
      .sort((a,b)=>a.length-b.length||a.id.localeCompare(b.id)),
-   bushes=catalogue.filter(p=>p.kind==='bush');
+   bushes=catalogue.filter(p=>p.kind==='bush'&&p.length===1);
  const RULES=Object.freeze({maxProposals:5,searchGearPairs:30,maxRatioErrorPct:25,
    minGridDistanceStuds:1,maxInventoryTypes:60});
  const placement=(id,part,position)=>M.clean({id,part,position,axis:Z,along:X});

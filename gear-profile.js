@@ -157,7 +157,7 @@
    if(!Array.isArray(placements))return null;
    const extra=placements.filter(p=>typeof p?.id==='string'&&p.id.startsWith('axial-')),
      base=placements.filter(p=>!extra.includes(p));
-   if(![9,13,17].includes(base.length)||extra.length&&(extra.length!==13||extra.some(p=>p.part!=='3713')))return null;
+   if(![9,13,17].includes(base.length)||extra.length&&(extra.length!==13||extra.some(p=>!['3713','4265c'].includes(p.part))))return null;
    const ids=new Set(placements.map(p=>p?.id)),offset=base.length!==9,connected=base.length===17;
    const working=['stage1-driver','stage1-driven','stage2-driver','stage2-driven','input-axle','intermediate-axle','output-axle'];
    const supports=offset?['input','intermediate','output'].flatMap(id=>['support-front-'+id,'support-back-'+id]):['support-front','support-back'];

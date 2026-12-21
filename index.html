@@ -116,9 +116,27 @@
         <input id="mechanism-height" type="number" value="5" min="1" max="20" step="0.5" inputmode="decimal">
       </label>
     </div>
-    <label class="field mechanism-retain-option"><span><input id="mechanism-retain" type="checkbox"> Add retaining bushes and gear spacers (v0.38)</span>
+    <label class="field mechanism-retain-option"><span><input id="mechanism-retain" type="checkbox"> Add retaining bushes and gear spacers</span>
       <span class="note">Optional original stack with longer axles and full 3713 bushes. Reserves at least one nominal stud beyond each end bush; increases the required Z-height to at least 7 studs for a pair or 11 for a compound. Zero nominal face gap assumes friction-held bushes and does not establish real clearance or retention.</span>
     </label>
+    <div class="image-form-grid">
+      <label class="field" for="mechanism-clearance">Compound running clearance (nominal)
+        <select id="mechanism-clearance" disabled>
+          <option value="0">Legacy full-bush stack — zero gap</option>
+          <option value="0.05">0.05 studs (0.4 mm)</option>
+          <option value="0.10">0.10 studs (0.8 mm)</option>
+          <option value="0.15">0.15 studs (1.2 mm)</option>
+          <option value="0.20">0.20 studs (1.6 mm)</option>
+        </select>
+      </label>
+      <label class="field" for="mechanism-max-play">Maximum total axle play (studs)
+        <input id="mechanism-max-play" type="number" min="0" max="1" step="0.05" value="0.20" disabled>
+      </label>
+      <label class="field" for="mechanism-min-overlap">Minimum gear-face overlap (studs)
+        <input id="mechanism-min-overlap" type="number" min="0" max="1" step="0.05" value="0.50" disabled>
+      </label>
+    </div>
+    <p class="note">v0.39: positive clearance uses six full exterior bushes and seven half-bush spacers (4265c) on 12L or longer compound axles. A shared centre spacer has fixed 0.25-stud gaps. Only compound layouts support this adjustment. Limits are user-selected nominal screening settings, not validated physical tolerances.</p>
     <label class="field" for="mechanism-stock">Part quantities available (optional — leave blank to search all nominal parts)
       <textarea id="mechanism-stock" rows="2" maxlength="1500" placeholder="32316:2, 10928:1, 3648b:1, 4519:2"></textarea>
     </label>
@@ -134,7 +152,7 @@
     <div id="mechanism-review-output" class="mechanism-results" aria-live="polite"></div>
   </article>
   <article class="panel pad gear-motion-preview assembly-panel" aria-labelledby="assembly-heading">
-    <h3 id="assembly-heading">Assembly order &amp; axle access — v0.38</h3>
+    <h3 id="assembly-heading">Assembly order &amp; axle access — v0.39</h3>
     <p class="note">Find an original one-piece-at-a-time assembly sequence by reversing nominal disassembly paths. Check both axle withdrawal directions and see which parts block a path. This is a fixed-orientation envelope screen, not physically verified instructions or a retention guarantee.</p>
     <div class="actions">
       <button id="assembly-review" type="button" class="button">Review selected design</button>

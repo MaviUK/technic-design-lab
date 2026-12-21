@@ -65,6 +65,7 @@
     {id:'3673',kind:'pin',name:'2L frictionless pin',length:2,friction:false,geometryStatus:'nominal',source:source.pins},
     ...shafts,
     {id:'3713',kind:'bush',name:'Full axle bush (1L)',length:1,portTypes:['cross'],geometryStatus:'nominal',source:source.bush},
+    {id:'4265c',kind:'bush',name:'Half axle bush (0.5L)',length:.5,radius:.45,portTypes:['cross'],geometryStatus:'nominal',source:'https://www.bricklink.com/v2/catalog/catalogitem.page?P=4265c'},
     ...wheels,...tyres,...suspension,...previews
   ];
   for(const p of catalog){if(p.holeXs)Object.freeze(p.holeXs);if(p.studXs)Object.freeze(p.studXs);if(p.portTypes)Object.freeze(p.portTypes);if(p.ports){for(const x of p.ports){Object.freeze(x.center);Object.freeze(x.axis);Object.freeze(x);}Object.freeze(p.ports);}if(p.fits)Object.freeze(p.fits);Object.freeze(p);}

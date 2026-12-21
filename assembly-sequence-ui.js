@@ -47,7 +47,7 @@
        output.append(el('p',p.directionLabel+' blocked by '+p.blockers.map(b=>b.part).join(', ')+'.','technique-meta'));
    }
    if(result.axialReview?.status==='conditional-nominal-stack-pass'){
-     output.append(el('p',result.axialReview.exteriorBushCount+' exterior full bushes · '+result.axialReview.interiorSpacerCount+' interior spacers. '+result.axialReview.scope,'note'));
+     output.append(el('p',result.axialReview.exteriorBushCount+' exterior full bushes · '+result.axialReview.interiorSpacerCount+' interior spacers ('+result.axialReview.halfSpacerCount+' half bushes). Nominal requested gap: '+result.axialReview.runningClearanceStuds+' studs. '+result.axialReview.scope,'note'));
      for(const m of result.axialReview.meshes)output.append(el('p',m.gearIds.join(' / ')+': conditional minimum face overlap '+m.conditionalMinimumFaceOverlapStuds+' nominal studs.','technique-meta'));
    }
    for(const i of result.issues.slice(0,12))output.append(el('p',i.code+': '+i.message,'drivetrain-issue'));

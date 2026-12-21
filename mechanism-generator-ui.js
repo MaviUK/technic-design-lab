@@ -8,6 +8,7 @@
  const kind=q('#mechanism-kind'),ratio=q('#mechanism-ratio'),
    width=q('#mechanism-width'),depth=q('#mechanism-depth'),
    height=q('#mechanism-height'),stock=q('#mechanism-stock'),offset=q('#mechanism-offset'),retain=q('#mechanism-retain'),
+   clearance=q('#mechanism-clearance'),maxPlay=q('#mechanism-max-play'),minOverlap=q('#mechanism-min-overlap'),
    status=q('#mechanism-status'),results=q('#mechanism-results'),
    open=q('#mechanism-open'),save=q('#mechanism-export'),
    reviewButton=q('#mechanism-review-current'),reviewOutput=q('#mechanism-review-output');
@@ -30,12 +31,16 @@
    ratio.disabled=kind.value==='supported-axle';
    if(offset)offset.disabled=kind.value==='supported-axle';
    if(retain)retain.disabled=kind.value==='supported-axle';
+   const adjustable=kind.value==='two-stage-gearbox'&&retain?.checked===true;
+   if(clearance)clearance.disabled=!adjustable;
+   if(maxPlay)maxPlay.disabled=!adjustable||!Number(clearance?.value);
+   if(minOverlap)minOverlap.disabled=!adjustable||!Number(clearance?.value);
    if(offset?.value==='studded-frame'&&kind.value!=='supported-axle'){
      if(Number(height.value)<(kind.value==='two-stage-gearbox'?10:6))height.value=kind.value==='two-stage-gearbox'?'10':'6';
      if(Number(width.value)<(kind.value==='two-stage-gearbox'?16:10))width.value=kind.value==='two-stage-gearbox'?'16':'10';
    }
    if(retain?.checked&&kind.value!=='supported-axle'){
-     const min=kind.value==='two-stage-gearbox'?11:7;
+     const min=kind.value==='two-stage-gearbox'?(Number(clearance?.value)>0?12:11):7;
      if(Number(height.value)<min)height.value=String(min);
    }
    reviewButton.disabled=kind.value!=='two-stage-gearbox';
@@ -58,6 +63,9 @@
      maxWidth:number(width,'maximum width'),
      maxDepth:number(depth,'maximum depth'),
      maxHeight:number(height,'maximum height'),
+     runningClearanceStuds:kind.value==='two-stage-gearbox'&&retain?.checked&&clearance?number(clearance,'running clearance'):0,
+     maxAxialPlayStuds:maxPlay&&!maxPlay.disabled?number(maxPlay,'maximum axle play'):.2,
+     minFaceOverlapStuds:minOverlap&&!minOverlap.disabled?number(minOverlap,'minimum gear overlap'):.5,
      availableParts:stock.value,retainAxles:retain?.checked===true&&kind.value!=='supported-axle',offsetOnly:offset?.value==='half-stud'&&kind.value!=='supported-axle',connectedFrameOnly:offset?.value==='studded-frame'&&kind.value!=='supported-axle'
    };
  }
@@ -91,7 +99,11 @@
      card.append(el('p',description,'technique-meta'));
      if(model.externalFixtureRequired)card.append(el('p',model.fixtureNotice,'drivetrain-issue'));
      if(model.axialReview)card.append(el('p',model.axialReview.exteriorBushCount+' exterior retaining bushes + '+model.axialReview.interiorSpacerCount+
-       ' gear spacers · '+model.axialReview.shafts.map(s=>s.totalTravelStuds).join(' / ')+' studs conditional axial travel. Assumes bush grip; nominal zero gap is not measured clearance.','note'));
+       ' gear spacers · '+model.axialReview.shafts.map(s=>s.totalTravelStuds).join(' / ')+' studs conditional axial travel. Assumes bush grip; no measured clearance.','note'));
+     if(model.clearanceScreen){
+       const c=model.clearanceScreen;
+       card.append(el('p','Conditional clearance screen: '+model.axialReview.runningClearanceStuds+' studs requested · max axle play '+c.maximumConditionalAxialPlayStuds+' studs · min gear-face overlap '+c.minimumConditionalFaceOverlapStuds+' studs · min spacer-to-bearing gap '+c.minimumConditionalSpacerBearingGapStuds+' studs. Not physically tested.','note'));
+     }
      if(model.frameReview)card.append(el('p',model.frameReview.twoStudJoints+' multi-stud stationary joints · '+model.frameReview.studContacts+' nominal stud contacts · '+model.fixtureNotice,'note'));
      card.append(el('p','Footprint '+model.footprint.widthStuds+' × '+
        model.footprint.depthStuds+' × '+model.footprint.heightStuds+
@@ -118,6 +130,8 @@
  kind.onchange=controls;
  if(offset)offset.onchange=controls;
  if(retain)retain.onchange=controls;
+ if(clearance)clearance.onchange=controls;
+ for(const node of [maxPlay,minOverlap])if(node)node.onchange=()=>{clear();say('Generate again using the revised screening limits.');};
  q('#mechanism-generate').onclick=()=>{
    try{
      clear();
