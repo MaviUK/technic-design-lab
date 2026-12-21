@@ -3,20 +3,57 @@
  */
 (function(root){
  'use strict';
- const V=root.TechnicGearboxVerification,q=id=>document.querySelector(id);
+ const V=root.TechnicGearboxVerification,Physical=root.TechnicGearboxMeasurementEvidence,q=id=>document.querySelector(id);
  if(!V||!q('#gearbox-verification-selected'))return;
  const selected=q('#gearbox-verification-selected'),editor=q('#gearbox-verification-editor'),
    cad=q('#gearbox-verification-cad'),save=q('#gearbox-verification-export'),
-   status=q('#gearbox-verification-status'),output=q('#gearbox-verification-results');
+   status=q('#gearbox-verification-status'),output=q('#gearbox-verification-results'),
+   picker=q('#gearbox-verification-import'),template=q('#gearbox-verification-template'),remove=q('#gearbox-verification-clear-measurements');
  const labels={'nominal-pass':'Nominal check passed','conditional':'Conditional model','warning':'Warning',
    'limited':'Limited evidence','sampled-no-warning':'No sampled CAD warning','not-run':'Not checked',
-   'unavailable':'Unavailable','not-tested':'Not tested'};
- let report=null,source='',revision=0;
+   'unavailable':'Unavailable','not-tested':'Not tested','user-reported':'User-reported evidence'};
+ let report=null,source='',revision=0,worksheets={},cadState={cadRequested:false,meshes:null};
  const el=(tag,value,cls)=>{
    const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n;
  };
  const say=(message,bad=false)=>{status.textContent=message;status.classList.toggle('error',bad);};
- function clear(){++revision;report=null;source='';output.replaceChildren();cad.disabled=true;save.disabled=true;}
+ function controls(busy=false){
+   if(picker)picker.disabled=busy||!report||report.status==='static-review-rejected';
+   if(template)template.disabled=busy||!report||report.externalFixtureRequired||!(report.evidence.preflight.axialReview?.runningClearanceStuds>0)||report.status==='static-review-rejected';
+   if(remove)remove.disabled=busy||!report||!worksheets.axialWorksheet&&!worksheets.gearWorksheet;
+ }
+ function clear(){++revision;report=null;source='';worksheets={};cadState={cadRequested:false,meshes:null};output.replaceChildren();cad.disabled=true;save.disabled=true;controls();}
+ function showPhysical(row,m){
+   if(!m?.axial&&!m?.gear)return;
+   const details=el('details',null,'verification-measurements'),metric=(title,x,unit='mm')=>{
+     if(!x?.count)return;
+     const mean=x.statistics?.mean,reference=x.referenceMm,
+       comparison=x.comparisonStatus||'no comparison',spread=x.repeatability??x.statistics?.repeatability,
+       warning=comparison.includes('outside')||comparison.includes('above')||comparison.includes('below')||spread==='spread-exceeds-two-resolution-increments';
+     details.append(el('p',title+': '+x.count+'/3 readings'+(mean!=null?' · mean '+mean+' '+unit:' (incomplete)')+
+       (reference!=null?' · reference '+reference+' '+unit:'')+(x.differenceMm!=null?' · difference '+x.differenceMm+' '+unit:'')+
+       ' · '+comparison.replaceAll('-',' ')+(spread==='spread-exceeds-two-resolution-increments'?' · repeatability flag':''),warning?'drivetrain-issue':'note'));
+   };
+   details.append(el('summary','Entered measurements and discrepancies'));
+   if(m.axial){
+     details.append(el('strong','Assembled gearbox · exact digital snapshot'));
+     for(const x of m.axial.bushes)metric(x.partId+' bush width',x.width);
+     for(const x of m.axial.shafts)metric(x.shaftId+' end play',x.endPlay);
+     for(const x of m.axial.gears)metric(x.gearId+' relative axial travel',x.relativeTravel);
+   }
+   if(m.gear){
+     details.append(el('strong','Gear specimens · '+(m.gear.referenceScope==='exact-digital-reference-matched'?'linked digital reference':'part-variant reference only')));
+     for(const p of m.gear.parts){
+       for(const [name,x] of Object.entries(p.dimensions))metric(p.partId+' '+name.replace(/([A-Z])/g,' $1').toLowerCase(),x);
+       for(const warning of p.warnings)details.append(el('p',p.partId+': '+warning,'drivetrain-issue'));
+     }
+     if(m.gear.rig){
+       details.append(el('strong','Separate 8T → 24T rig (not compound gearbox)'));
+       metric('Axle centre distance',m.gear.rig.centerDistance);metric('24T angular free play',m.gear.rig.backlash,'°');
+     }
+   }
+   row.append(details);
+ }
  function show(r){
    report=r;output.replaceChildren();
    output.append(el('strong',r.ratio+':1 gearbox · '+r.partCount+' pieces · '+r.supportLayout.replaceAll('-',' ')));
@@ -31,10 +68,11 @@
      if(c.id==='cad'&&r.evidence.cadSections)for(const part of r.evidence.cadSections.parts){
        const link=el('a','LDraw '+part.id+' · '+part.author+' (CC BY 4.0)');link.href=part.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';row.append(link);
      }
+     if(c.id==='physical')showPhysical(row,r.evidence.physicalMeasurements);
      cards.append(row);
    }
    output.append(cards,el('p',r.scope,'note'));
-   cad.disabled=!r.cad.supported;save.disabled=false;
+   cad.disabled=!r.cad.supported;save.disabled=false;controls();
  }
  function capture(raw,label){
    clear();
@@ -59,7 +97,7 @@
  cad.onclick=async()=>{
    if(!report?.cad.supported||cad.disabled)return;
    const request=++revision,active=report;
-   cad.disabled=true;save.disabled=true;
+   cad.disabled=true;save.disabled=true;controls(true);
    say('Loading reference bundles for the captured gearbox…');
    let meshes=null;
    try{
@@ -68,18 +106,48 @@
    }catch(e){/* missing CAD data is a distinct unavailable state, not a pass */}
    if(request!==revision||report!==active)return;
    try{
-     show(V.analyse(active.placements,{cadRequested:true,meshes}));
+     const nextCAD={cadRequested:true,meshes};
+     const next=V.analyse(active.placements,{...nextCAD,...worksheets});
+     cadState=nextCAD;show(next);
      const checked=report.checks.find(c=>c.id==='cad');
      say(checked.status==='unavailable'?'CAD review unavailable; other recomputed checks are retained.':'CAD comparison completed for the captured geometry. Nominal-model warnings remain visible.',checked.status==='unavailable');
    }catch(e){show(active);say('Cannot complete CAD review: '+e.message,true);}
+ };
+ const download=(payload,name)=>{
+   const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),a=el('a');
+   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+ };
+ if(template)template.onclick=()=>{
+   if(template.disabled||!report)return;
+   try{download(Physical.axialTemplate(report.placements),'technic-axial-measurement-template.json');say('Downloaded a blank axial worksheet tied to this exact placement snapshot. Open it in Physical axle clearance calibration.');}
+   catch(e){say('Cannot create axial template: '+e.message,true);}
+ };
+ if(picker)picker.onchange=async()=>{
+   const file=picker.files?.[0];if(!file||picker.disabled||!report)return;
+   const request=++revision,active=report;
+   controls(true);cad.disabled=true;save.disabled=true;
+   try{
+     if(file.size>256*1024)throw Error('Measurement worksheet exceeds 256 KB.');
+     const payload=Physical.normalise(JSON.parse(await file.text()));
+     if(request!==revision||report!==active)return;
+     const next={...worksheets,[payload.kind==='axial'?'axialWorksheet':'gearWorksheet']:payload.worksheet};
+     const reviewed=V.analyse(active.placements,{...cadState,...next});
+     worksheets=next;show(reviewed);
+     say('Attached '+payload.kind+' worksheet from validated entries. All derived comparisons were recomputed. No physical approval.');
+   }catch(e){if(request===revision&&report===active){show(active);say('Cannot attach worksheet: '+e.message,true);}}
+   finally{picker.value='';}
+ };
+ if(remove)remove.onclick=()=>{
+   if(remove.disabled||!report)return;
+   try{const reviewed=V.analyse(report.placements,cadState);worksheets={};show(reviewed);say('Removed attached readings from this report. Original files and editor unchanged.');}
+   catch(e){say('Cannot remove readings: '+e.message,true);}
  };
  save.onclick=()=>{
    if(!report||save.disabled)return;
    try{
      // The full report was computed from a cloned canonical placement snapshot;
      // never accept a supplied claim or substitute current editor geometry.
-     const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=el('a');
-     a.href=url;a.download='technic-gearbox-verification-review.json';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+     download(report,'technic-gearbox-verification-review.json');
      say('Downloaded the captured original geometry, parts list and check evidence. Not physical certification.');
    }catch(e){say('Cannot export verification review: '+e.message,true);}
  };

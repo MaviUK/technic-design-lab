@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),S=require('./two-stage-gearbox'),V=require('./gearbox-verification'),T=require('./gear-profile'),P=require('./parts');
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),S=require('./two-stage-gearbox'),V=require('./gearbox-verification'),Physical=require('./gearbox-measurement-evidence'),A=require('./axial-physical-calibration'),Gear=require('./gear-physical-calibration'),T=require('./gear-profile'),P=require('./parts');
 class E{
  constructor(tag='div'){this.tagName=tag;this.children=[];this._text='';this.disabled=false;this.classList={toggle(){}};}
  set textContent(t){this._text=String(t);this.children=[];}
@@ -8,7 +8,7 @@ class E{
  click(){return this.onclick?.();}
  remove(){}
 }
-const nodes=Object.fromEntries(['selected','editor','cad','export','status','results'].map(id=>['#gearbox-verification-'+id,new E()]));
+const nodes=Object.fromEntries(['selected','editor','cad','export','status','results','import','template','clear-measurements'].map(id=>['#gearbox-verification-'+id,new E()]));
 const q=id=>nodes[id],get=id=>q('#gearbox-verification-'+id),copies=[];
 const options={wholeStudFrameOnly:true,targetRatio:9,maxRatioErrorPct:0,maxWidth:10,maxDepth:6,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
 const a=S.generate(options).proposals[0],b=S.generate({...options,wholeStudFrameOnly:false,connectedFrameOnly:true,targetRatio:4,maxWidth:16}).proposals[0];
@@ -22,7 +22,7 @@ function prism(poly){
  const size=[0,1].map(k=>(Math.max(...poly.map(p=>p[k]))-Math.min(...poly.map(p=>p[k])))*20);
  return {faces:new Float32Array(faces),center:[0,0,0],size:[...size,20]};
 }
-const root={TechnicGearboxVerification:V,TechnicMechanismSelection:{current:()=>current},TechnicEditor:{snapshot:()=>snapshot},LDrawPreview:{
+const root={TechnicGearboxVerification:V,TechnicGearboxMeasurementEvidence:Physical,TechnicMechanismSelection:{current:()=>current},TechnicEditor:{snapshot:()=>snapshot},LDrawPreview:{
  get(id){if(requestMode==='fail')return Promise.reject(Error('unavailable'));
    if(requestMode==='defer')return new Promise(resolve=>deferred.push([id,resolve]));
    return Promise.resolve(prism(T.polygon(P.byId[id])));
@@ -50,5 +50,32 @@ vm.runInNewContext(fs.readFileSync('gearbox-verification-ui.js','utf8'),ctx);
  get('export').click();assert.equal(copies.at(-1).ratio,4);assert.equal(copies.at(-1).cad.requested,false);
  current=null;get('selected').click();assert(get('export').disabled&&get('cad').disabled);assert.equal(get('results').textContent,'');
  snapshot={kind:'custom',result:{placements:b.placements.slice(1)}};get('editor').click();assert(get('status').textContent.includes('Cannot create'));assert(get('export').disabled);
+ current=a;get('selected').click();
+ assert(!get('template').disabled&&!get('import').disabled);
+ get('template').click();const blank=copies.at(-1);assert.equal(blank.schema,A.schema);assert.equal(blank.evidence.comparedMetrics,0);
+ const testData=A.blank(a.placements);
+ testData.rigLabel='Synthetic fixture only';testData.rig.matchesDesign=true;testData.rig.unpowered=true;
+ testData.travelGauge={description:'test gauge',resolutionMm:.01,zeroChecked:true};testData.rig.shaftEndPlayMm['input-axle']=[2,2,2];
+ testData.rig.rotation='binding-observed';
+ const testReport=A.report(testData),file=payload=>({size:1000,text:async()=>JSON.stringify(payload)});
+ get('import').files=[file(testReport)];await get('import').onchange();
+ assert(get('results').textContent.includes('Exact axial snapshot matched'));
+ assert(get('results').textContent.includes('input-axle end play'));
+ assert(get('results').textContent.includes('binding reported'));
+ get('export').click();assert.equal(copies.at(-1).physicalVerification,'not-independently-verified');
+ assert(!copies.at(-1).physicalFitCertified);
+ get('import').files=[file(A.report(A.blank(b.placements)))];await get('import').onchange();
+ assert(get('status').textContent.includes('does not match'));assert(get('results').textContent.includes('binding reported'));
+ const g=Gear.blank();g.gears['10928'].specimen='Synthetic specimen';g.gears['10928'].readings.tipDiameter=[9,9,9];
+ get('import').files=[file({...Gear.createReport(g),gearboxReference:Physical.reference(a.placements)})];await get('import').onchange();
+ assert(get('results').textContent.includes('Gear worksheet digital reference matched'));
+ requestMode='success';await get('cad').click();
+ get('export').click();assert(copies.at(-1).evidence.physicalMeasurements.axial);assert(copies.at(-1).evidence.physicalMeasurements.gear);assert(copies.at(-1).evidence.cadSections);
+ get('clear-measurements').click();get('export').click();assert.equal(copies.at(-1).physicalVerification,'not-tested');assert(copies.at(-1).evidence.cadSections);
+ // An in-flight import cannot attach to a newly captured gearbox.
+ let finish;get('import').files=[{size:100,text:()=>new Promise(resolve=>finish=resolve)}];
+ const stale=get('import').onchange();assert(get('export').disabled);current=b;get('selected').click();finish(JSON.stringify(testReport));await stale;
+ get('export').click();assert.equal(copies.at(-1).ratio,4);assert.equal(copies.at(-1).evidence.physicalMeasurements.axial,null);
+ console.log('PASS v0.46 UI: blank bound template, real-entry attachment from JSON, specific discrepancies, rejected mismatch, CAD retention, clear and stale import exclusion.');
  console.log('PASS unified report UI: capture, independent snapshots, export, failed/successful CAD, stale async request suppression, invalid input clearing, no physical approval.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

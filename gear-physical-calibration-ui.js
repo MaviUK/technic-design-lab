@@ -8,8 +8,10 @@
  if(!API||!q('#physical-gear-entry'))return;
  const entry=q('#physical-gear-entry'),result=q('#physical-gear-results'),status=q('#physical-gear-status'),
    load=q('#physical-gear-cad'),run=q('#physical-gear-review'),download=q('#physical-gear-export'),
-   picker=q('#physical-gear-import'),reset=q('#physical-gear-clear');
- let refs={},revision=0;
+   picker=q('#physical-gear-import'),reset=q('#physical-gear-clear'),
+   link=q('#physical-gear-reference-load'),unlink=q('#physical-gear-reference-clear'),referenceLabel=q('#physical-gear-reference'),
+   Physical=root.TechnicGearboxMeasurementEvidence;
+ let refs={},revision=0,gearboxReference=null;
  const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
  const say=(message,bad=false)=>{status.textContent=message;status.classList.toggle('error',bad);};
  function field(container,label,options={}){
@@ -143,8 +145,27 @@
      r.observation==='binding'?'drivetrain-issue':'note'));
    result.append(el('p','CAD millimetres use the approximate LDraw unit conversion. Statistical spread and comparison bands do not establish instrument accuracy, actual tolerances, physical fit or buildability.','note'));
  }
+ function syncReference(){
+   if(referenceLabel)referenceLabel.textContent=gearboxReference?
+     'Linked '+gearboxReference.ratio+':1 '+gearboxReference.supportLayout.replaceAll('-',' ')+' · '+gearboxReference.placements.length+' placements. Digital reference only; one specimen per part variant, not proof of installed pieces.':
+     'Standalone part specimen worksheet; optionally link an exact digital gearbox reference.';
+   if(unlink)unlink.disabled=!gearboxReference;
+ }
+ if(link)link.onclick=()=>{
+   try{
+     const snap=root.TechnicEditor?.snapshot?.();
+     if(snap?.kind!=='custom'||!Physical)throw Error('Open an original compound gearbox in the editor first.');
+     const next=Physical.reference(snap.result?.placements);
+     if(gearboxReference&&!Physical.equal(gearboxReference.placements,next.placements)&&!root.confirm('Change the digital reference for these local specimen readings? This does not prove the specimens are installed.'))return;
+     gearboxReference=next;syncReference();changed();say('Linked captured digital gearbox. Specimen and separate rig readings remain user-reported only.');
+   }catch(e){say('Cannot link reference: '+e.message,true);}
+ };
+ if(unlink)unlink.onclick=()=>{gearboxReference=null;syncReference();changed();say('Gearbox unlinked; specimen readings retained.');};
+ syncReference();
  function review(){
-   try{const report=API.createReport(read(),refs);render(report);download.disabled=false;
+   try{const report=API.createReport(read(),refs);
+     if(gearboxReference)report.gearboxReference=gearboxReference;
+     render(report);download.disabled=false;
      say('Report calculated locally. No readings were sent to the cloud.');return report;
    }catch(e){result.replaceChildren();download.disabled=true;say('Measurement report unavailable: '+e.message,true);return null;}
  }
@@ -171,16 +192,17 @@
    const at=revision;
    try{
      if(file.size>256*1024)throw Error('Measurement worksheet exceeds 256 KB.');
-     const data=API.importWorksheet(JSON.parse(await file.text()));
+     const payload=JSON.parse(await file.text()),data=API.importWorksheet(payload),
+       nextRef=payload.gearboxReference!=null?Physical.importReference(payload.gearboxReference):null;
      if(at!==revision)throw Error('Readings changed while importing. Please choose the file again.');
-     if(JSON.stringify(read())!==JSON.stringify(API.blank())&&!root.confirm('Replace current readings with the imported worksheet?'))return;
-     revision++;write(data);review();say('Imported only original worksheet entries, not saved comparison or certification claims.');
+     if((gearboxReference||JSON.stringify(read())!==JSON.stringify(API.blank()))&&!root.confirm('Replace current readings with the imported worksheet?'))return;
+     revision++;write(data);gearboxReference=nextRef;syncReference();review();say('Imported only original worksheet entries, not saved comparison or certification claims.');
    }catch(e){say('Cannot import worksheet: '+e.message,true);}
    finally{picker.value='';}
  };
  reset.onclick=()=>{
    if(!root.confirm('Clear the local measurement entries? Download them first if you need to keep a copy.'))return;
-   write(API.blank());changed();say('Measurement entries cleared. CAD references remain available for this session.');
+   write(API.blank());changed();say('Measurement entries cleared. CAD and digital gearbox references remain available for this session.');
  };
  download.disabled=true;
  say('Load CAD reference estimates or enter your own readings first. No example measurements are prefilled.');

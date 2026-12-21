@@ -9,13 +9,14 @@
    local?require('./two-stage-gearbox'):root.TechnicTwoStageGearboxes,
    local?require('./gear-motion'):root.TechnicGearMotion,
    local?require('./assembly-sequence'):root.TechnicAssemblySequence,
-   local?require('./gear-mesh-section'):root.TechnicGearMeshSection);
+   local?require('./gear-mesh-section'):root.TechnicGearMeshSection,
+   local?require('./gearbox-measurement-evidence'):root.TechnicGearboxMeasurementEvidence);
  if(local)module.exports=api;else root.TechnicGearboxVerification=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh){
+})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh,Physical){
  'use strict';
  const schema='technic-gearbox-evidence-review-v1',maxParts=30;
  const scope='Evidence snapshot for an original compound gearbox. Each check has its own assumptions; no combined pass score, physical certification, automatic buildability promotion or public learning.';
- function analyse(raw,{cadRequested=false,meshes=null}={}){
+ function analyse(raw,{cadRequested=false,meshes=null,axialWorksheet=null,gearWorksheet=null}={}){
    if(!Array.isArray(raw)||raw.length<9||raw.length>maxParts)throw Error('Load an original two-stage gearbox with 9–30 nominal placements.');
    if(typeof cadRequested!=='boolean')throw Error('Invalid CAD request setting.');
    const placements=M.validate(raw),preflight=S.review(placements),ok=preflight.status==='nominal-preflight-pass',
@@ -79,13 +80,15 @@
        r.status==='nominal-straight-line-sequence-found'?r.steps.length+' one-piece straight-line steps found. Assumes tooth alignment and loose-piece handling; not verified building instructions.':
        r.status.replaceAll('-',' ')+'. No complete standalone sequence offered.');
    }
-   add('physical','Physical evidence','not-tested','No physical measurements, unpowered rotation observation, clutch/retention, load, backlash or durability test is included in this report. Use the separate measurement worksheets.');
-   const counts=Object.fromEntries(['nominal-pass','conditional','warning','limited','sampled-no-warning','not-run','unavailable','not-tested'].map(s=>[s,checks.filter(c=>c.status===s).length]));
+   const physical=Physical.review(placements,{axialWorksheet,gearWorksheet,meshes});
+   evidence.physicalMeasurements={axial:physical.axial,gear:physical.gear};
+   add('physical','Physical evidence',physical.status,physical.detail);
+   const counts=Object.fromEntries(['nominal-pass','conditional','warning','limited','sampled-no-warning','not-run','unavailable','not-tested','user-reported'].map(s=>[s,checks.filter(c=>c.status===s).length]));
    return {schema,scope,placements,partCount:placements.length,bom:C.billOfMaterials(placements),ratio:preflight.ratio,
      supportLayout:preflight.supportLayout,externalFixtureRequired:preflight.externalFixtureRequired,footprint:preflight.footprint,
      checks,counts,cad:{requested:cadRequested,supported:cadAvailable,partIds:cadIds},evidence,
-     status:!ok?'static-review-rejected':counts.warning?'model-warnings-present':'no-warning-in-completed-model-checks',
-     physicalVerification:'not-tested',physicalFitCertified:false,buildabilityPromoted:false,readyForPublicLearning:false};
+     status:!ok?'static-review-rejected':physical.status==='warning'?'reported-measurement-concerns':counts.warning?'model-warnings-present':'no-warning-in-completed-model-checks',
+     physicalVerification:physical.physicalVerification,physicalFitCertified:false,buildabilityPromoted:false,readyForPublicLearning:false};
  }
  return Object.freeze({schema,analyse});
 });

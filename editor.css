@@ -287,3 +287,8 @@
 .verification-conditional,.verification-limited{background:#e9eef9;color:#354e80}
 .verification-check a{font-size:12px;overflow-wrap:anywhere}
 @media(max-width:540px){.gearbox-verification .actions button{width:100%}}
+
+.verification-user-reported{background:#e9eef9;color:#354e80}
+.verification-measurements{border-top:1px solid var(--border);padding-top:8px;font-size:12px}
+.verification-measurements summary{cursor:pointer;font-weight:700;margin-bottom:6px}
+.verification-measurements strong,.verification-measurements p{display:block;margin:6px 0!important}

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),
- API=require('./gear-physical-calibration.js');
+ API=require('./gear-physical-calibration.js'),Physical=require('./gearbox-measurement-evidence'),S=require('./two-stage-gearbox');
 class Element{
  constructor(tag='div'){this.tag=tag;this.children=[];this._text='';this.value='';this.checked=false;this.disabled=false;
  this.classList={toggle(){}};this.handlers={};}
@@ -11,9 +11,10 @@ class Element{
  click(){return this.onclick?.();}
  remove(){}
 }
-const ids=['entry','results','status','cad','review','export','import','clear'],nodes=Object.fromEntries(ids.map(x=>['#physical-gear-'+x,new Element()]));
+const ids=['entry','results','status','cad','review','export','import','clear','reference-load','reference-clear','reference'],nodes=Object.fromEntries(ids.map(x=>['#physical-gear-'+x,new Element()]));
 const q=id=>nodes[id];let downloads=[],confirm=true,missing=false;
-const root={TechnicGearPhysicalCalibration:{...API,cadReference(id,mesh){
+const linkedRaw=S.generate().proposals[0].placements;
+const root={TechnicGearboxMeasurementEvidence:Physical,TechnicEditor:{snapshot:()=>({kind:'custom',result:{placements:linkedRaw}})},TechnicGearPhysicalCalibration:{...API,cadReference(id,mesh){
  assert.equal(id,mesh.id);return {partId:id,release:'test-release',sourceUrl:'https://library.ldraw.org/',author:'Test author',licence:'CC BY 4.0',triangles:10,
  dimensionsMm:{tipDiameter:10,rootDiameter:6,overallWidth:8,tipFaceWidth:4},provenance:'test CAD fixture'};
  }},LDrawPreview:{async get(id){if(missing&&id==='3648b')throw Error('missing');return {id};}},confirm:()=>confirm};
@@ -56,6 +57,13 @@ async function main(){
  assert(q('#physical-gear-status').textContent.includes('256 KB'));
  q('#physical-gear-clear').click();assert.equal(field('Specimen label / mould marking').value,'');
  assert(q('#physical-gear-export').disabled);
+ q('#physical-gear-reference-load').click();assert(q('#physical-gear-reference').textContent.includes('Linked 9:1'));
+ q('#physical-gear-export').click();const linked=downloads.at(-1);assert.deepEqual(linked.gearboxReference.placements,linkedRaw);
+ q('#physical-gear-reference-clear').click();assert(q('#physical-gear-reference').textContent.includes('Standalone'));
+ q('#physical-gear-import').files=[{size:2000,text:async()=>JSON.stringify(linked)}];await q('#physical-gear-import').onchange();
+ assert(q('#physical-gear-reference').textContent.includes('Linked 9:1'));
+ q('#physical-gear-export').click();assert.equal(downloads.at(-1).gearboxReference.ratio,9);
+ console.log('PASS digital reference capture, unlink and linked worksheet resume.');
  console.log('PASS physical worksheet UI: blank default, live CAD request, entered readings, report/export, unavailable reference, import confirmation, untrusted derived claims, size limit and clear.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
