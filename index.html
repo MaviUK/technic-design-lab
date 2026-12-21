@@ -86,17 +86,18 @@
   <p id="techniques-message" class="cloud-message" role="status"></p>
   <div class="technique-grid" id="techniques-grid"></div>
   <article class="panel pad mechanism-generator" aria-labelledby="mechanism-generator-heading">
-    <h3 id="mechanism-generator-heading">Generate an original Technic mechanism</h3>
-    <p class="note">Set a desired gear reduction, maximum space and optional part quantities. The generator proposes small, original two-shaft gear or supported-axle arrangements using only the site's modelled nominal parts. It rejects designs that fail the current geometry preflight. No set instructions or images are copied, and <strong>these are not physically validated builds</strong>.</p>
+    <h3 id="mechanism-generator-heading">Generate original Technic mechanisms and two-stage gearboxes</h3>
+    <p class="note">Set a desired gear reduction, maximum space and optional part quantities. The generator proposes original supported axles, two-shaft spur gear pairs, or two-stage compound gearboxes on three shafts using only the site's modelled nominal parts. It rejects designs that fail the current geometry preflight. No set instructions or images are copied, and <strong>these are not physically validated builds</strong>.</p>
     <div class="image-form-grid">
       <label class="field" for="mechanism-kind">Mechanism to generate
         <select id="mechanism-kind">
           <option value="gear-pair">Supported spur-gear pair</option>
+          <option value="two-stage-gearbox">Two-stage compound gearbox (3 shafts)</option>
           <option value="supported-axle">Keyed supported axle</option>
         </select>
       </label>
       <label class="field" for="mechanism-ratio">Target gear reduction (output teeth / input teeth)
-        <input id="mechanism-ratio" type="number" value="3" min="0.125" max="8" step="0.25" inputmode="decimal">
+        <input id="mechanism-ratio" type="number" value="3" min="0.0625" max="64" step="0.25" inputmode="decimal">
       </label>
       <label class="field" for="mechanism-width">Maximum width (studs, X)
         <input id="mechanism-width" type="number" value="9" min="1" max="40" step="0.5" inputmode="decimal">
@@ -111,14 +112,16 @@
     <label class="field" for="mechanism-stock">Part quantities available (optional — leave blank to search all nominal parts)
       <textarea id="mechanism-stock" rows="2" maxlength="1500" placeholder="32316:2, 10928:1, 3648b:1, 4519:2"></textarea>
     </label>
-    <p class="note">Inventory format: part ID:quantity, separated by commas or new lines. The 97,000+ part research catalogue is <em>not</em> yet a physically validated generator library; only modelled nominal pieces participate in this search. Some ratios cannot be achieved with supported whole-hole shaft spacing.</p>
+    <p class="note">Inventory format: part ID:quantity, separated by commas or new lines. Two-stage gearboxes require two long bearing beams, three axles of at least 7L, and four gears on two separate planes; they normally need at least 7 studs of height. Default two-stage reduction is 9:1. Only modelled nominal pieces participate in this search, not the entire parts research catalogue. Real tooth movement and assembly order are not validated.</p>
     <div class="actions">
       <button id="mechanism-generate" class="button" type="button">Generate candidate designs</button>
       <button id="mechanism-open" class="ghost" type="button" disabled>Open selected candidate in 3D</button>
       <button id="mechanism-export" class="ghost" type="button" disabled>Download chosen design + parts list</button>
+      <button id="mechanism-review-current" class="ghost" type="button" disabled>Recheck edited two-stage gearbox</button>
     </div>
     <p id="mechanism-status" class="cloud-message" role="status" aria-live="polite"></p>
     <div id="mechanism-results" class="mechanism-results" aria-live="polite"></div>
+    <div id="mechanism-review-output" class="mechanism-results" aria-live="polite"></div>
   </article>
   <article class="panel pad drivetrain-preflight" aria-labelledby="drivetrain-title">
     <h3 id="drivetrain-title">Original drivetrain geometry preflight</h3>
@@ -450,4 +453,4 @@ window.technicOpenSaved=function(design){
  if(kind==='custom'){setFields($('#connection-form'),parameters);$('[data-tab="connections"]').click();return !!window.connectionDesignSnapshot?.();}
  return false;
 };
-</script><script src="connections-ui.js"></script><script src="ldraw-interfaces.js"></script><script src="ldraw-clearance.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="technique-library.js"></script><script src="technique-ui.js"></script><script src="source-study.js"></script><script src="source-study-ui.js"></script><script src="step-import.js"></script><script src="step-import-ui.js"></script><script src="instruction-image.js"></script><script src="instruction-crop.js"></script><script src="part-suggestions.js"></script><script src="premium-manual-library.js"></script><script src="recognition-benchmark.js"></script><script src="engineering-comparison.js"></script><script src="engineering-comparison-ui.js"></script><script src="drivetrain-preflight.js"></script><script src="drivetrain-preflight-ui.js"></script><script src="mechanism-generator.js"></script><script src="mechanism-generator-ui.js"></script><script src="ldraw-on-demand.js"></script><script src="ldraw-candidate-search.js"></script><script src="instruction-annotate-ui.js"></script><script src="ldraw-match-ui.js"></script><script src="ldraw-candidate-ui.js"></script><script src="recognition-benchmark-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
+</script><script src="connections-ui.js"></script><script src="ldraw-interfaces.js"></script><script src="ldraw-clearance.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="technique-library.js"></script><script src="technique-ui.js"></script><script src="source-study.js"></script><script src="source-study-ui.js"></script><script src="step-import.js"></script><script src="step-import-ui.js"></script><script src="instruction-image.js"></script><script src="instruction-crop.js"></script><script src="part-suggestions.js"></script><script src="premium-manual-library.js"></script><script src="recognition-benchmark.js"></script><script src="engineering-comparison.js"></script><script src="engineering-comparison-ui.js"></script><script src="drivetrain-preflight.js"></script><script src="drivetrain-preflight-ui.js"></script><script src="mechanism-generator.js"></script><script src="two-stage-gearbox.js"></script><script src="mechanism-generator-ui.js"></script><script src="ldraw-on-demand.js"></script><script src="ldraw-candidate-search.js"></script><script src="instruction-annotate-ui.js"></script><script src="ldraw-match-ui.js"></script><script src="ldraw-candidate-ui.js"></script><script src="recognition-benchmark-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
