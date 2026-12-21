@@ -23,15 +23,18 @@ assert.throws(()=>M.sectionSegments(square,1),/No CAD surface/);
 assert.throws(()=>M.sectionSegments({faces:[NaN]},0),/Invalid bounded/);
 assert.throws(()=>M.sectionSegments({faces:[NaN,0,0,0,0,0,0,0,0,0,0,0]},0),/Non-finite/);
 assert.equal(M.sectionSegments({faces:[0,0,0,20,0,0,0,20,0,0,0,0]},0).length,3);
-const ids=['10928','3648b'],meshes=Object.fromEntries(ids.map(id=>[id,prism(T.polygon(P.byId[id]))]));
+const ids=M.ids,meshes=Object.fromEntries(ids.map(id=>[id,prism(T.polygon(P.byId[id]))]));
 for(const id of ids){
  const p=M.extract(id,meshes[id]);
  assert.equal(p.sections.length,3);assert.equal(p.shoulderSlices.length,2);
  assert(p.sections.every(s=>s.polygon.length===720&&s.radii.every(Number.isFinite)));
  assert(p.sections.every(s=>s.nominalGap.maximumRadialDifferenceStuds<1e-6));
+ assert.equal(p.landmarkAvailable,['10928','3648b'].includes(id));
+ if(!p.landmarkAvailable)assert(p.sections.every(s=>s.landmarkGap===null));
  assert(p.shoulderSlices.every(s=>s.coveredRays===720));
 }
 assert.throws(()=>M.extract('unknown',square),/supports only/);
+assert.throws(()=>M.extract('94925',meshes['4019']),/supports only/);
 assert.throws(()=>M.extract('10928',square),/does not match/);
 // Preserve size metadata but deliberately remove most triangle surfaces.
 assert.throws(()=>M.extract('10928',{...meshes['10928'],faces:meshes['10928'].faces.slice(0,24)}),/coverage/);
@@ -53,6 +56,23 @@ assert.equal(report.realToothDimensions,'not-measured');
 assert.equal(report.dynamic3dCollision,'not-performed');
 assert.equal(report.readyForPublicLearning,false);
 assert.throws(()=>M.compareGearbox(placements,{'10928':meshes['10928']}),/does not match/);
+const mix=S.generate({targetRatio:15,maxWidth:14,maxDepth:8,maxHeight:8}).proposals[0].placements;
+assert.deepEqual(M.supportedGearboxIds(mix),['10928','3648b','3649']);
+const mixed=M.compareGearbox(mix,meshes);
+assert.equal(mixed.sourceProfile.cadReferenceOverlapFrames,null);
+assert.equal(mixed.sourceProfile.landmarkStagesCompared,1);
+assert.equal(mixed.stages[0].landmarkOverlapFrames!==null,true);
+assert.equal(mixed.stages[1].landmarkOverlapFrames,null);
+assert(mixed.parts.some(x=>x.id==='3649'&&x.slices[0].landmarkGap===null));
+const fast=S.generate({targetRatio:.2,maxWidth:19,maxDepth:8,maxHeight:8,availableParts:'4019:2,3649:1,10928:1,40490:2,44294:3'}).proposals[0].placements;
+const dense=M.compareGearbox(fast,meshes);
+assert.deepEqual(M.supportedGearboxIds(fast),['10928','4019','3649']);
+assert.equal(dense.stages[0].denseFramesTested,337);
+assert.equal(dense.stages[1].denseFramesTested,577);
+assert.equal(dense.stages[1].denseSamplingCapped,true);
+assert(dense.stages[1].denseSamplesPerToothPitch<8);
+assert.equal(dense.sourceProfile.denseTotalFrameComparisons,914);
+assert.throws(()=>M.supportedGearboxIds(mix.map(p=>p.id==='stage1-driver'?{...p,part:'94925'}:p)),/supports only/);
 const noncoplanar=placements.map(p=>p.id==='stage1-driver'?{...p,position:[...p.position.slice(0,2),p.position[2]+.1]}:p);
 assert.throws(()=>M.compareGearbox(noncoplanar,meshes),/coplanar/);
 console.log('PASS CAD mesh section geometry, radial sampling, density checks, gaps, shared phases, export safety and explicit non-certification.');
@@ -62,6 +82,9 @@ if(process.env.LDRAW_GEAR_BUNDLE_DIR){
  const real=Object.fromEntries(ids.map(id=>[id,L.parse(JSON.parse(fs.readFileSync(path.join(process.env.LDRAW_GEAR_BUNDLE_DIR,id+'.json'),'utf8')))]));
  const r=M.compareGearbox(placements,real);
  assert.deepEqual(r.parts.map(p=>p.triangles),[544,2568]);
+ assert.equal(M.extract('4019',real['4019']).triangles,1288);
+ assert.equal(M.extract('3649',real['3649']).triangles,5440);
+ assert.equal(M.extract('4019',real['4019']).shoulderSlices[0].coveredRays,428);
  assert.equal(r.parts[0].slices[1].maximumOuterRadiusStuds,.622353);
  assert.equal(r.parts[1].slices[1].maximumOuterRadiusStuds,1.619747);
  assert.equal(r.parts[1].shoulderSlices[0].coveredRays,630);
@@ -69,5 +92,26 @@ if(process.env.LDRAW_GEAR_BUNDLE_DIR){
  assert.equal(r.sourceProfile.fineMeshOverlapFrames,0);
  assert.equal(r.sourceProfile.denseMeshOverlapFrames,0);
  assert.equal(r.sourceProfile.resolutionDisagreementFrames,0);
- console.log('PASS existing LDraw 2026-11 gear bundles: both meshes, 98 paired and 194 dense stage frames, shoulder coverage.');
+ // Every unordered pair permitted by the current integer pitch-centre
+ // grid is repeated on both stages of a supported original test layout.
+ // This is a finite CAD benchmark, not all ordered gearbox combinations.
+ const expected=[[8,8,0,194],[8,24,35,194],[8,40,45,194],[16,16,0,290],
+   [24,24,0,386],[24,40,0,338],[40,40,0,674]],observed=[];
+ for(let i=0;i<ids.length;i++)for(let j=i;j<ids.length;j++){
+   const a=P.byId[ids[i]],b=P.byId[ids[j]];
+   if(!Number.isInteger(a.pitchRadius+b.pitchRadius))continue;
+   const p=S.build({stage1Driver:a,stage1Driven:b,stage2Driver:a,stage2Driven:b,
+     bearing:P.byId['32278'],axle:P.byId['44294']});
+   assert.equal(S.review(p).status,'nominal-preflight-pass');
+   const result=M.compareGearbox(p,real),v=result.sourceProfile;
+   observed.push([a.teeth,b.teeth,v.nominalOverlapFrames,v.denseTotalFrameComparisons]);
+   assert.equal(v.fineMeshOverlapFrames,0);assert.equal(v.denseMeshOverlapFrames,0);
+   assert.equal(v.resolutionDisagreementFrames,0);
+ }
+ assert.deepEqual(observed,expected);
+ const fastReal=M.compareGearbox(fast,real);
+ assert.equal(fastReal.sourceProfile.denseTotalFrameComparisons,914);
+ assert.equal(fastReal.sourceProfile.denseMeshOverlapFrames,0);
+ assert(fastReal.stages[1].denseSamplingCapped);
+ console.log('PASS existing LDraw 2026-11: four meshes, seven unordered integer-grid repeated-pair examples (2,270 dense stage frames), and capped high-speed 40T input test.');
 }

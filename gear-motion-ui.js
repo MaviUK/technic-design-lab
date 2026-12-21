@@ -100,7 +100,12 @@
          S.generate().proposals[0];
      if(!candidate)throw Error('No nominal two-stage design is available.');
      prepared=Motion.prepare(candidate.placements);
-     cadResults.replaceChildren();compare.disabled=false;meshCompare.disabled=false;lastCAD=null;
+     cadResults.replaceChildren();lastCAD=null;
+     const stageParts=prepared.base.filter(p=>/^stage[12]-(driver|driven)$/.test(p.id));
+     compare.disabled=stageParts.some(p=>!['10928','3648b'].includes(p.part));
+     // Keep the mesh button available for a clear unsupported-variant message.
+     meshCompare.disabled=false;
+     if(compare.disabled)cadResults.append(el('p','Selected-landmark review is available only for 8T (10928) and 24T (3648b). Use the full CAD mesh review for supported 16T (4019) and 40T (3649) variants.','note'));
      currentAngle=0;direction=1;
      renderer=renderer||Render.makeRenderer(canvas,msg=>say(msg,true));
      renderer.setScene(prepared.base,null,palette);
@@ -181,35 +186,38 @@
    stop();
    try{
      if(!active||!Mesh||!root.LDrawPreview?.get)throw Error('LDraw mesh service unavailable.');
-     const stageParts=active.base.filter(p=>/^stage[12]-(driver|driven)$/.test(p.id));
-     if(stageParts.some(p=>!['10928','3648b'].includes(p.part)))
-       throw Error('This CAD mesh review supports only 10928 (8T) and 3648b (24T).');
-     say('Loading both existing LDraw CAD geometry bundles…');
-     const [small,large]=await Promise.all(['10928','3648b'].map(id=>root.LDrawPreview.get(id)));
+     const ids=Mesh.supportedGearboxIds(active.base);
+     say('Loading '+ids.length+' existing LDraw CAD geometry bundle(s)…');
+     const entries=await Promise.all(ids.map(async id=>[id,await root.LDrawPreview.get(id)]));
      if(request!==meshRequest||prepared!==active)return;
-     const report=Mesh.compareGearbox(active.base,{'10928':small,'3648b':large});
+     const report=Mesh.compareGearbox(active.base,Object.fromEntries(entries));
      lastMesh=report;
      const v=report.sourceProfile;
      meshResults.append(el('strong','Full CAD mesh sections — sampled outer profiles, not physical verification'));
      meshResults.append(el('p','Same '+v.totalFrameComparisons+' gear-stage angles: nominal '+v.nominalOverlapFrames+
-       ', landmark '+v.cadReferenceOverlapFrames+', mesh '+v.fineMeshOverlapFrames+
-       ' sampled overlap warnings. Denser angular screen: '+v.denseMeshOverlapFrames+' / '+v.denseTotalFrameComparisons+
+       ', landmark '+(v.cadReferenceOverlapFrames===null?
+         'not available for every stage ('+v.landmarkStagesCompared+'/2 stages covered)':v.cadReferenceOverlapFrames)+
+       ', mesh '+v.fineMeshOverlapFrames+' sampled overlap warnings. Denser angular screen: '+v.denseMeshOverlapFrames+' / '+v.denseTotalFrameComparisons+
        ' warnings (720 rays). Mesh resolution disagreements: '+v.resolutionDisagreementFrames+' / '+v.totalFrameComparisons+'.','drivetrain-issue'));
      for(const p of report.parts){
        const center=p.slices.find(s=>s.zStuds===0);
        meshResults.append(el('p',p.id+' · '+p.teeth+'T · '+p.triangles.toLocaleString('en-GB')+
          ' source triangles; centre-section radius '+center.minimumOuterRadiusStuds+'–'+center.maximumOuterRadiusStuds+
          ' studs. RMS difference vs nominal '+center.nominalGap.rmsRadialDifferenceStuds+
-         ' studs, vs landmarks '+center.landmarkGap.rmsRadialDifferenceStuds+' studs.','technique-meta'));
+         ' studs'+(center.landmarkGap?', vs landmarks '+center.landmarkGap.rmsRadialDifferenceStuds+' studs':
+         '; no selected-landmark reference for this part')+'.','technique-meta'));
        meshResults.append(el('p','Outside tooth face (±0.35 studs): '+p.shoulderSlices.map(s=>
          s.coveredRays+'/'+s.totalRays+' rays at '+s.zStuds+' studs').join('; ')+
          '. Descriptive only; no shoulder collision test.','note'));
        const link=el('a','LDraw '+p.id+' · '+p.author+' (CC BY 4.0)');link.href=p.sourceUrl;
        link.target='_blank';link.rel='noopener noreferrer';meshResults.append(link);
      }
-     for(const s of report.stages)meshResults.append(el('p',s.id+': '+s.fineOverlapFrames+'/'+s.framesTested+
-       ' warnings across the three tooth-face sections, '+s.denseOverlapFrames+'/'+s.denseFramesTested+' at denser angles.','note'));
-     meshResults.append(el('p','Release '+report.release+' · Three plane sections at −0.18, 0 and +0.18 studs; 360/720 radial samples. This uses all triangles intersecting each plane, not solid 3D collision detection. Filled outer profiles omit holes. Zero warnings do not prove real clearance, contact or backlash.','note'));
+     for(const s of report.stages)meshResults.append(el('p',s.id+' ('+s.driverPartId+' → '+s.drivenPartId+'): '+s.fineOverlapFrames+'/'+s.framesTested+
+       ' warnings across the three tooth-face sections, '+s.denseOverlapFrames+'/'+s.denseFramesTested+' at denser angles; '+
+       'landmark '+(s.landmarkOverlapFrames===null?'unavailable':s.landmarkOverlapFrames+'/'+s.framesTested)+
+       '; '+s.denseSamplesPerToothPitch+' samples per moving tooth pitch'+
+       (s.denseSamplingCapped?' (bounded sampling cap reached; lower coverage)':'')+'.','note'));
+     meshResults.append(el('p','Release '+report.release+' · Three plane sections at −0.18, 0 and +0.18 studs; 360/720 radial samples; dense angular replay targets at least eight samples per moving tooth pitch, subject to a bounded cap. This uses all triangles intersecting each plane, not solid 3D collision detection. Filled outer profiles omit holes. Zero warnings do not prove real clearance, contact or backlash.','note'));
      say('Mesh section review completed. Download motion review to include the CAD section results.');
    }catch(e){
      if(request!==meshRequest||prepared!==active)return;

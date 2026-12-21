@@ -1,4 +1,4 @@
-/* v0.33: record independent, user-entered measurement evidence. No measured
+/* v0.34: record independent, user-entered measurement evidence. No measured
  * values are fabricated, no fit tolerances inferred, no generator changes.
  * LDraw's 0.4 mm/LDU conversion is a real-world approximation:
  * https://library.ldraw.org/documentation/ldraw-file-format/ldraw-file-format-specification
@@ -10,7 +10,8 @@
  else root.TechnicGearPhysicalCalibration=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(M){
  'use strict';
- const SCHEMA='technic-physical-gear-calibration-v1', IDS=Object.freeze(['10928','3648b']),
+ const SCHEMA='technic-physical-gear-calibration-v2', LEGACY='technic-physical-gear-calibration-v1', IDS=M.ids,
+   RIG_IDS=Object.freeze(['10928','3648b']),
    MM_PER_LDU=.4,MM_PER_STUD=8,SOURCE='https://library.ldraw.org/documentation/ldraw-file-format/ldraw-file-format-specification';
  const METRICS=Object.freeze([
    Object.freeze({key:'tipDiameter',label:'Opposing tooth-tip diameter',unit:'mm'}),
@@ -125,7 +126,7 @@
    const data=validate(input),i=data.instrument,
      caliperReady=!!i.calliper&&i.mmResolution!==null&&i.zeroed,
      angularReady=!!i.angularInstrument&&i.angleResolution!==null&&i.angleZeroed,
-     pairReady=IDS.every(id=>data.gears[id].specimen);
+     pairReady=RIG_IDS.every(id=>data.gears[id].specimen);
    const parts=IDS.map(id=>{
      const p=data.gears[id],ref=cadRefs[id]||null,warnings=consistency(p);
      const eligible=!!p.specimen&&caliperReady&&warnings.length===0;
@@ -160,7 +161,14 @@
  function importWorksheet(payload){
    // Import only the input. Never trust derived numbers, CAD values, or
    // validation claims from any file supplied by the user.
-   if(!payload||payload.schema!==SCHEMA)fail('Unsupported measurement report format.');
+   if(!payload||![SCHEMA,LEGACY].includes(payload.schema))fail('Unsupported measurement report format.');
+   if(payload.schema===LEGACY){
+     const old=payload.input;
+     if(!old?.gears?.['10928']||!old?.gears?.['3648b'])fail('Legacy worksheet is missing original gear entries.');
+     // Migrate only the two valid old input records. New forms are blank,
+     // and imported derived comparisons or certification claims are ignored.
+     return validate({...old,gears:{...blank().gears,'10928':old.gears['10928'],'3648b':old.gears['3648b']}});
+   }
    return validate(payload.input);
  }
  return Object.freeze({schema:SCHEMA,ids:IDS,metrics:METRICS,blank,validate,cadReference,createReport,importWorksheet});

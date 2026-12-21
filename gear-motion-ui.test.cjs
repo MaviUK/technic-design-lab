@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),
  fs=require('node:fs'),vm=require('node:vm');
 const Motion=require('./gear-motion.js'),S=require('./two-stage-gearbox.js'),
- P=require('./parts.js'),Cal=require('./gear-calibration.js');
+ P=require('./parts.js'),Cal=require('./gear-calibration.js'),Mesh=require('./gear-mesh-section.js');
 class Element{
  constructor(tag='div'){this.tagName=tag;this.children=[];this._text='';this.value='';
    this.onclick=null;this.oninput=null;this.disabled=false;this.className='';
@@ -23,17 +23,22 @@ q('#motion-angle').value='0';
 q('#motion-speed').value='180';
 let selected=null,scenes=0,frameUpdates=[],fitted=0,downloads=[],meshMode='ok',deferred=[];
 const meshReport={sourceProfile:{totalFrameComparisons:98,nominalOverlapFrames:35,cadReferenceOverlapFrames:0,
- fineMeshOverlapFrames:0,denseMeshOverlapFrames:0,denseTotalFrameComparisons:194,resolutionDisagreementFrames:0},
+ fineMeshOverlapFrames:0,denseMeshOverlapFrames:0,denseTotalFrameComparisons:194,resolutionDisagreementFrames:0,landmarkStagesCompared:2},
  parts:['10928','3648b'].map(id=>({id,teeth:P.byId[id].teeth,triangles:10,
  slices:[{zStuds:0,minimumOuterRadiusStuds:.3,maximumOuterRadiusStuds:.6,nominalGap:{rmsRadialDifferenceStuds:.05},landmarkGap:{rmsRadialDifferenceStuds:.01}}],
  shoulderSlices:[{zStuds:-.35,coveredRays:630,totalRays:720}],sourceUrl:'https://library.ldraw.org/',author:'Test CAD author'})),
- stages:[{id:'stage1',fineOverlapFrames:0,framesTested:49,denseOverlapFrames:0,denseFramesTested:97}],release:'2026-11',
+ stages:[{id:'stage1',driverPartId:'10928',drivenPartId:'3648b',fineOverlapFrames:0,framesTested:49,denseOverlapFrames:0,denseFramesTested:97,landmarkOverlapFrames:0,denseSamplesPerToothPitch:12}],release:'2026-11',
  physicalVerification:'not-tested',readyForPublicLearning:false};
 const scheduled=new Map();let nextId=0;
 const root={
  TechnicGearMotion:Motion,TechnicTwoStageGearboxes:S,TechnicParts:P,
  TechnicGearCalibration:Cal,
- TechnicGearMeshSection:{compareGearbox(placements,meshes){assert.equal(placements.length,9);assert.equal(meshes['10928'].id,'10928');return meshReport;}},
+ TechnicGearMeshSection:{supportedGearboxIds:Mesh.supportedGearboxIds,compareGearbox(placements,meshes){
+   assert.equal(placements.length,9);assert.deepEqual(Object.keys(meshes).sort(),Mesh.supportedGearboxIds(placements).sort());
+   if(meshes['3649'])return {...meshReport,sourceProfile:{...meshReport.sourceProfile,cadReferenceOverlapFrames:null,landmarkStagesCompared:1},
+     parts:[...meshReport.parts,{...meshReport.parts[1],id:'3649',teeth:40,slices:[{...meshReport.parts[1].slices[0],landmarkGap:null}]}]};
+   return meshReport;
+ }},
  LDrawPreview:{get(id){if(meshMode==='fail')return Promise.reject(Error('Unavailable geometry'));
    if(meshMode==='wait')return new Promise(resolve=>deferred.push(()=>resolve({id})));
    return Promise.resolve({id});}},
@@ -146,6 +151,12 @@ q('#motion-export').click();
 assert.equal(downloads.length,2);assert.equal(downloads[1].totalReduction,15);
 assert.equal(downloads[1].meshSectionReview,undefined);
 assert.equal(downloads[1].cadComparison,undefined,'CAD benchmark for previous model must not leak to another candidate');
+assert.equal(q('#motion-cad-compare').disabled,true);
+meshMode='ok';await q('#motion-mesh-compare').click();
+assert(q('#motion-mesh-results').textContent.includes('not available for every stage (1/2 stages covered)'));
+assert(q('#motion-mesh-results').textContent.includes('no selected-landmark reference for this part'));
+assert(q('#motion-mesh-results').textContent.includes('3649'));
+q('#motion-export').click();assert.equal(downloads.at(-1).meshSectionReview.sourceProfile.cadReferenceOverlapFrames,null);
 selected={kind:'two-stage-gearbox',placements:[
  {...selected.placements[0],id:'changed'},...selected.placements.slice(1)]};
 q('#motion-load').click();

@@ -69,6 +69,13 @@ const imported=API.importWorksheet({...report,input,physicalFitCertified:true,re
 assert.deepEqual(imported,input);
 assert.equal(API.createReport(imported).physicalFitCertified,false);
 assert.equal(API.createReport(imported).parts[0].dimensions.tipDiameter.referenceMm,null);
+const legacy={...input,gears:{'10928':input.gears['10928'],'3648b':input.gears['3648b']}};
+const migrated=API.importWorksheet({schema:'technic-physical-gear-calibration-v1',input:legacy,physicalFitCertified:true});
+assert.deepEqual(migrated.gears['10928'],input.gears['10928']);
+assert.deepEqual(migrated.gears['4019'],API.blank().gears['4019']);
+assert.deepEqual(migrated.gears['3649'],API.blank().gears['3649']);
+assert.throws(()=>API.importWorksheet({schema:'technic-physical-gear-calibration-v1',input:{...legacy,gears:{}}}),/missing original/);
+assert.equal(API.createReport(migrated,refs).rig.setupAndSpecimensRecorded,true,'new optional gears must not block the original 8T/24T rig');
 assert.throws(()=>API.importWorksheet({schema:'bad',input}),/Unsupported/);
 assert.throws(()=>API.validate({...input,measurementDate:'2026-02-30'}),/valid measurement date/);
 assert.equal(API.validate({...input,measurementDate:'2026-12-21'}).measurementDate,'2026-12-21');
@@ -81,8 +88,10 @@ assert.throws(()=>API.cadReference('unknown',prism(T.polygon(P.byId['10928']))),
 console.log('PASS physical measurement worksheet: blank defaults, CAD units and mesh dimensions, three reading statistics, descriptive differences, setup gates, invalid input, safe re-import and no fit certification.');
 if(process.env.LDRAW_GEAR_BUNDLE_DIR){
  const real=API.ids.map(id=>API.cadReference(id,L.parse(JSON.parse(fs.readFileSync(path.join(process.env.LDRAW_GEAR_BUNDLE_DIR,id+'.json'),'utf8')))));
- assert.deepEqual(real.map(r=>r.triangles),[544,2568]);
+ assert.deepEqual(real.map(r=>r.triangles),[544,1288,2568,5440]);
  assert.deepEqual(real[0].dimensionsMm,{tipDiameter:9.957647,rootDiameter:5.884816,overallWidth:8,tipFaceWidth:3.8});
- assert.deepEqual(real[1].dimensionsMm,{tipDiameter:25.915947,rootDiameter:21.590804,overallWidth:7.7,tipFaceWidth:3.8});
+ assert.deepEqual(real[1].dimensionsMm,{tipDiameter:17.328684,rootDiameter:13.57047,overallWidth:8,tipFaceWidth:3.8});
+ assert.deepEqual(real[2].dimensionsMm,{tipDiameter:25.915947,rootDiameter:21.590804,overallWidth:7.7,tipFaceWidth:3.8});
+ assert.deepEqual(real[3].dimensionsMm,{tipDiameter:41.881608,rootDiameter:37.522727,overallWidth:8,tipFaceWidth:3.8});
  console.log('PASS actual LDraw 2026-11 CAD reference dimension extraction (not measured physical parts).');
 }

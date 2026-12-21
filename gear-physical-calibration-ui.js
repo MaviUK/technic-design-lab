@@ -50,7 +50,8 @@
    angleZeroed:field(grid,'Angular zero/reference checked',{type:'checkbox'})};
  const gears={};
  for(const id of API.ids){
-   const g=group(id+' — '+(id==='10928'?'8T reinforced':'24T single axle hole')),
+   const names={'10928':'8T reinforced','4019':'16T straight spur','3648b':'24T single axle hole','3649':'40T straight spur'};
+   const g=group(id+' — '+names[id]),
      groupGrid=el('div',undefined,'image-form-grid');
    g.append(el('p','Label the specific physical piece and record its condition. Measure across opposing tooth tips, then valleys only if the jaws can reach. Measure axial width at the tooth tip separately from overall thickness. Repeat each reading independently; leave inaccessible dimensions blank.','note'),groupGrid);
    const specimen=field(groupGrid,'Specimen label / mould marking',{max:80}),
@@ -155,7 +156,7 @@
      const completed=await Promise.allSettled(API.ids.map(async id=>API.cadReference(id,await root.LDrawPreview.get(id))));
      refs={};completed.forEach((r,i)=>{if(r.status==='fulfilled')refs[API.ids[i]]=r.value;});
      const missing=API.ids.filter(id=>!refs[id]);
-     if(review())say(missing.length?'CAD reference unavailable for '+missing.join(', ')+'. Readings can still be recorded.':'Both CAD reference estimates loaded. Enter real readings to compare.',!!missing.length);
+     if(review())say(missing.length?'CAD reference unavailable for '+missing.join(', ')+'. Readings can still be recorded.':'All four CAD reference estimates loaded. Enter real readings to compare.',!!missing.length);
    }catch(e){refs={};review();say('CAD reference unavailable: '+e.message,true);}
    finally{load.disabled=false;}
  };

@@ -25,12 +25,12 @@ function field(label,index=0){const f=fields().filter(e=>e.children[0]?.textCont
 async function main(){
  vm.runInNewContext(fs.readFileSync('gear-physical-calibration-ui.js','utf8'),ctx);
  assert(q('#physical-gear-export').disabled);
- assert.equal(field('Reading 1').value,'');assert.equal(field('Calliper make / model').value,'');
+ assert.equal(field('Reading 1').value,'');assert.equal(fields().filter(e=>e.children[0]?.textContent==='Specimen label / mould marking').length,4);assert.equal(field('Calliper make / model').value,'');
  q('#physical-gear-review').click();
  assert(q('#physical-gear-results').textContent.includes('no specimen recorded'));
  assert(q('#physical-gear-results').textContent.includes('0/3'));
  await q('#physical-gear-cad').click();
- assert(q('#physical-gear-status').textContent.includes('Both CAD reference'));
+ assert(q('#physical-gear-status').textContent.includes('All four CAD reference'));
  field('Calliper make / model').value='Test calliper';
  field('Display resolution (mm)').value='.01';field('Calliper zero checked').checked=true;
  field('Specimen label / mould marking',0).value='Test specimen';

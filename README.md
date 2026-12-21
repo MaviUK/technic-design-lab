@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.33 preview (physical gear measurement worksheet)
+# Technic Design Lab — v0.34 preview (expanded straight-spur CAD validation)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -287,6 +287,45 @@ The same worksheet records an unpowered supported 8T → 24T pair. The nominal c
 **Download measurement worksheet** saves a JSON file containing the original entries, CAD source metadata and separately calculated descriptive statistics. Resume by importing that JSON. The importer accepts only validated original entries, never saved statistics, CAD reference values or certification claims; reload CAD estimates if desired. The local worksheet does not send specimen data, images or readings to the server. It does not alter prototype geometries, gear phases, part dimensions, database data, the design generator, public-learning rules or buildability status. All output remains `physicalVerification: not-independently-verified`, `physicalFitCertified: false`, `buildabilityPromoted: false`, `readyForPublicLearning: false`. No private customer data or actual part assets are added to the repository.
 
 Tests cover blank and partial worksheets, synthetic repeated readings, missing instrument/zero/setup gates, unverified reference comparisons, contradictory dimensions, error handling, invalid file contents, local round-trip, and the actual existing LDraw 2026-11 bundle dimensions (optional `LDRAW_GEAR_BUNDLE_DIR=/path/to/bundles node gear-physical-calibration.test.cjs`). No physical readings have been supplied or manufactured during this implementation.
+
+
+
+## v0.34: extend full-mesh validation to four straight spur-gear variants
+
+The existing **Technique library → Moving gearbox preview → Review full CAD mesh sections** now accepts 10928 (8T), 4019 (16T), 3648b (24T) and 3649 (40T), fetching only the unique variants in the currently loaded original compound design. It does not silently substitute another 16T mould (94925), legacy pitch-only 3648, bevel gears or aliases. The nominal generator, tooth phase study, original design placements and advisory-only engineering validation remain unchanged. The earlier selected-landmark comparison remains exclusive to the original 8T/24T references. In a mixed gearbox the mesh report lists the landmark result only for the covered stages, marks the new parts' landmark gap as unavailable, and does not report a fictitious overall landmark count.
+
+### Existing LDraw 2026-11 source mesh measurements
+
+Original read-only bundles for 4019 and 3649 were retrieved and their compressed SHA-256 matched the stored project checksums; the earlier 10928/3648b bundles remain unchanged. New part sources: [4019 by James Jessiman](https://library.ldraw.org/parts/7497), tooth16 primitive Willy Tschager; [3649 by Adriano Aicardi](https://library.ldraw.org/parts/6673), tooth40 primitive and subparts Donald Sutter. Source credits and CC BY 4.0 retained. Each source has the axle along Z, teeth along XY and a tooth centred on +X. The 3649 source page also lists decimal-precision notices; CAD geometry is not mould metrology.
+
+| Part | Source triangles | Opposing tip diameter (mm) | Opposing valley diameter (mm) | Overall width (mm) | Tooth-tip axial width (mm) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 10928 8T | 544 | 9.958 | 5.885 | 8.000 | 3.800 |
+| 4019 16T | 1,288 | 17.329 | 13.570 | 8.000 | 3.800 |
+| 3648b 24T | 2,568 | 25.916 | 21.591 | 7.700 | 3.800 |
+| 3649 40T | 5,440 | 41.882 | 37.523 | 8.000 | 3.800 |
+
+Values are CAD estimates, sampled outer radii with approximate 0.4 mm/LDU scale, not physical dimensions or tolerances. At shoulder planes ±0.35 studs, 4019 has 428/720 rays intersecting source surfaces; no shoulder overlap prediction is made. The **Physical gear measurement and calibration worksheet** accepts each of the four distinct specimens, and accepts v0.33 (v1) worksheet imports with blank new fields. No old physical entries or rig observations are lost. The original 8T → 24T physical rig remains fixed to those two specimens; no different rig has been claimed to be tested.
+
+### Adaptive angular replay and actual-CAD benchmark
+
+Keep the original 49 frames per stage / 98 combined common frames, at 360 and 720 radial rays. Increase the 720-ray angular replay by subdividing each baseline interval to target at least eight samples per moving tooth pitch, bounded to 600 intervals per stage. Report the actual dense frame count, pitch coverage, and a cap-reached notice when applicable. This avoids assuming that the earlier 97 samples per stage are enough at higher tooth counts or across fast compound stages. Discrete contact can still be missed.
+
+The following are seven **representative, repeated-pair** compound layouts, one per unordered combination allowed by the original integer-stud shaft grid; each uses that same pair on both stages, the lower tooth count driving for unequal pairs. The generator preflight passed nominally for each. The benchmarks use the complete four existing mesh bundles, not a physical test or every possible ordered multi-stage design.
+
+| Gear pair on both stages | Nominal warnings (of 98) | Mesh warnings (of 98) | Dense mesh warnings / frames |
+| --- | ---: | ---: | ---: |
+| 8T → 8T | 0 | 0 | 0 / 194 |
+| 8T → 24T | 35 | 0 | 0 / 194 |
+| 8T → 40T | 45 | 0 | 0 / 194 |
+| 16T → 16T | 0 | 0 | 0 / 290 |
+| 24T → 24T | 0 | 0 | 0 / 386 |
+| 24T → 40T | 0 | 0 | 0 / 338 |
+| 40T → 40T | 0 | 0 | 0 / 674 |
+
+Total 2,270 dense stage-frame samples across those seven examples; zero warnings at those sampled frames, zero resolution disagreements at the common frames. For the additional mixed 15:1 example (8T → 24T then 8T → 40T), the landmark result is available only on the first stage. An additional reversed high-speed 0.2:1 compound layout (40T → 8T then 16T → 16T) had 0/914 dense mesh warnings, but sample density in the second stage hit the cap (7.2 instead of target 8 per tooth pitch). These are not certifiable clearance results.
+
+The seven pairs exclude half-stud-centre 8T/16T, 16T/24T and 16T/40T combinations under the present supported rig design. CAD-only estimates are not automatically promoted to measured geometry, mechanical rules or buildability. Local report schemas advance to v2; older physical worksheet inputs import safely. Synthetic CI tests plus optional local source-bundle tests cover the four supported gear models, selection-specific fetching, source provenance, landmark absence, sampling cap, variant refusal and stale-result prevention. Actual CAD integration used all four project bundles and the seven representative layouts plus a high-speed reversed example.
 
 
 ## 3D builder
