@@ -51,7 +51,7 @@ assert.equal(manual.ratio,9);
 assert.equal(manual.idealMotion.selected.outputDegrees,80);
 assert.equal(manual.physicalVerification,'not-tested');
 assert.equal(manual.readyForPublicLearning,false);
-assert(manual.untested.some(t=>t.includes('assembly')));
+assert(manual.untested.some(t=>t.includes('Part insertion order')));
 const saved=S.safeExport(generated);
 assert.equal(saved.kind,'two-stage-gearbox');
 assert.equal(saved.status,'nominal-proposal-only');
