@@ -45,6 +45,21 @@
    details.append(el('p','Gearbox '+prepared.ratio+':1 reduction · '+
      prepared.stages[0].driverTeeth+'T→'+prepared.stages[0].drivenTeeth+'T / '+
      prepared.stages[1].driverTeeth+'T→'+prepared.stages[1].drivenTeeth+'T','technique-meta'));
+   const phase=prepared.toothPhase;
+   details.append(el('strong','Tooth phase study · uncalibrated 2D model'));
+   details.append(el('p','Proposed initial shaft phases: input '+
+     Math.round(phase.phasesDegrees['input-axle']*100)/100+'°, intermediate '+
+     Math.round(phase.phasesDegrees['intermediate-axle']*100)/100+
+     '°, output '+Math.round(phase.phasesDegrees['output-axle']*100)/100+
+     '°. Both middle gears share one shaft phase.','technique-meta'));
+   details.append(el('p',phase.totalOverlapFrames+' / '+
+     phase.totalFramesTested+' sampled planar gear-tooth configurations overlap '+
+     'in the nominal polygon model. This is not calibrated physical interference.','drivetrain-issue'));
+   for(const stage of phase.stages)
+     details.append(el('p',stage.id+': '+stage.trial.overlapFrames+
+       ' / '+stage.trial.framesTested+' profile-overlap samples; starting driven phase '+
+       Math.round(stage.trial.phaseDegrees*100)/100+'°.','note'));
+   details.append(el('p','Approximate 20° pressure-angle flanks and uncalibrated 8T undercuts may cause false collision warnings. No real LEGO gear dimensions or 3D tooth contact have been measured.','note'));
    details.append(el('p','Nominal swept-envelope screen: '+
      prepared.envelope.status.replaceAll('-',' ')+
      '. This is not dynamic collision detection or certified clearance.','note'));
@@ -56,7 +71,7 @@
      for(const issue of prepared.envelope.issues.slice(0,6))
        details.append(el('p',issue.code+': '+issue.message,'drivetrain-issue'));
    }
-   details.append(el('p','Rendered teeth are stylised: interlocking tooth phase, backlash, friction, real rotating collisions, load and assembly order have not been verified.','note'));
+   details.append(el('p','Rendered nominal tooth profiles match the tested 2D outlines, but real interlocking engagement, backlash, friction, 3D moving collisions, load and assembly order remain unverified.','note'));
  }
  function tick(timestamp){
    if(!running||!prepared)return;
@@ -91,7 +106,7 @@
      q('#motion-export').disabled=false;angle.disabled=false;
      say(selected?.kind==='two-stage-gearbox'?
        'Loaded selected original gearbox. Motion is an ideal, unverified visual preview.':
-       'Loaded original 9:1 demonstration gearbox. Motion is ideal and unverified.');
+       'Loaded 9:1 demonstration with nominal tooth phase screening. Physical gear contact remains unverified.');
    }catch(e){
      prepared=null;details.replaceChildren();
      play.disabled=true;reset.disabled=true;q('#motion-export').disabled=true;
@@ -101,7 +116,7 @@
  angle.oninput=()=>{
    if(!prepared)return;
    stop();currentAngle=Math.max(0,Math.min(360,Number(angle.value)||0));
-   display();say('Scrubbed ideal gear rotation. Physical tooth contact is not simulated.');
+   display();say('Scrubbed ideal rotation and starting phases. 2D model-only overlap warnings are shown below.');
  };
  play.onclick=()=>{
    if(!prepared){say('Load an original gearbox before playing.',true);return;}
