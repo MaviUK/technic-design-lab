@@ -5,14 +5,15 @@
 (function(root){
  'use strict';
  const Motion=root.TechnicGearMotion,S=root.TechnicTwoStageGearboxes,
+   Tooth=root.TechnicToothStudy,
    Render=root.TechnicRenderer,P=root.TechnicParts,
    q=id=>document.querySelector(id);
- if(!Motion||!S||!Render||!q('#motion-load'))return;
+ if(!Motion||!S||!Tooth||!Render||!q('#motion-load'))return;
  const canvas=q('#motion-canvas'),angle=q('#motion-angle'),
    speed=q('#motion-speed'),play=q('#motion-play'),
    reset=q('#motion-reset'),status=q('#motion-status'),
    details=q('#motion-details');
- let prepared=null,renderer=null,running=false,frameId=null,lastTimestamp=null,
+ let prepared=null,toothReview=null,renderer=null,running=false,frameId=null,lastTimestamp=null,
    currentAngle=0,direction=1;
  const el=(tag,value,cls)=>{
    const node=document.createElement(tag);
@@ -36,7 +37,7 @@
  }
  function display(){
    if(!prepared||!renderer)return;
-   const sample=Motion.sample(prepared,currentAngle);
+   const sample=Tooth.poseWithPhase(Motion.sample(prepared,currentAngle),toothReview);
    renderer.setAnimatedFrame(sample.placements);
    angle.value=String(Math.round(currentAngle*100)/100);
    details.replaceChildren();
@@ -56,7 +57,22 @@
      for(const issue of prepared.envelope.issues.slice(0,6))
        details.append(el('p',issue.code+': '+issue.message,'drivetrain-issue'));
    }
-   details.append(el('p','Rendered teeth are stylised: interlocking tooth phase, backlash, friction, real rotating collisions, load and assembly order have not been verified.','note'));
+   details.append(el('p','Experimental tooth profile: estimated 20° pressure angle, 0.125-stud module; not measured from LEGO parts.','note'));
+   details.append(el('p','Provisional starting phase: middle shaft '+
+     toothReview.phaseOffsets.intermediateDegrees+'°, output shaft '+
+     toothReview.phaseOffsets.outputDegrees+'°. Both keyed middle gears share one phase.','technique-meta'));
+   for(const stage of toothReview.stages){
+     details.append(el('p','Stage '+stage.stage+': '+
+       stage.overlapFrames+'/'+stage.testedFrames+
+       ' sampled input angles show assumed 2D tooth-polygon overlaps.','technique-meta'));
+   }
+   details.append(el('p','Assumed-tooth screening: '+
+     toothReview.status.replaceAll('-',' ')+
+     '. This is not a proof of meshing, collision-free movement or true assembly indexing.','note'));
+   for(const issue of toothReview.issues)
+     details.append(el('p',issue.code+': stage '+issue.stage+
+       ' has '+issue.overlapFrames+' possible 2D overlap samples.','drivetrain-issue'));
+   details.append(el('p','Actual tooth profiles, phase indexing, backlash, friction, shaft flex, axial clearance, loads and build order remain unverified.','note'));
  }
  function tick(timestamp){
    if(!running||!prepared)return;
@@ -82,8 +98,10 @@
          S.generate().proposals[0];
      if(!candidate)throw Error('No nominal two-stage design is available.');
      prepared=Motion.prepare(candidate.placements);
+     toothReview=Tooth.study(prepared);
      currentAngle=0;direction=1;
      renderer=renderer||Render.makeRenderer(canvas,msg=>say(msg,true));
+     renderer.setMeshOverrides?.(Tooth.previewMeshes());
      renderer.setScene(prepared.base,null,palette);
      renderer.fit();
      display();
@@ -93,7 +111,7 @@
        'Loaded selected original gearbox. Motion is an ideal, unverified visual preview.':
        'Loaded original 9:1 demonstration gearbox. Motion is ideal and unverified.');
    }catch(e){
-     prepared=null;details.replaceChildren();
+     prepared=null;toothReview=null;details.replaceChildren();
      play.disabled=true;reset.disabled=true;q('#motion-export').disabled=true;
      angle.disabled=true;say('Cannot load motion preview: '+e.message,true);
    }
@@ -118,12 +136,21 @@
  q('#motion-export').onclick=()=>{
    try{
      if(!prepared)throw Error('Load a motion preview first.');
-     const result=Motion.analyse(prepared.base,{inputDegrees:currentAngle}),
+     const ideal=Motion.analyse(prepared.base,{inputDegrees:currentAngle}),
+       result={
+         ...ideal,
+         experimentalToothStudy:toothReview,
+         toothPhase:'approximate-assumed-2d-shaft-offsets-only',
+         warnings:[
+           ...ideal.warnings,
+           'Assumed sampled 2D tooth-polygon non-overlap is not real-world clearance validation.'
+         ]
+       },
        blob=new Blob([JSON.stringify(result,null,2)],{type:'application/json'}),
        url=URL.createObjectURL(blob),a=document.createElement('a');
      a.href=url;a.download='technic-nominal-gear-motion-review.json';
      document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
-     say('Downloaded ideal-motion measurements and envelope warnings, without images or certification.');
+     say('Downloaded ideal angles and an assumed 2D tooth-screening report; no image or physical certification.');
    }catch(e){say('Cannot export motion review: '+e.message,true);}
  };
  play.disabled=true;reset.disabled=true;angle.disabled=true;
