@@ -124,8 +124,8 @@
     <div id="mechanism-review-output" class="mechanism-results" aria-live="polite"></div>
   </article>
   <article class="panel pad gear-motion-preview" aria-labelledby="motion-heading">
-    <h3 id="motion-heading">Moving gearbox preview — ideal gear rotation</h3>
-    <p class="note">Play and scrub the original three-shaft two-stage gearbox. The input gear drives the intermediate shaft in reverse and the output shaft forward, using the exact tooth-count ratios. The 3D gear meshes visibly rotate, but these shapes are <strong>stylised geometry, not a verified tooth-contact or collision simulation</strong>.</p>
+    <h3 id="motion-heading">Moving gearbox — experimental tooth profiles and phase screening</h3>
+    <p class="note">Watch your original two-stage gearbox rotate with assumed involute-inspired tooth shapes (nominal 20° pressure angle and 0.125-stud module). Compare a deliberately unphased layout against estimated starting phases chosen to reduce 2D polygon overlaps. <strong>These are experimental assumptions—not measured LEGO gear teeth, true 3D collisions or physically verified meshes.</strong></p>
     <div class="actions">
       <button id="motion-load" type="button" class="button">Load selected gearbox or 9:1 example</button>
       <button id="motion-play" type="button" class="ghost" disabled>Play motion</button>
@@ -135,6 +135,12 @@
     <div class="image-form-grid">
       <label class="field" for="motion-angle">Input shaft rotation (0° to 360°)
         <input id="motion-angle" type="range" min="0" max="360" step="1" value="0" disabled>
+      </label>
+      <label class="field" for="motion-phase-mode">Assumed tooth starting phase
+        <select id="motion-phase-mode">
+          <option value="optimised">Estimated alignment (experimental)</option>
+          <option value="zero">Zero offsets — demonstrate interference warnings</option>
+        </select>
       </label>
       <label class="field" for="motion-speed">Preview speed (input shaft)
         <select id="motion-speed">
@@ -147,7 +153,7 @@
     <canvas id="motion-canvas" width="720" height="400" aria-label="Independent 3D preview of the moving nominal two-stage gearbox"></canvas>
     <p id="motion-status" class="cloud-message" role="status" aria-live="polite"></p>
     <div id="motion-details" class="mechanism-results" aria-live="polite"></div>
-    <p class="note">The animation reverses at the input's 360° limit to avoid visibly snapping the reduced output shaft. Gear-tip sweeps are screened only against stationary nominal beam envelopes. No friction, interlocking tooth phase, force, dynamic interference, material flex or build order has been physically verified.</p>
+    <p class="note">The animation reverses at 360° input to avoid snapping the output shaft. Screening samples 25 angles per stage and 12 candidate offsets against <em>estimated 2D tooth outlines</em>, keeping the two middle gears on the same keyed shaft. A non-overlap result is <strong>not proof</strong> of a real, freely rotating or buildable gear train. No measured tooth phase, accurate 3D collision, friction, torque, tolerance, material flex or build order has been verified.</p>
   </article>
   <article class="panel pad drivetrain-preflight" aria-labelledby="drivetrain-title">
     <h3 id="drivetrain-title">Original drivetrain geometry preflight</h3>
@@ -479,4 +485,4 @@ window.technicOpenSaved=function(design){
  if(kind==='custom'){setFields($('#connection-form'),parameters);$('[data-tab="connections"]').click();return !!window.connectionDesignSnapshot?.();}
  return false;
 };
-</script><script src="connections-ui.js"></script><script src="ldraw-interfaces.js"></script><script src="ldraw-clearance.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="technique-library.js"></script><script src="technique-ui.js"></script><script src="source-study.js"></script><script src="source-study-ui.js"></script><script src="step-import.js"></script><script src="step-import-ui.js"></script><script src="instruction-image.js"></script><script src="instruction-crop.js"></script><script src="part-suggestions.js"></script><script src="premium-manual-library.js"></script><script src="recognition-benchmark.js"></script><script src="engineering-comparison.js"></script><script src="engineering-comparison-ui.js"></script><script src="drivetrain-preflight.js"></script><script src="drivetrain-preflight-ui.js"></script><script src="mechanism-generator.js"></script><script src="two-stage-gearbox.js"></script><script src="gear-motion.js"></script><script src="mechanism-generator-ui.js"></script><script src="gear-motion-ui.js"></script><script src="ldraw-on-demand.js"></script><script src="ldraw-candidate-search.js"></script><script src="instruction-annotate-ui.js"></script><script src="ldraw-match-ui.js"></script><script src="ldraw-candidate-ui.js"></script><script src="recognition-benchmark-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
+</script><script src="connections-ui.js"></script><script src="ldraw-interfaces.js"></script><script src="ldraw-clearance.js"></script><script src="editor-model.js"></script><script src="editor-renderer.js"></script><script src="editor-ui.js"></script><script src="technique-library.js"></script><script src="technique-ui.js"></script><script src="source-study.js"></script><script src="source-study-ui.js"></script><script src="step-import.js"></script><script src="step-import-ui.js"></script><script src="instruction-image.js"></script><script src="instruction-crop.js"></script><script src="part-suggestions.js"></script><script src="premium-manual-library.js"></script><script src="recognition-benchmark.js"></script><script src="engineering-comparison.js"></script><script src="engineering-comparison-ui.js"></script><script src="drivetrain-preflight.js"></script><script src="drivetrain-preflight-ui.js"></script><script src="mechanism-generator.js"></script><script src="two-stage-gearbox.js"></script><script src="gear-motion.js"></script><script src="gear-tooth-study.js"></script><script src="mechanism-generator-ui.js"></script><script src="gear-motion-ui.js"></script><script src="ldraw-on-demand.js"></script><script src="ldraw-candidate-search.js"></script><script src="instruction-annotate-ui.js"></script><script src="ldraw-match-ui.js"></script><script src="ldraw-candidate-ui.js"></script><script src="recognition-benchmark-ui.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="cloud-config.js"></script><script src="ldraw-ports.js"></script><script src="ldraw-preview.js"></script><script src="cloud-ui.js"></script><script>document.querySelector('[data-tab="editor"]').click();</script></body></html>
