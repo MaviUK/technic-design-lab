@@ -71,6 +71,12 @@ assert(warnings.warnings.some(w=>w.includes('not constrained')));
 assert(!JSON.stringify(warnings).includes('verified-tooth-phase'));
 const displaced=proposal.placements.map(p=>p.id==='stage2-driven'?
  {...p,position:[p.position[0]+.5,p.position[1],p.position[2]]}:p);
+const possible=Motion.envelope(proposal.placements.map(p=>p.id==='support-front'?
+ {...p,position:[...p.position.slice(0,2),2]}:p));
+assert.equal(possible.status,'possible-interference');
+assert(possible.issues.some(i=>i.code==='ROTATING_ENVELOPE_OVERLAP'));
+assert(possible.issues.every(i=>i.staticPartId==='support-front'));
+assert.equal(possible.physicalClearance,'not-verified');
 assert.throws(()=>Motion.prepare(displaced),/must pass/);
 assert.throws(()=>Motion.prepare(proposal.placements.filter(x=>x.id!=='support-front')),/nine-piece/);
 assert.throws(()=>Motion.sample(null,90),/Prepare/);
