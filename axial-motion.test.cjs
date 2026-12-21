@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),S=require('./two-stage-gearbox'),A=require('./axial-motion'),C=require('./connections');
-const settings={targetRatio:4,connectedFrameOnly:true,maxWidth:16,maxHeight:12,retainAxles:true,runningClearanceStuds:.05,maxAxialPlayStuds:1,minFaceOverlapStuds:0};
+const settings={targetRatio:4,axialRangeFilter:false,connectedFrameOnly:true,maxWidth:16,maxHeight:12,retainAxles:true,runningClearanceStuds:.05,maxAxialPlayStuds:1,minFaceOverlapStuds:0};
 function generate(o={}){return S.generate({...settings,...o}).proposals[0];}
 const p=generate(),raw=JSON.stringify(p.placements),a=A.prepare(p.placements),r=a.report;
 assert.equal(r.coordinates.length,7);assert.equal(r.placements.length,30);

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),S=require('./two-stage-gearbox'),A=require('./axial-physical-calibration');
-const settings={connectedFrameOnly:true,targetRatio:4,maxWidth:16,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
+const settings={connectedFrameOnly:true,targetRatio:4,axialRangeFilter:false,maxWidth:16,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
 const p=S.generate(settings).proposals[0],blank=A.blank(p.placements);
 assert.deepEqual(blank.bushes['3713'].widthMm,[null,null,null]);assert.equal(blank.rig.unpowered,false);
 assert.equal(A.report(blank).evidence.comparedMetrics,0);

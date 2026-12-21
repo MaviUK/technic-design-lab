@@ -10,11 +10,12 @@
    typeof module==='object'&&module.exports?require('./editor-model.js'):root.TechnicEditorModel,
    typeof module==='object'&&module.exports?require('./drivetrain-preflight.js'):root.TechnicDrivetrainPreflight,
    typeof module==='object'&&module.exports?require('./mechanism-generator.js'):root.TechnicMechanismGenerator,
-   typeof module==='object'&&module.exports?require('./axial-retention.js'):root.TechnicAxialRetention
+   typeof module==='object'&&module.exports?require('./axial-retention.js'):root.TechnicAxialRetention,
+   typeof module==='object'&&module.exports?require('./axial-range-core.js'):root.TechnicAxialRange
  );
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.TechnicTwoStageGearboxes=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,M,D,G,R){
+})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,M,D,G,R,Range){
  'use strict';
  const SCHEMA='technic-original-two-stage-gearboxes-v1',EPS=1e-7,
    AXIS=[0,0,1],ALONG=[1,0,0],
@@ -85,8 +86,11 @@
      maxAxialPlayStuds=number('maxAxialPlayStuds',options.maxAxialPlayStuds??.2,0,1),
      minFaceOverlapStuds=number('minFaceOverlapStuds',options.minFaceOverlapStuds??.5,0,1);
    if(runningClearanceStuds&&options.retainAxles!==true)fail('Adjustable running clearance requires the retaining bush stack.');
+   if(options.axialRangeFilter!==undefined&&typeof options.axialRangeFilter!=='boolean')fail('axialRangeFilter must be a boolean.');
+   const axialRangeFilter=runningClearanceStuds>0&&options.axialRangeFilter!==false,
+     maxRatioErrorPct=number('maxRatioErrorPct',options.maxRatioErrorPct??RULES.maxRatioErrorPct,0,RULES.maxRatioErrorPct);
    return {
-     runningClearanceStuds,maxAxialPlayStuds,minFaceOverlapStuds,retainAxles:options.retainAxles===true,connectedFrameOnly:options.connectedFrameOnly===true,offsetOnly:options.offsetOnly===true||options.connectedFrameOnly===true,
+     runningClearanceStuds,maxAxialPlayStuds,minFaceOverlapStuds,axialRangeFilter,maxRatioErrorPct,retainAxles:options.retainAxles===true,connectedFrameOnly:options.connectedFrameOnly===true,offsetOnly:options.offsetOnly===true||options.connectedFrameOnly===true,
      targetRatio:number('targetRatio',options.targetRatio??9,.0625,64),
      maxWidth:number('maxWidth',options.maxWidth??11,1,40),
      maxDepth:number('maxDepth',options.maxDepth??6,1,40),
@@ -213,10 +217,17 @@
        'Continuous gear rotation and collision-free moving clearances']
    };
  }
+ function reviewAxialRange(raw,{appliedAsFilter=false}={}){
+   const preflight=review(raw);
+   if(preflight.status!=='nominal-preflight-pass'||!(preflight.axialReview?.runningClearanceStuds>0))
+     fail('A valid positive-clearance compound is required for the full axial range screen.');
+   return Range.screen({base:raw,ratio:preflight.ratio,supportLayout:preflight.supportLayout,
+     externalFixtureRequired:preflight.externalFixtureRequired,fixtureNotice:preflight.fixtureNotice},{appliedAsFilter});
+ }
  function generate(options={}){
-   const o=normalise(options),pairs=[],combos=[],results=[],
+   const o=normalise(options),pairs=[],combos=[],results=[],rejectionExamples=[],rejectionKeys=new Set(),
      stats={eligiblePairs:0,gearTrainsConsidered:0,layoutsChecked:0,
-       stockRejected:0,spaceRejected:0,nominalRejected:0,clearanceRejected:0,searchTruncated:false};
+       stockRejected:0,spaceRejected:0,nominalRejected:0,clearanceRejected:0,axialRangeChecked:0,axialRangeRejected:0,axialRangeWarnings:0,axialRangeRejectedExact:0,searchTruncated:false};
    for(const driver of gears)for(const driven of gears){
      const spacing=driver.pitchRadius+driven.pitchRadius;
      if(spacing<1||!Number.isSafeInteger(spacing*2)||
@@ -228,7 +239,7 @@
      if(o.offsetOnly&&!G.halfSpacing(first.spacing)&&!G.halfSpacing(second.spacing))continue;
      const ratio=first.ratio*second.ratio,
        error=Math.abs(ratio-o.targetRatio)/o.targetRatio;
-     if(error*100>RULES.maxRatioErrorPct+EPS)continue;
+     if(error*100>o.maxRatioErrorPct+EPS)continue;
      combos.push({first,second,ratio,error,span:first.spacing+second.spacing});
    }
    combos.sort((a,b)=>a.error-b.error||a.span-b.span||
@@ -273,8 +284,28 @@
          }
          const clearanceScreen=o.runningClearanceStuds?R.screen(preflight.axialReview,o):null;
          if(clearanceScreen&&clearanceScreen.status!=='conditional-clearance-screen-pass'){stats.clearanceRejected++;continue;}
+         let axialRangeScreen=null;
+         if(o.runningClearanceStuds){
+           stats.axialRangeChecked++;
+           axialRangeScreen=Range.screen({base:model,ratio:preflight.ratio,supportLayout:preflight.supportLayout,
+             externalFixtureRequired:preflight.externalFixtureRequired,fixtureNotice:preflight.fixtureNotice},{appliedAsFilter:o.axialRangeFilter});
+           if(axialRangeScreen.status!=='nominal-range-screen-pass'){
+             stats.axialRangeWarnings++;
+             if(o.axialRangeFilter){
+               stats.axialRangeRejected++;
+               if(pair.error<.000001)stats.axialRangeRejectedExact++;
+               const train=[first.driver.id,first.driven.id,second.driver.id,second.driven.id].join('/');
+               if(rejectionExamples.length<3&&!rejectionKeys.has(train)){
+                 rejectionKeys.add(train);rejectionExamples.push({gearTrain:train,ratio:round(pair.ratio),
+                   warningPairCount:axialRangeScreen.warningPairCount,minimumFaceOverlapStuds:axialRangeScreen.minimumFaceOverlapStuds,
+                   firstWarning:axialRangeScreen.warnings[0]??null,issues:axialRangeScreen.issues});
+               }
+               continue;
+             }
+           }
+         }
          results.push({
-           clearanceScreen,id:'two-stage-'+[first.driver.id,first.driven.id,second.driver.id,
+           clearanceScreen,axialRangeScreen,id:'two-stage-'+[first.driver.id,first.driven.id,second.driver.id,
              second.driven.id,bearing.id,axle.id].join('-'),
            kind:'two-stage-gearbox',title:'Compound '+first.driver.teeth+'T → '+
              first.driven.teeth+'T / '+second.driver.teeth+'T → '+second.driven.teeth+'T',
@@ -296,15 +327,15 @@
        b.footprint.widthStuds*b.footprint.depthStuds*b.footprint.heightStuds||
      a.id.localeCompare(b.id));
    return {
-     schema:SCHEMA,kind:'two-stage-gearbox',offsetOnly:o.offsetOnly,connectedFrameOnly:o.connectedFrameOnly,retainAxles:o.retainAxles,runningClearanceStuds:o.runningClearanceStuds,maxAxialPlayStuds:o.maxAxialPlayStuds,minFaceOverlapStuds:o.minFaceOverlapStuds,targetRatio:o.targetRatio,
+     schema:SCHEMA,kind:'two-stage-gearbox',offsetOnly:o.offsetOnly,connectedFrameOnly:o.connectedFrameOnly,retainAxles:o.retainAxles,runningClearanceStuds:o.runningClearanceStuds,maxAxialPlayStuds:o.maxAxialPlayStuds,minFaceOverlapStuds:o.minFaceOverlapStuds,axialRangeFilter:o.axialRangeFilter,maxRatioErrorPct:o.maxRatioErrorPct,targetRatio:o.targetRatio,
      spaceLimitStuds:{width:o.maxWidth,depth:o.maxDepth,height:o.maxHeight},
-     stockRestricted:!!o.inventory,stats,
+     stockRestricted:!!o.inventory,stats,axialRangeRejectionExamples:rejectionExamples,
      searchedCandidateCount:results.length,
      proposals:results.slice(0,RULES.maxResults),
      status:results.length?'candidates-found':'no-nominal-solution',
      message:results.length?
        'Nominal compound gearbox candidates only. No physical tooth or assembly test completed.':
-       'No two-stage nominal candidate fits the selected ratio (within 25%), part quantities, dimensions and geometry checks.'+(stats.clearanceRejected?' '+stats.clearanceRejected+' layouts failed the selected nominal clearance thresholds.':''),
+       'No two-stage nominal candidate fits the selected ratio (within '+o.maxRatioErrorPct+'%), part quantities, dimensions and geometry checks.'+(stats.clearanceRejected?' '+stats.clearanceRejected+' layouts failed the selected nominal clearance thresholds.':'')+(stats.axialRangeRejected?' '+stats.axialRangeRejected+' layouts rejected by the full nominal axial range filter.':''),
      physicalVerification:'not-tested',readyForPublicLearning:false,
      sourceProvenance:'Original nominal geometry only; no manual imagery, derived assembly or verified construction rules.'
    };
@@ -320,10 +351,20 @@
    if(requested!==(analysis.axialReview?.runningClearanceStuds??0))fail('Selected stack no longer matches the requested running clearance.');
    const clearanceScreen=requested?R.screen(analysis.axialReview,result):null;
    if(clearanceScreen&&clearanceScreen.status!=='conditional-clearance-screen-pass')fail('Selected stack no longer passes nominal clearance screening.');
+   if(result.axialRangeFilter!==undefined&&typeof result.axialRangeFilter!=='boolean')fail('Invalid axial range filter setting.');
+   const rangeFilter=requested>0&&result.axialRangeFilter!==false,
+     axialRangeScreen=requested?Range.screen({base:p.placements,ratio:analysis.ratio,supportLayout:analysis.supportLayout,
+       externalFixtureRequired:analysis.externalFixtureRequired,fixtureNotice:analysis.fixtureNotice},{appliedAsFilter:rangeFilter}):null;
+   if(rangeFilter&&axialRangeScreen.status!=='nominal-range-screen-pass')fail('Selected gearbox no longer passes the full nominal axial range filter.');
+   const maxRatioErrorPct=result.maxRatioErrorPct??RULES.maxRatioErrorPct,
+     exactRatio=analysis.stages.reduce((ratio,stage)=>ratio*stage.drivenTeeth/stage.driverTeeth,1),
+     ratioErrorPct=Math.abs(exactRatio-result.targetRatio)/result.targetRatio*100;
+   if(!Number.isFinite(result.targetRatio)||result.targetRatio<=0||!Number.isFinite(maxRatioErrorPct)||maxRatioErrorPct<0||
+      maxRatioErrorPct>RULES.maxRatioErrorPct||ratioErrorPct>maxRatioErrorPct+EPS)fail('Selected gearbox no longer fits the requested ratio tolerance.');
    return {
-     clearanceScreen,
+     clearanceScreen,axialRangeScreen,axialRangeFilter:rangeFilter,maxRatioErrorPct,
      schema:SCHEMA,kind:'two-stage-gearbox',title:p.title,
-     ratio:analysis.ratio,targetRatio:result.targetRatio,selectedIndex:index,
+     ratio:analysis.ratio,targetRatio:result.targetRatio,ratioErrorPct:round(ratioErrorPct),selectedIndex:index,
      footprint:analysis.footprint,
      stages:analysis.stages,supportLayout:analysis.supportLayout,externalFixtureRequired:analysis.externalFixtureRequired,fixtureNotice:analysis.fixtureNotice,frameReview:analysis.frameReview,axialReview:analysis.axialReview,
      placements:p.placements.map(x=>M.clean(x)),
@@ -335,5 +376,5 @@
      sourceProvenance:'Generated original three-shaft, two-plane compound gear design; not independently verified.'
    };
  }
- return Object.freeze({schema:SCHEMA,rules:RULES,build,review,generate,safeExport});
+ return Object.freeze({schema:SCHEMA,rules:RULES,build,review,reviewAxialRange,generate,safeExport});
 });

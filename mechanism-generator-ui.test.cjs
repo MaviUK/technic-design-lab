@@ -13,7 +13,7 @@ class Element{
  remove(){}
 }
 const ids=['#mechanism-kind','#mechanism-ratio','#mechanism-width','#mechanism-depth',
- '#mechanism-height','#mechanism-offset','#mechanism-retain','#mechanism-clearance','#mechanism-max-play','#mechanism-min-overlap','#mechanism-stock','#mechanism-status','#mechanism-results',
+ '#mechanism-height','#mechanism-offset','#mechanism-retain','#mechanism-clearance','#mechanism-max-play','#mechanism-min-overlap','#mechanism-range-filter','#mechanism-ratio-error','#mechanism-stock','#mechanism-status','#mechanism-results',
  '#mechanism-generate','#mechanism-open','#mechanism-export',
  '#mechanism-review-current','#mechanism-review-output','[data-tab="editor"]'];
 const nodes=new Map(ids.map(id=>[id,new Element()]));
@@ -21,7 +21,8 @@ const q=id=>nodes.get(id)||null;
 for(const [id,value] of [
  ['#mechanism-kind','gear-pair'],['#mechanism-ratio','3'],
  ['#mechanism-width','9'],['#mechanism-depth','6'],['#mechanism-height','5'],
- ['#mechanism-stock',''],['#mechanism-clearance','0'],['#mechanism-max-play','0.20'],['#mechanism-min-overlap','0.50']])q(id).value=value;
+ ['#mechanism-stock',''],['#mechanism-clearance','0'],['#mechanism-max-play','0.20'],['#mechanism-min-overlap','0.50'],['#mechanism-ratio-error','25']])q(id).value=value;
+q('#mechanism-range-filter').checked=true;
 const copies=[];let current=null,opened=0,tab=0;
 q('[data-tab="editor"]').onclick=()=>{tab++;};
 const root={TechnicMechanismGenerator:G,TechnicTwoStageGearboxes:S,TechnicEditor:{
@@ -171,3 +172,25 @@ q('#mechanism-clearance').value='0.10';q('#mechanism-clearance').onchange();q('#
 assert(q('#mechanism-results').textContent.includes('failed the selected nominal clearance thresholds'));
 assert(q('#mechanism-open').disabled);
 q('#mechanism-kind').value='gear-pair';q('#mechanism-kind').onchange();assert(q('#mechanism-clearance').disabled);
+
+// Default full-range gate and exact-ratio constraint, plus research opt-out.
+q('#mechanism-kind').value='two-stage-gearbox';q('#mechanism-kind').onchange();
+q('#mechanism-ratio').value='4';q('#mechanism-retain').checked=true;q('#mechanism-retain').onchange();
+q('#mechanism-clearance').value='0.05';q('#mechanism-clearance').onchange();
+assert.equal(q('#mechanism-range-filter').disabled,false);assert(q('#mechanism-range-filter').checked);
+assert.equal(q('#mechanism-ratio-error').disabled,false);
+q('#mechanism-generate').click();
+assert(q('#mechanism-results').textContent.includes('19 layouts checked · 16 excluded'));
+assert(q('#mechanism-results').textContent.includes('No acceptable exact-ratio layout'));
+assert(q('#mechanism-results').textContent.includes('4.166667:1'));
+assert(q('#mechanism-results').textContent.includes('0 potential interference pairs'));
+q('#mechanism-export').click();assert.equal(copies.at(-1).axialRangeScreen.status,'nominal-range-screen-pass');assert.equal(copies.at(-1).axialRangeFilter,true);
+q('#mechanism-ratio-error').value='0';q('#mechanism-ratio-error').onchange();assert(q('#mechanism-export').disabled);
+q('#mechanism-generate').click();assert(q('#mechanism-open').disabled);assert(q('#mechanism-results').textContent.includes('4 layouts rejected by the full nominal axial range filter'));
+q('#mechanism-range-filter').checked=false;q('#mechanism-range-filter').onchange();q('#mechanism-generate').click();
+assert(q('#mechanism-results').textContent.includes('Research mode: flagged layouts retained'));
+assert(q('#mechanism-results').textContent.includes('3 potential interference pairs'));
+q('#mechanism-open').click();q('#mechanism-review-current').click();
+assert(q('#mechanism-status').textContent.includes('axial range has potential interference warnings'));
+q('#mechanism-export').click();assert.equal(copies.at(-1).axialRangeFilter,false);assert.equal(copies.at(-1).axialRangeScreen.status,'nominal-range-screen-rejected');
+console.log('PASS full-range generator controls, strict no-result, approximate alternatives, research-only warnings, edited-model review and recomputed JSON.');

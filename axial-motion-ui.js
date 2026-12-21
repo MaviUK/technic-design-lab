@@ -78,7 +78,7 @@
  load.onclick=()=>{const p=root.TechnicMechanismSelection?.current?.();capture(p?.kind==='two-stage-gearbox'?p.placements:null);};
  editor.onclick=()=>capture(root.TechnicEditor?.snapshot()?.result?.placements);
  demo.onclick=()=>{
-   try{const p=S.generate({targetRatio:4,connectedFrameOnly:true,maxWidth:16,maxHeight:12,retainAxles:true,runningClearanceStuds:.05}).proposals[0];capture(p?.placements);}
+   try{const p=S.generate({targetRatio:4,axialRangeFilter:false,connectedFrameOnly:true,maxWidth:16,maxHeight:12,retainAxles:true,runningClearanceStuds:.05}).proposals[0];capture(p?.placements);}
    catch(e){clear();say('Cannot generate demonstration: '+e.message,true);}
  };
  scenario.onchange=()=>{if(!prepared)return;stop();if(scenario.value!=='custom')setScenario(Number(scenario.value));};

@@ -6,7 +6,7 @@ class Element{
  addEventListener(name,fn){this.handlers[name]=fn;}click(){return this.onclick?.();}remove(){}
 }
 const ids=['entry','results','status','load','review','export','import','clear','reference'],nodes=Object.fromEntries(ids.map(x=>['#axial-physical-'+x,new Element()]));
-const q=id=>nodes[id],p=S.generate({connectedFrameOnly:true,targetRatio:4,maxWidth:16,maxHeight:12,retainAxles:true,runningClearanceStuds:.05}).proposals[0];
+const q=id=>nodes[id],p=S.generate({connectedFrameOnly:true,targetRatio:4,axialRangeFilter:false,maxWidth:16,maxHeight:12,retainAxles:true,runningClearanceStuds:.05}).proposals[0];
 let snapshot=null,confirm=true,downloads=[];
 const root={TechnicAxialPhysicalCalibration:A,TechnicEditor:{snapshot:()=>snapshot},confirm:()=>confirm};
 const ctx={window:root,document:{querySelector:q,createElement:t=>new Element(t),body:{append(){}}},

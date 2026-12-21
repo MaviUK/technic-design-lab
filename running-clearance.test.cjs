@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),S=require('./two-stage-gearbox'),R=require('./axial-retention'),
  A=require('./assembly-sequence'),M=require('./gear-motion'),C=require('./connections'),P=require('./parts');
-const opts={connectedFrameOnly:true,targetRatio:4,maxWidth:16,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
+const opts={connectedFrameOnly:true,targetRatio:4,axialRangeFilter:false,maxWidth:16,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
 assert.equal(P.byId['4265c'].length,.5);
 for(const [g,play,overlap,gap] of [[.05,.1,.6,.4],[.1,.2,.45,.3],[.15,.3,.3,.2],[.2,.4,.15,.1]]){
  const result=S.generate({...opts,runningClearanceStuds:g,maxAxialPlayStuds:1,minFaceOverlapStuds:0}),p=result.proposals[0];
