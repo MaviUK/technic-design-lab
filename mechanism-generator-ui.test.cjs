@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const G=require('./mechanism-generator.js');
+const G=require('./mechanism-generator.js'),S=require('./two-stage-gearbox.js');
 class Element{
  constructor(tag='div'){this.tagName=tag;this.children=[];this._text='';this.value='';
   this.onclick=null;this.onchange=null;this.disabled=false;this.className='';
@@ -14,7 +14,8 @@ class Element{
 }
 const ids=['#mechanism-kind','#mechanism-ratio','#mechanism-width','#mechanism-depth',
  '#mechanism-height','#mechanism-stock','#mechanism-status','#mechanism-results',
- '#mechanism-generate','#mechanism-open','#mechanism-export','[data-tab="editor"]'];
+ '#mechanism-generate','#mechanism-open','#mechanism-export',
+ '#mechanism-review-current','#mechanism-review-output','[data-tab="editor"]'];
 const nodes=new Map(ids.map(id=>[id,new Element()]));
 const q=id=>nodes.get(id)||null;
 for(const [id,value] of [
@@ -23,8 +24,9 @@ for(const [id,value] of [
  ['#mechanism-stock','']])q(id).value=value;
 const copies=[];let current=null,opened=0,tab=0;
 q('[data-tab="editor"]').onclick=()=>{tab++;};
-const root={TechnicMechanismGenerator:G,TechnicEditor:{
- loadTechnique(placements){current=placements;opened++;return true;}
+const root={TechnicMechanismGenerator:G,TechnicTwoStageGearboxes:S,TechnicEditor:{
+ loadTechnique(placements){current=placements;opened++;return true;},
+ snapshot(){return current?{kind:'custom',parameters:{editor:'3d-v1'},result:{placements:current}}:null;}
 }};
 const ctx={
  window:root,document:{querySelector:q,createElement:tag=>new Element(tag),body:{append(){}}},
@@ -88,4 +90,46 @@ q('#mechanism-generate').click();
 assert(q('#mechanism-status').textContent.includes('Enter stock'));
 assert.equal(q('#mechanism-open').disabled,true);
 assert.equal(q('#mechanism-results').children.length,0);
-console.log('PASS generator UI: bounded design suggestions, candidate switching, on-demand editor loading, no-solution state, axle inventory and safe exports.');
+// Switching to a two-stage gearbox adjusts the default height and ratio while
+// preserving user-controlled inventory and explicit 3D-open behaviour.
+q('#mechanism-kind').value='two-stage-gearbox';q('#mechanism-kind').onchange();
+assert.equal(q('#mechanism-ratio').disabled,false);
+assert.equal(q('#mechanism-review-current').disabled,false);
+assert.equal(q('#mechanism-height').value,'8');
+assert.equal(q('#mechanism-ratio').value,'9');
+q('#mechanism-width').value='11';q('#mechanism-depth').value='6';
+q('#mechanism-stock').value='';
+q('#mechanism-generate').click();
+assert.equal(q('#mechanism-open').disabled,false);
+assert(q('#mechanism-results').textContent.includes('Stage 1: 8T → 24T'));
+assert(q('#mechanism-results').textContent.includes('stage 2: 8T → 24T'));
+assert(q('#mechanism-results').textContent.includes('combined 9:1'));
+assert(q('#mechanism-results').textContent.includes('shared intermediate axle'));
+q('#mechanism-open').click();
+assert.equal(opened,3);
+assert.equal(tab,3);
+assert.equal(current.length,9);
+q('#mechanism-export').click();
+assert.equal(copies.length,4);
+assert.equal(copies[3].kind,'two-stage-gearbox');
+assert.equal(copies[3].ratio,9);
+assert.equal(copies[3].placements.length,9);
+assert.equal(copies[3].bom.reduce((n,p)=>n+p.quantity,0),9);
+assert.equal(copies[3].physicalVerification,'not-tested');
+assert.equal(copies[3].readyForPublicLearning,false);
+q('#mechanism-review-current').click();
+assert(q('#mechanism-status').textContent.includes('nominal geometry passes'));
+assert(q('#mechanism-review-output').textContent.includes('9:1 combined nominal reduction'));
+assert(q('#mechanism-review-output').textContent.includes('40° output'));
+current=current.map(p=>p.id==='stage2-driven'?
+ {...p,position:[p.position[0]+.5,p.position[1],p.position[2]]}:p);
+q('#mechanism-review-current').click();
+assert(q('#mechanism-status').textContent.includes('nominal concern'));
+assert(q('#mechanism-review-output').textContent.includes('GEAR_CENTRE_DISTANCE'));
+q('#mechanism-kind').value='gear-pair';q('#mechanism-kind').onchange();
+assert.equal(q('#mechanism-review-current').disabled,true);
+assert.equal(q('#mechanism-ratio').value,'3');
+assert.equal(q('#mechanism-review-output').children.length,0);
+q('#mechanism-generate').click();
+assert.equal(q('#mechanism-open').disabled,false);
+console.log('PASS generator UI: single-stage and two-stage candidates, input constraints, compound ratios, 3D open, edited-model review, unsafe model detection and private BOM exports.');
