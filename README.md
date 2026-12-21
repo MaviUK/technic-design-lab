@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.30 preview (nominal gear teeth and coupled phase screening)
+# Technic Design Lab — v0.31 preview (LDraw CAD gear reference comparison)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -213,6 +213,27 @@ The Technique library now provides a **moving gearbox preview with nominal tooth
 - **Not validated:** The experiment does not evaluate true involute contact or undercut dimensions, 3D continuous-time collisions, proper flank clearance, backlash, shaft flex, real LEGO tolerances, loaded torque, friction, retention, step-by-step assembly or robustness. It is a **diagnostic model only**, not a validated mechanical rule.
 - **Release/privacy:** The profiles are original math rather than copied instruction assets; no manual images are uploaded or republished, no database is changed, and no model is trained. Production remains unchanged until explicit approval.
 - **Tests:** matching profile/3D geometry, reproducible 2D overlap results, misaligned profile detection, shared-middle-axle phase, original 9:1 and 15:1 examples, safe exported labels, and the browser 3D motion controls.
+
+## v0.31: compare nominal tooth model against attributed LDraw community CAD landmarks
+
+The **Technique library → Moving gearbox preview → Compare LDraw CAD gear outlines** action performs a local, on-demand, **side-by-side research comparison** of our original involute-inspired nominal gears against **selected cross-section landmarks from publicly available CC BY 4.0 LDraw CAD references** for part **10928 (8 teeth)** and **3648b (24 teeth)**.
+
+**Source attribution:** 10928.dat by Daniele Benedettelli, tooth8a.dat by Willy Tschager; 3648b.dat by Remco Braak, s/3648s01.dat by Lance Hopenwasser, tooth24.dat by Willy Tschager, plus LDraw Parts Tracker contributors. Relevant LDraw official reference pages:
+- https://library.ldraw.org/parts/312
+- https://library.ldraw.org/parts/22746
+- https://library.ldraw.org/parts/6672
+- https://library.ldraw.org/parts/18432
+- https://library.ldraw.org/parts/22740
+
+**Engineering scope:** These are community-produced CAD parts, not LEGO Group mould specifications, measured physical pieces, or verified production tolerances. Only selected tooth cross-section coordinates were transcribed; no full downloaded LDraw DAT library or official LEGO instruction images are republished. Landmark outlines are simple planar sketches, not complete 3D meshing surfaces. LDraw coordinates use **20 LDU per stud**.
+
+- **Geometry benchmark:** For 10928, the tip-radius landmark is approximately **0.622485 studs** versus our old nominal **0.625**. For 3648b, approximately **1.619994 studs** versus nominal **1.625**. Their *whole-outline radial shape* differs more significantly than the small tip-radius difference suggests. Use the on-demand comparison to inspect source credits and RMS differences, not to assume that either outline equals the actual tooth mould.
+- **Same-shaft-phase overlap study:** The comparison preserves the v0.30 nominal choice of starting angles for both gear stages. On the existing 9:1 prototype across 98 sampled stage/frame combinations, the original nominal tooth model reports **35 sampled polygon overlaps** while the selected LDraw tooth-landmark approximation reports **0**. The discrepancy reveals **model sensitivity**, not 35 confirmed physical collisions or proof of a functioning gearbox. The LDraw-based outline is incomplete at the root and does not capture mould tolerances.
+- **Guardrails:** The comparison is limited to the supported 8T and 24T parts. Unknown/other gears are refused instead of silently substituted. It is run only after loading a static-preflight-passing original two-stage assembly. It changes **no stored editor placement, no automatic design rules, no training data**.
+- **Output:** The viewer shows both overlap counts, each gear's nominal/reference tip radius, radial-outline difference and source author credits with LDraw links. A motion review downloaded after running the comparison includes a structured CAD benchmark with license metadata; if the user changes gearbox the old comparison is cleared.
+- **Verification status:** Every report remains **physicalVerification: not-tested**, **realToothDimensions: not-measured**, and **readyForPublicLearning: false**. There is no dynamic 3D tooth contact, backlash, friction, loaded strength, exact mould tolerance, assembly sequence or physical prototype validation.
+- **Next:** Obtain independently checked physical part dimensions/clearance observations and improve the 3D gear contact representation before using tooth overlap results for safety-critical or automatic buildable-design judgments.
+- **Release:** This is a stacked preview and draft PR only. No source manuals, Supabase data/schema writes, cloud uploads, or production merge without explicit approval.
 
 ## 3D builder
 - Dependency-free WebGL viewport (with software 3D Canvas fallback) with original approximate geometry for 42 placeable parts: liftarms, axles, pins, bushes, gears, frames, wheels, tyres, shocks and steering previews. Orbit, pan (Shift-drag or two fingers), pinch/scroll zoom, fit and front/side/top views.
