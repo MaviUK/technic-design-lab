@@ -259,3 +259,6 @@
 .physical-results-table th,.physical-results-table td{padding:8px;text-align:left;border-bottom:1px solid var(--line,#d9e0e3);font-size:12px;vertical-align:top}
 .physical-results-table td:nth-child(n+2):nth-child(-n+5){font-variant-numeric:tabular-nums}
 @media(max-width:540px){.physical-reading-row{grid-template-columns:1fr;gap:6px}.physical-gear-panel .actions button{width:100%}}
+
+#assembly-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:220px;background:#17212b;border:1px solid var(--line);border-radius:12px}
+#assembly-canvas[hidden]{display:none}

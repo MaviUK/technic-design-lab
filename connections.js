@@ -217,5 +217,5 @@
     {id:'axle',part:def.id,position:[0,0,1+offset],axis:Z}];
   return {placements:raw,validation:validateAssembly(raw),bom:billOfMaterials(raw)};
  }
- return Object.freeze({place,validateAssembly,billOfMaterials,beamCoupon,axleCoupon,pitchMesh,tyreFit});
+ return Object.freeze({place,validateAssembly,billOfMaterials,beamCoupon,axleCoupon,pitchMesh,tyreFit,cellOverlap});
 });
