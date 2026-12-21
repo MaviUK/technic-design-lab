@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.32 preview (LDraw mesh-section validation)
+# Technic Design Lab — v0.33 preview (physical gear measurement worksheet)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -262,6 +262,31 @@ The two mesh resolutions disagree on 0 of 98 common stage-frame classifications.
 - Mount the original 8T/24T pair on parallel supported axles at the intended 2-stud centre spacing. Inspect engagement, gradual full rotations, axial float and binding by hand; do not infer torque ratings from a free-spinning test.
 - Record tolerances, part IDs, gear condition and mesh phase with photographs of the test setup (not instructional assets). Measurements still require independent validation; CAD and tests remain distinct evidence fields.
 - Offline regression tests use original synthetic triangular prisms. To reproduce the research integration test against the project's existing separately downloaded, checksum-verified uncompressed CAD JSON bundles, run `LDRAW_GEAR_BUNDLE_DIR=/path/to/bundles node gear-mesh-section.test.cjs`. CI does not download CAD or rely on network access.
+
+
+
+## v0.33: a physical measurement worksheet, separate from CAD estimates
+
+Under **Technique library → Physical gear measurement and calibration worksheet**, identify the physical specimens 10928 (8T) and 3648b (24T). Enter an optional measurement date, calliper identity, display resolution, zero check, specimen labels and condition. Four dimensions have three independent entry slots per gear: opposing tooth-tip diameter, opposing valley diameter (leave blank if inaccessible to your jaws), overall axial thickness, and axial width at the tooth tip. Missing or partial readings are saved as such; no example measurements are inserted.
+
+**Load CAD reference estimates** uses the existing read-only LDraw 2026-11 mesh service. The centre section's opposing ray radii are summed to estimate maximum tip and minimum valley diameter. Overall axial thickness comes from mesh Z extent; tooth-tip axial width comes from the angular gear's near-outermost vertices (within 0.05 LDU of maximum radius, a geometric selection band, not a physical tolerance). Source mesh geometry is community CAD, with LDraw CC BY 4.0 credits and the LDraw specification's approximate 0.4 mm/LDU conversion: https://library.ldraw.org/documentation/ldraw-file-format/ldraw-file-format-specification.
+
+| CAD-derived reference only (mm, rounded) | 10928 | 3648b |
+| --- | ---: | ---: |
+| Opposing tooth-tip diameter | 9.958 | 25.916 |
+| Opposing valley diameter | 5.885 | 21.591 |
+| Overall axial thickness | 8.000 | 7.700 |
+| Axial tooth-tip width | 3.800 | 3.800 |
+
+**These numbers are not physical measurements.** The existing source-bundle integration test produces them from the full triangle geometry. The unit conversion itself is an approximation. Opposing-valley values are estimates of the radial outer envelope, not the jaw-contact geometry or manufacturing drawing.
+
+Three valid readings yield mean, min/max, observed spread and sample standard deviation. The worksheet flags spread greater than twice the recorded display resolution as a descriptive repeatability check. If a specimen and instrument information, zero check, and complete consistent readings are present, the signed mean-minus-reference difference and an observed min/max band expanded by one display increment are shown. Reference-in/out-of-band is **not** an acceptance test, instrument accuracy estimate, calibrated uncertainty budget or material tolerance. Contradictory dimensions (e.g. valley diameter at least as large as tip diameter) block comparison for the specimen. CAD values remain visible if no real reading exists.
+
+The same worksheet records an unpowered supported 8T → 24T pair. The nominal centre distance is two studs (16 mm), not a calibrated physical spacing. Record three readings of the actual centre spacing, both specimen labels and setup confirmation, then optionally three angular free-play readings of the 24T driven gear with the 8T driver held stationary (record angular instrument/resolution/zero reference), along with the user-reported outcome of up to three gentle input turns and rig notes. This is a descriptive observation only. Binding is explicitly recorded, no angular backlash reference is invented, and no force or torque rating is inferred.
+
+**Download measurement worksheet** saves a JSON file containing the original entries, CAD source metadata and separately calculated descriptive statistics. Resume by importing that JSON. The importer accepts only validated original entries, never saved statistics, CAD reference values or certification claims; reload CAD estimates if desired. The local worksheet does not send specimen data, images or readings to the server. It does not alter prototype geometries, gear phases, part dimensions, database data, the design generator, public-learning rules or buildability status. All output remains `physicalVerification: not-independently-verified`, `physicalFitCertified: false`, `buildabilityPromoted: false`, `readyForPublicLearning: false`. No private customer data or actual part assets are added to the repository.
+
+Tests cover blank and partial worksheets, synthetic repeated readings, missing instrument/zero/setup gates, unverified reference comparisons, contradictory dimensions, error handling, invalid file contents, local round-trip, and the actual existing LDraw 2026-11 bundle dimensions (optional `LDRAW_GEAR_BUNDLE_DIR=/path/to/bundles node gear-physical-calibration.test.cjs`). No physical readings have been supplied or manufactured during this implementation.
 
 
 ## 3D builder

@@ -239,3 +239,23 @@
 .gear-motion-preview input[type="range"]{width:100%;accent-color:var(--accent)}
 @media(max-width:540px){.gear-motion-preview .actions button{width:100%}
  #motion-canvas{min-height:190px}}
+
+/* v0.33 local physical measurement worksheet */
+.physical-gear-panel{margin:16px 0}
+.physical-gear-panel h3{margin:0 0 8px}
+.physical-gear-panel .actions{display:flex;flex-wrap:wrap;gap:9px;align-items:end;margin:12px 0}
+.physical-measure-group{border:1px solid var(--line,#d9e0e3);border-radius:10px;padding:12px;margin:9px 0}
+.physical-measure-group summary{cursor:pointer;font-weight:700}
+.physical-measure-group[open] summary{margin-bottom:10px}
+.physical-reading-row{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,2fr);align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line,#d9e0e3)}
+.physical-reading-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.physical-reading-values .field{margin:0;min-width:0}
+.physical-reading-values input{width:100%;min-width:0;box-sizing:border-box}
+.physical-gear-panel input[type=checkbox]{width:18px;height:18px}
+.physical-gear-panel .physical-import-label{margin:0;max-width:100%}
+.physical-gear-panel .physical-import-label input{max-width:100%}
+.physical-results-table{overflow-x:auto;max-width:100%}
+.physical-results-table table{width:100%;min-width:660px;border-collapse:collapse}
+.physical-results-table th,.physical-results-table td{padding:8px;text-align:left;border-bottom:1px solid var(--line,#d9e0e3);font-size:12px;vertical-align:top}
+.physical-results-table td:nth-child(n+2):nth-child(-n+5){font-variant-numeric:tabular-nums}
+@media(max-width:540px){.physical-reading-row{grid-template-columns:1fr;gap:6px}.physical-gear-panel .actions button{width:100%}}
