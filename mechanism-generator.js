@@ -8,11 +8,12 @@
    typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,
    typeof module==='object'&&module.exports?require('./connections.js'):root.TechnicConnections,
    typeof module==='object'&&module.exports?require('./editor-model.js'):root.TechnicEditorModel,
-   typeof module==='object'&&module.exports?require('./drivetrain-preflight.js'):root.TechnicDrivetrainPreflight
+   typeof module==='object'&&module.exports?require('./drivetrain-preflight.js'):root.TechnicDrivetrainPreflight,
+   typeof module==='object'&&module.exports?require('./axial-retention.js'):root.TechnicAxialRetention
  );
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.TechnicMechanismGenerator=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,M,D){
+})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,M,D,R){
  'use strict';
  const SCHEMA='technic-original-mechanism-proposals-v1',EPS=1e-7,
    X=[1,0,0],Z=[0,0,1],
@@ -146,7 +147,7 @@
      return v;
    };
    return {
-     kind,connectedFrameOnly:kind==='gear-pair'&&options.connectedFrameOnly===true,offsetOnly:kind==='gear-pair'&&(options.offsetOnly===true||options.connectedFrameOnly===true),targetRatio:kind==='gear-pair'?number('targetRatio',3,.125,8):null,
+     kind,retainAxles:kind==='gear-pair'&&options.retainAxles===true,connectedFrameOnly:kind==='gear-pair'&&options.connectedFrameOnly===true,offsetOnly:kind==='gear-pair'&&(options.offsetOnly===true||options.connectedFrameOnly===true),targetRatio:kind==='gear-pair'?number('targetRatio',3,.125,8):null,
      maxWidth:number('maxWidth',9,1,40),
      maxDepth:number('maxDepth',6,1,40),
      maxHeight:number('maxHeight',5,1,20),
@@ -221,20 +222,24 @@
          if(opts.inventory&&(opts.inventory.get(bearing.id)||0)<(opts.connectedFrameOnly?2:opts.offsetOnly?4:2))continue;
          for(const axle of axles){
            if(opts.inventory&&(opts.inventory.get(axle.id)||0)<2)continue;
-           const model=gearModel(pair.driver,pair.driven,bearing,axle,pair.spacing,opts.connectedFrameOnly);
+           if(opts.retainAxles&&axle.length<7)continue;
+           const base=gearModel(pair.driver,pair.driven,bearing,axle,pair.spacing,opts.connectedFrameOnly);
+           const model=opts.retainAxles&&base?R.add(base):base;
            stats.layoutsTested++;
            if(!model){stats.nominalRejected++;continue;}
            const size=footprint(model);
            if(!inside(size,opts)){stats.spaceRejected++;continue;}
            const bom=C.billOfMaterials(model);
            if(!withStock(bom,opts.inventory)){stats.stockRejected++;continue;}
-           const preflight=D.gearPreflight(model,{inputDegrees:360});
+           const preflight=D.gearPreflight(base,{inputDegrees:360});
            if(preflight.status!=='nominal-preflight-pass'){stats.nominalRejected++;continue;}
-           const frameCheck=opts.connectedFrameOnly?frameReview(model):null;
+           const frameCheck=opts.connectedFrameOnly?frameReview(base):null;
+           const axialReview=opts.retainAxles?R.review(model):null;
+           if(axialReview&&axialReview.status!=='conditional-nominal-stack-pass'){stats.nominalRejected++;continue;}
            if(frameCheck&&frameCheck.status!=='nominal-frame-connected'){stats.nominalRejected++;continue;}
            const found=candidate(model,opts,preflight,{
              supportLayout:opts.connectedFrameOnly?'studded-frame-offset':opts.offsetOnly?'external-fixture-offset':'shared-beams',
-             externalFixtureRequired:opts.offsetOnly&&!opts.connectedFrameOnly,fixtureNotice:opts.connectedFrameOnly?studdedNotice:opts.offsetOnly?offsetNotice:null,frameReview:frameCheck,
+             externalFixtureRequired:opts.offsetOnly&&!opts.connectedFrameOnly,fixtureNotice:opts.connectedFrameOnly?studdedNotice:opts.offsetOnly?offsetNotice:null,frameReview:frameCheck,axialReview,
              id:'gear-'+pair.driver.id+'-'+pair.driven.id+'-'+bearing.id+'-'+axle.id,
              kind:'gear-pair',title:pair.driver.teeth+'T → '+pair.driven.teeth+
                'T supported spur gears',driverId:pair.driver.id,drivenId:pair.driven.id,
@@ -276,7 +281,7 @@
        (b.footprint.widthStuds*b.footprint.depthStuds*b.footprint.heightStuds)||
      a.placements.length-b.placements.length||a.id.localeCompare(b.id));
    return {
-     schema:SCHEMA,kind:opts.kind,offsetOnly:opts.offsetOnly,connectedFrameOnly:opts.connectedFrameOnly,
+     schema:SCHEMA,kind:opts.kind,offsetOnly:opts.offsetOnly,connectedFrameOnly:opts.connectedFrameOnly,retainAxles:opts.retainAxles,
      targetRatio:opts.targetRatio,spaceLimitStuds:{
        width:opts.maxWidth,depth:opts.maxDepth,height:opts.maxHeight
      },
@@ -297,6 +302,8 @@
      fail('Choose one generated proposal.');
    const proposal=result.proposals[index];
    const clean=D.safeExport(proposal.preflight);
+   const axialReview=proposal.placements.some(R.added)?R.review(proposal.placements):null;
+   if(result.retainAxles&&axialReview?.status!=='conditional-nominal-stack-pass')fail('Selected axial stack no longer passes nominal checks.');
    return {
      schema:SCHEMA,kind:proposal.kind,title:proposal.title,
      selectedIndex:index,
@@ -304,7 +311,7 @@
      ratio:proposal.ratio??null,
      footprint:proposal.footprint,
      supportLayout:proposal.supportLayout??'shared-beams',externalFixtureRequired:proposal.externalFixtureRequired===true,fixtureNotice:proposal.fixtureNotice??null,
-     shaftCentreStuds:proposal.shaftCentreStuds??null,frameReview:proposal.frameReview??null,
+     shaftCentreStuds:proposal.shaftCentreStuds??null,frameReview:proposal.frameReview??null,axialReview,
      placements:proposal.placements.map(p=>({...p,
        position:[...p.position],axis:[...p.axis],along:[...p.along]})),
      bom:proposal.bom.map(p=>({id:p.id,name:p.name,quantity:p.quantity})),

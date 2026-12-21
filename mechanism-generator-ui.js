@@ -7,7 +7,7 @@
  if(!G||!q('#mechanism-generate'))return;
  const kind=q('#mechanism-kind'),ratio=q('#mechanism-ratio'),
    width=q('#mechanism-width'),depth=q('#mechanism-depth'),
-   height=q('#mechanism-height'),stock=q('#mechanism-stock'),offset=q('#mechanism-offset'),
+   height=q('#mechanism-height'),stock=q('#mechanism-stock'),offset=q('#mechanism-offset'),retain=q('#mechanism-retain'),
    status=q('#mechanism-status'),results=q('#mechanism-results'),
    open=q('#mechanism-open'),save=q('#mechanism-export'),
    reviewButton=q('#mechanism-review-current'),reviewOutput=q('#mechanism-review-output');
@@ -29,9 +29,14 @@
  function controls(){
    ratio.disabled=kind.value==='supported-axle';
    if(offset)offset.disabled=kind.value==='supported-axle';
+   if(retain)retain.disabled=kind.value==='supported-axle';
    if(offset?.value==='studded-frame'&&kind.value!=='supported-axle'){
      if(Number(height.value)<(kind.value==='two-stage-gearbox'?10:6))height.value=kind.value==='two-stage-gearbox'?'10':'6';
      if(Number(width.value)<(kind.value==='two-stage-gearbox'?16:10))width.value=kind.value==='two-stage-gearbox'?'16':'10';
+   }
+   if(retain?.checked&&kind.value!=='supported-axle'){
+     const min=kind.value==='two-stage-gearbox'?11:7;
+     if(Number(height.value)<min)height.value=String(min);
    }
    reviewButton.disabled=kind.value!=='two-stage-gearbox';
    if(kind.value==='two-stage-gearbox'){
@@ -53,7 +58,7 @@
      maxWidth:number(width,'maximum width'),
      maxDepth:number(depth,'maximum depth'),
      maxHeight:number(height,'maximum height'),
-     availableParts:stock.value,offsetOnly:offset?.value==='half-stud'&&kind.value!=='supported-axle',connectedFrameOnly:offset?.value==='studded-frame'&&kind.value!=='supported-axle'
+     availableParts:stock.value,retainAxles:retain?.checked===true&&kind.value!=='supported-axle',offsetOnly:offset?.value==='half-stud'&&kind.value!=='supported-axle',connectedFrameOnly:offset?.value==='studded-frame'&&kind.value!=='supported-axle'
    };
  }
  function show(list){
@@ -85,6 +90,8 @@
        'One keyed element, two axial round supports.';
      card.append(el('p',description,'technique-meta'));
      if(model.externalFixtureRequired)card.append(el('p',model.fixtureNotice,'drivetrain-issue'));
+     if(model.axialReview)card.append(el('p',model.axialReview.exteriorBushCount+' exterior retaining bushes + '+model.axialReview.interiorSpacerCount+
+       ' gear spacers · '+model.axialReview.shafts.map(s=>s.totalTravelStuds).join(' / ')+' studs conditional axial travel. Assumes bush grip; nominal zero gap is not measured clearance.','note'));
      if(model.frameReview)card.append(el('p',model.frameReview.twoStudJoints+' multi-stud stationary joints · '+model.frameReview.studContacts+' nominal stud contacts · '+model.fixtureNotice,'note'));
      card.append(el('p','Footprint '+model.footprint.widthStuds+' × '+
        model.footprint.depthStuds+' × '+model.footprint.heightStuds+
@@ -110,6 +117,7 @@
  }
  kind.onchange=controls;
  if(offset)offset.onchange=controls;
+ if(retain)retain.onchange=controls;
  q('#mechanism-generate').onclick=()=>{
    try{
      clear();
@@ -158,6 +166,7 @@
        report.gearCount+' gears · '+report.shaftCount+' shafts · '+
        report.bearingCount+' bearing supports.','technique-meta'));
      if(report.externalFixtureRequired)reviewOutput.append(el('p',report.fixtureNotice,'drivetrain-issue'));
+     if(report.axialReview)reviewOutput.append(el('p',report.axialReview.status.replaceAll('-',' ')+': '+report.axialReview.exteriorBushCount+' exterior bushes · '+report.axialReview.interiorSpacerCount+' spacers. '+report.axialReview.scope,'note'));
      if(report.frameReview)reviewOutput.append(el('p',report.frameReview.status.replaceAll('-',' ')+' · '+report.frameReview.twoStudJoints+' multi-stud joints. '+report.fixtureNotice,'note'));
      reviewOutput.append(el('p','Ideal 360° input → '+report.idealMotion.sampleAngles[5].outputDegrees+
        '° output; rotating teeth and physical clearance are not simulated.','note'));

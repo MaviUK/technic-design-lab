@@ -13,7 +13,7 @@ class Element{
  remove(){}
 }
 const ids=['#mechanism-kind','#mechanism-ratio','#mechanism-width','#mechanism-depth',
- '#mechanism-height','#mechanism-offset','#mechanism-stock','#mechanism-status','#mechanism-results',
+ '#mechanism-height','#mechanism-offset','#mechanism-retain','#mechanism-stock','#mechanism-status','#mechanism-results',
  '#mechanism-generate','#mechanism-open','#mechanism-export',
  '#mechanism-review-current','#mechanism-review-output','[data-tab="editor"]'];
 const nodes=new Map(ids.map(id=>[id,new Element()]));
@@ -151,4 +151,12 @@ assert(q('#mechanism-results').textContent.includes('10 multi-stud stationary jo
 q('#mechanism-open').click();assert.equal(current.length,17);
 q('#mechanism-review-current').click();assert(q('#mechanism-review-output').textContent.includes('nominal frame connected'));
 q('#mechanism-export').click();assert.equal(copies.at(-1).externalFixtureRequired,false);
+q('#mechanism-retain').checked=true;q('#mechanism-retain').onchange();
+assert.equal(q('#mechanism-height').value,'11');
+q('#mechanism-generate').click();assert(q('#mechanism-results').textContent.includes('6 exterior retaining bushes + 7 gear spacers'));
+q('#mechanism-open').click();assert.equal(current.length,30);
+q('#mechanism-export').click();assert.equal(copies.at(-1).axialReview.status,'conditional-nominal-stack-pass');
+q('#mechanism-review-current').click();assert(q('#mechanism-review-output').textContent.includes('conditional nominal stack pass'));
+q('#mechanism-retain').checked=false;q('#mechanism-retain').onchange();q('#mechanism-generate').click();
+q('#mechanism-open').click();assert.equal(current.length,17);
 console.log('PASS generator UI: single-stage and two-stage candidates, input constraints, compound ratios, 3D open, edited-model review, unsafe model detection and private BOM exports.');

@@ -38,12 +38,17 @@
    output.append(el('p',found?'A complete '+result.steps.length+'-step nominal straight-line insertion sequence was found.':
      result.status==='external-fixture-required'?'No instructions: the selected independent bearings require an unmodelled external fixture.':
      result.status==='nominal-geometry-rejected'?'No instructions: the complete layout failed nominal connection checks.':
+     result.status==='axial-stack-review-needed'?'No instructions: the optional nominal axial bush stack needs review.':
      'No complete one-piece straight-line sequence was found. Rotation, subassembly insertion and flexible motions are outside this search.','drivetrain-issue'));
    if(result.axles.length)output.append(el('strong','Axle access and retention in the finished model'));
    for(const a of result.axles){
-     output.append(el('p',a.id+' ('+a.part+'): '+(a.openDirectionLabels.length?'open withdrawal '+a.openDirectionLabels.join(' / '):'both full withdrawal paths obstructed')+'. '+a.note,'note'));
+     output.append(el('p',a.id+' ('+a.part+'): '+(a.openDirectionLabels.length?'geometric bore withdrawal '+a.openDirectionLabels.join(' / '):'both full withdrawal paths obstructed')+'. '+a.note,'note'));
      for(const p of a.paths.filter(p=>!p.clear))
        output.append(el('p',p.directionLabel+' blocked by '+p.blockers.map(b=>b.part).join(', ')+'.','technique-meta'));
+   }
+   if(result.axialReview?.status==='conditional-nominal-stack-pass'){
+     output.append(el('p',result.axialReview.exteriorBushCount+' exterior full bushes · '+result.axialReview.interiorSpacerCount+' interior spacers. '+result.axialReview.scope,'note'));
+     for(const m of result.axialReview.meshes)output.append(el('p',m.gearIds.join(' / ')+': conditional minimum face overlap '+m.conditionalMinimumFaceOverlapStuds+' nominal studs.','technique-meta'));
    }
    for(const i of result.issues.slice(0,12))output.append(el('p',i.code+': '+i.message,'drivetrain-issue'));
    for(const b of result.blocked)output.append(el('p',b.id+': '+b.paths.map(p=>p.directionLabel+' blocked by '+p.blockers.map(x=>x.part).join(', ')).join('; '),'drivetrain-issue'));

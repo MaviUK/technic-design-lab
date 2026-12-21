@@ -49,6 +49,7 @@
      prepared.stages[0].driverTeeth+'T→'+prepared.stages[0].drivenTeeth+'T / '+
      prepared.stages[1].driverTeeth+'T→'+prepared.stages[1].drivenTeeth+'T','technique-meta'));
    if(prepared.externalFixtureRequired)details.append(el('p',prepared.fixtureNotice,'drivetrain-issue'));
+   if(prepared.axialReview)details.append(el('p',prepared.axialReview.exteriorBushCount+' exterior full bushes · '+prepared.axialReview.interiorSpacerCount+' gear spacers. Conditional 1D travel only, assuming no bush slip; nominal zero face gap is not measured running clearance.','note'));
    if(prepared.frameReview)details.append(el('p',prepared.frameReview.twoStudJoints+' multi-stud stationary joints · '+prepared.fixtureNotice,'note'));
    const phase=prepared.toothPhase;
    details.append(el('strong','Tooth phase study · uncalibrated 2D model'));

@@ -68,7 +68,7 @@
  }
  function prepare(raw){
    if(!Tooth.twoStageLayout(raw))
-     fail('Choose one original nine-piece or thirteen-piece offset two-stage gearbox.');
+     fail('Choose an original nine-piece, thirteen-piece or seventeen-piece two-stage base, with optional axial bush stack.');
    const geometry=S.review(raw,{inputDegrees:360});
    if(geometry.status!=='nominal-preflight-pass')
      fail('Gearbox must pass the original nominal assembly preflight before animation.');
@@ -90,7 +90,7 @@
      ratios:{stage1Speed:round(r1),stage2Speed:round(r2),
        totalSpeed:round(r1*r2)},
      staticReview:geometry.status,envelope:sweep,toothPhase,
-     supportLayout:geometry.supportLayout,externalFixtureRequired:geometry.externalFixtureRequired,fixtureNotice:geometry.fixtureNotice,frameReview:geometry.frameReview,
+     supportLayout:geometry.supportLayout,externalFixtureRequired:geometry.externalFixtureRequired,fixtureNotice:geometry.fixtureNotice,frameReview:geometry.frameReview,axialReview:geometry.axialReview,
      sourceProvenance:'Original nominal gearbox; no proprietary instruction reconstruction.',
      approximateMotion:true,independentToothReview:'not-reviewed',
      physicalClearance:'not-verified',physicalVerification:'not-tested',
@@ -114,9 +114,10 @@
      r2=prepared.stages[1].driverTeeth/prepared.stages[1].drivenTeeth;
    theta.intermediate=-inputDegrees*r1;theta.output=inputDegrees*r1*r2;
    const animated=prepared.base.map(p=>{
-     const track=ANGLES[p.id];
+     const stem=p.id.match(/^axial-(input|intermediate|output)-axle-/)?.[1];
+     const track=ANGLES[p.id]||stem;
      if(!track)return {...p,position:[...p.position],axis:[...p.axis],along:[...p.along]};
-     const angle=(theta[track]+(prepared.toothPhase?.phasesDegrees?.[p.id]||0))*RAD;
+     const angle=(theta[track]+(prepared.toothPhase?.phasesDegrees?.[stem?stem+'-axle':p.id]||0))*RAD;
      // Renderer only: fractional orientation vectors render spinning
      // nominal toothed meshes and keyed cross shafts. DO NOT save to editor.
      return {...p,position:[...p.position],axis:[0,0,1],
@@ -150,7 +151,7 @@
        outputDegrees:pose.outputDegrees
      },
      nominalEnvelope:prepared.envelope,supportLayout:prepared.supportLayout,
-     externalFixtureRequired:prepared.externalFixtureRequired,fixtureNotice:prepared.fixtureNotice,frameReview:prepared.frameReview,
+     externalFixtureRequired:prepared.externalFixtureRequired,fixtureNotice:prepared.fixtureNotice,frameReview:prepared.frameReview,axialReview:prepared.axialReview,
      staticGeometryStatus:prepared.staticReview,
      sampledToothInterference:prepared.toothPhase,
      dynamicCollisionSimulation:'sampled-2d-nominal-polygon-overlap-only',

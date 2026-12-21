@@ -5,9 +5,9 @@
  */
 (function(root,factory){
  const load=typeof module==='object'&&module.exports;
- const api=factory(load?require('./connections.js'):root.TechnicConnections);
+ const api=factory(load?require('./connections.js'):root.TechnicConnections,load?require('./axial-retention.js'):root.TechnicAxialRetention);
  if(load)module.exports=api;else root.TechnicAssemblySequence=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(C){
+})(typeof globalThis!=='undefined'?globalThis:this,function(C,R){
  'use strict';
  const SCHEMA='technic-nominal-assembly-sequence-v1',EPS=1e-8,MAX=40,
    kinds=new Set(['axle','gear','bush','beam','technic-brick','plate']),
@@ -70,8 +70,13 @@
          if(fc.port.type==='cross')assumptions.add('Align axle cross-section with keyed bores; insertion friction is not checked.');
          continue;
        }
-       // Deliberately require shafts to come out before removing seated
-       // hosts; do not silently assume that a gear can slide over a shaft.
+       // A modelled full bush may slide axially over its seated axle.
+       // It is a friction-fit assumption, not a measured insertion force.
+       if(p.def.kind==='bush'&&h.rod&&same(a,h.rod.axis)&&coaxial(h.rod,sc.port)){
+         assumptions.add('Slide the full bush on/off its aligned axle; real clutch force and access are not checked.');
+         continue;
+       }
+       // Other seated hosts still require shaft removal first.
        blocked=true;
      }
      if(blocked)blockers.push({part:h.id,reason:'swept-envelope'});
@@ -81,6 +86,7 @@
  }
  function paths(p,remaining,mates){return directions(p).map(a=>exit(p,remaining,a,mates));}
  function rank(p){
+   if(p.def.kind==='bush'&&/^axial-.*-(front|back)$/.test(p.id))return -1;
    if(p.def.kind==='axle')return 0;
    if(p.id.startsWith('support-back'))return 1;
    if(['gear','bush'].includes(p.def.kind))return 2;
@@ -95,19 +101,22 @@
  }
  function analyse(raw,{externalFixtureRequired=false}={}){
    const model=prepare(raw),validation=C.validateAssembly(raw),mates=validation.mates,
+     axialReview=raw.some(R.added)?R.review(raw):null,
      axles=model.filter(p=>p.def.kind==='axle').map(p=>{
        const directions=paths(p,model,mates),open=directions.filter(d=>d.clear).map(d=>d.directionLabel);
-       return {id:p.id,part:p.part,paths:directions,openDirectionLabels:open,
-         retentionStatus:open.length?'unobstructed-axial-withdrawal':'retention-not-demonstrated',
-         note:open.length?'A straight withdrawal route remains in the complete nominal assembly. No positive axial retention is demonstrated.':'Both full withdrawal routes are obstructed in the nominal model; limited axial play, retention and physical stops remain unverified.'};
+       const conditional=axialReview?.status==='conditional-nominal-stack-pass'?axialReview.shafts.find(s=>s.axleId===p.id):null;
+       return {id:p.id,part:p.part,paths:directions,openDirectionLabels:open,conditionalStack:conditional??null,
+         retentionStatus:conditional?'conditional-bush-stack':open.length?'unobstructed-axial-withdrawal':'retention-not-demonstrated',
+         note:conditional?'The conditional stack limits nominal axial travel to '+conditional.totalTravelStuds+' studs if bushes grip the shaft. The geometric bore path remains open if they slip. No physical retention or friction is verified.':open.length?'A straight withdrawal route remains in the complete nominal assembly. No positive axial retention is demonstrated.':'Both full withdrawal routes are obstructed in the nominal model; limited axial play, retention and physical stops remain unverified.'};
      });
    const report={schema:SCHEMA,status:'review-needed',scope,physicalVerification:'not-tested',
      readyForPublicLearning:false,externalFixtureRequired:externalFixtureRequired===true,
-     partCount:model.length,bom:C.billOfMaterials(raw),axles,steps:[],blocked:[],issues:validation.issues,
+     partCount:model.length,bom:C.billOfMaterials(raw),axles,axialReview,steps:[],blocked:[],issues:validation.issues,
      assumptions:['Keep loose pieces supported by hand or a temporary jig until connected. No hand or jig is modelled.',
        'Nominal assembly-path success does not validate moving gear clearance, fit, stiffness, tolerances or positive retention.']};
    if(!validation.ok){report.status='nominal-geometry-rejected';return report;}
    if(externalFixtureRequired){report.status='external-fixture-required';return report;}
+   if(axialReview&&axialReview.status!=='conditional-nominal-stack-pass'){report.status='axial-stack-review-needed';report.issues=axialReview.issues;return report;}
    const remaining=[...model],removed=[];
    while(remaining.length){
      const order=[...remaining].sort((a,b)=>rank(a)-rank(b)||b.position[2]-a.position[2]||a.id.localeCompare(b.id));

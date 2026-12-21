@@ -154,8 +154,11 @@
      result:count?'model-overlap-detected':'no-overlap-in-sampled-model'};
  }
  function twoStageLayout(placements){
-   if(!Array.isArray(placements)||![9,13,17].includes(placements.length))return null;
-   const ids=new Set(placements.map(p=>p?.id)),offset=placements.length!==9,connected=placements.length===17;
+   if(!Array.isArray(placements))return null;
+   const extra=placements.filter(p=>typeof p?.id==='string'&&p.id.startsWith('axial-')),
+     base=placements.filter(p=>!extra.includes(p));
+   if(![9,13,17].includes(base.length)||extra.length&&(extra.length!==13||extra.some(p=>p.part!=='3713')))return null;
+   const ids=new Set(placements.map(p=>p?.id)),offset=base.length!==9,connected=base.length===17;
    const working=['stage1-driver','stage1-driven','stage2-driver','stage2-driven','input-axle','intermediate-axle','output-axle'];
    const supports=offset?['input','intermediate','output'].flatMap(id=>['support-front-'+id,'support-back-'+id]):['support-front','support-back'];
    const frame=connected?['frame-cross-front','frame-cross-back','frame-rail-left','frame-rail-right']:[];
@@ -164,7 +167,7 @@
  }
  function phaseStudy(placements,byId,options={}){
    if(!twoStageLayout(placements)||
-     !byId||typeof byId!=='object')fail('Provide the original nine-piece or thirteen-piece offset two-stage model.');
+     !byId||typeof byId!=='object')fail('Provide the original nine-piece, thirteen-piece or seventeen-piece base model, with optional nominal axial bush stack.');
    const frames=options.frames??49,steps=options.phaseSteps??16;
    if(!Number.isInteger(frames)||frames<17||frames>121||
       !Number.isInteger(steps)||steps<4||steps>24)
