@@ -8,7 +8,7 @@ class E{
  click(){return this.onclick?.();}
  remove(){}
 }
-const nodes=Object.fromEntries(['selected','editor','cad','axial-cad','export','status','results','import','template','clear-measurements'].map(id=>['#gearbox-verification-'+id,new E()]));
+const nodes=Object.fromEntries(['bearing-entry','selected','editor','cad','axial-cad','export','status','results','import','template','clear-measurements'].map(id=>['#gearbox-verification-'+id,new E()]));
 const q=id=>nodes[id],get=id=>q('#gearbox-verification-'+id),copies=[];
 const options={wholeStudFrameOnly:true,targetRatio:9,maxRatioErrorPct:0,maxWidth:10,maxDepth:6,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
 const a=S.generate(options).proposals[0],b=S.generate({...options,wholeStudFrameOnly:false,connectedFrameOnly:true,targetRatio:4,maxWidth:16}).proposals[0];
@@ -30,7 +30,7 @@ function axialFixture(id){
  for(const [a,b,c,d] of [[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]])for(const t of [[a,b,c],[a,c,d]])faces.push(...t.flatMap(i=>v[i]),0,0,0);
  return {faces:new Float32Array(faces)};
 }
-const root={TechnicGearboxVerification:V,TechnicGearboxMeasurementEvidence:Physical,TechnicMechanismSelection:{current:()=>current},TechnicEditor:{snapshot:()=>snapshot},LDrawPreview:{
+const root={TechnicBearingPhysicalCalibration:require('./bearing-physical-calibration'),TechnicGearboxVerification:V,TechnicGearboxMeasurementEvidence:Physical,TechnicMechanismSelection:{current:()=>current},TechnicEditor:{snapshot:()=>snapshot},LDrawPreview:{
  parse:require('./ldraw-preview').parse,
  get(id){if(requestMode==='fail')return Promise.reject(Error('unavailable'));
    if(requestMode==='defer')return new Promise(resolve=>deferred.push([id,resolve]));
@@ -45,6 +45,7 @@ const ctx={window:root,fetch:async url=>{
  return {ok:halfMode!=='failed',json:async()=>halfMode==='partial'?{'32123a':bundle['32123a']}:bundle};
 },document:{querySelector:q,createElement:tag=>new E(tag),body:{append(){}}},
  Blob:class {constructor(chunks){this.data=chunks.join('');}},URL:{createObjectURL(blob){copies.push(JSON.parse(blob.data));return 'blob:local';},revokeObjectURL(){}}};
+vm.runInNewContext(fs.readFileSync('bearing-physical-calibration-ui.js','utf8'),ctx);
 vm.runInNewContext(fs.readFileSync('gearbox-verification-ui.js','utf8'),ctx);
 (async()=>{
  assert(get('export').disabled&&get('cad').disabled&&get('axial-cad').disabled);
@@ -108,7 +109,19 @@ vm.runInNewContext(fs.readFileSync('gearbox-verification-ui.js','utf8'),ctx);
  assert(get('results').textContent.includes('Gear worksheet digital reference matched'));
  requestMode='success';await get('cad').click();
  get('export').click();assert(copies.at(-1).evidence.physicalMeasurements.axial);assert(copies.at(-1).evidence.physicalMeasurements.gear);assert(copies.at(-1).evidence.cadSections);
- get('clear-measurements').click();get('export').click();assert.equal(copies.at(-1).physicalVerification,'not-tested');assert(copies.at(-1).evidence.cadSections);
+ const B=require('./bearing-physical-calibration'),bdata=B.blank(a.placements),bkey=Object.keys(bdata.pairs)[0];
+ bdata.pairs[bkey].axleWidthMm=[4.79,null,null];bdata.pairs[bkey].rotation='binding-observed';
+ get('import').files=[file(B.report(bdata))];await get('import').onchange();
+ assert(get('results').textContent.includes('Exact bearing snapshot matched: 1/54 readings'));
+ assert(get('results').textContent.includes('Binding reported during loose pair hand rotation'));
+ get('export').click();assert.equal(copies.at(-1).evidence.physicalMeasurements.bearing.evidence.readings,1);
+ assert(copies.at(-1).evidence.physicalMeasurements.axial);assert(copies.at(-1).evidence.physicalMeasurements.gear);
+ assert(get('bearing-entry').textContent.includes('Attached entries loaded'));
+ const search=(n,fn)=>fn(n)?n:n.children.map(c=>search(c,fn)).find(Boolean);
+ const fieldset=search(get('bearing-entry'),n=>n.tagName==='fieldset');fieldset.oninput();const before=copies.length;get('export').click();assert.equal(copies.length,before);assert(get('status').textContent.includes('unattached edits'));
+ search(get('bearing-entry'),n=>n.tagName==='button'&&n.textContent==='Calculate and attach readings').click();
+ get('export').click();assert.equal(copies.length,before+1);
+ get('clear-measurements').click();get('export').click();assert.equal(copies.at(-1).physicalVerification,'not-tested');assert.equal(copies.at(-1).evidence.physicalMeasurements.bearing,null);assert(copies.at(-1).evidence.cadSections);
  // An in-flight import cannot attach to a newly captured gearbox.
  let finish;get('import').files=[{size:100,text:()=>new Promise(resolve=>finish=resolve)}];
  const stale=get('import').onchange();assert(get('export').disabled);current=b;get('selected').click();finish(JSON.stringify(testReport));await stale;

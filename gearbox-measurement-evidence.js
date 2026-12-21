@@ -1,13 +1,14 @@
-/* v0.46: accept raw worksheet entries only, and distinguish exact digital
+/* v0.52: accept raw worksheet entries only, and distinguish exact digital
  * snapshot references from standalone part specimen evidence. No approval. */
 (function(root,factory){
  const local=typeof module==='object'&&module.exports;
  const api=factory(local?require('./editor-model'):root.TechnicEditorModel,
    local?require('./two-stage-gearbox'):root.TechnicTwoStageGearboxes,
    local?require('./axial-physical-calibration'):root.TechnicAxialPhysicalCalibration,
-   local?require('./gear-physical-calibration'):root.TechnicGearPhysicalCalibration);
+   local?require('./gear-physical-calibration'):root.TechnicGearPhysicalCalibration,
+   local?require('./bearing-physical-calibration'):root.TechnicBearingPhysicalCalibration);
  if(local)module.exports=api;else root.TechnicGearboxMeasurementEvidence=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(M,S,Axial,Gear){
+})(typeof globalThis!=='undefined'?globalThis:this,function(M,S,Axial,Gear,Bearing){
  'use strict';
  const referenceSchema='technic-gearbox-measurement-reference-v1';
  function reference(raw){
@@ -27,15 +28,16 @@
  function equal(a,b){return key(a)===key(b);}
  function normalise(payload){
    if(payload?.schema===Axial.schema)return {kind:'axial',worksheet:{schema:Axial.schema,input:Axial.importWorksheet(payload)}};
+   if(payload?.schema===Bearing.schema)return {kind:'bearing',worksheet:{schema:Bearing.schema,input:Bearing.importWorksheet(payload)}};
    const input=Gear.importWorksheet(payload);
    return {kind:'gear',worksheet:{schema:Gear.schema,input,...(payload.gearboxReference!=null?{gearboxReference:importReference(payload.gearboxReference)}:{})}};
  }
- function review(raw,{axialWorksheet=null,gearWorksheet=null,meshes=null}={}){
-   if(!axialWorksheet&&!gearWorksheet)return {axial:null,gear:null,status:'not-tested',
+ function review(raw,{axialWorksheet=null,gearWorksheet=null,bearingWorksheet=null,meshes=null,cadBearingRotation=null}={}){
+   if(!axialWorksheet&&!gearWorksheet&&!bearingWorksheet)return {axial:null,gear:null,bearing:null,status:'not-tested',
      detail:'No physical measurements, unpowered rotation observation, clutch/retention, load, backlash or durability test is included in this report. Use the separate measurement worksheets.',
      physicalVerification:'not-tested'};
    const ref=reference(raw),warnings=[],details=[];
-   let axial=null,gear=null,recorded=0;
+   let axial=null,gear=null,bearing=null,recorded=0;
    if(axialWorksheet){
      const n=normalise(axialWorksheet);
      if(n.kind!=='axial')throw Error('Expected an axial measurement worksheet.');
@@ -95,10 +97,19 @@
        (rig?' Separate pair rig: '+rigReadings+'/6 readings; rotation '+rig.observation.replaceAll('-',' ')+'.':' 8T to 24T rig evidence is not applicable to this design.')+
        ' Specimen readings do not verify every installed gear.');
    }
+   if(bearingWorksheet){
+     const n=normalise(bearingWorksheet);
+     if(n.kind!=='bearing')throw Error('Expected a bearing measurement worksheet.');
+     if(!equal(ref.placements,n.worksheet.input.placements))throw Error('Bearing worksheet does not match the exact captured gearbox placements.');
+     bearing=Bearing.report(n.worksheet.input,cadBearingRotation);
+     recorded+=bearing.evidence.recorded;
+     warnings.push(...bearing.evidence.warnings);
+     details.push('Exact bearing snapshot matched: '+bearing.evidence.readings+'/'+bearing.evidence.readingSlots+' readings, '+bearing.evidence.descriptiveBrackets+'/'+bearing.evidence.totalPairs+' descriptive diameter brackets, '+bearing.evidence.rotationObservations+' loose-pair rotation observation(s). Not installed gearbox or physical fit evidence.');
+   }
    if(!recorded)details.push('No physical readings or rotation observations entered.');
    if(warnings.length)details.push('Reported concerns: '+warnings.join('; ')+'.');
    details.push('User-entered only, not independently verified; no physical fit approval.');
-   return {axial,gear,status:warnings.length?'warning':recorded?'user-reported':'not-tested',detail:details.join(' '),
+   return {axial,gear,bearing,status:warnings.length?'warning':recorded?'user-reported':'not-tested',detail:details.join(' '),
      physicalVerification:recorded?'not-independently-verified':'not-tested',recorded,warnings};
  }
  function axialTemplate(raw){return Axial.report(Axial.blank(reference(raw).placements));}

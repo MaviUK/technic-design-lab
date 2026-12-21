@@ -1,4 +1,4 @@
-/* v0.51: one evidence snapshot, never a physical buildability decision.
+/* v0.52: one evidence snapshot, never a physical buildability decision.
  * Recompute existing reviewers from canonical original placements.
  * CAD reference geometry is optional; no measurement claims or data writes.
  */
@@ -20,7 +20,7 @@
  'use strict';
  const schema='technic-gearbox-evidence-review-v1',maxParts=30;
  const scope='Evidence snapshot for an original compound gearbox. Each check has its own assumptions; no combined pass score, physical certification, automatic buildability promotion or public learning.';
- function analyse(raw,{cadRequested=false,meshes=null,axialCadRequested=false,axialMeshes=null,axialWorksheet=null,gearWorksheet=null}={}){
+ function analyse(raw,{cadRequested=false,meshes=null,axialCadRequested=false,axialMeshes=null,axialWorksheet=null,gearWorksheet=null,bearingWorksheet=null}={}){
    if(!Array.isArray(raw)||raw.length<9||raw.length>maxParts)throw Error('Load an original two-stage gearbox with 9–30 nominal placements.');
    if(typeof cadRequested!=='boolean'||typeof axialCadRequested!=='boolean')throw Error('Invalid CAD request setting.');
    const placements=M.validate(raw),preflight=S.review(placements),ok=preflight.status==='nominal-preflight-pass',
@@ -126,8 +126,8 @@
        r.status==='nominal-straight-line-sequence-found'?r.steps.length+' one-piece straight-line steps found. Assumes tooth alignment and loose-piece handling; not verified building instructions.':
        r.status.replaceAll('-',' ')+'. No complete standalone sequence offered.');
    }
-   const physical=Physical.review(placements,{axialWorksheet,gearWorksheet,meshes});
-   evidence.physicalMeasurements={axial:physical.axial,gear:physical.gear};
+   const physical=Physical.review(placements,{axialWorksheet,gearWorksheet,bearingWorksheet,meshes,cadBearingRotation:evidence.cadBearingRotation});
+   evidence.physicalMeasurements={axial:physical.axial,gear:physical.gear,bearing:physical.bearing};
    add('physical','Physical evidence',physical.status,physical.detail);
    const counts=Object.fromEntries(['nominal-pass','conditional','warning','limited','sampled-no-warning','screened-no-warning','not-run','unavailable','not-tested','user-reported'].map(s=>[s,checks.filter(c=>c.status===s).length]));
    return {schema,scope,placements,partCount:placements.length,bom:C.billOfMaterials(placements),ratio:preflight.ratio,

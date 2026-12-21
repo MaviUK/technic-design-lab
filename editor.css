@@ -292,3 +292,8 @@
 .verification-measurements{border-top:1px solid var(--border);padding-top:8px;font-size:12px}
 .verification-measurements summary{cursor:pointer;font-weight:700;margin-bottom:6px}
 .verification-measurements strong,.verification-measurements p{display:block;margin:6px 0!important}
+/* Captured bearing worksheet: long labels and controls must not widen the mobile report. */
+.bearing-measure-form{border:0;padding:0;margin:0;min-width:0}
+.bearing-measure-form .physical-measure-group{min-width:0;overflow-wrap:anywhere}
+.bearing-measure-form .field{min-width:0}
+.bearing-measure-form .field input,.bearing-measure-form .field textarea,.bearing-measure-form .field select{max-width:100%;box-sizing:border-box}

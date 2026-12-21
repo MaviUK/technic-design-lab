@@ -12,6 +12,7 @@
  const labels={'nominal-pass':'Nominal check passed','conditional':'Conditional model','warning':'Warning',
    'limited':'Limited evidence','sampled-no-warning':'No sampled CAD warning','not-run':'Not checked',
    'screened-no-warning':'No CAD envelope warning','unavailable':'Unavailable','not-tested':'Not tested','user-reported':'User-reported evidence'};
+ let bearingForm=null;
  let report=null,source='',revision=0,worksheets={},cadState={cadRequested:false,meshes:null,axialCadRequested:false,axialMeshes:null};
  const el=(tag,value,cls)=>{
    const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n;
@@ -21,11 +22,12 @@
    if(axialCad)axialCad.disabled=busy||!report?.axialCad.supported;
    if(picker)picker.disabled=busy||!report||report.status==='static-review-rejected';
    if(template)template.disabled=busy||!report||report.externalFixtureRequired||!(report.evidence.preflight.axialReview?.runningClearanceStuds>0)||report.status==='static-review-rejected';
-   if(remove)remove.disabled=busy||!report||!worksheets.axialWorksheet&&!worksheets.gearWorksheet;
+   if(remove)remove.disabled=busy||!report||!worksheets.axialWorksheet&&!worksheets.gearWorksheet&&!worksheets.bearingWorksheet;
+   bearingForm?.busy(busy);
  }
- function clear(){++revision;report=null;source='';worksheets={};cadState={cadRequested:false,meshes:null,axialCadRequested:false,axialMeshes:null};output.replaceChildren();cad.disabled=true;save.disabled=true;controls();}
+ function clear(){++revision;report=null;source='';worksheets={};cadState={cadRequested:false,meshes:null,axialCadRequested:false,axialMeshes:null};output.replaceChildren();bearingForm?.set(null);cad.disabled=true;save.disabled=true;controls();}
  function showPhysical(row,m){
-   if(!m?.axial&&!m?.gear)return;
+   if(!m?.axial&&!m?.gear&&!m?.bearing)return;
    const details=el('details',null,'verification-measurements'),metric=(title,x,unit='mm')=>{
      if(!x?.count)return;
      const mean=x.statistics?.mean,reference=x.referenceMm,
@@ -52,6 +54,19 @@
        details.append(el('strong','Separate 8T → 24T rig (not compound gearbox)'));
        metric('Axle centre distance',m.gear.rig.centerDistance);metric('24T angular free play',m.gear.rig.backlash,'°');
      }
+   }
+   if(m.bearing){
+     details.append(el('strong','Loose axle / bearing specimens · exact digital mate reference'));
+     for(const p of m.bearing.pairs){
+       if(!p.recorded&&p.rotation==='not-attempted')continue;
+       details.append(el('p',p.shaftId+' / '+p.hostId+' · '+p.recorded+'/9 readings · '+p.rotation.replaceAll('-',' ')+' ('+p.rotationStatus.replaceAll('-',' ')+')','note'));
+       if(p.axleDiameterBandMm)details.append(el('p','Observed axle width band '+p.axleDiameterBandMm.join(' to ')+' mm.','note'));
+       if(p.boreGaugeBandMm)details.append(el('p','Observed pin gauge bore band '+p.boreGaugeBandMm.join(' to ')+' mm.','note'));
+       details.append(el('p',p.diameterGapBracketMm?'Descriptive diameter bracket '+p.diameterGapBracketMm.join(' to ')+' mm; concentric radial equivalent '+p.concentricRadialGapBracketMm.join(' to ')+' mm.':p.reason,'note'));
+       if(p.cadReference)details.append(el('p','CAD sampled radial gap '+p.cadReference.minimumRadialGapMm+' mm; circular sensitivity '+p.cadReference.circularSensitivityRadialGapMm+' mm. These are reference approximations, not specimen readings.','note'));
+       for(const w of p.warnings)details.append(el('p',w,'drivetrain-issue'));
+     }
+     details.append(el('p',m.bearing.limitations,'note'));
    }
    row.append(details);
  }
@@ -153,6 +168,7 @@
    try{
      source=label;
      show(V.analyse(raw));
+     if(report.status!=='static-review-rejected')bearingForm?.set(report.placements);
      say('Captured and checked original placements locally. CAD loading is optional; physical testing remains outstanding.',report.status==='static-review-rejected');
    }catch(e){clear();say('Cannot create verification report: '+e.message,true);}
  }
@@ -237,20 +253,22 @@
      if(file.size>256*1024)throw Error('Measurement worksheet exceeds 256 KB.');
      const payload=Physical.normalise(JSON.parse(await file.text()));
      if(request!==revision||report!==active)return;
-     const next={...worksheets,[payload.kind==='axial'?'axialWorksheet':'gearWorksheet']:payload.worksheet};
+     const next={...worksheets,[payload.kind+'Worksheet']:payload.worksheet};
      const reviewed=V.analyse(active.placements,{...cadState,...next});
      worksheets=next;show(reviewed);
+     if(payload.kind==='bearing')bearingForm?.set(report.placements,payload.worksheet);
      say('Attached '+payload.kind+' worksheet from validated entries. All derived comparisons were recomputed. No physical approval.');
    }catch(e){if(request===revision&&report===active){show(active);say('Cannot attach worksheet: '+e.message,true);}}
    finally{picker.value='';}
  };
  if(remove)remove.onclick=()=>{
    if(remove.disabled||!report)return;
-   try{const reviewed=V.analyse(report.placements,cadState);worksheets={};show(reviewed);say('Removed attached readings from this report. Original files and editor unchanged.');}
+   try{const reviewed=V.analyse(report.placements,cadState);worksheets={};show(reviewed);bearingForm?.set(report.placements);say('Removed attached readings from this report. Original files and editor unchanged.');}
    catch(e){say('Cannot remove readings: '+e.message,true);}
  };
  save.onclick=()=>{
    if(!report||save.disabled)return;
+   if(bearingForm?.dirty()){say('Bearing worksheet has unattached edits. Calculate and attach them before exporting.',true);return;}
    try{
      // The full report was computed from a cloned canonical placement snapshot;
      // never accept a supplied claim or substitute current editor geometry.
@@ -258,5 +276,13 @@
      say('Downloaded the captured original geometry, parts list and check evidence. Not physical certification.');
    }catch(e){say('Cannot export verification review: '+e.message,true);}
  };
+ const bearingContainer=q('#gearbox-verification-bearing-entry');
+ if(bearingContainer&&root.TechnicBearingPhysicalUI)bearingForm=root.TechnicBearingPhysicalUI.create(bearingContainer,{download,say,apply(payload){
+   if(!report||save.disabled||report.status==='static-review-rejected')return false;
+   try{
+     const n=Physical.normalise(payload),next={...worksheets,bearingWorksheet:n.worksheet},reviewed=V.analyse(report.placements,{...cadState,...next});
+     worksheets=next;show(reviewed);say('Attached bearing worksheet from validated readings. CAD warnings remain visible.');return true;
+   }catch(e){say('Cannot attach bearing readings: '+e.message,true);return false;}
+ }});
  clear();say('Generate or open a nominal two-stage gearbox to begin.');
 })(window);
