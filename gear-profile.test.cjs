@@ -61,6 +61,10 @@ assert.equal(study.readyForPublicLearning,false);
 assert(!Object.hasOwn(study,'verifiedClearance'));
 assert.throws(()=>T.phaseStudy([],P.byId),/original nine-piece/);
 assert.throws(()=>T.phaseStudy(g.placements,P.byId,{frames:200}),/exceeds bounded/);
+assert.throws(()=>T.phaseStudy(g.placements.map(p=>p.id==='stage2-driven'?
+ {...p,position:[p.position[0],p.position[1]+1,p.position[2]]}:p),P.byId),
+ /horizontal gear centre lines/);
+
 const alt=S.generate({targetRatio:15,maxWidth:14,maxDepth:8,maxHeight:8}).proposals[0];
 assert(alt);
 const studyAlt=T.phaseStudy(alt.placements,P.byId,{frames:25,phaseSteps:6});
