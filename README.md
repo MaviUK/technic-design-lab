@@ -488,3 +488,25 @@ For target **9:1**, exact-only ratio tolerance 0%, 16 × 6 × 12 studs maximum, 
 | Nominal zero-gap stop/contact pairs | 14 | 14 |
 
 The independent review reconstructs the frame classification from actual gear-centre geometry. JSON export also requires that the recomputed frame and footprint match the original selected mode and dimensional settings; it cannot export a switched support layout or a warned alternative as a strict success. The ordinary ideal animation, full axial range viewer, CAD mesh section comparison, 30-step nominal assembly replay and blank physical measurement worksheet support this new frame. Local LDraw reference tests on the selected 9:1 geometry produced zero sampled CAD-section overlap warnings across 194 dense stage comparisons. That section study is the same 8T/24T gear reference geometry as the previous 9:1 shared-beam study, and does not test the new frame's mould surfaces, the swept three-dimensional gear/spacer interaction, friction or load. No physical test results were supplied; the lack of nominal envelope intersections and sampled CAD-section overlaps is not a practical running-fit or assembly guarantee. The search is bounded and no buildability is promoted.
+
+## v0.45 — unified gearbox evidence review
+
+In **Technique library → Gearbox verification report**, select an original two-stage generated proposal or capture an existing original gearbox in the 3D editor. The new report recomputes the existing checks from a canonical copy of the actual 9–30 placements, rather than trusting cached proposal statuses or accepting a precomputed claim. It includes the captured geometry, parts list, dimensions, ratio, individual outcomes and underlying evidence in a local JSON download. The panel does not alter model settings, editor placements, account data, generation ranking or learning data.
+
+Nine separate rows cover connections/ratio, stationary frame, conditional axial retaining stack, continuous permitted axial range, conservative rotating support-envelope sweep, uncalibrated tooth-phase sampling, optional full LDraw CAD section comparison, bounded nominal assembly sequence, and physical evidence. Model warnings are kept separately from conditional results, missing/unavailable checks, limitations and the explicit not-tested physical status. No overall pass score, physical certificate or automatic buildability conclusion is assigned. If static geometry fails, dependent motion/CAD/assembly checks are withheld; fixture-only designs carry the unmodelled-fixture warning and cannot receive a standalone assembly sequence. Shared-beam structures are explicitly limited because their independent stationary chassis was not checked. Unretained or zero-gap models cannot receive the positive-clearance full-range check. The report records conditional travel and face overlap but does not assign new physical or generator thresholds.
+
+For the v0.44 exact 9:1 whole-stud 30-part prototype:
+
+| Check | Model evidence |
+|---|---|
+| Connections/ratio | Nominal pass; exact 9:1 |
+| Independent stationary frame | Nominal pass; ten multi-stud joints |
+| Retaining stack | Conditional; max 0.10-stud shaft play, min 0.50-stud gear-face overlap |
+| Entire conditional axial range | 0 warnings, 14 zero-gap face contacts |
+| Rotating support envelope | 0 stationary-envelope warnings |
+| Uncalibrated nominal tooth phase | 35/98 sampled polygon overlaps (warning) |
+| Optional community LDraw gear CAD | 0/194 dense sampled section overlaps in local reference test |
+| Nominal assembly | 30 one-piece straight-line steps |
+| Physical evidence | Not tested |
+
+The CAD section result does not erase the nominal tooth warning. The two computations use different geometry and remain limited to their own model assumptions. Load CAD explicitly from the capture panel using the existing part geometry service; unsupported variants, missing bundles and rejected geometry produce an unavailable result rather than a false pass. A request is bound to one immutable captured model, and stale asynchronous results are discarded when another model is captured. Exports include reviewed CAD source metadata and numerical evidence but no source mesh images or raw triangles. The physical row intentionally includes no user-entered readings yet; the separate gear and axle calibration worksheets remain available. Real contact, lash, friction, stiffness, load, durability and physical assembly remain unverified; no production merge or public learning is implied.

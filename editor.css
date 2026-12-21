@@ -274,3 +274,16 @@
 .mechanism-retain-option .note{display:block;margin-top:5px;font-weight:400}
 
 #axial-motion-canvas[hidden],#axial-motion-controls[hidden]{display:none}
+
+/* Evidence checks keep nominal model warnings, incomplete evidence and
+   actual physical test status distinguishable without an overall score. */
+.verification-check-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.verification-check{border:1px solid var(--border);border-radius:10px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px;min-width:0}
+.verification-check-header{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.verification-check-header strong{font-size:14px}
+.verification-state{font-size:11px;font-weight:700;line-height:1.4;border-radius:5px;padding:3px 6px;background:#eff1f4;color:#394655}
+.verification-nominal-pass,.verification-sampled-no-warning{background:#e6f4ee;color:#225c40}
+.verification-warning{background:#fff0d6;color:#80480f}
+.verification-conditional,.verification-limited{background:#e9eef9;color:#354e80}
+.verification-check a{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:540px){.gearbox-verification .actions button{width:100%}}

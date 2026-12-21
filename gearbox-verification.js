@@ -1,0 +1,91 @@
+/* v0.45: one evidence snapshot, never a physical buildability decision.
+ * Recompute existing reviewers from canonical original placements.
+ * CAD reference geometry is optional; no measurement claims or data writes.
+ */
+(function(root,factory){
+ const local=typeof module==='object'&&module.exports;
+ const api=factory(local?require('./editor-model'):root.TechnicEditorModel,
+   local?require('./connections'):root.TechnicConnections,
+   local?require('./two-stage-gearbox'):root.TechnicTwoStageGearboxes,
+   local?require('./gear-motion'):root.TechnicGearMotion,
+   local?require('./assembly-sequence'):root.TechnicAssemblySequence,
+   local?require('./gear-mesh-section'):root.TechnicGearMeshSection);
+ if(local)module.exports=api;else root.TechnicGearboxVerification=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,S,Motion,A,Mesh){
+ 'use strict';
+ const schema='technic-gearbox-evidence-review-v1',maxParts=30;
+ const scope='Evidence snapshot for an original compound gearbox. Each check has its own assumptions; no combined pass score, physical certification, automatic buildability promotion or public learning.';
+ function analyse(raw,{cadRequested=false,meshes=null}={}){
+   if(!Array.isArray(raw)||raw.length<9||raw.length>maxParts)throw Error('Load an original two-stage gearbox with 9–30 nominal placements.');
+   if(typeof cadRequested!=='boolean')throw Error('Invalid CAD request setting.');
+   const placements=M.validate(raw),preflight=S.review(placements),ok=preflight.status==='nominal-preflight-pass',
+     evidence={preflight,axialRange:null,motion:null,assembly:null,cadSections:null},
+     checks=[],add=(id,title,status,detail)=>checks.push({id,title,status,detail}),
+     skip=(id,title)=>add(id,title,'not-run','Withheld because the original static geometry did not pass.'),
+     frame=preflight.frameReview,stack=preflight.axialReview;
+   add('geometry','Connections and gear ratio',ok?'nominal-pass':'warning',
+     ok?'Two intended gear meshes, three keyed/supported shafts, '+preflight.ratio+':1 nominal ratio.':
+       preflight.issues.length+' nominal concern(s): '+preflight.issues.slice(0,3).map(i=>i.code).join(', ')+'.');
+   if(frame)add('frame','Stationary frame',frame.status==='nominal-frame-connected'?'nominal-pass':'warning',
+     frame.twoStudJoints+' multi-stud stationary joints; '+frame.studContacts+' nominal stud contacts. No clutch or stiffness measurement.');
+   else if(preflight.externalFixtureRequired)add('frame','Stationary frame','warning','Independent bearings require an external rigid fixture which is not modelled.');
+   else add('frame','Stationary frame','limited','Shared bearing beams are present; an independently connected stationary chassis was not checked.');
+   if(stack){
+     if(stack.status==='conditional-nominal-stack-pass'){
+       const play=Math.max(...stack.shafts.map(s=>s.totalTravelStuds)),overlap=Math.min(...stack.meshes.map(m=>m.conditionalMinimumFaceOverlapStuds));
+       add('stack','Axial retaining stack','conditional',
+         'Maximum conditional shaft travel '+play+' studs; minimum nominal face overlap '+overlap+' studs; '+stack.runningClearanceStuds+' studs requested gap. Assumes bushes remain fixed.');
+     }else add('stack','Axial retaining stack','warning',stack.issues.length+' nominal stack concern(s).');
+   }else add('stack','Axial retaining stack','not-run','No retaining bush stack is modelled; axial retention is not established.');
+   if(!ok)skip('range','Full axial movement range');
+   else if(!(stack?.runningClearanceStuds>0))add('range','Full axial movement range','not-run','Requires a positive-clearance retaining stack; zero-gap/unretained layouts are not supported.');
+   else{
+     const r=evidence.axialRange=S.reviewAxialRange(placements);
+     add('range','Full axial movement range',r.status==='nominal-range-screen-pass'?'nominal-pass':'warning',
+       r.warningPairCount+' potential moving-envelope/bore warnings; '+r.nominalContactPairCount+' zero-gap face contacts; minimum nominal gear-face overlap '+r.minimumFaceOverlapStuds+' studs. No actual running-clearance measurement.');
+   }
+   if(!ok){skip('sweep','Rotating gear envelope');skip('tooth','Nominal tooth phase');}
+   else{
+     const m=evidence.motion=Motion.analyse(placements);
+     add('sweep','Rotating gear envelope',m.nominalEnvelope.issues.length?'warning':'nominal-pass',
+       m.nominalEnvelope.issues.length+' conservative stationary support-envelope warning(s). Ideal 360° input gives '+m.pose.outputDegrees+'° output; not a force/contact simulation.');
+     const t=m.sampledToothInterference;
+     add('tooth','Nominal tooth phase',t.totalOverlapFrames?'warning':'nominal-pass',
+       t.totalOverlapFrames+' / '+t.totalFramesTested+' overlap samples in the uncalibrated 2D polygon model. A CAD result must not erase these model warnings.');
+   }
+   let cadIds=[],cadAvailable=false;
+   if(!ok)skip('cad','LDraw CAD tooth sections');
+   else{
+     try{cadIds=Mesh.supportedGearboxIds(placements);cadAvailable=true;}
+     catch(e){add('cad','LDraw CAD tooth sections','unavailable','One or more gear variants are outside the supported CAD section study.');}
+     if(cadAvailable){
+       if(!cadRequested)add('cad','LDraw CAD tooth sections','not-run','Optional: load '+cadIds.length+' community CAD gear reference bundle(s) to compare sampled tooth sections.');
+       else if(!meshes)add('cad','LDraw CAD tooth sections','unavailable','Requested CAD bundles could not be loaded. Other checks are retained.');
+       else{
+         try{
+           const r=evidence.cadSections=Mesh.compareGearbox(placements,meshes),v=r.sourceProfile,
+             capped=r.stages.some(s=>s.denseSamplingCapped),warn=v.denseMeshOverlapFrames||v.fineMeshOverlapFrames||v.coarseMeshOverlapFrames||v.resolutionDisagreementFrames;
+           add('cad','LDraw CAD tooth sections',warn?'warning':capped?'limited':'sampled-no-warning',
+             v.denseMeshOverlapFrames+' / '+v.denseTotalFrameComparisons+' dense sampled profile overlaps; '+v.resolutionDisagreementFrames+' / '+v.totalFrameComparisons+' resolution disagreements.'+
+             (capped?' Angular coverage capped.':'')+' Community CAD three-plane outlines only; no 3D solid, backlash or physical fit test.');
+         }catch(e){add('cad','LDraw CAD tooth sections','unavailable','The loaded CAD geometry did not pass the section review: '+String(e.message).slice(0,180));}
+       }
+     }
+   }
+   if(!ok)skip('assembly','Nominal assembly sequence');
+   else{
+     const r=evidence.assembly=A.analyse(placements,{externalFixtureRequired:preflight.externalFixtureRequired});
+     add('assembly','Nominal assembly sequence',r.status==='nominal-straight-line-sequence-found'?'nominal-pass':'warning',
+       r.status==='nominal-straight-line-sequence-found'?r.steps.length+' one-piece straight-line steps found. Assumes tooth alignment and loose-piece handling; not verified building instructions.':
+       r.status.replaceAll('-',' ')+'. No complete standalone sequence offered.');
+   }
+   add('physical','Physical evidence','not-tested','No physical measurements, unpowered rotation observation, clutch/retention, load, backlash or durability test is included in this report. Use the separate measurement worksheets.');
+   const counts=Object.fromEntries(['nominal-pass','conditional','warning','limited','sampled-no-warning','not-run','unavailable','not-tested'].map(s=>[s,checks.filter(c=>c.status===s).length]));
+   return {schema,scope,placements,partCount:placements.length,bom:C.billOfMaterials(placements),ratio:preflight.ratio,
+     supportLayout:preflight.supportLayout,externalFixtureRequired:preflight.externalFixtureRequired,footprint:preflight.footprint,
+     checks,counts,cad:{requested:cadRequested,supported:cadAvailable,partIds:cadIds},evidence,
+     status:!ok?'static-review-rejected':counts.warning?'model-warnings-present':'no-warning-in-completed-model-checks',
+     physicalVerification:'not-tested',physicalFitCertified:false,buildabilityPromoted:false,readyForPublicLearning:false};
+ }
+ return Object.freeze({schema,analyse});
+});
