@@ -15,7 +15,7 @@
    details=q('#motion-details'),
    compare=q('#motion-cad-compare'),cadResults=q('#motion-cad-results');
  let prepared=null,renderer=null,running=false,frameId=null,lastTimestamp=null,
-   currentAngle=0,direction=1;
+   currentAngle=0,direction=1,lastCAD=null;
  const el=(tag,value,cls)=>{
    const node=document.createElement(tag);
    if(value!=null)node.textContent=value;
@@ -99,7 +99,7 @@
          S.generate().proposals[0];
      if(!candidate)throw Error('No nominal two-stage design is available.');
      prepared=Motion.prepare(candidate.placements);
-     cadResults.replaceChildren();compare.disabled=false;
+     cadResults.replaceChildren();compare.disabled=false;lastCAD=null;
      currentAngle=0;direction=1;
      renderer=renderer||Render.makeRenderer(canvas,msg=>say(msg,true));
      renderer.setScene(prepared.base,null,palette);
@@ -112,7 +112,7 @@
        'Loaded 9:1 demonstration with nominal tooth phase screening. Physical gear contact remains unverified.');
    }catch(e){
      prepared=null;details.replaceChildren();
-     cadResults.replaceChildren();compare.disabled=true;
+     cadResults.replaceChildren();compare.disabled=true;lastCAD=null;
      play.disabled=true;reset.disabled=true;q('#motion-export').disabled=true;
      angle.disabled=true;say('Cannot load motion preview: '+e.message,true);
    }
@@ -137,7 +137,8 @@
  q('#motion-export').onclick=()=>{
    try{
      if(!prepared)throw Error('Load a motion preview first.');
-     const result=Motion.analyse(prepared.base,{inputDegrees:currentAngle}),
+     const base=Motion.analyse(prepared.base,{inputDegrees:currentAngle}),
+       result=lastCAD?{...base,cadComparison:lastCAD}:base,
        blob=new Blob([JSON.stringify(result,null,2)],{type:'application/json'}),
        url=URL.createObjectURL(blob),a=document.createElement('a');
      a.href=url;a.download='technic-nominal-gear-motion-review.json';
@@ -149,7 +150,7 @@
    try{
      if(!prepared||!Cal)throw Error('Load an original two-stage gearbox first.');
      const benchmark=Cal.compareGearbox(prepared.base);
-     cadResults.replaceChildren();
+     lastCAD=benchmark;cadResults.replaceChildren();
      cadResults.append(el('strong','LDraw community CAD reference — not physical calibration'));
      cadResults.append(el('p','Same 98 sampled gear-stage angles: original nominal model '+
        benchmark.sourceProfile.nominalOverlapFrames+' profile overlaps; '+
