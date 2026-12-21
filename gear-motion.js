@@ -7,11 +7,12 @@
  const api=factory(
    typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,
    typeof module==='object'&&module.exports?require('./connections.js'):root.TechnicConnections,
-   typeof module==='object'&&module.exports?require('./two-stage-gearbox.js'):root.TechnicTwoStageGearboxes
+   typeof module==='object'&&module.exports?require('./two-stage-gearbox.js'):root.TechnicTwoStageGearboxes,
+   typeof module==='object'&&module.exports?require('./gear-profile.js'):root.TechnicToothProfile
  );
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.TechnicGearMotion=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,S){
+})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,S,Tooth){
  'use strict';
  const SCHEMA='technic-original-gear-motion-v1',RAD=Math.PI/180,EPS=1e-7;
  const fail=msg=>{throw Error(msg);};
@@ -77,7 +78,8 @@
      r2=stages[1].driverTeeth/stages[1].drivenTeeth;
    if(raw.some(p=>p.axis[0]!==0||p.axis[1]!==0||p.axis[2]!==1))
      fail('Only aligned +Z gear and axle axes are supported.');
-   const sweep=envelope(raw);
+   const sweep=envelope(raw),
+     toothPhase=Tooth.phaseStudy(raw,P.byId,{frames:49,phaseSteps:16});
    // Defensive immutable-ish snapshot; no external DOM or engine state retained.
    const base=raw.map(p=>({
      ...p,position:[...p.position],axis:[...p.axis],along:[...p.along]
@@ -87,7 +89,7 @@
      base,ratio:geometry.ratio,stages,
      ratios:{stage1Speed:round(r1),stage2Speed:round(r2),
        totalSpeed:round(r1*r2)},
-     staticReview:geometry.status,envelope:sweep,
+     staticReview:geometry.status,envelope:sweep,toothPhase,
      sourceProvenance:'Original nominal gearbox; no proprietary instruction reconstruction.',
      approximateMotion:true,independentToothReview:'not-reviewed',
      physicalClearance:'not-verified',physicalVerification:'not-tested',
@@ -113,7 +115,7 @@
    const animated=prepared.base.map(p=>{
      const track=ANGLES[p.id];
      if(!track)return {...p,position:[...p.position],axis:[...p.axis],along:[...p.along]};
-     const angle=theta[track]*RAD;
+     const angle=(theta[track]+(prepared.toothPhase?.phasesDegrees?.[p.id]||0))*RAD;
      // Renderer only: fractional orientation vectors render spinning
      // nominal toothed meshes and keyed cross shafts. DO NOT save to editor.
      return {...p,position:[...p.position],axis:[0,0,1],
@@ -129,6 +131,7 @@
        'stage2-driver':round(theta.intermediate),
        'stage2-driven':round(theta.output)
      },
+     renderStartPhaseDegrees:{...prepared.toothPhase?.phasesDegrees},
      placements: animated,
      status:'nominal-render-pose-only',
      physicalClearance:'not-verified',readyForPublicLearning:false
@@ -147,13 +150,15 @@
      },
      nominalEnvelope:prepared.envelope,
      staticGeometryStatus:prepared.staticReview,
-     dynamicCollisionSimulation:'not-performed',
-     toothPhase:'not-modelled',
+     sampledToothInterference:prepared.toothPhase,
+     dynamicCollisionSimulation:'sampled-2d-nominal-polygon-overlap-only',
+     toothPhase:'modelled-not-calibrated',
      physicalVerification:'not-tested',
      readyForPublicLearning:false,
      warnings:[
-       'Gear teeth render from simplified nominal meshes; their phase is not constrained to interlock.',
-       'The full-tip sweep is a conservative static envelope screen, not collision-tested animation.',
+       'Starting gear phases are selected by a bounded 2D nominal polygon trial, not verified against genuine LEGO teeth.',
+       'Sampled 2D shape overlap is a model warning, not reliable proof of actual tooth collision; no 3D dynamic interference test is performed.',
+       'The full-tip sweep is still a conservative static support-envelope check.',
        'Actual bearings, shafts and gears may require extra retainers and build-order access.'
      ]
    };
