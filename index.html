@@ -139,10 +139,13 @@
     <label class="field mechanism-retain-option"><span><input id="mechanism-range-filter" type="checkbox" checked disabled> Reject potential axial range interference (recommended)</span>
       <span class="note">v0.42: checks the full permitted axial travel of shafts and gears, excludes layouts with nominal envelope warnings or lost nominal face engagement, and continues searching within your constraints. Uncheck only to inspect flagged research prototypes.</span>
     </label>
+    <label class="field mechanism-retain-option"><span><input id="mechanism-search-spacers" type="checkbox" checked disabled> Search alternative half-bush positions</span>
+      <span class="note">Try different positions within the existing spacer slots without changing parts, gear centres, outer dimensions or screening limits. Only active with the axial range filter.</span>
+    </label>
     <label class="field" for="mechanism-ratio-error">Maximum compound ratio error (%) — 0% requires exact reduction
       <input id="mechanism-ratio-error" type="number" min="0" max="25" step="any" value="25" disabled>
     </label>
-    <p class="note">v0.39: positive clearance uses six full exterior bushes and seven half-bush spacers (4265c) on 12L or longer compound axles. A shared centre spacer has fixed 0.25-stud gaps. Only compound layouts support this adjustment. Limits are user-selected nominal screening settings, not validated physical tolerances.</p>
+    <p class="note">v0.39: positive clearance uses six full exterior bushes and seven half-bush spacers (4265c) on 12L or longer compound axles. The standard layout has 0.25-stud gaps beside the shared centre spacer; alternate layouts can divide these gaps differently. Only compound layouts support this adjustment. Limits are user-selected nominal screening settings, not validated physical tolerances.</p>
     <label class="field" for="mechanism-stock">Part quantities available (optional — leave blank to search all nominal parts)
       <textarea id="mechanism-stock" rows="2" maxlength="1500" placeholder="32316:2, 10928:1, 3648b:1, 4519:2"></textarea>
     </label>

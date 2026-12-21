@@ -152,7 +152,7 @@
      {label:'All components towards front',offsets:Object.fromEntries(items.map(x=>[x.id,x.min]))},
      {label:'All components towards rear',offsets:Object.fromEntries(items.map(x=>[x.id,x.max]))}];
    return {watch,report:{schema,ratio:motion.ratio,layout:motion.supportLayout,externalFixtureRequired:motion.externalFixtureRequired,
-     fixtureNotice:motion.fixtureNotice,clearanceStuds:axial.runningClearanceStuds,placements:base,coordinates:items,
+     fixtureNotice:motion.fixtureNotice,clearanceStuds:axial.runningClearanceStuds,spacerLayout:axial.spacerLayout,spacerLayoutDescription:axial.spacerLayoutDescription,placements:base,coordinates:items,
      engagement:mesh,interference:{status:warnings.length?'possible-envelope-interference':'no-nominal-envelope-interference',
        warnings,nominalContactPairs:touches,testedCellPairs:testedPairs,projectedOverlapCellPairs:xyPairs,boreChecks,
        minimumBoreEngagementMarginStuds:boreChecks?round(minBoreMargin):null},scenarios,
@@ -170,7 +170,7 @@
    if(minimumFaceOverlapStuds<=EPS)issues.push('Nominal face engagement can be lost.');
    return {schema:'technic-nominal-axial-range-screen-v1',
      status:issues.length?'nominal-range-screen-rejected':'nominal-range-screen-pass',
-     appliedAsFilter,issues,warningPairCount:i.warnings.length,nominalContactPairCount:i.nominalContactPairs.length,
+     appliedAsFilter,spacerLayout:r.spacerLayout,spacerLayoutDescription:r.spacerLayoutDescription,issues,warningPairCount:i.warnings.length,nominalContactPairCount:i.nominalContactPairs.length,
      minimumFaceOverlapStuds,minimumBoreEngagementMarginStuds:i.minimumBoreEngagementMarginStuds,
      warnings:i.warnings,engagement:r.engagement,
      testedCellPairs:i.testedCellPairs,projectedOverlapCellPairs:i.projectedOverlapCellPairs,boreChecks:i.boreChecks,

@@ -57,7 +57,89 @@
    }
    if(!shafts.length)throw Error('No working shafts to retain.');
    if(g&&(shafts.length!==3||shafts.reduce((n,s)=>n+s.gears.length,0)!==4))throw Error('Adjustable clearance requires three shafts and four working gears.');
-   return {items,shafts};
+   return {items,shafts,parts,validation:v,spacerLayout:"standard",layoutDescription:g?"Original centred half-spacer arrangement.":"Original full-bush stack."};
+ }
+ // Variants retain all seven existing half bushes in their designated
+ // 1L slots. The shared spacer divides the 0.5L free space between the
+ // two middle-shaft gears. Single flanks may move away from their gears,
+ // never towards them closer than the requested gap. No part shape changes.
+ function variants(p,g){
+   if(!(g>0))return [];
+   const slots=[],gearById=new Map(p.parts.filter(x=>x.def.kind==='gear').map(x=>[x.id,x]));
+   for(const shaft of p.shafts)for(const part of shaft.spacers){
+     const slotZ=shaft.front.z+Number(part.id.match(/-spacer-(\d+)$/)?.[1]),
+       adjacent=shaft.gears.filter(x=>near(Math.abs(x.z-slotZ),1));
+     slots.push({part,slotZ,adjacent,shaftId:shaft.axleId});
+   }
+   const shared=slots.filter(s=>s.adjacent.length===2);
+   if(slots.length!==7||shared.length!==1||slots.some(s=>!s.adjacent.length))return [];
+   const middle=shared[0],side=(gear,slot)=>gear.z<slot.slotZ?'rear':'front',
+     gapKey=(gear,slot)=>gear.id+'|'+side(gear,slot),variables=new Map();
+   for(const slot of slots)for(const gear of slot.adjacent)variables.set(gapKey(gear,slot),{slot,gear,fixed:slot===middle});
+   // Full tip-radius gear cylinders vs the unchanged conservative square
+   // bush projection. For same-plane meshes, a spare bush on one axle
+   // may intersect the neighbouring gear if its axial range is too large.
+   // On either side of that gear, the minimum required gap is its mate's
+   // relative movement in that direction + both axle excursions + margin.
+   const constraints=[];
+   for(const m of p.validation.mates.filter(x=>x.type==='gear-pitch')){
+     for(const [own,other] of [[m.shaft,m.host],[m.host,m.shaft]]){
+       const target=gearById.get(other);
+       if(!target)return [];
+       for(const slot of slots.filter(s=>s.adjacent.some(x=>x.id===own))){
+         const bush=C.place(slot.part).cells[0].box,gear=slot.adjacent.find(x=>x.id===own),
+           distance=Math.hypot(...[0,1].map(i=>Math.max(bush.min[i]-target.position[i],0,target.position[i]-bush.max[i])));
+         if(distance>=target.def.radius-EPS)continue;
+         const a=gapKey(gear,slot),b=other+'|'+side(gear,slot);
+         if(!variables.has(b))return [];
+         constraints.push([a,b]);
+       }
+     }
+   }
+   const choices=[];
+   for(let n=5;n<=45;n+=5)if(n/100>=g-EPS&&(.5-n/100)>=g-EPS)choices.push(n);
+   choices.sort((a,b)=>Math.abs(a-25)-Math.abs(b-25)||a-b);
+   const out=[],seen=new Set(),signature=list=>list.map(x=>x.position[2]).join(',');
+   seen.add(signature(p.items));
+   // Try a strictly positive 0.05L cross-shaft margin first, then the
+   // previous zero-volume-contact convention. The ordinary range screen
+   // and selected gear-face overlap limit still independently gate all.
+   for(const margin of [.05,0])for(const n of choices){
+     const gaps=new Map([...variables.keys()].map(k=>[k,g]));
+     const [left,right]=middle.adjacent.slice().sort((a,b)=>a.z-b.z);
+     gaps.set(gapKey(left,middle),n/100);gaps.set(gapKey(right,middle),round(.5-n/100));
+     let invalid=false,stable=false;
+     for(let j=0;j<=variables.size;j++){
+       let changed=false;
+       for(const [a,b] of constraints){
+         const needed=round(Math.ceil((gaps.get(b)+2*g+margin-EPS)*20)/20);
+         if(needed<=gaps.get(a)+EPS)continue;
+         if(variables.get(a).fixed||needed>.5+EPS){invalid=true;break;}
+         gaps.set(a,needed);changed=true;
+       }
+       if(invalid)break;
+       if(!changed){stable=true;break;}
+     }
+     if(invalid||!stable)continue;
+     const items=p.items.map(x=>({...x,position:[...x.position]})),byId=new Map(items.map(x=>[x.id,x]));
+     for(const slot of slots){
+       const gear=slot.adjacent[0],v=gaps.get(gapKey(gear,slot)),part=byId.get(slot.part.id);
+       part.position[2]=round(gear.z+(gear.z<slot.slotZ?1:-1)*(.75+v));
+     }
+     const sig=signature(items);if(seen.has(sig))continue;seen.add(sig);
+     const id='stagger-'+n+'-m'+Math.round(margin*100);
+     out.push({...p,items,shafts:p.shafts.map(s=>({...s,frontBush:byId.get(s.frontBush.id),backBush:byId.get(s.backBush.id),spacers:s.spacers.map(x=>byId.get(x.id))})),
+       spacerLayout:id,layoutDescription:'Shared spacer: '+n/100+' / '+round(.5-n/100)+' studs; targeted same-plane cross-shaft margin '+margin+' studs.',
+       sharedSpacerGapsStuds:[n/100,round(.5-n/100)],targetCrossShaftMarginStuds:margin});
+   }
+   return out;
+ }
+ function alternativeStacks(raw,{clearanceStuds=0}={}){
+   if(raw.some(added))throw Error('Start with an unretained base model.');
+   clearanceStuds=clearanceValue(clearanceStuds);
+   let p;try{p=plan(raw,clearanceStuds);}catch(e){return [];}
+   if(p.shafts.some(s=>s.extensionFront<1-EPS||s.extensionBack<1-EPS))return [];
+   return variants(p,clearanceStuds).map(v=>({spacerLayout:v.spacerLayout,placements:[...raw,...v.items]}));
  }
  function add(raw,{clearanceStuds=0}={}){
    if(raw.some(added))throw Error('Start with an unretained base model.');
@@ -81,7 +163,13 @@
        p=plan(base,g);
      }
    }catch(e){invalid('AXIAL_BASE_INVALID',e.message,[]);return {schema:SCHEMA,status:'review-needed',issues,shafts:[],meshes:[],scope,physicalVerification:'not-tested'};}
-   const byId=new Map(actual.map(x=>[x.id,x])),wanted=new Set(p.items.map(x=>x.id));
+   const byId=new Map(actual.map(x=>[x.id,x]));
+   const matches=ex=>{const x=byId.get(ex.id);return x&&x.part===ex.part&&x.position.every((v,i)=>near(v,ex.position[i]))&&nominalAxis(x);};
+   if(g>0&&actual.length===p.items.length&&!p.items.every(matches)){
+     const alt=variants(p,g).find(v=>v.items.every(matches));
+     if(alt)p=alt;
+   }
+   const wanted=new Set(p.items.map(x=>x.id));
    for(const ex of actual)if(!wanted.has(ex.id))invalid('UNEXPECTED_AXIAL_PART','Unexpected axial-stack component.',[ex.id]);
    for(const ex of p.items){
      const x=byId.get(ex.id);
@@ -121,7 +209,7 @@
      meshes.push({gearIds:[m.shaft,m.host],conditionalMinimumFaceOverlapStuds:overlap});
    }
    return {schema:SCHEMA,status:issues.length?'review-needed':'conditional-nominal-stack-pass',issues,shafts,meshes,
-     runningClearanceStuds:g,halfSpacerCount:actual.filter(x=>x.part==='4265c').length,
+     runningClearanceStuds:g,spacerLayout:p.spacerLayout,spacerLayoutDescription:p.layoutDescription,sharedSpacerGapsStuds:p.sharedSpacerGapsStuds??(g>0?[.25,.25]:null),targetCrossShaftMarginStuds:p.targetCrossShaftMarginStuds??null,halfSpacerCount:actual.filter(x=>x.part==='4265c').length,
      exteriorBushCount:actual.filter(x=>/-(front|back)$/.test(x.id)).length,
      interiorSpacerCount:actual.filter(x=>/-spacer-\d+$/.test(x.id)).length,scope,physicalVerification:'not-tested',readyForPublicLearning:false};
  }
@@ -133,16 +221,18 @@
    const valid=report?.status==='conditional-nominal-stack-pass'&&report.runningClearanceStuds>0&&report.shafts.length===3&&report.meshes.length===2;
    const play=valid?Math.max(...report.shafts.map(s=>s.totalTravelStuds)):null,
      overlap=valid?Math.min(...report.meshes.map(m=>m.conditionalMinimumFaceOverlapStuds)):null,
-     spacerGap=valid?Math.min(...report.shafts.map(s=>s.minimumSpacerBearingGapStuds)):null;
+     spacerGap=valid?Math.min(...report.shafts.map(s=>s.minimumSpacerBearingGapStuds)):null,
+     gearGap=valid?Math.min(...report.shafts.flatMap(s=>s.gears.flatMap(g=>[g.negativeGapStuds,g.positiveGapStuds]))):null;
    if(!valid)issues.push('Requires a valid adjustable compound stack.');
    else{
      if(!Number.isFinite(play)||play>maxAxialPlayStuds+EPS)issues.push('Conditional axial travel exceeds the selected maximum.');
      if(!Number.isFinite(overlap)||overlap<minFaceOverlapStuds-EPS)issues.push('Conditional gear-face overlap is below the selected minimum.');
+     if(!Number.isFinite(gearGap)||gearGap<report.runningClearanceStuds-EPS)issues.push('A nominal gear-to-spacer gap is below the requested running clearance.');
      if(!Number.isFinite(spacerGap)||spacerGap<=EPS)issues.push('No positive conditional spacer-to-bearing gap at maximum travel.');
    }
    return {status:issues.length?'screen-rejected':'conditional-clearance-screen-pass',issues,maxAxialPlayStuds,minFaceOverlapStuds,
-     maximumConditionalAxialPlayStuds:play,minimumConditionalFaceOverlapStuds:overlap,minimumConditionalSpacerBearingGapStuds:spacerGap,
+     maximumConditionalAxialPlayStuds:play,minimumConditionalFaceOverlapStuds:overlap,minimumConditionalSpacerBearingGapStuds:spacerGap,minimumGearToSpacerGapStuds:gearGap,
      physicalVerification:'not-tested',readyForPublicLearning:false,scope:'User-selected nominal screening thresholds, not physical engineering limits.'};
  }
- return Object.freeze({schema:SCHEMA,added,add,review,scope,clearanceValue,screen});
+ return Object.freeze({schema:SCHEMA,added,add,alternativeStacks,review,scope,clearanceValue,screen});
 });

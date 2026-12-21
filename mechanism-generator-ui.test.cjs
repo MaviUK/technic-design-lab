@@ -13,7 +13,7 @@ class Element{
  remove(){}
 }
 const ids=['#mechanism-kind','#mechanism-ratio','#mechanism-width','#mechanism-depth',
- '#mechanism-height','#mechanism-offset','#mechanism-retain','#mechanism-clearance','#mechanism-max-play','#mechanism-min-overlap','#mechanism-range-filter','#mechanism-ratio-error','#mechanism-stock','#mechanism-status','#mechanism-results',
+ '#mechanism-height','#mechanism-offset','#mechanism-retain','#mechanism-clearance','#mechanism-max-play','#mechanism-min-overlap','#mechanism-range-filter','#mechanism-search-spacers','#mechanism-ratio-error','#mechanism-stock','#mechanism-status','#mechanism-results',
  '#mechanism-generate','#mechanism-open','#mechanism-export',
  '#mechanism-review-current','#mechanism-review-output','[data-tab="editor"]'];
 const nodes=new Map(ids.map(id=>[id,new Element()]));
@@ -22,7 +22,7 @@ for(const [id,value] of [
  ['#mechanism-kind','gear-pair'],['#mechanism-ratio','3'],
  ['#mechanism-width','9'],['#mechanism-depth','6'],['#mechanism-height','5'],
  ['#mechanism-stock',''],['#mechanism-clearance','0'],['#mechanism-max-play','0.20'],['#mechanism-min-overlap','0.50'],['#mechanism-ratio-error','25']])q(id).value=value;
-q('#mechanism-range-filter').checked=true;
+q('#mechanism-range-filter').checked=true;q('#mechanism-search-spacers').checked=false;
 const copies=[];let current=null,opened=0,tab=0;
 q('[data-tab="editor"]').onclick=()=>{tab++;};
 const root={TechnicMechanismGenerator:G,TechnicTwoStageGearboxes:S,TechnicEditor:{
@@ -194,3 +194,18 @@ q('#mechanism-open').click();q('#mechanism-review-current').click();
 assert(q('#mechanism-status').textContent.includes('axial range has potential interference warnings'));
 q('#mechanism-export').click();assert.equal(copies.at(-1).axialRangeFilter,false);assert.equal(copies.at(-1).axialRangeScreen.status,'nominal-range-screen-rejected');
 console.log('PASS full-range generator controls, strict no-result, approximate alternatives, research-only warnings, edited-model review and recomputed JSON.');
+
+assert(q('#mechanism-search-spacers').disabled);
+q('#mechanism-range-filter').checked=true;q('#mechanism-range-filter').onchange();
+assert(!q('#mechanism-search-spacers').disabled);
+q('#mechanism-search-spacers').checked=true;q('#mechanism-search-spacers').onchange();
+q('#mechanism-generate').click();
+assert(q('#mechanism-results').textContent.includes('8 alternate arrangements checked · 4 base layouts recovered'));
+assert(q('#mechanism-results').textContent.includes('exact nominal ratio'));
+assert(q('#mechanism-results').textContent.includes('Alternate half-bush layout'));
+assert(q('#mechanism-results').textContent.includes('0 potential interference pairs'));
+q('#mechanism-export').click();assert.equal(copies.at(-1).spacerLayout,'stagger-20-m5');
+assert.equal(copies.at(-1).ratio,4);assert.equal(copies.at(-1).axialRangeScreen.warningPairCount,0);
+q('#mechanism-open').click();assert.equal(current.length,30);
+q('#mechanism-review-current').click();assert(q('#mechanism-review-output').textContent.includes('Shared spacer: 0.2 / 0.3'));
+console.log('PASS v0.43 alternate spacer controls, exact ratio selection, 3D and recomputed export.');

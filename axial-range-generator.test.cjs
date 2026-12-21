@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),S=require('./two-stage-gearbox'),A=require('./axial-motion'),Range=require('./axial-range-core');
-const settings={targetRatio:4,connectedFrameOnly:true,maxWidth:16,maxDepth:6,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
+const settings={searchSpacerLayouts:false,targetRatio:4,connectedFrameOnly:true,maxWidth:16,maxDepth:6,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
 const research=S.generate({...settings,axialRangeFilter:false});
 assert.equal(research.axialRangeFilter,false);assert.equal(research.proposals[0].ratio,4);
 const historic=research.proposals[0];assert.equal(historic.axialRangeScreen.status,'nominal-range-screen-rejected');

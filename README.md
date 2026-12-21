@@ -452,3 +452,22 @@ For a 4:1 target, interconnected frame, maximum dimensions 16 × 6 × 12 studs, 
 - A stock list restricted to the original flagged gear train yields no strict proposal. The 4.166667:1 candidate's exact BOM remains usable. Download recomputes the range and ratio tolerance from the selected raw placements and refuses a newly flagged design in strict mode even if an old or tampered candidate claimed to pass. The original physical calibration worksheet and diagnostic motion remain available for flagged models. No buildability promotion or public learning is enabled.
 
 Remaining limitation: the existing bounded search only explores catalogued gear pairs, axles and supports with the original half-spacer arrangement. It does not yet redesign that spacer arrangement or prove an exact 4:1 solution is impossible. Next: search alternative validated spacer stacks/shaft spacing arrangements without weakening the interference screen.
+
+## v0.43 — alternate half-bush positions recover an exact 4:1 nominal gearbox
+
+The strict positive-clearance compound generator now enables **Search alternative half-bush positions** by default. If a standard stack fails nominal or clearance screening, the solver tries alternatives within the same seven half-bush slots on a 0.05-stud grid. It leaves the four gear centres, three axle centres, bearings, six exterior bushes, footprint and quantity of every part unchanged. It allocates the shared spacer's 0.5-stud free gap between the two middle gears, propagates same-plane nominal cross-shaft gear/spacer clearance constraints, and tries a 0.05-stud targeted margin before zero-margin variants, from the nearest-balanced shared gap outward. The original static, user clearance thresholds and entire continuous range screen independently gate every proposed arrangement. The first passing arrangement for each previously rejected base layout is retained; this is a finite heuristic search, not an exhaustive optimization across arbitrary positions. At most 120 alternate arrangements are evaluated in addition to the existing base-layout limit. Research mode and an explicit opt-out retain the original arrangement. Counts of rejected nominal/clearance/range configurations include both original and alternate attempts, not unique gear trains.
+
+With the same v0.42 interconnected frame constraints (16 × 6 × 12 studs maximum, 0.05-stud requested nominal gap, ≤0.20-stud conditional shaft play and ≥0.50-stud nominal gear-face overlap), the exact-only 4:1 search now recovers all four previously rejected base layouts after eight alternative checks. The smallest is 8 × 2.625 × 12 studs and uses the original 30 parts (two 8T → 16T stages). In the chosen arrangement the shared spacer gaps are 0.20 and 0.30 studs:
+
+| Nominal metric | Original spacer positions (research) | Recovered alternate |
+|---|---:|---:|
+| Ratio | 4:1 | 4:1 |
+| Part count | 30 | 30 |
+| Maximum conditional axial play | 0.10 studs | 0.10 studs |
+| Minimum gear-face overlap | 0.60 studs | 0.50 studs (4 mm) |
+| Full-range envelope warnings | 3 | 0 |
+| Zero-gap face contacts | 14 | 14 |
+
+For the exact-only search with stricter 0.51-stud minimum face overlap, the solver can instead recover a 0.55-stud overlap variant with zero targeted cross-shaft margin, still subject to the full range screen. The 0.10-stud requested gap fails with the original default overlap threshold, and the search does not relax that threshold. Valid original 2.25:1 and 6.25:1 stacks stay unchanged. At 25% allowed ratio error for the 4:1 target, 11 of 60 base layouts are recovered by 93 alternate attempts; 14 passing configurations are found, with the four exact layouts ranking first.
+
+Review and export reconstruct the actual arrangement from placement geometry (not a user-provided layout label), reject unrecognized/tampered positions, and carry its identity through the axial movement viewer and blank physical measurement worksheet. The nominal straight-line assembly check finds and replays 30 steps for the smallest recovered proposal. No physical measurements have been entered. Targeted margins, zero reported envelope intersections and a modeled assembly sequence do not establish tooth-solid clearance, free running, friction retention, mould tolerances or practical buildability. No buildability promotion, public learning or production release is implied.

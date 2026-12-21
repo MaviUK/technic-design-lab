@@ -36,7 +36,7 @@
      .sort((a,b)=>a.holes-b.holes||a.id.localeCompare(b.id)),
    axles=PARTS.filter(p=>p.kind==='axle'&&p.length>=7)
      .sort((a,b)=>a.length-b.length||a.id.localeCompare(b.id));
- const RULES=Object.freeze({maxResults:5,maxCheckedLayouts:150,
+ const RULES=Object.freeze({maxResults:5,maxCheckedLayouts:150,maxSpacerLayoutsChecked:120,
    maxRatioErrorPct:25,minAxleLengthStuds:7,
    stagePlanesStuds:[2,4],bearingPlanesStuds:[0,6]});
  const fail=s=>{throw Error(s);};
@@ -87,10 +87,11 @@
      minFaceOverlapStuds=number('minFaceOverlapStuds',options.minFaceOverlapStuds??.5,0,1);
    if(runningClearanceStuds&&options.retainAxles!==true)fail('Adjustable running clearance requires the retaining bush stack.');
    if(options.axialRangeFilter!==undefined&&typeof options.axialRangeFilter!=='boolean')fail('axialRangeFilter must be a boolean.');
+   if(options.searchSpacerLayouts!==undefined&&typeof options.searchSpacerLayouts!=='boolean')fail('searchSpacerLayouts must be a boolean.');
    const axialRangeFilter=runningClearanceStuds>0&&options.axialRangeFilter!==false,
      maxRatioErrorPct=number('maxRatioErrorPct',options.maxRatioErrorPct??RULES.maxRatioErrorPct,0,RULES.maxRatioErrorPct);
    return {
-     runningClearanceStuds,maxAxialPlayStuds,minFaceOverlapStuds,axialRangeFilter,maxRatioErrorPct,retainAxles:options.retainAxles===true,connectedFrameOnly:options.connectedFrameOnly===true,offsetOnly:options.offsetOnly===true||options.connectedFrameOnly===true,
+     runningClearanceStuds,maxAxialPlayStuds,minFaceOverlapStuds,axialRangeFilter,searchSpacerLayouts:axialRangeFilter&&options.searchSpacerLayouts!==false,maxRatioErrorPct,retainAxles:options.retainAxles===true,connectedFrameOnly:options.connectedFrameOnly===true,offsetOnly:options.offsetOnly===true||options.connectedFrameOnly===true,
      targetRatio:number('targetRatio',options.targetRatio??9,.0625,64),
      maxWidth:number('maxWidth',options.maxWidth??11,1,40),
      maxDepth:number('maxDepth',options.maxDepth??6,1,40),
@@ -227,7 +228,7 @@
  function generate(options={}){
    const o=normalise(options),pairs=[],combos=[],results=[],rejectionExamples=[],rejectionKeys=new Set(),
      stats={eligiblePairs:0,gearTrainsConsidered:0,layoutsChecked:0,
-       stockRejected:0,spaceRejected:0,nominalRejected:0,clearanceRejected:0,axialRangeChecked:0,axialRangeRejected:0,axialRangeWarnings:0,axialRangeRejectedExact:0,searchTruncated:false};
+       stockRejected:0,spaceRejected:0,nominalRejected:0,clearanceRejected:0,axialRangeChecked:0,axialRangeRejected:0,axialRangeWarnings:0,axialRangeRejectedExact:0,spacerLayoutsChecked:0,spacerLayoutsRecovered:0,spacerSearchTruncated:false,searchTruncated:false};
    for(const driver of gears)for(const driven of gears){
      const spacing=driver.pitchRadius+driven.pitchRadius;
      if(spacing<1||!Number.isSafeInteger(spacing*2)||
@@ -248,6 +249,56 @@
      a.second.driver.id.localeCompare(b.second.driver.id)||
      a.second.driven.id.localeCompare(b.second.driven.id));
    stats.gearTrainsConsidered=combos.length;
+   function assess(model,pair,bearing,axle){
+     const {first,second}=pair;
+      if(!model){stats.nominalRejected++;return 'nominal';}
+      const size=G.footprint(model);
+      if(!within(size,o)){stats.spaceRejected++;return 'space';}
+      const bom=C.billOfMaterials(model);
+      if(!inventoryHas(bom,o.inventory)){stats.stockRejected++;return 'stock';}
+      const preflight=review(model,{inputDegrees:o.inputDegrees});
+      if(preflight.status!=='nominal-preflight-pass'){
+        stats.nominalRejected++;return 'nominal';
+      }
+      const clearanceScreen=o.runningClearanceStuds?R.screen(preflight.axialReview,o):null;
+      if(clearanceScreen&&clearanceScreen.status!=='conditional-clearance-screen-pass'){stats.clearanceRejected++;return 'clearance';}
+      let axialRangeScreen=null;
+      if(o.runningClearanceStuds){
+        stats.axialRangeChecked++;
+        axialRangeScreen=Range.screen({base:model,ratio:preflight.ratio,supportLayout:preflight.supportLayout,
+          externalFixtureRequired:preflight.externalFixtureRequired,fixtureNotice:preflight.fixtureNotice},{appliedAsFilter:o.axialRangeFilter});
+        if(axialRangeScreen.status!=='nominal-range-screen-pass'){
+          stats.axialRangeWarnings++;
+          if(o.axialRangeFilter){
+            stats.axialRangeRejected++;
+            if(pair.error<.000001)stats.axialRangeRejectedExact++;
+            const train=[first.driver.id,first.driven.id,second.driver.id,second.driven.id].join('/');
+            if(rejectionExamples.length<3&&!rejectionKeys.has(train)){
+              rejectionKeys.add(train);rejectionExamples.push({gearTrain:train,ratio:round(pair.ratio),
+                warningPairCount:axialRangeScreen.warningPairCount,minimumFaceOverlapStuds:axialRangeScreen.minimumFaceOverlapStuds,
+                firstWarning:axialRangeScreen.warnings[0]??null,issues:axialRangeScreen.issues});
+            }
+            return 'range';
+          }
+        }
+      }
+      results.push({
+        clearanceScreen,axialRangeScreen,spacerLayout:preflight.axialReview?.spacerLayout??null,id:'two-stage-'+[first.driver.id,first.driven.id,second.driver.id,
+          second.driven.id,bearing.id,axle.id].join('-')+(preflight.axialReview?.spacerLayout&&preflight.axialReview.spacerLayout!=='standard'?'-'+preflight.axialReview.spacerLayout:''),
+        kind:'two-stage-gearbox',title:'Compound '+first.driver.teeth+'T → '+
+          first.driven.teeth+'T / '+second.driver.teeth+'T → '+second.driven.teeth+'T',
+        ratio:round(pair.ratio),targetRatio:o.targetRatio,
+        ratioErrorPct:round(pair.error*100),exactRatio:pair.error<.000001,
+        stages:preflight.stages,shaftCount:3,gearCount:4,
+        supportLayout:preflight.supportLayout,externalFixtureRequired:preflight.externalFixtureRequired,fixtureNotice:preflight.fixtureNotice,frameReview:preflight.frameReview,axialReview:preflight.axialReview,
+        bearingId:bearing.id,axleId:axle.id,
+        placements:model,bom,footprint:size,preflight,
+        status:'nominal-preflight-pass',physicalVerification:'not-tested',
+        readyForPublicLearning:false,independentPartReview:'not-reviewed',
+        originalDesign:true
+      });
+     return 'accepted';
+   }
    outer:for(const pair of combos){
      const {first,second}=pair,
        gearCounts=new Map();
@@ -273,52 +324,15 @@
            stage2Driver:second.driver,stage2Driven:second.driven,bearing,axle,connectedFrameOnly:o.connectedFrameOnly});
          const model=o.retainAxles&&base?R.add(base,{clearanceStuds:o.runningClearanceStuds}):base;
          stats.layoutsChecked++;
-         if(!model){stats.nominalRejected++;continue;}
-         const size=G.footprint(model);
-         if(!within(size,o)){stats.spaceRejected++;continue;}
-         const bom=C.billOfMaterials(model);
-         if(!inventoryHas(bom,o.inventory)){stats.stockRejected++;continue;}
-         const preflight=review(model,{inputDegrees:o.inputDegrees});
-         if(preflight.status!=='nominal-preflight-pass'){
-           stats.nominalRejected++;continue;
-         }
-         const clearanceScreen=o.runningClearanceStuds?R.screen(preflight.axialReview,o):null;
-         if(clearanceScreen&&clearanceScreen.status!=='conditional-clearance-screen-pass'){stats.clearanceRejected++;continue;}
-         let axialRangeScreen=null;
-         if(o.runningClearanceStuds){
-           stats.axialRangeChecked++;
-           axialRangeScreen=Range.screen({base:model,ratio:preflight.ratio,supportLayout:preflight.supportLayout,
-             externalFixtureRequired:preflight.externalFixtureRequired,fixtureNotice:preflight.fixtureNotice},{appliedAsFilter:o.axialRangeFilter});
-           if(axialRangeScreen.status!=='nominal-range-screen-pass'){
-             stats.axialRangeWarnings++;
-             if(o.axialRangeFilter){
-               stats.axialRangeRejected++;
-               if(pair.error<.000001)stats.axialRangeRejectedExact++;
-               const train=[first.driver.id,first.driven.id,second.driver.id,second.driven.id].join('/');
-               if(rejectionExamples.length<3&&!rejectionKeys.has(train)){
-                 rejectionKeys.add(train);rejectionExamples.push({gearTrain:train,ratio:round(pair.ratio),
-                   warningPairCount:axialRangeScreen.warningPairCount,minimumFaceOverlapStuds:axialRangeScreen.minimumFaceOverlapStuds,
-                   firstWarning:axialRangeScreen.warnings[0]??null,issues:axialRangeScreen.issues});
-               }
-               continue;
-             }
+         const outcome=assess(model,pair,bearing,axle);
+         if(base&&o.searchSpacerLayouts&&['range','clearance','nominal'].includes(outcome)){
+           if(stats.spacerLayoutsChecked>=RULES.maxSpacerLayoutsChecked){stats.spacerSearchTruncated=true;continue;}
+           for(const alt of R.alternativeStacks(base,{clearanceStuds:o.runningClearanceStuds})){
+             if(stats.spacerLayoutsChecked>=RULES.maxSpacerLayoutsChecked){stats.spacerSearchTruncated=true;break;}
+             stats.spacerLayoutsChecked++;
+             if(assess(alt.placements,pair,bearing,axle)==='accepted'){stats.spacerLayoutsRecovered++;break;}
            }
          }
-         results.push({
-           clearanceScreen,axialRangeScreen,id:'two-stage-'+[first.driver.id,first.driven.id,second.driver.id,
-             second.driven.id,bearing.id,axle.id].join('-'),
-           kind:'two-stage-gearbox',title:'Compound '+first.driver.teeth+'T → '+
-             first.driven.teeth+'T / '+second.driver.teeth+'T → '+second.driven.teeth+'T',
-           ratio:round(pair.ratio),targetRatio:o.targetRatio,
-           ratioErrorPct:round(pair.error*100),exactRatio:pair.error<.000001,
-           stages:preflight.stages,shaftCount:3,gearCount:4,
-           supportLayout:preflight.supportLayout,externalFixtureRequired:preflight.externalFixtureRequired,fixtureNotice:preflight.fixtureNotice,frameReview:preflight.frameReview,axialReview:preflight.axialReview,
-           bearingId:bearing.id,axleId:axle.id,
-           placements:model,bom,footprint:size,preflight,
-           status:'nominal-preflight-pass',physicalVerification:'not-tested',
-           readyForPublicLearning:false,independentPartReview:'not-reviewed',
-           originalDesign:true
-         });
        }
      }
    }
@@ -327,7 +341,7 @@
        b.footprint.widthStuds*b.footprint.depthStuds*b.footprint.heightStuds||
      a.id.localeCompare(b.id));
    return {
-     schema:SCHEMA,kind:'two-stage-gearbox',offsetOnly:o.offsetOnly,connectedFrameOnly:o.connectedFrameOnly,retainAxles:o.retainAxles,runningClearanceStuds:o.runningClearanceStuds,maxAxialPlayStuds:o.maxAxialPlayStuds,minFaceOverlapStuds:o.minFaceOverlapStuds,axialRangeFilter:o.axialRangeFilter,maxRatioErrorPct:o.maxRatioErrorPct,targetRatio:o.targetRatio,
+     schema:SCHEMA,kind:'two-stage-gearbox',offsetOnly:o.offsetOnly,connectedFrameOnly:o.connectedFrameOnly,retainAxles:o.retainAxles,runningClearanceStuds:o.runningClearanceStuds,maxAxialPlayStuds:o.maxAxialPlayStuds,minFaceOverlapStuds:o.minFaceOverlapStuds,axialRangeFilter:o.axialRangeFilter,searchSpacerLayouts:o.searchSpacerLayouts,maxRatioErrorPct:o.maxRatioErrorPct,targetRatio:o.targetRatio,
      spaceLimitStuds:{width:o.maxWidth,depth:o.maxDepth,height:o.maxHeight},
      stockRestricted:!!o.inventory,stats,axialRangeRejectionExamples:rejectionExamples,
      searchedCandidateCount:results.length,
@@ -349,6 +363,8 @@
      fail('Selected nominal gearbox no longer passes its checks.');
    const requested=R.clearanceValue(result.runningClearanceStuds??0);
    if(requested!==(analysis.axialReview?.runningClearanceStuds??0))fail('Selected stack no longer matches the requested running clearance.');
+   if(result.searchSpacerLayouts!==undefined&&typeof result.searchSpacerLayouts!=='boolean')fail('Invalid spacer search setting.');
+   if(analysis.axialReview?.spacerLayout&&analysis.axialReview.spacerLayout!=='standard'&&result.searchSpacerLayouts!==true)fail('Alternate spacer layout was not enabled.');
    const clearanceScreen=requested?R.screen(analysis.axialReview,result):null;
    if(clearanceScreen&&clearanceScreen.status!=='conditional-clearance-screen-pass')fail('Selected stack no longer passes nominal clearance screening.');
    if(result.axialRangeFilter!==undefined&&typeof result.axialRangeFilter!=='boolean')fail('Invalid axial range filter setting.');
@@ -362,7 +378,7 @@
    if(!Number.isFinite(result.targetRatio)||result.targetRatio<=0||!Number.isFinite(maxRatioErrorPct)||maxRatioErrorPct<0||
       maxRatioErrorPct>RULES.maxRatioErrorPct||ratioErrorPct>maxRatioErrorPct+EPS)fail('Selected gearbox no longer fits the requested ratio tolerance.');
    return {
-     clearanceScreen,axialRangeScreen,axialRangeFilter:rangeFilter,maxRatioErrorPct,
+     clearanceScreen,axialRangeScreen,axialRangeFilter:rangeFilter,searchSpacerLayouts:rangeFilter&&result.searchSpacerLayouts===true,spacerLayout:analysis.axialReview?.spacerLayout??null,maxRatioErrorPct,
      schema:SCHEMA,kind:'two-stage-gearbox',title:p.title,
      ratio:analysis.ratio,targetRatio:result.targetRatio,ratioErrorPct:round(ratioErrorPct),selectedIndex:index,
      footprint:analysis.footprint,

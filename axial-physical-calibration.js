@@ -108,9 +108,9 @@
      compared=comparisons.filter(x=>x.comparisonStatus!=='not-compared').length,
      mismatch=comparisons.filter(x=>['nominal-below-observed-range','nominal-above-observed-range'].includes(x.comparisonStatus)).length;
    const observationStatus=data.rig.rotation==='not-attempted'?'not-tested':rigReady?'user-reported-not-independently-verified':'setup-not-confirmed';
-   return {schema,input:data,reference:{ratio:review.ratio,layout:review.supportLayout,clearanceStuds:axial.runningClearanceStuds,
+   return {schema,input:data,reference:{ratio:review.ratio,layout:review.supportLayout,clearanceStuds:axial.runningClearanceStuds,spacerLayout:axial.spacerLayout,spacerLayoutDescription:axial.spacerLayoutDescription,
      placementCount:model.placements.length,nominalMinimumGearFaceOverlapMm:round(Math.min(...axial.meshes.map(m=>m.conditionalMinimumFaceOverlapStuds))*mmPerStud),
-     scope:'Recomputed v0.39 nominal one-dimensional model. No gear face overlap measured by this worksheet.'},bushes,shafts,gears,
+     scope:'Recomputed nominal one-dimensional stack model. No gear face overlap measured by this worksheet.'},bushes,shafts,gears,
      observation:{rotation:data.rig.rotation,status:observationStatus,notes:data.rig.notes},
      evidence:{comparedMetrics:compared,totalMetrics:comparisons.length,mismatchedMetrics:mismatch,coreReadingsComplete:core.every(x=>x.comparisonStatus!=='not-compared'),
        userReportedBinding:data.rig.rotation==='binding-observed',rigSetupRecorded:rigReady},

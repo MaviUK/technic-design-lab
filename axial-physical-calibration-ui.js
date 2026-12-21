@@ -72,7 +72,7 @@
    put(rotation,data.rig.rotation);put(notes,data.rig.notes);entry.hidden=!placements;run.disabled=!placements;
    if(placements){
      const ref=API.report(data).reference;
-     reference.textContent='Captured '+ref.ratio+':1 gearbox · '+ref.placementCount+' parts · '+ref.clearanceStuds+' studs nominal gap ('+(ref.clearanceStuds*8).toFixed(2)+' mm). Reference remains fixed even if the 3D editor is changed.';
+     reference.textContent='Captured '+ref.ratio+':1 gearbox · '+ref.placementCount+' parts · '+ref.clearanceStuds+' studs nominal gap ('+(ref.clearanceStuds*8).toFixed(2)+' mm). '+(ref.spacerLayoutDescription??'')+' Reference remains fixed even if the 3D editor is changed.';
    }else reference.textContent='No reference captured. Open a positive-clearance compound proposal in the 3D editor first.';
  }
  function invalidate(){latest=null;save.disabled=true;result.replaceChildren();}

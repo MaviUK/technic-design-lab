@@ -38,6 +38,7 @@
  function showReport(r){
    results.replaceChildren();
    results.append(el('p',r.ratio+':1 compound · '+r.placements.length+' parts · '+mm(r.clearanceStuds)+' requested nominal clearance','technique-meta'));
+   if(r.spacerLayout&&r.spacerLayout!=='standard')results.append(el('p',r.spacerLayoutDescription,'note'));
    if(r.externalFixtureRequired)results.append(el('p',r.fixtureNotice+' The range analysis assumes the fixture remains rigid.','drivetrain-issue'));
    for(const m of r.engagement)results.append(el('p',m.stage.replace('stage','Stage ')+' ('+m.partIds.join(' / ')+'): minimum '+mm(m.minimumFaceOverlapStuds)+' · maximum '+mm(m.maximumFaceOverlapStuds)+' nominal face overlap'+(m.minimumFaceOverlapStuds<.5?' — below illustrative 4 mm screening reference.':'.'),m.minimumFaceOverlapStuds<.5?'drivetrain-issue':'note'));
    const i=r.interference;
