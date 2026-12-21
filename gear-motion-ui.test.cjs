@@ -84,6 +84,9 @@ assert.equal(downloads[0].pose.inputDegrees,90);
 assert.equal(downloads[0].pose.outputDegrees,10);
 assert.equal(downloads[0].dynamicCollisionSimulation,'sampled-2d-nominal-polygon-overlap-only');
 assert.equal(downloads[0].sampledToothInterference.physicalVerification,'not-tested');
+assert.equal(downloads[0].cadComparison.sourceProfile.nominalOverlapFrames,35);
+assert.equal(downloads[0].cadComparison.sourceProfile.cadReferenceOverlapFrames,0);
+assert.equal(downloads[0].cadComparison.realToothDimensions,'not-measured');
 assert.equal(downloads[0].readyForPublicLearning,false);
 q('#motion-play').click();
 assert(q('#motion-status').textContent.includes('reversing at the ends'));
@@ -111,6 +114,7 @@ q('#motion-angle').value='360';q('#motion-angle').oninput();
 assert(q('#motion-details').textContent.includes('Output 24°'));
 q('#motion-export').click();
 assert.equal(downloads.length,2);assert.equal(downloads[1].totalReduction,15);
+assert.equal(downloads[1].cadComparison,undefined,'CAD benchmark for previous model must not leak to another candidate');
 selected={kind:'two-stage-gearbox',placements:[
  {...selected.placements[0],id:'changed'},...selected.placements.slice(1)]};
 q('#motion-load').click();
