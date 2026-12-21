@@ -175,39 +175,42 @@
      stageTrial(driver.part,driven.part,
        [driver.p.position.slice(0,2),driven.p.position.slice(0,2)],
        pIn,pOut,vIn,vOut,{frames});
-   let best1=null;
-   const pitch1=360/b.part.teeth;
-   // Fix input-axis phase to zero and search first-stage driven output phase.
-   // The two gears on the intermediate shaft share this SAME angle.
+   let best=null;
+   // An ideal external spur engagement suggests tooth/gap alternation along
+   // the common centre line. The two gears keyed on the intermediate shaft
+   // MUST share one angular phase. Scan only bounded middle-shaft phases,
+   // derive input/output phase suggestions, then count *modelled* overlaps.
+   const mod=(x,pitch)=>((x%pitch)+pitch)%pitch,
+     pitchMiddle=360/c.part.teeth;
    for(let k=0;k<steps;k++){
-     const phase=k*pitch1/steps,
-       trial=check(a,b,0,phase,1,-r1);
-     if(!best1||trial.overlapFrames<best1.overlapFrames){
-       best1={...trial,phaseDegrees:phase};
+     const middle=k*pitchMiddle/steps,
+       input=mod((180-b.part.teeth*middle)/a.part.teeth,
+         360/a.part.teeth),
+       output=mod((180-c.part.teeth*middle)/d.part.teeth,
+         360/d.part.teeth),
+       stage1=check(a,b,input,middle,1,-r1),
+       stage2=check(c,d,middle,output,-r1,r1*r2),
+       total=stage1.overlapFrames+stage2.overlapFrames;
+     if(!best||total<best.total){
+       best={input,middle,output,
+         stage1:{...stage1,phaseDegrees:middle},
+         stage2:{...stage2,phaseDegrees:output},total};
      }
    }
-   let best2=null;
-   const pitch2=360/d.part.teeth;
-   for(let k=0;k<steps;k++){
-     const phase=k*pitch2/steps,
-       trial=check(c,d,best1.phaseDegrees,phase,-r1,r1*r2);
-     if(!best2||trial.overlapFrames<best2.overlapFrames){
-       best2={...trial,phaseDegrees:phase};
-     }
-   }
+   const best1=best.stage1,best2=best.stage2;
    const status=best1.overlapFrames||best2.overlapFrames?
      'sampled-2d-overlap-warning':'no-sampled-2d-overlap';
    return {
      schema:SCHEMA,model:'unverified-involute-inspired-2d-tooth-polygons',
      pressureAngleDegrees:20,approximateUndercut:true,
-     method:'bounded-phase-search-and-sampled-planar-polygon-intersection',
+     method:'bounded-shared-axle-phase-candidates-and-sampled-planar-polygon-intersection',
      phasesDegrees:{
-       'stage1-driver':0,'input-axle':0,
-       'stage1-driven':best1.phaseDegrees,
-       'stage2-driver':best1.phaseDegrees,
-       'intermediate-axle':best1.phaseDegrees,
-       'stage2-driven':best2.phaseDegrees,
-       'output-axle':best2.phaseDegrees
+       'stage1-driver':best.input,'input-axle':best.input,
+       'stage1-driven':best.middle,
+       'stage2-driver':best.middle,
+       'intermediate-axle':best.middle,
+       'stage2-driven':best.output,
+       'output-axle':best.output
      },
      stages:[
        {id:'stage1',driverId:'stage1-driver',drivenId:'stage1-driven',
