@@ -9,12 +9,12 @@
  function makeSoftwareRenderer(canvas,onError){
    const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('3D graphics unavailable. Position controls are still usable.');
    const cache=new Map(),camera={yaw:.75,pitch:.62,center:[0,0,0],scale:40};
-   let current=[],selected=null,colourFor=()=>[.49,.58,.64],sceneBounds=M.bounds([]),frame=0,pickBuffer=null,pixelWidth=0,pixelHeight=0;
+   let current=[],selected=null,colourFor=()=>[.49,.58,.64],sceneBounds=M.bounds([]),frame=0,pickBuffer=null,pixelWidth=0,pixelHeight=0,meshOverrides=null;
    function basis(){
      const {yaw,pitch}=camera,forward=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],right=[Math.cos(yaw),0,-Math.sin(yaw)];
      return {forward,right,up:cross(forward,right)};
    }
-   function getMesh(id){if(!cache.has(id))cache.set(id,M.mesh(P.byId[id],16));return cache.get(id);}
+   function getMesh(id){if(meshOverrides&&meshOverrides[id])return meshOverrides[id];if(!cache.has(id))cache.set(id,M.mesh(P.byId[id],16));return cache.get(id);}
    function render(){
      const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(w<1||h<1)return;
      const dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1000000/(w*h))),pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
@@ -67,6 +67,7 @@
    // Renderer-only motion poses may contain non-cardinal XY orientation vectors.
    // Keep original static scene bounds; do not feed these to M.bounds/C.place.
    function setAnimatedFrame(p){current=p;schedule();}
+   function setMeshOverrides(models){meshOverrides=models||null;schedule();}
    function fit(){const r=canvas.getBoundingClientRect(),span=Math.max(5,Math.hypot(...sceneBounds.size));camera.center=sceneBounds.center.slice();camera.scale=Math.max(.2,Math.min(105,Math.min(r.width||320,r.height||380)*.78/span));schedule();}
    function orbit(dx,dy){camera.yaw-=dx*.009;camera.pitch=Math.max(-1.54,Math.min(1.54,camera.pitch+dy*.009));schedule();}
    function pan(dx,dy){const b=basis();camera.center=add(camera.center,add(mul(b.right,-dx/camera.scale),mul(b.up,dy/camera.scale)));schedule();}
@@ -78,7 +79,7 @@
      const px=Math.floor((x-r.left)*pixelWidth/r.width),py=Math.floor((y-r.top)*pixelHeight/r.height);
      return current[pickBuffer[py*pixelWidth+px]-1]?.id||null;
    }
-   return {setScene,setAnimatedFrame,fit,pick,orbit,pan,zoom,view,schedule,mode:'software'};
+   return {setScene,setAnimatedFrame,setMeshOverrides,fit,pick,orbit,pan,zoom,view,schedule,mode:'software'};
  }
 
  function makeRenderer(canvas,onError){
@@ -110,11 +111,15 @@
    const loc={};for(const k of ['position','x','y','z','right','up','forward','center','scale','colour','light','flat','selected'])loc[k]=gl.getUniformLocation(prog,'u_'+k);
    const vec=(k,v)=>gl.uniform3fv(loc[k],v),float=(k,v)=>gl.uniform1f(loc[k],v);
    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.DITHER);
-   const buffers=new Map();
+   const buffers=new Map();let meshOverrides=null;
    function buffer(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return b;}
    function getMesh(id){
-     if(!buffers.has(id)){const mesh=M.mesh(P.byId[id]);buffers.set(id,{p:buffer(mesh.positions),n:buffer(mesh.normals),count:mesh.positions.length/3});}
-     return buffers.get(id);
+     const override=meshOverrides&&meshOverrides[id],key=override?'study:'+id:id;
+     if(!buffers.has(key)){
+       const mesh=override||M.mesh(P.byId[id]);
+       buffers.set(key,{p:buffer(mesh.positions),n:buffer(mesh.normals),count:mesh.positions.length/3});
+     }
+     return buffers.get(key);
    }
    function bind(buf){
      gl.bindBuffer(gl.ARRAY_BUFFER,buf.p);gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,0,0);
@@ -162,6 +167,7 @@
    function setScene(placements,id,getColour){current=placements;selected=id;colourFor=getColour;sceneBounds=M.bounds(placements);schedule();}
    // Fractional animated orientations bypass static snap/connection validation.
    function setAnimatedFrame(placements){current=placements;schedule();}
+   function setMeshOverrides(models){meshOverrides=models||null;schedule();}
    function fit(){
      const rect=canvas.getBoundingClientRect();camera.center=sceneBounds.center.slice();
      const span=Math.max(5,Math.hypot(...sceneBounds.size));camera.scale=Math.max(.2,Math.min(105,Math.min(rect.width||320,rect.height||380)*.78/span));schedule();
@@ -177,7 +183,7 @@
    function zoom(factor){camera.scale=Math.max(.2,Math.min(180,camera.scale*factor));schedule();}
    function view(which){const angles={iso:[.75,.62],front:[0,0],side:[Math.PI/2,0],top:[0,Math.PI/2-0.00001]};[camera.yaw,camera.pitch]=angles[which]||angles.iso;schedule();}
    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;onError('3D graphics paused. Reload the page to restore the renderer.');});
-   return {setScene,setAnimatedFrame,fit,pick,orbit,pan,zoom,view,schedule,mode:'webgl'};
+   return {setScene,setAnimatedFrame,setMeshOverrides,fit,pick,orbit,pan,zoom,view,schedule,mode:'webgl'};
  }
  window.TechnicRenderer={makeRenderer};
 })();
