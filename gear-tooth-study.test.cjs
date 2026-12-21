@@ -41,6 +41,14 @@ const originals=S.generate().proposals[0],input=JSON.stringify(originals.placeme
  prepared=Motion.prepare(originals.placements);
 const t0=Date.now(),study=T.study(prepared);
 assert(Date.now()-t0<8000,'Default sampled screening must finish within bounded time');
+const baseline=T.study(prepared,{phaseMode:'zero'});
+assert.equal(baseline.phaseMode,'zero');
+assert.deepEqual(baseline.phaseOffsets,{inputDegrees:0,intermediateDegrees:0,outputDegrees:0});
+assert.equal(baseline.status,'possible-approximate-tooth-interference');
+assert.equal(baseline.totalApproximateOverlapFrames,50);
+assert(baseline.issues.every(x=>x.code==='APPROX_TOOTH_OUTLINE_OVERLAP'));
+assert.equal(baseline.physicalVerification,'not-tested');
+assert.equal(study.phaseMode,'optimised');
 assert.equal(study.schema,T.schema);
 assert.equal(study.profileModel.pressureAngleDegrees,20);
 assert(study.profileModel.source.includes('not official'));
@@ -83,6 +91,7 @@ const altStudy=T.study(Motion.prepare(alt.placements),{samples:15,phaseTrials:8}
 assert.equal(altStudy.stages[1].drivenTeeth,40);
 assert.equal(altStudy.stages[0].testedFrames,15);
 assert(altStudy.stages.every(s=>s.overlapFrames>=0));
+assert.throws(()=>T.study(prepared,{phaseMode:'official'}),/assumed tooth-phase/);
 assert.throws(()=>T.study({}),/Prepare a static-valid/);
 assert.throws(()=>T.poseWithPhase(null,study),/valid motion frame/);
 assert.throws(()=>T.poseWithPhase(frame,{}),/valid motion frame/);
