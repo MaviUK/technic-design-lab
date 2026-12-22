@@ -34,7 +34,7 @@
  const gears=PARTS.filter(p=>p.kind==='gear'&&p.profile==='spur'),
    supports=PARTS.filter(p=>p.kind==='beam'&&p.holes>=7&&p.portTypes.every(t=>t==='round'))
      .sort((a,b)=>a.holes-b.holes||a.id.localeCompare(b.id)),
-   axles=PARTS.filter(p=>p.kind==='axle'&&p.length>=7)
+   axles=PARTS.filter(p=>p.kind==='axle'&&p.length>=7&&p.length<=12)
      .sort((a,b)=>a.length-b.length||a.id.localeCompare(b.id));
  const RULES=Object.freeze({maxResults:5,maxCheckedLayouts:150,maxSpacerLayoutsChecked:120,
    maxRatioErrorPct:25,minAxleLengthStuds:7,
