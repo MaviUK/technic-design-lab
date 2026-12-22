@@ -1,6 +1,6 @@
 /* v0.62 Original large-scale upper contour modules, constructed from
- * existing straight liftarms and open Technic frames. No glazed shapes,
- * manufactured panels, physical build claims or copied vehicle designs. */
+ * existing straight liftarms and open Technic frames. Optional supported
+ * flat panel mode. No glazing or physical build claims. */
 (function(root,factory){
  const local=typeof module==='object'&&module.exports,api=factory(local?require('./editor-model'):root.TechnicEditorModel,local?require('./connections'):root.TechnicConnections,local?require('./car-wheel-mount'):root.TechnicCarMount,local?require('./car-scale-bodywork'):root.TechnicCarScaleBodywork);
  if(local)module.exports=api;else root.TechnicCarUpper=api;
@@ -59,7 +59,7 @@
    }
    return pairs.sort((a,b)=>b.score-a.score||a.pair[0]-b.pair[0])[0]?.pair||null;
  }
- function refine(layout,{reserveSide=true}={}){
+ function refine(layout,{reserveSide=true,preferPanels=false}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||!Array.isArray(layout.placements)||layout.upperBodywork)throw Error('Start with a scale layout without upper bodywork.');
    const out=copy(layout),base=M.validate(layout.placements);
    const withheld=(reason,plan=null)=>({...out,upperBodywork:{status:'withheld',reason,scope,plan,modules:[],addedParts:0,physicalFitCertified:false,staticOnly:true}});
@@ -114,14 +114,34 @@
      }
      // Two crossbars sit on opposed top frame/beam ports. Their pins at
      // the outer rail holes leave the interior holes free for deck rails.
-     const crossPair=choosePair(prev);if(!crossPair||crossPair[0]-c.start>2||c.start+n-1-crossPair[1]>2)return null;
+     const panelPair=preferPanels&&[7,11].includes(n)&&prev.includes(c.start+1)&&prev.includes(c.start+n-2)?[c.start+1,c.start+n-2]:null;
+     const crossPair=panelPair||choosePair(prev);if(!crossPair||crossPair[0]-c.start>2||c.start+n-1-crossPair[1]>2)return null;
      const crossY=prevY+1;
      for(const x of crossPair){
        const id=tag+'-cross-'+x,p=raw(id,beamIds[span],[x,crossY,-half],Y,Z);
        if(!allFits(p,true))return null;added.push(p);skin.push(id);
        for(const sign of signs){const pin=tag+'-cross-pin-'+x+'-'+sign;added.push(raw(pin,'2780',[x,prevY+.5,sign*half]));joints.push(pin);}
      }
-     for(const z of skinZ){
+     const panelIds=[];
+     // Symmetric, fully supported panels with four documented face-normal
+     // mounting bores. Keep at least one cell between each exterior
+     // support pin and the panel anchors. No printed/virtual skin.
+     if(panelPair){
+       const pack=[];
+       if(n===11&&span>=7)pack.push(5);else if(span>=5)pack.push(3);
+       while(pack.length<3&&pack.reduce((a,b)=>a+b,0)+6<=span-2&&parts.length+added.length+(pack.length+2)*5<=limit&&added.length+(pack.length+2)*5<=c.bandBudget){pack.unshift(3);pack.push(3);}
+       const width=pack.reduce((a,b)=>a+b,0);let z=-width/2;
+       for(const w of pack){
+         const id=tag+'-panel-'+panelIds.length,centerZ=z+w/2,part=n===7?'71709':w===5?'64782':'15458',p=raw(id,part,[centre,crossY+1,centerZ]);
+         if(!allFits(p,true))return null;
+         added.push(p);skin.push(id);panelIds.push(id);
+         for(const x of crossPair)for(const zz of [z+.5,z+w-.5]){
+           const pin=id+'-pin-'+x+'-'+zz;added.push(raw(pin,'2780',[x,crossY+.5,zz]));joints.push(pin);
+         }
+         z+=w;
+       }
+     }
+     if(!panelIds.length)for(const z of skinZ){
        const id=tag+'-skin-'+z,p=raw(id,beamIds[n],[c.start,crossY+1,z]);
        if(!allFits(p,true))return null;added.push(p);skin.push(id);
        for(const x of crossPair){const pin=tag+'-skin-pin-'+z+'-'+x;added.push(raw(pin,'2780',[x,crossY+.5,z]));joints.push(pin);}
@@ -129,7 +149,7 @@
      if(parts.length+added.length>limit||!Mount.screenCladding(layout,added).ok)return null;
      const next=parts.concat(added),v=C.validateAssembly(next);
      if(!v.ok||!joints.every(id=>v.mates.filter(m=>m.shaft===id&&m.type==='pin-joint').length===2))return null;
-     return {next,v,added,skin,struct,joints,crossPair,topY:crossY+1};
+     return {next,v,added,skin,struct,joints,crossPair,panelIds,topY:crossY+1};
    }
    // Roof first, then front/rear decks. Rank a bounded set of discrete spans
    // and heights by target closeness, coverage and centre of each region.
@@ -147,8 +167,8 @@
        for(const recipe of recipes(n,Math.min(maxHeight,18))){
          const h=recipe.reduce((sum,t)=>sum+t.height,0),added=recipe.length*6+15+(offset?8:0);
          if(added>bandBudget)continue;
-         const top=railY+h+2.5+(offset?1:0),score=(target-top)*2.5+(band.end-band.start+1-n)*.35+Math.abs(start+(n-1)/2-mid)*.10+added*.025+(offset?.2:0);
-         options.push({start,n,recipe,score,offset});
+         const top=railY+h+2.5+(offset?1:0),score=(target-top)*2.5+(band.end-band.start+1-n)*.35+Math.abs(start+(n-1)/2-mid)*.10+added*.025+(offset?.2:0)-(preferPanels&&[7,11].includes(n)?3:0);
+         options.push({start,n,recipe,score,offset,bandBudget});
        }
      }
      options.sort((a,b)=>a.score-b.score||a.start-b.start||b.n-a.n);
@@ -166,7 +186,7 @@
        seenStarts.set(k,count+1);trials++;
        built=buildCandidate(band,c,tag);if(!built)continue;
        parts=built.next;review=built.v;for(const p of built.added){addedIds.add(p.id);appearance[p.id]=built.skin.includes(p.id)?band.role:p.part==='2780'?'pin':'support';}
-       result.push({role:band.role,status:'nominal-connected',start:c.start,end:c.start+c.n-1,topStuds:round(built.topY+.5-g),railWidthStuds:d.railWidthStuds-(c.offset?2:0),anchorStyle:c.offset?'inboard offset risers':'direct rail',partIds:built.added.map(p=>p.id),skinPartIds:built.skin,supportPartIds:built.struct,pinIds:built.joints,anchorXs:built.crossPair,towerLayers:c.recipe.map(t=>({part:t.part,height:t.height}))});break;
+       result.push({role:band.role,status:'nominal-connected',start:c.start,end:c.start+c.n-1,topStuds:round(built.topY+.5-g),railWidthStuds:d.railWidthStuds-(c.offset?2:0),anchorStyle:c.offset?'inboard offset risers':'direct rail',partIds:built.added.map(p=>p.id),skinPartIds:built.skin,supportPartIds:built.struct,pinIds:built.joints,anchorXs:built.crossPair,panelIds:built.panelIds,towerLayers:c.recipe.map(t=>({part:t.part,height:t.height}))});break;
      }
      if(!built){const reason=options.length?'No supported two-anchor contour module passed sampled fit, static wheel reservation and full assembly checks.':'Insufficient silhouette space, supported span or remaining part budget.';result.push({role:band.role,status:'withheld',start:band.start,end:band.end,reason});skips.push(band.role+': '+reason);}
    }
@@ -179,25 +199,30 @@
    const covered=samples.filter(t=>t.modelTop!==null);
    out.placements=final;out.validation=v;out.bom=M.bom(final);
    out.upperBodywork={status:'nominal-upper-contours',scope,plan,modules:result,appearance,addedParts:added.length,acceptedModules:accepted.length,trials,partBudget:limit,archScreen:screen,profileSamples:samples,coveredStations:covered.length,totalStations:s.length,meanTopGapStuds:round(covered.reduce((n,t)=>n+t.targetTop-t.modelTop,0)/covered.length),skips,staticOnly:true,physicalFitCertified:false};
-   out.scope='Nominal stationary four-wheel car concept with connected original upper contour modules. '+scope;
+   out.scope='Nominal stationary four-wheel car concept with connected original upper contour modules. '+(preferPanels?'Source-checked flat panel mounting or liftarm fallback. ':scope);
    out.physicalFitCertified=false;out.buildabilityPromoted=false;
    return out;
  }
  // Compare two bounded assembly orders, because the side sills and
  // upper modules compete for the same rail holes and 250-piece limit.
  // A connected combined body is preferred to a larger incomplete stage.
- function assemble(layout){
-   const upperFirst=Body.refine(refine(layout));
-   if(layout.mount?.status!=='nominal-mounted')return upperFirst;
+ function assemble(layout,{preferPanels=false}={}){
+   const upperFirst=Body.refine(refine(layout,{preferPanels}));
+   if(layout.mount?.status!=='nominal-mounted'){if(preferPanels)upperFirst.panelBodywork={status:'withheld',panelIds:[],count:0,flatFaceAreaStuds:0,sections:[],physicalFitCertified:false,staticOnly:true,scope:'Mounted wheels and validated upper contours are required before panels can be placed.'};return upperFirst;}
    const sideBudget=Math.min(M.MAX,Math.max(layout.placements.length+14,M.MAX-84));
-   const sideFirst=refine(Body.refine(layout,{maxParts:sideBudget}),{reserveSide:false});
+   const sideFirst=refine(Body.refine(layout,{maxParts:sideBudget}),{reserveSide:false,preferPanels});
    const rank=c=>{
      const u=c.upperBodywork,b=c.scaleBodywork,upper=u.acceptedModules||0,side=b.status==='nominal-side-structure';
-     return (upper&&side?1000:0)+upper*100+(side?60:0)+(b.crownCount||0)*12+(b.coveredStations||0)/c.target.stations.length*10+(u.coveredStations||0)/c.target.stations.length*10-(u.meanTopGapStuds||0)*.25;
+     return (upper&&side?1000:0)+upper*100+(preferPanels?u.modules.reduce((n,m)=>n+(m.panelIds?.length||0),0)*28:0)+(side?60:0)+(b.crownCount||0)*12+(b.coveredStations||0)/c.target.stations.length*10+(u.coveredStations||0)/c.target.stations.length*10-(u.meanTopGapStuds||0)*.25;
    };
    const useSide=rank(sideFirst)>rank(upperFirst),out=useSide?sideFirst:upperFirst;
    out.bodyStrategy={order:useSide?'sides-first':'upper-first',comparedOrders:2,nominalOnly:true,sideFirstBudget:sideBudget,partBudget:M.MAX,alternatives:[upperFirst,sideFirst].map(c=>({upperModules:c.upperBodywork.acceptedModules||0,sideStructure:c.scaleBodywork.status,crowns:c.scaleBodywork.crownCount||0,parts:c.placements.length}))};
-   out.scope='Nominal fixed-wheel car with whichever original side and upper contour modules passed the bounded connection, silhouette and static reservation gates. '+scope;
+   if(preferPanels){
+     const ids=out.upperBodywork.modules.flatMap(m=>m.panelIds||[]),actual=out.placements.filter(p=>ids.includes(p.id));
+     out.panelBodywork={status:ids.length?'nominal-panelled':'withheld',panelIds:ids,count:ids.length,flatFaceAreaStuds:actual.reduce((n,p)=>n+(p.part==='64782'?55:p.part==='15458'?33:21),0),sections:out.upperBodywork.modules.map(m=>({role:m.role,count:m.panelIds?.length||0})),sourceRelease:'LDraw official 2026-11',physicalFitCertified:false,staticOnly:true,scope:'Original nominal panel envelopes and documented mounting-hole positions, not exact moulded meshes or physical fit. Unpanelled regions retain beams or are withheld.'};
+     out.upperBodywork.scope=out.panelBodywork.scope+' No glazing or moving clearance approval.';
+   }
+   out.scope='Nominal fixed-wheel car with whichever original side and upper contour modules passed the bounded connection, silhouette and static reservation gates. '+(preferPanels?out.panelBodywork.scope:scope);
    return out;
  }
  function guides(layout){

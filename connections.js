@@ -95,6 +95,12 @@
     }
   }else if(def.kind==='beam'){
     for(let i=0;i<def.holes;i++)port([i,0,0],Z,def.portTypes[i]);
+  }else if(def.kind==='panel'||def.kind==='curved-panel'){
+    const curved=def.kind==='curved-panel';
+    for(let x=-(def.length-1)/2;x<=(def.length-1)/2;x++)for(let y=curved?0:-(def.width-1)/2;y<=(curved?2:(def.width-1)/2);y++)for(let z=curved?-1:0;z<=0;z++){
+      const c=[x,y,z],p=def.ports.find(p=>p.center.every((v,i)=>v===c[i]));
+      if(p)port(c,p.axis,p.type,p.depth);else body(c,[.5,.5,.5]);
+    }
   }else if(def.kind==='frame'){
     for(const p of def.ports)port(p.center,p.axis,p.type,p.depth);
   }else if(def.kind==='bush'){

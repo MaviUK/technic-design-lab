@@ -83,7 +83,30 @@
     {id:'3040b',kind:'slope',name:'45° slope 2 × 1',length:2,width:1,height:1.2,lowHeight:.2,plateau:1,source:'https://library.ldraw.org/parts/4579'},
     {id:'54200',kind:'slope',name:'31° slope 1 × 1, 2/3 brick',length:1,width:1,height:.8,lowHeight:.2,plateau:0,source:'https://library.ldraw.org/parts/10089'}
   ].map(p=>({...p,geometryStatus:'nominal'}));
-  const catalog=[...gears,...beams,...studded,...bodywork,
+  // Official LDraw 2026-11 reference geometry: connhol3/connhole
+  // transforms in 71709.dat, 15458.dat, 64782.dat and s/64782s01.dat.
+  // Flat panels: local X length, Y width, Z broad-face normal. Holes
+  // are on the edges and at documented corner positions, not arbitrary face locations. Conservative
+  // one-stud cells reserve the entire panel footprint.
+  function flatPanel(id,length,width,sideXs,endYs){
+    const ports=[];
+    // Full connhole.dat from transformed corner subparts (normal to face).
+    for(const x of [-(length-3)/2,(length-3)/2])for(const y of [-(width-1)/2,(width-1)/2])ports.push({center:[x,y,0],axis:[0,0,1],type:'round',depth:1});
+    for(const x of sideXs)for(const y of [-(width-1)/2,(width-1)/2])ports.push({center:[x,y,0],axis:[0,1,0],type:'round',depth:1});
+    for(const y of endYs)for(const x of [-(length-1)/2,(length-1)/2])ports.push({center:[x,y,0],axis:[1,0,0],type:'round',depth:1});
+    return {id,kind:'panel',name:'Technic panel '+width+' × '+length,length,width,ports,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch='+id+'.dat',referenceRelease:'2026-11'};
+  }
+  const panels=[
+    flatPanel('71709',7,3,[-1,0,1],[0]),
+    flatPanel('15458',11,3,[-3,-2,-1,0,1,2,3],[0]),
+    flatPanel('64782',11,5,[-3,-2,-1,0,1,2,3],[-1,0,1])
+  ];
+  // 11954, lower row connhole.dat at CAD (0,0,±20/60);
+  // upper row at (-20,-40,±40/60/80). Local X=CAD Z,
+  // Y=-CAD Y, Z=CAD X; deliberately ignore other partial bores.
+  const curvePorts=[...[-3,-1,1,3].map(x=>({center:[x,0,0],axis:[0,0,1],type:'round',depth:1})),...[-4,-3,-2,2,3,4].map(x=>({center:[x,2,-1],axis:[0,0,1],type:'round',depth:1}))];
+  panels.push({id:'11954',kind:'curved-panel',name:'Technic smooth curved panel 11 × 2 × 3',length:11,width:2,ports:curvePorts,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch=11954.dat',referenceRelease:'2026-11'});
+  const catalog=[...gears,...beams,...studded,...bodywork,...panels,
     {id:'60483',kind:'beam',name:'2-hole liftarm (round + cross)',holes:2,portTypes:['round','cross'],geometryStatus:'nominal',source:source.mixed},
     frame('64179',7,5,'https://library.ldraw.org/parts/11590'),
     frame('39794',11,7,'https://library.ldraw.org/parts/7472'),

@@ -215,6 +215,22 @@
        const inner=t=>circle(t,def.portTypes[i]==='cross'?crossRadius(t,.30):.30);
        ring(i,outer,inner,.45);
      }
+   }else if(def.kind==='panel'||def.kind==='curved-panel'){
+     const curved=def.kind==='curved-panel';
+     // Original simplified geometry; flat faces are continuous, edge
+     // openings use the same source-checked nominal locations as physics.
+     for(let x=-(def.length-1)/2;x<=(def.length-1)/2;x++)for(let y=curved?0:-(def.width-1)/2;y<=(curved?2:(def.width-1)/2);y++)for(let z=curved?-1:0;z<=0;z++){
+       const c=[x,y,z],p=def.ports.find(p=>p.center.every((v,i)=>v===c[i]));
+       if(p)ring(x,square,round,.5,{cy:y,cz:z,direction:p.axis});
+       else if(!curved||(y===0&&z===0)||(y===2&&z===-1))box(c,[.5,.5,.5]);
+     }
+     if(curved){
+       // Original rounded transition between lower and upper rows;
+       // collision remains the larger rectangular reservation.
+       const profile=[[.5,.5],[.75,.44],[1,.25],[1.25,-.04],[1.5,-.5],[1.5,-1.5],[1.25,-1.25],[1,-1],[.75,-.75],[.5,-.5]];
+       const a=-5.5,b=5.5;for(let i=0;i<profile.length;i++){const [y,z]=profile[i],[yy,zz]=profile[(i+1)%profile.length];quad([a,y,z],[b,y,z],[b,yy,zz],[a,yy,zz]);}
+       for(let i=1;i<profile.length-1;i++){const pts=[profile[0],profile[i],profile[i+1]];tri(...pts.map(([y,z])=>[a,y,z]));tri(...pts.slice().reverse().map(([y,z])=>[b,y,z]));}
+     }
    }else if(def.kind==='frame'){
      for(const p of def.ports)ring(p.center[0],square,round,.5,{cy:p.center[1],direction:p.axis});
    }else if(def.kind==='gear'){
