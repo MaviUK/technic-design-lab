@@ -69,11 +69,12 @@
  const plates={8:'3034',10:'3832',12:'2445',16:'4282'},lengths=[12,16,18,20,22,24];
  // Each additional reference is independently scaled to the side view. No perspective
  // correction or feature correspondence is inferred; disagreement remains explicit.
- function proportions(profile,wheels,{frontView=null,topView=null,topReverse=false}={}){
+ function proportions(profile,wheels,{frontView=null,topView=null,topReverse=false,endWidthRatio=null}={}){
    validWheels(profile,wheels);
    for(const [view,ref] of [['front',frontView],['top',topView]])if(ref&&(ref.schema!=='technic-car-orthogonal-photo-v1'||ref.view!==view||!ref.bounds||!Number.isFinite(ref.bounds.width)||!Number.isFinite(ref.bounds.height)||ref.bounds.width<1||ref.bounds.height<1||!Array.isArray(ref.columns)||ref.columns.length!==ref.bounds.width||!Array.isArray(ref.rows)||ref.rows.length!==ref.bounds.height))throw Error('Invalid '+view+' reference.');
+   if(endWidthRatio!==null&&(!frontView||!Number.isFinite(endWidthRatio)||Math.abs(endWidthRatio-frontView.bounds.width/frontView.bounds.height)/(frontView.bounds.width/frontView.bounds.height)>.08))throw Error('Invalid corroborated end width ratio.');
    const box=profile.bounds,ideal=box.width/wheels.diameter*3,length=lengths.reduce((a,b)=>Math.abs(b-ideal)<Math.abs(a-ideal)?b:a);
-   const sideHeight=box.height/box.width*length,frontWidth=frontView?frontView.bounds.width/frontView.bounds.height*sideHeight:null,
+   const sideHeight=box.height/box.width*length,frontWidth=frontView?(endWidthRatio??frontView.bounds.width/frontView.bounds.height)*sideHeight:null,
      topWidth=topView?topView.bounds.height/topView.bounds.width*length:null,
      disagreement=frontWidth!==null&&topWidth!==null?Math.abs(frontWidth-topWidth)/Math.max(frontWidth,topWidth):null,
      agree=disagreement===null||disagreement<=.22;
@@ -93,10 +94,10 @@
      disagreementFraction:disagreement===null?null:round(disagreement),consistent:agree,automaticWidth:agree?chosen:null,
      sourceWidths,topReverse:!!topView&&!!topReverse,method:'dimensionless orthogonal silhouette ratios, not calibrated 3D reconstruction'};
  }
- function generate(profile,wheels,{bodyWidth=6,colour=profile?.colour,frontView=null,topView=null,topReverse=false}={}){
+ function generate(profile,wheels,{bodyWidth=6,colour=profile?.colour,frontView=null,topView=null,topReverse=false,endWidthRatio=null}={}){
    if(profile?.schema!=='technic-car-side-photo-v1'||!profile.bounds||!Array.isArray(profile.top)||profile.top.length!==profile.bounds.width)throw Error('Analyse a car photo first.');
    validWheels(profile,wheels);
-   const multi=!!(frontView||topView),prop=proportions(profile,wheels,{frontView,topView,topReverse}),automatic=bodyWidth==='auto';
+   const multi=!!(frontView||topView),prop=proportions(profile,wheels,{frontView,topView,topReverse,endWidthRatio}),automatic=bodyWidth==='auto';
    if(automatic&&!prop.consistent)throw Error('Front and top reference widths disagree by more than 22%. Check the view angles or select a manual width.');
    bodyWidth=automatic?prop.automaticWidth:bodyWidth;
    if(![4,6,8].includes(bodyWidth))throw Error('Select a 4-, 6- or 8-stud body width.');

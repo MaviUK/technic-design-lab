@@ -22,13 +22,13 @@
    for(let i=1;i<=n;i++)for(const p of [15,13,11,9,7,5])if(i>=p&&best[i-p]&&(!best[i]||best[i-p].length+1<best[i].length))best[i]=[...best[i-p],p];
    if(!best[n])throw Error('The rail length cannot be represented with the supported liftarms.');return best[n];
  }
- function generate(profile,wheels,{mode='wheel-81',realLengthMm=null,realWidthMm=null,frontView=null,topView=null,topReverse=false,colour=profile?.colour,frontEnd='left'}={}){
+ function generate(profile,wheels,{mode='wheel-81',realLengthMm=null,realWidthMm=null,frontView=null,topView=null,topReverse=false,endWidthRatio=null,colour=profile?.colour,frontEnd='left'}={}){
    if(!Object.hasOwn(sizes,mode))throw Error('Select a supported scale mode.');
    if(profile?.schema!=='technic-car-side-photo-v1'||!profile.bounds||!Array.isArray(profile.top)||!Array.isArray(profile.bottom)||profile.top.length!==profile.bounds.width||profile.bottom.length!==profile.bounds.width)throw Error('Analyse a car photo first.');
    if(!Array.isArray(colour)||colour.length!==3||colour.some(n=>!Number.isInteger(n)||n<0||n>255))throw Error('Invalid preview paint.');
    if(!['left','right'].includes(frontEnd))throw Error('Choose the front end of the car.');
    // Reuse reference validation and disagreement policy from compact engine, not its size cap.
-   const refs=Core.proportions(profile,wheels,{frontView,topView,topReverse}),b=profile.bounds;
+   const refs=Core.proportions(profile,wheels,{frontView,topView,topReverse,endWidthRatio}),b=profile.bounds;
    const measured=mode.startsWith('1:');
    if(realLengthMm!==null&&(!Number.isFinite(realLengthMm)||realLengthMm<1500||realLengthMm>9000))throw Error('Enter full-size car length between 1500 and 9000 mm, or leave it blank for wheel-based scaling.');
    if(realWidthMm!==null&&(!Number.isFinite(realWidthMm)||realWidthMm<900||realWidthMm>3500))throw Error('Enter full-size overall width between 900 and 3500 mm.');
@@ -41,10 +41,10 @@
    const radius=wheel.diameterMm/16,tyreWidth=wheel.widthMm/8,height=b.height*scale;
    const desiredAxles=[wheels.leftX,wheels.rightX].map(x=>(x-b.left+.5)*scale),axles=desiredAxles.map(half);
    if(axles[1]-axles[0]<=radius*2)throw Error('Selected tyres would overlap longitudinally. Check the wheel landmarks or choose a different scale.');
-   const widthFromFront=frontView?frontView.bounds.width/frontView.bounds.height*height:null,
+   const widthFromFront=frontView?(endWidthRatio??frontView.bounds.width/frontView.bounds.height)*height:null,
      widthFromTop=topView?topView.bounds.height/topView.bounds.width*length:null;
    if(!refs.consistent&&realWidthMm===null)throw Error('Front and overhead reference widths disagree by more than 22%. Correct the photos or supply measured car length and width.');
-   const widthMethod=realWidthMm!==null?'user-entered width/length ratio':widthFromTop!==null&&widthFromFront!==null?'mean of front and overhead silhouette estimates':widthFromTop!==null?'overhead silhouette ratio':widthFromFront!==null?'front silhouette ratio':'assumed width of 42% of length; not measured';
+   const widthMethod=realWidthMm!==null?'user-entered width/length ratio':widthFromTop!==null&&widthFromFront!==null?(endWidthRatio!==null?'mean of corroborated end and overhead silhouette estimates':'mean of front and overhead silhouette estimates'):widthFromTop!==null?'overhead silhouette ratio':widthFromFront!==null?(endWidthRatio!==null?'corroborated front and rear silhouette ratios':'front silhouette ratio'):'assumed width of 42% of length; not measured';
    const targetWidth=realWidthMm!==null?(measured?realWidthMm/sizes[mode]/8:realWidthMm/realLengthMm*length):widthFromTop!==null&&widthFromFront!==null?(widthFromTop+widthFromFront)/2:widthFromTop??widthFromFront??length*.42;
    const width=half(targetWidth),inner=width-2*tyreWidth,railWidth=[15,13,11,9,7,5,3].find(w=>w<=inner-1);
    if(!railWidth)throw Error('The selected tyre widths leave no supported chassis span plus a nominal half-stud gap on both sides. Check the actual width or choose another scale.');

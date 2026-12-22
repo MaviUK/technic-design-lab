@@ -65,8 +65,29 @@
        }catch{}
      }
    }
+   if(view!=='side')for(const threshold of [35,40,45,50]){
+     try{const profile=Core.analyse(rowMask(p,threshold),{view,tolerance});return {profile,method:'row backdrop fallback; review silhouette'};}catch{}
+   }
    if(first)return {profile:first,method:'plain-background silhouette; wheels need review'};
    throw firstError||Error('This sheet view could not be analysed.');
  }
- return Object.freeze({views,orthogonal,crop,split,analyse});
+ // Extract a rough foreground palette from a perspective cell, excluding
+ // low wheel/shadow band. This is appearance evidence, never a dimension.
+ function appearance(p,Core,tolerance=55){
+   let profile=null,mask=null,method=null;
+   for(const [image,label] of [[p,'plain background'],...([30,35,40,45,50,55].map(t=>[rowMask(p,t),'row backdrop']))]){
+     for(const view of ['side','front'])try{profile=Core.analyse(image,{view,tolerance});mask=image===p?rowMask(p,35):image;method=label;break;}catch{}
+     if(profile)break;
+   }
+   if(!profile)throw Error('Perspective foreground uncertain.');
+   const {bounds:b}=profile,bins=new Map();let n=0;
+   for(let y=Math.ceil(b.top+b.height*.09);y<b.top+b.height*.76;y++)for(let x=b.left;x<=b.right;x++){
+     const i=(y*p.width+x)*4;if(mask.data[i+3]<32)continue;
+     const v=[p.data[i],p.data[i+1],p.data[i+2]],k=v.map(c=>Math.floor(c/32)).join(',');
+     const bin=bins.get(k)||{count:0,sum:[0,0,0]};bin.count++;for(let j=0;j<3;j++)bin.sum[j]+=v[j];bins.set(k,bin);n++;
+   }
+   const palette=[...bins.values()].sort((a,b)=>b.count-a.count).slice(0,5).filter(a=>a.count>=n*.045).map(a=>({colour:a.sum.map(v=>Math.round(v/a.count)),fraction:Math.round(a.count/n*1000)/1000}));
+   return {aspect:Math.round(b.width/b.height*1000)/1000,palette,method:method+' appearance only'};
+ }
+ return Object.freeze({views,orthogonal,crop,split,analyse,appearance});
 });
