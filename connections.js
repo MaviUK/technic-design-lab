@@ -27,6 +27,12 @@
  // Circular envelopes are tighter than the bounding square when a wheel or gear is near a beam.
  function cellOverlap(a,b){
    if(!overlap(a.box,b.box))return false;
+   // New large-rim cavity: preserve the existing conservative bush box
+   // everywhere else, but a coaxial circular bush can sit in this
+   // explicitly modelled annular recess. Do not exempt hub intersections.
+   const bushInRecess=(rim,bush)=>rim.rimRecess&&bush.bushRadius&&sameAxis(rim.radial.axis,bush.port.axis)&&
+     Math.hypot(...delta(rim.radial.center,bush.port.center).filter((_,i)=>i!==axisIndex(rim.radial.axis)))+bush.bushRadius<=rim.radial.innerRadius+EPS;
+   if(bushInRecess(a,b)||bushInRecess(b,a))return false;
    if(!a.radial&&b.radial)return cellOverlap(b,a);
    if(!a.radial)return true;
    const j=axisIndex(a.radial.axis);
@@ -92,10 +98,17 @@
   }else if(def.kind==='frame'){
     for(const p of def.ports)port(p.center,p.axis,p.type,p.depth);
   }else if(def.kind==='bush'){
-    port([0,0,0],Z,'cross',def.length,[def.radius??.5,def.radius??.5,def.length/2]);
+    port([0,0,0],Z,'cross',def.length,[def.radius??.5,def.radius??.5,def.length/2]);out.cells.at(-1).bushRadius=def.radius??.5;
   }else if(def.kind==='gear'||def.kind==='wheel'){
     const {radius,depth}=def;
-    port([0,0,0],Z,'cross',depth,[radius,radius,depth/2],{radius,innerRadius:0});
+    if(def.kind==='wheel'&&def.hubDepth){
+      // Hub bore and surrounding rim are distinct. The deliberately
+      // conservative annular rim refuses overlapping chassis parts, but
+      // allows a shaft through its central recess; no 3-peg hub is assumed.
+      const h=.6;
+      port([0,0,def.hubOffset],Z,'cross',def.hubDepth,[h,h,def.hubDepth/2],{radius:h,innerRadius:0});
+      body([0,0,0],[radius,radius,depth/2],{radius,innerRadius:h});out.cells.at(-1).rimRecess=true;
+    }else port([0,0,0],Z,'cross',depth,[radius,radius,depth/2],{radius,innerRadius:0});
   }else if(def.kind==='tyre'){
     body([0,0,0],[def.radius,def.radius,def.depth/2],{radius:def.radius,innerRadius:def.innerRadius});
   }else if(def.kind==='shock'){

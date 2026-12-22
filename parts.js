@@ -44,6 +44,22 @@
   const wheels=[['55982',18,14],['56903',18,8],['2994',24,14],['66155',30,20]]
     .map(([id,d,w])=>({id,kind:'wheel',name:'Wheel rim '+d+' × '+w+' mm (axle hole)',radius:d/16,depth:w/8,diameterMm:d,widthMm:w,geometryStatus:'nominal',source:bricklink(id)}));
   const tyres=['30648','89201'].map(id=>({id,kind:'tyre',name:'Tyre 24 × 14 mm'+(id==='89201'?' (centre band)':''),radius:1.5,innerRadius:1.125,depth:1.75,fits:['55982'],geometryStatus:'nominal',source:bricklink(id)}));
+  // Larger source-checked wheel pairs. 2026-11 LDraw: 41896 and 44772
+  // have a central 40 LDU axlehole; 56145 uses a 20 LDU semi-reduced
+  // axl3hole in s/54087s09.dat. Geometry below is our original conservative
+  // annular envelope, centred at the rim envelope (44772 bore +3 LDU),
+  // not a source mesh, exact mould profile or three-pin hub simulation.
+  const largeWheels=[
+    {id:'56145',diameterMm:30.4,widthMm:20,hubDepth:1,hubOffset:-.5,source:'https://library.ldraw.org/parts/10228',boreSource:'https://library.ldraw.org/parts/19403'},
+    {id:'41896',diameterMm:43.2,widthMm:26.4,hubDepth:2,hubOffset:0,source:'https://library.ldraw.org/parts/8164',boreSource:'https://library.ldraw.org/parts/8164'},
+    {id:'44772',diameterMm:56,widthMm:33.6,hubDepth:2,hubOffset:.15,source:'https://library.ldraw.org/parts/8807',boreSource:'https://library.ldraw.org/parts/8807'}
+  ].map(p=>({...p,kind:'wheel',name:'Wheel rim '+p.diameterMm+' mm · central axle bore',radius:p.diameterMm/16,depth:p.widthMm/8,geometryStatus:'nominal'}));
+  const largeTyres=[
+    ['15413',49.5,20,30.4,'56145','https://library.ldraw.org/parts/825'],
+    ['41897',56,28,43.2,'41896','https://library.ldraw.org/parts/8165'],
+    ['44771',68.8,36,56,'44772','https://library.ldraw.org/parts/8806'],
+    ['2997',81.6,34,56,'44772','https://library.ldraw.org/parts/3418']
+  ].map(([id,d,w,r,rim,source])=>({id,kind:'tyre',name:'Tyre '+d+' × '+w+' mm',radius:d/16,innerRadius:r/16,depth:w/8,fits:[rim],geometryStatus:'nominal',source}));
   const suspension=['76537','73129'].map((id,i)=>({id,kind:'shock',name:'6.5L shock absorber ('+(i?'normal':'hard')+' spring)',length:6.5,eyeSpan:5.5,geometryStatus:'nominal',source:bricklink(id)}));
   const previews=[
     {id:'3743',kind:'rack',name:'4L steering gear rack',length:4,geometryStatus:'preview',source:bricklink('3743')},
@@ -73,10 +89,10 @@
     frame('39794',11,7,'https://library.ldraw.org/parts/7472'),
     {id:'2780',kind:'pin',name:'2L friction pin',length:2,friction:true,geometryStatus:'nominal',source:source.pins},
     {id:'3673',kind:'pin',name:'2L frictionless pin',length:2,friction:false,geometryStatus:'nominal',source:source.pins},
-    ...shafts,
+    ...shafts,{id:'50451',kind:'axle',name:'16L axle',length:16,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch=50451.dat'},
     {id:'3713',kind:'bush',name:'Full axle bush (1L)',length:1,portTypes:['cross'],geometryStatus:'nominal',source:source.bush},
     {id:'4265c',kind:'bush',name:'Half axle bush (0.5L)',length:.5,radius:.45,portTypes:['cross'],geometryStatus:'nominal',source:'https://www.bricklink.com/v2/catalog/catalogitem.page?P=4265c'},
-    ...wheels,...tyres,...suspension,...previews
+    ...wheels,...tyres,...largeWheels,...largeTyres,...suspension,...previews
   ];
   for(const p of catalog){if(p.holeXs)Object.freeze(p.holeXs);if(p.studXs)Object.freeze(p.studXs);if(p.portTypes)Object.freeze(p.portTypes);if(p.ports){for(const x of p.ports){Object.freeze(x.center);Object.freeze(x.axis);Object.freeze(x);}Object.freeze(p.ports);}if(p.fits)Object.freeze(p.fits);Object.freeze(p);}
   Object.freeze(catalog);

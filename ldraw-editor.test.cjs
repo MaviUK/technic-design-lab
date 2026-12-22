@@ -29,7 +29,7 @@ const bbox=M.bounds([part]);assert(bbox.size[0]>0&&bbox.size[1]>0);
 assert.equal(M.snap(part,M.create('beam','32524')).part,id);
 const collection=[...Array.from({length:21},(_,i)=>({...part,id:'v-'+i}))];
 assert.throws(()=>M.validate(collection),/20 visual LDraw/);
-assert.equal(M.placeable.length,57);
+assert.equal(M.placeable.length,65);
 assert(P.visualParts().some(p=>p.id===id));
 assert.equal(def.candidatePorts.length,2);
 const host=M.create('host','32524');

@@ -240,9 +240,21 @@
        ring(0,tooth,crossHole,.45,{count:n*6});
      }
    }else if(def.kind==='wheel'){
-     ring(0,t=>circle(t,def.radius),crossHole,def.depth/2,{count:Math.max(N,32)});
-     // Raised rim lip, centre hub remains visibly axle-keyed.
-     ring(0,t=>circle(t,def.radius),t=>circle(t,def.radius*.83),def.depth/2+.035,{count:Math.max(N,32)});
+     if(def.hubDepth){
+       // Original simplified rim, six spokes, actual nominal keyed bore depth.
+       ring(0,t=>circle(t,def.radius),t=>circle(t,def.radius*.82),def.depth/2,{count:48});
+       ring(0,t=>circle(t,.6),crossHole,def.hubDepth/2,{cz:def.hubOffset,count:32});
+       for(let i=0;i<6;i++){
+         const t=i*Math.PI/3,dir=[Math.cos(t),Math.sin(t)],side=[-dir[1],dir[0]],r0=.55,r1=def.radius*.84,w=.14,z=def.hubOffset;
+         const v=(r,s,h)=>[r*dir[0]+s*side[0],r*dir[1]+s*side[1],z+h];
+         const vs=[v(r0,-w,-.22),v(r1,-w,-.22),v(r1,w,-.22),v(r0,w,-.22),v(r0,-w,.22),v(r1,-w,.22),v(r1,w,.22),v(r0,w,.22)];
+         for(const f of [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]])quad(...f.map(j=>vs[j]));
+       }
+     }else{
+       ring(0,t=>circle(t,def.radius),crossHole,def.depth/2,{count:Math.max(N,32)});
+       // Raised rim lip, centre hub remains visibly axle-keyed.
+       ring(0,t=>circle(t,def.radius),t=>circle(t,def.radius*.83),def.depth/2+.035,{count:Math.max(N,32)});
+     }
    }else if(def.kind==='tyre'){
      ring(0,t=>circle(t,def.radius*(Math.round(t/(2*Math.PI)*48)%2?.994:1)),t=>circle(t,def.innerRadius),def.depth/2,{count:48});
    }else if(def.kind==='shock'){
