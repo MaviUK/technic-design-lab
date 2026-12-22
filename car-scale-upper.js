@@ -59,7 +59,7 @@
    }
    return pairs.sort((a,b)=>b.score-a.score||a.pair[0]-b.pair[0])[0]?.pair||null;
  }
- function refine(layout,{reserveSide=true,preferPanels=false}={}){
+ function refine(layout,{reserveSide=true,preferPanels=false,preferPeak=false}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||!Array.isArray(layout.placements)||layout.upperBodywork)throw Error('Start with a scale layout without upper bodywork.');
    const out=copy(layout),base=M.validate(layout.placements);
    const withheld=(reason,plan=null)=>({...out,upperBodywork:{status:'withheld',reason,scope,plan,modules:[],addedParts:0,physicalFitCertified:false,staticOnly:true}});
@@ -68,7 +68,7 @@
    if(!Array.isArray(s)||s.length!==L+1||s.some((p,i)=>p.x!==i||![p.top,p.bottom,p.planWidth].every(Number.isFinite)||p.top<p.bottom||p.planWidth<=0)||!beamIds[d.railWidthStuds])throw Error('Invalid scale contour target or rail dimensions.');
    let parts=base.slice(),review=C.validateAssembly(base);
    if(!review.ok)throw Error('The scale chassis has unresolved nominal geometry.');
-   const plan=regions(layout),limit=Math.min(M.MAX,base.length+96, reserveSide&&!layout.scaleBodywork?Math.max(base.length,M.MAX-30):M.MAX);
+   const plan=regions(layout),limit=Math.min(M.MAX,base.length+(preferPeak?128:96), reserveSide&&!layout.scaleBodywork?Math.max(base.length,M.MAX-(preferPeak?18:30)):M.MAX);
    const result=[],appearance={},skips=[],addedIds=new Set();
    const raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'});
    const moduleLimit=3;
@@ -160,14 +160,14 @@
      // all on the highest cabin. One band may still be withheld if it lacks
      // enough supported coordinates or parts.
      const remainingBands=bandOrder.length-bandIndex-1,available=limit-parts.length,
-       bandBudget=Math.min(available,Math.max(21,available-remainingBands*29),band.role==='cabin'?40:36);
+       bandBudget=Math.min(available,Math.max(21,available-remainingBands*29),band.role==='cabin'?(preferPeak?58:40):36);
      for(const n of widths)for(let start=band.start;start+n-1<=band.end;start++)for(const offset of [false,true]){
        const end=start+n-1,stations=s.slice(Math.max(0,start-1),Math.min(s.length,end+2)),minTop=Math.min(...stations.map(t=>t.top))+g,maxHeight=Math.floor(minTop-railY-2.5-(offset?1:0)+EPS),target=stations.reduce((sum,t)=>sum+t.top+g,0)/stations.length;
        if(maxHeight<1||stations.some(t=>t.planWidth<d.railWidthStuds-EPS))continue;
        for(const recipe of recipes(n,Math.min(maxHeight,18))){
          const h=recipe.reduce((sum,t)=>sum+t.height,0),added=recipe.length*6+15+(offset?8:0);
          if(added>bandBudget)continue;
-         const top=railY+h+2.5+(offset?1:0),score=(target-top)*2.5+(band.end-band.start+1-n)*.35+Math.abs(start+(n-1)/2-mid)*.10+added*.025+(offset?.2:0)-(preferPanels&&[7,11].includes(n)?3:0);
+         const top=railY+h+2.5+(offset?1:0),peak=Math.max(...s.slice(band.start,band.end+1).map(t=>t.top))+g,score=preferPeak&&band.role==='cabin'?(peak-top)*4+(band.end-band.start+1-n)*.12+Math.abs(start+(n-1)/2-mid)*.08+added*.025-(preferPanels&&[7,11].includes(n)?1:0):(target-top)*2.5+(band.end-band.start+1-n)*.35+Math.abs(start+(n-1)/2-mid)*.10+added*.025+(offset?.2:0)-(preferPanels&&[7,11].includes(n)?3:0);
          options.push({start,n,recipe,score,offset,bandBudget});
        }
      }
@@ -206,11 +206,11 @@
  // Compare two bounded assembly orders, because the side sills and
  // upper modules compete for the same rail holes and 250-piece limit.
  // A connected combined body is preferred to a larger incomplete stage.
- function assemble(layout,{preferPanels=false}={}){
-   const upperFirst=Body.refine(refine(layout,{preferPanels}));
+ function assemble(layout,{preferPanels=false,preferPeak=false}={}){
+   const upperFirst=Body.refine(refine(layout,{preferPanels,preferPeak}));
    if(layout.mount?.status!=='nominal-mounted'){if(preferPanels)upperFirst.panelBodywork={status:'withheld',panelIds:[],count:0,flatFaceAreaStuds:0,sections:[],physicalFitCertified:false,staticOnly:true,scope:'Mounted wheels and validated upper contours are required before panels can be placed.'};return upperFirst;}
    const sideBudget=Math.min(M.MAX,Math.max(layout.placements.length+14,M.MAX-84));
-   const sideFirst=refine(Body.refine(layout,{maxParts:sideBudget}),{reserveSide:false,preferPanels});
+   const sideFirst=refine(Body.refine(layout,{maxParts:sideBudget}),{reserveSide:false,preferPanels,preferPeak});
    const rank=c=>{
      const u=c.upperBodywork,b=c.scaleBodywork,upper=u.acceptedModules||0,side=b.status==='nominal-side-structure';
      return (upper&&side?1000:0)+upper*100+(preferPanels?u.modules.reduce((n,m)=>n+(m.panelIds?.length||0),0)*28:0)+(side?60:0)+(b.crownCount||0)*12+(b.coveredStations||0)/c.target.stations.length*10+(u.coveredStations||0)/c.target.stations.length*10-(u.meanTopGapStuds||0)*.25;

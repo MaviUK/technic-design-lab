@@ -1,0 +1,53 @@
+/* Whole-vehicle orthographic nominal envelope comparison. This is a
+ * geometry diagnostic, not an image likeness score or physical-fit claim. */
+(function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./connections'):root.TechnicConnections);if(local)module.exports=api;else root.TechnicCarShapeReview=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C){
+ 'use strict';
+ const STEP=.5,round=n=>Math.round(n*100)/100,percent=(n,d)=>d?round(100*n/d):0;
+ const scope='Half-stud sample grid comparing the union of nominal part envelopes with the complete target side and overhead silhouettes. Circular radial envelopes are projected as circles where applicable; holes and rounded mould details are not reconstructed. Missing and protruding projected area are counted. Not a visual similarity percentage, 3D reconstruction or physical certification.';
+ function profile(stations,x){const lo=Math.floor(x),hi=Math.min(stations.length-1,lo+1),a=stations[lo],b=stations[hi],t=x-lo;return {top:a.top+(b.top-a.top)*t,bottom:a.bottom+(b.bottom-a.bottom)*t,width:a.planWidth+(b.planWidth-a.planWidth)*t};}
+ function review(layout){
+   if(layout?.schema!=='technic-car-scale-layout-v1'||!Array.isArray(layout.placements)||!Array.isArray(layout.target?.stations))throw Error('A captured scale layout is required.');
+   const L=layout.dimensions.lengthStuds,g=layout.mount?.groundPlaneStuds??0,s=layout.target.stations;
+   if(!Number.isInteger(L)||s.length!==L+1||s.some((t,i)=>t.x!==i||![t.top,t.bottom,t.planWidth].every(Number.isFinite)||t.top<t.bottom||t.planWidth<=0))throw Error('Invalid silhouette stations.');
+   const parts=layout.placements.map(C.place),cells=parts.flatMap(p=>p.rod?[{box:p.rod.box}]:p.cells);
+   function project(plane){
+     const k=plane==='side'?1:2,j=plane==='side'?2:1;
+     const minT=plane==='side'?Math.min(...s.map(t=>t.bottom))+g:-Math.max(...s.map(t=>t.planWidth))/2;
+     const maxT=plane==='side'?Math.max(...s.map(t=>t.top))+g:Math.max(...s.map(t=>t.planWidth))/2;
+     const x0=Math.floor(Math.min(0,...cells.map(c=>c.box.min[0]))/STEP),x1=Math.ceil(Math.max(L,...cells.map(c=>c.box.max[0]))/STEP);
+     const t0=Math.floor(Math.min(minT,...cells.map(c=>c.box.min[k]))/STEP),t1=Math.ceil(Math.max(maxT,...cells.map(c=>c.box.max[k]))/STEP);
+     const rows=t1-t0,cols=x1-x0;if(rows<=0||cols<=0||rows*cols>250000)throw Error('Projection exceeds the bounded review grid.');
+     const model=new Uint8Array(rows*cols),target=new Uint8Array(rows*cols);
+     for(const c of cells){
+       // Project a conservative occupied envelope; radial wheel discs are
+       // sampled as discs from the side, not as square tyre outlines.
+       for(let ix=Math.max(x0,Math.floor(c.box.min[0]/STEP));ix<Math.min(x1,Math.ceil(c.box.max[0]/STEP));ix++){
+         const x=(ix+.5)*STEP;if(x<c.box.min[0]||x>c.box.max[0])continue;
+         for(let it=Math.max(t0,Math.floor(c.box.min[k]/STEP));it<Math.min(t1,Math.ceil(c.box.max[k]/STEP));it++){
+           const t=(it+.5)*STEP;if(t<c.box.min[k]||t>c.box.max[k])continue;
+           if(c.radial&&Math.abs(c.radial.axis[j])===1&&Math.hypot(x-c.radial.center[0],t-c.radial.center[k])>c.radial.radius)continue;
+           model[(it-t0)*cols+ix-x0]=1;
+         }
+       }
+     }
+     let targetCount=0,modelCount=0,overlap=0;
+     const stations=s.map(t=>({x:t.x,target:0,covered:0,protruding:0}));
+     for(let ix=x0;ix<x1;ix++){
+       const x=(ix+.5)*STEP,within=x>=0&&x<=L,p=within?profile(s,x):null,st=stations[Math.min(L,Math.max(0,Math.round(x)))];
+       for(let it=t0;it<t1;it++){
+         const t=(it+.5)*STEP,i=(it-t0)*cols+ix-x0,m=model[i],a=!!(p&&(plane==='side'?t>=p.bottom+g&&t<=p.top+g:Math.abs(t)<=p.width/2));
+         if(a){target[i]=1;targetCount++;st.target++;}if(m)modelCount++;if(a&&m){overlap++;st.covered++;}if(m&&!a)st.protruding++;
+       }
+     }
+     const union=targetCount+modelCount-overlap;
+     return {plane,targetAreaStuds:round(targetCount*STEP*STEP),modelAreaStuds:round(modelCount*STEP*STEP),coveredAreaStuds:round(overlap*STEP*STEP),missingAreaStuds:round((targetCount-overlap)*STEP*STEP),protrudingAreaStuds:round((modelCount-overlap)*STEP*STEP),coveragePercent:percent(overlap,targetCount),intersectionOverUnionPercent:percent(overlap,union),protrusionPercentOfTarget:percent(modelCount-overlap,targetCount),stations:stations.map(v=>({x:v.x,coveragePercent:v.target?percent(v.covered,v.target):null,missingAreaStuds:round((v.target-v.covered)*STEP*STEP),protrudingAreaStuds:round(v.protruding*STEP*STEP)}))};
+   }
+   const side=project('side'),top=project('top');
+   const band=layout.upperBodywork?.plan?.bands?.find(b=>b.role==='cabin');
+   let roof=null;
+   if(band){const region=s.filter(t=>t.x>=band.start&&t.x<=band.end),targetPeak=Math.max(...region.map(t=>t.top));const bodyCells=parts.filter(p=>!['wheel','tyre','pin','axle','bush'].includes(p.def.kind)).flatMap(p=>p.cells).filter(c=>c.box.max[0]>=band.start&&c.box.min[0]<=band.end);
+     const modelPeak=bodyCells.length?Math.max(...bodyCells.map(c=>c.box.max[1]))-g:null;roof={start:band.start,end:band.end,targetPeakStuds:round(targetPeak),modelPeakStuds:modelPeak===null?null:round(modelPeak),heightGapStuds:modelPeak===null?null:round(targetPeak-modelPeak)};}
+   return {schema:'technic-car-envelope-review-v1',samplePitchStuds:STEP,scope,side,top,roof,meanOverlapPercent:round((side.intersectionOverUnionPercent+top.intersectionOverUnionPercent)/2),physicalFitCertified:false};
+ }
+ return Object.freeze({review});
+});
