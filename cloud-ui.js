@@ -347,6 +347,12 @@
     subscribePrototypeInventory(fn){prototypeInventoryListeners.add(fn);return ()=>prototypeInventoryListeners.delete(fn);},
     editorColours(part){return [...(colourByPart.get(part)||[])].filter(id=>id!==-1&&id!==9999).map(id=>byColour.get(id)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));},
     editorColour(key){return colourInfo(key);},
+    async referenceToken(){
+      if(!db||!session?.user){openAccount('Sign in to generate AI reference sheets. Local photos and sheet imports need no account.');throw Error('Sign in, then choose the photo again.');}
+      const result=await db.auth.getSession();const token=result.data?.session?.access_token;
+      if(result.error||!token)throw Error('Sign in again to use the reference generator.');
+      return token;
+    },
     editorSignedIn(){return !!session?.user;},
     editorQuantity(part,key){return inventoryLoaded?(inventoryRow(part,key)?.quantity||0):null;}
   };
