@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict'),I=require('./prototype-inventory'),Pack=require('./gearbox-prototype-pack'),V=require('./gearbox-verification'),S=require('./two-stage-gearbox');
+const settings={wholeStudFrameOnly:true,targetRatio:9,maxRatioErrorPct:0,maxWidth:10,maxDepth:6,maxHeight:12,retainAxles:true,runningClearanceStuds:.05};
+const make=(ratio=9)=>S.generate({...settings,targetRatio:ratio,...(ratio===4?{wholeStudFrameOnly:false,connectedFrameOnly:true,maxWidth:16}:ratio===15?{wholeStudFrameOnly:false,maxWidth:20}:{})}).proposals[0].placements;
+const raw=make(),pins=raw.filter(p=>p.part==='4265c');
+assert(pins.length>=3);
+pins.slice(0,3).forEach((p,i)=>{p.colour_key=i===2?'rb:1':'rb:0';});
+const pack=Pack.create(V.analyse(raw)),empty=I.compare(pack,[]);
+assert.deepEqual(empty.totals,{required:30,recordedMatch:0,recordedShortfall:30,shortfallRows:pack.parts.length});
+assert.throws(()=>I.compare(pack,null),/successfully loaded/);
+const stock=[{part_id:'4265c',colour_key:'rb:0',quantity:1,notes:'private note'},{part_id:'4265c',colour_key:'rb:2',quantity:2},{part_id:'4265c',colour_key:'unspecified',quantity:6},{part_id:'10928',colour_key:'rb:1',quantity:10},{part_id:'3648',colour_key:'unspecified',quantity:50},{part_id:'unrelated',colour_key:'rb:1',quantity:100}];
+const before=JSON.stringify(stock),r=I.compare(pack,stock),find=(id,c)=>r.rows.find(p=>p.partId===id&&p.colourKey===c);
+assert.equal(JSON.stringify(stock),before);
+assert.equal(find('4265c','rb:0').recordedMatch,1);assert.equal(find('4265c','rb:0').recordedShortfall,1);
+assert.equal(find('4265c','rb:1').recordedMatch,0);assert.equal(find('4265c','rb:1').recordedShortfall,1);
+assert.deepEqual(find('4265c','unspecified').allocations,[{colourKey:'unspecified',quantity:4}]);
+assert.deepEqual(r.unusedUnclassifiedStockForReview,[{partId:'4265c',quantity:2}]);
+assert.equal(find('3648b','unspecified').recordedMatch,0);assert.equal(find('10928','unspecified').recordedMatch,2);
+assert.equal(r.totals.recordedMatch,7);assert.equal(r.totals.recordedShortfall,23);assert.equal(r.buildabilityPromoted,false);
+assert(!JSON.stringify(r).includes('private note'));assert(!JSON.stringify(r).includes('unrelated'));
+assert.deepEqual(r,I.compare(pack,stock.slice().reverse()));
+const supply=[{part_id:'4265c',colour_key:'rb:0',quantity:3},{part_id:'4265c',colour_key:'rb:1',quantity:1}];
+const allocation=I.compare(pack,supply).rows.filter(p=>p.partId==='4265c');
+assert.equal(allocation.reduce((n,p)=>n+p.recordedMatch,0),4);assert.equal(allocation.find(p=>p.colourKey==='unspecified').recordedMatch,1);
+assert.throws(()=>I.compare(pack,[stock[0],stock[0]]),/Duplicate inventory/);
+for(const quantity of [-1,1.2,'1',Infinity])assert.throws(()=>I.compare(pack,[{...stock[0],quantity}]),/Invalid recorded/);
+assert.throws(()=>I.compare({...pack,parts:pack.parts.slice(1)},[]),/Incomplete/);
+const csv=I.csv(r);assert(csv.includes('"4265c"'));assert(!csv.includes('"10928"'));assert(csv.includes('"recorded_shortfall"'));
+const unsafe={...r,rows:[{...r.rows[0],name:'=1+2,"example"',recordedShortfall:1}]};assert(I.csv(unsafe).includes('"\'=1+2,""example"""'));
+for(const ratio of [4,9,15]){
+ const p=Pack.create(V.analyse(make(ratio))),all=p.parts.map(x=>({part_id:x.partId,colour_key:x.colourKey,quantity:x.quantity}));
+ const match=I.compare(p,all);assert.equal(match.totals.recordedMatch,p.reference.partCount);assert.equal(match.totals.recordedShortfall,0);assert.equal(I.csv(match).trim().split('\r\n').length,1);
+}
+console.log('PASS v0.55 prototype inventory: all three layouts, exact variants, colour priority, flexible stock, no double counts, unclassified review, empty/unavailable, rejected duplicates, private export and CSV safety.');

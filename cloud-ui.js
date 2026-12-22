@@ -22,6 +22,9 @@
   let page=0, pageSize=40, loadPromise=null, pageTotal=0, pageRequest=0, categoriesFromServer=[];
   let session=null, authEpoch=0, inventory=[], designs=[], privateLoading=false,privateRequest=0,inventoryLoaded=false;
   let editingPart=null, pendingDesign=null;
+  let prototypeInventoryEpoch=0;
+  const prototypeInventoryListeners=new Set();
+  function invalidatePrototypeInventory(){prototypeInventoryEpoch++;for(const fn of prototypeInventoryListeners)fn();}
   const cfg=window.TECHNIC_CLOUD;
   let db=null;
   try { if(cfg?.url&&cfg?.key&&window.supabase?.createClient) db=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}); }
@@ -145,7 +148,7 @@
   }
   function setSession(next) {
     const oldId=session?.user?.id,newId=next?.user?.id;session=next;
-    if(oldId!==newId){if(oldId)window.TechnicEditor?.clearPrivate();authEpoch++;privateRequest++;inventory=[];designs=[];privateLoading=false;inventoryLoaded=false;editingPart=null;pendingDesign=null;q('#inventory-dialog').close();q('#save-dialog').close();status('#inventory-message','');status('#saved-message','');}
+    if(oldId!==newId){invalidatePrototypeInventory();if(oldId)window.TechnicEditor?.clearPrivate();authEpoch++;privateRequest++;inventory=[];designs=[];privateLoading=false;inventoryLoaded=false;editingPart=null;pendingDesign=null;q('#inventory-dialog').close();q('#save-dialog').close();status('#inventory-message','');status('#saved-message','');}
     syncAccount();renderInventory();renderSaved();window.TechnicEditor?.cloudChange();
     if(newId&&oldId!==newId)void loadPrivate();
   }
@@ -233,7 +236,7 @@
       if(quantity===0)await checked(db.from('inventory').delete().eq('user_id',uid).eq('part_id',partId).eq('colour_key',colourKey));
       else await checked(db.from('inventory').upsert({user_id:uid,part_id:partId,colour_key:colourKey,quantity,notes:raw.notes.trim()},{onConflict:'user_id,part_id,colour_key'}));
       if(authEpoch!==epoch)return;
-      inventory=inventory.filter(r=>!(r.part_id===partId&&r.colour_key===colourKey));
+      invalidatePrototypeInventory();inventory=inventory.filter(r=>!(r.part_id===partId&&r.colour_key===colourKey));
       if(quantity>0)inventory.push({part_id:partId,colour_key:colourKey,quantity,notes:raw.notes.trim()});
       inventory.sort((a,b)=>a.part_id.localeCompare(b.part_id)||a.colour_key.localeCompare(b.colour_key));renderInventory();
       q('#inventory-dialog').close();await loadPrivate(true);if(authEpoch===epoch){status('#inventory-message','Inventory saved.');status('#catalog-message','Inventory saved.');}
@@ -332,6 +335,16 @@
       return {rows:page.rows,total:Number(page.total)||0,
         truncated:Number(page.total)>100};
     },
+    // Fresh, scoped, read-only requests; no notes, account ID or unrelated stock returned.
+    async prototypeInventory(partIds){
+      if(!db||!session?.user)throw Error('Sign in to check recorded inventory.');
+      if(!Array.isArray(partIds)||!partIds.length||partIds.length>30||partIds.some(id=>typeof id!=='string'||id.length>80||!id)||new Set(partIds).size!==partIds.length)throw Error('Invalid prototype part IDs.');
+      const uid=session.user.id,epoch=prototypeInventoryEpoch;
+      const chunks=await Promise.all(partIds.map(partId=>allRows(()=>db.from('inventory').select('part_id,colour_key,quantity').eq('user_id',uid).eq('part_id',partId).order('colour_key'))));
+      if(epoch!==prototypeInventoryEpoch||uid!==session?.user?.id)throw Error('Account or inventory changed.');
+      return chunks.flat().map(r=>({part_id:r.part_id,colour_key:r.colour_key,quantity:r.quantity}));
+    },
+    subscribePrototypeInventory(fn){prototypeInventoryListeners.add(fn);return ()=>prototypeInventoryListeners.delete(fn);},
     editorColours(part){return [...(colourByPart.get(part)||[])].filter(id=>id!==-1&&id!==9999).map(id=>byColour.get(id)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));},
     editorColour(key){return colourInfo(key);},
     editorSignedIn(){return !!session?.user;},

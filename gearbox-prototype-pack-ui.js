@@ -7,9 +7,9 @@
    const main=el('details',null,'physical-measure-group'),intro=el('p','Generate a private test pack from the captured review. Includes exact part and colour keys, original provisional assembly paths, test checklist and blank measurement templates. No order, certified instructions or power testing.','note'),
      prepare=el('button','Prepare prototype test pack','button'),content=el('div');
    prepare.type='button';main.append(el('summary','Prototype testing package'),intro,prepare,content);holder.append(main);
-   let active=null,pack=null,draw=null,busy=false,exporting=false,revision=0,index=0,buttons=[];
+   let active=null,pack=null,draw=null,busy=false,exporting=false,revision=0,index=0,buttons=[],inventoryUI=null;
    function controls(){prepare.disabled=busy||exporting||!active;for(const n of buttons)n.disabled=busy||exporting||!pack;}
-   function clear(){++revision;pack=null;draw=null;exporting=false;index=0;buttons=[];content.replaceChildren();controls();}
+   function clear(){inventoryUI?.dispose();inventoryUI=null;++revision;pack=null;draw=null;exporting=false;index=0;buttons=[];content.replaceChildren();controls();}
    const file=(data,name,mime)=>downloadFile(data,name,mime),json=(data,name)=>file(JSON.stringify(data,null,2),name,'application/json');
    const name=(ext)=>'technic-prototype-'+String(pack.reference.ratio).replace(/[^0-9.]/g,'')+'-to-1.'+ext;
    function show(){
@@ -42,6 +42,7 @@
      const bom=el('details',null,'physical-measure-group');bom.append(el('summary','Required parts and quantities'));
      for(const p of pack.parts)bom.append(el('p',p.quantity+' × '+p.partId+' · '+p.name+' · '+p.colourKey,'note'));
      bom.append(el('p',pack.colourScope,'note'));content.append(bom);
+     inventoryUI=root.TechnicPrototypeInventoryUI?.create(content,{pack,downloadFile,say,hasUnattachedEdits});
      if(pack.sequence.steps.length){
        const preview=el('details',null,'physical-measure-group'),canvas=el('canvas',null,'prototype-step-canvas'),desc=el('div'),nav=el('div',null,'actions'),prev=el('button','Previous step','ghost'),next=el('button','Next step','ghost');prev.type=next.type='button';
        preview.append(el('summary','Preview provisional assembly steps'),canvas,desc,nav);nav.append(prev,next);
@@ -67,7 +68,7 @@
      show();say('Prepared the exact captured prototype test pack. Existing warnings and physical limitations remain visible.');
    }catch(e){clear();say('Cannot prepare test pack: '+e.message,true);}};
    controls();
-   return Object.freeze({set(r){if(r!==active){active=r;clear();}},busy(b){busy=b;if(b&&exporting){++revision;exporting=false;}controls();}});
+   return Object.freeze({set(r){if(r!==active){active=r;clear();}},busy(b){busy=b;inventoryUI?.busy(b);if(b&&exporting){++revision;exporting=false;}controls();}});
  }
  root.TechnicGearboxPrototypePackUI=Object.freeze({create});
 })(window);
