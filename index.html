@@ -8,7 +8,7 @@
 <main><div class="hero"><div><h1>From photo to brick design.</h1><p>Turn a car reference into an editable LEGO concept, then develop its shape and mechanical structure.</p></div></div>
 <nav class="tabs" aria-label="Design tools"><button data-tab="car-photo" aria-selected="false">Car from photo</button><button data-tab="editor" aria-selected="false">3D builder</button><button data-tab="techniques" aria-selected="false">Technique library</button><button data-tab="gears" aria-selected="true">Gear train</button><button data-tab="chassis" aria-selected="false">Chassis planner</button><button data-tab="connections" aria-selected="false">Connection lab</button><button data-tab="catalog" aria-selected="false">Parts catalogue</button><button data-tab="inventory" aria-selected="false">My inventory</button><button data-tab="saved" aria-selected="false">Saved designs</button></nav>
 <section id="car-photo" class="hidden">
-  <div class="editor-top"><div><h2>Car from photo</h2><p>Start with a clear side-on photo showing both wheels. A first compact concept, not a finished car.</p></div></div>
+  <div class="editor-top"><div><h2>Car from photo</h2><p>Start with a side view; add front and overhead views to improve proportions. A compact concept, not a finished car.</p></div></div>
   <div class="car-photo-layout">
     <article class="panel pad"><h2>1. Car reference</h2>
       <label class="field">Choose photo <input id="car-photo-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp"></label>
@@ -17,7 +17,19 @@
       <p class="note">Teal = extracted roof outline; orange = estimated wheel positions; pink = quantised brick roof.</p>
       <div class="actions"><button type="button" class="ghost" id="car-mark-wheels" disabled>Mark wheel centres on photo</button></div>
       <div class="car-fields"><label class="field">Left wheel X (px)<input id="car-wheel-left" type="number" min="0" step=".1"></label><label class="field">Right wheel X (px)<input id="car-wheel-right" type="number" min="0" step=".1"></label><label class="field">Wheel diameter (px)<input id="car-wheel-diameter" type="number" min="1" step=".1"></label></div>
-      <div class="formgrid"><label class="field">Assumed body width<select id="car-body-width"><option value="6">6 studs</option><option value="4">4 studs</option></select></label><label class="field">Preview paint<input id="car-body-colour" type="color" value="#b72e35"></label></div>
+      <div class="formgrid"><label class="field">Body width<select id="car-body-width"><option value="auto">Auto (6-stud fallback)</option><option value="4">4 studs · manual</option><option value="6">6 studs · manual</option><option value="8">8 studs · manual</option></select></label><label class="field">Preview paint<input id="car-body-colour" type="color" value="#b72e35"></label></div>
+      <details class="car-extra-views" open><summary>Improve proportions with extra views</summary>
+        <p class="note">Optional photos of the same car, taken straight-on with a plain background. Perspective views are not calibrated.</p>
+        <label class="field">Front or rear view<input type="file" id="car-front-file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" disabled></label>
+        <canvas class="car-extra-source hidden" id="car-front-source" width="1" height="1" aria-label="Front silhouette"></canvas>
+        <p class="note" id="car-front-status" role="status">No front or rear view loaded.</p>
+        <button class="ghost" type="button" id="car-front-clear" disabled>Remove front view</button>
+        <label class="field car-extra-label">Overhead view (length horizontal)<input type="file" id="car-top-file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" disabled></label>
+        <canvas class="car-extra-source hidden" id="car-top-source" width="1" height="1" aria-label="Overhead silhouette and generated width profile"></canvas>
+        <p class="note" id="car-top-status" role="status">No overhead view loaded.</p>
+        <label class="car-flip"><input type="checkbox" id="car-top-reverse" disabled> Reverse overhead direction to match the side photo</label>
+        <button class="ghost" type="button" id="car-top-clear" disabled>Remove overhead view</button>
+      </details>
       <details><summary>Background extraction settings</summary><label class="field">Background difference threshold<input id="car-photo-tolerance" type="number" min="20" max="120" value="55"></label><button type="button" class="ghost" id="car-photo-reanalyse" disabled>Reanalyse photo</button></details>
       <button type="button" class="button" id="car-photo-generate" disabled>Generate brick concept</button>
       <p id="car-photo-status" class="note" role="status" aria-live="polite">Choose a side-on car photo to begin.</p>
@@ -25,11 +37,11 @@
     <div class="results">
       <article class="panel"><div class="diagram-header"><h2>2. Brick-built concept</h2><span class="badge warn">Concept only</span></div>
         <div class="car-model-stage"><canvas id="car-photo-model" aria-label="3D brick vehicle concept"></canvas><div id="car-model-empty" class="editor-empty">Your generated 3D concept will appear here.</div></div>
-        <div class="car-camera actions"><button class="ghost" id="car-view-iso">3D</button><button class="ghost" id="car-view-profile">Side</button><button class="ghost" id="car-view-top">Top</button><button class="ghost" id="car-view-fit">Fit</button></div>
+        <div class="car-camera actions"><button class="ghost" id="car-view-iso">3D</button><button class="ghost" id="car-view-profile">Side</button><button class="ghost" id="car-view-front">End</button><button class="ghost" id="car-view-top">Top</button><button class="ghost" id="car-view-fit">Fit</button></div>
         <div class="car-camera actions"><button class="button" id="car-photo-open" type="button" disabled>Open in 3D builder</button><button class="ghost" id="car-photo-save" type="button" disabled>Download design JSON</button></div>
       </article>
       <div id="car-photo-metrics" class="metrics"></div>
-      <article class="panel pad"><h2>3. Shape and connection review</h2><div id="car-photo-review"><p class="note">The source image provides a side silhouette only. The unseen width and underside are assumptions, and steering, suspension and body panel details are not generated yet.</p></div></article>
+      <article class="panel pad"><h2>3. Shape and connection review</h2><div id="car-photo-review"><p class="note">Use a side photo, with optional front and overhead photos of the same car. Unseen surfaces, steering, suspension and detailed body panels are not reconstructed yet.</p></div></article>
     </div>
   </div>
 </section>

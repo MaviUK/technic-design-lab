@@ -27,7 +27,7 @@ const a=Core.analyse(fixture({wheels:false}));assert.equal(a.wheels,null);assert
 assert.throws(()=>Core.analyse(fixture({clipped:true})),/clipped/);
 assert.throws(()=>Core.analyse(fixture({clutter:true})),/varied/);
 assert.throws(()=>Core.generate(p,{leftX:75,rightX:80,diameter:44}),/inconsistent/);
-assert.throws(()=>Core.generate(p,p.wheels,{bodyWidth:8}),/body width/);
+assert.throws(()=>Core.generate(p,p.wheels,{bodyWidth:10}),/body width/);
 assert.throws(()=>Core.analyse(fixture(),{tolerance:200}),/sensitivity/);
 const altered=Core.generate(p,{leftX:80,rightX:240,diameter:44,method:'manual'},{bodyWidth:6,colour:[3,4,5]});
 assert.equal(altered.source.wheels.method,'manual');assert.deepEqual(altered.assumptions.colourPreviewOnly,[3,4,5]);assert.notEqual(altered.dimensions.wheelbaseStuds,designs[0].dimensions.wheelbaseStuds);

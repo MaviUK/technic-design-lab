@@ -1,12 +1,13 @@
-/* Original photo-to-brick concept: local, side-view silhouette only. */
+/* Original photo-to-brick concept: local side and optional orthogonal silhouettes. */
 (function(root,factory){
  const local=typeof module==='object'&&module.exports,api=factory(local?require('./editor-model'):root.TechnicEditorModel,local?require('./connections'):root.TechnicConnections);
  if(local)module.exports=api;else root.TechnicCarPhoto=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(M,C){
  'use strict';
  const clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),median=a=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)];},dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),round=n=>Math.round(n*100)/100;
- const scope='Original compact side-profile concept. The photograph does not establish depth, unseen surfaces, actual dimensions, panel geometry, colour availability, steering, suspension, drive, axle retention or real buildability.';
- function analyse(image,{tolerance=55}={}){
+ const scope='Original compact brick concept. Orthogonal silhouettes constrain visible proportions only; they do not recover unseen surfaces, exact dimensions, panel geometry, colour availability, steering, suspension, drive, axle retention or real buildability.';
+ function analyse(image,{tolerance=55,view='side'}={}){
+   if(!['side','front','top'].includes(view))throw Error('Choose a supported reference view.');
    const {width:w,height:h,data:d}=image||{};
    if(!Number.isInteger(w)||!Number.isInteger(h)||w<40||h<30||w>900||h>900||!d||d.length!==w*h*4)throw Error('Use a valid image with at least 40 × 30 pixels.');
    if(!Number.isFinite(tolerance)||tolerance<20||tolerance>120)throw Error('Background sensitivity must be 20–120.');
@@ -15,7 +16,7 @@
    for(let y=1;y<h-1;y+=Math.max(1,Math.floor(h/150)))border.push(y*w,y*w+w-1);
    const transparent=border.filter(i=>d[i*4+3]<32).length/border.length>.8;
    const bg=[0,1,2].map(c=>median(border.map(i=>d[i*4+c])));
-   if(!transparent&&border.filter(i=>d[i*4+3]>=32&&dist(pix(i),bg)<tolerance).length/border.length<.85)throw Error('The background is too varied. Use a cropped side-on car on a plain background or a transparent cutout.');
+   if(!transparent&&border.filter(i=>d[i*4+3]>=32&&dist(pix(i),bg)<tolerance).length/border.length<.85)throw Error('The background is too varied. Use an entire orthogonal car view on a plain background or a transparent cutout.');
    const mask=new Uint8Array(w*h);
    for(let i=0;i<mask.length;i++)if(d[i*4+3]>=32&&(transparent||dist(pix(i),bg)>=tolerance))mask[i]=1;
    // Largest 4-connected foreground object. Do not mistake a cluttered or clipped scene for a confident car.
@@ -28,11 +29,19 @@
      }
      foreground+=end;if(end>best.length)best=Array.from(queue.subarray(0,end));
    }
-   if(best.length<w*h*.025||best.length> w*h*.85||best.length<foreground*.72)throw Error('A single clear foreground silhouette could not be isolated. Try a plain-background side view.');
+   if(best.length<w*h*.025||best.length> w*h*.85||best.length<foreground*.72)throw Error('A single clear foreground silhouette could not be isolated. Try a plain-background reference.');
    let l=w,r=0,t=h,b=0;const upper=Array(w).fill(h),lower=Array(w).fill(-1);
    for(const i of best){const x=i%w,y=Math.floor(i/w);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);upper[x]=Math.min(upper[x],y);lower[x]=Math.max(lower[x],y);}
    const bw=r-l+1,bh=b-t+1;
-   if(l<1||r>w-2||t<1||b>h-2||bw/bh<1.6||bw/bh>6||bw<32)throw Error('The silhouette is clipped or has unsuitable side-view proportions. Leave a margin around the whole car.');
+   const ratio=bw/bh,range=view==='front'?[.85,3.4]:view==='top'?[1.35,6]:[1.6,6];
+   if(l<1||r>w-2||t<1||b>h-2||ratio<range[0]||ratio>range[1]||bw<32)throw Error('The silhouette is clipped or has unsuitable '+view+'-view proportions. Leave a margin around the whole car.');
+   if(view!=='side'){
+     const columns=upper.slice(l,r+1).map((y,i)=>({min:y-t,max:lower[l+i]-t})),
+       rows=Array.from({length:bh},()=>({min:bw,max:-1}));
+     for(const i of best){const x=i%w-l,y=Math.floor(i/w)-t;rows[y].min=Math.min(rows[y].min,x);rows[y].max=Math.max(rows[y].max,x);}
+     if(columns.some(c=>c.min<0||c.max<c.min||c.max>=bh)||rows.some(c=>c.max<c.min))throw Error('This reference has incomplete silhouette slices.');
+     return {schema:'technic-car-orthogonal-photo-v1',view,imageSize:[w,h],bounds:{left:l,right:r,top:t,bottom:b,width:bw,height:bh},columns,rows,scope};
+   }
    const top=upper.slice(l,r+1),bottom=lower.slice(l,r+1),deep=Math.max(2,bh*.12),runs=[];
    let start=-1;
    for(let j=0;j<=bw;j++){
@@ -58,10 +67,39 @@
    if(w.leftX<b.left||w.rightX>b.right||span<b.width*.35||span>b.width*.92||w.diameter<b.width*.085||w.diameter>b.width*.36||w.leftX-w.diameter/2<b.left-3||w.rightX+w.diameter/2>b.right+3)throw Error('Wheel centres or diameter are inconsistent with the extracted silhouette.');
  };
  const plates={8:'3034',10:'3832',12:'2445',16:'4282'},lengths=[12,16,18,20,22,24];
- function generate(profile,wheels,{bodyWidth=6,colour=profile?.colour}={}){
+ // Each additional reference is independently scaled to the side view. No perspective
+ // correction or feature correspondence is inferred; disagreement remains explicit.
+ function proportions(profile,wheels,{frontView=null,topView=null,topReverse=false}={}){
+   validWheels(profile,wheels);
+   for(const [view,ref] of [['front',frontView],['top',topView]])if(ref&&(ref.schema!=='technic-car-orthogonal-photo-v1'||ref.view!==view||!ref.bounds||!Number.isFinite(ref.bounds.width)||!Number.isFinite(ref.bounds.height)||ref.bounds.width<1||ref.bounds.height<1||!Array.isArray(ref.columns)||ref.columns.length!==ref.bounds.width||!Array.isArray(ref.rows)||ref.rows.length!==ref.bounds.height))throw Error('Invalid '+view+' reference.');
+   const box=profile.bounds,ideal=box.width/wheels.diameter*3,length=lengths.reduce((a,b)=>Math.abs(b-ideal)<Math.abs(a-ideal)?b:a);
+   const sideHeight=box.height/box.width*length,frontWidth=frontView?frontView.bounds.width/frontView.bounds.height*sideHeight:null,
+     topWidth=topView?topView.bounds.height/topView.bounds.width*length:null,
+     disagreement=frontWidth!==null&&topWidth!==null?Math.abs(frontWidth-topWidth)/Math.max(frontWidth,topWidth):null,
+     agree=disagreement===null||disagreement<=.22;
+   const candidates=[4,6,8],overallTarget=topWidth!==null&&frontWidth!==null?(topWidth+frontWidth)/2:topWidth??frontWidth;
+   let sourceWidths=null;
+   if(topView){
+     const {columns,bounds:b}=topView,ordered=topReverse?columns.slice().reverse():columns;
+     sourceWidths=Array.from({length:length/2},(_,j)=>{
+       const a=Math.floor(j*2*b.width/length),end=Math.min(b.width,Math.ceil((j*2+2)*b.width/length));
+       return round(median(ordered.slice(a,end).map(r=>r.max-r.min+1))*length/b.width);
+     });
+   }
+   // Use the overall wheel envelope (body width plus 3.75 studs on this
+   // compact chassis). Body/tyre distinction cannot be inferred from silhouettes.
+   const chosen=overallTarget===null?6:candidates.reduce((a,b)=>Math.abs(b+3.75-overallTarget)<Math.abs(a+3.75-overallTarget)?b:a);
+   return {length,sideHeightStuds:round(sideHeight),frontOverallWidthStuds:frontWidth===null?null:round(frontWidth),topOverallWidthStuds:topWidth===null?null:round(topWidth),
+     disagreementFraction:disagreement===null?null:round(disagreement),consistent:agree,automaticWidth:agree?chosen:null,
+     sourceWidths,topReverse:!!topView&&!!topReverse,method:'dimensionless orthogonal silhouette ratios, not calibrated 3D reconstruction'};
+ }
+ function generate(profile,wheels,{bodyWidth=6,colour=profile?.colour,frontView=null,topView=null,topReverse=false}={}){
    if(profile?.schema!=='technic-car-side-photo-v1'||!profile.bounds||!Array.isArray(profile.top)||profile.top.length!==profile.bounds.width)throw Error('Analyse a car photo first.');
    validWheels(profile,wheels);
-   if(![4,6].includes(bodyWidth))throw Error('Select a 4- or 6-stud assumed body width.');
+   const multi=!!(frontView||topView),prop=proportions(profile,wheels,{frontView,topView,topReverse}),automatic=bodyWidth==='auto';
+   if(automatic&&!prop.consistent)throw Error('Front and top reference widths disagree by more than 22%. Check the view angles or select a manual width.');
+   bodyWidth=automatic?prop.automaticWidth:bodyWidth;
+   if(![4,6,8].includes(bodyWidth))throw Error('Select a 4-, 6- or 8-stud body width.');
    if(!Array.isArray(colour)||colour.length!==3||colour.some(n=>!Number.isInteger(n)||n<0||n>255))throw Error('Invalid colour swatch.');
    const box=profile.bounds,ideal=box.width/wheels.diameter*3,length=lengths.reduce((a,b)=>Math.abs(b-ideal)<Math.abs(a-ideal)?b:a),
      pxPerStud=box.width/length,front=clamp(Math.round((wheels.leftX-box.left)/pxPerStud-.5),2,length-4),rear=clamp(Math.round((wheels.rightX-box.left)/pxPerStud-.5),front+4,length-3);
@@ -69,19 +107,33 @@
    const placements=[],add=(id,part,position,axis=[0,0,1],along=[1,0,0])=>placements.push({id,part,position,axis,along,colour_key:'unspecified'}),
     z=i=>i-(bodyWidth-1)/2;
    // 24 × 14 mm tyre/rim pair already represented in the existing nominal catalogue.
-   const shaft=bodyWidth===6?'3737':'3707',rimZ=bodyWidth/2+1;
+   // A narrower continuous deck lets the end body courses taper in top view.
+   const deckWidth=topView?bodyWidth-2:bodyWidth,deckOffset=(bodyWidth-deckWidth)/2;
+   const shaft={4:'3707',6:'3737',8:'3708'}[bodyWidth],rimZ=bodyWidth/2+1;
    for(const [i,x] of [front,rear].entries()){
      add('axle-'+i,shaft,[x,1.5,0]);
      for(const side of [-1,1]){
-       add('bearing-'+i+'-'+side,'32000',[x,1.5,side*(bodyWidth-1)/2]);
+       add('bearing-'+i+'-'+side,'32000',[x,1.5,side*(deckWidth-1)/2]);
        add('rim-'+i+'-'+side,'55982',[x,1.5,side*rimZ]);add('tyre-'+i+'-'+side,'30648',[x,1.5,side*rimZ]);
      }
    }
    // Continuous nominal deck, with staggered plate joints where multiple plates are needed.
    const splits={12:[12],16:[16],18:[8,10],20:[8,12],22:[10,12],24:[8,16]}[length];
-   for(let k=0;k<bodyWidth;k+=2){
-     let pos=0;const spans=k%4?splits.slice().reverse():splits;
+   for(let k=deckOffset;k<deckOffset+deckWidth;k+=2){
+     let pos=0;const spans=(k-deckOffset)%4?splits.slice().reverse():splits;
      for(const n of spans){add('deck-'+k+'-'+pos,plates[n],[pos,2.4,z(k)]);pos+=n;}
+     if(topView&&spans.length>1){
+       const seam=spans[0],row=k===deckOffset?k+1:k,zz=z(row);
+       // Stitch the two plate sections underneath rather than flattening the
+       // visible roof. If the very narrow deck already has an adjacent bearing,
+       // reuse or move it around the seam without moving the axle centre.
+       const bearing=placements.find(p=>p.id.startsWith('bearing-')&&p.position[2]===zz&&[seam-2,seam-1,seam].includes(p.position[0]));
+       if(bearing){
+         const axleX=bearing.position[0];
+         if(axleX>=seam-1)bearing.position[0]=seam-1;
+         else{bearing.position[0]=seam-3;add('deck-stitch-'+k,'32000',[seam-1,1.5,zz]);}
+       }else add('deck-stitch-'+k,'32000',[seam-1,1.5,zz]);
+     }
    }
    // Quantise the top contour into paired stud columns. Roof tiers narrow symmetrically.
    // Every added brick is an existing Technic 1×2 nominal part; no custom voxels.
@@ -93,25 +145,59 @@
      const target=(box.bottom-median(valid))/pxPerStud;
      tiers.push(clamp(Math.round((target-2.4)/1.2),1,4));
    }
-   // Keep within editor limit; cap tallest tier only if necessary.
-   const estimate=()=>placements.length+tiers.reduce((n,t)=>n+bodyWidth+(Math.max(0,t-1))*(bodyWidth-2),0);
+   // The overhead contour constrains actual first-course width at each station.
+   // A narrow continuous deck is retained; the outer transverse bricks always
+   // overlap a supporting stud. All upper courses stay within the course below.
+   const courseWidths=tiers.map((_,j)=>{
+     if(!prop.sourceWidths)return bodyWidth;
+     const target=prop.sourceWidths[j];
+     return target<bodyWidth-1?deckWidth:bodyWidth;
+   });
+   // Keep a transverse connection across every deck strip. When every measured
+   // station is narrower than the selected body width, use one bridging station
+   // near the centre and expose the shape trade-off in the width diagnostics.
+   if(topView&&!courseWidths.includes(bodyWidth))courseWidths[Math.floor(courseWidths.length/2)]=bodyWidth;
+   let roofWidth=bodyWidth-2;
+   if(frontView){
+     // The upper part of the front silhouette suggests a narrower cabin;
+     // use the side-derived height scale, never mistake an outline for a true surface.
+     const rows=frontView.rows,range=rows.slice(Math.floor(rows.length*.12),Math.max(1,Math.ceil(rows.length*.35))),
+       estimate=median(range.map(r=>r.max-r.min+1))*prop.sideHeightStuds/frontView.bounds.height;
+     roofWidth=clamp(Math.round(estimate/2)*2,2,bodyWidth-2);
+   }
+   const widths=(j,layer)=>layer===0?courseWidths[j]:Math.min(courseWidths[j],roofWidth);
+   const keepTiers=tiers.slice(),estimate=()=>placements.length+tiers.reduce((n,t,j)=>n+Array.from({length:t},(_,k)=>widths(j,k)).reduce((a,b)=>a+b,0),0);
    while(estimate()>M.MAX){const max=Math.max(...tiers);if(max<=1)throw Error('The concept exceeds the editor limit.');for(let i=0;i<tiers.length;i++)if(tiers[i]===max)tiers[i]--;}
    for(let j=0;j<tiers.length;j++){
      const x=j*2;
      for(let layer=0;layer<tiers[j];layer++){
-       const y=Math.round((3.1+layer*1.2)*10)/10;
-       // Full-width first course, narrower upper courses. Transverse bricks bridge
-       // deck strips while outer longitudinal bricks carry the side silhouette.
-       if(layer===0){
-         for(const k of [0,bodyWidth-1])add('body-'+j+'-'+layer+'-side-'+k,'32000',[x,y,z(k)]);
+       const y=Math.round((3.1+layer*1.2)*10)/10,w=widths(j,layer),off=(bodyWidth-w)/2;
+       if(topView){
+         // Full transverse 2-stud bricks at each station: every overhanging end
+         // brick shares one stud with the deck or the supporting course.
+         for(let k=off;k<off+w;k+=2)for(let dx=0;dx<2;dx++)add('body-'+j+'-'+layer+'-'+k+'-'+dx,'32000',[x+dx,y,z(k)],[-1,0,0],[0,0,1]);
+       }else{
+         if(layer===0)for(const k of [0,bodyWidth-1])add('body-'+j+'-'+layer+'-side-'+k,'32000',[x,y,z(k)]);
+         const inner=layer===0?bodyWidth-2:w,first=(bodyWidth-inner)/2;
+         for(let k=first;k<first+inner;k+=2)for(let dx=0;dx<2;dx++)add('body-'+j+'-'+layer+'-'+k+'-'+dx,'32000',[x+dx,y,z(k)],[-1,0,0],[0,0,1]);
        }
-       for(let k=1;k<bodyWidth-1;k+=2)for(let dx=0;dx<2;dx++)add('body-'+j+'-'+layer+'-'+k+'-'+dx,'32000',[x+dx,y,z(k)],[-1,0,0],[0,0,1]);
      }
    }
    const clean=M.validate(placements),validation=C.validateAssembly(clean);
    const original=tiers.map((n,i)=>{const a=Math.floor(i*2*pxPerStud),b=Math.min(box.width,Math.ceil((i*2+2)*pxPerStud));return round((box.bottom-median(profile.top.slice(a,b)))/pxPerStud);}),
      quantised=tiers.map(n=>round(2.4+n*1.2)),meanError=round(original.reduce((n,v,i)=>n+Math.abs(v-quantised[i]),0)/tiers.length);
-   return {schema:'technic-car-side-concept-v1',source:{imageSize:profile.imageSize,bounds:{...box},wheels:{...wheels},sourceColour:profile.colour.slice(),method:'foreground silhouette and estimated side-view wheel landmarks'},assumptions:{bodyWidthStuds:bodyWidth,depth:'assumed symmetric; not recovered from photo',wheelDiameterStuds:3,colourPreviewOnly:colour.slice()},dimensions:{lengthStuds:length,widthStuds:bodyWidth,wheelbaseStuds:rear-front,heightStuds:Math.max(...quantised),sourceWheelDiameterStuds:round(wheels.diameter/pxPerStud),sourceWheelbaseStuds:round((wheels.rightX-wheels.leftX)/pxPerStud)},profile:{sourceTopStuds:original,brickTopStuds:quantised,meanAbsoluteHeightDifferenceStuds:meanError},placements:clean,bom:M.bom(clean),validation,scope,physicalFitCertified:false,buildabilityPromoted:false};
+   const actualOverall=bodyWidth+3.75,planWidths=courseWidths.map((w,j)=>{
+     const x=j*2+.5;
+     return [front,rear].some(a=>Math.abs(a-x)<1.5+1e-8)?actualOverall:w;
+   }),planError=prop.sourceWidths?round(prop.sourceWidths.reduce((n,w,j)=>n+Math.abs(w-planWidths[j]),0)/planWidths.length):null;
+   const warnings=[];
+   if(!prop.consistent)warnings.push('Front and top silhouettes disagree; manual body width used, not a fused measurement.');
+   if(prop.frontOverallWidthStuds!==null&&Math.abs(actualOverall-prop.frontOverallWidthStuds)>1)warnings.push('The compact wheel envelope differs from the front-view width by more than one stud.');
+   if(prop.topOverallWidthStuds!==null&&Math.abs(actualOverall-prop.topOverallWidthStuds)>1)warnings.push('The compact wheel envelope differs from the top-view width by more than one stud.');
+   if(keepTiers.some((n,i)=>n!==tiers[i]))warnings.push('Roof tiers reduced to respect the 250-part editor limit.');
+   if(topView&&courseWidths.every(w=>w===bodyWidth))warnings.push('Top-view contour did not justify a narrower course on the available grid.');
+   const refMetadata=r=>r?{imageSize:r.imageSize.slice(),bounds:{...r.bounds},view:r.view}:null;
+   return {schema:'technic-car-side-concept-v1',source:{imageSize:profile.imageSize,bounds:{...box},wheels:{...wheels},sourceColour:profile.colour.slice(),method:multi?'side landmarks with additional orthogonal silhouette constraints':'foreground silhouette and estimated side-view wheel landmarks',frontView:refMetadata(frontView),topView:refMetadata(topView)},assumptions:{bodyWidthStuds:bodyWidth,deckWidthStuds:deckWidth,depth:multi?'symmetric orthogonal silhouette approximation; no calibrated depth':'assumed symmetric; not recovered from photo',wheelDiameterStuds:3,colourPreviewOnly:colour.slice(),widthMethod:automatic?'automatic width grid from silhouette ratios (or 6-stud fallback without an additional view)':'manual body width',roofWidthStuds:roofWidth},dimensions:{lengthStuds:length,widthStuds:bodyWidth,overallWidthStuds:actualOverall,wheelbaseStuds:rear-front,heightStuds:Math.max(...quantised),sourceWheelDiameterStuds:round(wheels.diameter/pxPerStud),sourceWheelbaseStuds:round((wheels.rightX-wheels.leftX)/pxPerStud)},profile:{sourceTopStuds:original,brickTopStuds:quantised,meanAbsoluteHeightDifferenceStuds:meanError,orthogonal:prop,bodyCourseWidthsStuds:courseWidths,brickPlanWidthsStuds:planWidths,meanAbsolutePlanWidthDifferenceStuds:planError,warnings},placements:clean,bom:M.bom(clean),validation,scope,physicalFitCertified:false,buildabilityPromoted:false};
  }
- return Object.freeze({analyse,generate});
+ return Object.freeze({analyse,proportions,generate});
 });

@@ -5,11 +5,61 @@
  const q=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const file=q('car-photo-file'),image=q('car-photo-source'),model=q('car-photo-model'),status=q('car-photo-status'),metrics=q('car-photo-metrics'),report=q('car-photo-review'),generate=q('car-photo-generate'),open=q('car-photo-open'),save=q('car-photo-save'),left=q('car-wheel-left'),right=q('car-wheel-right'),diameter=q('car-wheel-diameter'),bodyWidth=q('car-body-width'),colour=q('car-body-colour'),tolerance=q('car-photo-tolerance');
  let pixels=null,profile=null,concept=null,revision=0,renderer=null,manual=false,mark=null;
+ const reverse=q('car-top-reverse'),refs=Object.fromEntries(['front','top'].map(k=>[k,{key:k,revision:0,state:'empty',pixels:null,profile:null,file:q('car-'+k+'-file'),canvas:q('car-'+k+'-source'),message:q('car-'+k+'-status'),clear:q('car-'+k+'-clear')}]));
+ const blocked=()=>Object.values(refs).some(r=>r.state==='loading'||r.state==='invalid');
  const say=(s,error=false)=>{status.textContent=s;status.classList.toggle('error',error);};
  const rgbHex=c=>'#'+c.map(x=>x.toString(16).padStart(2,'0')).join(''),rgbArray=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
  const W=()=>({leftX:left.value===''?NaN:Number(left.value),rightX:right.value===''?NaN:Number(right.value),diameter:diameter.value===''?NaN:Number(diameter.value),method:manual?'user-corrected wheel landmarks':'bottom-contour estimate'});
- function controls(){generate.disabled=!profile;open.disabled=save.disabled=!concept;q('car-mark-wheels').disabled=!profile;q('car-photo-reanalyse').disabled=!pixels;}
- function discard(){concept=null;metrics.replaceChildren();report.replaceChildren();renderer?.setScene([],null,()=>[.5,.5,.5]);q('car-model-empty').classList.remove('hidden');controls();}
+ function controls(){generate.disabled=!profile||blocked();open.disabled=save.disabled=!concept||blocked();q('car-mark-wheels').disabled=!profile;q('car-photo-reanalyse').disabled=!pixels;for(const r of Object.values(refs)){r.file.disabled=!profile;r.clear.disabled=r.state==='empty';}reverse.disabled=refs.top.state!=='ready';}
+ function discard(){concept=null;metrics.replaceChildren();report.replaceChildren();renderer?.setScene([],null,()=>[.5,.5,.5]);q('car-model-empty').classList.remove('hidden');for(const r of Object.values(refs))paintRef(r);controls();}
+ async function localPixels(f){
+   if(!/^image\/(jpeg|png|webp|avif|gif|bmp)$/i.test(f.type)||f.size>15*1024*1024)throw Error('Choose a JPEG, PNG, WebP or other supported raster image up to 15 MB.');
+   const url=URL.createObjectURL(f);
+   try{
+     const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('This image could not be decoded.'));img.src=url;});
+     const iw=img.naturalWidth,ih=img.naturalHeight;
+     if(!iw||!ih||iw*ih>40e6)throw Error('Use an image with at most 40 million pixels.');
+     const scale=Math.min(1,800/Math.max(iw,ih)),canvas=document.createElement('canvas');canvas.width=Math.round(iw*scale);canvas.height=Math.round(ih*scale);
+     const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,canvas.width,canvas.height);return ctx.getImageData(0,0,canvas.width,canvas.height);
+   }finally{URL.revokeObjectURL(url);}
+ }
+ function refMessage(r,text,error=false){r.message.textContent=text;r.message.classList.toggle('error',error);}
+ function clearRef(r,resetInput=true){
+   r.revision++;r.state='empty';r.profile=r.pixels=null;if(resetInput)r.file.value='';r.canvas.classList.add('hidden');refMessage(r,'No '+(r.key==='top'?'overhead':'front or rear')+' view loaded.');if(r.key==='top')reverse.checked=false;
+ }
+ function paintRef(r){
+   if(!r.pixels)return;const c=r.canvas,ctx=c.getContext('2d');c.width=r.pixels.width;c.height=r.pixels.height;ctx.putImageData(r.pixels,0,0);c.classList.remove('hidden');
+   if(!r.profile)return;
+   const p=r.profile,b=p.bounds;ctx.strokeStyle='#16b6b1';ctx.lineWidth=Math.max(1.5,r.pixels.width/400);ctx.strokeRect(b.left,b.top,b.width,b.height);
+   for(const k of ['min','max']){
+     ctx.beginPath();
+     p.columns.forEach((v,i)=>{const x=b.left+i,y=b.top+v[k];if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+   }
+   if(r.key==='top'&&concept){
+     const values=concept.profile.brickPlanWidthsStuds.slice();if(reverse.checked)values.reverse();
+     const s=b.width/concept.dimensions.lengthStuds,mid=b.top+(b.height-1)/2;
+     ctx.strokeStyle='#ec59db';
+     for(const side of [-1,1]){ctx.beginPath();values.forEach((v,i)=>{const x=b.left+2*i*s,y=mid+side*v*s/2;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);ctx.lineTo(x+2*s,y);});ctx.stroke();}
+   }
+ }
+ function analyseRef(r){
+   if(!r.pixels)return;
+   try{r.profile=Core.analyse(r.pixels,{view:r.key,tolerance:Number(tolerance.value)});r.state='ready';refMessage(r,r.key==='top'?'Overhead outline extracted. Teal = source; pink = generated width profile.':'Front outline extracted; width estimated relative to total height.');}
+   catch(e){r.state='invalid';r.profile=null;refMessage(r,e.message+' Remove or replace this reference.',true);}
+   paintRef(r);
+ }
+ for(const r of Object.values(refs)){
+   r.file.onchange=async()=>{
+     const f=r.file.files?.[0];clearRef(r,false);discard();
+     if(!f){build();return;}
+     const ticket=++r.revision;r.state='loading';refMessage(r,'Reading locally…');controls();
+     try{const imagePixels=await localPixels(f);if(ticket!==r.revision)return;r.pixels=imagePixels;analyseRef(r);}
+     catch(e){if(ticket!==r.revision)return;r.state='invalid';refMessage(r,e.message+' Remove or replace this reference.',true);}
+     if(ticket===r.revision)build();
+   };
+   r.clear.onclick=()=>{clearRef(r);discard();build();};
+ }
+ reverse.onchange=()=>build();
  function paint(){
    if(!pixels)return;const ctx=image.getContext('2d');image.width=pixels.width;image.height=pixels.height;ctx.putImageData(pixels,0,0);
    if(!profile)return;const b=profile.bounds,sw=Math.max(1.5,pixels.width/400);
@@ -29,11 +79,17 @@
  }
  function show(){
    const d=concept.dimensions,v=concept.validation;
-   for(const [label,value] of [['Length',d.lengthStuds+' studs'],['Wheelbase',d.wheelbaseStuds+' studs'],['Parts',concept.placements.length],['Body width (assumed)',d.widthStuds+' studs']]){
+   for(const [label,value] of [['Length',d.lengthStuds+' studs'],['Wheelbase',d.wheelbaseStuds+' studs'],['Parts',concept.placements.length],['Overall width',d.overallWidthStuds+' studs']]){
      const box=el('div',null,'metric');box.append(el('small',label),el('b',String(value)));metrics.append(box);
    }
    report.append(el('strong',v.ok?'Nominal connections and envelopes pass':'Nominal geometry needs revision',v.ok?null:'error'),el('p',v.components.length+' connected group'+(v.components.length===1?'':'s')+' · '+v.issues.length+' nominal warnings. Not a physical build test.','note'));
    report.append(el('p','Mean top-profile height difference: '+concept.profile.meanAbsoluteHeightDifferenceStuds+' studs. Source wheelbase '+d.sourceWheelbaseStuds+' studs; quantised '+d.wheelbaseStuds+' studs. This is a side-profile diagnostic, not a likeness percentage.','note'));
+   const orth=concept.profile.orthogonal;
+   report.append(el('p','Body '+d.widthStuds+' studs; deck '+concept.assumptions.deckWidthStuds+' studs; '+concept.assumptions.widthMethod+'.','note'));
+   if(orth.frontOverallWidthStuds!==null)report.append(el('p','Front reference estimated overall width: '+orth.frontOverallWidthStuds+' studs.','note'));
+   if(orth.topOverallWidthStuds!==null)report.append(el('p','Overhead reference estimated overall width: '+orth.topOverallWidthStuds+' studs; mean sampled plan-width difference '+concept.profile.meanAbsolutePlanWidthDifferenceStuds+' studs.','note'));
+   if(orth.disagreementFraction!==null)report.append(el('p','Front/overhead width difference: '+Math.round(orth.disagreementFraction*100)+'% of the larger estimate. Not a confidence score.','note'));
+   for(const w of concept.profile.warnings)report.append(el('p',w,'error'));
    for(const issue of v.issues.slice(0,8))report.append(el('p',issue.message,'error'));
    if(v.issues.length>8)report.append(el('p','More warnings in the downloadable design JSON.','note'));
    report.append(el('p',concept.scope+' The sampled colour is for the preview only; parts keep unspecified catalogue colours.','note'));
@@ -48,30 +104,26 @@
  }
  function build(){
    discard();if(!profile)return;
-   try{concept=Core.generate(profile,W(),{bodyWidth:Number(bodyWidth.value),colour:rgbArray(colour.value)});show();say(manual?'Updated the original brick concept using your corrected landmarks.':'Created a first brick concept from the estimated side profile. Check the orange wheel markers and adjust if needed.');}
-   catch(e){say(e.message,true);}paint();controls();
+   if(blocked()){say('An additional reference is loading or invalid. Wait, replace or remove it before generating.',true);paint();for(const r of Object.values(refs))paintRef(r);controls();return;}
+   try{concept=Core.generate(profile,W(),{bodyWidth:bodyWidth.value==='auto'?'auto':Number(bodyWidth.value),colour:rgbArray(colour.value),frontView:refs.front.profile,topView:refs.top.profile,topReverse:reverse.checked});show();say(manual?'Updated the original brick concept using your corrected landmarks.':'Created a brick concept from the available silhouette references. Check the orange wheel markers and adjust if needed.');}
+   catch(e){say(e.message,true);}paint();for(const r of Object.values(refs))paintRef(r);controls();
  }
  function analyse(){
    discard();profile=null;manual=false;mark=null;marking=false;q('car-mark-wheels').textContent='Mark wheel centres on photo';setFields(null);
    if(!pixels){controls();return;}
-   try{profile=Core.analyse(pixels,{tolerance:Number(tolerance.value)});colour.value=rgbHex(profile.colour);setFields(profile.wheels);
+   try{profile=Core.analyse(pixels,{tolerance:Number(tolerance.value)});colour.value=rgbHex(profile.colour);setFields(profile.wheels);for(const r of Object.values(refs))if(r.pixels)analyseRef(r);
      if(profile.wheels)build();else say('Side profile extracted. Wheel positions could not be estimated reliably. Mark both wheel centres or enter their pixel coordinates.');}
    catch(e){say(e.message,true);}paint();controls();
  }
  file.onchange=async()=>{
-   const ticket=++revision,f=file.files?.[0];pixels=null;profile=null;manual=false;mark=null;marking=false;q('car-mark-wheels').textContent='Mark wheel centres on photo';setFields(null);discard();image.width=image.height=1;image.classList.add('hidden');controls();
+   const ticket=++revision,f=file.files?.[0];pixels=null;profile=null;manual=false;mark=null;marking=false;q('car-mark-wheels').textContent='Mark wheel centres on photo';setFields(null);
+   for(const r of Object.values(refs))clearRef(r);discard();image.width=image.height=1;image.classList.add('hidden');controls();
    if(!f){say('Choose a side-on car photo to begin.');return;}
-   if(!/^image\/(jpeg|png|webp|avif|gif|bmp)$/i.test(f.type)||f.size>15*1024*1024){say('Choose a JPEG, PNG, WebP or other supported raster image up to 15 MB.',true);return;}
-   say('Reading your photo locally…');const url=URL.createObjectURL(f);
+   say('Reading your photo locally…');
    try{
-     const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('This image could not be decoded.'));img.src=url;});
-     if(ticket!==revision)return;
-     const iw=img.naturalWidth,ih=img.naturalHeight;
-     if(!iw||!ih||iw*ih>40e6)throw Error('Use an image with at most 40 million pixels.');
-     const scale=Math.min(1,800/Math.max(iw,ih)),canvas=document.createElement('canvas');canvas.width=Math.round(iw*scale);canvas.height=Math.round(ih*scale);
-     const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,canvas.width,canvas.height);pixels=ctx.getImageData(0,0,canvas.width,canvas.height);image.classList.remove('hidden');analyse();
+     const imagePixels=await localPixels(f);if(ticket!==revision)return;
+     pixels=imagePixels;image.classList.remove('hidden');analyse();
    }catch(e){if(ticket===revision){pixels=null;profile=null;discard();say(e.message,true);}}
-   finally{URL.revokeObjectURL(url);}
  };
  let marking=false;
  q('car-mark-wheels').onclick=()=>{if(!profile)return;marking=true;mark=null;manual=true;discard();say('Click the centre of the left visible wheel, then the centre of the right wheel.');paint();};
@@ -86,7 +138,7 @@
  q('car-photo-reanalyse').onclick=analyse;generate.onclick=build;
  open.onclick=()=>{if(!concept)return;if(!root.confirm('Open this concept in the 3D builder? The current assembly can be restored with Undo. Preview paint is not assigned to catalogue colours.'))return;root.TechnicEditor.loadTechnique(concept.placements);document.querySelector('[data-tab="editor"]').click();};
  save.onclick=()=>{if(concept)root.download('car-photo-brick-concept.json',JSON.stringify(concept,null,2),'application/json');};
- for(const [id,view] of [['car-view-iso','iso'],['car-view-profile','front'],['car-view-top','top']])q(id).onclick=()=>renderer?.view(view);
+ for(const [id,view] of [['car-view-iso','iso'],['car-view-profile','front'],['car-view-front','side'],['car-view-top','top']])q(id).onclick=()=>renderer?.view(view);
  q('car-view-fit').onclick=()=>renderer?.fit();
  let drag=null;model.addEventListener('pointerdown',e=>{if(renderer){drag=[e.clientX,e.clientY];model.setPointerCapture(e.pointerId);}});
  model.addEventListener('pointermove',e=>{if(drag&&renderer){renderer.orbit(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY];}});

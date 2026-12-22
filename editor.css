@@ -322,3 +322,7 @@
 #car-photo-review details{margin-top:12px}#car-photo-review summary,#car-photo details>summary{cursor:pointer;font-weight:650;font-size:13px}
 @media(max-width:850px){.car-photo-layout{grid-template-columns:1fr}.car-model-stage{height:340px}}
 @media(max-width:430px){.car-fields{grid-template-columns:1fr 1fr}.car-model-stage{height:280px}}
+
+.car-extra-views{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 0;margin:12px 0}
+.car-extra-views>summary{margin-bottom:8px}.car-extra-source{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:7px;background:#e9efed}
+.car-extra-label{margin-top:16px}.car-flip{display:flex;align-items:start;gap:7px;font-size:12px;margin:10px 0}.car-flip input{margin-top:2px;flex:none}
