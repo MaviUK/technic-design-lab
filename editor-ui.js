@@ -8,7 +8,7 @@
  const get=()=>parts.find(p=>p.id===selected);
  const id=()=>{let x;do{x='piece-'+(++seq);}while(parts.some(p=>p.id===x));return x;};
  const label=p=>P.byId[p.part].name;
- const defaultRGB={'technic-brick':'#9daeb2',plate:'#738993',beam:'#c9d0d0',axle:'#697d86',pin:'#2788c3',bush:'#b7c0c2',gear:'#bfc9cc',frame:'#899ca0',wheel:'#8a9da2',tyre:'#27343a',shock:'#c5a347',rack:'#7f9499',link:'#9dacaf',ldraw:'#a5bbc0'};
+ const defaultRGB={'technic-brick':'#9daeb2',plate:'#738993',tile:'#9daeb2',slope:'#9daeb2',beam:'#c9d0d0',axle:'#697d86',pin:'#2788c3',bush:'#b7c0c2',gear:'#bfc9cc',frame:'#899ca0',wheel:'#8a9da2',tyre:'#27343a',shock:'#c5a347',rack:'#7f9499',link:'#9dacaf',ldraw:'#a5bbc0'};
  const rgb=p=>window.TechCloud?.editorColour(p.colour_key)?.rgb?('#'+window.TechCloud.editorColour(p.colour_key).rgb):defaultRGB[P.byId[p.part].kind];
  const colourName=k=>window.TechCloud?.editorColour(k)?.name||(k==='unspecified'?'Unspecified':'Colour '+k.slice(3));
  function colourVector(p){const hex=rgb(p);return /^#[0-9a-f]{6}$/i.test(hex)?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255*.88+.06):[.55,.63,.65];}
@@ -37,6 +37,8 @@
    else if(def.kind==='gear')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><circle cx="22" cy="15" r="10" fill="#718689" stroke="#526b70" stroke-width="5" stroke-dasharray="2 3"/><circle cx="22" cy="15" r="3" fill="#eff3f2"/></svg>';
    else if(def.kind==='wheel'||def.kind==='tyre')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><circle cx="22" cy="15" r="12" fill="'+(def.kind==='tyre'?'#24373c':'#718689')+'"/><circle cx="22" cy="15" r="'+(def.kind==='tyre'?8:3)+'" fill="#eff3f2"/></svg>';
    else if(def.kind==='shock')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><path d="M7 15h30M10 10l4 10 4-10 4 10 4-10 4 10 4-10" stroke="#a27e35" stroke-width="2" fill="none"/><circle cx="5" cy="15" r="4" fill="#718689"/><circle cx="39" cy="15" r="4" fill="#718689"/></svg>';
+   else if(def.kind==='slope')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><path d="M5 23V7h15l19 14v2z" fill="#718689"/></svg>';
+   else if(def.kind==='tile'||def.kind==='plate')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><path d="M5 15l25-6 9 5-25 7z" fill="#a5b5b9"/><path d="M5 15v5l9 6 25-7v-5l-25 7z" fill="#718689"/></svg>';
    else if(def.kind==='rack'||def.kind==='link')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="5" y="12" width="34" height="7" rx="2" fill="#718689"/><circle cx="6" cy="15" r="3" fill="#eff3f2"/><circle cx="38" cy="15" r="3" fill="#eff3f2"/></svg>';
    else area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><circle cx="22" cy="15" r="10" fill="#718689"/><path d="M20 8h4v5h5v4h-5v5h-4v-5h-5v-4h5z" fill="#e9f0ee"/></svg>';
    return area;
@@ -117,7 +119,7 @@
    q('#editor-selection-name').textContent=label(p)+' · '+p.part+(P.byId[p.part].geometryStatus==='preview'?' · Visual only':'');
    const source=P.byId[p.part],hintLabel=q('#editor-hint-note');
    hintLabel.textContent=source.kind==='ldraw'?(source.candidatePorts.length+' bore centres and '+(source.candidateInterfaces||[]).length+' possible axle/pin/gear interfaces. These are unverified geometry clues.'):'';
-   for(const [i,axis] of ['x','y','z'].entries()){const input=q('#editor-'+axis);input.value=p.position[i];input.step=source.kind==='ldraw'?'any':source.kind==='bush'?'.05':['plate','technic-brick'].includes(source.kind)?'.1':'.5';}
+   for(const [i,axis] of ['x','y','z'].entries()){const input=q('#editor-'+axis);input.value=p.position[i];input.step=source.kind==='ldraw'?'any':source.kind==='bush'?'.05':['plate','tile','slope','technic-brick'].includes(source.kind)?'.1':'.5';}
    colourOptions(q('#editor-selected-colour'),p.part,p.colour_key);
    const target=q('#editor-target'),old=target.value,candidates=parts.filter(i=>i.id!==p.id);
    target.replaceChildren(...candidates.map(i=>opt(i.id,i.id+' · '+label(i))));if(candidates.some(i=>i.id===old))target.value=old;

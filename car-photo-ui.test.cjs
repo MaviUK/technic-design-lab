@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),Core=require('./car-photo-model');
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),Core=require('./car-photo-model'),Body=require('./car-bodywork');
 const width=320,height=150,data=new Uint8ClampedArray(width*height*4);
 for(let i=0;i<width*height;i++){let x=i%width,y=Math.floor(i/width),body=(x>=20&&x<=300&&y>=80&&y<=108)||(x>=100&&x<=225&&y>=45&&y<=87),wheel=[75,250].some(cx=>(x-cx)**2+(y-106)**2<=22**2),rgb=wheel?[20,20,20]:body?[200,24,30]:[255,255,255];data.set([...rgb,255],i*4);}
 const pixels={width,height,data};
@@ -13,10 +13,10 @@ class E{
  getBoundingClientRect(){return {left:0,top:0,width:320,height:150};}addEventListener(){}click(){return this.onclick?.();}
 }
 const q=id=>{if(!nodes.has(id))nodes.set(id,new E());return nodes.get(id);};
-q('car-photo-tolerance').value='55';q('car-body-width').value='auto';q('car-body-colour').value='#ff0000';
+q('car-photo-tolerance').value='55';q('car-body-width').value='auto';q('car-bodywork-style').value='detailed';q('car-front-end').value='left';q('car-body-colour').value='#ff0000';
 const file=q('car-photo-file');file.files=[];
 let confirm=true;
-const root={TechnicCarPhoto:Core,TechnicRenderer:{makeRenderer(){return {setScene:p=>scenes.push(p),fit(){},view(){},orbit(){}};}},TechnicEditor:{loadTechnique:p=>opened.push(p)},confirm:()=>confirm,download:(...a)=>downloads.push(a),addEventListener(){}};
+const root={TechnicCarPhoto:Core,TechnicCarBodywork:Body,TechnicRenderer:{makeRenderer(){return {setScene:p=>scenes.push(p),fit(){},view(){},orbit(){}};}},TechnicEditor:{loadTechnique:p=>opened.push(p)},confirm:()=>confirm,download:(...a)=>downloads.push(a),addEventListener(){}};
 const document={getElementById:q,createElement:t=>new E(t),querySelector:()=>({click:()=>visits.push('editor')})};
 const URL={createObjectURL:f=>f.name,revokeObjectURL:u=>revoked.push(u)};
 class Image{set src(u){this.pixels=images[u]||pixels;this.naturalWidth=this.pixels.width;this.naturalHeight=this.pixels.height;if(u.startsWith('slow'))pending.push(()=>this.onload());else if(u==='invalid')queueMicrotask(()=>this.onerror());else queueMicrotask(()=>this.onload());}}
@@ -25,7 +25,8 @@ vm.runInNewContext(fs.readFileSync('car-photo-ui.js','utf8'),{window:root,docume
  assert(q('car-photo-generate').disabled);assert(q('car-photo-open').disabled);assert(q('car-top-file').disabled);
  file.files=[{name:'test',type:'image/png',size:200}];await file.onchange();
  assert(q('car-photo-status').textContent.includes('Created'));assert(q('car-photo-review').textContent.includes('Nominal connections'));assert(!q('car-photo-open').disabled);assert(scenes.at(-1).length>0);assert(revoked.includes('test'));
- q('car-photo-save').click();const captured=JSON.parse(downloads.at(-1)[1]);assert.equal(captured.schema,'technic-car-side-concept-v1');assert(!('data' in captured));assert(captured.validation.ok);
+ q('car-photo-save').click();const captured=JSON.parse(downloads.at(-1)[1]);assert.equal(captured.schema,'technic-car-side-concept-v1');assert(!('data' in captured));assert(captured.validation.ok);assert(captured.bodywork.status==='refined');assert(q('car-photo-review').textContent.includes('Detailed cladding'));
+ q('car-bodywork-style').value='basic';q('car-bodywork-style').onchange();q('car-photo-save').click();assert(!JSON.parse(downloads.at(-1)[1]).bodywork);q('car-bodywork-style').value='detailed';q('car-bodywork-style').onchange();q('car-front-end').value='right';q('car-front-end').onchange();q('car-photo-save').click();assert.equal(JSON.parse(downloads.at(-1)[1]).bodywork.frontEnd,'right');q('car-front-end').value='left';q('car-front-end').onchange();
  confirm=false;q('car-photo-open').click();assert.equal(opened.length,0);confirm=true;q('car-photo-open').click();assert.equal(opened[0].length,captured.placements.length);assert.equal(visits.length,1);
  q('car-mark-wheels').click();assert(q('car-photo-open').disabled);q('car-photo-source').onclick({clientX:80,clientY:106});q('car-photo-source').onclick({clientX:240,clientY:106});assert(q('car-photo-status').textContent.includes('corrected'));q('car-photo-save').click();assert.equal(JSON.parse(downloads.at(-1)[1]).source.wheels.method,'user-corrected wheel landmarks');
  q('car-wheel-right').value='81';q('car-wheel-right').onchange();assert(q('car-photo-open').disabled);assert(q('car-photo-status').textContent.includes('inconsistent'));
@@ -42,5 +43,5 @@ vm.runInNewContext(fs.readFileSync('car-photo-ui.js','utf8'),{window:root,docume
  file.files=[{name:'newside',type:'image/png',size:200}];await file.onchange();pending.shift()();await staleFront;assert(!q('car-photo-review').textContent.includes('Front reference estimated'));assert(!q('car-photo-open').disabled);
  file.files=[{name:'slow',type:'image/png',size:200}];const stale=file.onchange();file.files=[{name:'invalid',type:'image/png',size:200}];await file.onchange();assert(q('car-photo-open').disabled);pending.shift()();await stale;assert(q('car-photo-open').disabled);assert(revoked.includes('slow'));
  file.files=[{name:'no',type:'image/svg+xml',size:200}];await file.onchange();assert(q('car-photo-status').textContent.includes('Choose a JPEG'));assert(q('car-photo-save').disabled);
- console.log('PASS v0.57 photo UI: local decode, automatic preview, editable wheels, regenerated design, JSON/3D builder transfer, no image export, front/top refs, reversed direction, disagreement/manual resolution, failed and stale load clearing.');
+ console.log('PASS v0.58 photo UI: local decode, automatic preview, editable wheels, regenerated design, JSON/3D builder transfer, no image export, detailed/basic compare, front end, front/top refs, reversed direction, disagreement/manual resolution, failed and stale load clearing.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

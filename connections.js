@@ -53,7 +53,7 @@
   const visualPosition=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<10000);
   const studdedPosition=p=>visualPosition(p)&&p.every(n=>near(n*10,Math.round(n*10)));
   const bushPosition=p=>visualPosition(p)&&p.every(n=>near(n*20,Math.round(n*20)));
-  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud for bushes)',def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:['plate','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
+  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud for bushes)',def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
   const axis=check(raw.axis??Z,'axis (signed cardinal vector)',cardinal);
   const along=check(raw.along??(def.kind==='beam'?X:defaultAlong(axis)),'part direction',cardinal);
   if(dot(along,axis)!==0)throw Error('Part direction and primary axis must be perpendicular');
@@ -69,16 +69,23 @@
   }
   function body(center,half,radial=null){out.cells.push({port:null,box:localBox(center,half),...(radial?{radial:{...radial,center:world(center),axis}}:{})});}
   function clutch(x,z,top,bottom){
-    const normal=vector(Y),i=out.studs.length;
-    out.studs.push({id:raw.id+':stud:'+i,center:world([x,top,z]),normal});
-    out.sockets.push({id:raw.id+':socket:'+i,center:world([x,bottom,z]),normal});
+    const normal=vector(Y);
+    if(top!=null)out.studs.push({id:raw.id+':stud:'+out.studs.length,center:world([x,top,z]),normal});
+    out.sockets.push({id:raw.id+':socket:'+out.sockets.length,center:world([x,bottom,z]),normal});
   }
   if(def.kind==='technic-brick'){
     for(const x of def.holeXs)port([x,0,0],Z,'round',1,[def.holeXs.length===1?1:.5,.6,.5],null,[x,-.1,0]);
     for(const x of def.studXs)clutch(x,0,.5,-.7);
-  }else if(def.kind==='plate'){
+  }else if(def.kind==='plate'||def.kind==='tile'){
     for(let x=0;x<def.length;x++)for(let z=0;z<def.width;z++){
-      body([x,-.2,z],[.5,.2,.5]);clutch(x,z,0,-.4);
+      body([x,-.2,z],[.5,.2,.5]);clutch(x,z,def.kind==='plate'?0:null,-.4);
+    }
+  }else if(def.kind==='slope'){
+    // Bottom socket plane at y=0; conservative per-stud bounding volumes.
+    // A sloping face or tile never provides a fictitious top stud.
+    for(let x=0;x<def.length;x++){
+      const h=def.plateau&&x<def.plateau?def.height:def.height-(def.height-def.lowHeight)*Math.max(0,x-def.plateau)/(def.length-def.plateau);
+      body([x,h/2,0],[.5,h/2,.5]);clutch(x,0,x<def.plateau?def.height:null,0);
     }
   }else if(def.kind==='beam'){
     for(let i=0;i<def.holes;i++)port([i,0,0],Z,def.portTypes[i]);

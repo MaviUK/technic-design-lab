@@ -57,7 +57,17 @@
     ...[['3034',8,2,'4321'],['3832',10,2,'7216'],['2445',12,2,'2423'],['4282',16,2,'8476'],['3666',6,1,null],['4477',10,1,'8805']]
       .map(([id,length,width,ref])=>({id,kind:'plate',name:'Plate '+width+' × '+length,length,width,source:ref?'https://library.ldraw.org/parts/'+ref:'https://library.ldraw.org/parts/list?tableSearch='+id+'.dat'}))
   ].map(p=>({...p,geometryStatus:'nominal'}));
-  const catalog=[...gears,...beams,...studded,
+  // Original nominal cladding pieces. Part identities cross-checked against
+  // the LDraw official catalogue; no source CAD triangles or mould tolerances copied.
+  const bodywork=[
+    {id:'3023',kind:'plate',name:'Plate 1 × 2',length:2,width:1,source:'https://library.ldraw.org/parts/4196'},
+    {id:'3024',kind:'plate',name:'Plate 1 × 1',length:1,width:1,source:'https://library.ldraw.org/parts/4211'},
+    {id:'3069b',kind:'tile',name:'Tile 1 × 2 with groove',length:2,width:1,source:'https://library.ldraw.org/parts/5020'},
+    {id:'3070b',kind:'tile',name:'Tile 1 × 1 with groove',length:1,width:1,source:'https://library.ldraw.org/parts/5198'},
+    {id:'3040b',kind:'slope',name:'45° slope 2 × 1',length:2,width:1,height:1.2,lowHeight:.2,plateau:1,source:'https://library.ldraw.org/parts/4579'},
+    {id:'54200',kind:'slope',name:'31° slope 1 × 1, 2/3 brick',length:1,width:1,height:.8,lowHeight:.2,plateau:0,source:'https://library.ldraw.org/parts/10089'}
+  ].map(p=>({...p,geometryStatus:'nominal'}));
+  const catalog=[...gears,...beams,...studded,...bodywork,
     {id:'60483',kind:'beam',name:'2-hole liftarm (round + cross)',holes:2,portTypes:['round','cross'],geometryStatus:'nominal',source:source.mixed},
     frame('64179',7,5,'https://library.ldraw.org/parts/11590'),
     frame('39794',11,7,'https://library.ldraw.org/parts/7472'),

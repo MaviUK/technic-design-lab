@@ -1,11 +1,11 @@
 /* Local photo intake and original editable compact vehicle concept. */
 (function(root){
  'use strict';
- const Core=root.TechnicCarPhoto;if(!Core)return;
+ const Core=root.TechnicCarPhoto,Body=root.TechnicCarBodywork;if(!Core)return;
  const q=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const file=q('car-photo-file'),image=q('car-photo-source'),model=q('car-photo-model'),status=q('car-photo-status'),metrics=q('car-photo-metrics'),report=q('car-photo-review'),generate=q('car-photo-generate'),open=q('car-photo-open'),save=q('car-photo-save'),left=q('car-wheel-left'),right=q('car-wheel-right'),diameter=q('car-wheel-diameter'),bodyWidth=q('car-body-width'),colour=q('car-body-colour'),tolerance=q('car-photo-tolerance');
  let pixels=null,profile=null,concept=null,revision=0,renderer=null,manual=false,mark=null;
- const reverse=q('car-top-reverse'),refs=Object.fromEntries(['front','top'].map(k=>[k,{key:k,revision:0,state:'empty',pixels:null,profile:null,file:q('car-'+k+'-file'),canvas:q('car-'+k+'-source'),message:q('car-'+k+'-status'),clear:q('car-'+k+'-clear')}]));
+ const reverse=q('car-top-reverse'),bodyStyle=q('car-bodywork-style'),frontEnd=q('car-front-end'),refs=Object.fromEntries(['front','top'].map(k=>[k,{key:k,revision:0,state:'empty',pixels:null,profile:null,file:q('car-'+k+'-file'),canvas:q('car-'+k+'-source'),message:q('car-'+k+'-status'),clear:q('car-'+k+'-clear')}]));
  const blocked=()=>Object.values(refs).some(r=>r.state==='loading'||r.state==='invalid');
  const say=(s,error=false)=>{status.textContent=s;status.classList.toggle('error',error);};
  const rgbHex=c=>'#'+c.map(x=>x.toString(16).padStart(2,'0')).join(''),rgbArray=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
@@ -71,7 +71,8 @@
    if(concept){
      // Source-space overlay of the quantised top course, not a whole-object similarity score.
      const t=concept.profile.brickTopStuds,k=b.width/concept.dimensions.lengthStuds;ctx.strokeStyle='#ec59db';ctx.beginPath();
-     for(let i=0;i<t.length;i++){const y=b.bottom-t[i]*k,x=b.left+i*2*k;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);ctx.lineTo(x+2*k,y);}ctx.stroke();
+     if(concept.bodywork?.samples?.length){concept.bodywork.samples.forEach((s,i)=>{const x=b.left+(s.x+.5)*k,y=b.bottom-s.model*k;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});}
+     else for(let i=0;i<t.length;i++){const y=b.bottom-t[i]*k,x=b.left+i*2*k;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);ctx.lineTo(x+2*k,y);}ctx.stroke();
    }
  }
  function setFields(w){
@@ -83,7 +84,8 @@
      const box=el('div',null,'metric');box.append(el('small',label),el('b',String(value)));metrics.append(box);
    }
    report.append(el('strong',v.ok?'Nominal connections and envelopes pass':'Nominal geometry needs revision',v.ok?null:'error'),el('p',v.components.length+' connected group'+(v.components.length===1?'':'s')+' · '+v.issues.length+' nominal warnings. Not a physical build test.','note'));
-   report.append(el('p','Mean top-profile height difference: '+concept.profile.meanAbsoluteHeightDifferenceStuds+' studs. Source wheelbase '+d.sourceWheelbaseStuds+' studs; quantised '+d.wheelbaseStuds+' studs. This is a side-profile diagnostic, not a likeness percentage.','note'));
+   report.append(el('p','Basic paired roof difference: '+concept.profile.meanAbsoluteHeightDifferenceStuds+' studs. Source wheelbase '+d.sourceWheelbaseStuds+' studs; quantised '+d.wheelbaseStuds+' studs. These are side-profile diagnostics, not a likeness percentage.','note'));
+   if(concept.bodywork){const w=concept.bodywork,a=w.applied;report.append(el('strong',w.status==='refined'?'Detailed cladding review':'Bodywork withheld'),el('p',a.slopes+' slopes · '+a.smoothTiles+' smooth tiles · '+a.wheelCrowns+' wheel crowns · '+a.frontLights+' front / '+a.rearLights+' rear light suggestions · '+a.glazingPieces+' suggested glazing pieces.','note'),el('p','Half-stud side-envelope error: basic '+w.baselineProfileErrorStuds+(w.shapedRoofErrorStuds==null?'':' → shaped '+w.shapedRoofErrorStuds)+' → with details '+w.refinedProfileErrorStuds+' studs, including the visible details.','note'),el('p',w.scope,'note'));if(w.skips.length){const d=el('details');d.append(el('summary','Bodywork constraints ('+w.skips.length+')'));for(const line of w.skips)d.append(el('p',line,'note'));report.append(d);}}
    const orth=concept.profile.orthogonal;
    report.append(el('p','Body '+d.widthStuds+' studs; deck '+concept.assumptions.deckWidthStuds+' studs; '+concept.assumptions.widthMethod+'.','note'));
    if(orth.frontOverallWidthStuds!==null)report.append(el('p','Front reference estimated overall width: '+orth.frontOverallWidthStuds+' studs.','note'));
@@ -98,14 +100,15 @@
    if(!renderer)try{renderer=root.TechnicRenderer.makeRenderer(model,m=>say(m,true));}catch(e){report.append(el('p','3D preview unavailable: '+e.message,'error'));}
    if(renderer){
      const preview=concept.assumptions.colourPreviewOnly.map(x=>Math.max(.04,x/255));
-     renderer.setScene(concept.placements,null,p=>p.id.startsWith('body-')?preview:p.id.startsWith('tyre-')?[.13,.14,.16]:p.id.startsWith('rim-')?[.67,.71,.74]:[.28,.31,.34]);renderer.view('iso');renderer.fit();
+     const appearance=concept.bodywork?.appearance||{};
+     renderer.setScene(concept.placements,null,p=>{const role=appearance[p.id];return role==='glazing'?[.16,.28,.36]:role==='headlight'?[.91,.94,.99]:role==='taillight'?[.83,.06,.12]:role==='body'||role==='fender'||p.id.startsWith('body-')?preview:p.id.startsWith('tyre-')?[.13,.14,.16]:p.id.startsWith('rim-')?[.67,.71,.74]:[.28,.31,.34];});renderer.view('iso');renderer.fit();
    }
    controls();
  }
  function build(){
    discard();if(!profile)return;
    if(blocked()){say('An additional reference is loading or invalid. Wait, replace or remove it before generating.',true);paint();for(const r of Object.values(refs))paintRef(r);controls();return;}
-   try{concept=Core.generate(profile,W(),{bodyWidth:bodyWidth.value==='auto'?'auto':Number(bodyWidth.value),colour:rgbArray(colour.value),frontView:refs.front.profile,topView:refs.top.profile,topReverse:reverse.checked});show();say(manual?'Updated the original brick concept using your corrected landmarks.':'Created a brick concept from the available silhouette references. Check the orange wheel markers and adjust if needed.');}
+   try{concept=Core.generate(profile,W(),{bodyWidth:bodyWidth.value==='auto'?'auto':Number(bodyWidth.value),colour:rgbArray(colour.value),frontView:refs.front.profile,topView:refs.top.profile,topReverse:reverse.checked});if(Body&&bodyStyle.value!=='basic')concept=Body.refine(concept,profile,{frontEnd:frontEnd.value==='right'?'right':'left'});show();say(manual?'Updated the original brick concept using your corrected landmarks.':'Created a brick concept from the available silhouette references. Check the orange wheel markers and adjust if needed.');}
    catch(e){say(e.message,true);}paint();for(const r of Object.values(refs))paintRef(r);controls();
  }
  function analyse(){
@@ -134,7 +137,7 @@
    if(!mark){mark={x,y};say('Now click the other visible wheel centre.');paint();return;}
    const first=mark;mark=null;marking=false;setFields({leftX:Math.min(first.x,x),rightX:Math.max(first.x,x),diameter:Math.round(2*b.bottom-first.y-y)});build();
  };
- for(const input of [left,right,diameter,bodyWidth,colour])input.onchange=()=>{if([left,right,diameter].includes(input))manual=true;marking=false;mark=null;build();};
+ for(const input of [left,right,diameter,bodyWidth,colour,bodyStyle,frontEnd])input.onchange=()=>{if([left,right,diameter].includes(input))manual=true;marking=false;mark=null;build();};
  q('car-photo-reanalyse').onclick=analyse;generate.onclick=build;
  open.onclick=()=>{if(!concept)return;if(!root.confirm('Open this concept in the 3D builder? The current assembly can be restored with Undo. Preview paint is not assigned to catalogue colours.'))return;root.TechnicEditor.loadTechnique(concept.placements);document.querySelector('[data-tab="editor"]').click();};
  save.onclick=()=>{if(concept)root.download('car-photo-brick-concept.json',JSON.stringify(concept,null,2),'application/json');};
