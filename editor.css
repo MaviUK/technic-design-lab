@@ -309,3 +309,16 @@
 @media(max-width:700px){.validation-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .prototype-step-canvas{display:block;width:100%;height:auto;max-width:720px;margin:8px auto;border:1px solid var(--line,#d9e0e3);border-radius:8px;background:#fff}
 .prototype-step-canvas[hidden]{display:none}
+
+/* Photo-first workspace */
+.car-photo-layout{display:grid;grid-template-columns:minmax(290px,365px) minmax(0,1fr);gap:18px;align-items:start}
+.car-photo-layout>article{min-width:0}.car-source-wrap{background:#e9efed;border:1px solid var(--border);border-radius:8px;min-height:100px;display:grid;place-items:center;overflow:hidden}
+#car-photo-source{display:block;width:100%;height:auto;cursor:crosshair}
+.car-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px}.car-fields input{min-width:0}
+#car-body-colour{height:44px;padding:4px}#car-photo-generate{margin-top:14px}
+.car-model-stage{position:relative;background:#132023;height:clamp(290px,39vw,470px);overflow:hidden}
+#car-photo-model{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#car-photo-model:active{cursor:grabbing}
+.car-camera{padding:0 14px 12px;margin-top:10px}.car-camera .button{width:auto;flex:1;min-width:180px}
+#car-photo-review details{margin-top:12px}#car-photo-review summary,#car-photo details>summary{cursor:pointer;font-weight:650;font-size:13px}
+@media(max-width:850px){.car-photo-layout{grid-template-columns:1fr}.car-model-stage{height:340px}}
+@media(max-width:430px){.car-fields{grid-template-columns:1fr 1fr}.car-model-stage{height:280px}}

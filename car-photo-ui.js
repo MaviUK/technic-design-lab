@@ -1,0 +1,97 @@
+/* Local photo intake and original editable compact vehicle concept. */
+(function(root){
+ 'use strict';
+ const Core=root.TechnicCarPhoto;if(!Core)return;
+ const q=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
+ const file=q('car-photo-file'),image=q('car-photo-source'),model=q('car-photo-model'),status=q('car-photo-status'),metrics=q('car-photo-metrics'),report=q('car-photo-review'),generate=q('car-photo-generate'),open=q('car-photo-open'),save=q('car-photo-save'),left=q('car-wheel-left'),right=q('car-wheel-right'),diameter=q('car-wheel-diameter'),bodyWidth=q('car-body-width'),colour=q('car-body-colour'),tolerance=q('car-photo-tolerance');
+ let pixels=null,profile=null,concept=null,revision=0,renderer=null,manual=false,mark=null;
+ const say=(s,error=false)=>{status.textContent=s;status.classList.toggle('error',error);};
+ const rgbHex=c=>'#'+c.map(x=>x.toString(16).padStart(2,'0')).join(''),rgbArray=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+ const W=()=>({leftX:left.value===''?NaN:Number(left.value),rightX:right.value===''?NaN:Number(right.value),diameter:diameter.value===''?NaN:Number(diameter.value),method:manual?'user-corrected wheel landmarks':'bottom-contour estimate'});
+ function controls(){generate.disabled=!profile;open.disabled=save.disabled=!concept;q('car-mark-wheels').disabled=!profile;q('car-photo-reanalyse').disabled=!pixels;}
+ function discard(){concept=null;metrics.replaceChildren();report.replaceChildren();renderer?.setScene([],null,()=>[.5,.5,.5]);q('car-model-empty').classList.remove('hidden');controls();}
+ function paint(){
+   if(!pixels)return;const ctx=image.getContext('2d');image.width=pixels.width;image.height=pixels.height;ctx.putImageData(pixels,0,0);
+   if(!profile)return;const b=profile.bounds,sw=Math.max(1.5,pixels.width/400);
+   ctx.lineWidth=sw;ctx.strokeStyle='#16b6b1';ctx.strokeRect(b.left,b.top,b.width,b.height);
+   ctx.beginPath();for(let x=0;x<b.width;x++){const y=profile.top[x];if(x)ctx.lineTo(b.left+x,y);else ctx.moveTo(b.left+x,y);}ctx.stroke();
+   const w=W();ctx.strokeStyle='#ffb029';ctx.fillStyle='#ffb029';
+   if(Number.isFinite(w.diameter)&&w.diameter>0)for(const x of [w.leftX,w.rightX])if(Number.isFinite(x)){const y=b.bottom-w.diameter/2;ctx.beginPath();ctx.arc(x,y,w.diameter/2,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(x,y,2.5*sw,0,Math.PI*2);ctx.fill();}
+   if(mark){ctx.beginPath();ctx.arc(mark.x,mark.y,3*sw,0,Math.PI*2);ctx.fill();}
+   if(concept){
+     // Source-space overlay of the quantised top course, not a whole-object similarity score.
+     const t=concept.profile.brickTopStuds,k=b.width/concept.dimensions.lengthStuds;ctx.strokeStyle='#ec59db';ctx.beginPath();
+     for(let i=0;i<t.length;i++){const y=b.bottom-t[i]*k,x=b.left+i*2*k;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);ctx.lineTo(x+2*k,y);}ctx.stroke();
+   }
+ }
+ function setFields(w){
+   left.value=w?String(w.leftX):'';right.value=w?String(w.rightX):'';diameter.value=w?String(w.diameter):'';
+ }
+ function show(){
+   const d=concept.dimensions,v=concept.validation;
+   for(const [label,value] of [['Length',d.lengthStuds+' studs'],['Wheelbase',d.wheelbaseStuds+' studs'],['Parts',concept.placements.length],['Body width (assumed)',d.widthStuds+' studs']]){
+     const box=el('div',null,'metric');box.append(el('small',label),el('b',String(value)));metrics.append(box);
+   }
+   report.append(el('strong',v.ok?'Nominal connections and envelopes pass':'Nominal geometry needs revision',v.ok?null:'error'),el('p',v.components.length+' connected group'+(v.components.length===1?'':'s')+' · '+v.issues.length+' nominal warnings. Not a physical build test.','note'));
+   report.append(el('p','Mean top-profile height difference: '+concept.profile.meanAbsoluteHeightDifferenceStuds+' studs. Source wheelbase '+d.sourceWheelbaseStuds+' studs; quantised '+d.wheelbaseStuds+' studs. This is a side-profile diagnostic, not a likeness percentage.','note'));
+   for(const issue of v.issues.slice(0,8))report.append(el('p',issue.message,'error'));
+   if(v.issues.length>8)report.append(el('p','More warnings in the downloadable design JSON.','note'));
+   report.append(el('p',concept.scope+' The sampled colour is for the preview only; parts keep unspecified catalogue colours.','note'));
+   const list=el('details'),summary=el('summary','Exact modelled part quantities');list.append(summary);for(const p of concept.bom)list.append(el('p',p.quantity+' × '+p.name+' ('+p.id+')','note'));report.append(list);
+   q('car-model-empty').classList.add('hidden');
+   if(!renderer)try{renderer=root.TechnicRenderer.makeRenderer(model,m=>say(m,true));}catch(e){report.append(el('p','3D preview unavailable: '+e.message,'error'));}
+   if(renderer){
+     const preview=concept.assumptions.colourPreviewOnly.map(x=>Math.max(.04,x/255));
+     renderer.setScene(concept.placements,null,p=>p.id.startsWith('body-')?preview:p.id.startsWith('tyre-')?[.13,.14,.16]:p.id.startsWith('rim-')?[.67,.71,.74]:[.28,.31,.34]);renderer.view('iso');renderer.fit();
+   }
+   controls();
+ }
+ function build(){
+   discard();if(!profile)return;
+   try{concept=Core.generate(profile,W(),{bodyWidth:Number(bodyWidth.value),colour:rgbArray(colour.value)});show();say(manual?'Updated the original brick concept using your corrected landmarks.':'Created a first brick concept from the estimated side profile. Check the orange wheel markers and adjust if needed.');}
+   catch(e){say(e.message,true);}paint();controls();
+ }
+ function analyse(){
+   discard();profile=null;manual=false;mark=null;marking=false;q('car-mark-wheels').textContent='Mark wheel centres on photo';setFields(null);
+   if(!pixels){controls();return;}
+   try{profile=Core.analyse(pixels,{tolerance:Number(tolerance.value)});colour.value=rgbHex(profile.colour);setFields(profile.wheels);
+     if(profile.wheels)build();else say('Side profile extracted. Wheel positions could not be estimated reliably. Mark both wheel centres or enter their pixel coordinates.');}
+   catch(e){say(e.message,true);}paint();controls();
+ }
+ file.onchange=async()=>{
+   const ticket=++revision,f=file.files?.[0];pixels=null;profile=null;manual=false;mark=null;marking=false;q('car-mark-wheels').textContent='Mark wheel centres on photo';setFields(null);discard();image.width=image.height=1;image.classList.add('hidden');controls();
+   if(!f){say('Choose a side-on car photo to begin.');return;}
+   if(!/^image\/(jpeg|png|webp|avif|gif|bmp)$/i.test(f.type)||f.size>15*1024*1024){say('Choose a JPEG, PNG, WebP or other supported raster image up to 15 MB.',true);return;}
+   say('Reading your photo locally…');const url=URL.createObjectURL(f);
+   try{
+     const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('This image could not be decoded.'));img.src=url;});
+     if(ticket!==revision)return;
+     const iw=img.naturalWidth,ih=img.naturalHeight;
+     if(!iw||!ih||iw*ih>40e6)throw Error('Use an image with at most 40 million pixels.');
+     const scale=Math.min(1,800/Math.max(iw,ih)),canvas=document.createElement('canvas');canvas.width=Math.round(iw*scale);canvas.height=Math.round(ih*scale);
+     const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,canvas.width,canvas.height);pixels=ctx.getImageData(0,0,canvas.width,canvas.height);image.classList.remove('hidden');analyse();
+   }catch(e){if(ticket===revision){pixels=null;profile=null;discard();say(e.message,true);}}
+   finally{URL.revokeObjectURL(url);}
+ };
+ let marking=false;
+ q('car-mark-wheels').onclick=()=>{if(!profile)return;marking=true;mark=null;manual=true;discard();say('Click the centre of the left visible wheel, then the centre of the right wheel.');paint();};
+ image.onclick=e=>{
+   if(!marking||!profile)return;
+   const rect=image.getBoundingClientRect(),x= Math.round((e.clientX-rect.left)*image.width/rect.width),y=Math.round((e.clientY-rect.top)*image.height/rect.height),b=profile.bounds;
+   if(x<b.left||x>b.right||y<b.top||y>b.bottom){say('Choose a wheel centre within the extracted car.',true);return;}
+   if(!mark){mark={x,y};say('Now click the other visible wheel centre.');paint();return;}
+   const first=mark;mark=null;marking=false;setFields({leftX:Math.min(first.x,x),rightX:Math.max(first.x,x),diameter:Math.round(2*b.bottom-first.y-y)});build();
+ };
+ for(const input of [left,right,diameter,bodyWidth,colour])input.onchange=()=>{if([left,right,diameter].includes(input))manual=true;marking=false;mark=null;build();};
+ q('car-photo-reanalyse').onclick=analyse;generate.onclick=build;
+ open.onclick=()=>{if(!concept)return;if(!root.confirm('Open this concept in the 3D builder? The current assembly can be restored with Undo. Preview paint is not assigned to catalogue colours.'))return;root.TechnicEditor.loadTechnique(concept.placements);document.querySelector('[data-tab="editor"]').click();};
+ save.onclick=()=>{if(concept)root.download('car-photo-brick-concept.json',JSON.stringify(concept,null,2),'application/json');};
+ for(const [id,view] of [['car-view-iso','iso'],['car-view-profile','front'],['car-view-top','top']])q(id).onclick=()=>renderer?.view(view);
+ q('car-view-fit').onclick=()=>renderer?.fit();
+ let drag=null;model.addEventListener('pointerdown',e=>{if(renderer){drag=[e.clientX,e.clientY];model.setPointerCapture(e.pointerId);}});
+ model.addEventListener('pointermove',e=>{if(drag&&renderer){renderer.orbit(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY];}});
+ for(const event of ['pointerup','pointercancel'])model.addEventListener(event,()=>drag=null);
+ root.addEventListener('resize',()=>renderer?.fit());
+ root.TechnicCarPhotoUI={show(){renderer?.fit();}};
+ controls();
+})(window);
