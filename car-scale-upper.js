@@ -1,0 +1,210 @@
+/* v0.62 Original large-scale upper contour modules, constructed from
+ * existing straight liftarms and open Technic frames. No glazed shapes,
+ * manufactured panels, physical build claims or copied vehicle designs. */
+(function(root,factory){
+ const local=typeof module==='object'&&module.exports,api=factory(local?require('./editor-model'):root.TechnicEditorModel,local?require('./connections'):root.TechnicConnections,local?require('./car-wheel-mount'):root.TechnicCarMount,local?require('./car-scale-bodywork'):root.TechnicCarScaleBodywork);
+ if(local)module.exports=api;else root.TechnicCarUpper=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,Mount,Body){
+ 'use strict';
+ const EPS=1e-7,X=[1,0,0],Y=[0,1,0],Z=[0,0,1],copy=o=>JSON.parse(JSON.stringify(o)),round=n=>Math.round(n*100)/100;
+ const beamIds={2:'43857',3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'},widths=[15,13,11,9,7,5];
+ const frames={5:{part:'64179',height:7,along:Y},7:{part:'64179',height:5,along:X},11:{part:'39794',height:7,along:X}};
+ const scope='Original connected upper-body contour skeleton from existing liftarms and open frames. Bonnet/boot/roof are suggested structural regions, not recognised panels; windscreen positioning is a silhouette-based guide only. Nominal sampled envelopes, seated pins and static tyre reservations only; no glazing, smooth moulded body, hinge, strength, physical fit, assembly sequence or moving clearance certification.';
+ const median=a=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)];};
+ function regions(layout){
+   const s=layout.target.stations,L=layout.dimensions.lengthStuds,front=layout.source.frontEnd;
+   const range=(a,b)=>s.filter(v=>v.x>=Math.ceil(a)&&v.x<=Math.floor(b));
+   const left=median(range(L*.06,L*.25).map(t=>t.top)),right=median(range(L*.75,L*.94).map(t=>t.top));
+   const interior=range(L*.25,L*.75),peak=interior.slice().sort((a,b)=>b.top-a.top||Math.abs(a.x-L/2)-Math.abs(b.x-L/2))[0],high=peak.top;
+   const rise=high-Math.max(left,right),threshold=Math.max(left,right)+Math.max(1,rise*.55);
+   let a=peak.x,b=peak.x;
+   while(a>1&&s[a-1].top>=threshold)a--;
+   while(b<L-1&&s[b+1].top>=threshold)b++;
+   const distinct=rise>=Math.max(2,high*.15)&&b-a>=5&&a>=5&&b<=L-5;
+   if(!distinct){a=Math.max(5,Math.round(L*.31));b=Math.min(L-5,Math.round(L*.69));}
+   // Reserve a small transition gap. The three bands are deterministic
+   // suggestions; no parser claims to recognise a bonnet or a window.
+   const leftRole=front==='right'?'boot':'bonnet',rightRole=front==='right'?'bonnet':'boot';
+   const bands=[{role:leftRole,start:1,end:a-1},{role:'cabin',start:a,end:b},{role:rightRole,start:b+1,end:L-1}];
+   let windscreen=null;
+   if(distinct){
+     const dir=front==='right'?1:-1,end=front==='right'?b:a,level=front==='right'?right:left;
+     let foot=end;while(foot+dir>=1&&foot+dir<=L-1&&s[foot].top>level+(high-level)*.2&&Math.abs(foot-end)<Math.max(3,Math.ceil(L*.18)))foot+=dir;
+     if(foot!==end&&s[end].top-s[foot].top>=1){
+       const railHalf=(layout.dimensions.railWidthStuds-1)/2,z=Math.min(railHalf,s[foot].planWidth/2-.5,s[end].planWidth/2-.5);
+       if(z>0)windscreen={status:'estimated-guide',basis:'Rise from end-deck silhouette into suggested cabin; width limited to rail span, not measured glass.',frontEnd:front,lowerStation:foot,upperStation:end,lower:[foot,round(s[foot].top+layout.mount.groundPlaneStuds)],upper:[end,round(s[end].top+layout.mount.groundPlaneStuds)],halfWidthStuds:round(z),actualPart:false};
+     }
+   }
+   return {bands,distinctCabin:distinct,method:distinct?'raised central contour compared with end-deck heights':'assumed central band; no distinct raised cabin contour',reference:{leftDeckTopStuds:round(left),rightDeckTopStuds:round(right),centralPeakStuds:round(high),cabinStart:a,cabinEnd:b},windscreen};
+ }
+ // Each tower option has an odd longitudinal width. A frame supplies several
+ // vertical levels efficiently; flat beam courses handle shallow decks and
+ // height quantisation. Actual free vertical ports are checked on every layer.
+ function recipes(n,maxHeight){
+   const beam={part:beamIds[n],height:1,along:X,frame:false},f=frames[n],out=[];
+   for(let k=1;k<=Math.min(4,maxHeight);k++)out.push(Array(k).fill(beam));
+   const fs=f?[{...f,frame:true}]:[];
+   if(n===7)fs.push({part:'39794',height:11,along:Y,frame:true});
+   for(const frame of fs)for(let count=1;count<=2;count++)for(let extra=0;extra<=3;extra++)if(count*frame.height+extra<=maxHeight)out.push([...Array(count).fill(frame),...Array(extra).fill(beam)]);
+   return out;
+ }
+ function vertical(p,y){return p.ports.filter(t=>t.type==='round'&&Math.abs(t.axis[1])===1&&Math.abs(t.center[1]-y)<EPS);}
+ function choosePair(available,next=null,needSpare=false){
+   const pairs=[];
+   for(let i=0;i<available.length;i++)for(let j=i+1;j<available.length;j++){
+     const a=available[i],b=available[j];if(b-a<2)continue;
+     if(needSpare){const left=(next||available).filter(x=>x!==a&&x!==b);if(!left.some(x=>left.some(y=>y-x>=2)))continue;}
+     const lost=needSpare&&next?[a,b].filter(x=>next.includes(x)).length:0;
+     pairs.push({pair:[a,b],score:b-a-10*lost});
+   }
+   return pairs.sort((a,b)=>b.score-a.score||a.pair[0]-b.pair[0])[0]?.pair||null;
+ }
+ function refine(layout,{reserveSide=true}={}){
+   if(layout?.schema!=='technic-car-scale-layout-v1'||!Array.isArray(layout.placements)||layout.upperBodywork)throw Error('Start with a scale layout without upper bodywork.');
+   const out=copy(layout),base=M.validate(layout.placements);
+   const withheld=(reason,plan=null)=>({...out,upperBodywork:{status:'withheld',reason,scope,plan,modules:[],addedParts:0,physicalFitCertified:false,staticOnly:true}});
+   if(layout.mount?.status!=='nominal-mounted')return withheld('Upper contour modules require the four mounted wheels.');
+   const d=layout.dimensions,s=layout.target.stations,L=d.lengthStuds,railHalf=(d.railWidthStuds-1)/2,railY=d.railYStuds,g=layout.mount.groundPlaneStuds;
+   if(!Array.isArray(s)||s.length!==L+1||s.some((p,i)=>p.x!==i||![p.top,p.bottom,p.planWidth].every(Number.isFinite)||p.top<p.bottom||p.planWidth<=0)||!beamIds[d.railWidthStuds])throw Error('Invalid scale contour target or rail dimensions.');
+   let parts=base.slice(),review=C.validateAssembly(base);
+   if(!review.ok)throw Error('The scale chassis has unresolved nominal geometry.');
+   const plan=regions(layout),limit=Math.min(M.MAX,base.length+96, reserveSide&&!layout.scaleBodywork?Math.max(base.length,M.MAX-30):M.MAX);
+   const result=[],appearance={},skips=[],addedIds=new Set();
+   const raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'});
+   const moduleLimit=3;
+   let trials=0;
+   function allFits(p,visible=false){
+     const q=C.place(p);return q.cells.every(c=>Body.boxFits(layout,c.box,visible)&&Body.reserveFits(layout,c.box));
+   }
+   function buildCandidate(band,c,tag){
+     const n=c.n,centre=c.start+(n-1)/2,signs=[-1,1],half=railHalf-(c.offset?1:0),span=d.railWidthStuds-(c.offset?2:0),skinZ=[-(half-1),0,half-1],used=new Set(review.mates.map(m=>m.host+':'+m.port));
+     let prevY=railY;
+     const rails=parts.filter(p=>p.id.startsWith('wheelbase-rail-')).flatMap(p=>C.place(p).ports).filter(p=>!used.has(p.id)&&p.type==='round'&&p.axis[1]!==0&&p.center[1]===railY);
+     let prev=rails.filter(t=>t.center[2]===railHalf&&rails.some(u=>u.center[0]===t.center[0]&&u.center[2]===-railHalf)).map(t=>t.center[0]).sort((a,b)=>a-b);
+     const added=[],struct=[],skin=[],joints=[];
+     const placeLayer=(spec,y,sign,id)=>raw(id,spec.part,[spec.frame?centre:c.start,y+(spec.height-1)/2,sign*half],spec.frame?Z:Y,spec.along);
+     if(c.offset){
+       // Short perpendicular risers anchor to two separate free lower
+       // rail holes and expose a second bore one stud inboard. They can
+       // bridge over existing crossmembers without duplicating a bore.
+       const lowerSpec=c.recipe[0],bottom=railY+2,q=C.place(placeLayer(lowerSpec,bottom,1,'candidate'));
+       const hostCells=parts.map(C.place).flatMap(p=>p.cells),lowerXs=vertical(q,bottom).map(t=>t.center[0]).sort((a,b)=>a-b);
+       const riser=(x,sign,id)=>raw(id,'43857',[x,railY+1,sign*railHalf],Y,[0,0,-sign]);
+       const possible=prev.filter(x=>lowerXs.includes(x)&&signs.every(sign=>{const p=riser(x,sign,'candidate');return allFits(p)&&!C.place(p).cells.some(a=>hostCells.some(b=>C.cellOverlap(a,b)));}));
+       const nextSpec=c.recipe[1],top=bottom+lowerSpec.height-1,topXs=vertical(q,top).map(t=>t.center[0]);
+       const nextXs=nextSpec?vertical(C.place(placeLayer(nextSpec,top+1,1,'candidate')),top+1).map(t=>t.center[0]):topXs;
+       const pair=choosePair(possible,nextXs,!lowerSpec.frame);if(!pair)return null;
+       for(const sign of signs)for(const x of pair){
+         const id=tag+'-riser-'+sign+'-'+x,p=riser(x,sign,id),pin=tag+'-riser-pin-'+sign+'-'+x;added.push(p,raw(pin,'2780',[x,railY+.5,sign*railHalf]));struct.push(id);joints.push(pin);
+       }
+       prev=pair;prevY=railY+1;
+     }
+     for(let i=0;i<c.recipe.length;i++){
+       const spec=c.recipe[i],bottom=prevY+1,top=bottom+spec.height-1;
+       const both=signs.map(sign=>placeLayer(spec,bottom,sign,tag+'-support-'+i+'-'+sign));
+       const shape=C.place(both[1]),bottomXs=vertical(shape,bottom).map(t=>t.center[0]).sort((a,b)=>a-b),topXs=vertical(shape,top).map(t=>t.center[0]).sort((a,b)=>a-b);
+       const nextSpec=c.recipe[i+1],nextXs=nextSpec?vertical(C.place(placeLayer(nextSpec,top+1,1,'candidate')),top+1).map(t=>t.center[0]):topXs;
+       const matched=bottomXs.filter(x=>prev.includes(x)),pair=choosePair(matched,nextXs,!spec.frame);
+       if(!pair||!both.every(p=>allFits(p)))return null;
+       for(const [index,p] of both.entries()){
+         const sign=signs[index];added.push(p);struct.push(p.id);
+         for(const x of pair){const id=tag+'-support-pin-'+i+'-'+sign+'-'+x;added.push(raw(id,'2780',[x,prevY+.5,sign*half]));joints.push(id);}
+       }
+       prev=topXs.filter(x=>spec.frame||!pair.includes(x));prevY=top;
+     }
+     // Two crossbars sit on opposed top frame/beam ports. Their pins at
+     // the outer rail holes leave the interior holes free for deck rails.
+     const crossPair=choosePair(prev);if(!crossPair||crossPair[0]-c.start>2||c.start+n-1-crossPair[1]>2)return null;
+     const crossY=prevY+1;
+     for(const x of crossPair){
+       const id=tag+'-cross-'+x,p=raw(id,beamIds[span],[x,crossY,-half],Y,Z);
+       if(!allFits(p,true))return null;added.push(p);skin.push(id);
+       for(const sign of signs){const pin=tag+'-cross-pin-'+x+'-'+sign;added.push(raw(pin,'2780',[x,prevY+.5,sign*half]));joints.push(pin);}
+     }
+     for(const z of skinZ){
+       const id=tag+'-skin-'+z,p=raw(id,beamIds[n],[c.start,crossY+1,z]);
+       if(!allFits(p,true))return null;added.push(p);skin.push(id);
+       for(const x of crossPair){const pin=tag+'-skin-pin-'+z+'-'+x;added.push(raw(pin,'2780',[x,crossY+.5,z]));joints.push(pin);}
+     }
+     if(parts.length+added.length>limit||!Mount.screenCladding(layout,added).ok)return null;
+     const next=parts.concat(added),v=C.validateAssembly(next);
+     if(!v.ok||!joints.every(id=>v.mates.filter(m=>m.shaft===id&&m.type==='pin-joint').length===2))return null;
+     return {next,v,added,skin,struct,joints,crossPair,topY:crossY+1};
+   }
+   // Roof first, then front/rear decks. Rank a bounded set of discrete spans
+   // and heights by target closeness, coverage and centre of each region.
+   const bandOrder=[...plan.bands].sort((a,b)=>Number(b.role==='cabin')-Number(a.role==='cabin')||Number(b.role==='bonnet')-Number(a.role==='bonnet'));
+   for(const [bandIndex,band] of bandOrder.slice(0,moduleLimit).entries()){
+     const tag='upper-'+band.role, mid=(band.start+band.end)/2,options=[];
+     // Leave a modest budget for end-deck sections rather than consuming it
+     // all on the highest cabin. One band may still be withheld if it lacks
+     // enough supported coordinates or parts.
+     const remainingBands=bandOrder.length-bandIndex-1,available=limit-parts.length,
+       bandBudget=Math.min(available,Math.max(21,available-remainingBands*29),band.role==='cabin'?40:36);
+     for(const n of widths)for(let start=band.start;start+n-1<=band.end;start++)for(const offset of [false,true]){
+       const end=start+n-1,stations=s.slice(Math.max(0,start-1),Math.min(s.length,end+2)),minTop=Math.min(...stations.map(t=>t.top))+g,maxHeight=Math.floor(minTop-railY-2.5-(offset?1:0)+EPS),target=stations.reduce((sum,t)=>sum+t.top+g,0)/stations.length;
+       if(maxHeight<1||stations.some(t=>t.planWidth<d.railWidthStuds-EPS))continue;
+       for(const recipe of recipes(n,Math.min(maxHeight,18))){
+         const h=recipe.reduce((sum,t)=>sum+t.height,0),added=recipe.length*6+15+(offset?8:0);
+         if(added>bandBudget)continue;
+         const top=railY+h+2.5+(offset?1:0),score=(target-top)*2.5+(band.end-band.start+1-n)*.35+Math.abs(start+(n-1)/2-mid)*.10+added*.025+(offset?.2:0);
+         options.push({start,n,recipe,score,offset});
+       }
+     }
+     options.sort((a,b)=>a.score-b.score||a.start-b.start||b.n-a.n);
+     let built=null;
+     // Avoid spending the search on many almost identical tall recipes.
+     // Pre-screen free base anchors and no host overlap at the lowest row.
+     const firstCells=parts.filter(p=>C.place(p).cells.length).flatMap(p=>C.place(p).cells);
+     const free=(()=>{const used=new Set(review.mates.map(m=>m.host+':'+m.port));return parts.filter(p=>p.id.startsWith('wheelbase-rail-')).flatMap(p=>C.place(p).ports).filter(t=>!used.has(t.id)&&t.center[1]===railY&&t.center[2]===railHalf).map(t=>t.center[0]);})();
+     const seenStarts=new Map();
+     for(const c of options){
+       if(trials>=180)break;
+       const k=c.start+':'+c.n+':'+c.offset,count=seenStarts.get(k)||0;if(count>=4)continue;
+       const spec=c.recipe[0],q=raw('candidate',spec.part,[spec.frame?c.start+(c.n-1)/2:c.start,railY+1+(spec.height-1)/2,railHalf],spec.frame?Z:Y,spec.along),geom=C.place(q);
+       if(!c.offset&&(!choosePair(vertical(geom,railY+1).map(t=>t.center[0]).filter(x=>free.includes(x)).sort((a,b)=>a-b))||geom.cells.some(a=>firstCells.some(b=>C.cellOverlap(a,b)))))continue;
+       seenStarts.set(k,count+1);trials++;
+       built=buildCandidate(band,c,tag);if(!built)continue;
+       parts=built.next;review=built.v;for(const p of built.added){addedIds.add(p.id);appearance[p.id]=built.skin.includes(p.id)?band.role:p.part==='2780'?'pin':'support';}
+       result.push({role:band.role,status:'nominal-connected',start:c.start,end:c.start+c.n-1,topStuds:round(built.topY+.5-g),railWidthStuds:d.railWidthStuds-(c.offset?2:0),anchorStyle:c.offset?'inboard offset risers':'direct rail',partIds:built.added.map(p=>p.id),skinPartIds:built.skin,supportPartIds:built.struct,pinIds:built.joints,anchorXs:built.crossPair,towerLayers:c.recipe.map(t=>({part:t.part,height:t.height}))});break;
+     }
+     if(!built){const reason=options.length?'No supported two-anchor contour module passed sampled fit, static wheel reservation and full assembly checks.':'Insufficient silhouette space, supported span or remaining part budget.';result.push({role:band.role,status:'withheld',start:band.start,end:band.end,reason});skips.push(band.role+': '+reason);}
+   }
+   const added=parts.filter(p=>addedIds.has(p.id)),accepted=result.filter(r=>r.status==='nominal-connected');
+   if(!accepted.length){const failure=withheld('No upper contour module passed without altering the existing chassis.',plan);failure.upperBodywork.modules=result;failure.upperBodywork.trials=trials;return failure;}
+   const final=M.validate(parts),v=C.validateAssembly(final),screen=Mount.screenCladding(layout,added);
+   if(!v.ok||!screen.ok)throw Error('Final upper contour module review failed.');
+   const skin=added.filter(p=>['bonnet','boot','cabin'].includes(appearance[p.id])).map(C.place).flatMap(p=>p.cells);
+   const samples=s.map(t=>{const cells=skin.filter(c=>t.x>=c.box.min[0]-EPS&&t.x<=c.box.max[0]+EPS);return {x:t.x,targetTop:t.top,modelTop:cells.length?round(Math.max(...cells.map(c=>c.box.max[1]))-g):null,modelWidth:cells.length?round(Math.max(...cells.map(c=>c.box.max[2]))-Math.min(...cells.map(c=>c.box.min[2]))):null};});
+   const covered=samples.filter(t=>t.modelTop!==null);
+   out.placements=final;out.validation=v;out.bom=M.bom(final);
+   out.upperBodywork={status:'nominal-upper-contours',scope,plan,modules:result,appearance,addedParts:added.length,acceptedModules:accepted.length,trials,partBudget:limit,archScreen:screen,profileSamples:samples,coveredStations:covered.length,totalStations:s.length,meanTopGapStuds:round(covered.reduce((n,t)=>n+t.targetTop-t.modelTop,0)/covered.length),skips,staticOnly:true,physicalFitCertified:false};
+   out.scope='Nominal stationary four-wheel car concept with connected original upper contour modules. '+scope;
+   out.physicalFitCertified=false;out.buildabilityPromoted=false;
+   return out;
+ }
+ // Compare two bounded assembly orders, because the side sills and
+ // upper modules compete for the same rail holes and 250-piece limit.
+ // A connected combined body is preferred to a larger incomplete stage.
+ function assemble(layout){
+   const upperFirst=Body.refine(refine(layout));
+   if(layout.mount?.status!=='nominal-mounted')return upperFirst;
+   const sideBudget=Math.min(M.MAX,Math.max(layout.placements.length+14,M.MAX-84));
+   const sideFirst=refine(Body.refine(layout,{maxParts:sideBudget}),{reserveSide:false});
+   const rank=c=>{
+     const u=c.upperBodywork,b=c.scaleBodywork,upper=u.acceptedModules||0,side=b.status==='nominal-side-structure';
+     return (upper&&side?1000:0)+upper*100+(side?60:0)+(b.crownCount||0)*12+(b.coveredStations||0)/c.target.stations.length*10+(u.coveredStations||0)/c.target.stations.length*10-(u.meanTopGapStuds||0)*.25;
+   };
+   const useSide=rank(sideFirst)>rank(upperFirst),out=useSide?sideFirst:upperFirst;
+   out.bodyStrategy={order:useSide?'sides-first':'upper-first',comparedOrders:2,nominalOnly:true,sideFirstBudget:sideBudget,partBudget:M.MAX,alternatives:[upperFirst,sideFirst].map(c=>({upperModules:c.upperBodywork.acceptedModules||0,sideStructure:c.scaleBodywork.status,crowns:c.scaleBodywork.crownCount||0,parts:c.placements.length}))};
+   out.scope='Nominal fixed-wheel car with whichever original side and upper contour modules passed the bounded connection, silhouette and static reservation gates. '+scope;
+   return out;
+ }
+ function guides(layout){
+   const w=layout.upperBodywork?.plan?.windscreen;
+   if(!w)return [];
+   const [x,y]=w.lower,[a,b]=w.upper,z=w.halfWidthStuds;
+   return [{colour:[.46,.68,1],lines:[[[x,y,-z],[a,b,-z]],[[x,y,z],[a,b,z]],[[x,y,-z],[x,y,z]],[[a,b,-z],[a,b,z]]]}];
+ }
+ return Object.freeze({refine,assemble,regions,guides});
+});

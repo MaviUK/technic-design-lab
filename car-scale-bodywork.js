@@ -50,9 +50,10 @@
    }
    return out.sort((a,b)=>b.score-a.score||a.start-b.start||a.n-b.n);
  }
- function refine(layout){
+ function refine(layout,{maxParts=M.MAX}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||!Array.isArray(layout.placements)||layout.scaleBodywork)throw Error('Start with a captured scale chassis without side bodywork.');
    const out=copy(layout),base=M.validate(layout.placements);
+   if(!Number.isInteger(maxParts)||maxParts<base.length||maxParts>M.MAX)throw Error('Invalid side structure part budget.');
    const withheld=reason=>({...out,scaleBodywork:{status:'withheld',reason,scope,physicalFitCertified:false,staticOnly:true,addedParts:0,arches:[]}});
    if(layout.mount?.status!=='nominal-mounted')return withheld('Side bodywork requires all four nominally mounted wheels.');
    const validation=C.validateAssembly(base);
@@ -95,7 +96,7 @@
            const pin=tag+'-skin-pin-'+sign+'-'+x;pinIds.push(pin);added.push(add(pin,'2780',[x,y-.5,sign*z]));
          }
        }
-       if(parts.length+added.length>M.MAX){limited=true;return false;}
+       if(parts.length+added.length>maxParts){limited=true;return false;}
        if(attempts>=100){limited=true;return false;}attempts++;
        if(!Mount.screenCladding(layout,added).ok)return false;
        const next=parts.concat(added),v=C.validateAssembly(next);
@@ -181,7 +182,7 @@
    const covered=samples.filter(s=>s.skinTop!==null),crownCount=arches.filter(a=>a.crownPartId).length;
    if(crownCount<4)b.skips.add((4-crownCount)+' wheel opening(s) have no connected spanning crown within the source outline and supported part budget.');
    out.placements=assembly;out.validation=final;out.bom=M.bom(assembly);
-   out.scaleBodywork={status:'nominal-side-structure',scope,sidePlaneStuds:b.z,partBudget:M.MAX,addedParts:added.length,skinParts:skin.length,supportParts:added.length-skin.length,attempts:b.attempts,partLimitReached:b.limited,sillPairs:b.courses.filter(c=>c.role==='sill').length,crownCount,courses:b.courses,appearance:b.roles,arches,archScreen,profileSamples:samples,coveredStations:covered.length,totalStations:stations.length,meanTopGapStuds:covered.length?round(covered.reduce((n,s)=>n+s.targetTop-s.skinTop,0)/covered.length):null,skips:[...b.skips],physicalFitCertified:false,staticOnly:true};
+   out.scaleBodywork={status:'nominal-side-structure',scope,sidePlaneStuds:b.z,partBudget:maxParts,addedParts:added.length,skinParts:skin.length,supportParts:added.length-skin.length,attempts:b.attempts,partLimitReached:b.limited,sillPairs:b.courses.filter(c=>c.role==='sill').length,crownCount,courses:b.courses,appearance:b.roles,arches,archScreen,profileSamples:samples,coveredStations:covered.length,totalStations:stations.length,meanTopGapStuds:covered.length?round(covered.reduce((n,s)=>n+s.targetTop-s.skinTop,0)/covered.length):null,skips:[...b.skips],physicalFitCertified:false,staticOnly:true};
    out.scope='Nominal stationary four-wheel chassis with partial original pinned exterior liftarm side structure. '+scope;
    out.physicalFitCertified=false;out.buildabilityPromoted=false;
    return out;

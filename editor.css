@@ -331,3 +331,5 @@
 .car-guide-key{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
 .car-guide-key span{display:inline-flex;align-items:center;gap:5px}.car-guide-key i{width:10px;height:10px;border-radius:2px;display:inline-block}.guide-teal{background:#2dd1c2}.guide-amber{background:#ffb029}.guide-grey{background:#515c64}
 .car-guide-key label{margin-left:auto}.car-guide-key input{vertical-align:middle}#car-scale-settings{margin-bottom:14px}#car-scale-settings .note{margin-top:0}
+
+.car-guide-key .hidden{display:none}.guide-windscreen{background:#75aeff}
