@@ -1,10 +1,10 @@
 /* Local photo intake and original editable compact vehicle concept. */
 (function(root){
  'use strict';
- const Core=root.TechnicCarPhoto,Body=root.TechnicCarBodywork,Scale=root.TechnicCarScale,Mount=root.TechnicCarMount,ScaleBody=root.TechnicCarScaleBodywork,Upper=root.TechnicCarUpper,Panels=root.TechnicCarPanels,Accuracy=root.TechnicCarAccuracy;if(!Core)return;
+ const Core=root.TechnicCarPhoto,Body=root.TechnicCarBodywork,Scale=root.TechnicCarScale,Mount=root.TechnicCarMount,ScaleBody=root.TechnicCarScaleBodywork,Upper=root.TechnicCarUpper,Panels=root.TechnicCarPanels,Accuracy=root.TechnicCarAccuracy,Features=root.TechnicCarFeatures,FeatureBody=root.TechnicCarFeatureBody;if(!Core)return;
  const q=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const file=q('car-photo-file'),image=q('car-photo-source'),model=q('car-photo-model'),status=q('car-photo-status'),metrics=q('car-photo-metrics'),report=q('car-photo-review'),generate=q('car-photo-generate'),open=q('car-photo-open'),save=q('car-photo-save'),left=q('car-wheel-left'),right=q('car-wheel-right'),diameter=q('car-wheel-diameter'),bodyWidth=q('car-body-width'),colour=q('car-body-colour'),tolerance=q('car-photo-tolerance');
- let pixels=null,profile=null,concept=null,revision=0,renderer=null,manual=false,mark=null,sideBasis='uploaded-photo',referenceReview=null,referencePaint=null;
+ let pixels=null,profile=null,concept=null,revision=0,renderer=null,manual=false,mark=null,sideBasis='uploaded-photo',referenceReview=null,referencePaint=null,featureEnds=null;
  const scaleMode=q('car-scale-mode'),actualLength=q('car-actual-length'),actualWidth=q('car-actual-width'),guideToggle=q('car-guide-toggle'),mountStyle=q('car-mount-style'),scaleBodyStyle=q('car-scale-bodywork-style');
  const large=()=>!!Scale&&scaleMode.value!==''&&scaleMode.value!=='compact',scaleConcept=()=>concept?.schema==='technic-car-scale-layout-v1';
  const mounted=()=>concept?.mount?.status==='nominal-mounted',currentGuides=c=>[...(Mount?.guides(c)||Scale.guides(c)),...(Upper?.guides(c)||[])];
@@ -40,6 +40,9 @@
    const ctx=canvas.getContext('2d'),native=ctx.createImageData(raster.width,raster.height);
    native.data.set(raster.data);ctx.putImageData(native,0,0);return ctx;
  }
+ function paintFeatures(ctx,b,view){
+   for(const f of concept?.featureCues?.features||[]){if(f.view!==view)continue;const box=f.box;ctx.strokeStyle=f.role==='headlight'?'#fff09a':f.role==='rear-lamp'?'#ff6363':f.role==='grille'?'#e9c46a':'#7ee6ff';ctx.lineWidth=2;ctx.strokeRect(b.left+box.left*b.width,b.top+box.top*b.height,box.width*b.width,box.height*b.height);}
+ }
  function paintRef(r){
    if(!r.pixels)return;const c=r.canvas,ctx=paintPixels(c,r.pixels);c.classList.remove('hidden');
    if(!r.profile)return;
@@ -48,6 +51,7 @@
      ctx.beginPath();
      p.columns.forEach((v,i)=>{const x=b.left+i,y=b.top+v[k];if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
    }
+   if(r.key==='front'&&featureEnds&&r.basis!=='uploaded-photo'&&r.pixels===featureEnds.primaryPixels)paintFeatures(ctx,b,featureEnds.primaryView);
    if(r.key==='top'&&concept?.scaleBodywork?.status==='nominal-side-structure'){
      const values=concept.scaleBodywork.profileSamples.slice();if(reverse.checked)values.reverse();
      const k=b.width/concept.dimensions.lengthStuds,mid=b.top+(b.height-1)/2;ctx.strokeStyle='#59a9ff';
@@ -103,6 +107,7 @@
      const s=concept.upperBodywork.profileSamples,k=b.width/concept.dimensions.lengthStuds;ctx.strokeStyle='#c5a4ff';
      for(let i=1;i<s.length;i++)if(s[i-1].modelTop!==null&&s[i].modelTop!==null){ctx.beginPath();ctx.moveTo(b.left+s[i-1].x*k,b.bottom-s[i-1].modelTop*k);ctx.lineTo(b.left+s[i].x*k,b.bottom-s[i].modelTop*k);ctx.stroke();}
    }
+   paintFeatures(ctx,b,'side');
    if(concept&&!scaleConcept()){
      // Source-space overlay of the quantised top course, not a whole-object similarity score.
      const t=concept.profile.brickTopStuds,k=b.width/concept.dimensions.lengthStuds;ctx.strokeStyle='#ec59db';ctx.beginPath();
@@ -115,7 +120,8 @@
  }
  function modelPaint(c,p){
    if(c.schema==='technic-car-scale-layout-v1'){
-     const body=c.scaleBodywork,upper=c.upperBodywork;
+     const body=c.scaleBodywork,upper=c.upperBodywork,detail=c.featureBodywork?.appearance?.[p.id],palette={headlight:[.93,.93,.84],'rear-lamp':[.72,.08,.1],grille:[.10,.11,.12],'side-window':[.18,.24,.30]};
+     if(palette[detail])return palette[detail];
      return c.shellBodywork?.appearance?.[p.id]==='body'||c.endBodywork?.appearance?.[p.id]==='body'||c.panelBodywork?.panelIds.includes(p.id)||body?.appearance?.[p.id]==='skin'||['bonnet','boot','cabin'].includes(upper?.appearance?.[p.id])?c.target.colourPreviewOnly.map(v=>Math.max(.04,v/255)):p.id.startsWith('tyre-')?[.12,.14,.15]:p.id.startsWith('rim-')?[.72,.75,.78]:p.id.startsWith('mount-axle')||p.part==='2780'?[.15,.20,.23]:[.57,.63,.67];
    }
    const role=c.bodywork?.appearance?.[p.id],preview=c.assumptions.colourPreviewOnly.map(x=>Math.max(.04,x/255));
@@ -165,7 +171,7 @@
    if(c.shellBodywork?.panels.length){const shell=c.shellBodywork;report.append(el('strong','Connected exterior gap filling'),el('p',shell.panels.length+' extra flat panels · '+shell.addedParts+' pieces including pins. Projected overlap '+shell.before+'% → '+shell.after+'%. Uncovered regions still need bodywork.','note'),el('p',shell.scope,'note'));}
    if(c.shapeReview){
      const r=c.shapeReview,a=r.after,b=r.before;
-     report.append(el('strong','Whole silhouette coverage'),el('p','Side: '+b.sideCoveragePercent+'% → '+a.side.coveragePercent+'%; overhead: '+b.topCoveragePercent+'% → '+a.top.coveragePercent+'%. Mean intersection-over-union: '+b.meanOverlapPercent+'% → '+a.meanOverlapPercent+'%.','note'),el('p','Missing projected area: '+a.side.missingAreaStuds+' side / '+a.top.missingAreaStuds+' overhead square studs. Protruding: '+a.side.protrudingAreaStuds+' / '+a.top.protrudingAreaStuds+' square studs.','note'));
+     report.append(el('strong','Whole silhouette coverage (before feature details)'),el('p','Side: '+b.sideCoveragePercent+'% → '+a.side.coveragePercent+'%; overhead: '+b.topCoveragePercent+'% → '+a.top.coveragePercent+'%. Mean intersection-over-union: '+b.meanOverlapPercent+'% → '+a.meanOverlapPercent+'%.','note'),el('p','Missing projected area: '+a.side.missingAreaStuds+' side / '+a.top.missingAreaStuds+' overhead square studs. Protruding: '+a.side.protrudingAreaStuds+' / '+a.top.protrudingAreaStuds+' square studs.','note'));
      if(a.roof)report.append(el('p','Cabin peak height target '+a.roof.targetPeakStuds+' studs; nominal model '+a.roof.modelPeakStuds+' studs (previous '+(b.roof?.modelPeakStuds??'unavailable')+').','note'));
      const choices=el('details');choices.append(el('summary','Compared assembly strategies'));for(const option of r.alternatives)choices.append(el('p',option.name+': '+option.meanOverlapPercent+'% mean overlap; '+option.parts+' parts; '+option.endFaces+' connected end faces.','note'));
      choices.append(el('p','Selected: '+r.selected+'. '+r.selectionRule,'note'));report.append(choices,el('p',a.scope+' Generated reference views are estimates.','note'));
@@ -174,6 +180,10 @@
      report.append(el('strong','Front and rear body faces'));
      for(const item of c.endBodywork.roles)report.append(el('p',item.role+': '+(item.status==='nominal-connected'?(item.panel?'connected Technic panel':'connected liftarm course')+' ('+item.part+').':item.reason),'note'));
      report.append(el('p',c.endBodywork.scope,'note'));
+   }
+   if(c.featureCues){const cues=c.featureCues,detail=c.featureBodywork;report.append(el('strong','Photo-guided exterior details'),el('p',cues.features.length+' estimated feature locations · '+(detail?.addedParts||0)+' additional connected pieces. Light blue = window cues; yellow = headlight/grille cues; red = rear lamps.','note'));
+     for(const item of detail?.roles||[])report.append(el('p',item.role.replace(/-/g,' ')+': '+(item.status==='nominal-connected'?'connected placeholder module':item.status==='existing-part-preview'?'existing connected part, preview paint only':item.reason),'note'));
+     report.append(el('p',detail?.scope||cues.scope,'note'));
    }
    report.append(el('strong',v.ok?(hasUpper?'Connected nominal contour structure':hasBody?'Connected nominal chassis and side structure':hasWheels?'Connected nominal four-wheel chassis':'Connected nominal liftarm base'):'Nominal chassis needs revision'),el('p',c.placements.length+' actual pieces · '+v.components.length+' connected group · '+v.issues.length+' nominal warnings. Rail base '+d.railLengthStuds+' × '+d.railWidthStuds+' studs. No physical rolling or build test.','note'));
    for(const line of c.warnings)report.append(el('p',line,'error'));
@@ -216,7 +226,12 @@
    if(blocked()){say('An additional reference is loading or invalid. Wait, replace or remove it before generating.',true);paint();for(const r of Object.values(refs))paintRef(r);controls();return;}
    try{const options={colour:rgbArray(colour.value),frontView:refs.front.profile,topView:refs.top.profile,topReverse:reverse.checked,frontEnd:frontEnd.value==='right'?'right':'left'};
      const fitted=referenceReview&&root.TechnicCarReferenceReview?.reconcile(referenceReview,profile,W(),{frontProfile:refs.front.profile,topProfile:refs.top.profile,frontDirection:options.frontEnd,allowSide:sideBasis!=='uploaded-photo',allowEnd:refs.front.basis!=='uploaded-photo'}),designProfile=fitted?.designProfile||profile;if(fitted?.endWidthRatio!==null&&fitted?.endWidthRatio!==undefined)options.endWidthRatio=fitted.endWidthRatio;
-     if(large()){concept=Scale.generate(designProfile,W(),{...options,mode:scaleMode.value,realLengthMm:optionalNumber(actualLength),realWidthMm:optionalNumber(actualWidth)});if(Mount&&mountStyle.value!=='layout')concept=Mount.attach(concept);if(Upper&&mountStyle.value!=='layout'&&['full','panels'].includes(scaleBodyStyle.value)){if(Accuracy&&scaleBodyStyle.value==='panels')concept=Accuracy.assemble(concept);else{concept=Upper.assemble(concept,{preferPanels:scaleBodyStyle.value==='panels'});if(Panels&&concept.panelBodywork)concept=Panels.refine(concept);}}else if(ScaleBody&&mountStyle.value!=='layout'&&scaleBodyStyle.value!=='chassis')concept=ScaleBody.refine(concept);show();say(concept.panelBodywork?.count?'Created connected Technic panels. Review unpanelled regions and nominal fit.':concept.upperBodywork?.status==='nominal-upper-contours'?'Created connected upper contours. Review the supported regions and unbuilt sections.':concept.scaleBodywork?.status==='nominal-side-structure'?'Created connected side bodywork around the fixed wheels. Review the unbuilt crown sections and blue profile traces.':mounted()?'Created a nominal connected four-wheel chassis. Orange = reserved arch space, teal = photo target.':concept.mount?.status==='withheld'?'Wheel mounting withheld; a reference-only chassis layout is shown. Check the review.':'Created a scale target and connected liftarm base. Orange wheel guides and teal outline are not built parts.');}
+     if(large()){concept=Scale.generate(designProfile,W(),{...options,mode:scaleMode.value,realLengthMm:optionalNumber(actualLength),realWidthMm:optionalNumber(actualWidth)});if(Mount&&mountStyle.value!=='layout')concept=Mount.attach(concept);if(Upper&&mountStyle.value!=='layout'&&['full','panels'].includes(scaleBodyStyle.value)){if(Accuracy&&scaleBodyStyle.value==='panels'){concept=Accuracy.assemble(concept);if(Features&&FeatureBody&&mounted()){
+       const useEnds=featureEnds&&refs.front.basis!=='uploaded-photo'&&refs.front.state==='ready'&&refs.front.pixels===featureEnds.primaryPixels;
+       const endSources=useEnds?{...featureEnds.sources,[featureEnds.primaryView]:{pixels:refs.front.pixels,profile:refs.front.profile}}:{};
+       // A manual end upload may be front or rear; do not assign a semantic end without confirmation.
+       const cues=Features.inspect({side:{pixels,profile},...endSources,paint:profile.colour});concept=FeatureBody.refine(concept,cues);concept.featureCues=cues;
+     }}else{concept=Upper.assemble(concept,{preferPanels:scaleBodyStyle.value==='panels'});if(Panels&&concept.panelBodywork)concept=Panels.refine(concept);}}else if(ScaleBody&&mountStyle.value!=='layout'&&scaleBodyStyle.value!=='chassis')concept=ScaleBody.refine(concept);show();say(concept.panelBodywork?.count?'Created connected Technic panels. Review unpanelled regions and nominal fit.':concept.upperBodywork?.status==='nominal-upper-contours'?'Created connected upper contours. Review the supported regions and unbuilt sections.':concept.scaleBodywork?.status==='nominal-side-structure'?'Created connected side bodywork around the fixed wheels. Review the unbuilt crown sections and blue profile traces.':mounted()?'Created a nominal connected four-wheel chassis. Orange = reserved arch space, teal = photo target.':concept.mount?.status==='withheld'?'Wheel mounting withheld; a reference-only chassis layout is shown. Check the review.':'Created a scale target and connected liftarm base. Orange wheel guides and teal outline are not built parts.');}
      else{concept=Core.generate(designProfile,W(),{...options,bodyWidth:bodyWidth.value==='auto'?'auto':Number(bodyWidth.value)});if(Body&&bodyStyle.value!=='basic')concept=Body.refine(concept,designProfile,options);show();say(manual?'Updated the original brick concept using your corrected landmarks.':'Created a brick concept from the available silhouette references. Check the orange wheel markers and adjust if needed.');}
      if(concept){if(fitted){concept.nineViewEvidence={...referenceReview.evidence,sideAgreement:fitted.side,endAgreement:fitted.end,paint:referencePaint,profileUsedForDesign:!!fitted.side.used,calibrated:false};report.append(el('strong','Nine-view design evidence'),el('p',referenceReview.evidence.views.filter(v=>v.usable).length+' of 9 views yielded an extractable silhouette or appearance cue. '+fitted.side.reason+' '+fitted.end.reason,'note'),el('p',referencePaint?.reason||'Paint is preview-only.','note'),el('p',referenceReview.evidence.scope,'note'));}concept.referenceBasis={side:sideBasis,front:refs.front.profile?refs.front.basis:null,top:refs.top.profile?refs.top.basis:null,calibrated:false,sourceNote:'Sheet-derived angles are estimates, not independent measurements. Real photos can replace them.'};if([sideBasis,refs.front.basis,refs.top.basis].some(v=>v&&v!=='uploaded-photo'))report.append(el('p','Estimated sheet references: review the silhouette, wheel positions and proportions against the original car. These are not measured dimensions.','note'));}}
    catch(e){say(e.message,true);}paint();for(const r of Object.values(refs))paintRef(r);controls();
@@ -230,7 +245,7 @@
  }
  file.onchange=async()=>{
    const ticket=++revision,f=file.files?.[0],keepSheetRefs=!!f&&sideBasis!=='uploaded-photo'&&Object.values(refs).some(r=>r.profile)&&root.confirm('Is this the same car? Keep the existing front and overhead reference views?');sideBasis='uploaded-photo';pixels=null;profile=null;manual=false;mark=null;marking=false;q('car-mark-wheels').textContent='Mark wheel centres on photo';setFields(null);
-   if(!keepSheetRefs){referenceReview=referencePaint=null;for(const r of Object.values(refs))clearRef(r);}else referencePaint={colour:null,used:[],reason:'Real replacement side paint takes precedence.'};actualLength.value=actualWidth.value='';discard();image.width=image.height=1;image.classList.add('hidden');controls();
+   if(!keepSheetRefs){referenceReview=referencePaint=featureEnds=null;for(const r of Object.values(refs))clearRef(r);}else referencePaint={colour:null,used:[],reason:'Real replacement side paint takes precedence.'};actualLength.value=actualWidth.value='';discard();image.width=image.height=1;image.classList.add('hidden');controls();
    if(!f){say('Choose a side-on car photo to begin.');return;}
    say('Reading your photo locally…');
    try{
@@ -270,6 +285,13 @@
      if(pixels&&!root.confirm('Replace the current car reference with the selected sheet views? Actual photo references can be uploaded again afterward.'))return {cancelled:true};
      revision++;file.value='';for(const r of Object.values(refs))clearRef(r);
      actualLength.value=actualWidth.value='';sideBasis=basis;pixels=side;profile=a.profile;manual=false;mark=null;marking=false;
+     featureEnds=null;
+     if(reviewed&&tiles){
+       const sel=reviewed.evidence.selection,sources={};
+       for(const key of ['front','otherEnd']){const index=sel[key],view=index===0?'front':index===4?'rear':null;if(view&&reviewed.profiles[key])sources[view]={pixels:tiles[index].pixels,profile:reviewed.profiles[key]};}
+       const primaryView=sel.front===0?'front':sel.front===4?'rear':null;
+       if(primaryView&&sources[primaryView])featureEnds={sources,primaryView,primaryPixels:front};
+     }
      referenceReview=reviewed;referencePaint=reviewed?root.TechnicCarReferenceReview.paintSuggestion(reviewed,profile):null;
      image.classList.remove('hidden');colour.value=rgbHex(referencePaint?.colour||profile.colour);setFields(profile.wheels);frontEnd.value=frontDirection==='right'?'right':'left';
      for(const [key,v] of Object.entries(refProfiles)){
