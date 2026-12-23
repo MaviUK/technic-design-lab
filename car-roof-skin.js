@@ -1,16 +1,16 @@
 /* Connected central roof skins, optional window surround and curved panel
  * additions. No unmodelled glass, hinges, meshes or fictional mount points. */
-(function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./editor-model'):root.TechnicEditorModel,local?require('./connections'):root.TechnicConnections,local?require('./car-wheel-mount'):root.TechnicCarMount,local?require('./car-scale-bodywork'):root.TechnicCarScaleBodywork,local?require('./car-shape-review'):root.TechnicCarShapeReview);if(local)module.exports=api;else root.TechnicCarRoofSkin=api;})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,Mount,Body,Shape){
+(function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./editor-model'):root.TechnicEditorModel,local?require('./connections'):root.TechnicConnections,local?require('./car-wheel-mount'):root.TechnicCarMount,local?require('./car-scale-bodywork'):root.TechnicCarScaleBodywork,local?require('./car-shape-review'):root.TechnicCarShapeReview,local?require('./car-cabin-bodywork'):root.TechnicCarCabin);if(local)module.exports=api;else root.TechnicCarRoofSkin=api;})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,Mount,Body,Shape,Cabin){
  'use strict';
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],copy=x=>JSON.parse(JSON.stringify(x)),round=x=>Math.round(x*100)/100,xyz=v=>v.join(','),axisIndex=a=>a.findIndex(v=>v!==0),key=(v,a)=>xyz(v)+'|'+axisIndex(a),raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'});
  const lengths={3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'},panels=['71709','15458','64782'];
- const scope='Actual connected central roof panels and supporting liftarms; supported window headers, candidate window pillars and curved panels must also pass nominal fit gates. The estimated central roof band uses the prior rail-width proxy, not measured cabin width. Near-height coverage samples nominal part envelopes within 0.5 studs of the side-profile target. Glazing, exact curves and physical strength/fit remain unverified. Paint is preview-only.';
+ const scope='Actual connected central roof panels and supporting liftarms; supported window headers, candidate window pillars and curved panels must also pass nominal fit gates. The estimated central roof band uses accepted end-silhouette widths when available; otherwise it retains the rail-width proxy. Neither is a measured cabin surface. Near-height coverage samples nominal part envelopes within 0.5 studs of the side-profile target. Glazing, exact curves and physical strength/fit remain unverified. Paint is preview-only.';
  const relevant=p=>!['wheel','tyre','pin','axle','bush'].includes(p.def.kind);
  function samples(layout,parts){
    const band=layout.upperBodywork?.plan?.bands?.find(b=>b.role==='cabin'),half=layout.upperBodywork?.plan?.windscreen?.halfWidthStuds??(layout.dimensions.railWidthStuds-1)/2;
    if(!band||half<=0)return [];
    const g=layout.mount.groundPlaneStuds,cells=parts.map(C.place).filter(relevant).flatMap(p=>p.cells),s=[];
-   for(let x=band.start+.5;x<band.end;x++)for(let z=-half+.5;z<half;z++){
+   for(let x=band.start+.5;x<band.end;x++)for(let z=-Math.floor(Cabin.targetHalf(layout,layout.cabinBodywork?.plan,x))+.5;z<Math.floor(Cabin.targetHalf(layout,layout.cabinBodywork?.plan,x));z++){
      const target=(layout.target.stations[Math.floor(x)].top+layout.target.stations[Math.ceil(x)].top)/2+g;
      s.push({x,z,target,height:highest(cells,x,z,g)});
    }
@@ -31,7 +31,10 @@
    const g=layout.mount.groundPlaneStuds,s=layout.target.stations,half=layout.upperBodywork.plan.windscreen?.halfWidthStuds??(layout.dimensions.railWidthStuds-1)/2;
    const endWidths=(cues?.features||[]).filter(f=>['windscreen','rear-window'].includes(f.role)&&f.box&&Number.isFinite(f.box.width)&&f.box.width>0&&f.box.width<=1).map(f=>f.box.width*layout.dimensions.overallWidthStuds/2+.75);
    // Use a conservative width proxy, never assume entire vehicle width is glass.
-   const capHalf=Math.min(layout.dimensions.overallWidthStuds*.40,Math.max(half+.5,...endWidths));
+   const guided=layout.cabinBodywork.plan.widthEvidence?.status==='end-silhouette-estimate',targetHalf=x=>Cabin.targetHalf(layout,layout.cabinBodywork.plan,x);
+   const capHalf=guided?Math.max(...Array.from({length:band.end-band.start+1},(_,i)=>targetHalf(band.start+i))):Math.min(layout.dimensions.overallWidthStuds*.40,Math.max(half+.5,...endWidths));
+   const panelFitsWidth=p=>!guided||C.place(p).cells.every(c=>[c.box.min[0],(c.box.min[0]+c.box.max[0])/2,c.box.max[0]].every(x=>Math.max(Math.abs(c.box.min[2]),Math.abs(c.box.max[2]))<=targetHalf(x)+.01));
+   r.widthBasis=guided?'end-silhouette-estimate':'rail-width-fallback';
    r.roofWidthProxyStuds=round(capHalf*2);
    const station=x=>s[Math.max(0,Math.min(s.length-1,Math.round(x)))];
    function scene(){
@@ -63,7 +66,7 @@
      function candidate(added,panel,mode){
        if(opts.length>=maxOptions||parts.length+added.length>maxParts)return;
        const k=added.map(p=>[p.part,xyz(p.position),xyz(p.axis),xyz(p.along)].join('|')).sort().join(';');if(seen.has(k))return;seen.add(k);
-       if(!added.filter(p=>p.part!=='2780').every(sc.fit))return;
+       if(!panelFitsWidth(panel)||!added.filter(p=>p.part!=='2780').every(sc.fit))return;
        const q=projectedRoof(added);if(q.meanGapStuds>=roof.meanGapStuds&&q.nearHeightPercent<=roof.nearHeightPercent)return;
        opts.push({added,panel,mode,score:(roof.meanGapStuds-q.meanGapStuds)*8+(q.nearHeightPercent-roof.nearHeightPercent)*.06-added.length*.018});
      }
@@ -119,7 +122,7 @@
        const q=sc.map.get(key([x,y,-z],X));if(!q||q.owner!==p.owner)continue;
        for(const n of [3,5,7,9]){const half=(n-1)/2;if(half<z||half-z>1||half+.5>capHalf+.5)continue;
          const k=[xx,y,n,z].join(',');if(seen.has(k))continue;seen.add(k);
-         const beam=raw(tag,lengths[n],[xx,y,-half],X,Z);if(!sc.fit(beam))continue;
+         const beam=raw(tag,lengths[n],[xx,y,-half],X,Z);if(!sc.fit(beam)||!panelFitsWidth(beam))continue;
          const added=[beam,...[-z,z].map((zz,i)=>pin(tag+'-pin-'+i,[x+region.dir*.5,y,zz],X))],review=projectedRoof(added);
          if(review.meanGapStuds>=roof.meanGapStuds&&review.nearHeightPercent<=roof.nearHeightPercent)continue;
          opts.push({added,beam,score:(roof.meanGapStuds-review.meanGapStuds)*8+(review.nearHeightPercent-roof.nearHeightPercent)*.06});
@@ -137,11 +140,11 @@
      }
    }
    function pillarOptions(sc,region,tag){
-     const opts=[],seen=new Set(),crest=region.crest[0],lo=Math.min(region.crest[1],region.foot[1])-1,hi=region.crest[1],desiredHalf=Math.max(half,Math.min(capHalf,layout.dimensions.overallWidthStuds*.38));
+     const opts=[],seen=new Set(),crest=region.crest[0],lo=Math.min(region.crest[1],region.foot[1])-1,hi=region.crest[1],desiredHalf=guided?targetHalf(crest):Math.max(half,Math.min(capHalf,layout.dimensions.overallWidthStuds*.38));
      for(const p of sc.free){if(axisIndex(p.axis)!==2)continue;const [x,y,z]=p.center;if(z<=0||Math.abs(x-crest)>2||y<lo-2||y>hi)continue;
        for(const n of [3,5])for(const start of [y,y-1])for(const dir of [-1,1]){
          const zz=z+dir,k=[x,start,zz,n].join(',');if(seen.has(k))continue;seen.add(k);
-         if(zz<Math.max(2.5,desiredHalf-1.5)||zz>capHalf+1||start+n-.5<hi-2||start+n-.5>station(x).top+g+.01)continue;
+         if(zz<Math.max(2.5,desiredHalf-1.5)||zz>capHalf+1||(guided&&zz+.5>targetHalf(x)+.01)||start+n-.5<hi-2||start+n-.5>station(x).top+g+.01)continue;
          const matches=Array.from({length:n},(_,i)=>start+i).filter(t=>[-z,z].every(s=>sc.map.has(key([x,t,s],Z))));
          if(matches.length<2||matches.at(-1)-matches[0]<1||matches[0]-start>1||start+n-1-matches.at(-1)>1)continue;
          const added=[],ids=[];for(const sign of [-1,1]){const id=tag+'-'+sign;added.push(raw(id,lengths[n],[x,start,sign*zz],Z,Y));ids.push(id);for(const yy of [matches[0],matches.at(-1)])added.push(pin(id+'-pin-'+yy,[x,yy,sign*(z+dir*.5)],Z));}

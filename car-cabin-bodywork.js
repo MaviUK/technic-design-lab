@@ -4,7 +4,60 @@
  'use strict';
  const copy=x=>JSON.parse(JSON.stringify(x)),round=n=>Math.round(n*100)/100,X=[1,0,0],Z=[0,0,1],mul=(a,k)=>a.map(v=>v*k),add=(a,b)=>a.map((v,i)=>v+b[i]),key=v=>v.join(','),raw=(id,part,position,axis,along)=>({id,part,position,axis,along,colour_key:'unspecified'});
  const scope='Photo-derived cabin transition targets and actual mirrored, nominally pinned raised roof rails and studded slope supports. The roof rail target allows at most 0.05 studs of image-envelope rounding, not a mechanical tolerance. Slopes are opaque body contours; the glass itself remains unbuilt. No transparent glazing, exact moulded windscreen, physical fit, strength or assembly-order certification. Paint is preview-only.';
- function plan(layout,cues){
+ // Extract robust centred upper-envelope width from an end silhouette.
+ // End images are projections, not cross-sections. Quantities are ratios
+ // anchored to the layout width, not calibrated measurements.
+ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
+ function endTrace(profile){
+   const b=profile?.bounds,rows=profile?.rows;
+   if(profile?.schema!=='technic-car-orthogonal-photo-v1'||profile.view!=='front'||!b||!Number.isInteger(b.width)||!Number.isInteger(b.height)||b.width<32||b.height<20||!Array.isArray(rows)||rows.length!==b.height||rows.some(r=>!r||!Number.isInteger(r.min)||!Number.isInteger(r.max)||r.min<0||r.max>=b.width||r.max<r.min))return null;
+   // Skip the topmost roof pixels, which can represent a single curved
+   // apex, and use medians over short bands to suppress mirrors/noise.
+   const samples=[.075,.125,.175,.225,.275,.325].map(depth=>{
+     const a=rows.slice(Math.floor((depth-.025)*b.height),Math.ceil((depth+.025)*b.height));
+     return {depth,ratio:round(median(a.map(r=>(r.max-r.min+1)/b.width))),offset:round(median(a.map(r=>Math.abs((r.max+r.min+1)/2/b.width-.5))))};
+   });
+   if(samples.some(p=>p.offset>.10||p.ratio<.30||p.ratio>1)||samples.slice(1).some((p,i)=>p.ratio<samples[i].ratio-.13)||samples[0].ratio>.93)return null;
+   return {aspect:b.width/b.height,samples};
+ }
+ function atDepth(trace,depth){
+   const a=trace.samples;depth=clamp(depth,a[0].depth,a.at(-1).depth);
+   for(let i=1;i<a.length;i++)if(depth<=a[i].depth){const q=a[i-1],p=a[i];return q.ratio+(p.ratio-q.ratio)*(depth-q.depth)/(p.depth-q.depth);}
+   return a.at(-1).ratio;
+ }
+ function widthEvidence(layout,regions,endProfiles={}){
+   const traces={};for(const k of ['front','rear','unassigned']){const t=endTrace(endProfiles?.[k]);if(t)traces[k]=t;}
+   const notes=[];
+   // Known front/rear are independent angle labels but may be generated
+   // from one image. Disagreeing width/height or upper profiles cannot
+   // justify a blend; retain the selected primary end if possible.
+   if(traces.front&&traces.rear){
+     const a=traces.front,b=traces.rear,aspect=Math.abs(a.aspect-b.aspect)/Math.max(a.aspect,b.aspect),delta=Math.abs(a.samples[0].ratio-b.samples[0].ratio);
+     if(aspect>.12||delta>.18){const keep=endProfiles.primary==='rear'?'rear':'front';delete traces[keep==='rear'?'front':'rear'];notes.push('End silhouettes disagree; retained the selected '+keep+' outline only.');}
+   }
+   const keys=Object.keys(traces),W=layout.dimensions.overallWidthStuds,H=layout.dimensions.heightStuds,g=layout.mount.groundPlaneStuds,station=x=>layout.target.stations[Math.round(x)];
+   if(!keys.length)return {status:'rail-width-fallback',sourceViews:[],notes:['No sufficiently centred upper-end silhouette; retain the rail-width proxy.'],physicalFitCertified:false};
+   for(const r of regions){
+     const key=r.role==='windscreen'?'front':'rear',other=key==='front'?'rear':'front',view=traces[key]?key:traces.unassigned?'unassigned':other,t=traces[view];if(!t)continue;
+     const upperDepth=clamp(1-(r.crest[1]-g)/H,.075,.325),lowerDepth=clamp(1-(r.foot[1]-g)/H,upperDepth,.325);
+     const upper=round(Math.min(station(r.crest[0]).planWidth,W*atDepth(t,upperDepth))),lower=round(Math.min(station(r.foot[0]).planWidth,W*Math.max(atDepth(t,upperDepth),atDepth(t,lowerDepth))));
+     if(upper<2||lower<2)continue;
+     r.cabinWidth={sourceView:view,sourceIsOpposite:view===other,upperWidthStuds:upper,lowerWidthStuds:lower,upperDepth:round(upperDepth),lowerDepth:round(lowerDepth),taperStuds:round(lower-upper),basis:'Upper end silhouette bands scaled to selected overall width; symmetric estimates, not measured glass.'};
+   }
+   if(!regions.some(r=>r.cabinWidth))return {status:'rail-width-fallback',sourceViews:[],notes:['No usable cabin width at the selected transition stations.'],physicalFitCertified:false};
+   if(keys.length===1)notes.push('One end outline provides the width proxy for both transitions; front/rear differences are not independently established.');
+   return {status:'end-silhouette-estimate',sourceViews:keys,notes,samples:Object.fromEntries(keys.map(k=>[k,traces[k].samples])),physicalFitCertified:false};
+ }
+ function targetHalf(layout,plan,x){
+   const fallback=layout.upperBodywork?.plan?.windscreen?.halfWidthStuds??(layout.dimensions.railWidthStuds-1)/2;
+   const a=(plan?.regions||[]).filter(r=>r.cabinWidth).sort((a,b)=>a.crest[0]-b.crest[0]);
+   if(!a.length)return fallback;
+   const left=a[0],right=a.at(-1),f=left===right?0:clamp((x-left.crest[0])/(right.crest[0]-left.crest[0]),0,1);
+   let width=left.cabinWidth.upperWidthStuds*(1-f)+right.cabinWidth.upperWidthStuds*f;
+   for(const r of a){const d=(x-r.crest[0])*r.dir,span=Math.abs(r.foot[0]-r.crest[0]);if(d>0&&d<=span)width=r.cabinWidth.upperWidthStuds+(r.cabinWidth.lowerWidthStuds-r.cabinWidth.upperWidthStuds)*d/span;}
+   return Math.min(width/2,layout.target.stations[clamp(Math.round(x),0,layout.target.stations.length-1)].planWidth/2);
+ }
+ function plan(layout,cues,endProfiles){
    const p=layout.upperBodywork?.plan;if(!p?.distinctCabin)return {status:'withheld',reason:'No distinct raised cabin in the sampled silhouette.',regions:[]};
    const s=layout.target.stations,L=layout.dimensions.lengthStuds,g=layout.mount.groundPlaneStuds,b=p.reference;
    const win=cues?.features?.find(f=>f.role==='side-window'&&f.view==='side'&&f.box&&[f.box.left,f.box.width,f.box.top,f.box.height].every(Number.isFinite)&&f.box.left>=0&&f.box.width>0&&f.box.left+f.box.width<=1.001&&f.box.top>=0&&f.box.height>0&&f.box.top+f.box.height<=1.001);
@@ -20,22 +73,22 @@
      const windowEdge=win?L*(side==='left'?win.box.left:win.box.left+win.box.width):null;
      regions.push({role,side,dir,foot:[foot,round(s[foot].top+g)],crest:[top,round(s[top].top+g)],angleDegrees:round(Math.atan2(s[top].top-s[foot].top,Math.abs(top-foot))*180/Math.PI),sideWindowEdgeStuds:windowEdge===null?null:round(windowEdge),basis:'sampled side silhouette'+(win?' and estimated side-window extent':'')});
    }
-   return {status:regions.length?'estimated-transitions':'withheld',regions,reason:regions.length?null:'No distinct cabin transition passed the silhouette gate.'};
+   return {status:regions.length?'estimated-transitions':'withheld',regions,widthEvidence:widthEvidence(layout,regions,endProfiles),reason:regions.length?null:'No distinct cabin transition passed the silhouette gate.'};
  }
- function refine(layout,cues,{maxParts=M.MAX,maxPairs=8}={}){
+ function refine(layout,cues,{maxParts=M.MAX,maxPairs=8,endProfiles=null}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout.cabinBodywork)throw Error('Start with a scale layout without cabin bodywork.');
    if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxPairs)||maxPairs<0||maxPairs>12)throw Error('Invalid cabin part budget.');
    const out=copy(layout),record={schema:'technic-car-cabin-v1',status:'withheld',plan:{regions:[]},pairs:[],roofRails:[],partIds:[],appearance:{},addedParts:0,trials:0,scope,physicalFitCertified:false};out.cabinBodywork=record;
    if(layout.mount?.status!=='nominal-mounted'){record.reason='Cabin contour requires mounted wheels.';return out;}
-   record.plan=plan(layout,cues);if(!record.plan.regions.length){record.reason=record.plan.reason;return out;}
+   record.plan=plan(layout,cues,endProfiles);if(!record.plan.regions.length){record.reason=record.plan.reason;return out;}
    let parts=M.validate(layout.placements),valid=C.validateAssembly(parts),metric=Shape.review(layout);
    if(!valid.ok)throw Error('Cabin contour requires a valid nominal assembly.');
    record.before=metric.meanOverlapPercent;record.roofBefore=metric.roof;
    function roofGap(rawParts){
-     const band=layout.upperBodywork.plan.bands.find(b=>b.role==='cabin'),half=layout.upperBodywork.plan.windscreen?.halfWidthStuds??(layout.dimensions.railWidthStuds-1)/2;
+     const band=layout.upperBodywork.plan.bands.find(b=>b.role==='cabin');
      const cells=rawParts.map(C.place).filter(p=>!['wheel','tyre','pin','axle','bush'].includes(p.def.kind)).flatMap(p=>p.cells);
      let sum=0,count=0;
-     for(let x=band.start+.5;x<band.end;x++)for(let z=-half+.5;z<half;z++){
+     for(let x=band.start+.5;x<band.end;x++)for(let z=-Math.floor(targetHalf(layout,record.plan,x))+.5;z<Math.floor(targetHalf(layout,record.plan,x));z++){
        const target=(layout.target.stations[Math.floor(x)].top+layout.target.stations[Math.ceil(x)].top)/2+layout.mount.groundPlaneStuds;
        let y=layout.mount.groundPlaneStuds;for(const c of cells)if(x>=c.box.min[0]&&x<=c.box.max[0]&&z>=c.box.min[2]&&z<=c.box.max[2])y=Math.max(y,c.box.max[1]);
        sum+=Math.abs(target-y);count++;
@@ -51,7 +104,7 @@
      const band=layout.upperBodywork.plan.bands.find(b=>b.role==='cabin'),hosts=parts.map(C.place),solid=hosts.flatMap(p=>p.cells),used=new Set(valid.mates.map(m=>m.host+':'+m.port)),free=hosts.flatMap(h=>h.ports).filter(p=>p.type==='round'&&p.depth===1&&Math.abs(p.axis[1])===1&&!used.has(p.id)),map=new Map(free.map(p=>[key(p.center),p])),opts=[],Y=[0,1,0],lengths={3:'32523',5:'32316',7:'32524',9:'40490',11:'32525'};
      for(const p of free){
        const [x,y,z]=p.center;if(z<1||y+1.5<g+layout.upperBodywork.plan.reference.centralPeakStuds-3||x<band.start-1||x>band.end)continue;
-       for(const n of [3,5,7,9,11]){if(x+n-1>band.end+1)continue;
+       for(const n of [3,5,7,9,11]){if(x+n-1>band.end+1)continue;if(record.plan.widthEvidence.status==='end-silhouette-estimate'&&Array.from({length:n},(_,i)=>x+i).some(t=>z+.5>targetHalf(layout,record.plan,t)+.01))continue;
          const match=[];for(let k=0;k<n;k++)if([-z,z].every(zz=>map.has(key([x+k,y,zz]))))match.push(k);
          if(match.length<2||match.at(-1)-match[0]<2||match[0]>1||n-1-match.at(-1)>1)continue;
          const added=[],ids=[],paint={};let good=true;
@@ -102,7 +155,7 @@
          if(!good)continue;
          // Rank by proximity to the upper silhouette, then to the
          // approximate window edge and the outer body plane.
-         const score=5-Math.abs(roof-(y+1.7))*2-windowDistance*.12+Math.abs(zz)*.18;
+         const desired=targetHalf(layout,record.plan,x);if(region.cabinWidth&&[x,x+region.dir].some(t=>zz+.5>targetHalf(layout,record.plan,t)+.01))continue;const score=5-Math.abs(roof-(y+1.7))*2-windowDistance*.12+(region.cabinWidth?-Math.abs(zz+.5-desired)*.35:Math.abs(zz)*.18);
          opts.push({added,paint,slopeIds,score:score-(prefix.length?1:0),x,y,z:zz,extension:!!prefix.length});
        }
      }
@@ -153,7 +206,7 @@
  }
  function guides(layout){
    const regions=layout.cabinBodywork?.plan?.regions||[],z0=layout.upperBodywork?.plan?.windscreen?.halfWidthStuds??(layout.dimensions.railWidthStuds-1)/2;
-   return regions.map(r=>{const [x,y]=r.foot,[a,b]=r.crest,z=Math.min(z0,layout.target.stations[x].planWidth/2-.5,layout.target.stations[a].planWidth/2-.5);return {colour:[.46,.68,1],lines:[[[x,y,-z],[a,b,-z]],[[x,y,z],[a,b,z]],[[x,y,-z],[x,y,z]],[[a,b,-z],[a,b,z]]]};});
+   return regions.map(r=>{const [x,y]=r.foot,[a,b]=r.crest,z=Math.min(z0,layout.target.stations[x].planWidth/2-.5,layout.target.stations[a].planWidth/2-.5),lower=r.cabinWidth?r.cabinWidth.lowerWidthStuds/2:z,upper=r.cabinWidth?r.cabinWidth.upperWidthStuds/2:z;return {colour:[.46,.68,1],lines:[[[x,y,-lower],[a,b,-upper]],[[x,y,lower],[a,b,upper]],[[x,y,-lower],[x,y,lower]],[[a,b,-upper],[a,b,upper]]]};});
  }
- return Object.freeze({plan,refine,guides});
+ return Object.freeze({plan,refine,guides,targetHalf,endTrace});
 });

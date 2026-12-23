@@ -24,3 +24,34 @@ const f=Roof.refine(fixture,{features:[]},{maxRoofGroups:1,maxCurvePairs:0});che
 const cap=Roof.refine(fixture,{features:[]},{maxParts:fixture.placements.length});assert.deepEqual(cap.placements,fixture.placements);assert.equal(cap.roofSkin.addedParts,0);assert.throws(()=>Roof.refine(fixture,{features:[]},{maxParts:401}),/budget/);
 const withheld=Roof.refine({...fixture,upperBodywork:{plan:{distinctCabin:false}}},{features:[]});assert.equal(withheld.roofSkin.status,'withheld');
 console.log('PASS supported central roof bridge, full assembly curved pair, mirrored parts, exact four-panel and two-pin connections, static tyre and shape gates, retained BOM, budget and explicit fallback.');
+
+// Controlled end views: different upper widths, same overall outline, two
+// visible transition angles. Test real selection using the bridge coupon.
+function endProfile(roof,offset=0){
+ const width=160,height=100,rows=Array.from({length:height},(_,i)=>{
+   const span=Math.min(width,Math.round(width*(roof+i*.005))),o=i<35?offset:0,min=Math.floor((width-span)/2)+o;
+   return {min:Math.max(0,min),max:Math.min(width-1,min+span-1)};
+ });
+ return {schema:'technic-car-orthogonal-photo-v1',view:'front',bounds:{width,height},rows};
+}
+const narrow=endProfile(.36),wide=endProfile(.62),rear=endProfile(.67);
+const wplan=Cabin.plan(fixture,{features:[]},{front:wide,rear,primary:'front'}),nplan=Cabin.plan(fixture,{features:[]},{unassigned:narrow});
+assert.equal(wplan.widthEvidence.status,'end-silhouette-estimate');assert.deepEqual(wplan.widthEvidence.sourceViews,['front','rear']);assert.equal(nplan.widthEvidence.sourceViews[0],'unassigned');
+for(const region of wplan.regions){assert(region.cabinWidth.lowerWidthStuds>=region.cabinWidth.upperWidthStuds);assert.equal(region.cabinWidth.sourceIsOpposite,false);}
+assert(wplan.regions[1].cabinWidth.upperWidthStuds>wplan.regions[0].cabinWidth.upperWidthStuds);
+assert(Cabin.targetHalf(fixture,wplan,22)>Cabin.targetHalf(fixture,nplan,22));
+const rev=Cabin.plan({...fixture,source:{...fixture.source,frontEnd:'right'}},{features:[]},{front:wide,rear});
+assert.equal(rev.regions[0].cabinWidth.sourceView,'rear');assert.equal(rev.regions[1].cabinWidth.sourceView,'front');
+const disagree=Cabin.plan(fixture,{features:[]},{front:narrow,rear,primary:'rear'});assert.deepEqual(disagree.widthEvidence.sourceViews,['rear']);assert(disagree.widthEvidence.notes.some(n=>n.includes('disagree')));
+assert.equal(Cabin.endTrace(endProfile(.6,25)),null);assert.equal(Cabin.endTrace({...wide,rows:[null,...wide.rows.slice(1)]}),null);
+assert.equal(Cabin.plan(fixture,{features:[]},{front:endProfile(.98)}).widthEvidence.status,'rail-width-fallback');
+const withPlan=plan=>({...fixture,cabinBodywork:{...fixture.cabinBodywork,plan}});
+const wideFixture=withPlan(wplan),narrowFixture=withPlan(nplan);
+const wideRoof=Roof.refine(wideFixture,{features:[]},{maxRoofGroups:1,maxCurvePairs:0}),narrowRoof=Roof.refine(narrowFixture,{features:[]},{maxRoofGroups:1,maxCurvePairs:0});
+check(wideFixture,wideRoof);check(narrowFixture,narrowRoof);assert(wideRoof.roofSkin.before.samples>narrowRoof.roofSkin.before.samples);
+assert.equal(wideRoof.roofSkin.widthBasis,'end-silhouette-estimate');assert(wideRoof.roofSkin.roofGroups.length===1);assert(narrowRoof.roofSkin.roofGroups.length===1);
+function widthOf(out){const p=out.placements.find(p=>p.id===out.roofSkin.roofGroups[0].partId),cells=C.place(p).cells;return Math.max(...cells.map(c=>c.box.max[2]))-Math.min(...cells.map(c=>c.box.min[2]));}
+console.log('Guided roof coupon, narrow/wide panel breadth:',widthOf(narrowRoof),widthOf(wideRoof));
+assert(widthOf(wideRoof)>widthOf(narrowRoof),'end width must change an actual mounted panel');
+const guides=Cabin.guides(wideRoof);assert(guides.some(g=>Math.abs(g.lines[0][0][2])>Math.abs(g.lines[0][1][2])));
+console.log('PASS front/rear silhouette guides, opposite-end agreement gate, manual unidentified end fallback, malformed/asymmetric rejection, reversed direction, actual narrow/wide roof part selection and nominal fit.');
