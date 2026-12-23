@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict'),Skin=require('./car-exterior-skin'),C=require('./connections'),M=require('./editor-model'),Mount=require('./car-wheel-mount'),Shape=require('./car-shape-review'),Body=require('./car-scale-bodywork'),Fascia=require('./car-fascia');
+const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'});
+function coupon(z=3,height=8,width=10){const placements=[raw('rail-a','32525',[3,4.5,z]),raw('rail-b','32525',[3,4.5,-z])];for(const x of [3,13]){placements.push(raw('cross-'+x,z===3?'32524':'32523',[x,3.5,-z],Y,Z));for(const zz of [-z,z])placements.push(raw('pin-'+x+'-'+zz,'2780',[x,4,zz],Y,X));}
+ return {schema:'technic-car-scale-layout-v1',dimensions:{overallWidthStuds:width,heightStuds:height,lengthStuds:18,axlesStuds:[1,17]},mount:{groundPlaneStuds:0,status:'nominal-mounted',staticArchReservations:[[1,1,-5],[1,1,5],[17,1,-5],[17,1,5]].map(centre=>({centre,radiusStuds:1,halfWidthStuds:1}))},source:{frontEnd:'left'},target:{stations:Array.from({length:19},(_,x)=>({x,top:height,bottom:0,planWidth:width})),colourPreviewOnly:[200,30,20]},placements};
+}
+const large=coupon(),short=coupon();short.dimensions={...short.dimensions,lengthStuds:6,axlesStuds:[1,5],overallWidthStuds:8};short.target.stations=Array.from({length:7},(_,x)=>({x,top:8,bottom:0,planWidth:8}));short.placements=[raw('rail-a','32316',[.5,4.5,3]),raw('rail-b','32316',[.5,4.5,-3])];for(const x of [.5,4.5]){short.placements.push(raw('cross-'+x,'32524',[x,3.5,-3],Y,Z));for(const zz of [-3,3])short.placements.push(raw('pin-'+String(x).replace('.','-')+'-'+zz,'2780',[x,4,zz],Y,X));}
+short.mount.staticArchReservations=short.mount.staticArchReservations.map((a,i)=>({...a,centre:[i<2?-3:9,1,a.centre[2]]}));
+const original=short,snapshot=JSON.stringify(original);assert(C.validateAssembly(original.placements).ok);
+const side=Skin.refine(original,{features:[]},{maxGroups:2}),r=side.exteriorSkin;
+assert.equal(JSON.stringify(original),snapshot);assert(r.addedParts>0,JSON.stringify(r));assert(r.groups.some(g=>g.mode==='studded-side-cladding'),JSON.stringify(r.groups));
+assert.deepEqual(side.placements.slice(0,original.placements.length),original.placements);
+assert(C.validateAssembly(side.placements).ok);assert.equal(side.placements.length,side.bom.reduce((n,x)=>n+x.quantity,0));assert.equal(side.placements.length,original.placements.length+r.addedParts);
+assert(Mount.screenCladding(original,side.placements.slice(original.placements.length)).ok);
+for(const p of side.placements.slice(original.placements.length)){const q=C.place(p);if(q.def.kind==='pin')assert.equal(side.validation.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length,2);else {assert(q.cells.every(c=>Body.boxFits(original,c.box,true)&&Body.reserveFits(original,c.box)));if(q.def.kind==='plate')assert(side.validation.mates.filter(m=>m.host===p.id&&m.type==='stud-clutch').length>=2);}}
+assert(r.after.every((a,i)=>a.cladSamples>=r.before[i].cladSamples&&a.nearSamples>=r.before[i].nearSamples));assert.deepEqual(Skin.review(side),r.after);
+assert(r.after[0].cladSamples>r.before[0].cladSamples);assert.equal(r.after[0].cladSamples,r.after[1].cladSamples);
+assert.equal(r.physicalFitCertified,false);assert(Shape.review(side).meanOverlapPercent>=Shape.review(original).meanOverlapPercent);
+const capped=Skin.refine(original,{features:[]},{maxParts:original.placements.length});assert.deepEqual(capped.placements,original.placements);assert.equal(capped.exteriorSkin.addedParts,0);
+const deck=coupon(1,6.5,6),d=Skin.refine(deck,{features:[]},{maxGroups:1});assert(d.exteriorSkin.groups.some(g=>g.mode==='pinned-panel'),JSON.stringify(d.exteriorSkin));assert(C.validateAssembly(d.placements).ok);
+const protectedNoSource={...original,fascia:{roles:[{role:'headlight',after:{matchedSamples:2}}]}};assert.equal(Skin.refine(protectedNoSource).exteriorSkin.reason,'Original labelled fascia cues required to protect accepted details.');
+// A skin plate covered by a farther neutral beam is not visible body skin.
+const p=raw('skin','3020',[5,4,3.9],Y,[-1,0,0]),far=raw('cover','32524',[1,4,4.5],Y,X),hidden={...large,placements:[p],exteriorSkin:{appearance:{skin:'body'}}};
+const exposed=Skin.review(hidden)[1].cladSamples,occluded=Skin.review({...hidden,placements:[p,far]})[1].cladSamples;assert(exposed>occluded);
+const glass={...large,cabinBodywork:{plan:{regions:[{foot:[5,5],crest:[7,7.5]},{foot:[13,5],crest:[11,7.5]}]}}};
+const before=Skin.review(glass);assert(before[0].samples<Skin.review(large)[0].samples);assert(before[2].samples<Skin.review(large)[2].samples);
+const reserve=Skin.refine(glass,{features:[]},{maxGroups:2});for(const p of reserve.placements.slice(glass.placements.length).filter(p=>p.part!=='2780'))for(const c of C.place(p).cells)assert(!(c.box.max[0]>5&&c.box.min[0]<13&&c.box.max[1]>5.15&&c.box.min[1]<6.8),'opaque skin intersects estimated window reserve');
+// Real matched end cues are checked on the final model, not only before cladding.
+const forLamps={...large,dimensions:{...large.dimensions,axlesStuds:[5,13]}},cue={features:[{role:'headlight',view:'front',pair:'image-left',box:{left:.25,top:.375,width:.1,height:.125}},{role:'headlight',view:'front',pair:'image-right',box:{left:.65,top:.375,width:.1,height:.125}}]};
+const lamps=Fascia.refine(forLamps,cue),scores=Fascia.review(lamps,cue);assert(scores[0].matchedSamples>0,JSON.stringify(lamps.fascia));
+const final=Skin.refine(lamps,cue,{maxGroups:2});const end=Fascia.review(final,cue);assert(end[0].matchedSamples>=scores[0].matchedSamples&&end[0].overlapPercent>=scores[0].overlapPercent);
+console.log('PASS external skin: paired studded skin, pinned deck panel, immutable connected input, true visible skin, window reserve, part cap, fascia protection, exact BOM and seated fasteners.');
