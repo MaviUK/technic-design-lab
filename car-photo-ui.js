@@ -113,6 +113,14 @@
  function setFields(w){
    left.value=w?String(w.leftX):'';right.value=w?String(w.rightX):'';diameter.value=w?String(w.diameter):'';
  }
+ function modelPaint(c,p){
+   if(c.schema==='technic-car-scale-layout-v1'){
+     const body=c.scaleBodywork,upper=c.upperBodywork;
+     return c.shellBodywork?.appearance?.[p.id]==='body'||c.endBodywork?.appearance?.[p.id]==='body'||c.panelBodywork?.panelIds.includes(p.id)||body?.appearance?.[p.id]==='skin'||['bonnet','boot','cabin'].includes(upper?.appearance?.[p.id])?c.target.colourPreviewOnly.map(v=>Math.max(.04,v/255)):p.id.startsWith('tyre-')?[.12,.14,.15]:p.id.startsWith('rim-')?[.72,.75,.78]:p.id.startsWith('mount-axle')||p.part==='2780'?[.15,.20,.23]:[.57,.63,.67];
+   }
+   const role=c.bodywork?.appearance?.[p.id],preview=c.assumptions.colourPreviewOnly.map(x=>Math.max(.04,x/255));
+   return role==='glazing'?[.16,.28,.36]:role==='headlight'?[.91,.94,.99]:role==='taillight'?[.83,.06,.12]:role==='body'||role==='fender'||p.id.startsWith('body-')?preview:p.id.startsWith('tyre-')?[.13,.14,.16]:p.id.startsWith('rim-')?[.67,.71,.74]:[.28,.31,.34];
+ }
  function showScale(){
    const c=concept,d=c.dimensions,w=c.wheelProposal,v=c.validation,m=c.mount,hasWheels=mounted(),body=c.scaleBodywork,hasBody=body?.status==='nominal-side-structure',upper=c.upperBodywork,hasUpper=upper?.status==='nominal-upper-contours';
    for(const [label,value] of [['Target length',d.lengthMm+' mm'],['Axle spacing',d.wheelbaseMm+' mm'],['Target width',d.overallWidthMm+' mm'],['Target height',d.heightMm+' mm']]){
@@ -154,6 +162,7 @@
      if(panel.curved?.reason)report.append(el('p',panel.curved.reason,'note'));
      report.append(el('p',panel.scope,'note'));
    }
+   if(c.shellBodywork?.panels.length){const shell=c.shellBodywork;report.append(el('strong','Connected exterior gap filling'),el('p',shell.panels.length+' extra flat panels · '+shell.addedParts+' pieces including pins. Projected overlap '+shell.before+'% → '+shell.after+'%. Uncovered regions still need bodywork.','note'),el('p',shell.scope,'note'));}
    if(c.shapeReview){
      const r=c.shapeReview,a=r.after,b=r.before;
      report.append(el('strong','Whole silhouette coverage'),el('p','Side: '+b.sideCoveragePercent+'% → '+a.side.coveragePercent+'%; overhead: '+b.topCoveragePercent+'% → '+a.top.coveragePercent+'%. Mean intersection-over-union: '+b.meanOverlapPercent+'% → '+a.meanOverlapPercent+'%.','note'),el('p','Missing projected area: '+a.side.missingAreaStuds+' side / '+a.top.missingAreaStuds+' overhead square studs. Protruding: '+a.side.protrudingAreaStuds+' / '+a.top.protrudingAreaStuds+' square studs.','note'));
@@ -172,7 +181,7 @@
    const list=el('details');list.append(el('summary',hasUpper?'Exact modelled wheel and contour structure quantities':hasBody?'Exact chassis, wheel and side structure quantities':hasWheels?'Exact modelled chassis and wheel quantities':'Exact chassis part quantities (wheels excluded)'));for(const p of c.bom)list.append(el('p',p.quantity+' × '+p.name+' ('+p.id+')','note'));report.append(list);
    q('car-model-empty').classList.add('hidden');q('car-guide-key').classList.remove('hidden');q('car-guide-windscreen').classList.toggle('hidden',!upper?.plan?.windscreen);q('car-guide-wheel-text').textContent=hasWheels?'Static arch reservations':'Proposed, unmounted wheels';q('car-guide-parts-text').textContent=c.panelBodywork?.count?'Actual chassis, wheels and painted Technic panels':hasUpper?'Actual chassis, wheels and painted contour beams':hasBody?'Actual chassis, wheels and painted side beams':hasWheels?'Actual chassis and wheel pieces':'Actual liftarm placements';
    if(!renderer)try{renderer=root.TechnicRenderer.makeRenderer(model,m=>say(m,true));}catch(e){report.append(el('p','3D preview unavailable: '+e.message,'error'));}
-   if(renderer){renderer.setScene(c.placements,null,p=>c.endBodywork?.appearance?.[p.id]==='body'||c.panelBodywork?.panelIds.includes(p.id)||body?.appearance?.[p.id]==='skin'||['bonnet','boot','cabin'].includes(upper?.appearance?.[p.id])?c.target.colourPreviewOnly.map(v=>Math.max(.04,v/255)):p.id.startsWith('tyre-')?[.12,.14,.15]:p.id.startsWith('rim-')?[.72,.75,.78]:p.id.startsWith('mount-axle')||p.part==='2780'?[.15,.20,.23]:[.57,.63,.67]);renderer.setReferenceLines?.(guideToggle.checked?currentGuides(c):[]);renderer.view('iso');renderer.fit();}
+   if(renderer){renderer.setScene(c.placements,null,p=>modelPaint(c,p));renderer.setReferenceLines?.(guideToggle.checked?currentGuides(c):[]);renderer.view('iso');renderer.fit();}
    controls();
  }
  guideToggle.onchange=()=>{if(scaleConcept()&&renderer){renderer.setReferenceLines?.(guideToggle.checked?currentGuides(concept):[]);renderer.fit();}};
@@ -198,9 +207,7 @@
    q('car-model-empty').classList.add('hidden');
    if(!renderer)try{renderer=root.TechnicRenderer.makeRenderer(model,m=>say(m,true));}catch(e){report.append(el('p','3D preview unavailable: '+e.message,'error'));}
    if(renderer){
-     const preview=concept.assumptions.colourPreviewOnly.map(x=>Math.max(.04,x/255));
-     const appearance=concept.bodywork?.appearance||{};
-     renderer.setScene(concept.placements,null,p=>{const role=appearance[p.id];return role==='glazing'?[.16,.28,.36]:role==='headlight'?[.91,.94,.99]:role==='taillight'?[.83,.06,.12]:role==='body'||role==='fender'||p.id.startsWith('body-')?preview:p.id.startsWith('tyre-')?[.13,.14,.16]:p.id.startsWith('rim-')?[.67,.71,.74]:[.28,.31,.34];});renderer.view('iso');renderer.fit();
+     renderer.setScene(concept.placements,null,p=>modelPaint(concept,p));renderer.view('iso');renderer.fit();
    }
    controls();
  }
@@ -242,7 +249,7 @@
  };
  for(const input of [left,right,diameter,bodyWidth,colour,bodyStyle,frontEnd,scaleMode,actualLength,actualWidth,mountStyle,scaleBodyStyle])input.onchange=()=>{if([left,right,diameter].includes(input))manual=true;marking=false;mark=null;build();};
  q('car-photo-reanalyse').onclick=analyse;generate.onclick=build;
- open.onclick=()=>{if(!concept)return;if(!root.confirm(scaleConcept()?(mounted()?'Open the nominal scale model in the builder? Only actual part placements are transferred; photo, arch guides and preview paint are omitted. Undo restores your previous assembly.':'Open only the connected liftarm base? The photo and wheel reference guides are not LEGO parts and will not be transferred. Undo restores your previous assembly.'):'Open this concept in the 3D builder? The current assembly can be restored with Undo. Preview paint is not assigned to catalogue colours.'))return;root.TechnicEditor.loadTechnique(concept.placements);document.querySelector('[data-tab="editor"]').click();};
+ open.onclick=()=>{if(!concept)return;if(!root.confirm(scaleConcept()?(mounted()?'Open the nominal scale model in the builder? Only actual part placements are transferred. Sampled paint is preview-only; photo and guides are omitted. Undo restores your previous assembly.':'Open only the connected liftarm base? The photo and wheel reference guides are not LEGO parts and will not be transferred. Undo restores your previous assembly.'):'Open this concept in the 3D builder? The current assembly can be restored with Undo. Preview paint is not assigned to catalogue colours.'))return;root.TechnicEditor.loadTechnique(concept.placements,concept.placements.map(p=>[p.id,modelPaint(concept,p)]));document.querySelector('[data-tab="editor"]').click();};
  save.onclick=()=>{if(concept)root.download(scaleConcept()?'car-scale-layout.json':'car-photo-brick-concept.json',JSON.stringify(concept,null,2),'application/json');};
  for(const [id,view] of [['car-view-iso','iso'],['car-view-profile','front'],['car-view-front','side'],['car-view-top','top']])q(id).onclick=()=>renderer?.view(view);
  q('car-view-fit').onclick=()=>renderer?.fit();

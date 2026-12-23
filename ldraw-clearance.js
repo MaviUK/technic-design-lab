@@ -17,7 +17,7 @@
    a[2]*v[0]+b[2]*v[1]+c[2]*v[2]
  ];
  function screen(placements,{maxTriangles=12000,maxPairs=100}={}){
-   if(!Array.isArray(placements)||placements.length>250)throw Error('Invalid assembly for clearance screen');
+   if(!Array.isArray(placements)||placements.length>400)throw Error('Invalid assembly for clearance screen');
    const placed=placements.map(C.place),visual=placed.filter(p=>p.def.kind==='ldraw');
    if(!visual.length)return {status:'not-applicable',screenedPairs:0,potentialIntersections:[],skipped:0,
      note:'No LDraw visual meshes in this assembly.'};

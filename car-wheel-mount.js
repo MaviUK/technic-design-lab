@@ -199,7 +199,7 @@
  // Reusable future-panel gate against the *reserved* static tyre cylinders.
  function screenCladding(layout,raw){
    if(layout?.mount?.status!=='nominal-mounted'||!Array.isArray(layout.mount.staticArchReservations)||layout.mount.staticArchReservations.length!==4)throw Error('Generate mounted wheels before screening bodywork.');
-   if(!Array.isArray(raw)||raw.length>250)throw Error('Review up to 250 nominal cladding placements.');
+   if(!Array.isArray(raw)||raw.length>M.MAX)throw Error('Review up to '+M.MAX+' nominal cladding placements.');
    const conflicts=[];
    for(const p of M.validate(raw).map(C.place)){
      if(p.def.geometryStatus!=='nominal')throw Error('Wheel-arch screening needs nominal geometry; visual-only geometry is not cleared.');

@@ -21,7 +21,7 @@ const axle=M.create('axle','3705');assert.throws(()=>M.snap(axle,cross,{targetHo
 const seated=M.snap(axle,cross,{targetHole:1,axialOffset:.5});assert(C.validateAssembly([seated,cross]).ok);
 assert.deepEqual(M.move(a,0,.5).position,[.5,0,0]);assert.throws(()=>M.move(a,0,.3));
 assert.throws(()=>M.validate([a,a]),/Duplicate/);assert.throws(()=>M.create('x','3648'),/Unsupported/);
-assert.throws(()=>M.validate(Array.from({length:251},(_,i)=>M.create('x'+i,'2780'))),/250/);
+assert.throws(()=>M.validate(Array.from({length:401},(_,i)=>M.create('x'+i,'2780'))),/400/);
 const parts=[a,b2,pin2,{...pin2,id:'p2',colour_key:'rb:1',position:[6,0,.5]}],s=M.snapshot(parts);
 assert(s.result.validation.ok);assert.equal(s.parts.length,3);assert.equal(s.parts.find(p=>p.id==='32524').quantity,2);
 assert.deepEqual(M.restore(s),parts);assert.equal(M.restore({kind:'custom',parameters:{mode:'beam'}}),null);

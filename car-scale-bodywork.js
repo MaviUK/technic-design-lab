@@ -50,7 +50,7 @@
    }
    return out.sort((a,b)=>b.score-a.score||a.start-b.start||a.n-b.n);
  }
- function refine(layout,{maxParts=M.MAX}={}){
+ function refine(layout,{maxParts=250}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||!Array.isArray(layout.placements)||layout.scaleBodywork)throw Error('Start with a captured scale chassis without side bodywork.');
    const out=copy(layout),base=M.validate(layout.placements);
    if(!Number.isInteger(maxParts)||maxParts<base.length||maxParts>M.MAX)throw Error('Invalid side structure part budget.');

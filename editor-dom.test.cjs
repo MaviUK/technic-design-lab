@@ -17,7 +17,7 @@ for(const [key,attr,values] of [['[data-nudge]','nudge',['0,.5','1,.5']],['[data
 let lastScene;
 const context={
  document:{querySelector:q,querySelectorAll:s=>selectors[s]||[],createElement:t=>new Element(t),createTextNode:t=>{const n=new Element('text');n.textContent=t;return n;}},
- TechnicEditorModel:M,TechnicParts:P,TechnicConnections:C,LDrawClearance:require('./ldraw-clearance.js'),LDrawInterfaces:require('./ldraw-interfaces.js'),TechnicRenderer:{makeRenderer(){return {setScene(p,id){lastScene={p,id};},fit(){},schedule(){},view(){},zoom(){}}}},
+ TechnicEditorModel:M,TechnicParts:P,TechnicConnections:C,LDrawClearance:require('./ldraw-clearance.js'),LDrawInterfaces:require('./ldraw-interfaces.js'),TechnicRenderer:{makeRenderer(){return {setScene(p,id,colour){lastScene={p,id,paint:p.map(colour)};},fit(){},schedule(){},view(){},zoom(){}}}},
  TechCloud:{editorColours:()=>[{colour_id:0,name:'Black',rgb:'05131D'}],editorColour:key=>key==='rb:0'?{name:'Black',rgb:'05131D'}:{name:'Unspecified'},editorSignedIn:()=>true,editorQuantity:()=>2},
  addEventListener(){},download(){}
 };context.window=context;vm.createContext(context);vm.runInContext(fs.readFileSync('editor-ui.js','utf8'),context);
@@ -33,6 +33,15 @@ q('#editor-snap').click();assert.equal(context.TechnicEditor.snapshot().result.p
 q('#editor-undo').click();q('#editor-redo').click();const snapshot=context.TechnicEditor.snapshot();
 assert(context.TechnicEditor.restore(snapshot));assert.equal(context.TechnicEditor.snapshot().parts[0].quantity,2);
 assert.equal(lastScene.p.length,2);context.TechnicEditor.clearPrivate();assert.equal(context.TechnicEditor.snapshot(),null);
+// Transferred car paint remains separate from the physical BOM and survives
+// editing, undo/redo, snapshot, restore, explicit catalogue colour and clear.
+const car=M.example('pin'),paint=car.map(p=>[p.id,[.2,.4,.6]]);
+context.TechnicEditor.loadTechnique(car,paint);assert(!q('#editor-paint-note').classes.has('hidden'));
+assert.deepEqual(Array.from(lastScene.paint[0]),[.2,.4,.6]);const painted=context.TechnicEditor.snapshot();assert.equal(painted.result.previewPaint.length,car.length);assert(painted.parts.every(p=>p.colour_key==='unspecified'));
+q('#editor-selected-colour').value='rb:0';q('#editor-selected-colour').onchange();assert.notDeepEqual(Array.from(lastScene.paint[0]),[.2,.4,.6]);q('#editor-undo').click();assert.deepEqual(Array.from(lastScene.paint[0]),[.2,.4,.6]);
+q('#editor-new').click();assert(q('#editor-paint-note').classes.has('hidden'));q('#editor-undo').click();assert(!q('#editor-paint-note').classes.has('hidden'));
+context.TechnicEditor.clearPrivate();assert(context.TechnicEditor.restore(painted));assert.deepEqual(Array.from(lastScene.paint[0]),[.2,.4,.6]);context.TechnicEditor.loadTechnique(car);assert(q('#editor-paint-note').classes.has('hidden'));context.TechnicEditor.clearPrivate();
+console.log('PASS preview-only car paint transfer, history, catalogue override, save and reopen.');
 console.log('PASS editor UI fixture: example, add, colour, nudge, rotation, duplicate, snap, undo/redo, restore and session clear.');
 const model={faces:new Float32Array([0,0,0,20,0,0,0,20,0,180,180,180]),center:[10,10,0],size:[20,20,0]};
 context.LDrawPreview={get:async id=>{assert.equal(id,'99002');return model;}};

@@ -6,7 +6,7 @@
  if(local)module.exports=api;else root.TechnicCarUpper=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(M,C,Mount,Body){
  'use strict';
- const EPS=1e-7,X=[1,0,0],Y=[0,1,0],Z=[0,0,1],copy=o=>JSON.parse(JSON.stringify(o)),round=n=>Math.round(n*100)/100;
+ const BASE_MAX=250,EPS=1e-7,X=[1,0,0],Y=[0,1,0],Z=[0,0,1],copy=o=>JSON.parse(JSON.stringify(o)),round=n=>Math.round(n*100)/100;
  const beamIds={2:'43857',3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'},widths=[15,13,11,9,7,5];
  const frames={5:{part:'64179',height:7,along:Y},7:{part:'64179',height:5,along:X},11:{part:'39794',height:7,along:X}};
  const scope='Original connected upper-body contour skeleton from existing liftarms and open frames. Bonnet/boot/roof are suggested structural regions, not recognised panels; windscreen positioning is a silhouette-based guide only. Nominal sampled envelopes, seated pins and static tyre reservations only; no glazing, smooth moulded body, hinge, strength, physical fit, assembly sequence or moving clearance certification.';
@@ -68,7 +68,7 @@
    if(!Array.isArray(s)||s.length!==L+1||s.some((p,i)=>p.x!==i||![p.top,p.bottom,p.planWidth].every(Number.isFinite)||p.top<p.bottom||p.planWidth<=0)||!beamIds[d.railWidthStuds])throw Error('Invalid scale contour target or rail dimensions.');
    let parts=base.slice(),review=C.validateAssembly(base);
    if(!review.ok)throw Error('The scale chassis has unresolved nominal geometry.');
-   const plan=regions(layout),limit=Math.min(M.MAX,base.length+(preferPeak?128:96), reserveSide&&!layout.scaleBodywork?Math.max(base.length,M.MAX-(preferPeak?18:30)):M.MAX);
+   const plan=regions(layout),limit=Math.min(BASE_MAX,base.length+(preferPeak?128:96), reserveSide&&!layout.scaleBodywork?Math.max(base.length,BASE_MAX-(preferPeak?18:30)):BASE_MAX);
    const result=[],appearance={},skips=[],addedIds=new Set();
    const raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'});
    const moduleLimit=3;
@@ -209,14 +209,14 @@
  function assemble(layout,{preferPanels=false,preferPeak=false}={}){
    const upperFirst=Body.refine(refine(layout,{preferPanels,preferPeak}));
    if(layout.mount?.status!=='nominal-mounted'){if(preferPanels)upperFirst.panelBodywork={status:'withheld',panelIds:[],count:0,flatFaceAreaStuds:0,sections:[],physicalFitCertified:false,staticOnly:true,scope:'Mounted wheels and validated upper contours are required before panels can be placed.'};return upperFirst;}
-   const sideBudget=Math.min(M.MAX,Math.max(layout.placements.length+14,M.MAX-84));
+   const sideBudget=Math.min(BASE_MAX,Math.max(layout.placements.length+14,BASE_MAX-84));
    const sideFirst=refine(Body.refine(layout,{maxParts:sideBudget}),{reserveSide:false,preferPanels,preferPeak});
    const rank=c=>{
      const u=c.upperBodywork,b=c.scaleBodywork,upper=u.acceptedModules||0,side=b.status==='nominal-side-structure';
      return (upper&&side?1000:0)+upper*100+(preferPanels?u.modules.reduce((n,m)=>n+(m.panelIds?.length||0),0)*28:0)+(side?60:0)+(b.crownCount||0)*12+(b.coveredStations||0)/c.target.stations.length*10+(u.coveredStations||0)/c.target.stations.length*10-(u.meanTopGapStuds||0)*.25;
    };
    const useSide=rank(sideFirst)>rank(upperFirst),out=useSide?sideFirst:upperFirst;
-   out.bodyStrategy={order:useSide?'sides-first':'upper-first',comparedOrders:2,nominalOnly:true,sideFirstBudget:sideBudget,partBudget:M.MAX,alternatives:[upperFirst,sideFirst].map(c=>({upperModules:c.upperBodywork.acceptedModules||0,sideStructure:c.scaleBodywork.status,crowns:c.scaleBodywork.crownCount||0,parts:c.placements.length}))};
+   out.bodyStrategy={order:useSide?'sides-first':'upper-first',comparedOrders:2,nominalOnly:true,sideFirstBudget:sideBudget,partBudget:BASE_MAX,alternatives:[upperFirst,sideFirst].map(c=>({upperModules:c.upperBodywork.acceptedModules||0,sideStructure:c.scaleBodywork.status,crowns:c.scaleBodywork.crownCount||0,parts:c.placements.length}))};
    if(preferPanels){
      const ids=out.upperBodywork.modules.flatMap(m=>m.panelIds||[]),actual=out.placements.filter(p=>ids.includes(p.id));
      out.panelBodywork={status:ids.length?'nominal-panelled':'withheld',panelIds:ids,count:ids.length,flatFaceAreaStuds:actual.reduce((n,p)=>n+(p.part==='64782'?55:p.part==='15458'?33:21),0),sections:out.upperBodywork.modules.map(m=>({role:m.role,count:m.panelIds?.length||0})),sourceRelease:'LDraw official 2026-11',physicalFitCertified:false,staticOnly:true,scope:'Original nominal panel envelopes and documented mounting-hole positions, not exact moulded meshes or physical fit. Unpanelled regions retain beams or are withheld.'};

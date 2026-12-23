@@ -1,6 +1,6 @@
 /* Compare bounded, connected body designs against the whole silhouette.
  * Preserve the prior candidate as a floor, never infer physical validity. */
-(function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./car-scale-upper'):root.TechnicCarUpper,local?require('./car-panel-bodywork'):root.TechnicCarPanels,local?require('./car-end-bodywork'):root.TechnicCarEnds,local?require('./car-shape-review'):root.TechnicCarShapeReview);if(local)module.exports=api;else root.TechnicCarAccuracy=api;})(typeof globalThis!=='undefined'?globalThis:this,function(Upper,Panels,Ends,Shape){
+(function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./car-scale-upper'):root.TechnicCarUpper,local?require('./car-panel-bodywork'):root.TechnicCarPanels,local?require('./car-end-bodywork'):root.TechnicCarEnds,local?require('./car-shape-review'):root.TechnicCarShapeReview,local?require('./car-shell-bodywork'):root.TechnicCarShell);if(local)module.exports=api;else root.TechnicCarAccuracy=api;})(typeof globalThis!=='undefined'?globalThis:this,function(Upper,Panels,Ends,Shape,Shell){
  'use strict';
  const summary=(name,c,m)=>({name,parts:c.placements.length,sideCoveragePercent:m.side.coveragePercent,topCoveragePercent:m.top.coveragePercent,meanOverlapPercent:m.meanOverlapPercent,roof:m.roof,endFaces:c.endBodywork?.roles.filter(a=>a.status==='nominal-connected').length||0});
  const roofGap=m=>m.roof?.heightGapStuds==null?Infinity:Math.abs(m.roof.heightGapStuds);
@@ -21,8 +21,8 @@
    eligible.sort((a,b)=>b.metrics.meanOverlapPercent-a.metrics.meanOverlapPercent);
    let best=eligible[0];
    for(const candidate of eligible.slice(1))if(eligible[0].metrics.meanOverlapPercent-candidate.metrics.meanOverlapPercent<=.5000001&&roofGap(best.metrics)-roofGap(candidate.metrics)>=1)best=candidate;
-   const out=best.concept;
-   out.shapeReview={schema:'technic-car-fidelity-comparison-v1',before:summary('previous panel strategy',base,before),after:best.metrics,selected:best.name,alternatives:candidates.map(c=>summary(c.name,c.concept,c.metrics)),selectionRule:'Retain prior mean overlap and connected body sections. Prefer maximum mean overlap, or a roof at least one stud closer within 0.5 percentage point of the best eligible overlap.',physicalFitCertified:false};
+   const out=Shell?Shell.refine(best.concept):best.concept,after=Shape.review(out);
+   out.shapeReview={schema:'technic-car-fidelity-comparison-v1',before:summary('previous panel strategy',base,before),after,selected:best.name+(out.shellBodywork?.panels.length?' + exterior gap fill':''),alternatives:candidates.map(c=>summary(c.name,c.concept,c.metrics)),shell:out.shellBodywork?{before:out.shellBodywork.before,after:out.shellBodywork.after,panels:out.shellBodywork.panels.length}:null,selectionRule:'Retain prior mean overlap and connected body sections. Prefer maximum mean overlap, or a roof at least one stud closer within 0.5 percentage point of the best eligible overlap. Then add only supported symmetric or centreline shell panels that improve mean overlap without reducing either projection.',physicalFitCertified:false};
    return out;
  }
  return Object.freeze({assemble});

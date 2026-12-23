@@ -13,7 +13,7 @@
    if(layout.mount?.status!=='nominal-mounted')return out;
    let parts=M.validate(layout.placements),review=C.validateAssembly(parts);
    if(!review.ok)throw Error('Unresolved panel-ready assembly.');
-   for(let pair=0;pair<2&&parts.length+6<=M.MAX;pair++){
+   for(let pair=0;pair<2&&parts.length+6<=250;pair++){
      const used=new Set(review.mates.map(m=>m.host+':'+m.port)),hosts=parts.map(C.place),free=new Map();
      for(const h of hosts)for(const t of h.ports)if(t.type==='round'&&t.depth===1&&Math.abs(t.axis[2])===1&&!used.has(t.id))free.set(key(t.center),t);
      const seeds=[];

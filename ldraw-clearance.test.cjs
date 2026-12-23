@@ -19,5 +19,5 @@ assert.equal(far.potentialIntersections.length,0);
 assert.equal(S.screen([beam]).status,'not-applicable');
 assert.equal(S.screen([beam,close],{maxTriangles:1}).status,'partial');
 assert.equal(S.screen([beam,close],{maxPairs:0}).status,'partial');
-assert.throws(()=>S.screen(Array.from({length:251},(_,i)=>({...beam,id:'b'+i}))),/Invalid/);
+assert.throws(()=>S.screen(Array.from({length:401},(_,i)=>({...beam,id:'b'+i}))),/Invalid/);
 console.log('PASS visual-to-nominal broadphase: overlap, separation, source cap, pair cap, and unchanged nominal validation.');

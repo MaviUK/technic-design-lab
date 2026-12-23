@@ -4,23 +4,25 @@
  const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
  const opt=(value,label)=>{const e=n('option',label);e.value=String(value);return e;};
  const hidden=(selector,hide)=>q(selector).classList.toggle('hidden',hide);
- let parts=[],selected=null,palettePart='32524',seq=0,undo=[],redo=[],renderer=null,opened=false,report=null,activeView='iso';
+ let parts=[],selected=null,palettePart='32524',seq=0,undo=[],redo=[],renderer=null,opened=false,report=null,activeView='iso',previewPaint=new Map();
  const get=()=>parts.find(p=>p.id===selected);
  const id=()=>{let x;do{x='piece-'+(++seq);}while(parts.some(p=>p.id===x));return x;};
  const label=p=>P.byId[p.part].name;
  const defaultRGB={'technic-brick':'#9daeb2',plate:'#738993',tile:'#9daeb2',slope:'#9daeb2',beam:'#c9d0d0',axle:'#697d86',pin:'#2788c3',bush:'#b7c0c2',gear:'#bfc9cc',frame:'#899ca0',wheel:'#8a9da2',tyre:'#27343a',shock:'#c5a347',rack:'#7f9499',link:'#9dacaf',ldraw:'#a5bbc0'};
  const rgb=p=>window.TechCloud?.editorColour(p.colour_key)?.rgb?('#'+window.TechCloud.editorColour(p.colour_key).rgb):defaultRGB[P.byId[p.part].kind];
  const colourName=k=>window.TechCloud?.editorColour(k)?.name||(k==='unspecified'?'Unspecified':'Colour '+k.slice(3));
- function colourVector(p){const hex=rgb(p);return /^#[0-9a-f]{6}$/i.test(hex)?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255*.88+.06):[.55,.63,.65];}
+ function colourVector(p){if(p.colour_key==='unspecified'&&previewPaint.has(p.id))return previewPaint.get(p.id);const hex=rgb(p);return /^#[0-9a-f]{6}$/i.test(hex)?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255*.88+.06):[.55,.63,.65];}
  function colourOptions(el,part,key){
    const options=[opt('unspecified','Unspecified'),...(window.TechCloud?.editorColours(part)||[]).map(c=>opt('rb:'+c.colour_id,c.name))];
    if(!options.some(o=>o.value===key))options.push(opt(key,colourName(key)+' (saved)'));
    el.replaceChildren(...options);el.value=key;
  }
  function status(msg='',error=false){const e=q('#editor-message');e.textContent=msg;e.classList.toggle('error',error);}
- function historyState(){return {parts:M.copy(parts),selected};}
- function setState(state){parts=M.validate(state.parts);selected=parts.some(p=>p.id===state.selected)?state.selected:parts.at(-1)?.id||null;refresh();}
- function commit(next,sel=selected){const valid=M.validate(next);undo.push(historyState());if(undo.length>80)undo.shift();redo=[];setState({parts:valid,selected:sel});}
+ function safePaint(raw,items){const keep=new Set(items.map(p=>p.id)),out=new Map();if(!Array.isArray(raw)||raw.length>M.MAX)return out;for(const entry of raw){if(!Array.isArray(entry)||entry.length!==2||!keep.has(entry[0])||!Array.isArray(entry[1])||entry[1].length!==3||!entry[1].every(v=>Number.isFinite(v)&&v>=0&&v<=1))continue;out.set(entry[0],entry[1].slice());}return out;}
+ function historyState(){return {parts:M.copy(parts),selected,paint:[...previewPaint]};}
+ function snapshot(){const s=M.snapshot(parts);if(s&&previewPaint.size)s.result.previewPaint=[...previewPaint];return s;}
+ function setState(state){parts=M.validate(state.parts);previewPaint=safePaint(state.paint,parts);selected=parts.some(p=>p.id===state.selected)?state.selected:parts.at(-1)?.id||null;refresh();}
+ function commit(next,sel=selected,paint=[...previewPaint]){const valid=M.validate(next);undo.push(historyState());if(undo.length>80)undo.shift();redo=[];setState({parts:valid,selected:sel,paint});}
  function update(p){commit(parts.map(old=>old.id===p.id?p:old),p.id);}
  function choose(id){selected=parts.some(p=>p.id===id)?id:null;refresh();}
  function action(fn){try{fn();status();}catch(e){status(e.message,true);}}
@@ -65,18 +67,18 @@
  }
  function example(){
    const sample=M.example(q('#editor-example-mode').value||'pin');
-   commit(sample,sample[0].id);renderer?.fit();
+   commit(sample,sample[0].id,[]);renderer?.fit();
  }
  function restore(design){
    const restored=M.restore(design);if(!restored)return false;
    // Opening another saved design must not expose the former account's undo history.
-   opened=true;undo=[];redo=[];setState({parts:restored,selected:restored[0].id});renderer?.fit();status('Saved 3D assembly opened.');return true;
+   opened=true;undo=[];redo=[];setState({parts:restored,selected:restored[0].id,paint:design.result?.previewPaint});renderer?.fit();status('Saved 3D assembly opened.');return true;
  }
- function loadTechnique(raw){
+ function loadTechnique(raw,paint=[]){
    const sample=M.validate(raw);
    if(!sample.length)throw Error('Technique has no editable parts.');
-   opened=true;commit(sample,sample[0].id);renderer?.fit();
-   status('Construction example loaded. Nominal checks do not certify physical fit.');
+   opened=true;commit(sample,sample[0].id,paint);renderer?.fit();
+   status(previewPaint.size?'Car concept opened with preview-only paint. Catalogue colours are not assigned.':'Construction example loaded. Nominal checks do not certify physical fit.');
    return true;
  }
  function fillHoleSelect(el,p,prev){
@@ -158,7 +160,7 @@
  }
  function refresh(){
    q('#editor-undo').disabled=!undo.length;q('#editor-redo').disabled=!redo.length;q('#editor-add').disabled=!palettePart||parts.length>=M.MAX;
-   hidden('#editor-empty',parts.length>0);renderSelection();renderReport();renderer?.setScene(parts,selected,colourVector);
+   hidden('#editor-empty',parts.length>0);hidden('#editor-paint-note',previewPaint.size===0);renderSelection();renderReport();renderer?.setScene(parts,selected,colourVector);
  }
  function show(){
    if(!opened){opened=true;if(!parts.length&&!undo.length)example();}
@@ -166,7 +168,7 @@
    palette();refresh();renderer?.schedule();
  }
  function clearPrivate(){
-   parts=[];selected=null;undo=[];redo=[];opened=true;status('Private assembly cleared from this browser session.');refresh();renderer?.fit();
+   parts=[];previewPaint=new Map();selected=null;undo=[];redo=[];opened=true;status('Private assembly cleared from this browser session.');refresh();renderer?.fit();
  }
  function selectFromCatalogue(part){
    if(!M.placeable.some(p=>p.id===part))return;
@@ -211,7 +213,7 @@
  q('#editor-duplicate').onclick=guarded(()=>{const p=get();if(!p)return;const clone=M.clean({...p,id:id(),position:M.add(p.position,[0,1,0])});commit([...parts,clone],clone.id);renderer?.fit();});
  q('#editor-target').onchange=snapFields;
  q('#editor-snap').onclick=guarded(()=>{const p=get(),t=parts.find(x=>x.id===q('#editor-target').value);if(!p||!t)throw Error('Choose a target part.');update(M.snap(p,t,{selectedHole:Number(q('#editor-own-hole').value||0),targetHole:Number(q('#editor-target-hole').value||0),side:Number(q('#editor-side').value),axialOffset:Number(q('#editor-offset').value||0)}));});
- q('#editor-export').onclick=()=>{const s=M.snapshot(parts);if(s)download('technic-assembly.json',JSON.stringify(s,null,2),'application/json');};
+ q('#editor-export').onclick=()=>{const s=snapshot();if(s)download('technic-assembly.json',JSON.stringify(s,null,2),'application/json');};
  q('#editor-bom-export').onclick=()=>{const rows=M.bom(parts);const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';download('technic-assembly-parts.csv','Part ID,Part,Colour,Colour key,Quantity\n'+rows.map(i=>[i.id,i.name,colourName(i.colour_key),i.colour_key,i.quantity].map(cell).join(',')).join('\n'),'text/csv');};
  for(const b of document.querySelectorAll('[data-editor-view]'))b.onclick=()=>{activeView=b.dataset.editorView;for(const item of document.querySelectorAll('[data-editor-view]'))item.setAttribute('aria-pressed',String(item===b));renderer?.view(activeView);};
  q('#editor-fit').onclick=()=>renderer?.fit();q('#editor-zoom-in').onclick=()=>renderer?.zoom(1.25);q('#editor-zoom-out').onclick=()=>renderer?.zoom(.8);
@@ -229,6 +231,6 @@
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('wheel',e=>{e.preventDefault();renderer?.zoom(Math.exp(-Math.max(-150,Math.min(150,e.deltaY))*.003));},{passive:false});
  window.addEventListener('resize',()=>{if(!q('#editor').classList.contains('hidden'))renderer?.schedule();});
- window.TechnicEditor={show,snapshot:()=>M.snapshot(parts),restore,loadTechnique,hydrate,addFromLDrawCatalogue,clearPrivate,selectFromCatalogue,cloudChange(){if(opened){palette();refresh();}}};
+ window.TechnicEditor={show,snapshot,restore,loadTechnique,hydrate,addFromLDrawCatalogue,clearPrivate,selectFromCatalogue,cloudChange(){if(opened){palette();refresh();}}};
  q('#editor-model-count').textContent=M.placeable.length+' nominal/preview types + loaded LDraw models';palette();refresh();
 })();

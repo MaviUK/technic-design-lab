@@ -5,7 +5,7 @@
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],NZ=[0,0,-1],beams={3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'};
  const raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'}),copy=x=>JSON.parse(JSON.stringify(x)),key=(x,y)=>x+','+y;
  const scope='Connected front and rear face panels or liftarm edge courses using free vertical round bores and fully seated two-hole pins. Shape, static tyre reservations and conservative nominal collisions checked. No exact grille, lighting, bumper, structural strength or physical fit claim.';
- function refine(layout,{maxParts=M.MAX}={}){
+ function refine(layout,{maxParts=250}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout.endBodywork)throw Error('A scale concept without end bodywork is required.');
    const out=copy(layout),d=out.dimensions,front=out.source.frontEnd,base=out.placements.slice();let parts=base,review=C.validateAssembly(parts);
    if(!review.ok)throw Error('End bodywork requires a valid nominal assembly.');
