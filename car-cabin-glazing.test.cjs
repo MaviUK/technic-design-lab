@@ -20,3 +20,29 @@ assert.equal(G.refine(fixture,{features:[{role:'side-window',view:'side',box:{le
 assert.throws(()=>G.refine(fixture,cues,{maxParts:M.MAX+1}),/budget/);
 assert.deepEqual(G.refine(fixture,cues,{maxGroups:2}),out);
 console.log('PASS side window proxies, mirrored coverage and precision, real nominal connections, immutable input, silhouette/body coverage protection, budgets and missing cue fallback.');
+// A separately constructed coupon with two pinned carrier bricks and
+// mirrored side plates. Extensions must use their real free studs, and
+// the second additional layer must sit on the first, not a guessed offset.
+const negX=[-1,0,0],support=[raw('mounted-a','32000',[8,8.5,2],Y,negX),raw('mounted-b','32000',[7,8.5,-2],Y,X),raw('plate-a','3021',[9,8.5,2.9],Y,negX),raw('plate-b','3021',[7,8.5,-2.9],Y,X)];
+for(const x of [7,8])for(const z of [-2,2])support.push(raw('m'+x+'-'+z,'2780',[x,9,z]));
+const relay={...fixture,placements:placements.concat(support),featureBodywork:{appearance:{'plate-a':'side-window','plate-b':'side-window'}}};
+const relayCues={features:[{role:'side-window',view:'side',box:{left:.25,top:.1,width:.33,height:.2}}]};
+assert(C.validateAssembly(relay.placements).ok);
+const beforeRelay=JSON.stringify(relay),extended=G.refine(relay,relayCues,{maxGroups:3}),er=extended.cabinGlazing;
+assert.equal(JSON.stringify(relay),beforeRelay);
+assert.deepEqual(extended.placements.slice(0,relay.placements.length),relay.placements);
+assert.equal(er.groups.length,3);assert.equal(er.addedParts,6);assert(C.validateAssembly(extended.placements).ok);assert(Mount.screenCladding(relay,extended.placements.slice(relay.placements.length)).ok);
+assert(er.groups.every(g=>g.mode==='mirrored-stud-window-extension'));
+assert(er.after.every((x,i)=>x.matchedSamples>er.before[i].matchedSamples&&x.overlapPercent>er.before[i].overlapPercent));
+assert.equal(Math.max(...Object.values(er.extensionDepths)),2);
+for(const g of er.groups)for(const [id,expected] of Object.entries(g.studContacts)){
+ const actual=extended.validation.mates.filter(m=>m.host===id&&m.type==='stud-clutch').map(m=>m.stud);
+ assert(expected.length>=2);assert.deepEqual(actual.sort(),expected.slice().sort());
+ assert.equal(g.extensionDepths[id],1+Math.max(...expected.map(stud=>er.extensionDepths[stud.split(':stud:')[0]]||0)));
+}
+assert.equal(G.refine(relay,relayCues,{maxGroups:3,maxParts:relay.placements.length+1}).cabinGlazing.addedParts,0);
+assert.deepEqual(G.refine(relay,relayCues,{maxGroups:3}),extended);
+assert.deepEqual(G.review(extended,relayCues),er.after);
+assert(Shape.review(extended).side.intersectionOverUnionPercent>=Shape.review(relay).side.intersectionOverUnionPercent);
+assert(Shape.review(extended).top.intersectionOverUnionPercent>=Shape.review(relay).top.intersectionOverUnionPercent);
+console.log('PASS mirrored exact free-stud window extensions, bounded layering, matched coverage improvement and new-only part budget.');

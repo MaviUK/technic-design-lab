@@ -220,6 +220,7 @@
      if(r.reason)report.append(el('p',r.reason,'note'));report.append(el('p',r.scope,'note'));
    }
    if(c.cabinGlazing){const r=c.cabinGlazing;report.append(el('strong','Side window appearance'),el('p',r.groups.length+' supported mirrored window pairs · '+r.addedParts+' additional nominal pieces. Opaque preview, not transparent glass.','note'));
+     const extensions=r.groups.filter(g=>g.mode==='mirrored-stud-window-extension');if(extensions.length)report.append(el('p',extensions.length+' layered window plate pairs on existing free studs; exact seated contacts verified in the nominal model.','note'));
      for(const a of r.after){const b=r.before.find(v=>v.side===a.side);report.append(el('p',a.side+' estimated window coverage: '+b.coveragePercent+'% → '+a.coveragePercent+'%; '+(a.precisionPercent??'unavailable')+'% of visible dark samples inside the estimated window.','note'));}
      if(r.reason)report.append(el('p',r.reason,'note'));report.append(el('p',r.scope,'note'));
    }
