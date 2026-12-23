@@ -59,3 +59,36 @@ const roofProtected={...relay,roofSkin:{after:{samples:1}}},roofGate=Skin.refine
 const windowProtected={...relay,cabinGlazing:{after:[{matchedSamples:1}]}};const windowGate=Skin.refineRelays(windowProtected,{features:[]},{windowReview:l=>[{matchedSamples:l.placements.length>rp.length?0:1,overlapPercent:l.placements.length>rp.length?0:10,precisionPercent:100}]});assert.equal(windowGate.sideRelaySkin.addedParts,0);
 const actual=Shape.review(late,{includeOutline:true});assert(actual.side.outline.some(p=>p.top!==null&&p.bottom!==null));assert(actual.side.outline.some(p=>p.top===null&&p.bottom===null));assert.equal(actual.meanOverlapPercent,Shape.review(late).meanOverlapPercent);
 console.log('PASS late mirrored stud relay, seated spacer and skin interfaces, independent roof and window protection, final silhouette trace.');
+
+// Continuous extensions seat on free studs already present in the accepted
+// skin. Every new interface must match its recorded socket audit.
+const serializedLate=JSON.stringify(late);
+const extended=Skin.refineExtensions(late,{features:[]},{maxGroups:12}),er=extended.surfaceExtension;
+assert.equal(JSON.stringify(late),serializedLate);
+assert(er.groups.length>0,JSON.stringify(er));
+assert.deepEqual(extended.placements.slice(0,late.placements.length),late.placements);
+assert(C.validateAssembly(extended.placements).ok);
+assert(Mount.screenCladding(late,extended.placements.slice(late.placements.length)).ok);
+assert.deepEqual(Skin.review(extended),er.after);
+assert(er.after.every((a,i)=>a.cladSamples>=er.before[i].cladSamples&&a.nearSamples>=er.before[i].nearSamples));
+assert(er.after.some((a,i)=>a.cladSamples>er.before[i].cladSamples));
+assert.equal(er.after[0].cladSamples,er.after[1].cladSamples);
+assert.equal(extended.bom.reduce((n,x)=>n+x.quantity,0),extended.placements.length);
+assert.equal(er.physicalFitCertified,false);
+for(const group of er.groups)for(const id of group.skinIds){
+  const joints=extended.validation.mates.filter(m=>m.host===id&&m.type==='stud-clutch');
+  const placed=C.place(extended.placements.find(p=>p.id===id));
+  assert(joints.length>=2);if(placed.def.length>=6)assert(joints.length>=4);
+  assert.deepEqual(joints.map(m=>m.stud).sort(),group.studContacts[id].slice().sort());
+  assert(er.extensionDepths[id]>=1&&er.extensionDepths[id]<=3);
+  assert.equal(er.extensionDepths[id],1+Math.max(...joints.map(m=>er.extensionDepths[m.shaft]||0)));
+  assert(Skin.isBodyPaint(extended,placed));
+}
+assert.deepEqual(Skin.refineExtensions(late,{features:[]},{maxGroups:12}),extended);
+assert.equal(Skin.refineExtensions(late,{features:[]},{maxParts:late.placements.length}).surfaceExtension.addedParts,0);
+const extensionRoof={...late,roofSkin:{after:{samples:1}}};
+assert.equal(Skin.refineExtensions(extensionRoof,{features:[]}).surfaceExtension.addedParts,0);
+assert.equal(Skin.refineExtensions(extensionRoof,{features:[]},{roofReview:l=>({meanGapStuds:l.placements.length>late.placements.length?2:1,nearHeightPercent:50})}).surfaceExtension.addedParts,0);
+const extensionWindow={...late,cabinGlazing:{after:[{matchedSamples:1}]}};
+assert.equal(Skin.refineExtensions(extensionWindow,{features:[]},{windowReview:l=>[{matchedSamples:l.placements.length>late.placements.length?0:1,overlapPercent:l.placements.length>late.placements.length?0:10,precisionPercent:100}]}).surfaceExtension.addedParts,0);
+console.log('PASS continuous silhouette-seated plates, exact free stud contacts, layer cap, mirrored coverage, connectivity, budget, deterministic output and protected roof/window withholding.');
