@@ -122,5 +122,64 @@
    out.placements=parts;out.validation=v;out.bom=M.bom(parts);r.after=review(out,cues);r.addedParts=r.partIds.length;r.envelopeAfter=shape.meanOverlapPercent;r.status=r.groups.length?'opaque-window-preview':'guide-only';if(!r.groups.length)r.reason='No supported mirrored window-shaped parts or visible paint pair improved the estimate without compromising existing geometry.';
    return out;
  }
- return Object.freeze({review,refine});
+ // Diagnose only outboard occlusion owned by horizontal supplemental
+ // shell panels. Empty/inboard window samples alone do not justify a
+ // second full body search.
+ function obstruction(l,cues){
+   const t=target(l,cues);if(!t)return [];
+   const parts=l.placements.map(C.place),ids=new Set((l.shellBodywork?.panels||[]).filter(p=>p.orientation==='deck').map(p=>p.id));
+   return [-1,1].map(sign=>{const r=draw(t,blank(t),parts,sign);let blocked=0;
+     for(let i=0;i<t.depth.length;i++)if(Number.isFinite(t.depth[i])&&r.depth[i]>t.depth[i]+.75&&ids.has(r.owners[i]))blocked++;
+     return {side:sign<0?'left':'right',samples:t.samples,blockedSamples:blocked,blockedPercent:round(100*blocked/t.samples),...grade(t,r,id=>dark(l,id))};
+   });
+ }
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ function compare(fixed,base,alternative,cues,{roofReview,edgeReview}={}){
+   const result={eligible:false,borderTradeoffs:[],reason:'',baseline:null,alternative:null,physicalFitCertified:false};
+   const reject=reason=>({...result,reason});
+   if(typeof roofReview!=='function')return reject('Roof evidence unavailable.');
+   try{
+     const fixedParts=M.validate(fixed.placements),fixedIds=new Set(fixedParts.map(p=>p.id)),check=l=>{
+       if(l?.schema!=='technic-car-scale-layout-v1'||l.mount?.status!=='nominal-mounted'||!same(l.mount,fixed.mount)||!same(l.dimensions,fixed.dimensions)||!same(l.target,fixed.target)||!same(l.wheelProposal,fixed.wheelProposal)||!same(l.source,fixed.source))return false;
+       const p=M.validate(l.placements),by=new Map(p.map(q=>[q.id,q]));
+       return fixedParts.every(q=>same(q,by.get(q.id)))&&C.validateAssembly(p).ok&&Mount.screenCladding(fixed,p.filter(q=>!fixedIds.has(q.id))).ok&&same(M.bom(p),l.bom);
+     };
+     if(!check(base)||!check(alternative))return reject('Fixed chassis, exact inventory, tyre or nominal assembly audit failed.');
+     if(!same(base.upperBodywork?.plan,alternative.upperBodywork?.plan)||!same(base.cabinBodywork?.plan,alternative.cabinBodywork?.plan))return reject('Cabin target plan differs.');
+     const t=target(base,cues),u=target(alternative,cues);
+     if(!t||!u||t.nx!==u.nx||t.j0!==u.j0||t.j1!==u.j1||t.depth.length!==u.depth.length||t.depth.some((v,i)=>!Object.is(v,u.depth[i])))return reject('Window target samples differ.');
+     const summarize=l=>{const shape=Shape.review(l),roof=roofReview(l);return {parts:l.placements.length,sideOverlapPercent:shape.side.intersectionOverUnionPercent,topOverlapPercent:shape.top.intersectionOverUnionPercent,roof:{samples:roof.samples,meanGapStuds:roof.meanGapStuds,nearHeightPercent:roof.nearHeightPercent},skin:Skin.review(l),windows:review(l,cues),fascia:Fascia.review(l,cues).map(({visibleIds,...v})=>v)};};
+     const b=result.baseline=summarize(base),a=result.alternative=summarize(alternative);
+     // Border proximity is a separate diagnostic (not a window fill score).
+     // Keep the trade-off visible rather than describing the winner as
+     // strictly better in every estimate.
+     if(typeof edgeReview==='function'){
+       b.borders=edgeReview(base);a.borders=edgeReview(alternative);
+       if(b.borders.length!==a.borders.length||b.borders.some((v,i)=>v.role!==a.borders[i].role||v.samples!==a.borders[i].samples))return reject('Window-border targets are not comparable.');
+       result.borderTradeoffs=a.borders.filter((v,i)=>v.meanGapStuds>b.borders[i].meanGapStuds||v.nearPercent<b.borders[i].nearPercent).map(v=>v.role);
+     }
+     const atLeast=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=y,
+       notWorse=(x,y)=>atLeast(x.matchedSamples,y.matchedSamples)&&atLeast(x.overlapPercent,y.overlapPercent)&&(y.precisionPercent===null||atLeast(x.precisionPercent,y.precisionPercent)),
+       comparable=(x,y,key,n)=>x.length===y.length&&x.every((v,i)=>v[key]===y[i][key]&&v[n]===y[i][n]);
+     if(!atLeast(a.sideOverlapPercent,b.sideOverlapPercent)||!atLeast(a.topOverlapPercent,b.topOverlapPercent))return reject('A projected silhouette regressed.');
+     if(!b.roof.samples||b.roof.samples!==a.roof.samples||!atLeast(b.roof.meanGapStuds,a.roof.meanGapStuds)||!atLeast(a.roof.nearHeightPercent,b.roof.nearHeightPercent))return reject('Roof height regressed or is not comparable.');
+     if(!comparable(a.skin,b.skin,'view','samples')||!a.skin.every((x,i)=>atLeast(x.cladSamples,b.skin[i].cladSamples)&&atLeast(x.nearSamples,b.skin[i].nearSamples)))return reject('Exterior surface coverage regressed.');
+     if(!comparable(a.fascia,b.fascia,'role','targetSamples')||!a.fascia.every((x,i)=>notWorse(x,b.fascia[i])&&x.boxHits.length===b.fascia[i].boxHits.length&&x.boxHits.every((n,j)=>atLeast(n,b.fascia[i].boxHits[j]))))return reject('End detail coverage regressed.');
+     if(a.windows.length!==2||!comparable(a.windows,b.windows,'side','samples')||!a.windows.every((x,i)=>notWorse(x,b.windows[i])&&x.matchedSamples>=b.windows[i].matchedSamples+4&&x.precisionPercent>=66.66&&x.overlapPercent>b.windows[i].overlapPercent))return reject('No substantial improvement on both windows.');
+     return {...result,eligible:true,reason:'Both windows improve without reducing the protected final design checks.'};
+   }catch(e){return reject('Alternative validation or comparable geometry review unavailable.');}
+ }
+ function selectAlternative(fixed,base,cues,makeAlternative,{roofReview,edgeReview}={}){
+   const blocked=obstruction(base,cues),r={schema:'technic-car-cabin-alternative-v1',status:'not-needed',selected:'original',attempts:0,obstruction:blocked,reason:'No substantial horizontal shell obstruction on both estimated windows.',physicalFitCertified:false};
+   // At most one extra search; do not rerun the full strategy on good
+   // windows or on images with missing cabin evidence.
+   if(blocked.length===2&&blocked.every(x=>x.blockedPercent>=20&&x.coveragePercent<35)&&typeof makeAlternative==='function'&&typeof roofReview==='function'){
+     r.attempts=1;let candidate=null;
+     try{candidate=makeAlternative();}catch(e){r.status='withheld';r.reason='The cabin-aware alternative could not be generated; original retained.';}
+     if(!candidate){r.status='withheld';r.reason='The cabin-aware alternative could not be generated; original retained.';}
+     if(candidate){const audit=compare(fixed,base,candidate,cues,{roofReview,edgeReview});r.audit=audit;r.reason=audit.reason;r.status=audit.eligible?'selected':'withheld';if(audit.eligible){r.selected='cabin-aware';return {...candidate,cabinAlternative:r};}}
+   }
+   return {...base,cabinAlternative:r};
+ }
+ return Object.freeze({review,refine,obstruction,compare,selectAlternative});
 });

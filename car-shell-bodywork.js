@@ -6,10 +6,10 @@
  const orientations=[[1,0],[2,0],[0,2]].map(([a,b])=>({axis:unit(a),along:unit(b)}));
  const templates=['64782','15458','71709'].flatMap(part=>orientations.map(o=>{const p=C.place(raw('template',part,[0,0,0],o.axis,o.along));return {...p,box:{min:[0,1,2].map(i=>Math.min(...p.cells.map(c=>c.box.min[i]))),max:[0,1,2].map(i=>Math.max(...p.cells.map(c=>c.box.max[i])))}};}));
  const scope='Supplemental exterior panels are real modelled placements using original documented round bores, two fully seated pins, sampled body envelope, static tyre reservations and nominal collision/connectivity checks. Unfilled regions remain unbuilt. Not a finished body or verified physical build.';
- function refine(layout,{maxParts=M.MAX,maxPanels=12}={}){
+ function refine(layout,{maxParts=M.MAX,maxPanels=12,reserveCabin=false}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout.shellBodywork)throw Error('Start with a scale concept without supplemental shell panels.');
-   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxPanels)||maxPanels<0||maxPanels>18)throw Error('Invalid shell panel budget.');
-   const out=copy(layout),record={status:'withheld',panels:[],partIds:[],appearance:{},addedParts:0,trials:0,scope,physicalFitCertified:false};
+   if(typeof reserveCabin!=='boolean'||!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxPanels)||maxPanels<0||maxPanels>18)throw Error('Invalid shell panel budget.');
+   const out=copy(layout),record={status:'withheld',panels:[],partIds:[],appearance:{},addedParts:0,trials:0,scope,reserveCabin,physicalFitCertified:false};
    out.shellBodywork=record;if(layout.mount?.status!=='nominal-mounted')return out;
    let parts=M.validate(layout.placements),valid=C.validateAssembly(parts),metrics=Shape.review(layout);
    if(!valid.ok)throw Error('Shell filling requires a valid baseline.');
@@ -34,6 +34,11 @@
          // opaque body panel is glass. Roof planes remain eligible.
          if(plane===2&&region?.role==='cabin'&&pos[1]+spec.box.max[1]>g+Math.max(layout.upperBodywork.plan.reference.leftDeckTopStuds,layout.upperBodywork.plan.reference.rightDeckTopStuds)+1)continue;
          const placed=raw('shell-panel',spec.part,pos,spec.axis,spec.along),box={min:add(spec.box.min,pos),max:add(spec.box.max,pos)};
+         // Alternative only: reserve the estimated side-window corridor
+         // from overly broad horizontal panels below the central roof.
+         // The completed alternative must still win the final quality audit.
+         const plan=layout.upperBodywork?.plan;
+         if(reserveCabin&&plane===1&&plan?.distinctCabin&&box.max[0]>plan.reference.cabinStart&&box.min[0]<plan.reference.cabinEnd&&box.max[1]>g+Math.max(plan.reference.leftDeckTopStuds,plan.reference.rightDeckTopStuds)+.05&&box.min[1]<g+plan.reference.centralPeakStuds-1.25&&Math.max(Math.abs(box.min[2]),Math.abs(box.max[2]))>layout.dimensions.overallWidthStuds*.32)continue;
          if(!Body.boxFits(layout,box,true)||!Body.reserveFits(layout,box))continue;
          const matches=[];
          for(const localPort of spec.ports)for(const s of [-1,1]){

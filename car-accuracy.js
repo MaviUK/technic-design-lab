@@ -4,7 +4,7 @@
  'use strict';
  const summary=(name,c,m)=>({name,parts:c.placements.length,sideCoveragePercent:m.side.coveragePercent,topCoveragePercent:m.top.coveragePercent,meanOverlapPercent:m.meanOverlapPercent,roof:m.roof,endFaces:c.endBodywork?.roles.filter(a=>a.status==='nominal-connected').length||0});
  const roofGap=m=>m.roof?.heightGapStuds==null?Infinity:Math.abs(m.roof.heightGapStuds);
- function assemble(layout){
+ function prepare(layout){
    const base=Panels.refine(Upper.assemble(layout,{preferPanels:true})),before=Shape.review(base);
    const candidates=[{name:'original panel strategy',concept:base,metrics:before}];
    if(layout.mount?.status==='nominal-mounted'){
@@ -21,9 +21,14 @@
    eligible.sort((a,b)=>b.metrics.meanOverlapPercent-a.metrics.meanOverlapPercent);
    let best=eligible[0];
    for(const candidate of eligible.slice(1))if(eligible[0].metrics.meanOverlapPercent-candidate.metrics.meanOverlapPercent<=.5000001&&roofGap(best.metrics)-roofGap(candidate.metrics)>=1)best=candidate;
-   const out=Shell?Shell.refine(best.concept):best.concept,after=Shape.review(out);
+   return {base,before,best,candidates};
+ }
+ // Reuse the exact same pre-shell candidate for both final strategies.
+ function finish({base,before,best,candidates},{reserveCabin=false}={}){
+   const out=Shell?Shell.refine(best.concept,{reserveCabin}):JSON.parse(JSON.stringify(best.concept)),after=Shape.review(out);
    out.shapeReview={schema:'technic-car-fidelity-comparison-v1',before:summary('previous panel strategy',base,before),after,selected:best.name+(out.shellBodywork?.panels.length?' + exterior gap fill':''),alternatives:candidates.map(c=>summary(c.name,c.concept,c.metrics)),shell:out.shellBodywork?{before:out.shellBodywork.before,after:out.shellBodywork.after,panels:out.shellBodywork.panels.length}:null,selectionRule:'Retain prior mean overlap and connected body sections. Prefer maximum mean overlap, or a roof at least one stud closer within 0.5 percentage point of the best eligible overlap. Then add only supported symmetric or centreline shell panels that improve mean overlap without reducing either projection.',physicalFitCertified:false};
    return out;
  }
- return Object.freeze({assemble});
+ const assemble=(layout,options={})=>finish(prepare(layout),options);
+ return Object.freeze({assemble,prepare,finish});
 });
