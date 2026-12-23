@@ -8,6 +8,7 @@ function source(view,patches=[],base=paint){
 const dark=[28,35,40],neutral=[130,130,130],red=[195,20,25];
 const side=source('side',[[30,5,23,17,dark]]),front=source('front',[[16,6,48,17,dark],[20,31,40,10,dark],[5,31,12,10,neutral],[63,31,12,10,neutral]]),rear=source('front',[[16,6,48,17,dark],[5,31,12,10,red],[63,31,12,10,red]]);
 const cue=F.inspect({side,front,rear,paint});
+const trims=F.inspect({front:source("front",[[6,46,68,4,neutral]]),rear:source("front",[[6,46,68,4,neutral]]),paint});assert(trims.features.some(f=>f.role==="front-bumper"));assert(trims.features.some(f=>f.role==="rear-bumper"));
 for(const role of ['side-window','windscreen','grille','headlight','rear-window','rear-lamp'])assert(cue.features.some(f=>f.role===role),role+' not extracted');
 assert.equal(cue.features.length,8);assert(!JSON.stringify(cue).includes('pixels'));
 assert.equal(F.inspect({side:source('side'),front:source('front'),rear:source('front'),paint}).features.length,0);

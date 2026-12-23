@@ -1,0 +1,178 @@
+/* Final, visibility-aware fascia scoring and supported detail search.
+ * Conservative nominal geometry, not a photometric likeness or physical fit test. */
+(function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./editor-model'):root.TechnicEditorModel,local?require('./connections'):root.TechnicConnections,local?require('./car-wheel-mount'):root.TechnicCarMount,local?require('./car-scale-bodywork'):root.TechnicCarScaleBodywork,local?require('./car-shape-review'):root.TechnicCarShapeReview);if(local)module.exports=api;else root.TechnicCarFascia=api;})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,Mount,Body,Shape){
+ 'use strict';
+ const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],axes=[X,Y,Z],idx=a=>a.findIndex(v=>v!==0),add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),mul=(a,k)=>a.map(v=>v*k||0),mirror=p=>[p[0],p[1],-p[2]||0],key=(p,a)=>p.join(',')+'|'+idx(a),copy=x=>JSON.parse(JSON.stringify(x)),round=x=>Math.round(x*100)/100;
+ const beams={3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'},raw=(id,part,position,axis,along)=>({id,part,position:position.map(v=>Math.round(v*10)/10||0),axis,along,colour_key:'unspecified'}),pitch=.25;
+ const roles=['headlight','rear-lamp','grille','front-bumper','rear-bumper'],roleView=r=>r==='rear-lamp'||r==='rear-bumper'?'rear':'front',isLamp=r=>r==='headlight'||r==='rear-lamp';
+ const scope='Final end-view ray samples of visible nominal cell envelopes, not rendered-photo similarity. Only the foremost sampled piece receives feature credit; round tile faces use a circular preview mask, other envelopes are conservative filled boxes. Photo boxes and colours are estimated cues; hidden or misaligned features can be shown as neutral supports. New detail pieces require seated pins and actual tile sockets, static wheel/envelope checks, and non-decreasing side/plan overlap. Existing beam recolouring is preview-only. No actual colour availability, optical transparency, vehicle segmentation, exact moulds or physical fit certification.';
+ function targets(layout,cues){
+   const W=layout.dimensions.overallWidthStuds,H=layout.dimensions.heightStuds,g=layout.mount.groundPlaneStuds;
+   if(!Number.isFinite(W)||!Number.isFinite(H)||W<1||W>60||H<1||H>100)throw Error('Invalid fascia dimensions.');
+   const features=cues?.features||[];if(!Array.isArray(features)||features.length>20)throw Error('Invalid fascia cues.');
+   const valid=f=>f&&roles.includes(f.role)&&f.view===roleView(f.role)&&f.box&&['left','top','width','height'].every(k=>Number.isFinite(f.box[k])&&f.box[k]>=0&&f.box[k]<=1)&&f.box.width>0&&f.box.height>0&&f.box.left+f.box.width<=1.001&&f.box.top+f.box.height<=1.001;
+   return roles.flatMap(role=>{
+     const fs=features.filter(f=>valid(f)&&f.role===role).sort((a,b)=>a.box.left-b.box.left);
+     if(isLamp(role)?fs.length!==2||fs[0].pair!=='image-left'||fs[1].pair!=='image-right'||Math.abs(fs[0].box.left+fs[0].box.width+fs[1].box.left-1)>.025:fs.length!==1)return [];
+     const boxes=fs.map(f=>({z0:(f.box.left-.5)*W,z1:(f.box.left+f.box.width-.5)*W,y0:g+(1-f.box.top-f.box.height)*H,y1:g+(1-f.box.top)*H}));
+     return [{role,view:roleView(role),boxes,sign:((roleView(role)==='front')===(layout.source.frontEnd==='left'))?-1:1}];
+   });
+ }
+ function grid(layout){
+   const d=layout.dimensions,g=layout.mount.groundPlaneStuds,z0=Math.floor((-d.overallWidthStuds/2-1)/pitch),z1=Math.ceil((d.overallWidthStuds/2+1)/pitch),y0=Math.floor((g-1)/pitch),y1=Math.ceil((g+d.heightStuds+1)/pitch),size=(z1-z0)*(y1-y0);
+   if(size>120000||size<1)throw Error('Fascia grid exceeds bounded design range.');
+   return {z0,z1,y0,y1,cols:z1-z0,size};
+ }
+ function blank(g){const depth=new Float64Array(g.size);depth.fill(-Infinity);return {owner:Array(g.size).fill(null),depth};}
+ function draw(g,raster,placed,sign){
+   for(const p of placed){
+     const cells=p.rod?[{box:p.rod.box}]:p.cells;
+     for(const c of cells){
+       const b=c.box,depth=sign===1?b.max[0]:-b.min[0];
+       for(let iy=Math.max(g.y0,Math.floor(b.min[1]/pitch));iy<Math.min(g.y1,Math.ceil(b.max[1]/pitch));iy++)for(let iz=Math.max(g.z0,Math.floor(b.min[2]/pitch));iz<Math.min(g.z1,Math.ceil(b.max[2]/pitch));iz++){
+         const y=(iy+.5)*pitch,z=(iz+.5)*pitch;if(y<b.min[1]||y>b.max[1]||z<b.min[2]||z>b.max[2])continue;
+         if(p.def.roundFace&&Math.abs(p.axis[0])===0&&Math.abs(p.along[0])===0&&Math.hypot(y-(b.min[1]+b.max[1])/2,z-(b.min[2]+b.max[2])/2)>.5)continue;
+         const i=(iy-g.y0)*g.cols+iz-g.z0;
+         // Equal-depth ties retain the original surface; do not credit a
+         // feature that only overlaps its support's projected boundary.
+         if(depth>raster.depth[i]+1e-8){raster.depth[i]=depth;raster.owner[i]=p.id;}
+       }
+     }
+   }
+   return raster;
+ }
+ function prepare(layout,cues){
+   const ts=targets(layout,cues),g=grid(layout);
+   for(const t of ts){t.flags=new Uint8Array(g.size);t.samples=t.boxes.map(()=>0);for(let iy=g.y0;iy<g.y1;iy++)for(let iz=g.z0;iz<g.z1;iz++){
+     const y=(iy+.5)*pitch,z=(iz+.5)*pitch,k=t.boxes.findIndex(b=>y>=b.y0&&y<=b.y1&&z>=b.z0&&z<=b.z1);
+     if(k>=0){t.flags[(iy-g.y0)*g.cols+iz-g.z0]=k+1;t.samples[k]++;}
+   }}
+   return {g,ts:ts.filter(t=>t.samples.every(n=>n>0))};
+ }
+ function score(t,raster,paint){
+   let seen=0,hit=0;const boxHits=t.samples.map(()=>0),visible=new Set();
+   for(let i=0;i<raster.owner.length;i++){const id=raster.owner[i];if(!id||paint[id]!==t.role)continue;seen++;visible.add(id);if(t.flags[i]){hit++;boxHits[t.flags[i]-1]++;}}
+   const total=t.samples.reduce((a,b)=>a+b,0);
+   return {targetSamples:total,visibleSamples:seen,matchedSamples:hit,coveragePercent:round(100*hit/total),precisionPercent:seen?round(100*hit/seen):null,overlapPercent:round(100*hit/(total+seen-hit)),boxHits,visibleIds:[...visible].sort()};
+ }
+ function review(layout,cues){
+   const {g,ts}=prepare(layout,cues),p=layout.placements.map(C.place),paint={...layout.featureBodywork?.appearance,...layout.fascia?.appearance};
+   const views={front:draw(g,blank(g),p,layout.source.frontEnd==='left'?-1:1),rear:draw(g,blank(g),p,layout.source.frontEnd==='left'?1:-1)};
+   return ts.map(t=>({role:t.role,...score(t,views[t.view],paint)}));
+ }
+ function refine(layout,cues,{maxParts=M.MAX,maxPasses=10}={}){
+   if(layout?.schema!=='technic-car-scale-layout-v1'||layout.fascia)throw Error('Start with a scale model without final fascia refinement.');
+   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxPasses)||maxPasses<0||maxPasses>12)throw Error('Invalid fascia budget.');
+   const out=copy(layout),r={schema:'technic-car-fascia-v1',status:'withheld',scope,roles:[],groups:[],partIds:[],appearance:{},trials:0,addedParts:0,physicalFitCertified:false};out.fascia=r;
+   if(layout.mount?.status!=='nominal-mounted'){r.reason='Mounted-wheel nominal layout required.';return out;}
+   const {g,ts}=prepare(layout,cues);if(!ts.length){r.reason='No usable labelled end-feature cue.';return out;}
+   let parts=M.validate(layout.placements),v=C.validateAssembly(parts),shape=Shape.review(layout),paint={...layout.featureBodywork?.appearance};
+   if(!v.ok)throw Error('Fascia detail requires valid nominal connections.');
+   r.overlapBefore=shape.meanOverlapPercent;
+   const L=layout.dimensions.lengthStuds,axles=layout.dimensions.axlesStuds,visual=(t,x)=>t.sign<0?x<=axles[0]-1:x>=axles[1]+1,nearEnd=(t,x)=>visual(t,x)&&Math.abs(x-(t.sign<0?0:L))<=Math.max(6,t.sign<0?axles[0]:L-axles[1]);
+   const pin=(id,p,a)=>raw(id,'2780',p,a,axes.find(x=>idx(x)!==idx(a)));
+   function scene(){
+     const placed=parts.map(C.place),solid=placed.flatMap(p=>p.cells),used=new Set(v.mates.map(m=>m.host+':'+m.port)),free=placed.flatMap(p=>p.ports).filter(t=>t.type==='round'&&t.depth===1&&!used.has(t.id)),map=new Map(free.map(t=>[key(t.center,t.axis),t]));
+     const views={front:draw(g,blank(g),placed,layout.source.frontEnd==='left'?-1:1),rear:draw(g,blank(g),placed,layout.source.frontEnd==='left'?1:-1)};
+     return {placed,solid,free,map,views};
+   }
+   const fit=(p,sc)=>C.place(p).cells.every(c=>Body.boxFits(layout,c.box,true)&&Body.reserveFits(layout,c.box)&&!sc.solid.some(x=>C.cellOverlap(c,x)));
+   function audit(added){
+     if(!added.length)return {next:parts,nv:v,after:shape};
+     if(parts.length+added.length>maxParts||r.trials>=85)return null;r.trials++;
+     if(!Mount.screenCladding(layout,added).ok)return null;const next=parts.concat(added),nv=C.validateAssembly(next);if(!nv.ok)return null;
+     for(const p of added){const d=C.place(p).def;if(p.part==='2780'&&nv.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length!==2)return null;if(d.kind==='tile'&&nv.mates.filter(m=>m.host===p.id&&m.type==='stud-clutch').length!==d.length*d.width)return null;if(p.part==='32000'&&nv.mates.filter(m=>m.host===p.id&&m.type==='pin-joint').length!==2)return null;}
+     const after=Shape.review({...layout,placements:next});if(after.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||after.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent)return null;
+     return {next,nv,after};
+   }
+   function apply(o,ok,t){parts=ok.next;v=ok.nv;shape=ok.after;for(const [id,role] of Object.entries(o.patch)){paint[id]=role;r.appearance[id]=role;}r.partIds.push(...o.added.map(p=>p.id));r.groups.push({role:t.role,mode:o.mode,visibleIds:o.ids,partIds:o.added.map(p=>p.id)});}
+   function candidateScore(t,sc,o,baseline){
+     if(parts.length+o.added.length>maxParts)return null;
+     const newPaint={...paint,...o.patch},view=sc.views[t.view],rr=o.added.length?draw(g,{owner:view.owner.slice(),depth:view.depth.slice()},o.added.map(C.place),t.sign):view;
+     const now=score(t,rr,newPaint);
+     if(now.overlapPercent<=baseline.overlapPercent||now.matchedSamples<=baseline.matchedSamples||now.precisionPercent<55)return null;
+     if(isLamp(t.role)&&now.boxHits.some(n=>n===0))return null;
+     // Don't hide, recolour or diminish another accepted end detail.
+     for(const other of ts.filter(x=>x!==t)){
+       const old=score(other,sc.views[other.view],paint);
+       const ov=sc.views[other.view],vv=other.view===t.view?rr:o.added.length?draw(g,{owner:ov.owner.slice(),depth:ov.depth.slice()},o.added.map(C.place),other.sign):ov;if(score(other,vv,newPaint).overlapPercent<old.overlapPercent)return null;
+     }
+     return {score:now.overlapPercent-baseline.overlapPercent+now.coveragePercent*.03-o.added.length*.012,now};
+   }
+   function patchFor(role,ids,{replace=false}={}){const patch={};if(replace)for(const [id,k] of Object.entries(paint))if(k===role&&!ids.includes(id))patch[id]='neutral';for(const id of ids)patch[id]=role;return patch;}
+   function existingOptions(t,sc){if(isLamp(t.role))return [];const opts=[],counts=new Map();
+     for(let i=0;i<g.size;i++){const id=sc.views[t.view].owner[i];if(!id)continue;const n=counts.get(id)||[0,0];n[0]++;if(t.flags[i])n[1]++;counts.set(id,n);}
+     for(const p of sc.placed){
+       const n=counts.get(p.id);if(!n||n[1]<3||n[1]/n[0]<.60||!['beam','tile'].includes(p.def.kind)||!nearEnd(t,p.position[0])||roles.includes(paint[p.id])||paint[p.id]==='side-window')continue;
+       const minX=Math.min(...p.cells.map(c=>c.box.min[0])),maxX=Math.max(...p.cells.map(c=>c.box.max[0]));
+       if(maxX-minX>1.01)continue;const ids=[p.id];opts.push({added:[],patch:patchFor(t.role,ids),ids,mode:'existing-exposed-part-paint'});
+     }
+     return opts;
+   }
+   function beamOptions(t,sc,tag,asSupport=false){
+     const b=t.boxes[0],opts=[],seen=new Set(),targetY=isLamp(t.role)?(b.y0+b.y1)/2:(b.y0+b.y1)/2;
+     for(const p of sc.free){const a=axes[idx(p.axis)],[x,y,z]=p.center;if(z<=0||idx(a)===2||!nearEnd(t,x)||Math.abs(y-targetY)>3||!sc.map.has(key([x,y,-z],a))||asSupport&&idx(a)!==1)continue;
+       for(const dir of [-1,1])for(const n of [3,5,7,9,11,13,15]){
+         const half=(n-1)/2;if(half<z||half-z>4||asSupport&&n<7)continue;const pos=add([x,y,-half],a,dir),k=[pos.join(','),idx(a),n,z].join('|');if(seen.has(k))continue;seen.add(k);
+         if(!nearEnd(t,pos[0])||Math.abs(pos[1]-targetY)>(asSupport?2.6:1.3))continue;
+         const beam=raw(tag,beams[n],pos,a,Z);if(!fit(beam,sc))continue;
+         const pins=[-z,z].map((zz,i)=>pin(tag+'-pin-'+i,add([x,y,zz],a,dir*.5),a));
+         if(asSupport){opts.push({added:[beam,...pins],beam,anchors:[-z,z],score:Math.abs(pos[1]-targetY)*2+(Math.abs(pos[0]-(t.sign<0?0:L))*.1)-n*.08});}
+         else opts.push({added:[beam,...pins],ids:[beam.id],patch:patchFor(t.role,[beam.id]),mode:'new-two-pin-end-course'});
+       }
+     }
+     return asSupport?opts.sort((a,b)=>a.score-b.score).slice(0,12):opts.slice(0,100);
+   }
+   function tileOptions(t,sc,tag,extra=[]){
+     const opts=[],seen=new Set(),b=t.boxes.at(-1),targetY=(b.y0+b.y1)/2,targetZ=(b.z0+b.z1)/2,sign=t.sign,types=t.role==='grille'?['2412b']:isLamp(t.role)?['98138','3069b','3070b']:['3069b'];
+     for(const p of sc.free){const ai=idx(p.axis),[x,y,z]=p.center;if(ai===0||z<.5||!nearEnd(t,x)||Math.abs(y-targetY)>2.8||isLamp(t.role)&&Math.abs(z-targetZ)>3.6)continue;
+       const a=axes[ai],along=ai===1?mul(Z,sign):mul(Y,-sign);
+       const q=sc.map.get(key(add(p.center,along),a));if(!q||!sc.map.has(key(mirror(p.center),a))||!sc.map.has(key(mirror(q.center),a)))continue;
+       for(const dir of [-1,1]){
+         const pos=add(p.center,a,dir),pos2=along[2]?mirror(add(pos,along)):mirror(pos),k=[pos.join(','),idx(a),along.join(',')].join('|');if(seen.has(k))continue;seen.add(k);
+         const brick=raw(tag+'-a-mount','32000',pos,a,along),brick2=raw(tag+'-b-mount','32000',pos2,a,along);if(!fit(brick,sc)||!fit(brick2,sc))continue;
+         const pins=[p.center,q.center].flatMap((h,i)=>[pin(tag+'-a-pin-'+i,add(h,a,dir*.5),a),pin(tag+'-b-pin-'+i,mirror(add(h,a,dir*.5)),a)]);
+         for(const part of types)for(const slot of part==='98138'||part==='3070b'?[0,1]:[0]){
+           const posA=add(add(pos,X,sign*.9),along,slot),posB=add(add(pos2,X,sign*.9),along,along[2]&&(part==='98138'||part==='3070b')?1-slot:slot);
+           const tile=raw(tag+'-a-tile',part,posA,a,along),tile2=raw(tag+'-b-tile',part,posB,a,along);
+           if(!fit(tile,sc)||!fit(tile2,sc))continue;
+           const ids=[tile.id,tile2.id],core=[brick,brick2,...pins,tile,tile2];opts.push({added:extra.concat(core),ids,patch:patchFor(t.role,ids,{replace:isLamp(t.role)}),mode:part==='98138'?'round-tile-pair':part==='2412b'?'grille-tile-pair':'flat-tile-pair'});
+         }
+       }
+     }
+     return opts.slice(0,220);
+   }
+   function withSupport(sc,o){
+     const placed=C.place(o.beam),free=placed.ports.filter(p=>!o.anchors.includes(p.center[2]));
+     // Only add a carrier on the crossbar's remaining bores; final audit
+     // catches every inadvertent reused port or collision.
+     return {...sc,solid:sc.solid.concat(placed.cells),free,map:new Map(free.map(p=>[key(p.center,p.axis),p]))};
+   }
+   const initial=scene(),initialPaint={...paint},before=Object.fromEntries(ts.map(t=>[t.role,score(t,initial.views[t.view],initialPaint)]));
+   // Suppress a wholly mislocated old lamp preview without deleting its
+   // connected geometry. It remains a neutral part, not a credited light.
+   for(const t of ts){const b=before[t.role];if(isLamp(t.role)&&b.matchedSamples===0&&b.visibleSamples>0)for(const [id,role] of Object.entries(paint))if(role===t.role){paint[id]='neutral';r.appearance[id]='neutral';}}
+   for(let pass=0;pass<maxPasses;pass++){
+     let won=false;const sc=scene();
+     // Round-robin roles so grille and bumper cannot exhaust all trials.
+     for(const t of ts.slice().sort((a,b)=>r.groups.filter(p=>p.role===a.role).length-r.groups.filter(p=>p.role===b.role).length)){
+       const tag='fascia-'+r.groups.length,baseline=score(t,sc.views[t.view],paint);let opts=existingOptions(t,sc);
+       if(!isLamp(t.role))opts.push(...beamOptions(t,sc,tag));
+       if(isLamp(t.role)||t.role==='grille')opts.push(...tileOptions(t,sc,tag));
+       let rank=opts.map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score);
+       if(!rank.length&&(isLamp(t.role)||t.role==='grille')){
+         const support=beamOptions(t,sc,tag+'-cross',true),extra=support.flatMap(o=>tileOptions(t,withSupport(sc,o),tag,o.added));
+         rank=extra.map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score);
+       }
+       for(const {o} of rank.slice(0,16)){const ok=audit(o.added);if(!ok)continue;apply(o,ok,t);won=true;break;}if(won)break;
+     }
+     if(!won)break;
+   }
+   const final=scene();for(const t of ts){const b=before[t.role],a=score(t,final.views[t.view],paint),groups=r.groups.filter(p=>p.role===t.role);r.roles.push({role:t.role,before:b,after:a,status:groups.some(p=>p.partIds.length)?'nominal-connected':groups.length?'existing-part-preview':b.visibleSamples>0&&a.visibleSamples===0?'mislocated-preview-withheld':a.matchedSamples>0?'retained-preview':'guide-only'});}
+   r.overlapAfter=shape.meanOverlapPercent;r.addedParts=r.partIds.length;
+   if(r.addedParts){out.placements=M.validate(parts);out.validation=v;out.bom=M.bom(parts);r.status='nominal-fascia';}
+   else if(Object.keys(r.appearance).length)r.status='preview-paint-refined';else r.reason='No visible, supported part or paint change improved the extracted target.';
+   return out;
+ }
+ return Object.freeze({refine,review});
+});

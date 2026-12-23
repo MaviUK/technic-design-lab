@@ -200,7 +200,11 @@
      }
      for(const x of def.studXs)ring(x,t=>circle(t,.3),t=>circle(t,.22),.09,{cy:.59,direction:Y});
    }else if(def.kind==='plate'||def.kind==='tile'){
-     box([(def.length-1)/2,-.2,(def.width-1)/2],[def.length/2,.2,def.width/2]);
+     // Original simplified face details; reserve the same conservative tile
+     // bounding cells and stud sockets in the nominal connection model.
+     if(def.roundFace)ring(0,t=>circle(t,.5),t=>circle(t,.001),.2,{cy:-.2,direction:Y});
+     else if(def.grilleFace){box([.5,-.28,0],[1,.12,.5]);for(const z of [-.36,0,.36])box([.5,-.08,z],[1,.08,.10]);}
+     else box([(def.length-1)/2,-.2,(def.width-1)/2],[def.length/2,.2,def.width/2]);
      if(def.kind==='plate')for(let x=0;x<def.length;x++)for(let z=0;z<def.width;z++)ring(x,t=>circle(t,.3),t=>circle(t,.001),.09,{cy:.09,cz:z,direction:Y});
    }else if(def.kind==='slope'){
      // Extrude an original simplified longitudinal profile, high end at local x=0.

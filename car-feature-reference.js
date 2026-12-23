@@ -47,6 +47,13 @@
    }
    return best?[feature(role,view,best.a,{pair:'image-left'}),feature(role,view,best.b,{pair:'image-right'})]:[];
  }
+ // Long, thin, centred contrast cue below the lamps; never infer a
+ // bumper from a bright uniform body or from a single asymmetric patch.
+ function bumper(r,view,lamps){
+   const ymin=lamps.length?Math.max(43,Math.ceil(Math.max(...lamps.map(f=>f.box.top+f.box.height))*H)):43;
+   const p=bestRect(r,{xs:[4,76],ys:[ymin,60],widths:[36,44,52,60,68],heights:[2,3,4,5],score:a=>Math.abs(a.x+a.w/2-W/2)<=3&&a.neutral>=.90&&a.diff>=26&&a.contrast>=14&&(a.l>=85||a.dark>=.85)?a.contrast*.8+a.diff*.12+a.w*.3:0});
+   return p?feature(view+'-bumper',view,p):null;
+ }
  function inspect({side=null,front=null,rear=null,paint}={}){
    const records=[],missing=[];
    const source=(v)=>v&&raster(v.pixels,v.profile,paint);
@@ -55,12 +62,13 @@
    else missing.push('side-window');
    for(const [view,img] of [['front',f],['rear',r]]){
      const window=view==='front'?'windscreen':'rear-window',lamp=view==='front'?'headlight':'rear-lamp';
-     if(!img){missing.push(window,lamp);if(view==='front')missing.push('grille');continue;}
+     if(!img){missing.push(window,lamp,view+'-bumper');if(view==='front')missing.push('grille');continue;}
      const a=darkBand(img,view,window,{xs:[12,68],ys:[3,28],widths:[16,22,30,38,46],heights:[6,9,12,15]});
      if(a)records.push(a);else missing.push(window);
      const grille=view==='front'?darkBand(img,view,'grille',{xs:[15,65],ys:[24,48],widths:[18,26,34,42],heights:[4,6,9,12]}):null;
      const lamps=pair(img,view,lamp,grille);if(lamps.length)records.push(...lamps);else missing.push(lamp);
      if(view==='front'){if(grille)records.push(grille);else missing.push('grille');}
+     const trim=bumper(img,view,lamps);if(trim)records.push(trim);else missing.push(view+'-bumper');
    }
    return {schema:'technic-car-feature-cues-v1',features:records,missing,scope:'Approximate image-space contrast and colour landmarks from selected orthogonal views; no semantic recognition, independent measurement or physical fit claim.',physicalFitCertified:false};
  }

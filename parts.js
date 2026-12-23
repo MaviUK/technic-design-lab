@@ -80,6 +80,8 @@
     {id:'3024',kind:'plate',name:'Plate 1 × 1',length:1,width:1,source:'https://library.ldraw.org/parts/4211'},
     {id:'3069b',kind:'tile',name:'Tile 1 × 2 with groove',length:2,width:1,source:'https://library.ldraw.org/parts/5020'},
     {id:'3070b',kind:'tile',name:'Tile 1 × 1 with groove',length:1,width:1,source:'https://library.ldraw.org/parts/5198'},
+    {id:'98138',kind:'tile',name:'Tile 1 × 1 round with groove',length:1,width:1,roundFace:true,source:'https://library.ldraw.org/parts/14800'},
+    {id:'2412b',kind:'tile',name:'Tile 1 × 2 grille with groove',length:2,width:1,grilleFace:true,source:'https://library.ldraw.org/parts/2234'},
     {id:'3040b',kind:'slope',name:'45° slope 2 × 1',length:2,width:1,height:1.2,lowHeight:.2,plateau:1,source:'https://library.ldraw.org/parts/4579'},
     {id:'54200',kind:'slope',name:'31° slope 1 × 1, 2/3 brick',length:1,width:1,height:.8,lowHeight:.2,plateau:0,source:'https://library.ldraw.org/parts/10089'}
   ].map(p=>({...p,geometryStatus:'nominal'}));
