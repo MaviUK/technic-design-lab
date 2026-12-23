@@ -15,11 +15,11 @@ const profile=Core.analyse({width,height,data}),base=Mount.attach(Scale.generate
 
 const old=B.refine(layout,cue),snap=JSON.stringify(old),result=Fascia.refine(old,cue),r=result.fascia;
 assert.equal(JSON.stringify(old),snap);
-assert.deepEqual(result.placements.slice(0,old.placements.length),old.placements);
-assert.equal(r.addedParts,result.placements.length-old.placements.length);
+const kept=old.placements.filter(p=>!r.removedPartIds.includes(p.id));assert.deepEqual(result.placements.slice(0,kept.length),kept);assert(r.removedPartIds.every(id=>old.placements.find(p=>p.id===id&&p.part==='3069b')));
+assert.equal(r.netAddedParts,result.placements.length-old.placements.length);assert.equal(r.addedParts,r.netAddedParts+r.removedPartIds.length);
 assert.equal(result.placements.length,result.bom.reduce((s,p)=>s+p.quantity,0));
 assert.equal(r.physicalFitCertified,false);assert(C.validateAssembly(result.placements).ok);
-assert(Mount.screenCladding(old,result.placements.slice(old.placements.length)).ok);
+assert(Mount.screenCladding(old,result.placements.slice(kept.length)).ok);
 assert(r.roles.every(e=>e.after.overlapPercent>=e.before.overlapPercent));
 assert.deepEqual(Fascia.review(result,cue),r.roles.map(e=>({role:e.role,...e.after})));
 const beforeShape=Shape.review(old),afterShape=Shape.review(result);
@@ -45,3 +45,25 @@ assert(C.validateAssembly(lamps.placements).ok);
 assert(lamps.fascia.roles[0].after.boxHits.every(n=>n>0));
 assert(lamps.fascia.roles[0].status==='nominal-connected');assert(lamps.fascia.groups.some(g=>g.mode==='round-tile-pair'));
 console.log('PASS new supported light pair',lamps.fascia.groups.map(g=>g.mode).join(', '));
+function targetPair(role,z,y,width=1,height=1){const f=(c,pair)=>({role,view:role==='headlight'?'front':'rear',pair,box:{left:(c-width/2+10)/20,top:1-(y+height/2)/10,width:width/20,height:height/10}});return {features:[f(-z,'image-left'),f(z,'image-right')]};}
+const oldPair=[raw('old-support','40490',[4,6.5,-4],[0,1,0],[0,0,1])];
+for(const [suffix,z0] of [['a',4],['b',-3]]){
+ oldPair.push(raw('old-mount-'+suffix,'32000',[4,5.5,z0]),raw('old-tile-'+suffix,'3069b',[3.1,5.5,z0]),...([z0,z0-1].map((z,i)=>raw('old-pin-'+suffix+i,'2780',[4,6,z]))));
+}
+const relocation={...coupon,placements:oldPair,featureBodywork:{appearance:{'old-tile-a':'headlight','old-tile-b':'headlight'}}};
+assert(C.validateAssembly(oldPair).ok);
+const rel=Fascia.refine(relocation,targetPair('headlight',6,6.5));
+assert(rel.fascia.roles[0].after.coveragePercent>0);
+assert(rel.fascia.groups.some(g=>g.mode.includes('outboard-lamp-relay')),JSON.stringify(rel.fascia.groups));
+assert.deepEqual(rel.fascia.removedPartIds.sort(),['old-tile-a','old-tile-b']);
+assert.equal(rel.placements.length,oldPair.length+rel.fascia.netAddedParts);
+assert(C.validateAssembly(rel.placements).ok);
+for(const p of rel.placements.filter(p=>p.id.includes('-wing')))assert.equal(rel.validation.mates.filter(m=>m.host===p.id&&m.type==='stud-clutch').length,2);
+assert(rel.placements.some(p=>p.id==='old-mount-a'));assert(!rel.placements.some(p=>p.id==='old-tile-a'));
+assert(Mount.screenCladding(relocation,rel.placements.filter(p=>p.id.startsWith('fascia-'))).ok);
+const rearCoupon={...coupon,placements:[raw('rear-support','32525',[16,6.5,-5],[0,1,0],[0,0,1])]};
+const relRear=Fascia.refine(rearCoupon,targetPair('rear-lamp',7,7.5));
+assert(relRear.fascia.roles[0].after.coveragePercent>0);assert(relRear.fascia.groups.some(g=>g.mode.includes('outboard-lamp-relay')),JSON.stringify(relRear.fascia.groups));assert(C.validateAssembly(relRear.placements).ok);
+const bumper=Fascia.refine(coupon,{features:[{role:'front-bumper',view:'front',box:{left:.275,top:.35,width:.45,height:.1}}]});
+assert(bumper.fascia.roles[0].after.coveragePercent>0,JSON.stringify(bumper.fascia));assert(bumper.fascia.groups.some(g=>g.mode==='two-stage-bumper-course'),JSON.stringify(bumper.fascia.groups));assert(C.validateAssembly(bumper.placements).ok);
+console.log('PASS relay extensions: front replacement, pinned rear relay, two-stage bumper and exact stud clutch.');

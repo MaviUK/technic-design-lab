@@ -123,7 +123,7 @@
    if(c.schema==='technic-car-scale-layout-v1'){
      const body=c.scaleBodywork,upper=c.upperBodywork,detail=c.fascia?.appearance?.[p.id]??c.featureBodywork?.appearance?.[p.id],palette={headlight:[.93,.93,.84],'rear-lamp':[.72,.08,.1],grille:[.10,.11,.12],'side-window':[.18,.24,.30],'front-bumper':[.72,.74,.76],'rear-bumper':[.72,.74,.76],neutral:[.57,.63,.67]};
      if(palette[detail])return palette[detail];
-     return c.windowSurround?.appearance?.[p.id]==='body'||c.roofSkin?.appearance?.[p.id]==='body'||c.cabinBodywork?.appearance?.[p.id]==='body'||c.shellBodywork?.appearance?.[p.id]==='body'||c.endBodywork?.appearance?.[p.id]==='body'||c.panelBodywork?.panelIds.includes(p.id)||body?.appearance?.[p.id]==='skin'||['bonnet','boot','cabin'].includes(upper?.appearance?.[p.id])?c.target.colourPreviewOnly.map(v=>Math.max(.04,v/255)):p.id.startsWith('tyre-')?[.12,.14,.15]:p.id.startsWith('rim-')?[.72,.75,.78]:p.id.startsWith('mount-axle')||p.part==='2780'?[.15,.20,.23]:[.57,.63,.67];
+     return detail==='body'||c.windowSurround?.appearance?.[p.id]==='body'||c.roofSkin?.appearance?.[p.id]==='body'||c.cabinBodywork?.appearance?.[p.id]==='body'||c.shellBodywork?.appearance?.[p.id]==='body'||c.endBodywork?.appearance?.[p.id]==='body'||c.panelBodywork?.panelIds.includes(p.id)||body?.appearance?.[p.id]==='skin'||['bonnet','boot','cabin'].includes(upper?.appearance?.[p.id])?c.target.colourPreviewOnly.map(v=>Math.max(.04,v/255)):p.id.startsWith('tyre-')?[.12,.14,.15]:p.id.startsWith('rim-')?[.72,.75,.78]:p.id.startsWith('mount-axle')||p.part==='2780'?[.15,.20,.23]:[.57,.63,.67];
    }
    const role=c.bodywork?.appearance?.[p.id],preview=c.assumptions.colourPreviewOnly.map(x=>Math.max(.04,x/255));
    return role==='glazing'?[.16,.28,.36]:role==='headlight'?[.91,.94,.99]:role==='taillight'?[.83,.06,.12]:role==='body'||role==='fender'||p.id.startsWith('body-')?preview:p.id.startsWith('tyre-')?[.13,.14,.16]:p.id.startsWith('rim-')?[.67,.71,.74]:[.28,.31,.34];
@@ -207,7 +207,8 @@
      for(const e of r.ends)report.append(el('p',e.role+' overhang band: '+e.before.coveragePercent+'% → '+e.after.coveragePercent+'% estimated silhouette coverage; '+e.after.outsideAreaStuds+' square studs outside target.','note'));
      report.append(el('p',r.endSourceNote||r.reason||'No labelled end target.','note'),el('p',r.scope,'note'));
    }
-   if(c.fascia){const r=c.fascia;report.append(el('strong','Final end detail visibility'),el('p',r.addedParts+' additional nominal pieces · '+r.groups.filter(g=>g.mode==='existing-exposed-part-paint').length+' existing-part paint adjustments.','note'));
+   if(c.fascia){const r=c.fascia;report.append(el('strong','Final end detail visibility'),el('p',(r.netAddedParts??r.addedParts)+' net additional nominal pieces · '+(r.removedPartIds?.length||0)+' superseded lamp tiles replaced · '+r.groups.filter(g=>g.mode==='existing-exposed-part-paint').length+' existing-part paint adjustments.','note'));
+     if(r.groups.some(g=>g.mode.includes('outboard-lamp-relay')))report.append(el('p','Outboard light mounts use two-stud plate extensions, with optional spacer plates. Wing paint follows the estimated body colour.','note'));
      for(const e of r.roles)report.append(el('p',e.role.replace(/-/g,' ')+': '+e.before.coveragePercent+'% → '+e.after.coveragePercent+'% target coverage; '+(e.after.precisionPercent??'unavailable')+'% of visible detail inside target. '+e.status.replace(/-/g,' ')+'.','note'));
      if(r.reason)report.append(el('p',r.reason,'note'));report.append(el('p',r.scope,'note'));
    }

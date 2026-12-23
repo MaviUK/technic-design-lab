@@ -76,6 +76,8 @@
   // Original nominal cladding pieces. Part identities cross-checked against
   // the LDraw official catalogue; no source CAD triangles or mould tolerances copied.
   const bodywork=[
+    {id:'3020',kind:'plate',name:'Plate 2 × 4',length:4,width:2,source:'https://library.ldraw.org/parts/4161'},
+    {id:'3021',kind:'plate',name:'Plate 2 × 3',length:3,width:2,source:'https://library.ldraw.org/parts/4168'},
     {id:'3023',kind:'plate',name:'Plate 1 × 2',length:2,width:1,source:'https://library.ldraw.org/parts/4196'},
     {id:'3024',kind:'plate',name:'Plate 1 × 1',length:1,width:1,source:'https://library.ldraw.org/parts/4211'},
     {id:'3069b',kind:'tile',name:'Tile 1 × 2 with groove',length:2,width:1,source:'https://library.ldraw.org/parts/5020'},
