@@ -40,7 +40,7 @@
       <label class="field">Replace side view / upload manually (local) <input id="car-photo-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp"></label>
       <p class="note">Only use these local controls if you want to replace an estimated view with a real photo or work without AI.</p>
       <div class="car-source-wrap"><canvas id="car-photo-source" class="hidden" width="1" height="1" aria-label="Side-view photo and editable wheel landmarks"></canvas></div>
-      <p class="note">Teal = extracted outline; orange = estimated wheel positions; pink = compact roof or mounted wheel positions.</p>
+      <p class="note">Teal = extracted photo outline; blue = modelled part envelope; orange = estimated wheel positions; pink = mounted wheels or compact model; cyan = estimated cabin/window guides.</p>
       <div class="actions"><button type="button" class="ghost" id="car-mark-wheels" disabled>Mark wheel centres on photo</button></div>
       <div class="car-fields"><label class="field">Left wheel X (px)<input id="car-wheel-left" type="number" min="0" step=".1"></label><label class="field">Right wheel X (px)<input id="car-wheel-right" type="number" min="0" step=".1"></label><label class="field">Wheel diameter (px)<input id="car-wheel-diameter" type="number" min="1" step=".1"></label></div>
       <label class="field">Design size<select id="car-scale-mode"><option value="wheel-56" selected>Larger layout · 56 mm tyre basis</option><option value="compact">Compact · detailed brick concept</option><option value="wheel-81">Premium layout · 81.6 mm tyre basis</option><option value="1:12">1:12 layout · actual car length</option><option value="1:8">1:8 layout · actual car length</option></select></label>

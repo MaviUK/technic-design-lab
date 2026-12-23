@@ -5,7 +5,7 @@
  const STEP=.5,round=n=>Math.round(n*100)/100,percent=(n,d)=>d?round(100*n/d):0;
  const scope='Half-stud sample grid comparing the union of nominal part envelopes with the complete target side and overhead silhouettes. Circular radial envelopes are projected as circles where applicable; holes and rounded mould details are not reconstructed. Missing and protruding projected area are counted. Not a visual similarity percentage, 3D reconstruction or physical certification.';
  function profile(stations,x){const lo=Math.floor(x),hi=Math.min(stations.length-1,lo+1),a=stations[lo],b=stations[hi],t=x-lo;return {top:a.top+(b.top-a.top)*t,bottom:a.bottom+(b.bottom-a.bottom)*t,width:a.planWidth+(b.planWidth-a.planWidth)*t};}
- function review(layout){
+ function review(layout,{includeOutline=false}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||!Array.isArray(layout.placements)||!Array.isArray(layout.target?.stations))throw Error('A captured scale layout is required.');
    const L=layout.dimensions.lengthStuds,g=layout.mount?.groundPlaneStuds??0,s=layout.target.stations;
    if(!Number.isInteger(L)||s.length!==L+1||s.some((t,i)=>t.x!==i||![t.top,t.bottom,t.planWidth].every(Number.isFinite)||t.top<t.bottom||t.planWidth<=0))throw Error('Invalid silhouette stations.');
@@ -31,16 +31,18 @@
        }
      }
      let targetCount=0,modelCount=0,overlap=0;
-     const stations=s.map(t=>({x:t.x,target:0,covered:0,protruding:0}));
+     const stations=s.map(t=>({x:t.x,target:0,covered:0,protruding:0})),outline=[];
      for(let ix=x0;ix<x1;ix++){
        const x=(ix+.5)*STEP,within=x>=0&&x<=L,p=within?profile(s,x):null,st=stations[Math.min(L,Math.max(0,Math.round(x)))];
+       let low=null,high=null;
        for(let it=t0;it<t1;it++){
          const t=(it+.5)*STEP,i=(it-t0)*cols+ix-x0,m=model[i],a=!!(p&&(plane==='side'?t>=p.bottom+g&&t<=p.top+g:Math.abs(t)<=p.width/2));
-         if(a){target[i]=1;targetCount++;st.target++;}if(m)modelCount++;if(a&&m){overlap++;st.covered++;}if(m&&!a)st.protruding++;
+         if(a){target[i]=1;targetCount++;st.target++;}if(m){modelCount++;if(includeOutline&&plane==='side'){if(low===null)low=it*STEP-g;high=(it+1)*STEP-g;}}if(a&&m){overlap++;st.covered++;}if(m&&!a)st.protruding++;
        }
+       if(includeOutline&&plane==='side')outline.push({x:round(x),bottom:low===null?null:round(low),top:high===null?null:round(high)});
      }
      const union=targetCount+modelCount-overlap;
-     return {plane,targetAreaStuds:round(targetCount*STEP*STEP),modelAreaStuds:round(modelCount*STEP*STEP),coveredAreaStuds:round(overlap*STEP*STEP),missingAreaStuds:round((targetCount-overlap)*STEP*STEP),protrudingAreaStuds:round((modelCount-overlap)*STEP*STEP),coveragePercent:percent(overlap,targetCount),intersectionOverUnionPercent:percent(overlap,union),protrusionPercentOfTarget:percent(modelCount-overlap,targetCount),stations:stations.map(v=>({x:v.x,coveragePercent:v.target?percent(v.covered,v.target):null,missingAreaStuds:round((v.target-v.covered)*STEP*STEP),protrudingAreaStuds:round(v.protruding*STEP*STEP)}))};
+     return {plane,...(includeOutline&&plane==='side'?{outline}:{}),targetAreaStuds:round(targetCount*STEP*STEP),modelAreaStuds:round(modelCount*STEP*STEP),coveredAreaStuds:round(overlap*STEP*STEP),missingAreaStuds:round((targetCount-overlap)*STEP*STEP),protrudingAreaStuds:round((modelCount-overlap)*STEP*STEP),coveragePercent:percent(overlap,targetCount),intersectionOverUnionPercent:percent(overlap,union),protrusionPercentOfTarget:percent(modelCount-overlap,targetCount),stations:stations.map(v=>({x:v.x,coveragePercent:v.target?percent(v.covered,v.target):null,missingAreaStuds:round((v.target-v.covered)*STEP*STEP),protrudingAreaStuds:round(v.protruding*STEP*STEP)}))};
    }
    const side=project('side'),top=project('top');
    const band=layout.upperBodywork?.plan?.bands?.find(b=>b.role==='cabin');
