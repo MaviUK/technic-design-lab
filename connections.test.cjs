@@ -3,10 +3,10 @@ const assert=require('node:assert/strict'), P=require('./parts.js'), C=require('
 const has=(v,code)=>v.issues.some(i=>i.code===code);
 let n=0;
 function test(name,fn){fn();n++;console.log('PASS',name);}
-test('74 unique IDs, source metadata, 71 nominal and 2 visual-only parts',()=>{
- assert.equal(P.catalog.length,74);
- assert.equal(new Set(P.catalog.map(x=>x.id)).size,74);
- assert.equal(P.catalog.filter(x=>x.geometryStatus==="nominal").length,71);
+test('77 unique IDs, source metadata, 74 nominal and 2 visual-only parts',()=>{
+ assert.equal(P.catalog.length,77);
+ assert.equal(new Set(P.catalog.map(x=>x.id)).size,77);
+ assert.equal(P.catalog.filter(x=>x.geometryStatus==="nominal").length,74);
  assert.equal(P.catalog.filter(x=>x.geometryStatus==='preview').length,2);
  assert.ok(P.catalog.every(x=>x.source.startsWith('https://')));
 });
@@ -71,3 +71,17 @@ test('unsupported geometry and invalid inputs fail closed',()=>{
  assert.throws(()=>C.validateAssembly([]),/1–500/);
 });
 console.log(n+' connection and catalogue tests passed.');
+
+test('single fully seated half pins expose genuine stud planes for two-point plate connection',()=>{
+ const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along});
+ const a=raw('host','32316',[0,0,0]),b=raw('half1','4274',[1,0,0]),c=raw('half2','4274',[3,0,0]),plate=raw('roof','3020',[0,.9,0],Z,X);
+ const valid=C.validateAssembly([a,b,c,plate]);assert(valid.ok);assert.equal(valid.mates.filter(m=>m.type==='stud-pin-joint').length,2);assert.equal(valid.mates.filter(m=>m.type==='stud-clutch'&&m.host==='roof').length,2);
+ assert.deepEqual(C.place(b).studs[0].center,[1,.5,0]);assert.deepEqual(C.place(b).studs[0].normal,Y);
+ assert(has(C.validateAssembly([b]),'STUD_PIN_NOT_SEATED'));
+ const bad=C.validateAssembly([a,{...b,position:[1,.5,0]}]);assert(has(bad,'STUD_PIN_NOT_SEATED'));
+ assert(has(C.validateAssembly([raw('cross','60483',[0,0,0]),b]),'STUD_PIN_NOT_SEATED'));
+ assert(has(C.validateAssembly([a,b,{...b,id:'duplicate'}]),'PORT_OCCUPIED'));
+ assert(has(C.validateAssembly([a,b,c,{...plate,position:[0,1.3,0]}]),'DISCONNECTED'));
+ const reverse={...b,axis:[0,-1,0]}, opposite=raw('lower','3023',[0,-.9,0],[0,0,-1],X);
+ assert(C.validateAssembly([a,reverse,opposite]).ok);
+});

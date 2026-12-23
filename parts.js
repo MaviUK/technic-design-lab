@@ -70,7 +70,7 @@
   const studded=[
     {id:'3700',kind:'technic-brick',name:'Technic 1×2 brick, single central hole',holeXs:[0],studXs:[-.5,.5],source:'https://library.ldraw.org/parts/6755'},
     {id:'32000',kind:'technic-brick',name:'Technic 1×2 brick, two stud-aligned holes',holeXs:[0,1],studXs:[0,1],source:'https://library.ldraw.org/parts/5489'},
-    ...[['3034',8,2,'4321'],['3832',10,2,'7216'],['2445',12,2,'2423'],['4282',16,2,'8476'],['3666',6,1,null],['4477',10,1,'8805']]
+    ...[['3034',8,2,'4321'],['3832',10,2,'7216'],['2445',12,2,'2423'],['4282',16,2,'8476'],['3666',6,1,null],['4477',10,1,'8805'],['78329',5,1,'12620'],['11212',3,3,null]]
       .map(([id,length,width,ref])=>({id,kind:'plate',name:'Plate '+width+' × '+length,length,width,source:ref?'https://library.ldraw.org/parts/'+ref:'https://library.ldraw.org/parts/list?tableSearch='+id+'.dat'}))
   ].map(p=>({...p,geometryStatus:'nominal'}));
   // Original nominal cladding pieces. Part identities cross-checked against
@@ -116,6 +116,7 @@
     frame('39794',11,7,'https://library.ldraw.org/parts/7472'),
     {id:'2780',kind:'pin',name:'2L friction pin',length:2,friction:true,geometryStatus:'nominal',source:source.pins},
     {id:'3673',kind:'pin',name:'2L frictionless pin',length:2,friction:false,geometryStatus:'nominal',source:source.pins},
+    {id:'4274',kind:'stud-pin',name:'Technic half pin with stud',length:1,friction:false,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/8466'},
     ...shafts,{id:'50451',kind:'axle',name:'16L axle',length:16,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch=50451.dat'},
     {id:'3713',kind:'bush',name:'Full axle bush (1L)',length:1,portTypes:['cross'],geometryStatus:'nominal',source:source.bush},
     {id:'4265c',kind:'bush',name:'Half axle bush (0.5L)',length:.5,radius:.45,portTypes:['cross'],geometryStatus:'nominal',source:'https://www.bricklink.com/v2/catalog/catalogitem.page?P=4265c'},

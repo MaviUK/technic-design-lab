@@ -134,6 +134,12 @@
     }));
   }else if(def.kind==='rack'||def.kind==='link'){
     body([0,0,0],[def.length/2,.5,.5]);
+  }else if(def.kind==='stud-pin'){
+    // One fully seated round bore, with the usable stud plane on its outward face.
+    // Original nominal interface only; stud insertion is represented by mating planes.
+    const half=[.375,.375,.375];half[axisIndex(axis)]=.5;
+    out.rod={kind:def.kind,center:pos,axis,length:1,box:makeBox(pos,half)};
+    out.studs.push({id:raw.id+':stud:0',center:add(pos,mul(axis,.5)),normal:axis.slice()});
   }else if(def.kind==='pin'||def.kind==='axle'){
     const half=[.375,.375,.375];half[axisIndex(axis)]=def.length/2;
     out.rod={kind:def.kind,center:pos,axis,length:def.length,box:makeBox(pos,half)};
@@ -155,6 +161,7 @@
    const j=axisIndex(r.axis);
    if(r.center.some((v,i)=>i!==j&&!near(v,port.center[i])))return null;
    if(Math.abs(port.center[j]-r.center[j])+port.depth/2>r.length/2+EPS)return null;
+   if(r.kind==='stud-pin')return port.type==='round'&&near(port.depth,1)&&near(port.center[j],r.center[j])?'stud-pin-joint':null;
    if(r.kind==='pin'){
      if(port.type!=='round'||!near(port.depth,1))return null;
      if(!near(Math.abs(port.center[j]-r.center[j]),.5))return null;
@@ -191,11 +198,13 @@
       if(!mode){error('INCOMPATIBLE_INTERSECTION',p.id+' intersects '+(cell.port?.id||h.id)+' without a compatible, fully engaged coaxial bore',[p.id,h.id]);continue;}
       if(occupied.has(cell.port.id))error('PORT_OCCUPIED',cell.port.id+' is occupied by '+occupied.get(cell.port.id)+' and '+p.id,[occupied.get(cell.port.id),p.id,h.id]);
       else occupied.set(cell.port.id,p.id);
-      engaged.push(cell.port);mates.push({shaft:p.id,host:h.id,port:cell.port.index,type:mode,friction:p.def.kind==='pin'?p.def.friction:undefined});link(p.id,h.id);
+      engaged.push(cell.port);mates.push({shaft:p.id,host:h.id,port:cell.port.index,type:mode,friction:['pin','stud-pin'].includes(p.def.kind)?p.def.friction:undefined});link(p.id,h.id);
     }
     if(p.def.kind==='pin'){
       const j=axisIndex(p.axis),offsets=engaged.map(v=>v.center[j]-p.position[j]);
       if(engaged.length!==2||new Set(engaged.map(x=>x.owner)).size!==2||!offsets.some(x=>near(x,-.5))||!offsets.some(x=>near(x,.5)))error('PIN_NOT_SEATED',p.id+' must join two distinct adjacent round holes, one on each half',[p.id]);
+    }else if(p.def.kind==='stud-pin'){
+      if(engaged.length!==1)error('STUD_PIN_NOT_SEATED',p.id+' must occupy one complete round bore',[p.id]);
     }else if(engaged.length===0)error('AXLE_UNSUPPORTED',p.id+' has no fully engaged bore',[p.id]);
   }
   // Stud-to-socket contact uses coincident nominal mating planes and matched

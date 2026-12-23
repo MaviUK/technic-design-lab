@@ -92,3 +92,15 @@ assert.equal(Skin.refineExtensions(extensionRoof,{features:[]},{roofReview:l=>({
 const extensionWindow={...late,cabinGlazing:{after:[{matchedSamples:1}]}};
 assert.equal(Skin.refineExtensions(extensionWindow,{features:[]},{windowReview:l=>[{matchedSamples:l.placements.length>late.placements.length?0:1,overlapPercent:l.placements.length>late.placements.length?0:10,precisionPercent:100}]}).surfaceExtension.addedParts,0);
 console.log('PASS continuous silhouette-seated plates, exact free stud contacts, layer cap, mirrored coverage, connectivity, budget, deterministic output and protected roof/window withholding.');
+
+// Lower-profile connector coupon starts with two already connected rails.
+const hpBase={...coupon(3,6,8),exteriorSkin:{appearance:{}},sideRelaySkin:{appearance:{}},surfaceExtension:{appearance:{}}},hpSnapshot=JSON.stringify(hpBase);
+const hp=Skin.refineHalfPins(hpBase,{features:[]},{maxGroups:3}),hpr=hp.halfPinSkin;assert(hpr.groups.length>0,JSON.stringify(hpr));assert.equal(JSON.stringify(hpBase),hpSnapshot);
+assert.deepEqual(hp.placements.slice(0,hpBase.placements.length),hpBase.placements);assert(C.validateAssembly(hp.placements).ok);assert(Mount.screenCladding(hpBase,hp.placements.slice(hpBase.placements.length)).ok);
+assert(hpr.after.every((a,i)=>a.cladSamples>=hpr.before[i].cladSamples&&a.nearSamples>=hpr.before[i].nearSamples));assert.deepEqual(Skin.review(hp),hpr.after);assert(hpr.after[2].cladSamples>hpr.before[2].cladSamples);
+assert.equal(hpr.physicalFitCertified,false);assert.equal(hp.placements.length,hp.bom.reduce((n,x)=>n+x.quantity,0));
+for(const group of hpr.groups){for(const [id,port] of Object.entries(group.pinPorts)){const m=hp.validation.mates.filter(m=>m.shaft===id&&m.type==='stud-pin-joint');assert.equal(m.length,1);assert.equal(m[0].host+':'+m[0].port,port);}
+ for(const [id,studs] of Object.entries(group.studContacts))assert.deepEqual(hp.validation.mates.filter(m=>m.host===id&&m.type==='stud-clutch').map(m=>m.stud).sort(),studs.slice().sort());}
+assert.equal(Skin.refineHalfPins(hpBase,{features:[]},{maxParts:hpBase.placements.length}).halfPinSkin.addedParts,0);
+assert.deepEqual(hp,Skin.refineHalfPins(hpBase,{features:[]},{maxGroups:3}));
+console.log('PASS low-profile direct deck skin, exact free bore and stud identities, budget, preserved original model and deterministic symmetric output.');

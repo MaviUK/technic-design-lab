@@ -5,7 +5,7 @@
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],copy=x=>JSON.parse(JSON.stringify(x)),round=x=>Math.round(x*100)/100,xyz=v=>v.join(','),axisIndex=a=>a.findIndex(v=>v!==0),key=(v,a)=>xyz(v)+'|'+axisIndex(a),raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'});
  const lengths={3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'},panels=['71709','15458','64782'];
  const scope='Actual connected central roof panels, two-pin transverse roof courses and supporting liftarms; supported window headers, candidate window pillars and curved panels must also pass nominal fit gates. The estimated central roof band uses accepted end-silhouette widths when available; otherwise it retains the rail-width proxy. Neither is a measured cabin surface. Near-height coverage samples nominal part envelopes within 0.5 studs of the side-profile target. Glazing, exact curves and physical strength/fit remain unverified. Paint is preview-only.';
- const relevant=p=>!['wheel','tyre','pin','axle','bush'].includes(p.def.kind);
+ const relevant=p=>!['wheel','tyre','pin','stud-pin','axle','bush'].includes(p.def.kind);
  function samples(layout,parts){
    const band=layout.upperBodywork?.plan?.bands?.find(b=>b.role==='cabin'),half=layout.upperBodywork?.plan?.windscreen?.halfWidthStuds??(layout.dimensions.railWidthStuds-1)/2;
    if(!band||half<=0)return [];
@@ -201,5 +201,74 @@
    else r.reason='No supported skin, pillar or curved panel candidate improved the target within the part budget.';
    return out;
  }
- return Object.freeze({refine,roofReview});
+ // Low-profile roof caps: one half pin in each independently identified
+ // round bore, with an explicit stud/socket joint into an actual plate.
+ // A second plate layer may use the free studs of these accepted caps.
+ function refineCaps(layout,cues,{maxParts=M.MAX,maxGroups=6,skinReview=null,windowReview=null,fasciaReview=null}={}){
+   if(layout?.schema!=='technic-car-scale-layout-v1'||layout.roofCaps||!layout.roofSkin)throw Error('Start with a scale layout after roof skin.');
+   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>8)throw Error('Invalid roof cap budget.');
+   const out=copy(layout),r={schema:'technic-car-roof-caps-v1',status:'withheld',scope:'Symmetric low-profile plates seated on two or more actual 4274 half pins in free vertical round bores, or free studs of an accepted roof cap; four supports for plates six studs or longer, at most two studs of edge overhang and one additional cap layer. Roof height and cabin width are estimated. All earlier accepted silhouette, exterior, window and fascia proxy scores must be retained. No physical-fit or strength certification.',physicalFitCertified:false,groups:[],appearance:{},partIds:[],addedParts:0,trials:0};out.roofCaps=r;
+   const band=layout.upperBodywork?.plan?.bands?.find(b=>b.role==='cabin');
+   if(layout.mount?.status!=='nominal-mounted'||!band||!layout.upperBodywork?.plan?.distinctCabin){r.reason='No supported raised cabin target.';return out;}
+   const needSkin=!!(layout.exteriorSkin||layout.sideRelaySkin||layout.surfaceExtension),needWindow=layout.cabinGlazing?.after?.some(a=>a.matchedSamples>0),needFascia=layout.fascia?.roles?.some(a=>a.after.matchedSamples>0);
+   if(needSkin&&typeof skinReview!=='function'||needWindow&&typeof windowReview!=='function'||needFascia&&typeof fasciaReview!=='function'){r.reason='Original protected surface review required.';return out;}
+   let parts=M.validate(layout.placements),v=C.validateAssembly(parts),roof=roofReview(layout),shape=Shape.review(layout),skin=needSkin?skinReview(layout):[],window=needWindow?windowReview(layout,cues):[],fascia=needFascia?fasciaReview(layout,cues):[];
+   if(!v.ok)throw Error('Roof caps require a connected nominal model.');
+   if(needWindow&&(window.length!==layout.cabinGlazing.after.length||window.some((a,i)=>a.matchedSamples<layout.cabinGlazing.after[i].matchedSamples))||needFascia&&layout.fascia.roles.some(a=>a.after.matchedSamples>0&&!fascia.some(b=>b.role===a.role&&b.matchedSamples>=a.after.matchedSamples))){r.reason='Original labelled window and fascia cues required.';return out;}
+   r.before=roof;r.envelopeBefore=shape.meanOverlapPercent;
+   const add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),mirror=a=>[a[0],a[1],-a[2]||0],nkey=p=>p.map(v=>Math.round(v*10)).join(','),same=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-7),capRaw=(id,part,pos,axis,along)=>raw(id,part,pos.map(v=>Math.round(v*10)/10||0),axis,along),specs=[['3023',2,1],['3021',3,2],['3020',4,2],['78329',5,1],['11212',3,3],['3666',6,1],['3034',8,2],['3832',10,2],['4477',10,1]];
+   const layers=new Map(),current=()=>({...layout,placements:parts,roofCaps:r}),reviewOK=(a,b)=>a.length===b.length&&a.every((q,i)=>q.matchedSamples>=b[i].matchedSamples&&q.overlapPercent>=b[i].overlapPercent&&(q.precisionPercent===null||b[i].precisionPercent===null||q.precisionPercent>=b[i].precisionPercent));
+   function options(tag){
+     const placed=parts.map(C.place),solid=placed.flatMap(p=>p.cells),used=new Set(v.mates.filter(m=>m.port!==undefined).map(m=>m.host+':'+m.port)),usedStud=new Set(v.mates.filter(m=>m.type==='stud-clutch').map(m=>m.stud)),anchors=new Map(),overlay=new Map(),seen=new Set(),out=[];
+     for(const p of placed)for(const t of p.ports)if(t.type==='round'&&t.depth===1&&t.axis[1]!==0&&!used.has(t.id)&&t.center[0]>=band.start-1&&t.center[0]<=band.end+1&&t.center[1]+.9>=layout.mount.groundPlaneStuds+layout.upperBodywork.plan.reference.centralPeakStuds-4)anchors.set(nkey(add(t.center,Y,.5)),{center:add(t.center,Y,.5),port:t});
+     for(const p of placed)if(layers.get(p.id)===1)for(const t of p.studs)if(t.normal[1]===1&&!usedStud.has(t.id))overlay.set(nkey(t.center),{center:t.center,stud:t});
+     const fit=q=>C.place(q).cells.every(c=>Body.boxFits(layout,c.box,true)&&Body.reserveFits(layout,c.box)&&!solid.some(d=>C.cellOverlap(c,d))&&c.box.min[0]>=band.start-.5&&c.box.max[0]<=band.end+.5&&[c.box.min[0],c.box.max[0]].every(x=>Math.max(Math.abs(c.box.min[2]),Math.abs(c.box.max[2]))<=Cabin.targetHalf(layout,layout.cabinBodywork.plan,x)+.01));
+     for(const [map,layer] of [[anchors,1],[overlay,2]])for(const a of map.values())for(const [part,n,w] of specs)for(const along of [X,Z]){
+       const axis=along===X?Z:[-1,0,0];
+       for(let i=0;i<n;i++)for(let j=0;j<w;j++){
+         const pos=add(add(add(a.center,Y,.4),along,-i),axis,-j),k=layer+'|'+part+'|'+along+'|'+nkey(pos);if(seen.has(k))continue;seen.add(k);
+         const pa=capRaw(tag+'-a',part,pos,axis,along);if(!fit(pa))continue;
+         const zmax=along===X?w-1:n-1,mir=mirror(pos);mir[2]-=zmax;
+         const pb=capRaw(tag+'-b',part,mir,axis,along);
+         if(pos[2]+zmax/2<-.001)continue;
+         const plates=same(pa.position,pb.position)?[pa]:[pa,pb];
+         if(plates.length===2&&(!fit(pb)||C.place(pa).cells.some(c=>C.place(pb).cells.some(d=>C.cellOverlap(c,d)))))continue;
+         const added=[],expected={},pinPorts={},usedAnchors=new Set();let valid=true;
+         for(const plate of plates){const qs=C.place(plate).sockets,contacts=[],xs=[],zs=[];
+           for(let ii=0;ii<n;ii++)for(let jj=0;jj<w;jj++){
+             const socket=qs[ii*w+jj],a=map.get(nkey(socket.center));if(!a||!same(a.center,socket.center))continue;
+             const id=a.port?.id??a.stud?.id;if(usedAnchors.has(id)){valid=false;break;}usedAnchors.add(id);xs.push(ii);zs.push(jj);
+             if(layer===1){const pinId=plate.id+'-halfpin-'+contacts.length;added.push(capRaw(pinId,'4274',a.port.center,Y,X));pinPorts[pinId]=a.port.id;contacts.push(pinId+':stud:0');}
+             else contacts.push(a.stud.id);
+           }
+           if(!valid||contacts.length<(n>=6?4:2)||Math.min(...xs)>2||n-1-Math.max(...xs)>2||Math.min(...zs)>2||w-1-Math.max(...zs)>2||n>=6&&Math.max(...xs)-Math.min(...xs)<Math.max(2,n-5)){valid=false;break;}
+           expected[plate.id]=contacts;added.push(plate);
+         }
+         if(!valid||parts.length+added.length>maxParts)continue;
+         const trial=roofReview(layout,parts.concat(plates));if(trial.meanGapStuds>=roof.meanGapStuds||trial.nearHeightPercent<roof.nearHeightPercent)continue;
+         out.push({added,plates,expected,pinPorts,layer,score:(roof.meanGapStuds-trial.meanGapStuds)*8+(trial.nearHeightPercent-roof.nearHeightPercent)*.06-added.length*.015});
+       }
+     }
+     return out.sort((a,b)=>b.score-a.score);
+   }
+   for(let i=0;i<maxGroups&&parts.length<maxParts&&r.trials<60;i++){
+     let won=false;for(const o of options('roofcap-'+i).slice(0,18)){
+       if(r.trials>=60)break;r.trials++;if(!Mount.screenCladding(layout,o.added).ok)continue;
+       const next=parts.concat(o.added),nv=C.validateAssembly(next);if(!nv.ok)continue;
+       if(Object.entries(o.pinPorts).some(([id,key])=>nv.mates.filter(m=>m.shaft===id&&m.type==='stud-pin-joint'&&m.host+':'+m.port===key).length!==1))continue;
+       if(Object.entries(o.expected).some(([id,studs])=>{const j=nv.mates.filter(m=>m.host===id&&m.type==='stud-clutch');return j.length!==studs.length||studs.some(s=>!j.some(m=>m.stud===s));}))continue;
+       const paint={...r.appearance,...Object.fromEntries(o.plates.map(p=>[p.id,'body']))},nl={...current(),placements:next,roofCaps:{...r,appearance:paint}},a=roofReview(nl),s=Shape.review(nl);
+       if(a.meanGapStuds>=roof.meanGapStuds||a.nearHeightPercent<roof.nearHeightPercent||s.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||s.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent)continue;
+       const sk=needSkin?skinReview(nl):[],wi=needWindow?windowReview(nl,cues):[],fa=needFascia?fasciaReview(nl,cues):[];
+       if(sk.some((x,i)=>x.cladSamples<skin[i].cladSamples||x.nearSamples<skin[i].nearSamples)||!reviewOK(wi,window)||!reviewOK(fa,fascia))continue;
+       parts=next;v=nv;roof=a;shape=s;skin=sk;window=wi;fascia=fa;r.appearance=paint;
+       for(const p of o.plates)layers.set(p.id,o.layer);
+       r.partIds.push(...o.added.map(p=>p.id));r.groups.push({layer:o.layer,partIds:o.added.map(p=>p.id),plateIds:o.plates.map(p=>p.id),pinPorts:o.pinPorts,studContacts:o.expected});won=true;break;
+     }if(!won)break;
+   }
+   r.after=roof;r.envelopeAfter=shape.meanOverlapPercent;r.addedParts=r.partIds.length;
+   if(r.addedParts){out.placements=M.validate(parts);out.validation=v;out.bom=M.bom(parts);r.status='nominal-capped-roof';}else r.reason='No supported symmetric roof cap improved the estimated roof height within the budget.';
+   return out;
+ }
+ return Object.freeze({refine,roofReview,refineCaps});
 });

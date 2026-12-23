@@ -91,6 +91,7 @@
    let position,axis,along;
    if(a.rod){
      const hole=port(b,targetHole);
+     if(a.rod.kind==='stud-pin'){if(hole.type!=='round'||hole.depth!==1||axialOffset!==0)throw Error('A half pin needs a complete round bore and no offset.');const axis=mul(hole.axis,side).map(v=>v||0);return clean({...selected,position:hole.center,axis,along:defaultAlong(axis)});}
      if(a.rod.kind==='pin'&&(hole.type!=='round'||hole.depth!==1))throw Error('Pins require round holes of one-stud depth; use an axle for a cross hole.');
      axis=hole.axis;
      position=add(hole.center,mul(axis,a.rod.kind==='pin'?side*.5:axialOffset));
@@ -100,6 +101,7 @@
      const hole=port(a,selectedHole),targetPort=b.rod?null:port(b,targetHole);
      if(b.rod?.kind==='pin'&&(hole.type!=='round'||hole.depth!==1))throw Error('Pins require round holes of one-stud depth.');
      const desired=b.rod?b.axis:targetPort.axis;
+     if(b.rod?.kind==='stud-pin'&&(hole.type!=='round'||hole.depth!==1||axialOffset!==0))throw Error('A half pin needs a complete round bore and no offset.');
      ({axis,along}=orientFor(a,hole.localAxis,desired));
      const depth=targetPort?Math.ceil((hole.depth+targetPort.depth)-1e-8)/2:0;
      const offset=b.rod?(b.rod.kind==='pin'?side*.5:axialOffset):side*depth;
@@ -292,6 +294,7 @@
      rodX(-(def.length-1)/2+.35,(def.length-1)/2-.35,.15);
    }else if(def.kind==='bush'){ring(0,t=>circle(t,def.radius??.47),t=>circle(t,crossRadius(t,.30)),.45*def.length);}
    else if(def.kind==='pin'){shaft(1.94,t=>circle(t,.25));shaft(.15,t=>circle(t,.36));shaft(.12,t=>circle(t,.29),.83);shaft(.12,t=>circle(t,.29),-.83);}
+   else if(def.kind==='stud-pin'){shaft(.94,t=>circle(t,.25));shaft(.10,t=>circle(t,.36),.45);shaft(.2,t=>circle(t,.30),.60);}
    else if(def.kind==='axle'){shaft(def.length-.05,t=>circle(t,crossRadius(t,.29)));}
    else throw Error('No nominal mesh for '+def.id);
    return {positions:new Float32Array(vs),normals:new Float32Array(ns)};

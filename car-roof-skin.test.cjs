@@ -67,3 +67,19 @@ assert.equal(course.roofSkin.roofGroups.length,0);assert(course.roofSkin.roofCou
 for(const c of course.roofSkin.roofCourses)assert.equal(course.validation.mates.filter(m=>m.host===c.partId&&m.type==='pin-joint').length,2);
 const disabled=Roof.refine(shallow,{features:[]},{maxRoofGroups:1,maxRoofCourses:0,maxCurvePairs:0});assert.equal(disabled.roofSkin.roofCourses.length,0);
 console.log('PASS shallow roof transverse courses, independent budget, seated mirrored anchors, improved roof height.');
+
+// The low-profile cap must fit on the original shallow longitudinal
+// rails without adding another full-stud bridge.
+const capsBase={...shallow,roofSkin:{after:Roof.roofReview(shallow),appearance:{}}},capsBefore=JSON.stringify(capsBase);
+const caps=Roof.refineCaps(capsBase,{features:[]},{maxGroups:4}),cr=caps.roofCaps;
+assert(cr.groups.length>0,JSON.stringify(cr));assert.equal(JSON.stringify(capsBase),capsBefore);assert.deepEqual(caps.placements.slice(0,capsBase.placements.length),capsBase.placements);assert(C.validateAssembly(caps.placements).ok);
+assert.equal(cr.physicalFitCertified,false);assert(cr.after.meanGapStuds<cr.before.meanGapStuds);assert(cr.after.nearHeightPercent>=cr.before.nearHeightPercent);assert.deepEqual(Roof.roofReview(caps),cr.after);assert.equal(caps.placements.length,caps.bom.reduce((n,x)=>n+x.quantity,0));
+assert(Mount.screenCladding(capsBase,caps.placements.slice(capsBase.placements.length)).ok);
+for(const g of cr.groups){assert(g.layer===1||g.layer===2);for(const [id,port] of Object.entries(g.pinPorts)){const m=caps.validation.mates.filter(m=>m.shaft===id&&m.type==='stud-pin-joint');assert.equal(m.length,1);assert.equal(m[0].host+':'+m[0].port,port);}
+ for(const [id,studs] of Object.entries(g.studContacts))assert.deepEqual(caps.validation.mates.filter(m=>m.host===id&&m.type==='stud-clutch').map(m=>m.stud).sort(),studs.slice().sort());
+ const cells=g.plateIds.flatMap(id=>C.place(caps.placements.find(p=>p.id===id)).cells);for(const c of cells)assert(cells.some(d=>c.box.min.every((v,i)=>Math.abs((i===2?-c.box.max[2]:v)-d.box.min[i])<1e-8)&&c.box.max.every((v,i)=>Math.abs((i===2?-c.box.min[2]:v)-d.box.max[i])<1e-8)));}
+assert.deepEqual(Roof.refineCaps(capsBase,{features:[]},{maxGroups:4}),caps);
+assert.equal(Roof.refineCaps(capsBase,{features:[]},{maxParts:capsBase.placements.length}).roofCaps.addedParts,0);
+assert.equal(Roof.refineCaps({...capsBase,exteriorSkin:{}},{features:[]}).roofCaps.addedParts,0);
+const protectedCaps=Roof.refineCaps({...capsBase,exteriorSkin:{}},{features:[]},{skinReview:l=>[{cladSamples:l.placements.length>capsBase.placements.length?0:5,nearSamples:5}]});assert.equal(protectedCaps.roofCaps.addedParts,0);
+console.log('PASS low-profile symmetric roof caps, exact pin and stud joints, deterministic layer limit, budget, protection and improved height.');
