@@ -15,20 +15,34 @@
  const selection=()=>({side:Number(side.value),front:Number(front.value),top:Number(top.value),otherSide:otherSide.value==='none'?null:Number(otherSide.value),otherEnd:otherEnd.value==='none'?null:Number(otherEnd.value),sideDirection:sideDir.value,otherSideDirection:otherDir.value,topDirection:topDir.value});
  const add=(parent,tag,content,cls)=>{const e=document.createElement(tag);if(content!==null)e.textContent=content;if(cls)e.className=cls;parent.append(e);return e;};
  function tileDownload(canvas,index){const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='car-view-'+(index+1)+'-'+Sheet.views[index].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')+'.png';a.click();}
- function refresh(){
+ function refresh(autoSelect=false){
    if(!tiles)return;
    reviewed=null;apply.disabled=true;tileGrid.replaceChildren();
-   try{if(Review)reviewed=Review.inspect(tiles,selection());}
+   const switched=[];
+   try{if(Review){
+     reviewed=Review.inspect(tiles,selection());
+     if(autoSelect){
+       // Keep the selected direction paired with its image when swapping.
+       const p=reviewed.profiles;
+       if(p.otherSide&&(!p.side||(!p.side.wheels&&p.otherSide.wheels))){
+         [side.value,otherSide.value]=[otherSide.value,side.value];[sideDir.value,otherDir.value]=[otherDir.value,sideDir.value];switched.push('Selected the clearer opposite side automatically.');
+       }
+       if(!p.front&&p.otherEnd){[front.value,otherEnd.value]=[otherEnd.value,front.value];switched.push('Selected the clearer opposite end automatically.');}
+       if(switched.length)reviewed=Review.inspect(tiles,selection());
+     }
+   }}
    catch(e){evidenceEl.textContent=e.message;say('Correct the selected reference cells before building.',true);}
    for(const [i,t] of tiles.entries()){
      const item=add(tileGrid,'article',null,'car-ref-tile'),c=add(item,'canvas',null);display(c,t.pixels);c.setAttribute('aria-label',t.label);
      const meta=add(item,'div',null,'car-ref-tile-meta'),v=reviewed?.evidence.views[i];
      add(meta,'strong',t.label);
-     if(v){const label={side:'Primary side',otherSide:'Opposite side',front:'Primary end',otherEnd:'Opposite end',top:'Overhead',perspective:'Appearance reference'}[v.role];add(meta,'small',label+(v.usable?(v.reason?' · check landmarks':' · extracted'):' · review needed'),v.usable?'':'error');}
+     if(v){const label={side:'Primary side',otherSide:'Opposite side',front:'Primary end',otherEnd:'Opposite end',top:'Overhead',perspective:'Appearance reference'}[v.role];const recovered=v.method?.includes('inset')||v.method?.includes('adaptive')||v.method?.includes('fallback');
+       add(meta,'small',label+(v.usable?(v.reason||v.method?.includes('review landmarks')?' · check landmarks':recovered?' · recovered':' · extracted'):' · review needed'),v.usable?'':'error');
+       if(!v.usable)add(meta,'small',v.reason||'No reliable foreground found.','error');}
      const b=add(meta,'button','Save view','ghost');b.type='button';b.onclick=()=>tileDownload(c,i);
    }
    if(reviewed){const v=reviewed.evidence.views,count=v.filter(x=>x.usable).length,sideOk=!!reviewed.profiles.side;
-     evidenceEl.textContent=count+' of 9 views yielded a silhouette or appearance cue. '+(sideOk?'Review the images, then build.':'Choose a clearer primary side view.')+(v.some(x=>!x.usable)?' Uncertain views remain available visually.':'');
+     evidenceEl.textContent=count+' of 9 views yielded a silhouette or appearance cue. '+(sideOk?(reviewed.profiles.side.wheels?'Review the images, then build.':'A side outline is ready; mark wheels in the designer if needed.'):'Choose a clearer primary side view.')+(switched.length?' '+switched.join(' '):'')+(v.some(x=>!x.usable)?' Uncertain views remain available visually.':'');
      apply.disabled=!sideOk;
    }else if(!Review){evidenceEl.textContent='Check the nine views before building.';apply.disabled=false;}
  }
@@ -62,7 +76,7 @@
  }
  function show(p,kind){
    // Validate grid geometry; this does not prove the AI supplied nine correct angles.
-   tiles=Sheet.split(p);current=p;basis=kind;display(sheetCanvas,p);sheetCanvas.classList.add('hidden');gallery.classList.remove('hidden');download.disabled=false;refresh();
+   tiles=Sheet.split(p);current=p;basis=kind;display(sheetCanvas,p);sheetCanvas.classList.add('hidden');gallery.classList.remove('hidden');download.disabled=false;refresh(true);
    say(kind==='ai-generated-sheet'?'Nine reference images created automatically. Check them, then build the LEGO concept.':'Nine reference images loaded locally. Check them, then build the LEGO concept.');
  }
  const delay=(ms,signal)=>new Promise((resolve,reject)=>{const id=setTimeout(()=>{signal.removeEventListener('abort',cancel);resolve();},ms);function cancel(){clearTimeout(id);reject(new DOMException('Cancelled','AbortError'));}signal.addEventListener('abort',cancel,{once:true});if(signal.aborted)cancel();});

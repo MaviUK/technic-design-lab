@@ -21,5 +21,10 @@ vm.runInNewContext(fs.readFileSync('car-reference-ui.js','utf8'),{window:root,do
  q('car-reference-side').value='6';q('car-reference-side').onchange();assert.equal(q('car-reference-other-side').value,'2');q('car-reference-side-dir').value='right';use.onclick();assert.equal(applied[2].topReversed,true);
  q('car-reference-download').onclick();assert.equal(downloads.at(-1),'car-nine-angle-reference.png');
  q('car-reference-clear').onclick();assert(use.disabled);assert(q('car-reference-gallery').classes.has('hidden'));assert.equal(q('car-reference-tiles').children.length,0);
+ // Blank primary cells must automatically switch to the available opposite views.
+ for(let y=0;y<200;y++)for(let x=0;x<width;x++)if(x<300||x>=600)pixels.data.set([245,245,245,255],(y*width+x)*4);
+ importFile.files=[{type:'image/png',size:100}];await importFile.onchange();
+ assert(!use.disabled);assert.equal(q('car-reference-side').value,'6');assert.equal(q('car-reference-other-side').value,'2');assert.equal(q('car-reference-front').value,'4');assert.equal(q('car-reference-other-end').value,'0');assert.equal(q('car-reference-side-dir').value,'right');assert(q('car-reference-evidence').textContent.includes('Selected the clearer opposite side automatically'));use.onclick();assert.equal(applied.at(-1).selection.side,6);
+ console.log('PASS automatic opposite-side and opposite-end recovery.');
  console.log('PASS local sheet import without network, one automatic authenticated generation call, poll/acknowledge, reviewed view selection, direction, download and clear.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

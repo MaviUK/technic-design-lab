@@ -50,40 +50,137 @@
    if(Math.abs(a.y-b2.y)>b.height*.12||Math.max(a.r,b2.r)/Math.min(a.r,b2.r)>1.4||b2.x-a.x<b.width*.37||b2.x-a.x>b.width*.88)return null;
    return found;
  }
- function analyse(p,view,Core,tolerance=55){
-   let first=null,firstError=null;
-   try{first=Core.analyse(p,{view,tolerance});if(view!=='side'||first.wheels)return {profile:first,method:'plain-background silhouette'};}catch(e){firstError=e;}
-   if(view==='side'){
-     for(const threshold of [30,35,40,45]){
-       try{
-         const preliminary=Core.analyse(rowMask(p,threshold),{view,tolerance}),wheels=wheelPair(p,preliminary.bounds);
-         if(!wheels)continue;
-         const profile=Core.analyse(rowMask(p,threshold,wheels),{view,tolerance});
-         if(!profile.wheels)continue;
-         profile.wheels={leftX:wheels[0].x,rightX:wheels[1].x,diameter:wheels[0].r+wheels[1].r,method:'AI-sheet visual wheel estimate; review landmarks'};
-         return {profile,method:'row backdrop and wheel-shadow heuristic'};
-       }catch{}
+ // Generated grids can contain a residual separator, a thin frame or
+ // uneven padding. Try small centred insets, retaining the original
+ // pixel coordinate system. Core still requires a *complete* silhouette
+ // clear of the inset edge, so this never invents a cut-off car end.
+ function hasSeparator(p){
+   const {width:w,height:h,data:d}=p,med=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
+   const line=(vertical,at)=>{
+     const n=vertical?h:w,pixels=[];
+     for(let i=1;i<=48;i++){const x=vertical?at:Math.round((n-1)*(.005+i*.99/49)),y=vertical?Math.round((n-1)*(.005+i*.99/49)):at,k=(y*w+x)*4;pixels.push([d[k],d[k+1],d[k+2]]);}
+     const middle=[0,1,2].map(c=>med(pixels.map(a=>a[c]))),agreement=pixels.filter(a=>Math.hypot(...a.map((v,i)=>v-middle[i]))<=18).length/pixels.length;
+     return {middle,agreement};
+   };
+   for(const vertical of [true,false])for(const fromFar of [false,true]){
+     const n=vertical?w:h,at=i=>fromFar?n-1-i:i,a=line(vertical,at(0));
+     if(a.agreement<.93)continue;
+     const max=Math.round(n*(vertical?.05:.08));
+     for(let i=1;i<=max;i++){
+       const b=line(vertical,at(i));
+       if(b.agreement>=.91&&Math.hypot(...b.middle.map((v,k)=>v-a.middle[k]))>45)return true;
      }
    }
-   if(view!=='side')for(const threshold of [35,40,45,50]){
-     try{const profile=Core.analyse(rowMask(p,threshold),{view,tolerance});return {profile,method:'row backdrop fallback; review silhouette'};}catch{}
+   return false;
+ }
+ function hasVariation(p){
+   // Exact/uniform blank images otherwise exhaust every recovery candidate.
+   const d=p.data;for(let i=4;i<d.length;i+=4)if(Math.abs(d[i]-d[0])+Math.abs(d[i+1]-d[1])+Math.abs(d[i+2]-d[2])+Math.abs(d[i+3]-d[3])>12)return true;
+   return false;
+ }
+ function* regions(p){
+   if(!hasVariation(p))return;
+   // Do not let a white separator or contrasting frame become the
+   // 'background' for an entire grey interior.
+   if(!hasSeparator(p))yield {pixels:p,x:0,y:0};
+   for(const [fx,fy] of [[.015,.025],[.025,.045],[.025,.08],[.04,.04],[.045,.065]]){
+     const x=Math.max(2,Math.round(p.width*fx)),y=Math.max(2,Math.round(p.height*fy)),width=p.width-2*x,height=p.height-2*y;
+     if(width<40||height<30)continue;
+     const data=new Uint8ClampedArray(width*height*4);
+     for(let j=0;j<height;j++){const from=((j+y)*p.width+x)*4;data.set(p.data.subarray(from,from+4*width),j*width*4);}
+     const pixels={width,height,data};if(!hasSeparator(pixels))yield {pixels,x,y};
    }
-   if(first)return {profile:first,method:'plain-background silhouette; wheels need review'};
+ }
+ function restore(profile,region,original){
+   const {x,y}=region;if(!x&&!y)return profile;
+   const b=profile.bounds,out={...profile,imageSize:[original.width,original.height],bounds:{...b,left:b.left+x,right:b.right+x,top:b.top+y,bottom:b.bottom+y}};
+   if(profile.view!=='front'&&profile.view!=='top'&&profile.top){out.top=profile.top.map(t=>t+y);out.bottom=profile.bottom.map(t=>t+y);if(profile.wheels)out.wheels={...profile.wheels,leftX:profile.wheels.leftX+x,rightX:profile.wheels.rightX+x};}
+   return out;
+ }
+ // For studio tiles only, tolerate small gaps from JPEG artefacts and
+ // background-coloured reflections. The mask is derived from the observed
+ // border, and closing is limited to one pixel (no synthetic large bridges).
+ function studioMask(p,threshold){
+   const {width:w,height:h,data:d}=p,n=w*h,mask=new Uint8Array(n),dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i])),median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)],edge=Math.max(3,Math.min(14,Math.round(w*.035)));
+   let disagree=0;
+   for(let y=0;y<h;y++){
+     const left=[0,1,2].map(c=>median(Array.from({length:edge},(_,i)=>d[(y*w+i)*4+c]))),right=[0,1,2].map(c=>median(Array.from({length:edge},(_,i)=>d[(y*w+w-1-i)*4+c])));
+     if(dist(left,right)>45)disagree++;
+     for(let x=0;x<w;x++){const i=(y*w+x)*4,t=x/Math.max(1,w-1),bg=left.map((v,k)=>v+(right[k]-v)*t);mask[y*w+x]=d[i+3]>=32&&Math.hypot(d[i]-bg[0],d[i+1]-bg[1],d[i+2]-bg[2])>=threshold?1:0;}
+   }
+   if(disagree>h*.2)return null;
+   const dilated=new Uint8Array(n),closed=new Uint8Array(n);
+   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;let hit=false;for(let dy=-1;dy<=1&&!hit;dy++)for(let dx=-1;dx<=1;dx++)if(mask[i+dy*w+dx]){hit=true;break;}dilated[i]=hit?1:0;}
+   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;let hit=true;for(let dy=-1;dy<=1&&hit;dy++)for(let dx=-1;dx<=1;dx++)if(!dilated[i+dy*w+dx]){hit=false;break;}closed[i]=hit?1:0;}
+   // Never erase edge-touching original foreground to manufacture a margin.
+   const out=new Uint8ClampedArray(d);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;out[i*4+3]=(closed[i]||mask[i])?255:0;}
+   return {...p,data:out};
+ }
+ function* masks(p,tolerance){
+   yield {image:p,method:'plain-background silhouette'};
+   for(const threshold of [30,35,40,45,50])yield {image:rowMask(p,threshold),method:'row backdrop fallback; review silhouette'};
+   for(const threshold of [Math.min(28,tolerance),18,36]){const image=studioMask(p,threshold);if(image)yield {image,method:'adaptive studio backdrop; review silhouette'};}
+ }
+ function validPair(profile,wheels){
+   const b=profile.bounds,[l,r]=wheels,d=l.r+r.r,span=r.x-l.x;
+   return span>=b.width*.35&&span<=b.width*.92&&d>=b.width*.085&&d<=b.width*.36&&l.x>=b.left&&r.x<=b.right&&l.x-d/2>=b.left-3&&r.x+d/2<=b.right+3;
+ }
+ function wheelMask(image,wheels){
+   const {width:w,height:h}=image,data=new Uint8ClampedArray(image.data),limit=Math.max(...wheels.map(a=>a.y+a.r*.25));
+   for(let y=Math.ceil(limit);y<h;y++)for(let x=0;x<w;x++)if(!wheels.some(a=>Math.hypot(x-a.x,y-a.y)<=a.r*1.04))data[(y*w+x)*4+3]=0;
+   return {...image,data};
+ }
+ function analyse(p,view,Core,tolerance=55){
+   let firstError=null,bestSide=null;
+   for(const region of regions(p)){
+     const local=region.pixels,prefix=region.x||region.y?'inset background recovery; ':'';
+     for(const candidate of masks(local,tolerance)){
+       try{
+         const profile=Core.analyse(candidate.image,{view,tolerance});
+         if(profile.bounds.width>local.width*.96&&profile.bounds.height>local.height*.9)continue;
+         const result={profile:restore(profile,region,p),method:prefix+candidate.method};
+         if(view!=='side'||profile.wheels)return result;
+         if(!bestSide)bestSide={...result,method:result.method+'; wheels need review'};
+         const wheels=wheelPair(local,profile.bounds);if(!wheels)continue;
+         // Even when the generic bottom-contour detector cannot see two
+         // separate runs, valid visually detected wheel rings may be used.
+         const mask=candidate.image===local?rowMask(local,30):candidate.image;
+         try{
+           const refined=Core.analyse(wheelMask(mask,wheels),{view,tolerance});
+           if(validPair(refined,wheels)){
+             refined.wheels={leftX:wheels[0].x,rightX:wheels[1].x,diameter:wheels[0].r+wheels[1].r,method:'AI-sheet visual wheel estimate; review landmarks'};
+             return {profile:restore(refined,region,p),method:prefix+'row backdrop and wheel-shadow heuristic'};
+           }
+         }catch{}
+         if(validPair(profile,wheels)){
+           profile.wheels={leftX:wheels[0].x,rightX:wheels[1].x,diameter:wheels[0].r+wheels[1].r,method:'AI-sheet visual wheel estimate; review landmarks'};
+           return {profile:restore(profile,region,p),method:prefix+'visual wheel-ring estimate; review landmarks'};
+         }
+       }catch(e){if(!firstError)firstError=e;}
+     }
+   }
+   // A valid side outline is useful even if automatic wheel landmarks
+   // fail. It can be used with the manual two-wheel correction flow.
+   if(bestSide)return bestSide;
    throw firstError||Error('This sheet view could not be analysed.');
  }
  // Extract a rough foreground palette from a perspective cell, excluding
  // low wheel/shadow band. This is appearance evidence, never a dimension.
  function appearance(p,Core,tolerance=55){
-   let profile=null,mask=null,method=null;
-   for(const [image,label] of [[p,'plain background'],...([30,35,40,45,50,55].map(t=>[rowMask(p,t),'row backdrop']))]){
-     for(const view of ['side','front'])try{profile=Core.analyse(image,{view,tolerance});mask=image===p?rowMask(p,35):image;method=label;break;}catch{}
-     if(profile)break;
+   let profile=null,mask=null,method=null,local=null;
+   outer:for(const region of regions(p))for(const candidate of masks(region.pixels,tolerance)){
+     for(const view of ['side','front'])try{
+       profile=Core.analyse(candidate.image,{view,tolerance});local=region.pixels;
+       if(profile.bounds.width>local.width*.96&&profile.bounds.height>local.height*.9){profile=null;continue;}
+       mask=candidate.image===local?rowMask(local,30):candidate.image;
+       method=(region.x||region.y?'inset background recovery; ':'')+candidate.method;break outer;
+     }catch{}
    }
    if(!profile)throw Error('Perspective foreground uncertain.');
    const {bounds:b}=profile,bins=new Map();let n=0;
    for(let y=Math.ceil(b.top+b.height*.09);y<b.top+b.height*.76;y++)for(let x=b.left;x<=b.right;x++){
-     const i=(y*p.width+x)*4;if(mask.data[i+3]<32)continue;
-     const v=[p.data[i],p.data[i+1],p.data[i+2]],k=v.map(c=>Math.floor(c/32)).join(',');
+     const i=(y*local.width+x)*4;if(mask.data[i+3]<32)continue;
+     const v=[local.data[i],local.data[i+1],local.data[i+2]],k=v.map(c=>Math.floor(c/32)).join(',');
      const bin=bins.get(k)||{count:0,sum:[0,0,0]};bin.count++;for(let j=0;j<3;j++)bin.sum[j]+=v[j];bins.set(k,bin);n++;
    }
    const palette=[...bins.values()].sort((a,b)=>b.count-a.count).slice(0,5).filter(a=>a.count>=n*.045).map(a=>({colour:a.sum.map(v=>Math.round(v/a.count)),fraction:Math.round(a.count/n*1000)/1000}));
