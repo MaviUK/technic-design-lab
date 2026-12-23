@@ -23,3 +23,10 @@ for(const p of result.placements.slice(layout.placements.length)){if(p.part==='2
 const capped=B.refine(layout,cue,{maxParts:layout.placements.length});assert.deepEqual(capped.placements,layout.placements);assert.equal(capped.featureBodywork.addedParts,0);
 const blank=B.refine(layout,{features:[]});assert.deepEqual(blank.placements,layout.placements);assert(blank.featureBodywork.roles.every(r=>r.status==='not-extracted'));
 console.log('PASS photo-guided features:',record.roles.map(r=>r.role+': '+r.status).join('; '),record.addedParts+' added pieces.');
+
+// Dark body paint may be darker than neutral glass reflections. Keep the
+// alternate cue highly neutral and distinct from bright paint alone.
+const olive=[76,74,48];
+assert(F.inspect({side:source('side',[[32,6,22,13,[133,135,136]]],olive),paint:olive}).features.some(f=>f.role==='side-window'));
+assert(!F.inspect({side:source('side',[],olive),paint:olive}).features.some(f=>f.role==='side-window'));
+assert(!F.inspect({side:source('side',[[32,6,22,13,[161,157,119]]],olive),paint:olive}).features.some(f=>f.role==='side-window'));

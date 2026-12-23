@@ -55,3 +55,15 @@ console.log('Guided roof coupon, narrow/wide panel breadth:',widthOf(narrowRoof)
 assert(widthOf(wideRoof)>widthOf(narrowRoof),'end width must change an actual mounted panel');
 const guides=Cabin.guides(wideRoof);assert(guides.some(g=>Math.abs(g.lines[0][0][2])>Math.abs(g.lines[0][1][2])));
 console.log('PASS front/rear silhouette guides, opposite-end agreement gate, manual unidentified end fallback, malformed/asymmetric rejection, reversed direction, actual narrow/wide roof part selection and nominal fit.');
+
+// Shallow-roof coupon: a pair of attached longitudinal rails has room
+// for only one more beam course, not a bridge plus a panel.
+const y=9.5,z=3,rp=[{...beam,id:'roof-a',position:[5,y,z]},{...beam,id:'roof-b',position:[5,y,-z]}];
+for(const x of [5,15]){rp.push({id:'lower-'+x,part:'32524',position:[x,y-1,-z],axis:[0,1,0],along:[0,0,1],colour_key:'unspecified'});for(const zz of [-z,z])rp.push({id:'lower-pin-'+x+'-'+zz,part:'2780',position:[x,y-.5,zz],axis:[0,1,0],along:[1,0,0],colour_key:'unspecified'});}
+const shallow={...layout,dimensions:{...layout.dimensions,overallWidthStuds:12,heightStuds:11.1,lengthStuds:20,axlesStuds:[1,19],railWidthStuds:9},mount:{...layout.mount,groundPlaneStuds:0,staticArchReservations:layout.mount.staticArchReservations.map((a,i)=>({...a,centre:[i<2?-10:30,1,a.centre[2]]}))},target:{...layout.target,stations:Array.from({length:21},(_,x)=>({x,top:11.1,bottom:0,planWidth:12}))},placements:rp,bom:M.bom(rp),validation:C.validateAssembly(rp),upperBodywork:{plan:{distinctCabin:true,reference:{centralPeakStuds:11.1},bands:[{role:'cabin',start:6,end:14}],windscreen:{halfWidthStuds:4}}},cabinBodywork:{plan:{regions:[{role:'windscreen',dir:-1,foot:[4,7],crest:[6,10.8]},{role:'rear-window',dir:1,foot:[16,7],crest:[14,10.8]}]}}};
+assert(shallow.validation.ok);
+const course=Roof.refine(shallow,{features:[]},{maxRoofGroups:1,maxRoofCourses:2,maxCurvePairs:0});check(shallow,course);
+assert.equal(course.roofSkin.roofGroups.length,0);assert(course.roofSkin.roofCourses.length>0&&course.roofSkin.roofCourses.length<=2,JSON.stringify(course.roofSkin));assert(course.roofSkin.after.meanGapStuds<course.roofSkin.before.meanGapStuds);
+for(const c of course.roofSkin.roofCourses)assert.equal(course.validation.mates.filter(m=>m.host===c.partId&&m.type==='pin-joint').length,2);
+const disabled=Roof.refine(shallow,{features:[]},{maxRoofGroups:1,maxRoofCourses:0,maxCurvePairs:0});assert.equal(disabled.roofSkin.roofCourses.length,0);
+console.log('PASS shallow roof transverse courses, independent budget, seated mirrored anchors, improved roof height.');

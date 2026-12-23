@@ -54,3 +54,13 @@ assert.throws(()=>U.refine(U.refine(left)),/without upper/);
 assert.throws(()=>Body.refine(left,{maxParts:3}),/Invalid side structure part budget/);
 const taper=JSON.parse(JSON.stringify(left));for(const s of taper.target.stations)if(s.x<12||s.x>35)s.planWidth=10;const tapered=U.assemble(taper);verify(taper,tapered);
 console.log('PASS v0.62: nominal upper contours, two supported anchoring styles, full independent pin and tyre checks, sampled target, symmetry, exact BOM, no actual glazing, reversed front direction, flat profile, tapered and withheld fallback, bounded comparison and unchanged chassis.');
+
+// Synthetic shallow fastback: the sloping rear shoulder enters the
+// conventional deck sample, hiding the rise unless the outer deck is used.
+const profileShape=[[0,3],[5,8],[12,8],[18,11],[22,11],[26,10.3],[29,9.4],[32,8],[35,7]];
+const h=x=>{let k=profileShape.findIndex(p=>p[0]>=x);if(k<=0)return profileShape[0][1];const [a,b]=profileShape.slice(k-1,k+1);return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);};
+const fast={...left,dimensions:{...left.dimensions,lengthStuds:35},target:{...left.target,stations:Array.from({length:36},(_,x)=>({x,top:h(x),bottom:0,planWidth:11}))}};
+const fastRegion=U.regions(fast);console.log('Synthetic fastback',fastRegion.method,fastRegion.reference);
+assert(fastRegion.distinctCabin);assert(fastRegion.method.includes('outer-shoulder'));assert(fastRegion.windscreen);
+const fastRev=U.regions({...fast,source:{...fast.source,frontEnd:'right'}});assert.equal(fastRev.bands[0].role,'boot');assert.equal(fastRev.bands[2].role,'bonnet');
+const bump=U.regions({...fast,target:{...fast.target,stations:fast.target.stations.map(s=>({...s,top:s.x===20?11:8}))}});assert(!bump.distinctCabin);

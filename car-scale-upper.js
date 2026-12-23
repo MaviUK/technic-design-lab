@@ -14,13 +14,24 @@
  function regions(layout){
    const s=layout.target.stations,L=layout.dimensions.lengthStuds,front=layout.source.frontEnd;
    const range=(a,b)=>s.filter(v=>v.x>=Math.ceil(a)&&v.x<=Math.floor(b));
-   const left=median(range(L*.06,L*.25).map(t=>t.top)),right=median(range(L*.75,L*.94).map(t=>t.top));
+   let left=median(range(L*.06,L*.25).map(t=>t.top)),right=median(range(L*.75,L*.94).map(t=>t.top));
    const interior=range(L*.25,L*.75),peak=interior.slice().sort((a,b)=>b.top-a.top||Math.abs(a.x-L/2)-Math.abs(b.x-L/2))[0],high=peak.top;
-   const rise=high-Math.max(left,right),threshold=Math.max(left,right)+Math.max(1,rise*.55);
-   let a=peak.x,b=peak.x;
-   while(a>1&&s[a-1].top>=threshold)a--;
-   while(b<L-1&&s[b+1].top>=threshold)b++;
-   const distinct=rise>=Math.max(2,high*.15)&&b-a>=5&&a>=5&&b<=L-5;
+   function assess(l,r){
+     const rise=high-Math.max(l,r),threshold=Math.max(l,r)+Math.max(1,rise*.55);let a=peak.x,b=peak.x;
+     while(a>1&&s[a-1].top>=threshold)a--;
+     while(b<L-1&&s[b+1].top>=threshold)b++;
+     return {a,b,distinct:rise>=Math.max(2,high*.15)&&b-a>=5&&a>=5&&b<=L-5};
+   }
+   let q=assess(left,right),basis='standard end-deck medians';
+   // Fastbacks can slope through much of the conventional rear-quarter
+   // deck band. Use the outer shoulder only when it demonstrably falls
+   // away from the roof. Keep the same minimum roof rise and span gates.
+   if(!q.distinct){
+     const outerLeft=median(range(L*.06,L*.20).map(t=>t.top)),outerRight=median(range(L*.80,L*.94).map(t=>t.top)),
+       l=left-outerLeft>=.35?outerLeft:left,r=right-outerRight>=.35?outerRight:right,alternative=assess(l,r);
+     if(alternative.distinct&&(l!==left||r!==right)){left=l;right=r;q=alternative;basis='outer-shoulder fallback for a sloping deck';}
+   }
+   let {a,b,distinct}=q;
    if(!distinct){a=Math.max(5,Math.round(L*.31));b=Math.min(L-5,Math.round(L*.69));}
    // Reserve a small transition gap. The three bands are deterministic
    // suggestions; no parser claims to recognise a bonnet or a window.
@@ -35,7 +46,7 @@
        if(z>0)windscreen={status:'estimated-guide',basis:'Rise from end-deck silhouette into suggested cabin; width limited to rail span, not measured glass.',frontEnd:front,lowerStation:foot,upperStation:end,lower:[foot,round(s[foot].top+layout.mount.groundPlaneStuds)],upper:[end,round(s[end].top+layout.mount.groundPlaneStuds)],halfWidthStuds:round(z),actualPart:false};
      }
    }
-   return {bands,distinctCabin:distinct,method:distinct?'raised central contour compared with end-deck heights':'assumed central band; no distinct raised cabin contour',reference:{leftDeckTopStuds:round(left),rightDeckTopStuds:round(right),centralPeakStuds:round(high),cabinStart:a,cabinEnd:b},windscreen};
+   return {bands,distinctCabin:distinct,method:distinct?(basis==='standard end-deck medians'?'raised central contour compared with end-deck heights':'raised central contour compared with '+basis):'assumed central band; no distinct raised cabin contour',reference:{leftDeckTopStuds:round(left),rightDeckTopStuds:round(right),centralPeakStuds:round(high),cabinStart:a,cabinEnd:b},windscreen};
  }
  // Each tower option has an odd longitudinal width. A frame supplies several
  // vertical levels efficiently; flat beam courses handle shallow decks and

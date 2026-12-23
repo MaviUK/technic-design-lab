@@ -58,7 +58,11 @@
    const records=[],missing=[];
    const source=(v)=>v&&raster(v.pixels,v.profile,paint);
    const s=source(side),f=source(front),r=source(rear);
-   if(s){const box=bestRect(s,{xs:[20,70],ys:[2,27],widths:[12,16,20,24,28],heights:[6,8,11,14],score:a=>a.diff>32&&s.level-a.l>15&&(a.dark>.45||a.ringDark>.12)&&(a.neutral>.5||a.dark>.65)?a.diff*.25+a.dark*10+a.ringDark*15+Math.sqrt(a.w*a.h)*1.2:0});if(box)records.push(feature('side-window','side',box));else missing.push('side-window');}
+   if(s){let box=bestRect(s,{xs:[20,70],ys:[2,27],widths:[12,16,20,24,28],heights:[6,8,11,14],score:a=>a.diff>32&&s.level-a.l>15&&(a.dark>.45||a.ringDark>.12)&&(a.neutral>.5||a.dark>.65)?a.diff*.25+a.dark*10+a.ringDark*15+Math.sqrt(a.w*a.h)*1.2:0});
+     // Through-view or reflected windows can be brighter than dark paint.
+     // Require a neutral, contrasting upper cabin patch, not brightness alone.
+     if(!box&&s.level<125)box=bestRect(s,{xs:[30,57],ys:[4,20],widths:[12,16,20,24],heights:[6,8,10,12],score:a=>a.neutral>=.82&&Math.max(...a.rgb)-Math.min(...a.rgb)<=24&&a.l-s.level>=20&&a.diff>=32&&a.contrast>=9?a.diff*.18+a.contrast*.75+Math.sqrt(a.w*a.h):0});
+     if(box)records.push(feature('side-window','side',box));else missing.push('side-window');}
    else missing.push('side-window');
    for(const [view,img] of [['front',f],['rear',r]]){
      const window=view==='front'?'windscreen':'rear-window',lamp=view==='front'?'headlight':'rear-lamp';

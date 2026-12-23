@@ -4,7 +4,7 @@
  'use strict';
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],copy=x=>JSON.parse(JSON.stringify(x)),round=x=>Math.round(x*100)/100,xyz=v=>v.join(','),axisIndex=a=>a.findIndex(v=>v!==0),key=(v,a)=>xyz(v)+'|'+axisIndex(a),raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'});
  const lengths={3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'},panels=['71709','15458','64782'];
- const scope='Actual connected central roof panels and supporting liftarms; supported window headers, candidate window pillars and curved panels must also pass nominal fit gates. The estimated central roof band uses accepted end-silhouette widths when available; otherwise it retains the rail-width proxy. Neither is a measured cabin surface. Near-height coverage samples nominal part envelopes within 0.5 studs of the side-profile target. Glazing, exact curves and physical strength/fit remain unverified. Paint is preview-only.';
+ const scope='Actual connected central roof panels, two-pin transverse roof courses and supporting liftarms; supported window headers, candidate window pillars and curved panels must also pass nominal fit gates. The estimated central roof band uses accepted end-silhouette widths when available; otherwise it retains the rail-width proxy. Neither is a measured cabin surface. Near-height coverage samples nominal part envelopes within 0.5 studs of the side-profile target. Glazing, exact curves and physical strength/fit remain unverified. Paint is preview-only.';
  const relevant=p=>!['wheel','tyre','pin','axle','bush'].includes(p.def.kind);
  function samples(layout,parts){
    const band=layout.upperBodywork?.plan?.bands?.find(b=>b.role==='cabin'),half=layout.upperBodywork?.plan?.windscreen?.halfWidthStuds??(layout.dimensions.railWidthStuds-1)/2;
@@ -19,10 +19,10 @@
  function highest(cells,x,z,initial){let y=initial;for(const c of cells)if(x>=c.box.min[0]&&x<=c.box.max[0]&&z>=c.box.min[2]&&z<=c.box.max[2])y=Math.max(y,c.box.max[1]);return y;}
  function summarize(s){if(!s.length)return {samples:0,meanGapStuds:null,nearHeightPercent:null};return {samples:s.length,meanGapStuds:round(s.reduce((n,p)=>n+Math.abs(p.target-p.height),0)/s.length),nearHeightPercent:round(100*s.filter(p=>Math.abs(p.target-p.height)<=.5).length/s.length)};}
  const roofReview=(layout,parts=layout.placements)=>summarize(samples(layout,parts));
- function refine(layout,cues,{maxParts=M.MAX,maxRoofGroups=4,maxCurvePairs=2}={}){
+ function refine(layout,cues,{maxParts=M.MAX,maxRoofGroups=4,maxRoofCourses=6,maxCurvePairs=2}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout.roofSkin)throw Error('Start with a scale layout without roof skin.');
-   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxRoofGroups)||maxRoofGroups<0||maxRoofGroups>6||!Number.isInteger(maxCurvePairs)||maxCurvePairs<0||maxCurvePairs>3)throw Error('Invalid roof skin budget.');
-   const out=copy(layout),r={schema:'technic-car-roof-skin-v1',status:'withheld',roofGroups:[],headers:[],pillars:[],curves:[],partIds:[],appearance:{},trials:0,addedParts:0,scope,physicalFitCertified:false};out.roofSkin=r;
+   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxRoofGroups)||maxRoofGroups<0||maxRoofGroups>6||!Number.isInteger(maxRoofCourses)||maxRoofCourses<0||maxRoofCourses>6||!Number.isInteger(maxCurvePairs)||maxCurvePairs<0||maxCurvePairs>3)throw Error('Invalid roof skin budget.');
+   const out=copy(layout),r={schema:'technic-car-roof-skin-v1',status:'withheld',roofGroups:[],roofCourses:[],headers:[],pillars:[],curves:[],partIds:[],appearance:{},trials:0,addedParts:0,scope,physicalFitCertified:false};out.roofSkin=r;
    const band=layout.upperBodywork?.plan?.bands?.find(b=>b.role==='cabin');
    if(layout.mount?.status!=='nominal-mounted'||!layout.upperBodywork?.plan?.distinctCabin||!band||!layout.cabinBodywork?.plan?.regions?.length){r.reason='No supported raised cabin target.';return out;}
    let parts=M.validate(layout.placements),v=C.validateAssembly(parts),metric=Shape.review(layout),grid=samples(layout,parts),roof=summarize(grid);
@@ -114,6 +114,27 @@
        commit(o.added,ok);accepted=true;break;
      }
      if(!accepted)break;
+   }
+   // Low fastback roofs can have only one stud of vertical headroom;
+   // a four-pin panel bridge would be too tall. Independently supported
+   // transverse roof courses use existing matched vertical bores instead.
+   function transverseOptions(sc,tag){
+     const opts=[],seen=new Set();
+     for(const p of sc.free){if(axisIndex(p.axis)!==1)continue;const [x,y,z]=p.center;if(z<1||x<band.start||x>band.end||!sc.map.has(key([x,y,-z],Y)))continue;
+       for(const n of [3,5,7,9,11]){const h=(n-1)/2;if(h<z||h-z>2)continue;const k=[x,y,n,z].join(',');if(seen.has(k))continue;seen.add(k);
+         const beam=raw(tag,lengths[n],[x,y+1,-h],Y,Z);if(!sc.fit(beam)||!panelFitsWidth(beam))continue;
+         const added=[beam,...[-z,z].map((zz,i)=>pin(tag+'-pin-'+i,[x,y+.5,zz],Y))],q=projectedRoof(added);
+         if(q.meanGapStuds>=roof.meanGapStuds&&q.nearHeightPercent<=roof.nearHeightPercent)continue;
+         opts.push({beam,added,score:(roof.meanGapStuds-q.meanGapStuds)*8+(q.nearHeightPercent-roof.nearHeightPercent)*.06});
+       }
+     }
+     return opts.sort((a,b)=>b.score-a.score);
+   }
+   if(!r.roofGroups.length&&maxRoofGroups>0)for(let i=0;i<maxRoofCourses&&parts.length+3<=maxParts;i++){
+     let accepted=false;for(const o of transverseOptions(scene(),'roofskin-course-'+i).slice(0,16)){
+       const before=roof,ok=audit(o.added,{roofRequired:true});if(!ok)continue;
+       r.roofCourses.push({partId:o.beam.id,part:o.beam.part,partIds:o.added.map(p=>p.id),gapBefore:before.meanGapStuds,gapAfter:ok.newRoof.meanGapStuds});commit(o.added,ok);accepted=true;break;
+     }if(!accepted)break;
    }
    function headerOptions(sc,region,tag){
      const opts=[],seen=new Set(),panelIds=new Set(r.roofGroups.map(p=>p.partId));
