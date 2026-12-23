@@ -32,8 +32,16 @@
  function clearRef(r,resetInput=true){
    r.revision++;r.state='empty';r.profile=r.pixels=null;r.basis=null;if(resetInput)r.file.value='';r.canvas.classList.add('hidden');refMessage(r,'No '+(r.key==='top'?'overhead':'front or rear')+' view loaded.');if(r.key==='top')reverse.checked=false;
  }
+ // Sheet.crop returns a portable {width,height,data} raster, not a browser
+ // ImageData object. Canvas requires native ImageData for both photo and sheet
+ // references. Copy into the context's own ImageData without changing pixels.
+ function paintPixels(canvas,raster){
+   canvas.width=raster.width;canvas.height=raster.height;
+   const ctx=canvas.getContext('2d'),native=ctx.createImageData(raster.width,raster.height);
+   native.data.set(raster.data);ctx.putImageData(native,0,0);return ctx;
+ }
  function paintRef(r){
-   if(!r.pixels)return;const c=r.canvas,ctx=c.getContext('2d');c.width=r.pixels.width;c.height=r.pixels.height;ctx.putImageData(r.pixels,0,0);c.classList.remove('hidden');
+   if(!r.pixels)return;const c=r.canvas,ctx=paintPixels(c,r.pixels);c.classList.remove('hidden');
    if(!r.profile)return;
    const p=r.profile,b=p.bounds;ctx.strokeStyle='#16b6b1';ctx.lineWidth=Math.max(1.5,r.pixels.width/400);ctx.strokeRect(b.left,b.top,b.width,b.height);
    for(const k of ['min','max']){
@@ -75,7 +83,7 @@
  }
  reverse.onchange=()=>build();
  function paint(){
-   if(!pixels)return;const ctx=image.getContext('2d');image.width=pixels.width;image.height=pixels.height;ctx.putImageData(pixels,0,0);
+   if(!pixels)return;const ctx=paintPixels(image,pixels);
    if(!profile)return;const b=profile.bounds,sw=Math.max(1.5,pixels.width/400);
    ctx.lineWidth=sw;ctx.strokeStyle='#16b6b1';ctx.strokeRect(b.left,b.top,b.width,b.height);
    ctx.beginPath();for(let x=0;x<b.width;x++){const y=profile.top[x];if(x)ctx.lineTo(b.left+x,y);else ctx.moveTo(b.left+x,y);}ctx.stroke();

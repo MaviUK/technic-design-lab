@@ -5,12 +5,16 @@ const pixels={width,height,data};
 function silhouette(width,height,hit){const data=new Uint8ClampedArray(width*height*4);for(let i=0;i<width*height;i++)data.set(hit(i%width,Math.floor(i/width))?[170,20,45,255]:[255,255,255,255],i*4);return {width,height,data};}
 const frontPixels=silhouette(160,120,(x,y)=>Math.abs(x-80)<(y<48?38:64)&&y>=20&&y<104),topPixels=silhouette(320,165,(x,y)=>x>=20&&x<=300&&Math.abs(y-82)<(x<60?30:x>270?36:64)),narrowPixels=silhouette(160,120,(x,y)=>Math.abs(x-80)<37&&y>=20&&y<104);
 const images={front:frontPixels,top:topPixels,narrow:narrowPixels,'slow-front':frontPixels};
+// Canvas APIs require a branded ImageData instance, never a plain raster object.
+// This strict mock reproduces the real browser's type enforcement.
+class NativeImageData{constructor(width,height,data){if(typeof width!=='number'){const rgba=width;width=height;height=data;data=rgba;}this.width=width;this.height=height;this.data=new Uint8ClampedArray(data||width*height*4);}}
+const painted=new Map();
 const nodes=new Map(),downloads=[],opened=[],revoked=[],scenes=[],paints=[],visits=[],pending=[],guides=[];
 class E{
  constructor(tag='div'){this.tagName=tag;this.children=[];this._text='';this.value='';this.disabled=false;this.classes=new Set();this.classList={add:k=>this.classes.add(k),remove:k=>this.classes.delete(k),toggle:(k,b)=>b?this.classes.add(k):this.classes.delete(k)};}
  set textContent(t){this._text=String(t);this.children=[];}get textContent(){return this._text+this.children.map(x=>x.textContent).join(' ');}append(...v){this.children.push(...v);}replaceChildren(...v){this._text='';this.children=v;}
- getContext(){const canvas=this;return {drawImage(img){canvas.img=img;},getImageData(){return canvas.img?.pixels||pixels;},putImageData(){},strokeRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},arc(){},fill(){}};}
- getBoundingClientRect(){return {left:0,top:0,width:320,height:150};}addEventListener(){}click(){return this.onclick?.();}
+ getContext(){const canvas=this;return {drawImage(img){canvas.img=img;},getImageData(){const p=canvas.img?.pixels||pixels;return new NativeImageData(p.width,p.height,p.data);},createImageData(w,h){return new NativeImageData(w,h);},putImageData(p){if(!(p instanceof NativeImageData))throw new TypeError("Failed to execute 'putImageData' on 'CanvasRenderingContext2D': parameter 1 is not of type 'ImageData'.");assert.equal(p.data.length,p.width*p.height*4);painted.set(canvas,p);},strokeRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},arc(){},fill(){}};}
+ setAttribute(k,v){this[k]=v;}toDataURL(){return 'data:image/png;base64,AAAA';}getBoundingClientRect(){return {left:0,top:0,width:320,height:150};}addEventListener(){}click(){return this.onclick?.();}
 }
 const q=id=>{if(!nodes.has(id))nodes.set(id,new E());return nodes.get(id);};
 q('car-scale-mode').value='compact';q('car-guide-toggle').checked=true;q('car-mount-style').value='mounted';q('car-scale-bodywork-style').value='side';q('car-photo-tolerance').value='55';q('car-body-width').value='auto';q('car-bodywork-style').value='detailed';q('car-front-end').value='left';q('car-body-colour').value='#ff0000';
@@ -66,8 +70,32 @@ vm.runInNewContext(fs.readFileSync('car-photo-ui.js','utf8'),{window:root,docume
  file.files=[{name:'no',type:'image/svg+xml',size:200}];await file.onchange();assert(q('car-photo-status').textContent.includes('Choose a JPEG'));assert(q('car-photo-save').disabled);
  const tiles=[frontPixels,pixels,pixels,pixels,frontPixels,pixels,pixels,pixels,topPixels].map((pixels,i)=>({label:Sheet.views[i],pixels}));
  const refResult=root.TechnicCarPhotoUI.applySheet({side:pixels,front:frontPixels,top:topPixels,tiles,selection:{otherSideDirection:'left'},basis:'ai-generated-sheet'});assert(refResult.applied);assert(refResult.wheelEstimate);assert(refResult.generated);
+ for(const [id,expected] of [['car-photo-source',pixels],['car-front-source',frontPixels],['car-top-source',topPixels]]){
+  const raster=painted.get(q(id));assert(raster instanceof NativeImageData);assert.equal(raster.width,expected.width);assert.equal(raster.height,expected.height);assert.deepEqual(raster.data,expected.data);
+ }
+ // Reanalysis and adjustment repaint the same imported raw pixels safely.
+ q('car-photo-reanalyse').click();assert(!q('car-photo-open').disabled);
+ q('car-mark-wheels').click();assert(q('car-photo-open').disabled);q('car-photo-reanalyse').click();assert(!q('car-photo-open').disabled);
  q('car-photo-save').click();let sheetDesign=JSON.parse(downloads.at(-1)[1]);assert.equal(sheetDesign.referenceBasis.side,'ai-generated-sheet');assert.equal(sheetDesign.referenceBasis.front,'ai-generated-sheet');assert.equal(sheetDesign.referenceBasis.top,'ai-generated-sheet');assert.equal(sheetDesign.referenceBasis.calibrated,false);assert.equal(sheetDesign.nineViewEvidence.views.length,9);assert(sheetDesign.nineViewEvidence.sideAgreement.used);assert(sheetDesign.nineViewEvidence.endAgreement.used);assert(q('car-photo-review').textContent.includes('Nine-view design evidence'));assert(!JSON.stringify(sheetDesign.nineViewEvidence).includes('pixels'));
  frontFile.files=[{name:'front',type:'image/png',size:200}];await frontFile.onchange();q('car-photo-save').click();sheetDesign=JSON.parse(downloads.at(-1)[1]);assert.equal(sheetDesign.referenceBasis.front,'uploaded-photo');assert.equal(sheetDesign.referenceBasis.side,'ai-generated-sheet');assert(!sheetDesign.nineViewEvidence.endAgreement.used);
  file.files=[{name:'test',type:'image/png',size:200}];await file.onchange();q('car-photo-save').click();sheetDesign=JSON.parse(downloads.at(-1)[1]);assert.equal(sheetDesign.referenceBasis.side,'uploaded-photo');assert.equal(sheetDesign.referenceBasis.top,'ai-generated-sheet');assert(!sheetDesign.nineViewEvidence.sideAgreement.used);
+ // Drive the real gallery -> real designer handoff, not an applySheet stub.
+ // Import an entire 3x3 sheet, crop cells, click Build, and inspect the model.
+ const sheetWidth=960,sheetHeight=640,sheetData=new Uint8ClampedArray(sheetWidth*sheetHeight*4).fill(255);
+ for(const [i,cell] of [frontPixels,pixels,pixels,pixels,frontPixels,pixels,pixels,pixels,topPixels].entries()){
+  const x0=i%3*320+Math.floor((320-cell.width)/2),y0=Math.round(Math.floor(i/3)*sheetHeight/3)+Math.floor((213-cell.height)/2);
+  // Side and top images have clean white margins; preserve their complete pixels.
+  for(let y=0;y<cell.height;y++)sheetData.set(cell.data.subarray(y*cell.width*4,(y+1)*cell.width*4),((y0+y)*sheetWidth+x0)*4);
+ }
+ images['nine-sheet']={width:sheetWidth,height:sheetHeight,data:sheetData};
+ vm.runInNewContext(fs.readFileSync('car-reference-ui.js','utf8'),{window:root,document,URL,Image,ImageData:NativeImageData,AbortController,DOMException,Date,setTimeout,clearTimeout});
+ q('car-scale-mode').value='wheel-56';q('car-scale-bodywork-style').value='panels';q('car-mount-style').value='mounted';
+ const importer=q('car-reference-import-file');importer.files=[{name:'nine-sheet',type:'image/png',size:200}];await importer.onchange();
+ assert(q('car-reference-evidence').textContent.includes('9 of 9'));assert(!q('car-reference-use').disabled);
+ q('car-reference-use').click();assert(q('car-reference-status').textContent.includes('Preliminary design generated'));assert(!q('car-photo-save').disabled);
+ q('car-photo-save').click();const built=JSON.parse(downloads.at(-1)[1]);
+ assert(built.validation.ok);assert.equal(built.referenceBasis.side,'imported-sheet');assert.equal(built.nineViewEvidence.views.length,9);assert(built.panelBodywork.count>0);
+ for(const id of ['car-photo-source','car-front-source','car-top-source'])assert(painted.get(q(id)) instanceof NativeImageData);
+ console.log('PASS native canvas type enforcement and real nine-view gallery-to-designer import, build, repaint and export.');
  console.log('PASS v0.64 photo UI: reviewed sheet import, accurate source provenance, real replacements, panel mode, paint and exact export, full contour selection, actual upper colour, exact editor export, estimated windscreen guide, front reversal, connected larger side structure, paint and chassis-only toggle, exact transfer, local decode, automatic preview, editable wheels, regenerated design, JSON/3D builder transfer, no image export, detailed/basic compare, front end, front/top refs, reversed direction, disagreement/manual resolution, scale selection/validation, guide toggle, mounted/fallback/layout-only modes and exact assembly transfer, compact regression, failed and stale load clearing.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
