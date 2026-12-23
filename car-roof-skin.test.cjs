@@ -21,7 +21,7 @@ const saved=JSON.stringify(layout),full=Roof.refine(layout,{features:[]});assert
 const beam={id:'coupon-centre-spine',part:'32525',position:[19,10.5,0],axis:[0,1,0],along:[1,0,0],colour_key:'unspecified'};
 const fixture={...layout,placements:[beam],bom:M.bom([beam]),validation:C.validateAssembly([beam]),target:{...layout.target,stations:layout.target.stations.map(s=>s.x>=17&&s.x<=31?{...s,top:13.3,bottom:0}:s)}};
 const f=Roof.refine(fixture,{features:[]},{maxRoofGroups:1,maxCurvePairs:0});check(fixture,f);assert.equal(f.roofSkin.roofGroups.length,1);assert.equal(f.roofSkin.roofGroups[0].mode,'four-pin-bridge');assert(f.roofSkin.after.meanGapStuds<f.roofSkin.before.meanGapStuds);
-const cap=Roof.refine(fixture,{features:[]},{maxParts:fixture.placements.length});assert.deepEqual(cap.placements,fixture.placements);assert.equal(cap.roofSkin.addedParts,0);assert.throws(()=>Roof.refine(fixture,{features:[]},{maxParts:401}),/budget/);
+const cap=Roof.refine(fixture,{features:[]},{maxParts:fixture.placements.length});assert.deepEqual(cap.placements,fixture.placements);assert.equal(cap.roofSkin.addedParts,0);assert.throws(()=>Roof.refine(fixture,{features:[]},{maxParts:M.MAX+1}),/budget/);
 const withheld=Roof.refine({...fixture,upperBodywork:{plan:{distinctCabin:false}}},{features:[]});assert.equal(withheld.roofSkin.status,'withheld');
 console.log('PASS supported central roof bridge, full assembly curved pair, mirrored parts, exact four-panel and two-pin connections, static tyre and shape gates, retained BOM, budget and explicit fallback.');
 

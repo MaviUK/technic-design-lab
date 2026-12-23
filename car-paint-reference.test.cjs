@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),P=require('./car-paint-reference'),C=require('./connections');
+const W=200,H=100,paint=[220,215,205],blue=[30,55,90],profile={view:'top',bounds:{left:0,top:0,width:W,height:H},rows:Array.from({length:H},()=>({min:0,max:W-1}))};
+const pixels=(fn)=>{const data=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++)data.set([...fn(x,y),255],(y*W+x)*4);return {width:W,height:H,data};};
+const paired=(x,y)=>((y>=36&&y<46)||(y>=54&&y<64))?blue:paint;
+const raw=(id,part,position)=>({id,part,position,axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'});
+const l={dimensions:{lengthStuds:32,overallWidthStuds:10},mount:{groundPlaneStuds:0},target:{stations:Array.from({length:33},()=>({top:5}))},source:{topReverse:false},cabinBodywork:{plan:{regions:[{foot:[10,5],crest:[13,5]},{foot:[24,5],crest:[20,5]}]}},exteriorSkin:{appearance:{left:'body',right:'body',broad:'body'}},placements:[raw('left','3023',[4,5,-1]),raw('right','3023',[4,5,1]),raw('broad','3020',[15,5,-1])]};
+const snap=JSON.stringify(l),a=P.analyse(l,{pixels:pixels(paired),profile},paint);
+assert.equal(a.status,'preview-paint',JSON.stringify(a));assert.deepEqual(Object.keys(a.appearance).sort(),['left','right']);assert.equal(a.bands.length,2);assert.deepEqual(a.appearance.left,blue);assert.equal(JSON.stringify(l),snap);assert(a.zones.some(v=>v.name==='roof'));assert.equal(a.physicalFitCertified,false);assert(a.coveredSamples>0&&a.coveredSamples<a.targetSamples);
+const uniform=P.analyse(l,{pixels:pixels(()=>paint),profile},paint);assert.equal(uniform.status,'withheld');
+const one=P.analyse(l,{pixels:pixels((x,y)=>y>=36&&y<46?blue:paint),profile},paint);assert.equal(one.status,'withheld');
+const oneEnd=P.analyse(l,{pixels:pixels((x,y)=>x<W*.4?paired(x,y):paint),profile},paint);assert.equal(oneEnd.status,'withheld');
+const guide=P.analyse({...l,placements:[l.placements[2]]},{pixels:pixels(paired),profile},paint);assert.equal(guide.status,'guide-only');
+const roofAbsent=P.analyse(l,{pixels:pixels((x,y)=>x>W*.35&&x<W*.7?paint:paired(x,y)),profile},paint);assert(!roofAbsent.zones.some(v=>v.name==='roof'));
+const cover=raw('cover','3023',[4,5.4,-1]);const occluded=P.analyse({...l,placements:l.placements.concat(cover)},{pixels:pixels(paired),profile},paint);assert(!occluded.appearance.left);
+assert(!JSON.stringify(a).includes('"data"'));assert(!JSON.stringify(a).includes('"rows"'));
+console.log('PASS paired overhead colour cues: repeated evidence, missing/one-end/single-colour rejection, conservative whole-part paint, occlusion, original assembly unchanged and no source raster export.');

@@ -16,7 +16,23 @@ assert(r.after.every((a,i)=>a.cladSamples>=r.before[i].cladSamples&&a.nearSample
 assert(r.after[0].cladSamples>r.before[0].cladSamples);assert.equal(r.after[0].cladSamples,r.after[1].cladSamples);
 assert.equal(r.physicalFitCertified,false);assert(Shape.review(side).meanOverlapPercent>=Shape.review(original).meanOverlapPercent);
 const capped=Skin.refine(original,{features:[]},{maxParts:original.placements.length});assert.deepEqual(capped.placements,original.placements);assert.equal(capped.exteriorSkin.addedParts,0);
-const deck=coupon(1,6.5,6),d=Skin.refine(deck,{features:[]},{maxGroups:1});assert(d.exteriorSkin.groups.some(g=>g.mode==='pinned-panel'),JSON.stringify(d.exteriorSkin));assert(C.validateAssembly(d.placements).ok);
+const deck=coupon(1,6.5,6),d=Skin.refine(deck,{features:[]},{maxGroups:1,maxParts:deck.placements.length+6});assert(d.exteriorSkin.groups.some(g=>g.mode==='pinned-panel'),JSON.stringify(d.exteriorSkin));assert(C.validateAssembly(d.placements).ok);
+// A larger car has room for a continuous plate using two separate carriers
+// and four seated studs per side, with both longitudinal ends supported.
+const bridged=Skin.refine(deck,{features:[]},{maxGroups:1});
+const bridge=bridged.exteriorSkin.groups.find(g=>g.mode==='dual-carrier-side-cladding');
+assert(bridge,JSON.stringify(bridged.exteriorSkin.groups));
+assert.equal(bridge.partIds.length,14);assert.equal(bridge.skinIds.length,2);
+for(const id of bridge.skinIds){
+ const q=C.place(bridged.placements.find(p=>p.id===id));assert(q.def.length>=8);
+ const joints=bridged.validation.mates.filter(m=>m.host===id&&m.type==='stud-clutch');
+ assert.equal(joints.length,4);assert.equal(new Set(joints.map(m=>m.shaft)).size,2);
+ const xs=joints.map(m=>m.center[0]).sort((a,b)=>a-b),boxes=q.cells.map(c=>c.box);
+ assert(xs[2]-xs[1]<=6);assert(xs[0]-Math.min(...boxes.map(b=>b.min[0]))<=2.5);
+ assert(Math.max(...boxes.map(b=>b.max[0]))-xs[3]<=2.5);
+}
+assert(C.validateAssembly(bridged.placements).ok);assert(Mount.screenCladding(deck,bridged.placements.slice(deck.placements.length)).ok);
+assert(bridged.exteriorSkin.after[0].cladSamples>bridged.exteriorSkin.before[0].cladSamples);
 const protectedNoSource={...original,fascia:{roles:[{role:'headlight',after:{matchedSamples:2}}]}};assert.equal(Skin.refine(protectedNoSource).exteriorSkin.reason,'Original labelled fascia cues required to protect accepted details.');
 // A skin plate covered by a farther neutral beam is not visible body skin.
 const p=raw('skin','3020',[5,4,3.9],Y,[-1,0,0]),far=raw('cover','32524',[1,4,4.5],Y,X),hidden={...large,placements:[p],exteriorSkin:{appearance:{skin:'body'}}};
