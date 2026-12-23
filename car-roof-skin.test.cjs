@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict'),Core=require('./car-photo-model'),Scale=require('./car-scale-model'),Mount=require('./car-wheel-mount'),Accuracy=require('./car-accuracy'),Cabin=require('./car-cabin-bodywork'),Roof=require('./car-roof-skin'),C=require('./connections'),Shape=require('./car-shape-review'),Body=require('./car-scale-bodywork'),M=require('./editor-model');
+// Original synthetic notchback silhouette (no uploaded image or private data).
+const width=320,height=150,data=new Uint8ClampedArray(width*height*4);
+for(let i=0;i<width*height;i++){const x=i%width,y=Math.floor(i/width),roof=x<100?80:x<145?80-(x-100)*.78:x<205?45:x<235?45+(x-205)*35/30:80,body=x>=20&&x<=300&&y>=roof&&y<=108,wheel=[75,250].some(cx=>(x-cx)**2+(y-106)**2<=22**2);data.set(wheel?[20,20,20,255]:body?[200,24,30,255]:[255,255,255,255],i*4);}
+const profile=Core.analyse({width,height,data}),base=Mount.attach(Scale.generate(profile,profile.wheels,{mode:'wheel-56',frontEnd:'left',realLengthMm:4600,realWidthMm:1900})),layout=Cabin.refine(Accuracy.assemble(base),{features:[]});
+function check(input,out){
+ const r=out.roofSkin,added=out.placements.slice(input.placements.length),v=C.validateAssembly(out.placements);
+ assert(v.ok);assert.equal(v.components.length,1);assert.deepEqual(out.placements.slice(0,input.placements.length),input.placements);assert.deepEqual(out.mount,input.mount);assert.equal(out.placements.length,out.bom.reduce((n,p)=>n+p.quantity,0));assert.equal(r.addedParts,added.length);assert.equal(r.partIds.length,added.length);assert.equal(r.physicalFitCertified,false);assert(out.placements.length<=M.MAX);assert(r.trials<=120);
+ assert(Mount.screenCladding(input,added).ok);for(const p of added){assert.equal(p.colour_key,'unspecified');if(p.part==='2780')assert.equal(v.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length,2);else assert(C.place(p).cells.every(c=>Body.boxFits(input,c.box,true)&&Body.reserveFits(input,c.box)));}
+ const m0=Shape.review(input),m1=Shape.review(out);assert(m1.side.intersectionOverUnionPercent>=m0.side.intersectionOverUnionPercent);assert(m1.top.intersectionOverUnionPercent>=m0.top.intersectionOverUnionPercent);
+ assert(r.after.meanGapStuds<=r.before.meanGapStuds);assert(r.after.nearHeightPercent>=r.before.nearHeightPercent);
+ for(const group of r.roofGroups){const p=added.find(p=>p.id===group.partId);assert.equal(p.position[2],0);assert.equal(v.mates.filter(m=>m.host===p.id&&m.type==='pin-joint'&&group.partIds.includes(m.shaft)).length,4);}
+ for(const group of [...r.curves.map(p=>p.panelIds),...r.pillars.filter(p=>p.visibleIds.length).map(p=>p.visibleIds)]){const [a,b]=group.map(i=>added.find(p=>p.id===i));assert.equal(a.part,b.part);assert.deepEqual(a.position,[b.position[0],b.position[1],-b.position[2]]);}
+ for(const header of r.headers)assert.equal(v.mates.filter(m=>m.host===header.partId&&m.type==='pin-joint').length,2);
+ assert.deepEqual(Roof.roofReview(out),r.after);
+}
+const saved=JSON.stringify(layout),full=Roof.refine(layout,{features:[]});assert.equal(JSON.stringify(layout),saved);check(layout,full);assert(full.roofSkin.curves.length>0,'synthetic mounted notchback must add supported curved panels');
+// Independent nominal bridge coupon: one centreline liftarm supplies the
+// support, with the same real static wheel reservations as the synthetic
+// model. It is an isolated connection fixture, not a four-wheel car.
+const beam={id:'coupon-centre-spine',part:'32525',position:[19,10.5,0],axis:[0,1,0],along:[1,0,0],colour_key:'unspecified'};
+const fixture={...layout,placements:[beam],bom:M.bom([beam]),validation:C.validateAssembly([beam]),target:{...layout.target,stations:layout.target.stations.map(s=>s.x>=17&&s.x<=31?{...s,top:13.3,bottom:0}:s)}};
+const f=Roof.refine(fixture,{features:[]},{maxRoofGroups:1,maxCurvePairs:0});check(fixture,f);assert.equal(f.roofSkin.roofGroups.length,1);assert.equal(f.roofSkin.roofGroups[0].mode,'four-pin-bridge');assert(f.roofSkin.after.meanGapStuds<f.roofSkin.before.meanGapStuds);
+const cap=Roof.refine(fixture,{features:[]},{maxParts:fixture.placements.length});assert.deepEqual(cap.placements,fixture.placements);assert.equal(cap.roofSkin.addedParts,0);assert.throws(()=>Roof.refine(fixture,{features:[]},{maxParts:401}),/budget/);
+const withheld=Roof.refine({...fixture,upperBodywork:{plan:{distinctCabin:false}}},{features:[]});assert.equal(withheld.roofSkin.status,'withheld');
+console.log('PASS supported central roof bridge, full assembly curved pair, mirrored parts, exact four-panel and two-pin connections, static tyre and shape gates, retained BOM, budget and explicit fallback.');
