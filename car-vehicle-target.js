@@ -48,7 +48,7 @@
  }
  function reconstruction(layout,{primaryEnd=null,secondaryEnd=null,sideBasis='unspecified',topBasis=null,endBasis=null}={}){
    const d=layout?.dimensions,s=layout?.target?.stations,L=d?.lengthStuds,W=d?.overallWidthStuds,H=d?.heightStuds;
-   if(layout?.schema!=='technic-car-scale-layout-v1'||!Number.isInteger(L)||L<18||L>100||!Number.isFinite(W)||W<7||W>52||!Number.isFinite(H)||H<=0||H>100||!Array.isArray(s)||s.length!==L+1||s.some((a,i)=>a.x!==i||![a.top,a.bottom,a.planWidth].every(Number.isFinite)||a.bottom<0||a.top<a.bottom||a.top>H+.1||a.planWidth<=0||a.planWidth>W+.1))throw Error('Invalid parametric vehicle stations.');
+   if(!['technic-car-scale-plan-v1','technic-car-scale-layout-v1'].includes(layout?.schema)||!Number.isInteger(L)||L<18||L>100||!Number.isFinite(W)||W<7||W>52||!Number.isFinite(H)||H<=0||H>100||!Array.isArray(s)||s.length!==L+1||s.some((a,i)=>a.x!==i||![a.top,a.bottom,a.planWidth].every(Number.isFinite)||a.bottom<0||a.top<a.bottom||a.top>H+.1||a.planWidth<=0||a.planWidth>W+.1))throw Error('Invalid parametric vehicle stations.');
    if(secondaryEnd&&!primaryEnd)throw Error('A corroborating end requires a primary end.');
    const hasTop=!!layout.source?.topView,primary=primaryEnd?endMask(primaryEnd,H,W):null,secondary=secondaryEnd?endMask(secondaryEnd,H,W):null;
    const g=grid([0,0,-Math.ceil(W/2/PITCH)],[Math.ceil(L/PITCH),Math.ceil(H/PITCH),Math.ceil(W/2/PITCH)]);
@@ -105,6 +105,15 @@
    }
    return out;
  }
+ // Evaluate a proposed geometric field in exactly the target coordinate
+ // frame. This produces evidence scores, never nominal part validation.
+ function compareField(target,cells){
+   const g=target?.grid;
+   if(target?.schema!=='technic-vehicle-target-v1'||!(cells instanceof Uint8Array)||!g||cells.length!==g.cells.length)throw Error('Candidate field must use the shared target grid.');
+   let occupied=0,outside=0;
+   for(let i=0;i<cells.length;i++){if(cells[i]>1)throw Error('Candidate field must be binary.');if(cells[i]){occupied++;if(!g.cells[i])outside++;}}
+   return {occupiedSamples:occupied,outsideSamples:outside,retainedTargetPercent:round(100*(occupied-outside)/target.occupied),projections:project(target,{...g,cells}),physicalFitCertified:false};
+ }
  function evaluate(target,layout){
    if(target?.schema!=='technic-vehicle-target-v1'||layout?.schema!=='technic-car-scale-layout-v1'||layout.dimensions?.lengthStuds!==target.dimensions.lengthStuds||layout.dimensions?.overallWidthStuds!==target.dimensions.widthStuds||layout.dimensions?.heightStuds!==target.dimensions.heightStuds||!Array.isArray(layout.placements)||layout.placements.length>500)throw Error('Candidate must share the target scale and nominal placement limit.');
    const ground=layout.mount?.groundPlaneStuds??0;
@@ -152,5 +161,5 @@
    }
    return {colour:[.61,.35,.93],lines};
  }
- return Object.freeze({reconstruct:reconstruction,evaluate,guides,PITCH});
+ return Object.freeze({reconstruct:reconstruction,evaluate,compareField,guides,PITCH});
 });

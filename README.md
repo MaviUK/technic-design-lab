@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.88 preview (generative 3D vehicle target)
+# Technic Design Lab — v0.89 preview (parametric whole-vehicle shape hypotheses)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -938,3 +938,11 @@ The user prioritised converting an uploaded car photograph into an original LEGO
 - In the scale-model preview, optionally enable **Purple 3D target cross-sections**. Expand **Generative design engine · 3D target (v0.88)** for target reprojection closure, completed-model side/overhead/end overlap, sampled protrusion and target boundary proximity, including front/middle/rear zones. Independent projected evidence is omitted for missing references. The local 3D field is kept out of design exports; only compact report metadata is added. No virtual parts or new inventory records. A target error retains the old model.
 - The existing v0.87 candidate/mount/body selection remains unchanged while the independent target/evaluation contract is established. Existing nominal collision/connection checks remain authoritative within their scope. Boundary proximity and out-of-envelope samples are geometric diagnostics, not photographic accuracy, strength, mechanical function, material thickness or physically verified buildability.
 - See [architecture audit and generative-engine development roadmap](docs/generative-engine-roadmap.md) for the new staged whole-vehicle approach, milestones and private benchmark runner. Production, database and BrickLink purchasing are unchanged. Same-input private v0.87/v0.88 replays matched exact placement and BOM hashes for the white 56 mm, green 56 mm and green 81.6 mm sheets (338, 295 and 497 pieces). The recovered white sheet/default settings do not reproduce the historical 482-piece case (earlier input/settings difference not established); see the roadmap for the fair baseline comparison.
+
+### v0.89 — Parametric whole-vehicle shape hypotheses
+
+- Dimensional planning (`TechnicCarScale.plan`) is now independent of the original rail builder; `build(plan)` consumes the same dimensions, and the legacy `generate` API remains available.
+- Six original parametric shape families compete against the shared 3D visual hull before any LEGO placements are generated. The search reserves nominal four-wheel envelopes, compares per-view projections and bounded volume removal, repairs lost end rays within a limited contiguous support budget, and withholds a preferred geometry if whole-vehicle evidence is insufficient.
+- In the scale model, use **3D view** to inspect the original hull or each green wireframe geometry alternative. **LEGO parts** is still the default and the only exported/editor-transferred model. Compact metadata includes selection and rejection reasons plus roof, deck, sill, arch and provisional feature zones.
+- The above-sill review can identify a conditional upper-body alternative without promoting it as a whole vehicle. These are uncalibrated geometric hypotheses, not CAD surfaces, detected windows/doors, or physical/assembly certification.
+- The existing model remains the fallback; Supabase and purchasing integration are untouched. See the [generative-engine roadmap](docs/generative-engine-roadmap.md) for acceptance gates and regression evidence.

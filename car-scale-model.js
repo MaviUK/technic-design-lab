@@ -22,7 +22,7 @@
    for(let i=1;i<=n;i++)for(const p of [15,13,11,9,7,5])if(i>=p&&best[i-p]&&(!best[i]||best[i-p].length+1<best[i].length))best[i]=[...best[i-p],p];
    if(!best[n])throw Error('The rail length cannot be represented with the supported liftarms.');return best[n];
  }
- function generate(profile,wheels,{mode='wheel-81',realLengthMm=null,realWidthMm=null,frontView=null,topView=null,topReverse=false,endWidthRatio=null,colour=profile?.colour,frontEnd='left'}={}){
+ function plan(profile,wheels,{mode='wheel-81',realLengthMm=null,realWidthMm=null,frontView=null,topView=null,topReverse=false,endWidthRatio=null,colour=profile?.colour,frontEnd='left'}={}){
    if(!Object.hasOwn(sizes,mode))throw Error('Select a supported scale mode.');
    if(profile?.schema!=='technic-car-side-photo-v1'||!profile.bounds||!Array.isArray(profile.top)||!Array.isArray(profile.bottom)||profile.top.length!==profile.bounds.width||profile.bottom.length!==profile.bounds.width)throw Error('Analyse a car photo first.');
    if(!Array.isArray(colour)||colour.length!==3||colour.some(n=>!Number.isInteger(n)||n<0||n>255))throw Error('Invalid preview paint.');
@@ -46,10 +46,46 @@
    if(!refs.consistent&&realWidthMm===null)throw Error('Front and overhead reference widths disagree by more than 22%. Correct the photos or supply measured car length and width.');
    const widthMethod=realWidthMm!==null?'user-entered width/length ratio':widthFromTop!==null&&widthFromFront!==null?(endWidthRatio!==null?'mean of corroborated end and overhead silhouette estimates':'mean of front and overhead silhouette estimates'):widthFromTop!==null?'overhead silhouette ratio':widthFromFront!==null?(endWidthRatio!==null?'corroborated front and rear silhouette ratios':'front silhouette ratio'):'assumed width of 42% of length; not measured';
    const targetWidth=realWidthMm!==null?(measured?realWidthMm/sizes[mode]/8:realWidthMm/realLengthMm*length):widthFromTop!==null&&widthFromFront!==null?(widthFromTop+widthFromFront)/2:widthFromTop??widthFromFront??length*.42;
-   const width=half(targetWidth),inner=width-2*tyreWidth,railWidth=[15,13,11,9,7,5,3].find(w=>w<=inner-1);
+   const width=half(targetWidth),wheelZ=width/2-tyreWidth/2;
+   // Bounds belong to the vehicle, not to a particular rail architecture.
+   if(width>52||width<7)throw Error('The overall width is outside the supported layout range; no supported chassis span at this scale.');
+   // Reference traces retain actual side silhouette and overhead breadth; these
+   // are future bodywork targets and NOT invented surface or part placements.
+   const stations=Array.from({length:length+1},(_,i)=>{
+     const a=clamp(Math.floor(i/length*b.width),0,b.width-1),t=profile.top[a],bottom=profile.bottom[a];
+     if(!Number.isFinite(t)||!Number.isFinite(bottom)||t<b.top||bottom>b.bottom||bottom<t)throw Error('The source silhouette has an invalid profile station.');
+     let planWidth=width;
+     if(topView){
+       const j=clamp(Math.floor(i/length*topView.bounds.width),0,topView.bounds.width-1),column=topView.columns[topReverse?topView.bounds.width-1-j:j];
+       if(!column||!Number.isFinite(column.max-column.min)||column.max<column.min)throw Error('Invalid overhead profile station.');
+       // Preserve the measured relative taper; width is anchored by the selected overall width.
+       planWidth=(column.max-column.min+1)/topView.bounds.height*width;
+     }
+     return {x:i,top:round((b.bottom-t)*scale),bottom:round((b.bottom-bottom)*scale),planWidth:round(planWidth)};
+   });
+   const warnings=[];
+   if(realWidthMm===null&&!frontView&&!topView)warnings.push('Overall width is an assumption until a front/overhead view or actual dimensions are supplied.');
+   if(!refs.consistent)warnings.push('Front and overhead width estimates disagree; the measured width ratio takes precedence.');
+   const diameterError=(wheel.diameterMm-idealWheelMm)/idealWheelMm;
+   if(Math.abs(diameterError)>.10)warnings.push('Nearest documented tyre diameter differs from the target by over 10%; check wheel proportions before designing arches.');
+   if(axles[0]-radius<0||axles[1]+radius>length)warnings.push('The proposed tyre circle extends past the target car length.');
+   const referenceMeta=r=>r?{view:r.view,bounds:{...r.bounds},imageSize:r.imageSize.slice()}:null;
+   return {schema:'technic-car-scale-plan-v1',mode,source:{imageSize:profile.imageSize.slice(),bounds:{...b},wheels:{...wheels},frontView:referenceMeta(frontView),topView:referenceMeta(topView),topReverse:!!topView&&!!topReverse,frontEnd},
+     scale:{method:measured?'actual length / requested scale':'selected nominal tyre diameter; no claimed exact scale',requestedRatio:measured?sizes[mode]:null,actualLengthMm:realLengthMm,actualWidthMm:realWidthMm,idealLengthStuds:round(idealLength),gridLengthErrorMm:round((length-idealLength)*8),effectiveRatio:realLengthMm!==null?round(realLengthMm/(length*8)):null},
+     dimensions:{lengthStuds:length,lengthMm:length*8,overallWidthStuds:width,overallWidthMm:width*8,heightStuds:round(height),heightMm:round(height*8),wheelbaseStuds:round(axles[1]-axles[0]),wheelbaseMm:round((axles[1]-axles[0])*8),sourceWheelbaseStuds:round(desiredAxles[1]-desiredAxles[0]),sourceAxlesStuds:desiredAxles.map(round),axlesStuds:axles,frontOverhangStuds:frontEnd==='left'?axles[0]:length-axles[1],rearOverhangStuds:frontEnd==='left'?length-axles[1]:axles[0],trackStuds:round(wheelZ*2)},
+     wheelProposal:{...wheel,idealDiameterMm:round(idealWheelMm),diameterErrorPercent:round(diameterError*100),radiusStuds:radius,widthStuds:tyreWidth,centres:axles.flatMap(x=>[-1,1].map(s=>[x,radius,s*wheelZ])),mounted:false},
+     target:{stations,widthMethod,sourceWidthStuds:round(targetWidth),frontWidthStuds:widthFromFront===null?null:round(widthFromFront),topWidthStuds:widthFromTop===null?null:round(widthFromTop),topWidthMethod:topView?'symmetric from overhead silhouette; width scaled to selected target':'constant assumed outline, not a reconstruction',colourPreviewOnly:colour.slice()},
+     warnings,scope:'Dimensional vehicle plan only. Nominal wheel proposals and image contours are guides, not parts or structural validation.',physicalFitCertified:false,buildabilityPromoted:false};
+ }
+ // The old rail builder is now a consumer of the dimensional plan. It does
+ // not mutate the input; future chassis layouts can use the same plan.
+ function build(plan){
+   const d=plan?.dimensions,w=plan?.wheelProposal,stations=plan?.target?.stations;
+   if(plan?.schema!=='technic-car-scale-plan-v1'||!Number.isInteger(d?.lengthStuds)||d.lengthStuds<18||d.lengthStuds>100||!Number.isFinite(d.overallWidthStuds)||d.overallWidthStuds<7||d.overallWidthStuds>52||!Array.isArray(d.axlesStuds)||d.axlesStuds.length!==2||d.axlesStuds.some(a=>!Number.isFinite(a)||!Number.isInteger(2*a))||d.axlesStuds[0]>=d.axlesStuds[1]||d.axlesStuds.some(a=>a<0||a>d.lengthStuds)||!Number.isFinite(w?.radiusStuds)||!Number.isFinite(w?.widthStuds)||w.radiusStuds<=0||w.widthStuds<=0||!Array.isArray(stations)||stations.length!==d.lengthStuds+1||stations.some((s,i)=>s?.x!==i||!Number.isFinite(s.top)||!Number.isFinite(s.bottom)||!Number.isFinite(s.planWidth))||!Array.isArray(plan.warnings))throw Error('A valid dimensional vehicle plan is required.');
+   const length=d.lengthStuds,width=d.overallWidthStuds,radius=w.radiusStuds,tyreWidth=w.widthStuds,axles=d.axlesStuds,
+     wheelZ=width/2-tyreWidth/2,inner=width-2*tyreWidth,railWidth=[15,13,11,9,7,5,3].find(w=>w<=inner-1);
    if(!railWidth)throw Error('The selected tyre widths leave no supported chassis span plus a nominal half-stud gap on both sides. Check the actual width or choose another scale.');
-   if(width>52||width<7)throw Error('The overall width is outside the supported layout range.');
-   const railHalf=(railWidth-1)/2,railY=Math.max(1,Math.floor(radius*2)/2),wheelZ=width/2-tyreWidth/2;
+   const railHalf=(railWidth-1)/2,railY=Math.max(1,Math.floor(radius*2)/2),warnings=plan.warnings.slice();
    const railLength=length-2,spans=segments(railLength),placements=[],seams=[];
    const add=(id,part,position,along=[1,0,0])=>placements.push({id,part,position,axis:[0,1,0],along,colour_key:'unspecified'});
    let x=1;
@@ -75,38 +111,18 @@
    }
    const clean=M.validate(placements),validation=C.validateAssembly(clean);
    if(!validation.ok)throw Error('A connected nominal chassis could not be produced; no parts list was emitted.');
-   // Reference traces retain actual side silhouette and overhead breadth; these
-   // are future bodywork targets and NOT invented surface or part placements.
-   const stations=Array.from({length:length+1},(_,i)=>{
-     const a=clamp(Math.floor(i/length*b.width),0,b.width-1),t=profile.top[a],bottom=profile.bottom[a];
-     if(!Number.isFinite(t)||!Number.isFinite(bottom)||t<b.top||bottom>b.bottom||bottom<t)throw Error('The source silhouette has an invalid profile station.');
-     let planWidth=width;
-     if(topView){
-       const j=clamp(Math.floor(i/length*topView.bounds.width),0,topView.bounds.width-1),column=topView.columns[topReverse?topView.bounds.width-1-j:j];
-       if(!column||!Number.isFinite(column.max-column.min)||column.max<column.min)throw Error('Invalid overhead profile station.');
-       // Preserve the measured relative taper; width is anchored by the selected overall width.
-       planWidth=(column.max-column.min+1)/topView.bounds.height*width;
-     }
-     return {x:i,top:round((b.bottom-t)*scale),bottom:round((b.bottom-bottom)*scale),planWidth:round(planWidth)};
-   });
-   const warnings=[];
-   if(realWidthMm===null&&!frontView&&!topView)warnings.push('Overall width is an assumption until a front/overhead view or actual dimensions are supplied.');
-   if(!refs.consistent)warnings.push('Front and overhead width estimates disagree; the measured width ratio takes precedence.');
-   const diameterError=(wheel.diameterMm-idealWheelMm)/idealWheelMm;
-   if(Math.abs(diameterError)>.10)warnings.push('Nearest documented tyre diameter differs from the target by over 10%; check wheel proportions before designing arches.');
-   if(axles[0]-radius<0||axles[1]+radius>length)warnings.push('The proposed tyre circle extends past the target car length.');
    const high=stations.filter(s=>s.x>=1&&s.x<=length-2&&s.top<railY+1.5).length;
    if(high)warnings.push('The upper chassis plane exceeds the side target at '+high+' stations; revisit ride height or end rail geometry before cladding.');
    const narrow=stations.filter(s=>s.x>=1&&s.x<=length-2&&s.planWidth<railWidth).length;
    if(narrow)warnings.push('The chassis is wider than the overhead target at '+narrow+' stations; tapered rails may be needed.');
-   const referenceMeta=r=>r?{view:r.view,bounds:{...r.bounds},imageSize:r.imageSize.slice()}:null;
-   return {schema:'technic-car-scale-layout-v1',mode,source:{imageSize:profile.imageSize.slice(),bounds:{...b},wheels:{...wheels},frontView:referenceMeta(frontView),topView:referenceMeta(topView),topReverse:!!topView&&!!topReverse,frontEnd},
-     scale:{method:measured?'actual length / requested scale':'selected nominal tyre diameter; no claimed exact scale',requestedRatio:measured?sizes[mode]:null,actualLengthMm:realLengthMm,actualWidthMm:realWidthMm,idealLengthStuds:round(idealLength),gridLengthErrorMm:round((length-idealLength)*8),effectiveRatio:realLengthMm!==null?round(realLengthMm/(length*8)):null},
-     dimensions:{lengthStuds:length,lengthMm:length*8,overallWidthStuds:width,overallWidthMm:width*8,heightStuds:round(height),heightMm:round(height*8),wheelbaseStuds:round(axles[1]-axles[0]),wheelbaseMm:round((axles[1]-axles[0])*8),sourceWheelbaseStuds:round(desiredAxles[1]-desiredAxles[0]),sourceAxlesStuds:desiredAxles.map(round),axlesStuds:axles,frontOverhangStuds:frontEnd==='left'?axles[0]:length-axles[1],rearOverhangStuds:frontEnd==='left'?length-axles[1]:axles[0],trackStuds:round(wheelZ*2),railWidthStuds:railWidth,railLengthStuds:railLength,railYStuds:railY},
-     wheelProposal:{...wheel,idealDiameterMm:round(idealWheelMm),diameterErrorPercent:round(diameterError*100),radiusStuds:radius,widthStuds:tyreWidth,centres:axles.flatMap(x=>[-1,1].map(s=>[x,radius,s*wheelZ])),mounted:false,nominalEnvelopeGapStuds:round((inner-railWidth)/2)},
-     target:{stations,widthMethod,sourceWidthStuds:round(targetWidth),frontWidthStuds:widthFromFront===null?null:round(widthFromFront),topWidthStuds:widthFromTop===null?null:round(widthFromTop),topWidthMethod:topView?'symmetric from overhead silhouette; width scaled to selected target':'constant assumed outline, not a reconstruction',colourPreviewOnly:colour.slice()},
-     placements:clean,bom:M.bom(clean),validation,warnings,scope:'Connected nominal liftarm chassis base only. Reference wheel envelopes and photo traces are not LEGO part placements or a completed body. No wheel hub, steering, suspension, drivetrain, physical fit, structural load or actual purchase verification.',physicalFitCertified:false,buildabilityPromoted:false};
+
+   const copy=JSON.parse(JSON.stringify(plan));
+   return {...copy,schema:'technic-car-scale-layout-v1',
+     dimensions:{...copy.dimensions,railWidthStuds:railWidth,railLengthStuds:railLength,railYStuds:railY},
+     wheelProposal:{...copy.wheelProposal,nominalEnvelopeGapStuds:round((inner-railWidth)/2)},
+     placements:clean,bom:M.bom(clean),validation,warnings,scope:'Connected nominal liftarm chassis base only. Reference wheel envelopes and photo traces are not LEGO part placements or a completed body. No wheel hub, steering, suspension, drivetrain, physical fit, structural load or actual purchase verification.'};
  }
+ function generate(profile,wheels,options){return build(plan(profile,wheels,options));}
  // Independent guide lines (no part identities / picking / BOM / fit status).
  function guides(c){
    const d=c.dimensions,w=c.wheelProposal,s=c.target.stations,side=[],tyres=[],line=(g,a,b)=>g.push([a,b]);
@@ -127,5 +143,5 @@
    }
    return [{colour:[.18,.82,.76],lines:side},{colour:[1,.65,.16],lines:tyres}];
  }
- return Object.freeze({catalog,generate,guides,segments});
+ return Object.freeze({catalog,plan,build,generate,guides,segments});
 });

@@ -13,6 +13,7 @@ function verify(c){
  assert(!JSON.stringify(c).includes('"data":'));assert(!JSON.stringify(c).includes('"columns":'));
 }
 const small=S.generate(side,wheels,{mode:'wheel-56'}),large=S.generate(side,wheels,{mode:'wheel-81'});
+const independent=S.plan(side,wheels,{mode:'wheel-81'});assert.equal(independent.schema,'technic-car-scale-plan-v1');assert(!('railWidthStuds' in independent.dimensions));assert(!('placements' in independent));const saved=JSON.stringify(independent),built=S.build(independent);assert.deepEqual(built,large);assert.equal(JSON.stringify(independent),saved);built.target.stations[0].top+=10;assert.equal(JSON.stringify(independent),saved);assert.throws(()=>S.build({...independent,dimensions:{...independent.dimensions,axlesStuds:[8,3]}}),/valid dimensional/);
 verify(small);verify(large);assert(small.dimensions.lengthStuds<large.dimensions.lengthStuds);assert.equal(small.scale.requestedRatio,null);assert.equal(large.scale.effectiveRatio,null);assert.equal(large.wheelProposal.diameterMm,81.6);assert(large.warnings.some(w=>w.includes('assumption')));
 assert.deepEqual(S.generate(side,wheels,{mode:'wheel-81'}),large);
 const t=S.generate(side,wheels,{mode:'1:8',realLengthMm:4600,realWidthMm:1900}),m=S.generate(side,wheels,{mode:'1:12',realLengthMm:4600,realWidthMm:1900});

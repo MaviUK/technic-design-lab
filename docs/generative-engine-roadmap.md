@@ -81,3 +81,29 @@ The same input sheet and default view assignments, threshold and automatic wheel
 White-sheet default replay produced 338 parts rather than the historical 482-piece v0.87 report; the exact earlier input/settings difference has not been established, so the recovered sheet/automatic settings should not be treated as identical to that older benchmark. The fair comparison here is exact same-input replay against the actual v0.87 code, with no changes to the model or BOM.
 
 All three targets reprojected side/overhead masks at 100% intersection-over-union under the chosen scale-normalised contour constraints; primary end 97.42%, 100%, 100% and accepted opposite-end 93.05%, 94.04%, 96.06% respectively. These are closure metrics for the approximate input masks, not evidence of reconstruction of the true cars. The new model diagnostics indicate much work remains on the exterior, particularly on the ends and the larger model's target boundary. They are not physical-fit or measured likeness scores.
+
+## v0.89 implementation contract
+
+- `car-scale-model.js`: `plan(profile,wheels,options)` establishes a versioned dimensional plan, independent of any chassis placements or rail geometry. `build(plan)` consumes it to reproduce the current legacy frame without mutating or sharing mutable plan state. `generate` remains the backwards-compatible wrapper. This is the interface future frame candidates will consume.
+- `car-shape-hypotheses.js`: `generate(target,plan)` derives axle-based, orientation-aware spatial zones (end decks, raised roof crest and estimated transitions, shoulder, sill, four nominal wheel reservations and possible feature regions). A van need not have a distinct raised cabin. These are geometry landmarks, not semantic segmentation or validated part sites.
+- Search six symmetric cross-section families with distinct superellipse powers, upper/lower tapers, body shoulder heights and longitudinal smoothing. Clip geometry to the shared hull and retain the in-hull nominal tyre samples independent of body geometry. Exclude the static tyre reservation from body hypotheses; report missing wheel samples and out-of-bounds nominal tyres, not dynamic clearance.
+- `compareField` reprojects proposals against original source constraints. A bounded repair can extend the body to missing end rays only from a contiguous longitudinal patch of at least 1.5 studs in the existing body and within the hull, avoiding wheel reservations. Added samples are limited to 6% of the hull. Scores before and after repair are retained.
+- The whole-vehicle preference requires all three observed source masks, adequate source closure, no outside samples, 55–98% retained hull, at most 4 percentage points of primary projection loss and at most 3 points of opposite-end review loss. Within 0.75 points of the best mean primary loss prefer the most distinct geometry. If none qualifies the original hull remains selected. This is a declared heuristic, not true-shape recovery.
+- A separate upper-body-only review may be displayed if projected hull coverage above the estimated sill remains at least 96% (side and end) and at least 90% of the missing end rays are below that sill, with overhead evidence preserved. Missing lower rays may represent underbody, tyre silhouettes or shadow; they must not automatically be filled with imaginary body material. Conditional preview never replaces the full target fallback.
+- The browser keeps dense fields local. The viewer can show competing wireframe alternatives alone; exported JSON contains only aggregate shape summaries and actual existing LEGO placements/BOM. Search does not feed unvalidated geometry into parts generation.
+
+### Synthetic acceptance fixtures
+
+Five original geometric silhouettes exercised parameter recovery, wheel masks, symmetry, deterministic search and continuous bounded repair. with all three projections present and a duplicate synthetic end review mask, coupe, hatchback and van selected the sculpted family; pickup selected rounded; the low sports-car fixture retained the original visual hull. The van correctly withheld a distinct raised cabin. Missing depth and contradictory end evidence are tested separately. These are constraint fixtures rather than calibrated multi-view photographs. Full recovery from a real sports-car image is still unresolved.
+
+### Private Mustang shape replay
+
+Private reference images remain outside Git. Replay uses the same nine-view assignments, source and scale as v0.88. All three replays produced unchanged placement and BOM hashes (338, 295 and 497 pieces), one connected group and zero nominal issues. In all three, the full-shape selection retains the original visual hull, and the upper-body review selects the sculpted family.
+
+| Reference | Full end IoU (hull → sculpted) | Upper hull side / end coverage | Retained hull samples |
+| --- | --- | --- | --- |
+| Shelby GT350, white, 56 mm | 97.42% → 84.02% | 99.80% / 100% | 82.96% |
+| Mustang fastback, olive, 56 mm | 100% → 89.00% | 99.79% / 100% | 81.61% |
+| Mustang fastback, olive, 81.6 mm | 100% → 87.42% | 99.90% / 100% | 84.18% |
+
+The observed full end-view loss fails the declared threshold; missing hull rays cluster below the estimated sill. This is not a detected ground/shadow mask, a true body-shape accuracy score, or permission to remove lower bodywork. The next stage must distinguish underbody, tyres and body evidence and reserve mechanical space independently. Do not choose structural or body placements from the unaccepted candidate.
