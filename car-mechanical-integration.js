@@ -233,5 +233,5 @@
    const remainingZones=base.remainingZones.map(z=>({...z,status:base.consumedBays.some(b=>b.id===z.id)?'occupied-by-wheel-support':z.status}));
    return {schema:'technic-mechanical-wheel-study-v1',candidateId:id,packageId:pkg.id,dimensions:clone(study.study.target.dimensions),placements:whole.placements,bom:whole.bom,validation:whole.validation,bodyModules:body?.modules??[],bodyDependencies:body?.dependencies??[],bodyStructureReview:body?.review??null,mounts:fresh.report.mounts,consumedBays:fresh.report.consumedBays,reallocatedBays:fresh.report.reallocatedBays,remainingZones,actualWheelReservations:fresh.report.actualWheelReservations,review:clone(c.summary),scope,physicalFitCertified:false,axialRetentionCertified:false,buildabilityPromoted:false,completedVehicle:false};
  }
- return Object.freeze({generate,exportStudy,policy,scope});
+ return Object.freeze({generate,exportStudy,makeWheelStack:wheelStack,policy,scope});
 });

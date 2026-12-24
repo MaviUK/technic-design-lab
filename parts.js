@@ -112,6 +112,9 @@
   panels.push({id:'11954',kind:'curved-panel',name:'Technic smooth curved panel 11 × 2 × 3',length:11,width:2,ports:curvePorts,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch=11954.dat',referenceRelease:'2026-11'});
   const catalog=[...gears,...beams,...studded,...bodywork,...panels,
     {id:'60483',kind:'beam',name:'2-hole liftarm (round + cross)',holes:2,portTypes:['round','cross'],geometryStatus:'nominal',source:source.mixed},
+    // LDraw 6536 (James Jessiman, CC BY 4.0): perpendicular bores, centres 20 LDU apart.
+    // Original conservative one-stud cells, not the source mesh or measured mould.
+    {id:'6536',kind:'connector',name:'Perpendicular axle and pin connector',ports:[{center:[0,0,0],axis:[0,1,0],type:'cross',depth:1},{center:[1,0,0],axis:[0,0,1],type:'round',depth:1}],geometryStatus:'nominal',source:'https://library.ldraw.org/parts/11777',referenceRelease:'2025-09'},
     frame('64179',7,5,'https://library.ldraw.org/parts/11590'),
     frame('39794',11,7,'https://library.ldraw.org/parts/7472'),
     {id:'2780',kind:'pin',name:'2L friction pin',length:2,friction:true,geometryStatus:'nominal',source:source.pins},

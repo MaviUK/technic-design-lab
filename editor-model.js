@@ -237,6 +237,8 @@
        const a=-5.5,b=5.5;for(let i=0;i<profile.length;i++){const [y,z]=profile[i],[yy,zz]=profile[(i+1)%profile.length];quad([a,y,z],[b,y,z],[b,yy,zz],[a,yy,zz]);}
        for(let i=1;i<profile.length-1;i++){const pts=[profile[0],profile[i],profile[i+1]];tri(...pts.map(([y,z])=>[a,y,z]));tri(...pts.slice().reverse().map(([y,z])=>[b,y,z]));}
      }
+   }else if(def.kind==='connector'){
+     for(const p of def.ports)ring(p.center[0],square,t=>circle(t,p.type==='cross'?crossRadius(t,.30):.30),.5,{cy:p.center[1],cz:p.center[2],direction:p.axis});
    }else if(def.kind==='frame'){
      for(const p of def.ports)ring(p.center[0],square,round,.5,{cy:p.center[1],direction:p.axis});
    }else if(def.kind==='gear'){

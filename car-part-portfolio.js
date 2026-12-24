@@ -11,7 +11,7 @@
  const scope='Versioned interpretation of the existing original nominal connection envelopes and source links, not freshly measured mould geometry or a CAD-certified fit. Visual-only and pitch-only parts cannot be installed by the selector. Colour availability and inventory are not established; all generated pieces use unspecified catalogue colours.';
  const roles=Object.freeze({beam:['structure','body-support'],frame:['structure','body-support'],panel:['body-support','flat-skin'], 'curved-panel':['body-support','curved-skin'],
    plate:['studded-skin'],tile:['studded-skin'],slope:['studded-skin'], 'technic-brick':['structure','studded-support'],
-   pin:['fastener'], 'stud-pin':['fastener','studded-support'], axle:['transmission'],bush:['transmission'],gear:['transmission'],wheel:['wheel'],tyre:['wheel'],shock:['suspension'],rack:['steering'],link:['steering']});
+   pin:['fastener'], 'stud-pin':['fastener','studded-support'], axle:['transmission'],bush:['transmission'],gear:['transmission'],wheel:['wheel'],tyre:['wheel'],shock:['suspension'],connector:['steering'],rack:['steering'],link:['steering']});
  const roleList=kind=>(roles[kind]||[]).slice();
  const cells=p=>p.rod?[{box:p.rod.box}]:p.cells;
  function bounds(placed){

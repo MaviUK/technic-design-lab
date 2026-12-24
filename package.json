@@ -1,1 +1,1 @@
-{"name":"technic-design-lab","version":"0.95.0","private":true,"dependencies":{"@google/genai":"3.12.0","@netlify/blobs":"11.1.15"}}
+{"name":"technic-design-lab","version":"0.96.0","private":true,"dependencies":{"@google/genai":"3.12.0","@netlify/blobs":"11.1.15"}}

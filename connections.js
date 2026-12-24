@@ -101,7 +101,7 @@
       const c=[x,y,z],p=def.ports.find(p=>p.center.every((v,i)=>v===c[i]));
       if(p)port(c,p.axis,p.type,p.depth);else body(c,[.5,.5,.5]);
     }
-  }else if(def.kind==='frame'){
+  }else if(def.kind==='frame'||def.kind==='connector'){
     for(const p of def.ports)port(p.center,p.axis,p.type,p.depth);
   }else if(def.kind==='bush'){
     port([0,0,0],Z,'cross',def.length,[def.radius??.5,def.radius??.5,def.length/2]);out.cells.at(-1).bushRadius=def.radius??.5;
