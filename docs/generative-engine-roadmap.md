@@ -219,3 +219,36 @@ All three replays scored all nine views for all three actual assemblies (81 asse
 | Olive fastback, 81.6 mm | 497 pieces / 72.38% | 101 pieces / 35.73% | 110 pieces / 38.35% |
 
 The balanced study has the larger nine-view mean on all three benchmarks; the existing model remains visually stronger. In particular the large olive fastback had a different v0.92 hull-score preference; visual diagnostics do not silently override that selection. The skeletal body studies still miss much of the front and rear and contain no mounted wheel installations. No target proof or physical certificate is implied.
+
+## v0.94 — Bounded automatic design optimisation (implemented)
+
+The visual review now drives a separate append/repair loop through the genuine connection-constrained body generator. It does not simply choose a higher-scoring legacy model or modify the v0.92 candidates.
+
+### Sources, fixed cameras and scoring
+
+- `car-visual-feedback.js` consumes the same prepared v0.93 camera frames and registered masks (no candidate-dependent zoom, source edits or pose changes). It keeps the original v0.93 diagnostic comparison intact. In an oblique mask only, interior pixels bracketed by observed foreground in both a row and column are recovered as silhouette hypotheses, never outside the observed row/column extents. This addresses specular/background-coloured holes but can also fill a genuine opening.
+- Reviewed orthogonal views are weighted 1. Obliques are provisional (weight 0.5 up to 8% recovered area; 0.25 above 8% up to 25%); more than 25% recovery or more than 20% shared-hull pose aspect error gives weight 0. Unregistered/clipped sources are unavailable. These thresholds are deliberately conservative heuristics, not calibrated likelihoods. Withheld but registered obliques still have diagnostic raw and recovered-mask scores. A reviewed side, overhead and assigned front or rear plus at least three weight-1 views are mandatory; an unlabelled replacement end cannot satisfy the gate.
+- The adviser computes nine actual part-envelope masks, not reserved wheels, from fixed camera rasters. For additions, exact binary mask union gives a fast screening score; every accepted proposal is re-rendered from its full actual placement array and checked against that union. Side/opposite-side/overhead missing/excess pixels map through the camera to low/middle/high world-X thirds. Combined score weights and per-view confidence are recorded separately from the original visual review and 3D hull score.
+- A checkpoint must gain at least 0.15 percentage points in confidence-weighted silhouette IoU, preserve the orthogonal mean, lose no more than 0.35 points in any reviewed orthogonal view or 0.75 in a positively weighted oblique, and not clip any registered view. Independently, it cannot reduce the hull composite or sampled near-surface coverage, may lose at most 0.5 points on any hull projection, and must have zero outside-hull voxels. Lower-confidence withheld angles cannot veto otherwise qualifying changes: their diagnostic scores must be inspected. Never interpret IoU as overall resemblance or mechanical quality.
+
+### Actual connected search
+
+- `car-coordinated-body.js` now reuses the exact v0.92 nominal proposal generator, leaving its deterministic normal search unchanged. Each eligible original body has a separate, fixed-frame optimiser with four growth steps, up to 42 extra pieces and four extra modules, maximum 280 geometric proposals per step, a region-stratified shortlist of up to 16 actual visual evaluations, and up to four full proposal audits. Weak-region feedback prioritises anchor strata; accepted changes are ranked on actual multi-view gain. Proper rotations, catalogue part identities, exact pin contacts, connected groups, static wheel and mechanical-space restrictions and full independent audits are mandatory.
+- The repair phase can try two dependency-closed branches of at most two modules each, with bounded regrowth and no identical geometry replay. Each trial must beat the pre-removal state **and** the original baseline; preserve the best original-relative checkpoint, not just the last locally improved candidate. Rejected branches do not alter the source assembly.
+- `car-design-optimiser.js` retains non-dominated accepted studies (weighted overlap, hull composite, fewer pieces) and recommends the highest-overlap one within those alternatives. This is a bounded deterministic search, not a global optimum or an unlimited genetic process. The user's current model is not automatically swapped. For every accepted result, an independent re-audited JSON export includes the exact placements/BOM, dependency graph, contacts, camera-score comparison, reference-confidence summary and search trace. Raw source masks and image pixels are never exported. The 3D selection and nine-angle gallery show accepted proposals independently; prior exports and editor transfer are unchanged.
+- The current browser orchestration remains synchronous. A worker/cancellable scheduling refactor is still desirable for complex models; the deterministic search budgets bound added work. No physical installation of wheels, steering, suspension or drivetrain is attempted by this stage. Those are absolute engineering constraints to integrate in the next milestone.
+
+### Private Mustang regression on v0.94
+
+These are confidence-weighted silhouette overlap values computed on the same registered source/camera set before and after optimisation, **not** the unweighted unrecovered v0.93 score and not a physical or total likeness rating. The existing model, earlier study summaries, original v0.92 candidate placements and exact inventories, and v0.93 diagnostic scores remained identical on all three replays.
+
+| Reference | Original experimental body | Optimised actual pieces | Weighted IoU before → after | Independent hull composite before → after |
+|---|---|---:|---:|---:|
+| White GT350 56 mm | surface (97 pieces) | 131 | 41.75% → 46.94% | 32.29 → 35.78 |
+| White GT350 56 mm | balanced (99 pieces) | 136 | 44.68% → 48.90% | 33.41 → 35.74 |
+| Olive fastback 56 mm | surface (86 pieces) | 104 | 26.03% → 31.26% | 19.28 → 23.70 |
+| Olive fastback 56 mm | balanced (96 pieces) | 111 | 38.57% → 41.60% | 26.94 → 29.40 |
+| Olive fastback 81.6 mm | surface (101 pieces) | 116 | 36.15% → 41.72% | 28.92 → 33.79 |
+| Olive fastback 81.6 mm | balanced (110 pieces) | 134 | 36.62% → 45.06% | 24.44 → 30.78 |
+
+All six independent studies accepted nominal improvements, including one genuine dependency-branch replacement in the olive 56 mm surface-led study. All three references retain both alternatives on the bounded Pareto frontier; balanced is the diagnostic preference on weighted overlap. The white reference has two rear three-quarter masks with over 25% recovered area, so those two stay diagnostic with zero optimisation weight; all four olive obliques are provisional. The front and rear are still underbuilt on several studies; improvements do not imply a finished model. The synthetic van and hatchback exercise different shapes, fallback, exact raster union and re-render equality, deterministic output, confidence, dependency and export tamper rejection. More independent real-photo vehicle types and mechanical integration are next.

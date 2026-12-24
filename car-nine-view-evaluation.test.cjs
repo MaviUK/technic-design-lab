@@ -7,13 +7,13 @@ assert.equal(N.poses.length,9);assert.equal(new Set(N.poses.map(p=>JSON.stringif
 for(const p of N.poses){const c=N.camera(target,p),dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);assert(Math.abs(dot(c.u,c.v))<1e-9);assert(Math.abs(dot(c.u,c.n))<1e-9);assert(Math.abs(dot(c.n,c.n)-1)<1e-9);const cross=[c.u[1]*c.v[2]-c.u[2]*c.v[1],c.u[2]*c.v[0]-c.u[0]*c.v[2],c.u[0]*c.v[1]-c.u[1]*c.v[0]];assert(dot(cross,c.n)>.999999);}
 assert(N.camera(target,N.poses[2]).u[0]>.99);assert(N.camera(target,N.poses[6]).u[0]<-.99);assert(N.camera({...target,frontEnd:'right'},N.poses[2]).u[0]<-.99);
 const a=solid([2,2,-2],[9,6,2]),b=solid([15,2,-2],[22,6,2]);const A=N.raster([a],frame(2)),B=N.raster([b],frame(2));
-assert(A.mask.some(Boolean));assert.equal(N.compare(A.mask,A.mask).metrics.iouPercent,100);assert.equal(N.compare(A.mask,B.mask).metrics.iouPercent,0);
+assert(A.mask.some(Boolean));assert.deepEqual(N.raster([a],frame(2),true).mask,A.mask);assert.equal(N.compare(A.mask,A.mask).metrics.iouPercent,100);assert.equal(N.compare(A.mask,B.mask).metrics.iouPercent,0);
 const small=N.raster([solid([2,2,-2],[5,4,2])],frame(2));assert(N.compare(A.mask,small.mask).metrics.iouPercent<50);assert.equal(N.compare(A.mask,small.mask).metrics.precisionPercent,100);
 assert(N.raster([solid([-100,0,0],[-90,1,1])],frame(2)).clipped);assert(!A.clipped);
 const rear=solid([2,2,-4],[9,6,-2],[210,0,0]),near=solid([2,2,2],[9,6,4],[0,210,0]);
 const ab=N.raster([rear,near],frame(2)),ba=N.raster([near,rear],frame(2));assert.deepEqual(ab.data,ba.data);const i=ab.mask.indexOf(1);assert(ab.data[i*4+1]>ab.data[i*4]);
 const band=N.raster([{box:{min:[10,0,-1],max:[18,8,1]},radial:{axis:[0,0,1],center:[14,4,0],radius:4,innerRadius:2},colour:[50,50,50]}],frame(2));
-const f=frame(2),centre=Math.floor(f.oy-4*f.scale)*W+Math.floor(f.ox+14*f.scale);assert.equal(band.mask[centre],0);assert(band.mask.some(Boolean));
+const f=frame(2),centre=Math.floor(f.oy-4*f.scale)*W+Math.floor(f.ox+14*f.scale);assert.equal(band.mask[centre],0);assert(band.mask.some(Boolean));assert.deepEqual(N.raster([{box:{min:[10,0,-1],max:[18,8,1]},radial:{axis:[0,0,1],center:[14,4,0],radius:4,innerRadius:2},colour:[50,50,50]}],frame(2),true).mask,band.mask);
 const part={id:'beam',part:'32278',position:[2,3,0],axis:[0,0,1],along:[1,0,0]};const geom=N.geometry({placements:[part],ground:2});assert(geom.length);assert(geom.every(c=>c.box.min[1]>=.5&&c.box.max[1]<=1.5));
 assert.throws(()=>N.geometry({placements:[{...part,part:'not-real'}]}));assert.equal(N.geometry({placements:[],guides:[a]}).length,0);
 function image(w,h,hit){const data=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++)data.set(hit(x,y)?[20,30,50,255]:[250,250,250,255],(y*w+x)*4);return {width:w,height:h,data};}

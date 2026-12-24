@@ -114,9 +114,9 @@
    }
    return solid;
  }
- function raster(solid,f){
-   const n=WIDTH*HEIGHT,mask=new Uint8Array(n),depth=new Float32Array(n).fill(-Infinity),data=new Uint8ClampedArray(n*4);let clipped=false;
-   for(let i=0;i<n;i++)data.set([237,240,243,255],i*4);
+ function raster(solid,f,maskOnly=false){
+   const n=WIDTH*HEIGHT,mask=new Uint8Array(n),depth=maskOnly?null:new Float32Array(n).fill(-Infinity),data=maskOnly?null:new Uint8ClampedArray(n*4);let clipped=false;
+   if(!maskOnly)for(let i=0;i<n;i++)data.set([237,240,243,255],i*4);
    const project=p=>{const x=dot(p,f.u)*f.scale+f.ox,y=f.oy-dot(p,f.v)*f.scale;if(x<0||y<0||x>WIDTH||y>HEIGHT)clipped=true;return [x,y,dot(p,f.n)];};
    function tri(a,b,c,colour){
      const ax=b[0]-a[0],ay=b[1]-a[1],bx=c[0]-a[0],by=c[1]-a[1],det=ax*by-ay*bx;if(Math.abs(det)<1e-8)return;
@@ -124,7 +124,7 @@
      const dz1=b[2]-a[2],dz2=c[2]-a[2],shade=.72+.28*Math.min(1,Math.abs(det)/Math.max(1e-6,Math.hypot(det,f.scale*(ay*dz2-dz1*by),f.scale*(dz1*bx-ax*dz2))));
      for(let y=t;y<=bottom;y++)for(let x=l;x<=r;x++){
        const dx=x+.5-a[0],dy=y+.5-a[1],u=(dx*by-dy*bx)/det,v=(ax*dy-ay*dx)/det;if(u< -1e-7||v< -1e-7||u+v>1+1e-7)continue;
-       const z=a[2]+u*dz1+v*dz2,i=y*WIDTH+x;if(z<=depth[i]+1e-5)continue;depth[i]=z;mask[i]=1;
+       const i=y*WIDTH+x;if(maskOnly){mask[i]=1;continue;}const z=a[2]+u*dz1+v*dz2;if(z<=depth[i]+1e-5)continue;depth[i]=z;mask[i]=1;
        data[i*4]=Math.round(colour[0]*shade);data[i*4+1]=Math.round(colour[1]*shade);data[i*4+2]=Math.round(colour[2]*shade);
      }
    }
@@ -151,9 +151,15 @@
    const percent=(n,d)=>d?round(n/d*100):null;
    return {metrics:{referencePixels:t,modelPixels:m,overlapPixels:o,missingPixels:t-o,excessPixels:m-o,iouPercent:percent(o,t+m-o),coveragePercent:percent(o,t),precisionPercent:percent(o,m),areas},overlay:{width:WIDTH,height:HEIGHT,data}};
  }
- function evaluate(target,candidates,source){
-   if(target?.schema!=='technic-vehicle-target-v1'||!Array.isArray(candidates)||!candidates.length||candidates.length>5||new Set(candidates.map(c=>c.id)).size!==candidates.length)throw Error('Invalid nine-angle review candidates.');
+ function prepare(target,source){
+   if(target?.schema!=='technic-vehicle-target-v1')throw Error('Invalid target for fixed camera preparation.');
    const points=hullPoints(target),refs=references(source),frames=poses.map((p,i)=>frame(target,p,refs[i].mask,points)),registered=refs.map((r,i)=>r.mask?register(r.mask,frames[i]):null);
+   return {target,refs,frames,registered};
+ }
+ function evaluate(target,candidates,source,prepared=null){
+   if(target?.schema!=='technic-vehicle-target-v1'||!Array.isArray(candidates)||!candidates.length||candidates.length>5||new Set(candidates.map(c=>c.id)).size!==candidates.length)throw Error('Invalid nine-angle review candidates.');
+   if(prepared&&prepared.target!==target)throw Error('Prepared cameras do not belong to this target.');
+   const {refs,frames,registered}=prepared||prepare(target,source);
    const all=candidates.map(c=>{
      const solid=geometry(c),views=frames.map((f,i)=>{
        const model=raster(solid,f),r=registered[i],scored=r&&!r.clipped&&!model.clipped&&r.mask.some(Boolean),comparison=scored?compare(r.mask,model.mask,f.rect):null;
@@ -168,5 +174,5 @@
    for(const c of all){c.summary.commonMeanIoUPercent=common.length?round(c.summary.views.filter(v=>common.includes(v.id)).reduce((n,v)=>n+v.metrics.iouPercent,0)/common.length):null;}
    return {candidates:all,summary:{commonScoredViews:common,schema:'technic-nine-view-evaluation-v1',renderSize:[WIDTH,HEIGHT],sourceViews:registered.filter(r=>r&&!r.clipped&&r.mask.some(Boolean)).length,candidates:all.map(c=>c.summary),sharedFrame:true,calibrated:false,physicalFitCertified:false,scope}};
  }
- return Object.freeze({evaluate,references,contour,register,camera,frame,geometry,raster,compare,poses,WIDTH,HEIGHT});
+ return Object.freeze({evaluate,prepare,references,contour,register,camera,frame,geometry,raster,compare,poses,WIDTH,HEIGHT});
 });

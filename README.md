@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.93 preview (nine-angle visual evaluation)
+# Technic Design Lab — v0.94 preview (automatic design optimisation)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -978,3 +978,11 @@ The user prioritised converting an uploaded car photograph into an original LEGO
 - Orthogonal contours and local perspective foreground extraction use the selected/imported source evidence; unlabelled, missing, clipped or reassigned views are withheld. Raw source and diagnostic rasters are not exported. Existing assembly and BOM exports are unchanged.
 - Run `node car-nine-view-evaluation.test.cjs` or the full Netlify test command; private Mustang benchmarks use the existing opt-in runner. See [the generative-engine roadmap](docs/generative-engine-roadmap.md#v093--nine-angle-visual-evaluation-implemented) for scope and measured results.
 - Silhouette overlap is **not** photorealistic similarity, semantic styling recognition, mechanical function or physical buildability. Existing coordinated studies still lack mounted wheels and installed mechanisms; the new diagnostic does not automatically select or rebuild them yet. BrickLink purchasing remains on hold.
+
+### v0.94 — Automatic design optimisation
+
+- Confidence-weighted fixed-camera feedback; bounded interior silhouette recovery for oblique reflections, heuristic source-confidence gates, and original unrecovered v0.93 diagnostic scores preserved.
+- Four bounded growth rounds and dependency-aware removal/replacement of original, connected nominal body modules. Rank actual nine-view overlap gain, prioritize weak longitudinal regions, and keep only original-relative improvements passing independent hull, wheel-space, mechanism-space and exact pin-contact validation. A maximum of 42 extra pieces/four extra modules per candidate prevents unlimited growth.
+- New independent optimised study choices in 3D and the nine-angle gallery; the report displays before/after weighted and all-view metrics, source confidence, regional gaps, accepted/attempted repairs and search budget. Exact re-audited BOM/placements and search trace export separately.
+- Both Mustang sheets at three scales/settings, as well as synthetic van/hatchback shapes, exercise the original-preserving optimiser. See [the roadmap](docs/generative-engine-roadmap.md#v094--bounded-automatic-design-optimisation-implemented). Run `node car-design-optimiser.test.cjs` or the full Netlify suite.
+- The output remains skeletal, wheel/mechanism reservations are not installed parts, oblique masks are approximate, the search is bounded and synchronous, and no physical fit/strength/function/assembly access is certified. The existing model is never silently replaced. BrickLink purchasing remains on hold.
