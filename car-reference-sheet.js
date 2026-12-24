@@ -186,5 +186,24 @@
    const palette=[...bins.values()].sort((a,b)=>b.count-a.count).slice(0,5).filter(a=>a.count>=n*.045).map(a=>({colour:a.sum.map(v=>Math.round(v/a.count)),fraction:Math.round(a.count/n*1000)/1000}));
    return {aspect:Math.round(b.width/b.height*1000)/1000,palette,method:method+' appearance only'};
  }
- return Object.freeze({views,orthogonal,crop,split,analyse,appearance});
+ // Perspective evaluation uses the largest isolated component, not a filled
+ // contour or a recoloured source image. Prefer the studio backdrop recovery.
+ function silhouette(p,Core,tolerance=55){
+   for(const region of regions(p)){
+     const local=region.pixels;
+     function* options(){for(const t of new Set([Math.max(35,tolerance-10),55,30]))yield {image:studioMask(local,t),method:'adaptive studio foreground'};yield* masks(local,tolerance);}
+     for(const {image,method} of options()){
+       if(!image)continue;
+       for(const view of ['front','side'])try{
+         const a=Core.analyse(image,{view,tolerance,includeMask:true}),b=a.bounds;
+         if(b.width>local.width*.96&&b.height>local.height*.9)continue;
+         const data=new Uint8Array(b.width*b.height);
+         for(let y=0;y<b.height;y++)data.set(a.foregroundMask.subarray((b.top+y)*local.width+b.left,(b.top+y)*local.width+b.left+b.width),y*b.width);
+         return {width:b.width,height:b.height,data,method:method+'; shadows/reflections may remain'};
+       }catch{}
+     }
+   }
+   throw Error('Perspective foreground could not be isolated.');
+ }
+ return Object.freeze({views,orthogonal,crop,split,analyse,appearance,silhouette});
 });

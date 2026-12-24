@@ -6,7 +6,7 @@
  'use strict';
  const clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),median=a=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)];},dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),round=n=>Math.round(n*100)/100;
  const scope='Original compact brick concept. Orthogonal silhouettes constrain visible proportions only; they do not recover unseen surfaces, exact dimensions, panel geometry, colour availability, steering, suspension, drive, axle retention or real buildability.';
- function analyse(image,{tolerance=55,view='side'}={}){
+ function analyse(image,{tolerance=55,view='side',includeMask=false}={}){
    if(!['side','front','top'].includes(view))throw Error('Choose a supported reference view.');
    const {width:w,height:h,data:d}=image||{};
    if(!Number.isInteger(w)||!Number.isInteger(h)||w<40||h<30||w>900||h>900||!d||d.length!==w*h*4)throw Error('Use a valid image with at least 40 × 30 pixels.');
@@ -35,12 +35,13 @@
    const bw=r-l+1,bh=b-t+1;
    const ratio=bw/bh,range=view==='front'?[.85,3.4]:view==='top'?[1.35,6]:[1.6,6];
    if(l<1||r>w-2||t<1||b>h-2||ratio<range[0]||ratio>range[1]||bw<32)throw Error('The silhouette is clipped or has unsuitable '+view+'-view proportions. Leave a margin around the whole car.');
+   const silhouette=includeMask?{foregroundMask:new Uint8Array(mask.length)}:{};if(includeMask)for(const i of best)silhouette.foregroundMask[i]=1;
    if(view!=='side'){
      const columns=upper.slice(l,r+1).map((y,i)=>({min:y-t,max:lower[l+i]-t})),
        rows=Array.from({length:bh},()=>({min:bw,max:-1}));
      for(const i of best){const x=i%w-l,y=Math.floor(i/w)-t;rows[y].min=Math.min(rows[y].min,x);rows[y].max=Math.max(rows[y].max,x);}
      if(columns.some(c=>c.min<0||c.max<c.min||c.max>=bh)||rows.some(c=>c.max<c.min))throw Error('This reference has incomplete silhouette slices.');
-     return {schema:'technic-car-orthogonal-photo-v1',view,imageSize:[w,h],bounds:{left:l,right:r,top:t,bottom:b,width:bw,height:bh},columns,rows,scope};
+     return {schema:'technic-car-orthogonal-photo-v1',view,imageSize:[w,h],bounds:{left:l,right:r,top:t,bottom:b,width:bw,height:bh},columns,rows,scope,...silhouette};
    }
    const top=upper.slice(l,r+1),bottom=lower.slice(l,r+1),deep=Math.max(2,bh*.12),runs=[];
    let start=-1;
@@ -59,7 +60,7 @@
    // Approximate body swatch from foreground pixels above the lower tyre band.
    const bins=new Map();for(const i of best){const y=Math.floor(i/w);if(y>b-bh*.32||y<t+bh*.06)continue;const c=pix(i),k=c.map(x=>Math.floor(x/32)).join(',');let v=bins.get(k)||{n:0,s:[0,0,0]};v.n++;v.s=v.s.map((x,j)=>x+c[j]);bins.set(k,v);}
    const ranked=[...bins.values()].sort((a,b)=>b.n-a.n),colour=ranked.length?ranked[0].s.map(x=>Math.round(x/ranked[0].n)):[150,150,150];
-   return {schema:'technic-car-side-photo-v1',imageSize:[w,h],bounds:{left:l,right:r,top:t,bottom:b,width:bw,height:bh},top,bottom,colour,wheels,scope};
+   return {schema:'technic-car-side-photo-v1',imageSize:[w,h],bounds:{left:l,right:r,top:t,bottom:b,width:bw,height:bh},top,bottom,colour,wheels,scope,...silhouette};
  }
  const validWheels=(p,w)=>{
    if(!w||![w.leftX,w.rightX,w.diameter].every(Number.isFinite))throw Error('Mark both visible wheel centres and set their estimated diameter.');

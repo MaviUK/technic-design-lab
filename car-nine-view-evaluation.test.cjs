@@ -1,0 +1,36 @@
+const assert=require('node:assert/strict'),N=require('./car-nine-view-evaluation'),Core=require('./car-photo-model'),Sheet=require('./car-reference-sheet');
+const {WIDTH:W,HEIGHT:H}=N;
+const target={schema:'technic-vehicle-target-v1',dimensions:{lengthStuds:30,widthStuds:12,heightStuds:10},frontEnd:'left'};
+const corners=[];for(const x of [0,30])for(const y of [0,10])for(const z of [-6,6])corners.push([x,y,z]);
+const frame=i=>N.frame(target,N.poses[i],null,corners),solid=(min,max,colour=[100,150,180])=>({box:{min,max},radial:null,colour});
+assert.equal(N.poses.length,9);assert.equal(new Set(N.poses.map(p=>JSON.stringify(N.camera(target,p).n))).size,9);
+for(const p of N.poses){const c=N.camera(target,p),dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);assert(Math.abs(dot(c.u,c.v))<1e-9);assert(Math.abs(dot(c.u,c.n))<1e-9);assert(Math.abs(dot(c.n,c.n)-1)<1e-9);const cross=[c.u[1]*c.v[2]-c.u[2]*c.v[1],c.u[2]*c.v[0]-c.u[0]*c.v[2],c.u[0]*c.v[1]-c.u[1]*c.v[0]];assert(dot(cross,c.n)>.999999);}
+assert(N.camera(target,N.poses[2]).u[0]>.99);assert(N.camera(target,N.poses[6]).u[0]<-.99);assert(N.camera({...target,frontEnd:'right'},N.poses[2]).u[0]<-.99);
+const a=solid([2,2,-2],[9,6,2]),b=solid([15,2,-2],[22,6,2]);const A=N.raster([a],frame(2)),B=N.raster([b],frame(2));
+assert(A.mask.some(Boolean));assert.equal(N.compare(A.mask,A.mask).metrics.iouPercent,100);assert.equal(N.compare(A.mask,B.mask).metrics.iouPercent,0);
+const small=N.raster([solid([2,2,-2],[5,4,2])],frame(2));assert(N.compare(A.mask,small.mask).metrics.iouPercent<50);assert.equal(N.compare(A.mask,small.mask).metrics.precisionPercent,100);
+assert(N.raster([solid([-100,0,0],[-90,1,1])],frame(2)).clipped);assert(!A.clipped);
+const rear=solid([2,2,-4],[9,6,-2],[210,0,0]),near=solid([2,2,2],[9,6,4],[0,210,0]);
+const ab=N.raster([rear,near],frame(2)),ba=N.raster([near,rear],frame(2));assert.deepEqual(ab.data,ba.data);const i=ab.mask.indexOf(1);assert(ab.data[i*4+1]>ab.data[i*4]);
+const band=N.raster([{box:{min:[10,0,-1],max:[18,8,1]},radial:{axis:[0,0,1],center:[14,4,0],radius:4,innerRadius:2},colour:[50,50,50]}],frame(2));
+const f=frame(2),centre=Math.floor(f.oy-4*f.scale)*W+Math.floor(f.ox+14*f.scale);assert.equal(band.mask[centre],0);assert(band.mask.some(Boolean));
+const part={id:'beam',part:'32278',position:[2,3,0],axis:[0,0,1],along:[1,0,0]};const geom=N.geometry({placements:[part],ground:2});assert(geom.length);assert(geom.every(c=>c.box.min[1]>=.5&&c.box.max[1]<=1.5));
+assert.throws(()=>N.geometry({placements:[{...part,part:'not-real'}]}));assert.equal(N.geometry({placements:[],guides:[a]}).length,0);
+function image(w,h,hit){const data=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++)data.set(hit(x,y)?[20,30,50,255]:[250,250,250,255],(y*w+x)*4);return {width:w,height:h,data};}
+const side=image(180,100,(x,y)=>x>=15&&x<165&&y>=25&&y<75),end=image(100,100,(x,y)=>x>=20&&x<80&&y>=25&&y<75),top=image(180,100,(x,y)=>x>=15&&x<165&&y>=20&&y<80),p=Core.analyse(side),e=Core.analyse(end,{view:'front'}),t=Core.analyse(top,{view:'top'});
+assert(!p.foregroundMask);const withMask=Core.analyse(side,{includeMask:true});assert.equal(withMask.foregroundMask.reduce((x,y)=>x+y,0),150*50);assert.equal(Sheet.silhouette(side,Core).data.filter(Boolean).length,150*50);
+const source={side:{profile:p,basis:'uploaded-photo'},front:{profile:e,basis:'uploaded-photo'},top:{profile:t,basis:'uploaded-photo'},frontDirection:'left'};
+const results=N.evaluate(target,[{id:'a',label:'a',placements:[part]},{id:'b',label:'b',placements:[]}],source);
+assert.equal(results.summary.sourceViews,2);assert.equal(results.summary.candidates[0].scoredViews,2);assert.deepEqual(results.summary.commonScoredViews,['left','overhead']);assert.equal(results.summary.candidates[1].meanIoUPercent,0);assert.equal(results.summary.candidates[1].commonMeanIoUPercent,0);assert.equal(results.summary.candidates[1].longitudinal[0].missingPercent,100);
+const clipped=N.evaluate(target,[{id:'a',label:'a',placements:[part]},{id:'far',label:'far',placements:[{...part,position:[-80,3,0]}]}],source);assert.equal(clipped.summary.commonScoredViews.length,0);assert.equal(clipped.summary.candidates[0].commonMeanIoUPercent,null);assert.equal(clipped.summary.candidates[1].scoredViews,0);
+assert.equal(results.candidates[0].views.length,9);assert(results.candidates[0].views.every(v=>v.model.data.length===W*H*4));assert.equal(results.candidates[0].views[0].summary.metrics,null);assert.match(results.candidates[0].views[0].summary.reason,/not labelled/);assert(!JSON.stringify(results.summary).includes('"data"'));assert.equal(results.summary.physicalFitCertified,false);
+const repeated=N.evaluate(target,[{id:'a',label:'a',placements:[part]},{id:'b',label:'b',placements:[]}],source);assert.deepEqual(results.summary,repeated.summary);
+const sheetSource={...source,side:{profile:p,basis:'imported-sheet'},front:{profile:e,basis:'imported-sheet'},top:{profile:t,basis:'imported-sheet'},review:{profiles:{otherSide:p,otherEnd:e},evidence:{selection:{side:2,front:4,top:8,otherSide:6,otherEnd:0,otherSideDirection:'right'},views:N.poses.map((p,i)=>({role:p.oblique?'perspective':'other',usable:true}))}},tiles:N.poses.map(p=>({pixels:side}))};
+const nine=N.evaluate(target,[{id:'a',label:'a',placements:[part]}],sheetSource);
+assert.equal(nine.summary.sourceViews,9);assert.equal(nine.summary.candidates[0].scoredViews,9);assert.equal(nine.summary.candidates[0].views.filter(v=>v.estimatedYawDegrees!=null).length,4);
+const replaced=N.references({...sheetSource,side:source.side});assert.equal(replaced.filter(r=>r.mask).length,2);
+const asymmetric=image(180,100,(x,y)=>x>=15&&x<165&&y>=25+(x>110?15:0)&&y<75);
+const asym=Core.analyse(asymmetric),original=N.references({...source,side:{profile:asym,basis:'uploaded-photo'}})[2].mask,mirror=N.references({...source,side:{profile:asym,basis:'uploaded-photo'},frontDirection:'right'})[2].mask;
+assert.notDeepEqual(original.data,mirror.data);assert.equal(original.data[0],mirror.data[mirror.width-1]);assert.equal(original.data.reduce((a,b)=>a+b,0),mirror.data.reduce((a,b)=>a+b,0));
+const missing=N.references({...sheetSource,review:{...sheetSource.review,evidence:{...sheetSource.review.evidence,views:sheetSource.review.evidence.views.map((v,i)=>i===1?{role:'side',usable:true}:v)}}});assert.equal(missing[1].mask,undefined);
+console.log('Nine-angle evaluation: eight surrounding views and overhead; fixed scale, orientation, depth occlusion, annular parts, source registration/withholding and deterministic private summaries pass.');

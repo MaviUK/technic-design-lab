@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.92 preview (coordinated body-module search)
+# Technic Design Lab — v0.93 preview (nine-angle visual evaluation)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -970,3 +970,11 @@ The user prioritised converting an uploaded car photograph into an original LEGO
 - Rank sparse candidate additions by union coverage of side, overhead and end projections, outward/upper envelope samples and poorly covered longitudinal thirds. Independently evaluate the final complete assembly using the shared v0.88 target. Remove up to three modules including dependent descendants, try alternative replacement geometry, and accept a repair only if global score increases and projection regressions stay within the declared tolerance. Bounded search is exploratory, not mathematically exhaustive.
 - Choose **Body study** in the 3D view selector to inspect each assembly, new pin locations and static reservations. The ordinary LEGO parts preview, legacy inventory export and editor transfer remain unchanged. **Download body study** independently reaudits the base, placements, exact contact graph, mirrored/centered modules and exact BOM; coordinates contain no private image or dense target.
 - Two competing skeletal structures are not completed vehicle bodies. Preference requires a complete spatial package and sufficient depth evidence, at least three modules, improvement in at least two exterior thirds, increased global score and zero model-sample protrusions. Open gaps and incomplete/provisional packages are retained or withheld explicitly. No fitted wheels, installed steering, suspension, engine, transmission, glazing, doors, lights, physical clearance or assembly access are claimed. See the [generative engine roadmap](docs/generative-engine-roadmap.md) for gates and regression evidence. BrickLink purchasing remains on hold.
+
+### v0.93 — Nine-angle visual evaluation
+
+- Independent, fixed-frame nominal part-envelope renders at eight surrounding poses plus overhead. Four oblique camera poses are bounded estimates selected using source aspect and the shared target hull, not candidate geometry.
+- New nine-angle comparison in Shape and connection review: select the existing LEGO model or either coordinated body study; inspect a shaded geometry raster and green/orange/blue overlap, missing and excess pixels. Review weakest views, longitudinal gaps, coverage/precision and common-view mean IoU. No generated/guide geometry is included as a built part.
+- Orthogonal contours and local perspective foreground extraction use the selected/imported source evidence; unlabelled, missing, clipped or reassigned views are withheld. Raw source and diagnostic rasters are not exported. Existing assembly and BOM exports are unchanged.
+- Run `node car-nine-view-evaluation.test.cjs` or the full Netlify test command; private Mustang benchmarks use the existing opt-in runner. See [the generative-engine roadmap](docs/generative-engine-roadmap.md#v093--nine-angle-visual-evaluation-implemented) for scope and measured results.
+- Silhouette overlap is **not** photorealistic similarity, semantic styling recognition, mechanical function or physical buildability. Existing coordinated studies still lack mounted wheels and installed mechanisms; the new diagnostic does not automatically select or rebuild them yet. BrickLink purchasing remains on hold.
