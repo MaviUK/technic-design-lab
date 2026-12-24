@@ -3,7 +3,7 @@
 (function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./editor-model'):root.TechnicEditorModel,local?require('./connections'):root.TechnicConnections,local?require('./car-wheel-mount'):root.TechnicCarMount,local?require('./car-scale-bodywork'):root.TechnicCarScaleBodywork,local?require('./car-shape-review'):root.TechnicCarShapeReview,local?require('./car-cabin-bodywork'):root.TechnicCarCabin,local?require('./car-fascia'):root.TechnicCarFascia,local?require('./car-exterior-skin'):root.TechnicCarExteriorSkin);if(local)module.exports=api;else root.TechnicCarGlazing=api;})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,Mount,Body,Shape,Cabin,Fascia,Skin){
  'use strict';
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],axes=[X,Y,Z],idx=a=>a.findIndex(v=>v!==0),mul=(a,k)=>a.map(v=>v*k||0),add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),mirror=a=>[a[0],a[1],-a[2]||0],key=(p,a)=>p.map(v=>Math.round(v*10)).join(',')+'|'+idx(a),round=v=>Math.round(v*100)/100,copy=x=>JSON.parse(JSON.stringify(x)),pitch=.5,raw=(id,part,position,axis,along)=>({id,part,position:position.map(v=>Math.round(v*10)/10||0),axis,along,colour_key:'unspecified'});
- const scope='Visible side-window appearance estimated from a side-view contrast cue and independently inferred cabin shape. Half-stud lateral rays count only outermost dark-painted nominal cells near the estimated cabin width; opaque preview pieces are not transparent window moulds. Mirrored added parts require two fully seated pins or two seated stud sockets, static tyre and target envelope screening, and non-regressing silhouette, broad body cladding and accepted fascia metrics. Short mirrored window plate extensions may use at least two exact existing free stud sockets with at most two studs of edge overhang and two additional layers. No physical fit, window transparency, colour availability or measured reconstruction.';
+ const scope='Visible side-window appearance estimated from a side-view contrast cue and independently inferred cabin shape. Half-stud lateral rays count only outermost dark-painted nominal cells near the estimated cabin width; opaque preview pieces are not transparent window moulds. Mirrored added parts require two fully seated pins or two seated stud sockets, static tyre and target envelope screening, and non-regressing silhouette, broad body cladding and accepted fascia metrics. The local cabin search may use low-profile plate pairs with at least two independent, fully seated 4274 adapters per plate and exact clutch sets. Short mirrored window plate extensions may use at least two exact existing free stud sockets with at most two studs of edge overhang and two additional layers. No physical fit, window transparency, colour availability or measured reconstruction.';
  const beams={2:'43857',3:'32523',5:'32316',7:'32524',9:'40490'};
  function target(l,cues){
    const L=l.dimensions.lengthStuds,H=l.dimensions.heightStuds,g=l.mount.groundPlaneStuds,rs=(l.cabinBodywork?.plan?.regions||[]).slice().sort((a,b)=>a.foot[0]-b.foot[0]),f=cues?.features?.find(f=>f.role==='side-window'&&f.view==='side'),b=f?.box;
@@ -28,9 +28,9 @@
  }
  const dark=(l,id,extra)=>!!id&&(extra?.has(id)||l.cabinGlazing?.appearance?.[id]==='side-window'||(l.fascia?.appearance?.[id]??l.featureBodywork?.appearance?.[id])==='side-window');
  function review(l,cues){const t=target(l,cues);if(!t)return [];const p=l.placements.map(C.place);return [-1,1].map(sign=>({side:sign<0?'left':'right',...grade(t,draw(t,blank(t),p,sign),id=>dark(l,id))}));}
- function refine(l,cues,{maxParts=M.MAX,maxGroups=6}={}){
+ function refine(l,cues,{maxParts=M.MAX,maxGroups=6,halfPinWindows=false}={}){
    if(l?.schema!=='technic-car-scale-layout-v1'||l.cabinGlazing)throw Error('Start with a scale layout before window appearance refinement.');
-   if(!Number.isInteger(maxParts)||maxParts<l.placements.length||maxParts>M.MAX||!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>8)throw Error('Invalid window appearance budget.');
+   if(typeof halfPinWindows!=='boolean'||!Number.isInteger(maxParts)||maxParts<l.placements.length||maxParts>M.MAX||!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>8)throw Error('Invalid window appearance budget.');
    const out=copy(l),r={schema:'technic-car-cabin-glazing-v1',status:'withheld',scope,physicalFitCertified:false,groups:[],partIds:[],appearance:{},extensionDepths:{},addedParts:0,trials:0,before:[],after:[]};out.cabinGlazing=r;
    if(l.mount?.status!=='nominal-mounted'){r.reason='Mounted nominal wheels required.';return out;}
    const t=target(l,cues);if(!t){r.reason='Usable side-window evidence and a distinct raised cabin are required.';return out;}
@@ -103,7 +103,36 @@
        }
      }return opts;
    }
-   function ranked(sc,tag){const a=[];for(const o of options(sc,tag).concat(studOptions(sc,tag))){if(parts.length+o.added.length>maxParts)continue;const ids=new Set(o.ids),added=o.added.map(C.place),scores=sc.rasters.map((v,i)=>grade(t,draw(t,{depth:v.depth.slice(),owners:v.owners.slice()},added,i?1:-1),id=>paint(id)||ids.has(id)));
+
+   // Short, side-facing opaque glazing plates on fully seated pin-to-stud
+   // adapters. Both actual socket sets and host bores are audited.
+   function halfPinOptions(sc,tag){
+     const available=new Map(),seen=new Set(),opts=[],sk=(p,n)=>p.map(v=>Math.round(v*10)).join(',')+'|'+n.join(',');
+     for(const t of sc.free)if(t.axis[2]!==0)for(const n of [Z,mul(Z,-1)]){
+       const center=add(t.center,n,.5);available.set(sk(center,n),{...t,studCenter:center,normal:n});
+     }
+     function contacts(p,n,w,normal,used){
+       const added=[],studs=[],pinPorts={},xs=[],ys=[];
+       for(const [i,s] of C.place(p).sockets.entries()){
+         const h=available.get(sk(s.center,normal));if(!h||h.studCenter.some((v,k)=>Math.abs(v-s.center[k])>1e-7))continue;
+         if(used.has(h.id))return null;used.add(h.id);const id=p.id+'-halfpin-'+studs.length;
+         added.push(raw(id,'4274',h.center,normal,Y));studs.push(id+':stud:0');pinPorts[id]=h.id;xs.push(Math.floor(i/w));ys.push(i%w);
+       }
+       if(studs.length<2||Math.min(...xs)>2||n-1-Math.max(...xs)>2||Math.min(...ys)>2||w-1-Math.max(...ys)>2)return null;
+       return {added,studs,pinPorts};
+     }
+     for(const h of available.values()){
+       if(h.normal[2]!==1||h.studCenter[2]<.5||!near(h.studCenter))continue;
+       for(const [part,n,w] of [['3023',2,1],['3021',3,2],['3020',4,2],['78329',5,1],['11212',3,3]])for(let i=0;i<n;i++)for(let j=0;j<w;j++){
+         const pos=add(add(add(h.studCenter,Z,.4),X,-i),Y,j),k=part+'|'+pos.map(v=>Math.round(v*10)).join(',');if(seen.has(k))continue;seen.add(k);
+         const a=raw(tag+'-a',part,pos,mul(Y,-1),X),b=raw(tag+'-b',part,[pos[0],pos[1]-(w-1),-pos[2]],Y,X);
+         if(!fits(a,sc)||!fits(b,sc)||C.place(a).cells.some(c=>C.place(b).cells.some(d=>C.cellOverlap(c,d))))continue;
+         const used=new Set(),aa=contacts(a,n,w,Z,used),bb=contacts(b,n,w,mul(Z,-1),used);if(!aa||!bb)continue;
+         opts.push({added:aa.added.concat(bb.added,a,b),ids:[a.id,b.id],studContacts:{[a.id]:aa.studs,[b.id]:bb.studs},pinPorts:{...aa.pinPorts,...bb.pinPorts},mode:'mirrored-halfpin-window-plates'});
+       }
+     }return opts;
+   }
+   function ranked(sc,tag){const a=[];for(const o of options(sc,tag).concat(studOptions(sc,tag),halfPinWindows?halfPinOptions(sc,tag):[])){if(parts.length+o.added.length>maxParts)continue;const ids=new Set(o.ids),added=o.added.map(C.place),scores=sc.rasters.map((v,i)=>grade(t,draw(t,{depth:v.depth.slice(),owners:v.owners.slice()},added,i?1:-1),id=>paint(id)||ids.has(id)));
      const newScores=sc.rasters.map((v,i)=>grade(t,draw(t,{depth:v.depth.slice(),owners:v.owners.slice()},added,i?1:-1),id=>ids.has(id)));
      if(newScores.some(v=>v.matchedSamples<4||v.precisionPercent<66.66)||scores.some((a,i)=>a.matchedSamples<=sc.scores[i].matchedSamples||a.overlapPercent<=sc.scores[i].overlapPercent))continue;
      const gain=scores.reduce((s,x,i)=>s+x.matchedSamples-sc.scores[i].matchedSamples,0);a.push({o,scores,gain,value:gain-o.added.length*.30});
@@ -111,12 +140,13 @@
    const first=scene();r.before=first.scores.map((s,i)=>({side:i?'right':'left',...s}));
    r.envelopeBefore=shape.meanOverlapPercent;
    for(let i=0;i<maxGroups;i++){const sc=scene();let accepted=false;for(const a of ranked(sc,'window-'+i).slice(0,16)){if(r.trials>=72)break;r.trials++;const o=a.o,next=parts.concat(o.added);if(!Mount.screenCladding(l,o.added).ok)continue;const nv=C.validateAssembly(next);if(!nv.ok)continue;
-       if(o.added.some(p=>{const d=C.place(p).def;return d.kind==='pin'?nv.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length!==2:d.kind==='plate'?(()=>{const joints=nv.mates.filter(m=>m.host===p.id&&m.type==='stud-clutch'),exact=o.studContacts?.[p.id];return exact?joints.length!==exact.length||exact.some(id=>!joints.some(m=>m.stud===id)):joints.length!==2;})():nv.mates.filter(m=>m.host===p.id&&m.type==='pin-joint').length!==2;}))continue;
+       if(o.pinPorts){const seats=new Set(nv.mates.map(m=>JSON.stringify(m)));if(v.mates.some(m=>!seats.has(JSON.stringify(m))))continue;}
+       if(o.added.some(p=>{const d=C.place(p).def;return d.kind==='stud-pin'?nv.mates.filter(m=>m.shaft===p.id&&m.type==='stud-pin-joint'&&m.host+':'+m.port===o.pinPorts?.[p.id]).length!==1:d.kind==='pin'?nv.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length!==2:d.kind==='plate'?(()=>{const joints=nv.mates.filter(m=>m.host===p.id&&m.type==='stud-clutch'),exact=o.studContacts?.[p.id];return exact?joints.length!==exact.length||exact.some(id=>!joints.some(m=>m.stud===id)):joints.length!==2;})():nv.mates.filter(m=>m.host===p.id&&m.type==='pin-joint').length!==2;}))continue;
        const candidate={...out,placements:next,cabinGlazing:{...r,appearance:{...r.appearance,...Object.fromEntries(o.ids.map(id=>[id,'side-window']))}}},after=Shape.review(candidate);
        if(after.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||after.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent)continue;
        const f=Fascia.review(candidate,cues);if(f.some((x,i)=>x.matchedSamples<fascia[i].matchedSamples||x.overlapPercent<fascia[i].overlapPercent))continue;
        const body=Skin.review(candidate);if(body.some((x,i)=>x.cladSamples<skin[i].cladSamples||x.nearSamples<skin[i].nearSamples))continue;
-       parts=next;v=nv;shape=after;r.groups.push({mode:o.mode,partIds:o.added.map(p=>p.id),windowIds:o.ids,...(o.studContacts?{studContacts:o.studContacts,extensionDepths:o.extensionDepths}:{}),newMatchedSamples:a.gain});r.partIds.push(...o.added.map(p=>p.id));Object.assign(r.appearance,candidate.cabinGlazing.appearance);Object.assign(r.extensionDepths,o.extensionDepths||{});accepted=true;break;
+       parts=next;v=nv;shape=after;r.groups.push({mode:o.mode,partIds:o.added.map(p=>p.id),windowIds:o.ids,...(o.studContacts?{studContacts:o.studContacts,extensionDepths:o.extensionDepths}:{}),...(o.pinPorts?{pinPorts:o.pinPorts}:{}),newMatchedSamples:a.gain});r.partIds.push(...o.added.map(p=>p.id));Object.assign(r.appearance,candidate.cabinGlazing.appearance);Object.assign(r.extensionDepths,o.extensionDepths||{});accepted=true;break;
      }if(!accepted)break;
    }
    out.placements=parts;out.validation=v;out.bom=M.bom(parts);r.after=review(out,cues);r.addedParts=r.partIds.length;r.envelopeAfter=shape.meanOverlapPercent;r.status=r.groups.length?'opaque-window-preview':'guide-only';if(!r.groups.length)r.reason='No supported mirrored window-shaped parts or visible paint pair improved the estimate without compromising existing geometry.';
@@ -132,6 +162,24 @@
      for(let i=0;i<t.depth.length;i++)if(Number.isFinite(t.depth[i])&&r.depth[i]>t.depth[i]+.75&&ids.has(r.owners[i]))blocked++;
      return {side:sign<0?'left':'right',samples:t.samples,blockedSamples:blocked,blockedPercent:round(100*blocked/t.samples),...grade(t,r,id=>dark(l,id))};
    });
+ }
+
+ // Find one dominant, truly outboard deck group, independently owned by
+ // each side's window rays. Non-shell occluders and missing material do not
+ // qualify. The original shell must later pass exact replay checks.
+ function localObstruction(l,cues){
+   const t=target(l,cues),panels=(l.shellBodywork?.panels||[]).filter(p=>p.orientation==='deck');if(!t||!panels.length)return null;
+   const placed=l.placements.map(C.place),by=new Map(panels.map(p=>[p.id,p])),sides=[-1,1].map(sign=>{
+     const raster=draw(t,blank(t),placed,sign),counts=new Map();let total=0;
+     for(let i=0;i<t.depth.length;i++){if(!Number.isFinite(t.depth[i])||raster.depth[i]<=t.depth[i]+.75)continue;const p=by.get(raster.owners[i]);if(!p||!Number.isInteger(p.group))continue;counts.set(p.group,(counts.get(p.group)||0)+1);total++;}
+     return {sign,total,counts};
+   });
+   const candidates=[...sides[0].counts.keys()].filter(group=>{
+     const pair=panels.filter(p=>p.group===group);if(pair.length!==2)return false;
+     return sides.every(s=>{const n=s.counts.get(group)||0;return n/t.samples>=.20&&n/s.total>=.80;});
+   });
+   if(candidates.length!==1)return null;const group=candidates[0];
+   return {group,blockedSamples:sides.map(s=>s.counts.get(group)),samples:t.samples,physicalFitCertified:false};
  }
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  function compare(fixed,base,alternative,cues,{roofReview,edgeReview}={}){
@@ -169,7 +217,7 @@
      return {...result,eligible:true,reason:'Both windows improve without reducing the protected final design checks.'};
    }catch(e){return reject('Alternative validation or comparable geometry review unavailable.');}
  }
- function selectAlternative(fixed,base,cues,makeAlternative,{roofReview,edgeReview}={}){
+ function selectAlternative(fixed,base,cues,makeAlternative,{roofReview,edgeReview,makeLocalAlternative}={}){
    const blocked=obstruction(base,cues),r={schema:'technic-car-cabin-alternative-v1',status:'not-needed',selected:'original',attempts:0,obstruction:blocked,reason:'No substantial horizontal shell obstruction on both estimated windows.',physicalFitCertified:false};
    // At most one extra search; do not rerun the full strategy on good
    // windows or on images with missing cabin evidence.
@@ -179,7 +227,17 @@
      if(!candidate){r.status='withheld';r.reason='The cabin-aware alternative could not be generated; original retained.';}
      if(candidate){const audit=compare(fixed,base,candidate,cues,{roofReview,edgeReview});r.audit=audit;r.reason=audit.reason;r.status=audit.eligible?'selected':'withheld';if(audit.eligible){r.selected='cabin-aware';return {...candidate,cabinAlternative:r};}}
    }
+   // Only after the original broad search was rejected, try one exact
+   // pre-detail replay. Keep both audits; never loosen final thresholds.
+   if(r.status==='withheld'&&typeof makeLocalAlternative==='function'){
+     const local=localObstruction(base,cues);
+     if(local){r.attempts++;r.local={...local,replayCompleted:false};r.broadAudit=r.audit||null;r.broadReason=r.reason;r.audit=null;let candidate=null;
+       try{candidate=makeLocalAlternative(local);}catch(e){candidate=null;}
+       if(candidate?.shellBodywork?.localReplay?.omittedGroup!==local.group){r.reason='Local shell replay or detail search failed; original retained.';candidate=null;}
+       if(candidate){r.local.replayCompleted=true;const audit=compare(fixed,base,candidate,cues,{roofReview,edgeReview});r.audit=audit;r.reason=audit.reason;r.status=audit.eligible?'selected':'withheld';if(audit.eligible){r.selected='local-cabin-aware';return {...candidate,cabinAlternative:r};}}
+     }
+   }
    return {...base,cabinAlternative:r};
  }
- return Object.freeze({review,refine,obstruction,compare,selectAlternative});
+ return Object.freeze({review,refine,obstruction,localObstruction,compare,selectAlternative});
 });

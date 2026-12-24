@@ -85,5 +85,33 @@
    if(record.panels.length){record.status='nominal-shell-panels';record.addedParts=record.partIds.length;out.placements=M.validate(parts);out.validation=valid;out.bom=M.bom(parts);}
    record.before=Shape.review(layout).meanOverlapPercent;record.after=metrics.meanOverlapPercent;record.partBudget=maxParts;return out;
  }
- return Object.freeze({refine});
+
+ // Replay the original pre-detail shell while skipping only a diagnosed
+ // mirrored deck pair. Do not remove parts from a completed car or cascade
+ // through dependent groups. Every retained joint must seat exactly as before.
+ function replayWithoutGroup(layout,original,group){
+   if(layout?.schema!=='technic-car-scale-layout-v1'||layout.shellBodywork||original?.schema!==layout.schema||!Number.isInteger(group))throw Error('Local shell replay requires the original pre-detail shell.');
+   const plan=original.shellBodywork,panels=plan?.panels||[],removed=panels.filter(p=>p.group===group),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+   if(removed.length!==2||removed.some(p=>p.orientation!=='deck'||p.pins?.length!==2))throw Error('Only one independently identified mirrored deck group may be omitted.');
+   const fixed=M.validate(layout.placements),originalParts=M.validate(original.placements),by=new Map(originalParts.map(p=>[p.id,p])),fixedIds=new Set(fixed.map(p=>p.id)),shellIds=panels.flatMap(p=>[p.id,...p.pins]);
+   if(!same(layout.dimensions,original.dimensions)||!same(layout.target,original.target)||!same(layout.mount,original.mount)||!same(layout.source,original.source)||fixed.some(p=>!same(p,by.get(p.id)))||new Set(shellIds).size!==shellIds.length||shellIds.some(id=>fixedIds.has(id)||!by.has(id))||!same(shellIds.slice().sort(),plan.partIds.slice().sort())||fixed.length+shellIds.length!==originalParts.length)throw Error('Shell replay source or inventory differs.');
+   const [a,b]=removed.map(p=>by.get(p.id)),mirror=[a.position[0],a.position[1],-a.position[2]||0];
+   if(a.part!==b.part||!same(a.axis,b.axis)||!same(a.along,b.along)||a.position[2]===0||!same(mirror,b.position))throw Error('Excluded group is not a mirrored panel pair.');
+   const ov=C.validateAssembly(originalParts),old=C.validateAssembly(fixed);if(!ov.ok||!old.ok)throw Error('Shell replay source is not nominally valid.');
+   const out=copy(layout),r={...copy(plan),status:'withheld',panels:[],partIds:[],appearance:{},addedParts:0,trials:0,localReplay:{omittedGroup:group,omittedPartCount:removed.length*3,retainedGroups:0,physicalFitCertified:false},scope:scope+' One diagnosed obstructing pair omitted before detail generation; exact retained shell joints replayed.'};
+   out.shellBodywork=r;let parts=fixed,v=old,metrics=Shape.review(layout);r.before=metrics.meanOverlapPercent;
+   for(const g of [...new Set(panels.map(p=>p.group))]){
+     if(g===group)continue;
+     const members=panels.filter(p=>p.group===g),ids=members.flatMap(p=>[p.id,...p.pins]),added=ids.map(id=>by.get(id)),next=parts.concat(added),nv=C.validateAssembly(next),nextMates=new Set(nv.mates.map(m=>JSON.stringify(m)));
+     r.trials++;
+     if(!nv.ok||!Mount.screenCladding(layout,added).ok||v.mates.some(m=>!nextMates.has(JSON.stringify(m))))throw Error('A retained shell group depends on the omitted pair.');
+     for(const p of members)for(const id of p.pins){const before=ov.mates.filter(m=>m.shaft===id&&m.type==='pin-joint'),after=nv.mates.filter(m=>m.shaft===id&&m.type==='pin-joint');if(before.length!==2||after.length!==2||!before.every(m=>nextMates.has(JSON.stringify(m))))throw Error('A retained shell pin lost its original seat.');}
+     const after=Shape.review({...layout,placements:next});if(after.side.intersectionOverUnionPercent<metrics.side.intersectionOverUnionPercent||after.top.intersectionOverUnionPercent<metrics.top.intersectionOverUnionPercent)throw Error('Retained shell replay regressed a projection.');
+     for(const p of members)r.panels.push({...copy(p),groupGain:Math.round((after.meanOverlapPercent-metrics.meanOverlapPercent)*100)/100});
+     for(const id of ids){r.partIds.push(id);r.appearance[id]=plan.appearance[id];}
+     parts=next;v=nv;metrics=after;r.localReplay.retainedGroups++;
+   }
+   r.addedParts=r.partIds.length;r.after=metrics.meanOverlapPercent;r.status=r.addedParts?'nominal-shell-panels':'withheld';out.placements=M.validate(parts);out.validation=v;out.bom=M.bom(parts);return out;
+ }
+ return Object.freeze({refine,replayWithoutGroup});
 });

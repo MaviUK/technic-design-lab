@@ -84,3 +84,49 @@ assert(!trade.eligible);assert.equal(trade.reason,'Window-border proximity regre
 assert(!G.compare(fixed,original,alternate,relayCues,{roofReview:Roof.roofReview,edgeReview:l=>[{role:'rear-window',samples:l===alternate?17:16,meanGapStuds:1,nearPercent:50}]}).eligible);
 
 assert(!G.compare(fixed,original,alternate,relayCues,{roofReview:Roof.roofReview}).eligible);
+// Individually owned obstruction rays must select only one dominant
+// mirrored deck pair; a broad fallback remains bounded to one local attempt.
+const grouped={...blocked,shellBodywork:{panels:blocked.shellBodywork.panels.map(p=>({...p,group:4,pins:[p.id+'-pin-4',p.id+'-pin-12']}))}};
+const diagnosis=G.localObstruction(grouped,narrowCue);assert.equal(diagnosis?.group,4);assert(diagnosis.blockedSamples.every(n=>n/diagnosis.samples>=.20));
+assert.equal(G.localObstruction({...grouped,shellBodywork:{panels:grouped.shellBodywork.panels.map((p,i)=>({...p,group:i}))}},narrowCue),null);
+assert.equal(G.localObstruction(grouped,{features:[]}),null);
+let localCalls=0;const retry=G.selectAlternative(fixed,grouped,narrowCue,()=>null,{roofReview:Roof.roofReview,edgeReview:Surround.edgeMetrics,makeLocalAlternative:d=>{localCalls++;assert.deepEqual(d,diagnosis);return null;}});
+assert.equal(localCalls,1);assert.equal(retry.cabinAlternative.attempts,2);assert.equal(retry.cabinAlternative.status,'withheld');assert.deepEqual(retry.placements,grouped.placements);
+// Independent horizontal-bore coupon, with connected parallel rails and
+// no invented studs. The direct half-pin mode competes against older modes.
+const hrails=Array.from({length:5},(_,i)=>raw('hrail-'+i,'32525',[3,9.5,i-2],Z,X));
+for(let i=0;i<4;i++)hrails.push(raw('hjoin-'+i,'2780',[4+i,9.5,i-1.5],Z,Y));
+const horizontal={...fixture,placements:hrails,upperBodywork:{plan:{...plan.plan,windscreen:{halfWidthStuds:2.5}}}},hstate=JSON.stringify(horizontal);
+assert(C.validateAssembly(hrails).ok);
+const direct=G.refine(horizontal,cues,{halfPinWindows:true,maxGroups:2}),dr=direct.cabinGlazing;
+console.log('Direct glazing coupon',dr.groups.map(g=>g.mode),dr.after);
+assert(dr.groups.some(g=>g.mode==='mirrored-halfpin-window-plates'));assert.equal(JSON.stringify(horizontal),hstate);assert.deepEqual(direct.placements.slice(0,hrails.length),hrails);
+assert(C.validateAssembly(direct.placements).ok);assert.equal(direct.bom.reduce((n,p)=>n+p.quantity,0),direct.placements.length);
+for(const g of dr.groups.filter(g=>g.mode==='mirrored-halfpin-window-plates')){
+ for(const [id,port] of Object.entries(g.pinPorts))assert.equal(direct.validation.mates.filter(m=>m.shaft===id&&m.type==='stud-pin-joint'&&m.host+':'+m.port===port).length,1);
+ for(const [id,studs] of Object.entries(g.studContacts))assert.deepEqual(direct.validation.mates.filter(m=>m.host===id&&m.type==='stud-clutch').map(m=>m.stud).sort(),studs.slice().sort());
+}
+assert.deepEqual(G.refine(horizontal,cues,{halfPinWindows:true,maxGroups:2}),direct);
+assert.equal(G.refine(horizontal,cues,{halfPinWindows:true,maxParts:hrails.length}).cabinGlazing.addedParts,0);
+console.log('PASS dominant paired local obstruction, bounded fallback, supported half-pin glazing with exact mirrored port and socket identities.');
+// Replay the same original fixed geometry and both groups. The second
+// independent group must keep its exact pins; a dependent group cannot be
+// silently disconnected or omitted to make a candidate work.
+const Shell=require('./car-shell-bodywork');
+function shellFixture(dependent){
+ const newParts=blockedParts.slice(),panels=grouped.shellBodywork.panels.map(p=>({...p,group:4,part:'15458'}));
+ for(const sign of [-1,1]){
+   const id='other-'+sign,xs=dependent?[4,12]:[6,10],pos=dependent?[8,11.5,sign*5]:[8,8.5,sign*3],pinY=dependent?11:9,pinZ=sign*(dependent?4:2);
+   newParts.push(raw(id,dependent?'15458':'71709',pos,Y,X));for(const x of xs)newParts.push(raw(id+'-pin-'+x,'2780',[x,pinY,pinZ],Y,X));
+   panels.push({id,part:dependent?'15458':'71709',group:5,orientation:'deck',pins:xs.map(x=>id+'-pin-'+x)});
+ }
+ const partIds=panels.flatMap(p=>[p.id,...p.pins]);
+ assert(C.validateAssembly(newParts).ok);
+ return {...fixed,placements:newParts,bom:M.bom(newParts),shellBodywork:{panels,partIds,appearance:Object.fromEntries(partIds.map(id=>[id,id.includes('-pin-')?'pin':'body']))}};
+}
+const source=shellFixture(false),sourceSnapshot=JSON.stringify(source),replayed=Shell.replayWithoutGroup(fixed,source,4);
+assert.equal(JSON.stringify(source),sourceSnapshot);assert(replayed.validation.ok);assert.equal(replayed.shellBodywork.localReplay.retainedGroups,1);assert.equal(replayed.placements.length,fixed.placements.length+6);
+assert.deepEqual(replayed.placements,source.placements.filter(p=>!grouped.shellBodywork.panels.some(g=>g.id===p.id||g.pins.includes(p.id))));assert.equal(replayed.bom.reduce((n,p)=>n+p.quantity,0),replayed.placements.length);
+assert.throws(()=>Shell.replayWithoutGroup(fixed,shellFixture(true),4),/depends|lost/);
+assert.throws(()=>Shell.replayWithoutGroup(fixed,source,99),/mirrored/);
+console.log('PASS exact pre-detail replay, independent group retention and dependent-group fail-closed handling.');

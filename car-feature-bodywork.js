@@ -7,9 +7,9 @@
  const scope='Estimated photo cues guide actual connected brick/tile lamp modules, grille beams and opaque side-window placeholder panels. Nominal seated pins, stud clutch, envelope and static wheel-volume checks only. Window placeholders are not transparent glass or exact moulds; paint is preview-only. Unmounted features remain review guides, not parts.';
  const mergeBox=cells=>({min:[0,1,2].map(i=>Math.min(...cells.map(c=>c.box.min[i]))),max:[0,1,2].map(i=>Math.max(...cells.map(c=>c.box.max[i])))});
  const groupOverlap=(a,b,axes)=>axes.every(i=>Math.min(a.max[i],b.max[i])-Math.max(a.min[i],b.min[i])>.01);
- function refine(layout,cues,{maxParts=M.MAX}={}){
+ function refine(layout,cues,{maxParts=M.MAX,deferSideWindow=false}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout.featureBodywork)throw Error('Start with a scale layout without feature bodywork.');
-   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX)throw Error('Invalid feature part budget.');
+   if(typeof deferSideWindow!=='boolean'||!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX)throw Error('Invalid feature part budget.');
    const out=copy(layout),record={schema:'technic-car-feature-body-v1',status:'reference-only',scope,roles:[],appearance:{},partIds:[],trials:0,addedParts:0,physicalFitCertified:false};
    out.featureBodywork=record;
    const features=cues?.features||[];if(!Array.isArray(features)||features.length>20)throw Error('Invalid feature cues.');
@@ -121,6 +121,7 @@
    for(const role of ['headlight','rear-lamp','grille','side-window','windscreen','rear-window']){
      const fs=features.filter(f=>validCue(f)&&f.role===role);
      if(!fs.length){record.roles.push({role,status:'not-extracted',reason:'No reliable reference cue for this role.'});continue;}
+     if(role==='side-window'&&deferSideWindow){record.roles.push({role,status:'guide-only',reason:'Deferred to the precise cabin-depth and supported glazing search.'});continue;}
      let placed=false;
      if((role==='headlight'||role==='rear-lamp')&&fs.length===2&&fs.every(f=>['image-left','image-right'].includes(f.pair))&&fs[0].pair!==fs[1].pair&&Math.abs(fs[0].box.left+fs[1].box.left+fs[0].box.width-1)<.02)placed=lampPair(fs,role);
      if(role==='grille')placed=grille(fs[0]);if(role==='side-window')placed=sideWindow(fs[0]);
