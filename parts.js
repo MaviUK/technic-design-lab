@@ -118,6 +118,12 @@
     // Official LDraw 71708 (Gerald Lasser, CC BY 4.0): cross at elbow, three
     // parallel round bores. Original conservative 2 x 3 cell reservation.
     {id:'71708',kind:'connector',name:'2 × 3 curved liftarm with cross bore',ports:[{center:[0,0,0],axis:[0,0,1],type:'cross',depth:1},{center:[1,0,0],axis:[0,0,1],type:'round',depth:1},{center:[2,0,0],axis:[0,0,1],type:'round',depth:1},{center:[0,1,0],axis:[0,0,1],type:'round',depth:1}],bodyCells:[[1,1,0],[2,1,0]],geometryStatus:'nominal',source:'https://library.ldraw.org/parts/26188',referenceRelease:'2024-08'},
+    // LDraw 11478 (Max Martin Richter, CC BY 4.0, 2013-01): half-thick
+    // liftarm, cross end bores and three round interior bores, 20 LDU pitch.
+    {id:'11478',kind:'connector',name:'5L half-thick liftarm with cross ends',ports:Array.from({length:5},(_,i)=>({center:[i,0,0],axis:[0,0,1],type:i===0||i===4?'cross':'round',depth:.5})),thinArm:true,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/461',referenceRelease:'2013-01'},
+    // LDraw 32526 (Jonathan P. Brown; subpart Philippe Hurbain, 2023-02,
+    // CC BY 4.0): elbow and six normal holes on the 3L/5L arms.
+    {id:'32526',kind:'connector',name:'3 × 5 right-angle thick liftarm',ports:[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[0,2,0],[0,3,0],[0,4,0]].map(center=>({center,axis:[0,0,1],type:'round',depth:1})),geometryStatus:'nominal',source:'https://library.ldraw.org/parts/5800',referenceRelease:'2023-02'},
     frame('64179',7,5,'https://library.ldraw.org/parts/11590'),
     frame('39794',11,7,'https://library.ldraw.org/parts/7472'),
     {id:'2780',kind:'pin',name:'2L friction pin',length:2,friction:true,geometryStatus:'nominal',source:source.pins},

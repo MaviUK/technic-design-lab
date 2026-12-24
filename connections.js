@@ -59,7 +59,9 @@
   const visualPosition=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<10000);
   const studdedPosition=p=>visualPosition(p)&&p.every(n=>near(n*10,Math.round(n*10)));
   const bushPosition=p=>visualPosition(p)&&p.every(n=>near(n*20,Math.round(n*20)));
-  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud for bushes)',def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
+  const thinPosition=p=>visualPosition(p)&&p.every(n=>near(n*4,Math.round(n*4)));
+  const wheelPosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>near(n*(Math.abs((raw.axis??Z)[i])?4:2),Math.round(n*(Math.abs((raw.axis??Z)[i])?4:2))));
+  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud for bushes)',def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:def.thinArm?thinPosition:['wheel','tyre'].includes(def.kind)?wheelPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
   const axis=check(raw.axis??Z,'axis (signed cardinal vector)',cardinal);
   const along=check(raw.along??(def.kind==='beam'?X:defaultAlong(axis)),'part direction',cardinal);
   if(dot(along,axis)!==0)throw Error('Part direction and primary axis must be perpendicular');
@@ -102,7 +104,7 @@
       if(p)port(c,p.axis,p.type,p.depth);else body(c,[.5,.5,.5]);
     }
   }else if(def.kind==='frame'||def.kind==='connector'){
-    for(const p of def.ports)port(p.center,p.axis,p.type,p.depth);
+    for(const p of def.ports)port(p.center,p.axis,p.type,p.depth,def.thinArm?[.5,.5,.25]:undefined);
     for(const c of def.bodyCells||[])body(c,[.5,.5,.5]);
   }else if(def.kind==='bush'){
     port([0,0,0],Z,'cross',def.length,[def.radius??.5,def.radius??.5,def.length/2]);out.cells.at(-1).bushRadius=def.radius??.5;

@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.97 preview (dual-bearing steering integration)
+# Technic Design Lab — v0.98 preview (independent rear-arm integration)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -1011,3 +1011,10 @@ The user prioritised converting an uploaded car photograph into an original LEGO
 - Source-linked nominal 71708 curved 2 × 3 liftarm adds a two-stud crank option; the conservative full-cell envelope intentionally overestimates its curved material. Short crank alternatives remain available. The bounded search screens up to 384 layouts per engine-bay hypothesis and reattaches body modules for up to eight best-travel neutral finalists; this is not global optimisation.
 - Independent 3D motion sliders, neutral nine-angle review and exact reconstructable JSON parts/connection export include brace contacts, kingpin separation and withheld body dependencies. Previous v0.96 alternatives remain unchanged and selectable. Improved sweep can trade off body-module retention; invalid layouts are withheld.
 - Two kingpin bores are not two wheel-axle bores. No measured strength, suspension travel, Ackermann geometry, rack actuation, assembly sequence, retention, or physical buildability is certified. See [the roadmap](docs/generative-engine-roadmap.md#v097--dual-bearing-steering-and-longer-crank-search-implemented) and run `node car-reinforced-steering.test.cjs`.
+
+### v0.98 — Independent rear wheel articulation
+
+- Generate original retained trailing/leading wheel-arm alternatives using source-linked half-thick 11478 liftarms, keyed pivot axles, round wheel bearings and exact wheel collar stacks. Keep the complete original front mounting and stationary chassis. Search twelve layouts per engine-bay hypothesis; only allow a rear-track adjustment within the existing reference tolerance.
+- Screen independent rear motion against stationary parts and non-rear reserved bays. Disjoint lateral envelopes permit simultaneous left/right articulation; bound the continuous nominal envelope against obstacles, with at least 0.25 studs each of bump and droop and a ±20° search cap. Reattach body modules only if they keep their exact fixed contacts and do not reduce accepted travel.
+- Search independently pinned right-angle liftarm or 5 × 7 frame towers on real vacant stationary bores. Review prospective upper/lower shock eyes over the accepted travel, including the full planar span range and lateral offset. A tower is **not** a fitted spring. The extended eye span of 73129 is source-linked, but compression endpoint, preload, axial attachment hardware and shock clearance remain unverified.
+- Independent left/right motion sliders, neutral nine-angle comparison and reaudited exact JSON placement/BOM/contacts/motion export. Prior stationary and steering studies remain selectable. These are **unsprung articulation studies**, not working suspension, measured road travel, structural strength, rolling, combined steer-and-bump, assembly access or physically certified models. See [engineering roadmap](docs/generative-engine-roadmap.md#v098--independent-rear-wheel-articulation-implemented). Run `node car-suspension-integration.test.cjs`. BrickLink purchasing and production remain on hold.

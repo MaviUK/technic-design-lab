@@ -238,7 +238,7 @@
        for(let i=1;i<profile.length-1;i++){const pts=[profile[0],profile[i],profile[i+1]];tri(...pts.map(([y,z])=>[a,y,z]));tri(...pts.slice().reverse().map(([y,z])=>[b,y,z]));}
      }
    }else if(def.kind==='connector'){
-     for(const p of def.ports)ring(p.center[0],square,t=>circle(t,p.type==='cross'?crossRadius(t,.30):.30),.5,{cy:p.center[1],cz:p.center[2],direction:p.axis});
+     for(const p of def.ports)ring(p.center[0],square,t=>circle(t,p.type==='cross'?crossRadius(t,.30):.30),def.thinArm?.25:.5,{cy:p.center[1],cz:p.center[2],direction:p.axis});
      // The connection envelope includes the curved infill as full cells.
      for(const c of def.bodyCells||[])box(c,[.5,.5,.5]);
    }else if(def.kind==='frame'){
