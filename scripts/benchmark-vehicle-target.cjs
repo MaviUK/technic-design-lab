@@ -90,6 +90,8 @@ for(const [i,c] of (legacy.suspensionStudy?.candidates||[]).filter(c=>c.installe
  for(const h of output.hinges){const mates=output.validation.mates.filter(m=>m.shaft===h.hinge);assert.equal(mates.filter(m=>m.type==='keyed').length,4);assert.equal(mates.filter(m=>m.type==='free-rotation').length,1);}
  for(const t of output.towers)for(const p of t.pins){const mates=output.validation.mates.filter(m=>m.shaft===p.pin&&m.friction&&m.type==='pin-joint');assert.equal(mates.length,2);assert(mates.some(m=>m.host===p.host&&m.port===p.port));assert(mates.some(m=>m.host===t.tower&&m.port===p.towerPort));}
  assert(output.remainingZones?.filter(z=>z.id.startsWith('rear-suspension-')).every(z=>z.status==='reserved-for-rear-motion'));
+ const source=legacy.mechanicalStudy.candidates.find(q=>q.id===output.sourceCandidateId);
+ for(const z of source.consumedBays.filter(z=>z.id==='steering'||z.id.startsWith('front-suspension-')))assert.equal(output.remainingZones.find(q=>q.id===z.id).status,'occupied-by-wheel-support');
  const neutralHash=hash(output.placements),bomHash=hash(output.bom);
  const find=e=>[...(e?.type==='range'&&e.oninput?[e]:[]),...(e?.children||[]).flatMap(find)],sliders=find(q('car-photo-review')),at=steeringExports.length+reinforcedExports.length+i*2,left=sliders[at],right=sliders[at+1];
  assert(left&&right,'Both independent rear-arm sliders reachable');left.value=String(c.motion.sides.left.maxDegrees);left.oninput();const leftHash=hash(animated);assert(leftHash!==neutralHash);right.value=String(c.motion.sides.right.minDegrees);right.oninput();assert(animated&&hash(animated)!==leftHash&&hash(scene)===neutralHash);q('car-frame-save').onclick();assert.equal(hash(output.placements),neutralHash);assert.equal(hash(output.bom),bomHash);

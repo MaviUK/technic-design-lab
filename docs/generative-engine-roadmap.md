@@ -344,3 +344,13 @@ All five accepted alternatives have four stationary kingpin bore contacts; the l
 - Separate independent rear motion and nine fixed neutral view renders. Existing parts, frame, body, optimisation, wheel and steering paths remain available. The unit suite exercises synthetic van, reversed hatchback, incomplete-reference and wide-wheel fixtures, interior swept obstacles, independent moving groups, exact neutral contacts, preserved front mounts, no spring claim and invalid export/pose rejection.
 
 **Next:** verify real compressed/extended shock data and compatible mounting hardware, search and validate spring-containing candidates including their swept envelopes, then combine steer and rear articulation without invalidating the fixed chassis. Do not treat the existing thin single arms, retention, bearings or travel as tested load-bearing performance; physical prototype, assembly/retention/access and rolling tests remain essential. BrickLink purchasing stays on hold.
+
+### Private rear-articulation regression
+
+| Reference / wheels | Front engine-bay candidate | Rear engine-bay candidate | Wheel articulation |
+|---|---|---|---|
+| White GT350 / 56 mm | 101 pieces, 7 retained modules; no elevated tower | 89 pieces, 5 retained modules; no elevated tower | ±20°, ±0.684 studs (5.47 mm) |
+| Olive fastback / 56 mm | Withheld — arm and collar packaging | Withheld — arm and collar packaging | Not established |
+| Olive fastback / 81.6 mm | 145 pieces, 8 modules, two pinned towers | 145 pieces, 8 modules, two pinned towers | ±20°, ±0.684 studs (5.47 mm) |
+
+Both larger olive designs require a 0.25-stud outward shift at each rear wheel (4 mm total track increase), within the existing reference allowance. Both have eight exact tower pin-end contacts; the prospective planar eye span ranges 3.8086–4.4696 studs (0.6611 studs required stroke), with 2.25 studs lateral offset still to resolve. The nominal rear arms are unsprung. No physical travel, strength or completed mechanism is certified. All three prior v0.97 assembly/inventory hashes and prior study outputs were identical on the three replays; only the expanded part portfolio metadata and elapsed time changed. Private images and raw traces are not committed.

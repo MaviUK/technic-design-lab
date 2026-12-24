@@ -113,7 +113,8 @@
      placements=M.validate(trial);validation=check;motion=next;retained.push(module.id);
    }
    const consumed=zoneList(c).filter(isRear).map(z=>({id:z.id,partIds:placements.filter(p=>newIds.has(p.id)).map(C.place).filter(p=>cells(p).some(cell=>C.cellOverlap(cell,{box:z.box}))).map(p=>p.id)})).filter(z=>z.partIds.length);
-   const remainingZones=zoneList(c).map(z=>isRear(z)?{...z,status:'reserved-for-rear-motion'}:z);
+   const occupied=placements.map(C.place),remainingZones=zoneList(c).map(z=>isRear(z)?{...z,status:'reserved-for-rear-motion'}:
+     c.summary.consumedBays.some(b=>b.id===z.id&&b.partIds.some(id=>occupied.some(p=>p.id===id&&cells(p).some(cell=>C.cellOverlap(cell,{box:z.box})))))?{...z,status:'occupied-by-wheel-support'}:z);
    return {ok:true,remainingZones,placements,validation,motion,kin,supports,mounts:[...b.front,...mounts],removed:b.removed,retained,withheld,consumed,expected,towers,towerFailures};
  }
  // Search real free transverse ports; report a two-eye damper proposal only

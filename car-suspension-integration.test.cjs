@@ -22,6 +22,7 @@ for(const settings of [{type:'van'},{type:'hatchback',frontEnd:'right'},{top:fal
   eq(S.pose(c,{left:0,right:0}),c.placements);
   for(const g of ['left','right']){const o=g==='left'?'right':'left',r=e.motion.sides[g],angle=r.maxDegrees;assert(r.bumpStuds>=.25&&r.droopStuds<=-.25);const moved=S.pose(c,{[g]:angle,[o]:0}),wheel=e.mounts.find(m=>m.role==='rear'&&m.sign===(g==='left'?-1:1));assert(near(moved.find(p=>p.id===wheel.tyreId).position,Motion.point(at(wheel.tyreId).position,e.kinematics.pivots[g],angle*Math.PI/180)));for(const p of moved.filter(p=>e.kinematics.groups[p.id]!==g))eq(p,at(p.id));assert.throws(()=>S.pose(c,{[g]:r.maxDegrees+1}),/outside/);}
   assert.equal(e.shockReview.status,'not-installed');assert.equal(e.shockReview.verifiedCompressedEyeSpanStuds,null);assert(e.remainingZones.filter(z=>z.id.startsWith('rear-suspension-')).every(z=>z.status==='reserved-for-rear-motion'));
+  for(const z of old.remainingZones.filter(z=>z.id==='steering'||z.id.startsWith('front-suspension-')))assert.equal(e.remainingZones.find(q=>q.id===z.id).status,z.status);
   assert(!e.physicalFitCertified&&!e.buildabilityPromoted&&!e.completedVehicle);
   const ps=c.placements;c.placements=ps.slice(0,-1);assert.throws(()=>S.exportStudy(s,c.id),/changed/);c.placements=ps;
   const cfg=c.config.trackShift;c.config.trackShift=.5;assert.throws(()=>S.exportStudy(s,c.id),/Choose/);c.config.trackShift=cfg;
