@@ -138,8 +138,8 @@
    }
    return best[n];
  }
- function frame(target,plan,pkg,type,start,end,width,screen,railCache){
-   const railY=pkg.railYStuds,z=(width-1)/2,[a,b]=plan.dimensions.axlesStuds,
+ function frame(target,plan,pkg,type,start,end,width,screen,railCache,mount=null){
+   const railY=mount?.railY??pkg.railYStuds,z=(width-1)/2,[a,b]=mount?.axles??plan.dimensions.axlesStuds,
      get=(s,e,zs,tag,avoid)=>{const key=[s,e,zs.join('/'),tag,avoid.join('/')].join(':');if(!railCache.has(key))railCache.set(key,railPath(s,e,railY,zs,tag,screen,avoid));return railCache.get(key);};
    const spineStart=Math.ceil(a+2.5),spineEnd=Math.floor(b-2.5),
      crossParts=(x,spineHit)=>[part('cross-'+x,beams[width],[x,railY+1,-z],Z),...[-z,z,...(spineHit?[0]:[])].map((v,i)=>part('cross-pin-'+x+'-'+i,'2780',[x,railY+.5,v]))];
@@ -153,13 +153,14 @@
    }
    let rails=null,spine=null,reservedAnchors=null;
    for(const pair of pairs){
-     const r=get(start,end,[-z,z],'rail-outer',pair);if(!r)continue;
+     const r=get(start,end,[-z,z],'rail-outer',[...pair,...(mount?.anchorXs??[])]);if(!r)continue;
      const s=type==='spine'?get(spineStart,spineEnd,[0],'rail-spine',pair):null;if(type==='spine'&&!s)continue;
      rails=r;spine=s;reservedAnchors=pair;break;
    }
    if(!rails)return null;
    const crosses=[];
    for(let x=start;x<=end;x++){
+     if(mount&&mount.axles.some(a=>Math.abs(x-a)<=mount.span))continue;
      if(rails.seams.some(s=>x>=s-2&&x<=s+2)||spine?.seams.some(s=>x>=s-2&&x<=s+2))continue;
      const spineHit=!!spine&&x>=spineStart&&x<=spineEnd,parts=crossParts(x,spineHit);
      if(parts.every(screen.clear))crosses.push({x,parts,spineHit});
@@ -204,6 +205,24 @@
    const eligible=candidates.filter(c=>c.summary.status==='nominal-packaged-frame'),preferred=eligible.slice().sort((a,b)=>b.summary.bodyMountSiteCount-a.summary.bodyMountSiteCount||b.summary.spineAttachments-a.summary.spineAttachments||a.summary.parts-b.summary.parts||a.id.localeCompare(b.id))[0];
    return {schema:'technic-vehicle-packaging-v1',target,packages,candidates,preferredId:preferred?.id??null,summary:{schema:'technic-vehicle-packaging-v1',status:preferred?'nominal-package-candidates':'package-withheld',depthEvidenceAdequate:depthReady,preferredId:preferred?.id??null,packages:packages.map(p=>({id:p.id,enginePosition:p.enginePosition,deckTopStuds:p.deckTopStuds,cabinBasis:p.cabinBasis,zones:p.zones,overlaps:p.overlaps,complete:p.complete,physicalFitCertified:false})),candidates:candidates.map(c=>c.summary),policy,scope,physicalFitCertified:false}};
  }
+ // Wheel-aware alternate frame. Relocate rail plane and reserve the precise
+ // four/eight bolt locations before choosing segments and crossmembers.
+ // A returned frame is still an unmounted, independently audited bare frame.
+ function wheelFrame(study,plan,pkg,mount){
+   const {axles,width,railY,span,anchorXs}=mount;
+   if(![5,7,11,13,15].includes(width)||!Number.isInteger(railY*2)||axles.length!==2||axles.some(x=>!Number.isInteger(x*2))||!Number.isInteger(axles[1]-axles[0]))return null;
+   const target=study.target,L=plan.dimensions.lengthStuds,frac=axles[0]-Math.floor(axles[0]),screen=screening(target,pkg),cache=new Map();
+   let tries=0;
+   // Keep rails on the same longitudinal pitch as the actual bearing frame.
+   for(const [left,right] of [[0,0],[1,0],[0,1],[1,1],[2,0],[0,2],[2,1],[1,2],[2,2],[3,0],[0,3],[3,3]]){
+     const start=Math.max(1+frac,axles[0]-span-2+left),end=Math.min(Math.floor(L-2-frac)+frac,axles[1]+span+2-right);
+     if(start>axles[0]-span||end<axles[1]+span)continue;
+     tries++;
+     const f=frame(target,plan,pkg,'ladder',start,end,width,screen,cache,mount);
+     if(f)return {...f,tries};
+   }
+   return null;
+ }
  function exportFrame(study,id){
    const c=study.candidates.find(c=>c.id===id),pkg=c&&study.packages.find(p=>p.id===c.packageId);
    if(!pkg||!c.placements.length)throw Error('Choose a generated nominal bare frame.');
@@ -222,5 +241,5 @@
    }
    groups.push({colour:[1,.65,.16],lines:wheelLines});return groups;
  }
- return Object.freeze({generate,audit,guides,exportFrame,hullBox,policy});
+ return Object.freeze({generate,audit,guides,exportFrame,hullBox,wheelFrame,policy});
 });

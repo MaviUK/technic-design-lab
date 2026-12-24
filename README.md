@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.94 preview (automatic design optimisation)
+# Technic Design Lab — v0.95 preview (coordinated wheel and body integration)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -986,3 +986,12 @@ The user prioritised converting an uploaded car photograph into an original LEGO
 - New independent optimised study choices in 3D and the nine-angle gallery; the report displays before/after weighted and all-view metrics, source confidence, regional gaps, accepted/attempted repairs and search budget. Exact re-audited BOM/placements and search trace export separately.
 - Both Mustang sheets at three scales/settings, as well as synthetic van/hatchback shapes, exercise the original-preserving optimiser. See [the roadmap](docs/generative-engine-roadmap.md#v094--bounded-automatic-design-optimisation-implemented). Run `node car-design-optimiser.test.cjs` or the full Netlify suite.
 - The output remains skeletal, wheel/mechanism reservations are not installed parts, oblique masks are approximate, the search is bounded and synchronous, and no physical fit/strength/function/assembly access is certified. The existing model is never silently replaced. BrickLink purchasing remains on hold.
+
+
+### v0.95 — Coordinated wheel and body integration
+
+- A distinct mechanical-first generation path reuses the fixed dimensional target and package constraints. It searches pinned 5 × 7 bearing frames as actual longitudinal rail ends or as mounted supports on a re-planned ladder. Larger supported widths can host two separated round bores per independent stub axle.
+- Four actual, supported rim/tyre pairs, keyed axles, inboard/outboard bushes and spacers must pass exact bore/contact, collision, connectivity, and nominal collar-stack checks; tyre centers are bounded to the target and both reference and installed static arch reservations remain protected. Occupied steering, differential and suspension bays are identified explicitly, and a transmission corridor can be shortened around actual frame ends without consuming engine or seat bays.
+- The existing connected body generator grows new mirrored, braced or bridge modules from unoccupied ports on the mounted chassis, not from a misplaced previous body. Extra parts must preserve every original mechanical mate and pass exact pinned contact, sampled hull and space audits. A valid bare chassis remains available when the stricter body-growth gate is not met.
+- New mounted study choices appear in the 3D and nine-angle comparison selectors with a separately audited JSON inventory, actual placements, connection contacts, body-module dependencies, occupied/reallocated bays and static arch geometry. Existing legacy, bare-frame, v0.92, v0.93 and v0.94 results are preserved.
+- See [the roadmap](docs/generative-engine-roadmap.md#v095--coordinated-wheel-bearing-and-body-integration-implemented) and run `node car-mechanical-integration.test.cjs`. A supported body study is still skeletal; round bores and keying are nominal, not tested running clearance or retention. No steering, suspension, drive, transmission, load capacity, assembly access or physical buildability is certified. BrickLink purchasing remains on hold.

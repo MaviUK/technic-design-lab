@@ -261,11 +261,12 @@
      return quick;
    };
  }
- function search(target,pkg,base,modespec,seed=null){
-   const sample=sampler(target,pkg),clear=screening(target,pkg),stats={proposals:0,fullAudits:0,screenRejected:0,repair:null},initial=metric(target,base.placements),
-     max=policy.maxModulesPerCandidate;
+ function search(target,pkg,base,modespec,seed=null,options={}){
+   const verify=options.verify??(p=>P.audit(target,pkg,p)),measure=options.measure??(p=>metric(target,p)),
+     sample=sampler(target,pkg),clear=screening(target,pkg),stats={proposals:0,fullAudits:0,screenRejected:0,repair:null},initial=measure(base.placements),
+     max=options.maxModules??policy.maxModulesPerCandidate;
    function state(modules){
-     const placements=[...base.placements,...modules.flatMap(m=>m.added)],audit=P.audit(target,pkg,placements),placed=placements.map(C.place);
+     const placements=[...base.placements,...modules.flatMap(m=>m.added)],audit=verify(placements),placed=placements.map(C.place);
      if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))throw Error('Body search state failed its independent nominal audit.');
      return {modules,placements,audit,placed,coverage:sample.samples(placed)};
    }
@@ -273,7 +274,7 @@
    function step(current,mode,avoid=new Set()){
      const quick=pool(current,mode,avoid);
      for(const q of quick.slice(0,policy.maxAuditsPerStep)){
-       stats.fullAudits++;const placements=[...current.placements,...q.m.added],audit=P.audit(target,pkg,placements);
+       stats.fullAudits++;const placements=[...current.placements,...q.m.added],audit=verify(placements);
        if(!audit.ok||!exact(audit.validation,q.m.expected))continue;
        return {placements,audit,modules:[...current.modules,q.m],placed:[...current.placed,...q.parts],coverage:merge(current.coverage,q.samples)};
      }
@@ -281,7 +282,7 @@
    }
    let current=state(seed?[seed]:[]);
    for(let i=current.modules.length;i<max;i++){const next=step(current,modespec);if(!next)break;current=next;}
-   let review=metric(target,current.placements),beforeRepair=score(review);
+   let review=measure(current.placements),beforeRepair=score(review);
    // Bounded dependency-aware removal and replacement. A branch and all
    // descendants are removed together. Rebuild from the remaining assembly;
    // accept only a strict global score improvement, never an appended patch.
@@ -301,7 +302,7 @@
          const avoid=new Set(current.modules.filter(m=>choice.remove.has(m.id)).map(m=>m.added.map(signature).sort().join(';')));
          let trial=state(choice.retained);
          for(let i=0;i<choice.remove.size;i++){const next=step(trial,other,avoid);if(!next)break;trial=next;}
-         const r=metric(target,trial.placements),after=score(r),accepted=trial.modules.length>=policy.minimumModules&&after>beforeRepair+.05&&Object.keys(review.projections).every(k=>r.projections[k].intersectionOverUnionPercent+0.5>=review.projections[k].intersectionOverUnionPercent);
+         const r=measure(trial.placements),after=score(r),accepted=trial.modules.length>=policy.minimumModules&&after>beforeRepair+.05&&Object.keys(review.projections).every(k=>r.projections[k].intersectionOverUnionPercent+0.5>=review.projections[k].intersectionOverUnionPercent);
          const attempt={removedModules:[...choice.remove],replacementModules:trial.modules.filter(m=>!choice.retained.includes(m)).map(m=>m.id),beforeScore:beforeRepair,trialScore:after,accepted:false};
          attempts.push(attempt);
          if(accepted&&(!winner||after>winner.attempt.trialScore))winner={trial,r,attempt};
@@ -421,10 +422,9 @@
    const best=candidates.filter(c=>c.summary.status==='nominal-multi-module-study').sort((a,b)=>b.summary.score-a.summary.score||a.summary.parts-b.summary.parts||a.id.localeCompare(b.id))[0];
    return {schema,packageStudy:study,candidates,preferredId:best?.id??null,summary:{schema,status:best?'nominal-body-studies':'body-preference-withheld',preferredId:best?.id??null,candidates:candidates.map(c=>c.summary),policy,scope,physicalFitCertified:false,completedBody:false}};
  }
- function exportStudy(study,id){
-   const c=study.candidates.find(c=>c.id===id);if(!c?.placements.length)throw Error('Choose a generated body study.');
-   const {target}=study.packageStudy,baseRecord=study.packageStudy.candidates.find(b=>b.id===c.summary.baseFrameId),pkg=baseRecord&&study.packageStudy.packages.find(p=>p.id===baseRecord.packageId);
-   if(!baseRecord||!pkg||c.base?.id!==baseRecord.id||c.pkg?.id!==pkg.id||!pkg.complete||JSON.stringify(M.validate(c.base.placements))!==JSON.stringify(M.validate(baseRecord.placements)))throw Error('Body study base or package changed.');
+ // Shared exact module identity, mirror, pin and dependency audit used by
+ // the original body export and the independently mounted wheel study.
+ function verifyModules(baseRecord,c){
    const base=baseRecord.placements,all=M.validate(c.placements),modules=c.modules,graph=dependencies(modules,base),expected=modules.flatMap(m=>m.expected);
    if(JSON.stringify(all)!==JSON.stringify(M.validate([...base,...modules.flatMap(m=>m.added)])))throw Error('Body study placements changed.');
    const supportIds=new Set(I.find('body-support').map(e=>e.id)),pinIds=new Set(),hostPorts=new Set(),componentPorts=new Set();
@@ -443,9 +443,31 @@
        pinIds.add(e.pin);hostPorts.add(h);componentPorts.add(q);
      }
    }
+   return {all,modules,graph,expected};
+ }
+ // Grow new body structure around an already-audited mechanical base.
+ // The caller supplies the strict full-assembly check; the normal package
+ // audit and the normal v0.92/v0.94 result paths remain unchanged.
+ function growMounted(target,pkg,base,verify,modeId,maxModules){
+   if(!Number.isInteger(maxModules)||maxModules<1||maxModules>policy.maxModulesPerCandidate)throw Error('Invalid mounted body budget.');
+   cachedTemplates??=templateCatalog();
+   const mode=modes.find(m=>m.id===modeId)||modes[1],measure=p=>metric(target,p.filter(q=>!q.id.startsWith('wheel-stack-'))),
+     s=search(target,pkg,base,mode,null,{verify,measure,maxModules});
+   return {base,placements:s.placements,modules:s.modules,graph:s.graph,review:s.metric,baseline:s.baseMetric,score:s.score,baselineScore:s.baselineScore,improvedThirds:s.exteriorThirds,search:s.stats};
+ }
+ function verifyMounted(target,base,c,verify){
+   const {all,modules,graph,expected}=verifyModules(base,c),a=verify(all);
+   if(!a.ok||!exact(a.validation,expected))throw Error('Mounted body failed its exact attachment and clearance audit.');
+   return {placements:all,validation:a.validation,bom:a.bom,modules:modules.map(m=>({id:m.id,kind:m.kind,partId:m.partId,family:m.family,partIds:m.added.map(p=>p.id),attachments:m.expected})),dependencies:graph,review:metric(target,all.filter(q=>!q.id.startsWith('wheel-stack-')))};
+ }
+ function exportStudy(study,id){
+   const c=study.candidates.find(c=>c.id===id);if(!c?.placements.length)throw Error('Choose a generated body study.');
+   const {target}=study.packageStudy,baseRecord=study.packageStudy.candidates.find(b=>b.id===c.summary.baseFrameId),pkg=baseRecord&&study.packageStudy.packages.find(p=>p.id===baseRecord.packageId);
+   if(!baseRecord||!pkg||c.base?.id!==baseRecord.id||c.pkg?.id!==pkg.id||!pkg.complete||JSON.stringify(M.validate(c.base.placements))!==JSON.stringify(M.validate(baseRecord.placements)))throw Error('Body study base or package changed.');
+   const {all,modules,graph,expected}=verifyModules(baseRecord,c);
    const audit=P.audit(target,pkg,all);
    if(!audit.ok||!exact(audit.validation,expected))throw Error('Body study no longer passes nominal attachment and clearance audit.');
    return {schema:'technic-coordinated-body-study-v1',candidateId:id,baseFrameId:baseRecord.id,packageId:pkg.id,dimensions:target.dimensions,placements:all,bom:audit.bom,moduleBom:M.bom(modules.flatMap(m=>m.added)),modules:modules.map(m=>({id:m.id,kind:m.kind,partId:m.partId,family:m.family,partIds:m.added.map(p=>p.id),attachments:m.expected})),dependencies:graph,validation:audit.validation,review:metric(target,all),physicalFitCertified:false,buildabilityPromoted:false,completedBody:false,scope};
  }
- return Object.freeze({generate,exportStudy,refine,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({generate,exportStudy,refine,growMounted,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });
