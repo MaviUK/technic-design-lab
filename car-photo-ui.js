@@ -1,10 +1,10 @@
 /* Local photo intake and original editable compact vehicle concept. */
 (function(root){
  'use strict';
- const Core=root.TechnicCarPhoto,Body=root.TechnicCarBodywork,Scale=root.TechnicCarScale,Mount=root.TechnicCarMount,ScaleBody=root.TechnicCarScaleBodywork,Upper=root.TechnicCarUpper,Panels=root.TechnicCarPanels,Accuracy=root.TechnicCarAccuracy,Features=root.TechnicCarFeatures,FeatureBody=root.TechnicCarFeatureBody,Cabin=root.TechnicCarCabin,RoofSkin=root.TechnicCarRoofSkin,Surround=root.TechnicCarSurround,Fascia=root.TechnicCarFascia,ExteriorSkin=root.TechnicCarExteriorSkin,Glazing=root.TechnicCarGlazing,EndGlazing=root.TechnicCarEndGlazing,PaintReference=root.TechnicCarPaint,Shape=root.TechnicCarShapeReview,Target=root.TechnicVehicleTarget,Hypotheses=root.TechnicCarHypotheses,Packaging=root.TechnicCarPackaging,Selection=root.TechnicCarSelection;if(!Core)return;
+ const Core=root.TechnicCarPhoto,Body=root.TechnicCarBodywork,Scale=root.TechnicCarScale,Mount=root.TechnicCarMount,ScaleBody=root.TechnicCarScaleBodywork,Upper=root.TechnicCarUpper,Panels=root.TechnicCarPanels,Accuracy=root.TechnicCarAccuracy,Features=root.TechnicCarFeatures,FeatureBody=root.TechnicCarFeatureBody,Cabin=root.TechnicCarCabin,RoofSkin=root.TechnicCarRoofSkin,Surround=root.TechnicCarSurround,Fascia=root.TechnicCarFascia,ExteriorSkin=root.TechnicCarExteriorSkin,Glazing=root.TechnicCarGlazing,EndGlazing=root.TechnicCarEndGlazing,PaintReference=root.TechnicCarPaint,Shape=root.TechnicCarShapeReview,Target=root.TechnicVehicleTarget,Hypotheses=root.TechnicCarHypotheses,Packaging=root.TechnicCarPackaging,Selection=root.TechnicCarSelection,CoordinatedBody=root.TechnicCoordinatedBody;if(!Core)return;
  const q=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const file=q('car-photo-file'),image=q('car-photo-source'),model=q('car-photo-model'),status=q('car-photo-status'),metrics=q('car-photo-metrics'),report=q('car-photo-review'),generate=q('car-photo-generate'),open=q('car-photo-open'),save=q('car-photo-save'),left=q('car-wheel-left'),right=q('car-wheel-right'),diameter=q('car-wheel-diameter'),bodyWidth=q('car-body-width'),colour=q('car-body-colour'),tolerance=q('car-photo-tolerance');
- let pixels=null,profile=null,concept=null,revision=0,renderer=null,manual=false,mark=null,sideBasis='uploaded-photo',referenceReview=null,referencePaint=null,featureEnds=null,vehicleTarget=null,targetError=null,shapeStudy=null,shapeError=null,packageStudy=null,packageError=null,partStudy=null,partError=null;
+ let pixels=null,profile=null,concept=null,revision=0,renderer=null,manual=false,mark=null,sideBasis='uploaded-photo',referenceReview=null,referencePaint=null,featureEnds=null,vehicleTarget=null,targetError=null,shapeStudy=null,shapeError=null,packageStudy=null,packageError=null,partStudy=null,partError=null,wholeBodyStudy=null,wholeBodyError=null;
  const scaleMode=q('car-scale-mode'),actualLength=q('car-actual-length'),actualWidth=q('car-actual-width'),guideToggle=q('car-guide-toggle'),mountStyle=q('car-mount-style'),scaleBodyStyle=q('car-scale-bodywork-style'),hullToggle=q('car-hull-toggle'),shapeSelect=q('car-shape-choice'),frameSave=q('car-frame-save');
  const large=()=>!!Scale&&scaleMode.value!==''&&scaleMode.value!=='compact',scaleConcept=()=>concept?.schema==='technic-car-scale-layout-v1';
  const mounted=()=>concept?.mount?.status==='nominal-mounted',currentGuides=c=>[...(Mount?.guides(c)||Scale.guides(c)),...(c.cabinBodywork?.plan?.regions?.length?(Cabin?.guides(c)||[]):(Upper?.guides(c)||[])),...(hullToggle.checked&&vehicleTarget?[Target.guides(vehicleTarget,c.mount?.groundPlaneStuds??0)]:[])];
@@ -16,7 +16,7 @@
  const rgbHex=c=>'#'+c.map(x=>x.toString(16).padStart(2,'0')).join(''),rgbArray=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
  const W=()=>({leftX:left.value===''?NaN:Number(left.value),rightX:right.value===''?NaN:Number(right.value),diameter:diameter.value===''?NaN:Number(diameter.value),method:manual?'user-corrected wheel landmarks':profile?.wheels?.method||'bottom-contour estimate'});
  function controls(){layoutControls();generate.disabled=!profile||blocked();open.disabled=save.disabled=!concept||blocked();q('car-mark-wheels').disabled=!profile;q('car-photo-reanalyse').disabled=!pixels;for(const r of Object.values(refs)){r.file.disabled=!profile;r.clear.disabled=r.state==='empty';}reverse.disabled=refs.top.state!=='ready';}
- function discard(){concept=null;vehicleTarget=null;targetError=null;shapeStudy=null;shapeError=null;packageStudy=null;packageError=null;partStudy=null;partError=null;frameSave.classList.add('hidden');frameSave.disabled=true;shapeSelect.value='parts';shapeSelect.replaceChildren(shapeOption('parts','LEGO parts'));q('car-shape-key').classList.add('hidden');hullToggle.disabled=guideToggle.disabled=false;hullToggle.checked=false;q('car-hull-key').classList.add('hidden');metrics.replaceChildren();report.replaceChildren();renderer?.setScene([],null,()=>[.5,.5,.5]);q('car-model-empty').classList.remove('hidden');q('car-guide-key').classList.add('hidden');for(const r of Object.values(refs))paintRef(r);controls();}
+ function discard(){concept=null;vehicleTarget=null;targetError=null;shapeStudy=null;shapeError=null;packageStudy=null;packageError=null;partStudy=null;partError=null;wholeBodyStudy=null;wholeBodyError=null;frameSave.classList.add('hidden');frameSave.disabled=true;shapeSelect.value='parts';shapeSelect.replaceChildren(shapeOption('parts','LEGO parts'));q('car-shape-key').classList.add('hidden');hullToggle.disabled=guideToggle.disabled=false;hullToggle.checked=false;q('car-hull-key').classList.add('hidden');metrics.replaceChildren();report.replaceChildren();renderer?.setScene([],null,()=>[.5,.5,.5]);q('car-model-empty').classList.remove('hidden');q('car-guide-key').classList.add('hidden');for(const r of Object.values(refs))paintRef(r);controls();}
  async function localPixels(f){
    if(!/^image\/(jpeg|png|webp|avif|gif|bmp)$/i.test(f.type)||f.size>15*1024*1024)throw Error('Choose a JPEG, PNG, WebP or other supported raster image up to 15 MB.');
    const url=URL.createObjectURL(f);
@@ -251,17 +251,19 @@
    for(const c of shapeStudy?.candidates||[])opts.push(shapeOption(c.id,c.label+(c.id===shapeStudy.conditionalPreviewId?' — upper body review only':c.id===shapeStudy.selectedId&&c.id!=='visual-hull'?' — preferred geometry':c.id!=='visual-hull'&&!c.summary.review.eligible?' — full target gate failed':'')));
    for(const c of packageStudy?.candidates||[])opts.push(shapeOption('frame:'+c.id,'Chassis · '+c.label+(c.summary.status==='nominal-packaged-frame'?' — package candidate':c.placements.length?' — incomplete/provisional':' — withheld')));
    for(const c of partStudy?.candidates||[])opts.push(shapeOption('part:'+c.id,'Attachment · '+c.label+(c.summary.status==='nominal-attachment-candidate'?' — nominal candidate':c.placements.length?' — provisional':' — withheld')));
+   for(const c of wholeBodyStudy?.candidates||[])opts.push(shapeOption('body:'+c.id,'Body study · '+c.label+(c.summary.status==='nominal-multi-module-study'?' — nominal candidate':c.placements.length?' — partial':' — withheld')));
    shapeSelect.replaceChildren(...opts);shapeSelect.value='parts';q('car-shape-key').classList.remove('hidden');
  }
  shapeSelect.onchange=()=>{
-   if(!renderer||!scaleConcept()||(!shapeStudy&&!packageStudy&&!partStudy))return;
-   const choice=shapeStudy?.candidates.find(c=>c.id===shapeSelect.value),frame=packageStudy?.candidates.find(c=>'frame:'+c.id===shapeSelect.value),component=partStudy?.candidates.find(c=>'part:'+c.id===shapeSelect.value),ground=concept.mount?.groundPlaneStuds??0;
-   const active=component||frame;frameSave.classList.toggle('hidden',!active?.placements.length);frameSave.disabled=!active?.placements.length;frameSave.textContent=component?'Download attachment study':'Download frame study';
-   if(component){renderer.setScene(component.placements,null,p=>p.id.startsWith('select-body-')?[.16,.74,.72]:p.id.startsWith('select-pin-')?[.2,.48,.75]:[.65,.7,.72]);renderer.setReferenceLines?.(partStudy.base?Packaging.guides(packageStudy,partStudy.base.id):[]);}
+   if(!renderer||!scaleConcept()||(!shapeStudy&&!packageStudy&&!partStudy&&!wholeBodyStudy))return;
+   const choice=shapeStudy?.candidates.find(c=>c.id===shapeSelect.value),frame=packageStudy?.candidates.find(c=>'frame:'+c.id===shapeSelect.value),component=partStudy?.candidates.find(c=>'part:'+c.id===shapeSelect.value),bodyChoice=wholeBodyStudy?.candidates.find(c=>'body:'+c.id===shapeSelect.value),ground=concept.mount?.groundPlaneStuds??0;
+   const active=bodyChoice||component||frame;frameSave.classList.toggle('hidden',!active?.placements.length);frameSave.disabled=!active?.placements.length;frameSave.textContent=bodyChoice?'Download body study':component?'Download attachment study':'Download frame study';
+   if(bodyChoice){renderer.setScene(bodyChoice.placements,null,p=>p.id.startsWith('body-')?(p.part==='2780'?[.20,.46,.72]:rgbArray(colour.value).map(n=>n/255)):[.65,.70,.72]);renderer.setReferenceLines?.(bodyChoice.base?Packaging.guides(packageStudy,bodyChoice.base.id):[]);}
+   else if(component){renderer.setScene(component.placements,null,p=>p.id.startsWith('select-body-')?[.16,.74,.72]:p.id.startsWith('select-pin-')?[.2,.48,.75]:[.65,.7,.72]);renderer.setReferenceLines?.(partStudy.base?Packaging.guides(packageStudy,partStudy.base.id):[]);}
    else if(frame){renderer.setScene(frame.placements,null,p=>p.part==='2780'?[.32,.38,.46]:p.id.startsWith('rail-spine')?[.59,.38,.8]:[.65,.7,.72]);renderer.setReferenceLines?.(Packaging.guides(packageStudy,frame.id));}
    else if(choice){renderer.setScene([],null,()=>[.5,.5,.5]);renderer.setReferenceLines?.([Hypotheses.guides(shapeStudy,choice.id,ground)]);}
    else{shapeSelect.value='parts';renderer.setScene(concept.placements,null,p=>modelPaint(concept,p));renderer.setReferenceLines?.(guideToggle.checked?currentGuides(concept):hullToggle.checked&&vehicleTarget?[Target.guides(vehicleTarget,ground)]:[]);}
-   hullToggle.disabled=guideToggle.disabled=!!(choice||frame||component);renderer.fit();
+   hullToggle.disabled=guideToggle.disabled=!!(choice||frame||component||bodyChoice);renderer.fit();
  };
  hullToggle.onchange=guideToggle.onchange=()=>{if(scaleConcept()&&renderer&&shapeSelect.value==='parts'){renderer.setReferenceLines?.(guideToggle.checked?currentGuides(concept):hullToggle.checked&&vehicleTarget?[Target.guides(vehicleTarget,concept.mount?.groundPlaneStuds??0)]:[]);renderer.fit();}};
  function show(){
@@ -307,7 +309,22 @@
        for(const b of p.bayReview)detail.append(el('p',b.label+' — '+(b.fitIds.length?'Individual static-fit IDs: '+b.fitIds.join(', ')+'. ':'')+b.reason,'note'));
        detail.append(el('p',p.scope,'note'));report.append(detail);
      }else if(partError)report.append(el('p','Part selection unavailable: '+partError+' — existing model retained.','note'));
-     if(shapeStudy||packageStudy||partStudy)showShapeChoice();
+     if(wholeBodyStudy){
+       const b=wholeBodyStudy.summary,detail=el('details');concept.wholeBodyStudy=b;
+       detail.append(el('summary','Generative design engine · coordinated body search (v0.92)'),
+         el('p',b.preferredId?'Preferred exploratory body structure: '+b.candidates.find(c=>c.id===b.preferredId).label+'.':'No multi-module structure has passed all preference gates.','note'),
+         el('p','Choose a Body study view for competing connected structures on separate chassis candidates. Solid modelled supports use body preview paint, new pins are blue; wheel and mechanism outlines are reservations only. Download body study exports its own actual placements, exact BOM and attachment dependencies. The normal car model is unchanged.','note'));
+       const fmt=(m,k)=>m?.projections?.[k]?.intersectionOverUnionPercent==null?'unavailable':m.projections[k].intersectionOverUnionPercent+'%';
+       for(const c of b.candidates){
+         detail.append(el('strong',c.label));
+         if(!c.modules){detail.append(el('p',c.reason,'note'));continue;}
+         detail.append(el('p',c.modules+' connected modules ('+c.dependentModules+' depend on earlier modules), '+c.parts+' actual total pieces, '+c.pins+' exact seated new pins; '+c.nominalIssues+' nominal issues and '+c.reservationConflicts+' target or reservation conflicts. '+c.status+(c.reason?' — '+c.reason:''),'note'),
+           el('p','Estimated whole-assembly projection IoU: side '+fmt(c.baseline,'side')+' → '+fmt(c.review,'side')+'; overhead '+fmt(c.baseline,'overhead')+' → '+fmt(c.review,'overhead')+'; end '+fmt(c.baseline,'end')+' → '+fmt(c.review,'end')+'. Near exterior samples by third: '+c.exteriorCoverageByThird.map(z=>z.region+' '+z.percent+'%').join(', ')+'.','note'));
+         if(c.search.repair)detail.append(el('p','Dependency repair: '+c.search.repair.removedModules.length+' module(s) removed and '+c.search.repair.replacementModules.length+' trial replacement(s); '+(c.search.repair.accepted?'accepted':'retained original')+'.','note'));
+       }
+       detail.append(el('p',b.scope,'note'));report.append(detail);
+     }else if(wholeBodyError)report.append(el('p','Coordinated body search unavailable: '+wholeBodyError+' — existing model retained.','note'));
+     if(shapeStudy||packageStudy||partStudy||wholeBodyStudy)showShapeChoice();
      return;
    }
    const d=concept.dimensions,v=concept.validation;
@@ -347,6 +364,7 @@
        if(vehicleTarget&&Hypotheses)try{shapeStudy=Hypotheses.generate(vehicleTarget,plan);}catch(e){shapeError=e.message;}
        if(vehicleTarget&&Packaging)try{packageStudy=Packaging.generate(vehicleTarget,plan,shapeStudy);}catch(e){packageError=e.message;}
        if(packageStudy&&Selection)try{partStudy=Selection.generate(packageStudy);}catch(e){partError=e.message;}
+       if(packageStudy&&CoordinatedBody)try{wholeBodyStudy=CoordinatedBody.generate(packageStudy,partStudy);}catch(e){wholeBodyError=e.message;}
        concept=Scale.build(plan);
        if(Mount&&mountStyle.value!=='layout')concept=Mount.attach(concept);if(Upper&&mountStyle.value!=='layout'&&['full','panels'].includes(scaleBodyStyle.value)){if(Accuracy&&scaleBodyStyle.value==='panels'){const fixed=concept,prepared=Accuracy.prepare?.(fixed);concept=prepared?Accuracy.finish(prepared):Accuracy.assemble(fixed);if(Features&&FeatureBody&&mounted()){
        const useEnds=featureEnds&&refs.front.basis!=='uploaded-photo'&&refs.front.state==='ready'&&refs.front.pixels===featureEnds.primaryPixels;
@@ -387,7 +405,7 @@
  for(const input of [left,right,diameter,bodyWidth,colour,bodyStyle,frontEnd,scaleMode,actualLength,actualWidth,mountStyle,scaleBodyStyle])input.onchange=()=>{if([left,right,diameter].includes(input))manual=true;marking=false;mark=null;build();};
  q('car-photo-reanalyse').onclick=analyse;generate.onclick=build;
  open.onclick=()=>{if(!concept)return;if(!root.confirm(scaleConcept()?(mounted()?'Open the nominal scale model in the builder? Only actual part placements are transferred. Sampled paint is preview-only; photo and guides are omitted. Undo restores your previous assembly.':'Open only the connected liftarm base? The photo and wheel reference guides are not LEGO parts and will not be transferred. Undo restores your previous assembly.'):'Open this concept in the 3D builder? The current assembly can be restored with Undo. Preview paint is not assigned to catalogue colours.'))return;root.TechnicEditor.loadTechnique(concept.placements,concept.placements.map(p=>[p.id,modelPaint(concept,p)]));document.querySelector('[data-tab="editor"]').click();};
- frameSave.onclick=()=>{if(!packageStudy||frameSave.disabled)return;const a=partStudy?.candidates.find(c=>'part:'+c.id===shapeSelect.value),c=packageStudy.candidates.find(c=>'frame:'+c.id===shapeSelect.value);try{if(a)root.download('car-attachment-'+a.id+'.json',JSON.stringify(Selection.exportStudy(partStudy,a.id),null,2),'application/json');else if(c)root.download('car-frame-'+c.id+'.json',JSON.stringify(Packaging.exportFrame(packageStudy,c.id),null,2),'application/json');}catch(e){say(e.message,true);}};
+ frameSave.onclick=()=>{if(!packageStudy||frameSave.disabled)return;const b=wholeBodyStudy?.candidates.find(c=>'body:'+c.id===shapeSelect.value),a=partStudy?.candidates.find(c=>'part:'+c.id===shapeSelect.value),c=packageStudy.candidates.find(c=>'frame:'+c.id===shapeSelect.value);try{if(b)root.download('car-body-study-'+b.id+'.json',JSON.stringify(CoordinatedBody.exportStudy(wholeBodyStudy,b.id),null,2),'application/json');else if(a)root.download('car-attachment-'+a.id+'.json',JSON.stringify(Selection.exportStudy(partStudy,a.id),null,2),'application/json');else if(c)root.download('car-frame-'+c.id+'.json',JSON.stringify(Packaging.exportFrame(packageStudy,c.id),null,2),'application/json');}catch(e){say(e.message,true);}};
  save.onclick=()=>{if(concept)root.download(scaleConcept()?'car-scale-layout.json':'car-photo-brick-concept.json',JSON.stringify(concept,null,2),'application/json');};
  for(const [id,view] of [['car-view-iso','iso'],['car-view-profile','front'],['car-view-front','side'],['car-view-top','top']])q(id).onclick=()=>renderer?.view(view);
  q('car-view-fit').onclick=()=>renderer?.fit();

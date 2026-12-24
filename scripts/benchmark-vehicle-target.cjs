@@ -19,7 +19,7 @@ const nodes=new Map(),q=id=>{if(!nodes.has(id))nodes.set(id,new Element());retur
 for(const [id,value] of Object.entries({'car-scale-mode':mode,'car-mount-style':'mounted','car-scale-bodywork-style':'panels','car-photo-tolerance':'55','car-body-width':'auto','car-bodywork-style':'detailed','car-front-end':'left','car-body-colour':'#607040'}))q(id).value=value;
 q('car-guide-toggle').checked=true;
 const globals={
- TechnicCarPhoto:'car-photo-model',TechnicCarBodywork:'car-bodywork',TechnicCarScale:'car-scale-model',TechnicCarMount:'car-wheel-mount',TechnicCarScaleBodywork:'car-scale-bodywork',TechnicCarUpper:'car-scale-upper',TechnicCarPanels:'car-panel-bodywork',TechnicCarAccuracy:'car-accuracy',TechnicCarShapeReview:'car-shape-review',TechnicCarFeatures:'car-feature-reference',TechnicCarFeatureBody:'car-feature-bodywork',TechnicCarCabin:'car-cabin-bodywork',TechnicCarRoofSkin:'car-roof-skin',TechnicCarSurround:'car-window-surround',TechnicCarFascia:'car-fascia',TechnicCarExteriorSkin:'car-exterior-skin',TechnicCarGlazing:'car-cabin-glazing',TechnicCarEndGlazing:'car-end-glazing',TechnicCarPaint:'car-paint-reference',TechnicCarReferenceSheet:'car-reference-sheet',TechnicCarReferenceReview:'car-reference-review',TechnicVehicleTarget:'car-vehicle-target',TechnicCarHypotheses:'car-shape-hypotheses',TechnicCarPackaging:'car-packaging',TechnicCarSelection:'car-part-selection'
+ TechnicCarPhoto:'car-photo-model',TechnicCarBodywork:'car-bodywork',TechnicCarScale:'car-scale-model',TechnicCarMount:'car-wheel-mount',TechnicCarScaleBodywork:'car-scale-bodywork',TechnicCarUpper:'car-scale-upper',TechnicCarPanels:'car-panel-bodywork',TechnicCarAccuracy:'car-accuracy',TechnicCarShapeReview:'car-shape-review',TechnicCarFeatures:'car-feature-reference',TechnicCarFeatureBody:'car-feature-bodywork',TechnicCarCabin:'car-cabin-bodywork',TechnicCarRoofSkin:'car-roof-skin',TechnicCarSurround:'car-window-surround',TechnicCarFascia:'car-fascia',TechnicCarExteriorSkin:'car-exterior-skin',TechnicCarGlazing:'car-cabin-glazing',TechnicCarEndGlazing:'car-end-glazing',TechnicCarPaint:'car-paint-reference',TechnicCarReferenceSheet:'car-reference-sheet',TechnicCarReferenceReview:'car-reference-review',TechnicVehicleTarget:'car-vehicle-target',TechnicCarHypotheses:'car-shape-hypotheses',TechnicCarPackaging:'car-packaging',TechnicCarSelection:'car-part-selection',TechnicCoordinatedBody:'car-coordinated-body'
 };
 let output=null;
 const root={...Object.fromEntries(Object.entries(globals).map(([k,v])=>[k,load(v)])),TechnicRenderer:{makeRenderer:()=>({setScene(){},setReferenceLines(){},fit(){},view(){}})},download:(_,s)=>{output=JSON.parse(s);},confirm:()=>true,addEventListener(){}};
@@ -32,4 +32,19 @@ const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).dige
 const r=output.vehicleTarget;
 assert(output.validation.ok);assert.equal(output.validation.components.length,1);assert.equal(output.physicalFitCertified,false);
 assert.equal(output.bom.reduce((a,b)=>a+b.quantity,0),output.placements.length);
-console.log(JSON.stringify({mode,parts:output.placements.length,placementsHash:hash(output.placements),bomHash:hash(output.bom),nominalIssues:output.validation.issues.length,connectedGroups:output.validation.components.length,sideIoU:output.finalShapeReview.side.intersectionOverUnionPercent,overheadIoU:output.finalShapeReview.top.intersectionOverUnionPercent,target:r??null,shapeStudy:output.shapeStudy??null,packageStudy:output.packageStudy??null,partStudy:output.partStudy??null,seconds:Math.round((Date.now()-start)/100)/10},null,2));
+const legacy=output,bodyExports=[];
+for(const candidate of legacy.wholeBodyStudy?.candidates||[]){
+ if(!candidate.modules)continue;
+ q('car-shape-choice').value='body:'+candidate.id;q('car-shape-choice').onchange();
+ assert.equal(q('car-frame-save').disabled,false);q('car-frame-save').onclick();
+ assert.equal(output.schema,'technic-coordinated-body-study-v1');
+ assert.equal(output.physicalFitCertified,false);assert(output.validation.ok);assert.equal(output.validation.components.length,1);
+ assert.equal(output.bom.reduce((n,p)=>n+p.quantity,0),candidate.parts);
+ assert.equal(output.placements.length,candidate.parts);
+ assert.equal(output.modules.flatMap(m=>m.attachments).length,candidate.pins);
+ assert.deepEqual(output.review,candidate.review);
+ bodyExports.push({candidateId:candidate.id,parts:output.placements.length,modules:output.modules.length,exactPins:candidate.pins,placementsHash:hash(output.placements),bomHash:hash(output.bom)});
+}
+q('car-shape-choice').value='parts';q('car-shape-choice').onchange();q('car-photo-save').onclick();
+assert.equal(hash(output.placements),hash(legacy.placements));assert.equal(hash(output.bom),hash(legacy.bom));
+console.log(JSON.stringify({mode,parts:output.placements.length,placementsHash:hash(output.placements),bomHash:hash(output.bom),nominalIssues:output.validation.issues.length,connectedGroups:output.validation.components.length,sideIoU:output.finalShapeReview.side.intersectionOverUnionPercent,overheadIoU:output.finalShapeReview.top.intersectionOverUnionPercent,target:r??null,shapeStudy:output.shapeStudy??null,packageStudy:output.packageStudy??null,partStudy:output.partStudy??null,wholeBodyStudy:output.wholeBodyStudy??null,bodyExports,seconds:Math.round((Date.now()-start)/100)/10},null,2));
