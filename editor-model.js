@@ -239,6 +239,8 @@
      }
    }else if(def.kind==='connector'){
      for(const p of def.ports)ring(p.center[0],square,t=>circle(t,p.type==='cross'?crossRadius(t,.30):.30),.5,{cy:p.center[1],cz:p.center[2],direction:p.axis});
+     // The connection envelope includes the curved infill as full cells.
+     for(const c of def.bodyCells||[])box(c,[.5,.5,.5]);
    }else if(def.kind==='frame'){
      for(const p of def.ports)ring(p.center[0],square,round,.5,{cy:p.center[1],direction:p.axis});
    }else if(def.kind==='gear'){

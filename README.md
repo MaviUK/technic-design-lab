@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.96 preview (parallel steering integration)
+# Technic Design Lab — v0.97 preview (dual-bearing steering integration)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -1004,3 +1004,10 @@ The user prioritised converting an uploaded car photograph into an original LEGO
 - The Steering section displays a bounded angle slider in the existing 3D viewer, diagnosed travel limits and occupied front bays. Neutral candidates have separate nine-camera diagnostics and reconstructable JSON exports with exact BOM, neutral placements, pivot/rigid-group description, joint audit, travel range, retained and withheld body modules, and reserved-bay status. Animated poses are never passed off as grid-aligned build steps.
 - Motion is ideal parallel steering, not Ackermann. Continuous nominal envelope screening uses bounded displacement between sampled angles; wheels use enclosing horizontal slices and vertical half-bushes their existing nominal radius. Source references and illustrative geometry are not measured mould tolerances. One bearing per front wheel and a single stationary bearing per kingpin are early design trade-offs. No steering wheel or rack actuation, suspension, drivetrain, load/retention test, assembly-access proof or physical buildability certification. BrickLink purchasing and production remain on hold.
 - See the [engineering roadmap](docs/generative-engine-roadmap.md#v096--parallel-steering-and-continuous-motion-study-implemented). Run `node car-steering-integration.test.cjs` and the complete Netlify test command.
+
+### v0.97 — Dual-bearing kingpin and longer crank search
+
+- Adds a separately generated steering alternative with two independently pinned stationary bearing bores per vertical 5L kingpin. Each brace requires two exact friction-pin connections to the existing chassis and preserves the earlier rear assembly. Both fixed and complete neutral assemblies must remain connected.
+- Source-linked nominal 71708 curved 2 × 3 liftarm adds a two-stud crank option; the conservative full-cell envelope intentionally overestimates its curved material. Short crank alternatives remain available. The bounded search screens up to 384 layouts per engine-bay hypothesis and reattaches body modules for up to eight best-travel neutral finalists; this is not global optimisation.
+- Independent 3D motion sliders, neutral nine-angle review and exact reconstructable JSON parts/connection export include brace contacts, kingpin separation and withheld body dependencies. Previous v0.96 alternatives remain unchanged and selectable. Improved sweep can trade off body-module retention; invalid layouts are withheld.
+- Two kingpin bores are not two wheel-axle bores. No measured strength, suspension travel, Ackermann geometry, rack actuation, assembly sequence, retention, or physical buildability is certified. See [the roadmap](docs/generative-engine-roadmap.md#v097--dual-bearing-steering-and-longer-crank-search-implemented) and run `node car-reinforced-steering.test.cjs`.

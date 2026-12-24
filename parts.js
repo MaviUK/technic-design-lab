@@ -115,6 +115,9 @@
     // LDraw 6536 (James Jessiman, CC BY 4.0): perpendicular bores, centres 20 LDU apart.
     // Original conservative one-stud cells, not the source mesh or measured mould.
     {id:'6536',kind:'connector',name:'Perpendicular axle and pin connector',ports:[{center:[0,0,0],axis:[0,1,0],type:'cross',depth:1},{center:[1,0,0],axis:[0,0,1],type:'round',depth:1}],geometryStatus:'nominal',source:'https://library.ldraw.org/parts/11777',referenceRelease:'2025-09'},
+    // Official LDraw 71708 (Gerald Lasser, CC BY 4.0): cross at elbow, three
+    // parallel round bores. Original conservative 2 x 3 cell reservation.
+    {id:'71708',kind:'connector',name:'2 × 3 curved liftarm with cross bore',ports:[{center:[0,0,0],axis:[0,0,1],type:'cross',depth:1},{center:[1,0,0],axis:[0,0,1],type:'round',depth:1},{center:[2,0,0],axis:[0,0,1],type:'round',depth:1},{center:[0,1,0],axis:[0,0,1],type:'round',depth:1}],bodyCells:[[1,1,0],[2,1,0]],geometryStatus:'nominal',source:'https://library.ldraw.org/parts/26188',referenceRelease:'2024-08'},
     frame('64179',7,5,'https://library.ldraw.org/parts/11590'),
     frame('39794',11,7,'https://library.ldraw.org/parts/7472'),
     {id:'2780',kind:'pin',name:'2L friction pin',length:2,friction:true,geometryStatus:'nominal',source:source.pins},
@@ -125,7 +128,7 @@
     {id:'4265c',kind:'bush',name:'Half axle bush (0.5L)',length:.5,radius:.45,portTypes:['cross'],geometryStatus:'nominal',source:'https://www.bricklink.com/v2/catalog/catalogitem.page?P=4265c'},
     ...wheels,...tyres,...largeWheels,...largeTyres,...suspension,...previews
   ];
-  for(const p of catalog){if(p.holeXs)Object.freeze(p.holeXs);if(p.studXs)Object.freeze(p.studXs);if(p.portTypes)Object.freeze(p.portTypes);if(p.ports){for(const x of p.ports){Object.freeze(x.center);Object.freeze(x.axis);Object.freeze(x);}Object.freeze(p.ports);}if(p.fits)Object.freeze(p.fits);Object.freeze(p);}
+  for(const p of catalog){if(p.holeXs)Object.freeze(p.holeXs);if(p.studXs)Object.freeze(p.studXs);if(p.portTypes)Object.freeze(p.portTypes);if(p.ports){for(const x of p.ports){Object.freeze(x.center);Object.freeze(x.axis);Object.freeze(x);}Object.freeze(p.ports);}if(p.bodyCells){for(const c of p.bodyCells)Object.freeze(c);Object.freeze(p.bodyCells);}if(p.fits)Object.freeze(p.fits);Object.freeze(p);}
   Object.freeze(catalog);
   // Source-geometry parts are registered only after their LDraw mesh has been
   // fetched and parsed. They deliberately have no mechanically verified ports.
