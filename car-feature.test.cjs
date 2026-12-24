@@ -30,3 +30,17 @@ const olive=[76,74,48];
 assert(F.inspect({side:source('side',[[32,6,22,13,[133,135,136]]],olive),paint:olive}).features.some(f=>f.role==='side-window'));
 assert(!F.inspect({side:source('side',[],olive),paint:olive}).features.some(f=>f.role==='side-window'));
 assert(!F.inspect({side:source('side',[[32,6,22,13,[161,157,119]]],olive),paint:olive}).features.some(f=>f.role==='side-window'));
+
+// Only independently labelled end cues in the side-derived transition
+// height band can be admitted; a stripe lower on the body is not glass.
+const windowLayout={dimensions:{heightStuds:12},mount:{groundPlaneStuds:0},cabinBodywork:{plan:{widthEvidence:{sourceViews:['front','rear']},regions:[
+ {role:'windscreen',foot:[4,8],crest:[8,11],cabinWidth:{sourceView:'front'}},
+ {role:'rear-window',foot:[14,8],crest:[10,11],cabinWidth:{sourceView:'rear'}}]}}};
+const endCues=F.endWindows(windowLayout,{front,rear,paint});
+assert.deepEqual(endCues.features.map(f=>f.role),['windscreen','rear-window']);
+assert(endCues.features.every(f=>f.box.top+f.box.height<=.35));
+assert.equal(F.endWindows(windowLayout,{front:source('front',[[15,30,50,10,dark]]),paint}).features.length,0);
+assert.equal(F.endWindows(windowLayout,{front:source('front'),rear:source('front'),paint}).features.length,0);
+assert.equal(F.endWindows({...windowLayout,cabinBodywork:{plan:{...windowLayout.cabinBodywork.plan,widthEvidence:{sourceViews:['front']}}}},{front,rear,paint}).features.length,1);
+assert(!JSON.stringify(endCues).includes('pixels'));
+console.log('PASS cabin-height-constrained end-window cue detection and missing/unlabelled evidence withholding.');

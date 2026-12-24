@@ -76,5 +76,25 @@
    }
    return {schema:'technic-car-feature-cues-v1',features:records,missing,scope:'Approximate image-space contrast and colour landmarks from selected orthogonal views; no semantic recognition, independent measurement or physical fit claim.',physicalFitCertified:false};
  }
- return Object.freeze({inspect});
+ // Revisit the two end-window cues only after the cabin silhouette is
+ // established. A dark stripe below the actual transition is not glass.
+ function endWindows(layout,{front=null,rear=null,paint}={}){
+   const d=layout.dimensions,g=layout.mount?.groundPlaneStuds,plan=layout.cabinBodywork?.plan,features=[],missing=[];
+   for(const [view,img] of [['front',front],['rear',rear]]){
+     const role=view==='front'?'windscreen':'rear-window',reg=plan?.regions?.find(r=>r.role===role);
+     if(!reg||reg.cabinWidth?.sourceView!==view||!plan.widthEvidence?.sourceViews?.includes(view)||!img||!Number.isFinite(g)||!Number.isFinite(d?.heightStuds)||d.heightStuds<=0){missing.push(role);continue;}
+     const r=raster(img.pixels,img.profile,paint);if(!r){missing.push(role);continue;}
+     const lo=clamp(Math.floor((1-(reg.crest[1]-g)/d.heightStuds)*H),0,27),hi=clamp(Math.ceil((1-(reg.foot[1]-g)/d.heightStuds)*H),0,35);
+     if(hi-lo<4){missing.push(role);continue;}
+     const p=bestRect(r,{xs:[8,72],ys:[lo,hi],widths:[20,26,32,38,44,50,56],heights:[4,6,8,10,12,14,16],score:a=>{
+       if(Math.abs(a.x+a.w/2-W/2)>5||a.diff<25)return 0;
+       const dark=a.dark>=.65&&r.level-a.l>=19,neutral=a.neutral>=.82&&Math.max(...a.rgb)-Math.min(...a.rgb)<=35&&Math.abs(a.l-r.level)>=18;
+       if((!dark&&!neutral)||a.contrast<5)return 0;
+       return Math.sqrt(a.w*a.h)*2.8+a.contrast*.45+a.diff*.15-Math.abs(a.x+a.w/2-W/2)*2;
+     }});
+     if(p)features.push(feature(role,view,p,{basis:'contrast within accepted side-derived cabin height'}));else missing.push(role);
+   }
+   return {schema:'technic-car-end-window-cues-v1',features,missing,physicalFitCertified:false};
+ }
+ return Object.freeze({inspect,endWindows});
 });
