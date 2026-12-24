@@ -22,7 +22,7 @@
      const {yaw,pitch}=camera,forward=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],right=[Math.cos(yaw),0,-Math.sin(yaw)];
      return {forward,right,up:cross(forward,right)};
    }
-   function getMesh(id){if(!cache.has(id))cache.set(id,M.mesh(P.byId[id],16));return cache.get(id);}
+   function getMesh(p){const span=p.shockSpanStuds==null?null:Math.round(p.shockSpanStuds*100)/100,id=span==null?p.part:p.part+':'+span;if(!cache.has(id))cache.set(id,M.mesh(span==null?P.byId[p.part]:{...P.byId[p.part],eyeSpan:span},16));return cache.get(id);}
    function render(){
      const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(w<1||h<1)return;
      const dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1000000/(w*h))),pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
@@ -54,7 +54,7 @@
        }
      }
      for(let partIndex=0;partIndex<current.length;partIndex++){const p=current[partIndex];
-       const mesh=getMesh(p.part),ax=p.along,az=p.axis,ay=cross(az,ax),origin=project(p.position),base=colourFor(p);
+       const mesh=getMesh(p),ax=p.along,az=p.axis,ay=cross(az,ax),origin=project(p.position),base=colourFor(p);
        const rx=ax.map((_,i)=>dot([ax,ay,az][i],b.right)*scale),ry=ax.map((_,i)=>-dot([ax,ay,az][i],b.up)*scale),rz=ax.map((_,i)=>dot([ax,ay,az][i],b.forward));
        const lf=[dot(ax,light),dot(ay,light),dot(az,light)];
        const v=mesh.positions,ns=mesh.normals;
@@ -122,8 +122,9 @@
    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.DITHER);
    const buffers=new Map();
    function buffer(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return b;}
-   function getMesh(id){
-     if(!buffers.has(id)){const mesh=M.mesh(P.byId[id]);buffers.set(id,{p:buffer(mesh.positions),n:buffer(mesh.normals),count:mesh.positions.length/3});}
+   function getMesh(p){
+     const span=p.shockSpanStuds==null?null:Math.round(p.shockSpanStuds*100)/100,id=span==null?p.part:p.part+':'+span;
+     if(!buffers.has(id)){const mesh=M.mesh(span==null?P.byId[p.part]:{...P.byId[p.part],eyeSpan:span});buffers.set(id,{p:buffer(mesh.positions),n:buffer(mesh.normals),count:mesh.positions.length/3});}
      return buffers.get(id);
    }
    function bind(buf){
@@ -163,7 +164,7 @@
        vec('colour',[.66,.29,.23]);gl.drawArrays(gl.LINES,0,2);vec('colour',[.25,.48,.76]);gl.drawArrays(gl.LINES,2,2);
      }
      current.forEach((p,i)=>{
-       const m=getMesh(p.part);bind(m);transform(p.position,p.along,p.axis);
+       const m=getMesh(p);bind(m);transform(p.position,p.along,p.axis);
        const colour=pick?[(i+1&255)/255,((i+1)>>8&255)/255,0]:colourFor(p);
        vec('colour',colour);float('flat',pick?1:0);float('selected',!pick&&p.id===selected?1:0);gl.drawArrays(gl.TRIANGLES,0,m.count);
      });

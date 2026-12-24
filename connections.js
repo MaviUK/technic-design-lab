@@ -61,10 +61,15 @@
   const bushPosition=p=>visualPosition(p)&&p.every(n=>near(n*20,Math.round(n*20)));
   const thinPosition=p=>visualPosition(p)&&p.every(n=>near(n*4,Math.round(n*4)));
   const wheelPosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>near(n*(Math.abs((raw.axis??Z)[i])?4:2),Math.round(n*(Math.abs((raw.axis??Z)[i])?4:2))));
-  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud for bushes)',def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:def.thinArm?thinPosition:['wheel','tyre'].includes(def.kind)?wheelPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
+  // Only the source-checked 73129/76537 telescoping shock study
+  // may specify a variable neutral bore spacing and a planar angle.
+  // All other part coordinates and legacy uncompressed shocks are unchanged.
+  const variable=raw.shockSpanStuds!==undefined;
+  if(variable&&(!['73129','76537'].includes(def.id)||!Number.isFinite(raw.shockSpanStuds)||raw.shockSpanStuds<4.5-EPS||raw.shockSpanStuds>5.5+EPS))throw Error('Unsupported nominal shock eye span');
+  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud for bushes)',variable?thinPosition:def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:def.thinArm?thinPosition:['wheel','tyre'].includes(def.kind)?wheelPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
   const axis=check(raw.axis??Z,'axis (signed cardinal vector)',cardinal);
-  const along=check(raw.along??(def.kind==='beam'?X:defaultAlong(axis)),'part direction',cardinal);
-  if(dot(along,axis)!==0)throw Error('Part direction and primary axis must be perpendicular');
+  const along=check(raw.along??(def.kind==='beam'?X:defaultAlong(axis)),'part direction',variable?v=>visualPosition(v)&&near(dot(v,v),1):cardinal);
+  if(!near(dot(along,axis),0))throw Error('Part direction and primary axis must be perpendicular');
   const across=cross(axis,along);
   const vector=v=>add(add(mul(along,v[0]),mul(across,v[1])),mul(axis,v[2]));
   const world=v=>add(pos,vector(v));
@@ -121,8 +126,20 @@
   }else if(def.kind==='tyre'){
     body([0,0,0],[def.radius,def.radius,def.depth/2],{radius:def.radius,innerRadius:def.innerRadius});
   }else if(def.kind==='shock'){
-    port([0,0,0],Z,'round');port([def.eyeSpan,0,0],Z,'round');
-    body([def.eyeSpan/2,0,0],[(def.eyeSpan-1)/2,.42,.42]);
+    if(variable){
+      const span=raw.shockSpanStuds;
+      if(!thinPosition(world([span,0,0])))throw Error('Shock eye must coincide with a quarter-stud neutral anchor');
+      out.shockSpanStuds=span;
+      // Conservative 1L axial/radial eye envelopes; the piston eye is
+      // actually narrower. Subdivide the angled central cylinder's bounding
+      // boxes rather than inflate one enormous axis-aligned box.
+      for(const x of [0,span]){port([x,0,0],Z,'round',1,[.5,.5,.5],{radius:.5,innerRadius:0});const c=out.cells.at(-1);c.box=makeBox(c.radial.center,axis.map(n=>Math.abs(n)*.5+(1-Math.abs(n))*.5));}
+      const n=Math.ceil((span-1)*4),step=(span-1)/n;
+      for(let i=0;i<n;i++)body([.5+(i+.5)*step,0,0],[step/2,.5,.5]);
+    }else{
+      port([0,0,0],Z,'round');port([def.eyeSpan,0,0],Z,'round');
+      body([def.eyeSpan/2,0,0],[(def.eyeSpan-1)/2,.42,.42]);
+    }
   }else if(def.kind==='ldraw'){
     // Visual-only bounds are for camera framing; anchors never enter the
     // mechanical occupancy / collision / connection validator.

@@ -17,7 +17,7 @@
    if(p.position.some(v=>Math.abs(v)>1000))throw Error('Position exceeds the editor range (±1000 studs).');
    const colourKey=raw.colour_key||'unspecified';
    if(!/^(unspecified|rb:\d{1,5})$/.test(colourKey))throw Error('Unknown colour key.');
-   return {id:p.id,part:p.part,position:p.position,axis:p.axis,along:p.along||defaultAlong(p.axis),colour_key:colourKey};
+   return {id:p.id,part:p.part,position:p.position,axis:p.axis,along:p.along||defaultAlong(p.axis),colour_key:colourKey,...(p.shockSpanStuds!==undefined?{shockSpanStuds:p.shockSpanStuds}:{})};
  }
  function validate(raw){
    if(!Array.isArray(raw)||raw.length>MAX)throw Error('Use up to '+MAX+' pieces per assembly.');
