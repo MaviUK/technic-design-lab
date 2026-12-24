@@ -107,3 +107,38 @@ Private reference images remain outside Git. Replay uses the same nine-view assi
 | Mustang fastback, olive, 81.6 mm | 100% → 87.42% | 99.90% / 100% | 84.18% |
 
 The observed full end-view loss fails the declared threshold; missing hull rays cluster below the estimated sill. This is not a detected ground/shadow mask, a true body-shape accuracy score, or permission to remove lower bodywork. The next stage must distinguish underbody, tyres and body evidence and reserve mechanical space independently. Do not choose structural or body placements from the unaccepted candidate.
+
+## v0.90 implementation contract
+
+`car-packaging.js` introduces the package-first bare-frame search. It runs on the same pre-placement dimensional plan and shared visual hull as v0.88–0.89, not on the old mounted chassis or a conditionally accepted upper shape. It remains independent of the legacy model; only future validated stages may consume these alternatives.
+
+- `generate(target,plan,shapeStudy)` compares two spatial packages (front-position engine, rear-position engine) and two structural families (twin-rail ladder, three-rail spine). These are original hypotheses, not a detected drivetrain configuration and not copied proprietary architecture.
+- Set a proposed deck plane from the sill estimate. Ten separate search volumes: front upper rack module, rear upper differential module, four upper inboard suspension spaces, transmission/longitudinal tunnel, two symmetric seat spaces, and engine bay. Box sizes are explicit exploratory minima in studs (engine 3 × 3 × 2, seats each 3 × 2 × 3; upper axle region starts at or above the wheel axis). The boxes are not dimensions of verified mechanisms. Every selected box must be inside the sampled shared hull, outside full nominal tyre cylinders with 0.5-stud radial and lateral allowances and disjoint from other selected boxes. Nonfitting volumes retain the requested dimensions and a withholding reason.
+- Generate only real supported beam and pin IDs. Search widths, independent end trims, longitudinal span decomposition, four-pin top splices and actual crossmember joints. Spine attachments must use at least two transverse members separated by at least three studs; reserve candidate crossmember anchors before segmenting rails. Bound each family to 36 frame attempts and 12 alternative anchor pairs per attempt; return at most one per family.
+- `audit` independently replays nominal placement/connection validation, checks each part envelope against target dimensions and half-stud hull samples, checks exact nominal envelope intrusion against each reserved box/cylinder, requires one connected component, computes exact BOM and enumerates unoccupied real outer-rail round ports. Each accepted frame has at least three transverse members and at least four unused outer-rail ports in each axle neighbourhood. These are candidate support sites, not proven attachment access, strength or calibrated part clearances. No visual-only geometry qualifies.
+- Rank complete packages with adequate three-axis source coverage by unused outer-rail port count, separated spine attachment count and piece count; this is a declared exploration heuristic, not a stiffness or mechanical performance score. Existing LEGO parts remain the default. Incomplete/provisional or withheld alternatives never become the preferred package. A separate chassis viewer and `exportFrame` allow inspecting actual bare-frame pieces and exporting a reaudited exact BOM and port list without switching the legacy concept.
+- Mechanism bays start at or above nominal axle height; they do not reserve below-axis sweep, establish rack-to-hub motion or wheel articulation, specify a connected driveshaft path/gearbox, or prove that physical modules fit. The actual wheels are not mounted on these candidate frames. Source uncertainty and unmodelled tolerance, load, strength and assembly access remain explicit.
+
+### Synthetic acceptance fixtures
+
+| Fixture | Nominal complete package candidates | Bare frames generated |
+| --- | ---: | ---: |
+| Coupe | 4 | 4 |
+| Hatchback | 4 | 4 |
+| Van | 4 | 4 |
+| Pickup | 0 | 4 |
+| Sports car | 0 | 4 |
+
+Each accepted fixture includes independently synthesised ladder and spine topologies with separate front/rear engine packaging. The pickup tunnel and low sports-car upper axle/engine spaces fail the box gates; any generated frames remain incomplete, not preferred. Test coverage includes deterministic replay, correct orientation, depth withholding, exact nominal BOM, distinct spine parts, actual connection validation, shifted parts entering a reserved transmission volume, static tyre intrusion, outside-target placement, broken crossmember connections, and separate frame export. No real photo class or physical test is implied by these synthetic silhouettes.
+
+### Private Mustang regression on final v0.90
+
+All three same-input v0.89 placement and BOM hashes match exactly, with one connected group and zero nominal issues in each legacy model. Each Mustang package contains ten reserved boxes per engine-position hypothesis and four accepted bare-frame combinations; every generated frame has one nominal connected group, zero nominal issues and zero reserved-space/target conflicts.
+
+| Reference | Legacy pieces (unchanged) | Ladder / spine pieces per package | Preferred bare frame | Unused outer-rail ports on preferred |
+| --- | ---: | ---: | --- | ---: |
+| Shelby GT350, white, 56 mm | 338 | 26 / 35 | Front engine, spine | 40 |
+| Mustang fastback, olive, 56 mm | 295 | 26 / 35 | Front engine, spine | 36 |
+| Mustang fastback, olive, 81.6 mm | 497 | 35 / 59 | Front engine, ladder | 48 |
+
+The preference for the larger ladder is a consequence of the declared unused-port heuristic, not measured strength. These results concern ten abstract bays and original bare frames, not ten actually installed mechanisms. In particular, none of the contested v0.89 whole-body alternatives has been promoted by the packaging search. Private photos and dense targets stay outside Git.

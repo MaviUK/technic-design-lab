@@ -1,4 +1,4 @@
-# Technic Design Lab — v0.89 preview (parametric whole-vehicle shape hypotheses)
+# Technic Design Lab — v0.90 preview (coordinated chassis packaging)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -946,3 +946,11 @@ The user prioritised converting an uploaded car photograph into an original LEGO
 - In the scale model, use **3D view** to inspect the original hull or each green wireframe geometry alternative. **LEGO parts** is still the default and the only exported/editor-transferred model. Compact metadata includes selection and rejection reasons plus roof, deck, sill, arch and provisional feature zones.
 - The above-sill review can identify a conditional upper-body alternative without promoting it as a whole vehicle. These are uncalibrated geometric hypotheses, not CAD surfaces, detected windows/doors, or physical/assembly certification.
 - The existing model remains the fallback; Supabase and purchasing integration are untouched. See the [generative-engine roadmap](docs/generative-engine-roadmap.md) for acceptance gates and regression evidence.
+
+### v0.90 — Coordinated chassis and mechanical packaging
+
+- A standalone package-first search now consumes the shared dimensional plan, visual hull and orientation, rather than modifying the previous frame. It reserves front or rear engine space, upper steering and differential module bays, four inboard upper suspension bays, a longitudinal transmission/tunnel and paired seat spaces.
+- Generate original twin-rail ladder and three-rail spine alternatives from real nominal liftarm and pin IDs. Choose rail breadth, independent front/rear trim, legal segment/splice plans and crossmember stations. The spine must attach at two or more separated transverse members. Exact nominal connection, static tyre allowances, reserved-space intrusion, source hull and unused outer-rail port gates are checked before a frame is returned.
+- Inspect **Chassis** options in the existing 3D view selector. Cyan = mechanical space; green = seat space; amber = static tyre allowance; red = withheld requested space. **Download frame study** exports that bare frame, its separate exact BOM, validation and unused nominal ports without replacing the normal model. The legacy export/editor transfer is unchanged.
+- A package is preferred only if all ten requested boxes fit, the generated frame clears every nominal gate and the three source projections have adequate coverage. Missing or conflicting depth, failed bays, incompatible rail paths or exhausted budgets withhold preference. No actual suspension, rack, differential, engine, gearbox, seats or wheel mounts have been generated on these frames; no structural capacity, movement, assembly access or physical fit is certified. The lower half of axle mechanisms, continuous drive alignment and actual mechanism sizing still require engineering.
+- Five original synthetic car types and the private Mustang replays test the new engine; see the [generative-engine roadmap](docs/generative-engine-roadmap.md). Supabase, BrickLink and production remain unchanged.
