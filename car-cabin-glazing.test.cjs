@@ -5,7 +5,7 @@ const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],raw=(id,part,position,axis=Y,along=X)=>({id,
 // both a nominal support path and actual visible dark appearance.
 const placements=[raw('rail-a','32525',[3,9.5,2]),raw('rail-b','32525',[3,9.5,-2])];
 for(const x of [3,13]){placements.push(raw('cross-'+x,'32316',[x,8.5,-2],Y,Z));for(const z of [-2,2])placements.push(raw('pin-'+x+'-'+z,'2780',[x,9,z]));}
-const fixture={schema:'technic-car-scale-layout-v1',dimensions:{overallWidthStuds:10,heightStuds:11,lengthStuds:18,railWidthStuds:7,axlesStuds:[1,17]},source:{frontEnd:'left'},mount:{groundPlaneStuds:0,status:'nominal-mounted',staticArchReservations:[[1,1,-5],[1,1,5],[17,1,-5],[17,1,5]].map(centre=>({centre,radiusStuds:1,halfWidthStuds:1}))},target:{stations:Array.from({length:19},(_,x)=>({x,top:11,bottom:0,planWidth:10})),colourPreviewOnly:[180,40,30]},placements,cabinBodywork:{plan:{regions:[{foot:[3,7],crest:[6,10.8]},{foot:[15,7],crest:[12,10.8]}]}}};
+const fixture={schema:'technic-car-scale-layout-v1',dimensions:{overallWidthStuds:10,heightStuds:11,lengthStuds:18,railWidthStuds:7,axlesStuds:[1,17]},source:{frontEnd:'left'},mount:{groundPlaneStuds:0,status:'nominal-mounted',staticArchReservations:[[1,1,-5],[1,1,5],[17,1,-5],[17,1,5]].map(centre=>({centre,radiusStuds:1,halfWidthStuds:1}))},target:{stations:Array.from({length:19},(_,x)=>({x,top:11,bottom:0,planWidth:10})),colourPreviewOnly:[180,40,30]},placements,cabinBodywork:{plan:{regions:[{role:'windscreen',foot:[3,7],crest:[6,10.8]},{role:'rear-window',foot:[15,7],crest:[12,10.8]}]}}};
 const cues={features:[{role:'side-window',view:'side',box:{left:.28,top:.04,width:.44,height:.28}}]};
 assert(C.validateAssembly(placements).ok);
 const snapshot=JSON.stringify(fixture),out=G.refine(fixture,cues,{maxGroups:2}),r=out.cabinGlazing;
@@ -48,20 +48,20 @@ assert(Shape.review(extended).top.intersectionOverUnionPercent>=Shape.review(rel
 console.log('PASS mirrored exact free-stud window extensions, bounded layering, matched coverage improvement and new-only part budget.');
 // Independent comparator coupon. Both layouts share the same baseline
 // mount and target; the alternate above uses supported extension plates.
-const Roof=require('./car-roof-skin');
+const Roof=require('./car-roof-skin'),Surround=require('./car-window-surround');
 const plan={plan:{distinctCabin:true,bands:[{role:'cabin',start:5,end:13}],windscreen:{halfWidthStuds:3}}};
 const fixed={...fixture,upperBodywork:plan,bom:M.bom(fixture.placements)};
 const original={...relay,featureBodywork:{appearance:{}},upperBodywork:plan,bom:M.bom(relay.placements)};
 const alternate={...extended,upperBodywork:plan};
-const audit=G.compare(fixed,original,alternate,relayCues,{roofReview:Roof.roofReview});
+const audit=G.compare(fixed,original,alternate,relayCues,{roofReview:Roof.roofReview,edgeReview:Surround.edgeMetrics});
 assert(audit.eligible,audit.reason);assert.equal(audit.physicalFitCertified,false);
-assert(!G.compare(fixed,alternate,original,relayCues,{roofReview:Roof.roofReview}).eligible);
-assert(!G.compare(fixed,original,{...alternate,bom:[]},relayCues,{roofReview:Roof.roofReview}).eligible);
-assert(!G.compare(fixed,original,{...alternate,placements:alternate.placements.slice(1)},relayCues,{roofReview:Roof.roofReview}).eligible);
-assert(!G.compare(fixed,original,{...alternate,target:{...alternate.target,changed:true}},relayCues,{roofReview:Roof.roofReview}).eligible);
-assert(!G.compare(fixed,original,alternate,relayCues,{roofReview:l=>({...Roof.roofReview(l),meanGapStuds:l===alternate?99:0})}).eligible);
+assert(!G.compare(fixed,alternate,original,relayCues,{roofReview:Roof.roofReview,edgeReview:Surround.edgeMetrics}).eligible);
+assert(!G.compare(fixed,original,{...alternate,bom:[]},relayCues,{roofReview:Roof.roofReview,edgeReview:Surround.edgeMetrics}).eligible);
+assert(!G.compare(fixed,original,{...alternate,placements:alternate.placements.slice(1)},relayCues,{roofReview:Roof.roofReview,edgeReview:Surround.edgeMetrics}).eligible);
+assert(!G.compare(fixed,original,{...alternate,target:{...alternate.target,changed:true}},relayCues,{roofReview:Roof.roofReview,edgeReview:Surround.edgeMetrics}).eligible);
+assert(!G.compare(fixed,original,alternate,relayCues,{roofReview:l=>({...Roof.roofReview(l),meanGapStuds:l===alternate?99:0}),edgeReview:Surround.edgeMetrics}).eligible);
 let attempts=0;
-const skipped=G.selectAlternative(fixed,original,relayCues,()=>{attempts++;return alternate;},{roofReview:Roof.roofReview});
+const skipped=G.selectAlternative(fixed,original,relayCues,()=>{attempts++;return alternate;},{roofReview:Roof.roofReview,edgeReview:Surround.edgeMetrics});
 assert.equal(attempts,0);assert.equal(skipped.cabinAlternative.status,'not-needed');
 // Actual nominal horizontal panels attached by two pins each. Narrow
 // cabin depth means they obscure a window band despite being deck pieces.
@@ -74,12 +74,13 @@ assert(C.validateAssembly(blockedParts).ok);
 const blocked={...fixed,placements:blockedParts,bom:M.bom(blockedParts),shellBodywork:{panels:[{id:'deck--1',orientation:'deck'},{id:'deck-1',orientation:'deck'}]}};
 const narrowCue={features:[{role:'side-window',view:'side',box:{left:.28,top:.02,width:.44,height:.13}}]};
 assert(G.obstruction(blocked,narrowCue).every(x=>x.blockedPercent>=20&&x.coveragePercent===0));
-const withheld=G.selectAlternative(fixed,blocked,narrowCue,()=>{attempts++;return {...alternate,placements:[]};},{roofReview:Roof.roofReview});
+const withheld=G.selectAlternative(fixed,blocked,narrowCue,()=>{attempts++;return {...alternate,placements:[]};},{roofReview:Roof.roofReview,edgeReview:Surround.edgeMetrics});
 assert.equal(attempts,1);assert.equal(withheld.cabinAlternative.status,'withheld');assert.deepEqual(withheld.placements,blocked.placements);
-const failed=G.selectAlternative(fixed,blocked,narrowCue,()=>{throw Error('test failure');},{roofReview:Roof.roofReview});assert.equal(failed.cabinAlternative.status,'withheld');assert.deepEqual(failed.placements,blocked.placements);
+const failed=G.selectAlternative(fixed,blocked,narrowCue,()=>{throw Error('test failure');},{roofReview:Roof.roofReview,edgeReview:Surround.edgeMetrics});assert.equal(failed.cabinAlternative.status,'withheld');assert.deepEqual(failed.placements,blocked.placements);
 console.log('PASS bounded cabin alternative trigger, whole-model validation, unchanged source/mount, accepted improvement, rejected regression and fail-closed original fallback.');
-// Border proximity is shown as a separate diagnostic, not silently
-// folded into the side-window or projected silhouette comparisons.
+// Border proximity is a strict independent final-design check.
 const trade=G.compare(fixed,original,alternate,relayCues,{roofReview:Roof.roofReview,edgeReview:l=>[{role:'rear-window',samples:16,meanGapStuds:l===alternate?1.3:1,nearPercent:l===alternate?40:50}]});
-assert(trade.eligible);assert.deepEqual(trade.borderTradeoffs,['rear-window']);
+assert(!trade.eligible);assert.equal(trade.reason,'Window-border proximity regressed.');assert.deepEqual(trade.borderTradeoffs,['rear-window']);
 assert(!G.compare(fixed,original,alternate,relayCues,{roofReview:Roof.roofReview,edgeReview:l=>[{role:'rear-window',samples:l===alternate?17:16,meanGapStuds:1,nearPercent:50}]}).eligible);
+
+assert(!G.compare(fixed,original,alternate,relayCues,{roofReview:Roof.roofReview}).eligible);

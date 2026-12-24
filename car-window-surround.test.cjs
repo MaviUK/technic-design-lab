@@ -29,3 +29,23 @@ assert.throws(()=>Surround.refine(layout,refs,{maxParts:M.MAX+1}),/budget/);
 assert.equal(Surround.endTarget(layout,'front',{...refs.front,rows:[null,...refs.front.rows.slice(1)]}),null);
 const tr=Surround.endTarget(layout,'front',refs.front),rev=Surround.endTarget({...layout,source:{...layout.source,frontEnd:'right'}},'front',refs.front);assert(tr.x0===0&&rev.x1===layout.dimensions.lengthStuds);
 console.log('PASS local paired window and labelled-end bodywork, exact paired pins, original assembly and wheel reservations, target metric non-regression, deterministic results, no-end and budget fallback.');
+// Independent parallel rail coupon with real free horizontal bores.
+// The rear edge requires a low-profile mirrored pair, not removed supports.
+const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],raw=(id,part,position,axis=Z,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'});
+const rails=Array.from({length:5},(_,i)=>raw('rail-'+i,'32525',[3,8,i-2]));
+for(let i=0;i<4;i++)rails.push(raw('join-'+i,'2780',[4+i,8,i-1.5]));
+const coupon={schema:'technic-car-scale-layout-v1',dimensions:{overallWidthStuds:10,heightStuds:11,lengthStuds:18,railWidthStuds:7,axlesStuds:[1,17]},source:{frontEnd:'left'},mount:{groundPlaneStuds:0,status:'nominal-mounted',staticArchReservations:[[1,1,-5],[1,1,5],[17,1,-5],[17,1,5]].map(centre=>({centre,radiusStuds:1,halfWidthStuds:1}))},target:{stations:Array.from({length:19},(_,x)=>({x,top:11,bottom:0,planWidth:10})),colourPreviewOnly:[180,40,30]},placements:rails,upperBodywork:{plan:{bands:[{role:'cabin',start:9,end:13}],windscreen:{halfWidthStuds:3}}},cabinBodywork:{plan:{regions:[{role:'rear-window',foot:[10,8],crest:[12,9.3]}]}}};
+assert(C.validateAssembly(rails).ok);
+const Skin=require('./car-exterior-skin'),G=require('./car-cabin-glazing'),F=require('./car-fascia');
+const initial=Surround.edgeMetrics(coupon),floors=initial.map(e=>({...e,meanGapStuds:Math.max(0,e.meanGapStuds-.1)})),options={floors,roofReview:Roof.roofReview,skinReview:Skin.review,windowReview:G.review,fasciaReview:F.review};
+const snapshot=JSON.stringify(coupon),border=Surround.refineBorderPlates(coupon,{features:[]},options),r=border.borderPlates;
+console.log('Border coupon',r.status,r.before,r.after,r.addedParts,r.reason);
+assert.equal(r.status,'nominal-border-plates');assert.equal(JSON.stringify(coupon),snapshot);assert.deepEqual(border.placements.slice(0,rails.length),rails);
+assert(r.after[0].meanGapStuds<r.before[0].meanGapStuds);assert(r.after[0].nearPercent>=r.before[0].nearPercent);assert(r.trials<=24);assert(C.validateAssembly(border.placements).ok);assert.equal(border.bom.reduce((n,p)=>n+p.quantity,0),border.placements.length);
+for(const m of C.validateAssembly(rails).mates)assert(border.validation.mates.some(a=>JSON.stringify(a)===JSON.stringify(m)));
+for(const g of r.groups){for(const [id,hostPort] of Object.entries(g.pinPorts))assert.equal(border.validation.mates.filter(m=>m.type==='stud-pin-joint'&&m.shaft===id&&m.host+':'+m.port===hostPort).length,1);
+ for(const [id,studs] of Object.entries(g.studContacts))assert.deepEqual(border.validation.mates.filter(m=>m.type==='stud-clutch'&&m.host===id).map(m=>m.stud).sort(),studs.slice().sort());}
+assert.deepEqual(Surround.refineBorderPlates(coupon,{features:[]},options),border);
+for(const overrides of [{floors:[]},{floors:initial},{maxParts:rails.length},{roofReview:l=>({...Roof.roofReview(l),meanGapStuds:l.placements.length>rails.length?99:0})}]){
+ const a=Surround.refineBorderPlates(coupon,{features:[]},{...options,...overrides});assert.equal(a.borderPlates.status,'withheld');assert.deepEqual(a.placements,rails);}
+console.log('PASS budgeted mirrored border plates, exact independent stud-pin and clutch contacts, old supports intact, deterministic result and no-budget, no-evidence, already-met and protected-regression fallback.');

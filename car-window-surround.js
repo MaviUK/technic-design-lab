@@ -144,5 +144,67 @@
    else r.reason='No supported local frame or end course improved the corresponding estimated target within the part budget.';
    return out;
  }
- return Object.freeze({refine,edgeMetrics,endTarget});
+
+ // Reserve a small border-detail budget before cosmetic half-pin cladding.
+ // Only add new supported parts; never remove a carrier or its stud joints.
+ function refineBorderPlates(layout,cues,{floors=[],roofReview,skinReview,windowReview,fasciaReview,maxParts=M.MAX}={}){
+   if(layout?.schema!=='technic-car-scale-layout-v1'||layout.borderPlates)throw Error('Start with an unrefined scale layout.');
+   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX)throw Error('Invalid border budget.');
+   const out=copy(layout),before=edgeMetrics(layout),r={schema:'technic-car-border-plates-v1',status:'withheld',before,after:before,partIds:[],appearance:{},groups:[],trials:0,addedParts:0,physicalFitCertified:false,scope:'At most one mirrored short plate group, mounted by independently seated half pins before final cosmetic cladding. Existing placements and joints are retained. Estimated edge distances, nominal geometry and protected surface, roof, glazing and fascia checks only; physical fit and strength remain unverified.'};
+   out.borderPlates=r;
+   const fail=reason=>{r.reason=reason;return out;};
+   if(layout.mount?.status!=='nominal-mounted'||![roofReview,skinReview,windowReview,fasciaReview].every(f=>typeof f==='function'))return fail('Mounted layout and comparable review functions required.');
+   const plan=layout.cabinBodywork?.plan,regions=plan?.regions||[],atLeast=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&a>=b,better=(a,b)=>atLeast(b.meanGapStuds,a.meanGapStuds)&&atLeast(a.nearPercent,b.nearPercent);
+   if(!before.length||floors.length!==before.length||before.some((e,i)=>e.role!==floors[i].role||e.samples!==floors[i].samples||!Number.isFinite(floors[i].meanGapStuds)||!Number.isFinite(floors[i].nearPercent)))return fail('Comparable original border targets required.');
+   const deficits=regions.map((reg,i)=>({reg,i})).filter(t=>!better(before[t.i],floors[t.i]));
+   if(!deficits.length)return fail('Original border proximity already met.');
+   if(layout.placements.length+6>maxParts)return fail('No room for a supported mirrored plate pair.');
+   const parts=M.validate(layout.placements),v=C.validateAssembly(parts);
+   if(!v.ok)return fail('Original assembly is not nominally valid.');
+   const placed=parts.map(C.place),solid=placed.flatMap(p=>p.cells),cells=placed.filter(body).flatMap(p=>p.cells),used=new Set(v.mates.map(m=>m.host+':'+m.port)),free=placed.flatMap(p=>p.ports).filter(t=>t.type==='round'&&t.depth===1&&t.axis[2]!==0&&!used.has(t.id));
+   const normal=Z,neg=[0,0,-1],down=[0,-1,0],sk=(p,n)=>p.map(v=>Math.round(v*10)).join(',')+'|'+n.join(','),available=new Map(),opts=[],seen=new Set(),points=regions.map(e=>edgePoints(layout,e));
+   for(const t of free)for(const n of [normal,neg]){const pt=add(t.center,n,.5);available.set(sk(pt,n),{port:t,center:pt,normal:n});}
+   const rounded=p=>p.map(v=>Math.round(v*10)/10||0);
+   function fits(p){return C.place(p).cells.every(c=>Body.boxFits(layout,c.box,true)&&Body.reserveFits(layout,c.box)&&!solid.some(q=>C.cellOverlap(c,q))&&[c.box.min[0],c.box.max[0]].every(x=>Math.max(Math.abs(c.box.min[2]),Math.abs(c.box.max[2]))<=Cabin.targetHalf(layout,plan,x)+.75));}
+   function attach(plate,n,w,normal,occupied){
+     const sockets=C.place(plate).sockets,added=[],ports={},studs=[],xs=[],ys=[];
+     for(let i=0;i<n;i++)for(let j=0;j<w;j++){const s=sockets[i*w+j],t=available.get(sk(s.center,normal));if(!t||t.center.some((x,k)=>Math.abs(x-s.center[k])>1e-7))continue;
+       if(occupied.has(t.port.id))return null;occupied.add(t.port.id);const id=plate.id+'-pin-'+studs.length;
+       added.push(raw(id,'4274',t.port.center,normal,Y));ports[id]=t.port.id;studs.push(id+':stud:0');xs.push(i);ys.push(j);
+     }
+     if(studs.length<2||Math.min(...xs)>2||n-1-Math.max(...xs)>2||Math.min(...ys)>2||w-1-Math.max(...ys)>2)return null;
+     return {added,ports,studs};
+   }
+   for(const t of available.values()){
+     if(t.normal!==normal||t.center[2]<=0||!deficits.some(({reg})=>t.center[0]>=Math.min(reg.foot[0],reg.crest[0])-3&&t.center[0]<=Math.max(reg.foot[0],reg.crest[0])+3&&t.center[1]>=Math.min(reg.foot[1],reg.crest[1])-3&&t.center[1]<=Math.max(reg.foot[1],reg.crest[1])+3))continue;
+     for(const [part,n,w] of [['3023',2,1],['3021',3,2],['3020',4,2],['78329',5,1],['11212',3,3]])for(let i=0;i<n;i++)for(let j=0;j<w;j++){
+       const pos=rounded(add(add(add(t.center,normal,.4),X,-i),down,-j)),k=part+'|'+pos;if(seen.has(k))continue;seen.add(k);
+       const pa=raw('border-plate-a',part,pos,down,X),pb=raw('border-plate-b',part,[pos[0],pos[1]-(w-1),-pos[2]],Y,X);
+       if(!fits(pa)||!fits(pb))continue;
+       const pp=C.place(pa),qq=C.place(pb);if(pp.cells.some(c=>qq.cells.some(d=>C.cellOverlap(c,d))))continue;
+       const occupied=new Set(),a=attach(pa,n,w,normal,occupied),b=attach(pb,n,w,neg,occupied);if(!a||!b)continue;
+       const added=a.added.concat(b.added,pa,pb);if(parts.length+added.length>maxParts)continue;
+       const projected=cells.concat(added.map(C.place).filter(body).flatMap(p=>p.cells)),after=points.map((p,i)=>({role:before[i].role,...edgeResult(p,projected)}));
+       if(!after.every((e,i)=>better(e,before[i]))||!deficits.some(({i})=>after[i].meanGapStuds<before[i].meanGapStuds&&after[i].nearPercent>=before[i].nearPercent))continue;
+       const restored=deficits.filter(({i})=>better(after[i],floors[i])).length,value=after.reduce((n,e,i)=>n+15*(before[i].meanGapStuds-e.meanGapStuds)+.10*(e.nearPercent-before[i].nearPercent),0)-added.length*.025;
+       opts.push({added,after,restored,value,plateIds:[pa.id,pb.id],pinPorts:{...a.ports,...b.ports},studContacts:{[pa.id]:a.studs,[pb.id]:b.studs}});
+     }
+   }
+   const shape=Shape.review(layout),roof=roofReview(layout),skin=skinReview(layout),windows=windowReview(layout,cues),fascia=fasciaReview(layout,cues),oldMates=new Set(v.mates.map(m=>JSON.stringify(m)));
+   const compares=(next,old,key,count,pass)=>next.length===old.length&&next.every((a,i)=>a[key]===old[i][key]&&a[count]===old[i][count]&&pass(a,old[i]));
+   const match=(a,b)=>atLeast(a.matchedSamples,b.matchedSamples)&&atLeast(a.overlapPercent,b.overlapPercent)&&(b.precisionPercent===null||atLeast(a.precisionPercent,b.precisionPercent));
+   for(const o of opts.sort((a,b)=>b.restored-a.restored||b.value-a.value).slice(0,24)){
+     r.trials++;if(!Mount.screenCladding(layout,o.added).ok)continue;
+     const next=parts.concat(o.added),nv=C.validateAssembly(next);if(!nv.ok)continue;
+     const mates=new Set(nv.mates.map(m=>JSON.stringify(m)));if([...oldMates].some(m=>!mates.has(m)))continue;
+     if(Object.entries(o.pinPorts).some(([id,port])=>nv.mates.filter(m=>m.shaft===id&&m.type==='stud-pin-joint'&&m.host+':'+m.port===port).length!==1))continue;
+     if(Object.entries(o.studContacts).some(([id,studs])=>{const joints=nv.mates.filter(m=>m.host===id&&m.type==='stud-clutch');return joints.length!==studs.length||studs.some(s=>!joints.some(m=>m.stud===s));}))continue;
+     const appearance=Object.fromEntries(o.plateIds.map(id=>[id,'body'])),candidate={...layout,placements:next,borderPlates:{appearance}},ns=Shape.review(candidate),nr=roofReview(candidate);
+     if(!atLeast(ns.side.intersectionOverUnionPercent,shape.side.intersectionOverUnionPercent)||!atLeast(ns.top.intersectionOverUnionPercent,shape.top.intersectionOverUnionPercent)||nr.samples!==roof.samples||!atLeast(roof.meanGapStuds,nr.meanGapStuds)||!atLeast(nr.nearHeightPercent,roof.nearHeightPercent))continue;
+     if(!compares(skinReview(candidate),skin,'view','samples',(a,b)=>atLeast(a.cladSamples,b.cladSamples)&&atLeast(a.nearSamples,b.nearSamples))||!compares(windowReview(candidate,cues),windows,'side','samples',match)||!compares(fasciaReview(candidate,cues),fascia,'role','targetSamples',(a,b)=>match(a,b)&&a.boxHits.length===b.boxHits.length&&a.boxHits.every((n,i)=>atLeast(n,b.boxHits[i]))))continue;
+     r.status='nominal-border-plates';r.after=o.after;r.partIds=o.added.map(p=>p.id);r.appearance=appearance;r.addedParts=o.added.length;r.groups.push({plateIds:o.plateIds,partIds:r.partIds,pinPorts:o.pinPorts,studContacts:o.studContacts});out.placements=M.validate(next);out.bom=M.bom(next);out.validation=nv;return out;
+   }
+   return fail('No supported border plate pair improved the deficient edge within the budget and protected checks.');
+ }
+ return Object.freeze({refine,edgeMetrics,endTarget,refineBorderPlates});
 });

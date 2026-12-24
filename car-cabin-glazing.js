@@ -138,6 +138,7 @@
    const result={eligible:false,borderTradeoffs:[],reason:'',baseline:null,alternative:null,physicalFitCertified:false};
    const reject=reason=>({...result,reason});
    if(typeof roofReview!=='function')return reject('Roof evidence unavailable.');
+   if(typeof edgeReview!=='function')return reject('Window-border evidence unavailable.');
    try{
      const fixedParts=M.validate(fixed.placements),fixedIds=new Set(fixedParts.map(p=>p.id)),check=l=>{
        if(l?.schema!=='technic-car-scale-layout-v1'||l.mount?.status!=='nominal-mounted'||!same(l.mount,fixed.mount)||!same(l.dimensions,fixed.dimensions)||!same(l.target,fixed.target)||!same(l.wheelProposal,fixed.wheelProposal)||!same(l.source,fixed.source))return false;
@@ -150,12 +151,10 @@
      if(!t||!u||t.nx!==u.nx||t.j0!==u.j0||t.j1!==u.j1||t.depth.length!==u.depth.length||t.depth.some((v,i)=>!Object.is(v,u.depth[i])))return reject('Window target samples differ.');
      const summarize=l=>{const shape=Shape.review(l),roof=roofReview(l);return {parts:l.placements.length,sideOverlapPercent:shape.side.intersectionOverUnionPercent,topOverlapPercent:shape.top.intersectionOverUnionPercent,roof:{samples:roof.samples,meanGapStuds:roof.meanGapStuds,nearHeightPercent:roof.nearHeightPercent},skin:Skin.review(l),windows:review(l,cues),fascia:Fascia.review(l,cues).map(({visibleIds,...v})=>v)};};
      const b=result.baseline=summarize(base),a=result.alternative=summarize(alternative);
-     // Border proximity is a separate diagnostic (not a window fill score).
-     // Keep the trade-off visible rather than describing the winner as
-     // strictly better in every estimate.
+     // Border proximity is an independent protected design check.
      if(typeof edgeReview==='function'){
        b.borders=edgeReview(base);a.borders=edgeReview(alternative);
-       if(b.borders.length!==a.borders.length||b.borders.some((v,i)=>v.role!==a.borders[i].role||v.samples!==a.borders[i].samples))return reject('Window-border targets are not comparable.');
+       if(!b.borders.length||b.borders.length!==a.borders.length||b.borders.some((v,i)=>!v.role||v.role!==a.borders[i].role||!v.samples||v.samples!==a.borders[i].samples||![v.meanGapStuds,v.nearPercent,a.borders[i].meanGapStuds,a.borders[i].nearPercent].every(Number.isFinite)))return reject('Window-border targets are not comparable.');
        result.borderTradeoffs=a.borders.filter((v,i)=>v.meanGapStuds>b.borders[i].meanGapStuds||v.nearPercent<b.borders[i].nearPercent).map(v=>v.role);
      }
      const atLeast=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=y,
@@ -166,6 +165,7 @@
      if(!comparable(a.skin,b.skin,'view','samples')||!a.skin.every((x,i)=>atLeast(x.cladSamples,b.skin[i].cladSamples)&&atLeast(x.nearSamples,b.skin[i].nearSamples)))return reject('Exterior surface coverage regressed.');
      if(!comparable(a.fascia,b.fascia,'role','targetSamples')||!a.fascia.every((x,i)=>notWorse(x,b.fascia[i])&&x.boxHits.length===b.fascia[i].boxHits.length&&x.boxHits.every((n,j)=>atLeast(n,b.fascia[i].boxHits[j]))))return reject('End detail coverage regressed.');
      if(a.windows.length!==2||!comparable(a.windows,b.windows,'side','samples')||!a.windows.every((x,i)=>notWorse(x,b.windows[i])&&x.matchedSamples>=b.windows[i].matchedSamples+4&&x.precisionPercent>=66.66&&x.overlapPercent>b.windows[i].overlapPercent))return reject('No substantial improvement on both windows.');
+     if(result.borderTradeoffs.length)return reject('Window-border proximity regressed.');
      return {...result,eligible:true,reason:'Both windows improve without reducing the protected final design checks.'};
    }catch(e){return reject('Alternative validation or comparable geometry review unavailable.');}
  }
