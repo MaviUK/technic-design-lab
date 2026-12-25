@@ -55,10 +55,12 @@
   const def=Parts.byId[String(raw.part)];
   if(!def||!['nominal','preview'].includes(def.geometryStatus))throw Error('Unsupported connection geometry for part '+raw.part);
   // Source-geometry centres are often offset from whole studs after bounding-box
-  // centring. Sub-stud coordinates are allowed only for visual-only pieces.
+  // centring. Ordinary beam/axle grids remain unchanged. Bushes are
+  // axially slidable: permit a half-LDU axial setting, retaining the existing
+  // whole-LDU transverse grid (no arbitrary new coaxial port locations).
   const visualPosition=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<10000);
   const studdedPosition=p=>visualPosition(p)&&p.every(n=>near(n*10,Math.round(n*10)));
-  const bushPosition=p=>visualPosition(p)&&p.every(n=>near(n*20,Math.round(n*20)));
+  const bushPosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>{const grid=Math.abs((raw.axis??Z)[i])?40:20;return near(n*grid,Math.round(n*grid));});
   const thinPosition=p=>visualPosition(p)&&p.every(n=>near(n*4,Math.round(n*4)));
   const wheelPosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>near(n*(Math.abs((raw.axis??Z)[i])?4:2),Math.round(n*(Math.abs((raw.axis??Z)[i])?4:2))));
   // Only the source-checked 73129/76537 telescoping shock study
@@ -66,7 +68,7 @@
   // All other part coordinates and legacy uncompressed shocks are unchanged.
   const variable=raw.shockSpanStuds!==undefined;
   if(variable&&(!['73129','76537'].includes(def.id)||!Number.isFinite(raw.shockSpanStuds)||raw.shockSpanStuds<4.5-EPS||raw.shockSpanStuds>5.5+EPS))throw Error('Unsupported nominal shock eye span');
-  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud for bushes)',variable?thinPosition:def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:def.thinArm?thinPosition:['wheel','tyre'].includes(def.kind)?wheelPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
+  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud transverse and fortieth-stud axial for bushes)',variable?thinPosition:def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:def.thinArm?thinPosition:['wheel','tyre'].includes(def.kind)?wheelPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
   const axis=check(raw.axis??Z,'axis (signed cardinal vector)',cardinal);
   const along=check(raw.along??(def.kind==='beam'?X:defaultAlong(axis)),'part direction',variable?v=>visualPosition(v)&&near(dot(v,v),1):cardinal);
   if(!near(dot(along,axis),0))throw Error('Part direction and primary axis must be perpendicular');

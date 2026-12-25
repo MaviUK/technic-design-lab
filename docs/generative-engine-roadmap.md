@@ -609,3 +609,10 @@ All three replays retained identical prior v0.98 placements, BOM hashes and stud
 #### v1.62 — source differential interface blocker
 
 Pinned LDraw neutral source poses replace the provisional central box in a separate 117-component research diagnostic. Both longer output axles reach sampled keyed cavities at neutral, but the right-side hard-stop travel permits only 2.5 LDU key overlap (against a provisional original 4 LDU design threshold). Next solve source-based axial retention jointly with the cradle and actual differential geometry, before a pinion or a vehicle candidate can be accepted. Keep source component diagnostics separate from native vehicle inventories and physical acceptance.
+
+#### v1.63 — coupled output retention domain
+
+- Preserve the original source diagnostic and search the six mapped collar positions on a finer axial-only half-LDU grid. Of 2,916 configurations, seven satisfy the provisional coupled-domain policy.
+- Evaluate every vertex of the exact coupled shaft/case hard-stop polytope (eight vertices). Minimum source-sampled key engagement is 4.5/5 LDU; minimum sampled blind-stop/freedom margin is 0.5 LDU. Preserve both existing rigid motion ranges, 22 axle-seat coverage checks, and all nominal graph mates at both wheel sizes.
+- Independently recover the official pinned source evidence and render both original and retained diagnostics at all nine angles; retain the old alternative and keep the new stack outside vehicle inventory.
+- The provisional 0.2 mm nominal margins require actual tolerance/loaded assembly calibration. Full mechanism running fit, physical buildability and input pinion remain withheld. Next: establish the real perpendicular gear interface and a supported input shaft without losing the output retention domain.
