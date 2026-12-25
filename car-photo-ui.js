@@ -9,7 +9,7 @@
  let cadSelection=null;
  let portfolioJob=null,portfolioWorker=null,portfolioResult=null,portfolioUserSelected=false;
  const portfolioStart=q('car-portfolio-start'),portfolioCancel=q('car-portfolio-cancel'),portfolioStatus=q('car-portfolio-status'),portfolioResults=q('car-portfolio-results'),portfolioChoice=q('car-portfolio-choice'),portfolioReview=q('car-portfolio-review'),portfolioPreview=q('car-portfolio-preview'),portfolioLdr=q('car-portfolio-ldr'),portfolioHandoff=q('car-portfolio-handoff');
- const hullStudy=q('car-portfolio-hull-study'),hullExport=q('car-portfolio-hull-export');
+ const hullStudy=q('car-portfolio-hull-study'),hullExport=q('car-portfolio-hull-export'),featureStudy=q('car-portfolio-feature-study'),featureExport=q('car-portfolio-feature-export');
  const portfolioVisuals=q('car-portfolio-visuals'),portfolioVisualBasis=q('car-portfolio-visual-basis'),portfolioGallery=q('car-portfolio-gallery');
  const surfaceButton=q('car-portfolio-surface'),surfaceStatus=q('car-portfolio-surface-status'),surfaceGallery=q('car-portfolio-surface-gallery');
  let surfaceWorker=null,surfaceCandidate=null;
@@ -202,14 +202,14 @@
  function portfolioControls(){
    if(!portfolioStart)return;
    portfolioStart.disabled=!portfolioJob||!concept||!!portfolioWorker||blocked()||typeof root.Worker!=='function'||!root.TechnicBrowserPortfolio;
-   portfolioCancel.disabled=!portfolioWorker;if(hullExport)hullExport.disabled=!portfolioResult?.hullRefinement||blocked();
+   portfolioCancel.disabled=!portfolioWorker;if(hullExport)hullExport.disabled=!portfolioResult?.hullRefinement||blocked();if(featureExport)featureExport.disabled=!portfolioResult?.featureDemand?.regions?.length||blocked();
    const available=!!selectedPortfolio()&&!blocked();
    portfolioPreview.disabled=!available||!renderer;portfolioLdr.disabled=portfolioHandoff.disabled=!available;surfaceControls();accessControls();
  }
  function resetPortfolio(){
    if(accessCompetition)accessCompetition.replaceChildren();clearAccess();clearSurface();portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;portfolioUserSelected=false;
    if(!portfolioStart)return;
-   portfolioChoice.replaceChildren();portfolioReview.replaceChildren();if(hullStudy)hullStudy.replaceChildren();portfolioResults.classList.add('hidden');if(portfolioGallery)portfolioGallery.replaceChildren();if(portfolioVisuals)portfolioVisuals.classList.add('hidden');if(portfolioVisualBasis)portfolioVisualBasis.value='';
+   portfolioChoice.replaceChildren();portfolioReview.replaceChildren();if(hullStudy)hullStudy.replaceChildren();if(featureStudy)featureStudy.replaceChildren();portfolioResults.classList.add('hidden');if(portfolioGallery)portfolioGallery.replaceChildren();if(portfolioVisuals)portfolioVisuals.classList.add('hidden');if(portfolioVisualBasis)portfolioVisualBasis.value='';
    portfolioStatus.textContent='Generate a scale model with reviewed side, end and overhead views first.';portfolioControls();
  }
  function portfolioReviewSelection(){
@@ -230,12 +230,15 @@
        portfolioReview.append(el('p','Dependency-closed redesign from '+c.comparison.parentId+': '+g.beforeResidualParts+' → '+g.afterResidualParts+' unresolved nominal placements; '+g.releasedRetainedIds.length+' retained placement(s) released; no new trapped placements. Fixed-view global, orthogonal, per-view, feature, arch, continuity and hull loss limits applied. Independent LeoCAD and physical assembly remain unverified.','note'));
      }
      if(c.comparison?.revisionKind==='portfolio-shaped-skin')portfolioReview.append(el('p','Real newly mounted shaped panels; measured wheel-adjacent sectors preserved and no new unresolved or newly trapped retained placements relative to the exact parent. Actual wheel travel and physical fit are unverified.','note'));
+     const feature=portfolioResult.featureDemand?.candidates?.find(r=>r.candidateId===c.design.id);
+     if(feature?.regions){const detail=el('details');detail.append(el('summary','Estimated window, lamp and grille surface demand'));for(const r of feature.regions)detail.append(el('p',r.id+' · '+r.supportedPercent.toFixed(1)+'% of estimated surface pixels backed by nearby visible body parts · '+r.demandSampleCount+' unresolved estimated surface locations.','note'));detail.append(el('p',feature.hints.length+' placement(s) independently visible in one cue role; '+feature.conflicts.length+' role conflicts withheld. No colour availability or actual glass is established.','note'));portfolioReview.append(detail);}else if(feature?.reason)portfolioReview.append(el('p','Feature surface review withheld: '+feature.reason,'note'));
      for(const v of score.views){const source=c.sourceScore?.views.find(x=>x.id===v.id);portfolioReview.append(el('p',v.id+': '+(v.iouPercent===null?'unavailable':v.iouPercent.toFixed(2)+'% nominal')+(source?' · '+(source.iouPercent===null?'source unavailable':source.iouPercent.toFixed(2)+'% checked source'):'')+(v.weight===0?' (unweighted)':''),'note'));}
    }
    renderPortfolioGallery();renderAccessCompetition();portfolioControls();
  }
  if(portfolioStart){
    if(hullExport)hullExport.onclick=()=>{if(hullExport.disabled)return;const r=portfolioResult.hullRefinement;root.download('private-estimated-envelope-study.json',JSON.stringify(r,null,2),'application/json');};
+   if(featureExport)featureExport.onclick=()=>{if(featureExport.disabled)return;root.download('private-estimated-feature-demand.json',JSON.stringify(portfolioResult.featureDemand,null,2),'application/json');};
    if(portfolioVisualBasis)portfolioVisualBasis.onchange=renderPortfolioGallery;if(surfaceButton)surfaceButton.onclick=startSurface;
    if(accessButton){
      accessButton.onclick=startAccess;
@@ -259,12 +262,13 @@
      worker.onmessage=({data})=>{
        if(portfolioWorker!==worker)return;
        if(data.type==='progress'){portfolioStatus.textContent=data.message;return;}
-       if(['baseline','mixed-result','shaped-result','continuity-result','repair-result','visual-result','result'].includes(data.type)){
+       if(['baseline','mixed-result','shaped-result','continuity-result','repair-result','visual-result','access-result','result'].includes(data.type)){
          const previousIds=new Set(portfolioResult?.candidates.map(c=>c.design.id)||[]),oldChoice=portfolioChoice.value;
          portfolioResult=data.result;const rows=portfolioResult.candidates;portfolioChoice.replaceChildren();
          portfolioStatus.textContent=rows.length?rows.length+' nominal candidates from '+new Set(rows.map(c=>c.family.id)).size+' complete package families. '+(portfolioResult.preferredSourceId?'Ranked by fixed-view checked LDraw source triangle overlap; independent LeoCAD review still required.':portfolioResult.preferredNominalId?'Nominal-only ranking; full checked source comparison unavailable or insufficient.':'No trusted visual ranking; select a study to inspect.'):'No complete mapped package passed the nominal gates. Review the reference geometry; existing model retained.';
          const hull=portfolioResult.hullRefinement;
          if(hullStudy){hullStudy.textContent=hull?.status==='refined-estimate'?'Alternative multiview envelope: '+hull.preferred.removedSamples+' samples removed ('+hull.preferred.removedPercent.toFixed(2)+'%); fixed weighted outline +'+hull.preferred.weightedGain.toFixed(2)+' percentage points, oblique +'+hull.preferred.obliqueGain.toFixed(2)+'. Estimated field only; original design candidates retained.':hull?'Multiview envelope: '+(hull.reason??'No qualifying refinement.')+' Original target retained.':'';}
+         const feature=portfolioResult.featureDemand;if(featureStudy)featureStudy.textContent=feature?.regions?.length?feature.regions.length+' reviewed colour/contrast cue regions projected onto the estimated 3D field. Actual visible-body evidence for '+feature.candidates.filter(c=>c.regions).length+' finalist(s); estimated surface demand, not semantic recognition or physical validation.':feature?'Feature demand: '+(feature.reason??'No qualified cue.'):'';
          const optimisation=portfolioResult.optimisation;
          if(rows.length&&optimisation)portfolioStatus.textContent+=' '+(optimisation.accepted?optimisation.accepted+' local body redesign'+(optimisation.accepted===1?'':'s')+' cleared both geometry comparison gates.':optimisation.status==='completed'?'No body redesign cleared every checked-source and nominal gate; original checkpoints retained.':'Body redesign withheld: '+(optimisation.reason??'insufficient reviewed evidence.'));
          const shaped=portfolioResult.shapedSkin;
@@ -284,6 +288,7 @@
          if(data.type==='shaped-result'){portfolioStatus.textContent+=' Shaped body candidates ready; longitudinal transition search continues.';portfolioControls();return;}
          if(data.type==='repair-result'){portfolioStatus.textContent+=' Assembly repair candidates ready; refined envelope competition continues.';portfolioControls();return;}
          if(data.type==='visual-result'){portfolioStatus.textContent+=' Measured visual candidates ready; bounded assembly access comparison continues.';portfolioControls();return;}
+         if(data.type==='access-result'){portfolioStatus.textContent+=' Assembly-access comparison ready; estimating surface demand for reviewed exterior cues.';portfolioControls();return;}
          if(portfolioResult.accessCompetition?.preferredAccessId)portfolioStatus.textContent+=' Separate local access preference available.';
        }else portfolioStatus.textContent='Local search failed: '+(data.message||'Unexpected worker response')+(portfolioResult?.candidates.length?'. Measured initial candidates retained.':'. Existing model retained.');
        finish();
@@ -909,7 +914,14 @@
        if(Target)try{const reconstruction={primaryEnd:refs.front.profile,secondaryEnd:fitted?.end.used?referenceReview.profiles.otherEnd:null,sideBasis,topBasis:refs.top.basis,endBasis:refs.front.basis};
          vehicleTarget=Target.reconstruct(plan,reconstruction);
          if(vehicleTarget.summary.status==='three-axis-estimate'){
-           portfolioJob={plan,reconstruction,source:{side:{profile,basis:sideBasis},front:{profile:refs.front.profile,basis:refs.front.basis},top:{profile:refs.top.profile,basis:refs.top.basis},review:referenceReview,tiles:referenceTiles,frontDirection:frontEnd.value,topReversed:reverse.checked,tolerance:Number(tolerance.value)}};
+           let sourceCues=null;
+           if(Features&&pixels)try{
+             const useEnds=featureEnds&&refs.front.basis!=='uploaded-photo'&&refs.front.state==='ready'&&refs.front.pixels===featureEnds.primaryPixels;
+             const endSources=useEnds?{...featureEnds.sources,[featureEnds.primaryView]:{pixels:refs.front.pixels,profile:refs.front.profile}}:{};
+             const detected=Features.inspect({side:{pixels,profile},...endSources,paint:profile.colour});
+             sourceCues={schema:detected.schema,physicalFitCertified:false,features:detected.features.map(({role,view,box,pair})=>({role,view,box,...(pair?{pair}:{})}))};
+           }catch(e){/* An uncertain colour cue must not invalidate the design. */}
+           portfolioJob={plan,reconstruction,sourceCues,source:{side:{profile,basis:sideBasis},front:{profile:refs.front.profile,basis:refs.front.basis},top:{profile:refs.top.profile,basis:refs.top.basis},review:referenceReview,tiles:referenceTiles,frontDirection:frontEnd.value,topReversed:reverse.checked,tolerance:Number(tolerance.value)}};
            if(portfolioStart)portfolioStatus.textContent=typeof root.Worker==='function'?'Reviewed target ready. Generate competing whole-vehicle packages locally.':'This browser does not support the local design worker.';
          }
        }catch(e){targetError=e.message;}

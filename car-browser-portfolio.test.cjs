@@ -98,6 +98,7 @@ assert(accessCompetition.candidates.length>=2&&accessCompetition.candidates.leng
 assert.equal(accessCompetition.visualLeaderId,r.preferredSourceId);assert.deepEqual(accessCompetition.lanes,accessAPI.shortlist(r));
 for(const row of accessCompetition.candidates){const d=r.candidates.find(c=>c.design.id===row.id).design,expected=rigid.analyse(d.placements);assert.equal(row.residualParts,expected.stats.residualParts);assert.equal(row.placementHash,expected.designHash);}
 assert.equal(accessCompetition.preferredAccessId,accessAPI.choose(r.preferredSourceId,accessCompetition.candidates));
+const accessStage=messages.find(m=>m.type==='access-result')?.result;assert(accessStage&&!accessStage.featureDemand);assert.deepEqual(accessStage.candidates,r.candidates);assert.deepEqual(accessStage.accessCompetition,r.accessCompetition);assert(r.featureDemand&&r.featureDemand.status==='withheld'&&r.featureDemand.physicalFitCertified===false&&r.featureDemand.independentCADAccepted===false);
 const assets=require('./car-browser-native-assets');
 const shadedCandidate=r.candidates.find(c=>c.design.id===r.preferredSourceId),surface=require('./car-candidate-surface'),sourceMeshes=await assets.load(async url=>new Response(fs.readFileSync(url)));
 const shaded=surface.render({design:shadedCandidate.design,reference:r.reference,visuals:shadedCandidate.visuals},sourceMeshes);

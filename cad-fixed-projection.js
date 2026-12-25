@@ -11,6 +11,7 @@ function project(mesh,f,surface=null,resolution=1){
  const W=W0*resolution,H=H0*resolution;
  if(resolution!==1&&!surface)throw Error('Higher resolution is illustration-only.');
  if(surface&&(surface.depth?.length!==W*H||surface.data?.length!==W*H*4))throw Error('Invalid shaded projection dimensions.');
+ if(surface?.owner&&(!(surface.owner instanceof Int32Array)||surface.owner.length!==W*H||!Number.isInteger(surface.ownerId)||surface.ownerId<0||surface.ambiguous&&(!(surface.ambiguous instanceof Uint8Array)||surface.ambiguous.length!==W*H)))throw Error('Invalid visible part owner buffer.');
  const mask=new Uint8Array(W*H),points=mesh.vertices.map(a=>[(f.ox+dot(a,f.u)*f.scale)*resolution,(f.oy-dot(a,f.v)*f.scale)*resolution,surface?dot(a,f.n):0]),ids=mesh.triangles;
  let clipped=false;
  for(let i=0;i<ids.length;i+=3){
@@ -28,7 +29,8 @@ function project(mesh,f,surface=null,resolution=1){
     const j=y*W+x;mask[j]=1;
     if(surface){
       const z=a[2]+s*(b[2]-a[2])+t*(c[2]-a[2]);
-      if(z>surface.depth[j]){surface.depth[j]=z;const k=j*4;surface.data[k]=lit[0];surface.data[k+1]=lit[1];surface.data[k+2]=lit[2];surface.data[k+3]=255;}
+      if(surface.owner&&surface.ambiguous){const sameDepth=Math.abs(z-surface.depth[j])<=1e-6,other=surface.owner[j]>=0&&surface.owner[j]!==surface.ownerId;if(sameDepth&&other)surface.ambiguous[j]=1;else if(z>surface.depth[j]&&!sameDepth)surface.ambiguous[j]=0;}
+      if(z>surface.depth[j]){surface.depth[j]=z;if(surface.owner)surface.owner[j]=surface.ownerId;const k=j*4;surface.data[k]=lit[0];surface.data[k+1]=lit[1];surface.data[k+2]=lit[2];surface.data[k+3]=255;}
     }
   }}
  }
