@@ -1420,6 +1420,84 @@
    const candidates=frontier(rows,p.maxDesigns).map(x=>({kind:'joint-feature-compensation',placements:x.placements,modules:x.modules,hullScore:x.hullScore,predictedIoUPercent:x.visual.summary.weightedIoUPercent,predictedFeatureIoUPercent:seedAdvisor.featureScore(x.visual),deficit:x.deficit,quality:x.quality,joint:{repairHash:report.repairHash,targetIds:report.targets.map(t=>t.id),patchIds:x.patchIds,cuts:x.cuts,retained:x.retained,adjustments:x.adjustments,kind:x.kind,windows:x.windows},physicalFitCertified:false}));
    stats.sourceRasterCache=seedAdvisor.cacheStats();if(!candidates.length)stats.reason='No bounded joint design preserved both fixed target gains and the incumbent hull.';return {candidates,stats,policy:p,physicalFitCertified:false};
  }
+ // Whole-vehicle beam across mixed skin/support branches on a fixed
+ // independently rederived mechanical package. Each branch has a complete
+ // exact dependency cut, and the two geometry bases protect all measured
+ // views/features rather than optimizing one longitudinal panel at a time.
+ const portfolioSearchPolicy=Object.freeze({maxModules:13,maxExtraParts:28,maxCut:3,maxCutSeeds:2,steps:3,width:3,proposalsPerPool:420,shortlistPerPool:14,auditsPerPool:3,maxDesigns:3,minimumGlobalGain:.15});
+ function optimiseMountedPortfolio(target,pkg,base,verify,source,advisor,canUse){
+   const p=portfolioSearchPolicy,stats={schema:'technic-portfolio-mixed-search-v1',proposals:0,screenRejected:0,fullAudits:0,sourceTrials:0,cuts:[],steps:[],physicalFitCertified:false};
+   if(advisor.geometryMode!=='source-triangle-union-v1'||!source.modules.length||source.modules.length>p.maxModules||!source.placements.every(q=>canUse(q.part)))throw Error('Invalid mapped portfolio optimisation input.');
+   const initialAudit=verifyMounted(target,base,source,verify);if(initialAudit.review.outsideHullVoxels!==0)throw Error('Portfolio source outside hull.');
+   cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
+   const templates=new Map([...cachedCadTemplates,...cachedOffsetTemplates]),panels=panelTemplates(templates,canUse),
+    panelIds=new Set([...panels.values()].flat().map(t=>t.part)),supportIds=new Set(I.find('body-support').concat(I.find('cad-body-support')).filter(e=>['beam','frame','connector'].includes(e.kind)).map(e=>e.id)),
+    legal=ids=>id=>canUse(id)&&(id==='2780'||ids.has(id)),kind=(m,ids)=>m.added.some(q=>ids.has(q.part))&&m.added.every(q=>q.part==='2780'||ids.has(q.part)),
+    sample=sampler(target,pkg),clear=screening(target,pkg),partsLimit=source.placements.length+p.maxExtraParts,minimumHull=score(initialAudit.review),
+    fingerprint=raw=>raw.map(signature).sort().join(';'),sourceKey=fingerprint(source.placements),sourceIds=new Set(source.modules.map(m=>m.id)),rows=[],seen=new Set(),
+    skinPool=proposer(target,sample,clear,stats,{prefix:'body-portfolio-skin-',maxProposals:p.proposalsPerPool,canUse:legal(panelIds),templates:panels,mixedTopology:true,panelOnly:true}),
+    supportPool=proposer(target,sample,clear,stats,{prefix:'body-portfolio-support-',maxProposals:p.proposalsPerPool,canUse:legal(supportIds),templates,mixedTopology:true});
+   function state(modules,removed,added){
+     const placements=[...base.placements,...modules.flatMap(m=>m.added)];
+     if(modules.length>p.maxModules||placements.length>partsLimit)return null;
+     const audit=verify(placements);stats.fullAudits++;
+     if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))return null;
+     const v=verifyMounted(target,base,{placements,modules},()=>audit);if(v.review.outsideHullVoxels!==0)return null;
+     const placed=v.placements.map(C.place),visual=advisor.assess(v.placements),deficit=dualPanelDeficits(advisor,visual);
+     if(!deficit.valid)return null;
+     return {modules,placements:v.placements,removed,added,audit,placed,coverage:sample.samples(placed),visual,deficit,key:fingerprint(v.placements),hullScore:score(v.review)};
+   }
+   function ready(x){return x.deficit.gateReady&&x.deficit.globalGain>=p.minimumGlobalGain&&x.deficit.nominalGlobalGain>=p.minimumGlobalGain;}
+   const initial=state(source.modules,[],[]);
+   if(!initial||JSON.stringify(initial.visual.summary)!==JSON.stringify(advisor.summary)||JSON.stringify(initial.visual.nominalSummary)!==JSON.stringify(advisor.nominalSummary)||JSON.stringify(initial.visual.features)!==JSON.stringify(advisor.featureSummary)||JSON.stringify(initial.visual.nominalFeatures)!==JSON.stringify(advisor.nominalFeatureSummary))throw Error('Portfolio source guide is not bound to its incumbent.');
+   function consider(x){
+     if(!x||!x.added.length||x.key===sourceKey||seen.has(x.key)||x.hullScore+1e-7<minimumHull||x.deficit.globalGain<p.minimumGlobalGain||x.deficit.nominalGlobalGain<p.minimumGlobalGain)return;
+     const retained=source.modules.filter(m=>!x.removed.includes(m.id));
+     if(JSON.stringify(x.modules.slice(0,retained.length))!==JSON.stringify(retained)||x.added.some(m=>sourceIds.has(m.id)))throw Error('Portfolio search altered retained seed dependency.');
+     seen.add(x.key);rows.push({...x,gateReady:ready(x)});
+   }
+   const graph=dependencies(source.modules,base.placements),cutRows=[];
+   for(const m of source.modules){
+     const cut=descendantClosure(graph,m.id);if(cut.length>p.maxCut)continue;
+     const x=state(source.modules.filter(q=>!cut.includes(q.id)),cut,[]);
+     if(x)cutRows.push(x);
+   }
+   const seeds=selectPanelFrontier(cutRows,p.maxCutSeeds);
+   stats.cuts=seeds.map(x=>({removed:x.removed,deficit:x.deficit,hullScore:x.hullScore}));
+   let beam=[initial,...seeds];
+   for(let step=0;step<p.steps&&beam.length;step++){
+     const children=[];
+     for(const current of beam){
+       if(current.modules.length>=p.maxModules||current.placements.length>=partsLimit)continue;
+       const avoid=new Set(source.modules.filter(m=>current.removed.includes(m.id)).map(m=>m.added.map(signature).sort().join(';')));
+       for(const [pool,ids,role] of [[supportPool,supportIds,'support'],[skinPool,panelIds,'skin']]){
+         const quick=pool(current,modes[step%2],avoid,advisor.guidance).filter(q=>kind(q.m,ids)&&current.placements.length+q.m.added.length<=partsLimit),
+          chosen=new Set(quick.slice(0,8));
+         for(let r=0;r<3;r++)for(const q of quick.filter(q=>q.region===r).slice(0,2))chosen.add(q);
+         const options=[...chosen].slice(0,p.shortlistPerPool).map(q=>{
+           const visual=advisor.addition(current.visual,q.m.added);stats.sourceTrials++;
+           return {q,visual,deficit:dualPanelDeficits(advisor,visual),key:fingerprint([...current.placements,...q.m.added])};
+         });
+         for(const t of selectPanelFrontier(options,p.auditsPerPool)){
+           const next=state([...current.modules,t.q.m],current.removed,[...current.added,{id:t.q.m.id,role}]);if(!next)continue;
+           if(JSON.stringify(next.visual.summary)!==JSON.stringify(t.visual.summary)||JSON.stringify(next.visual.nominalSummary)!==JSON.stringify(t.visual.nominalSummary)||JSON.stringify(next.visual.features)!==JSON.stringify(t.visual.features)||JSON.stringify(next.visual.nominalFeatures)!==JSON.stringify(t.visual.nominalFeatures))throw Error('Portfolio incremental/full source parity failed.');
+           children.push(next);consider(next);
+         }
+       }
+     }
+     // Keep distinct role lanes alongside the least-deficit/global/focus
+     // frontier; a support-only early step can unlock a later skin.
+     const frontier=selectPanelFrontier(children,p.width),support=selectPanelFrontier(children.filter(x=>x.added.at(-1)?.role==='support'),1)[0],skin=selectPanelFrontier(children.filter(x=>x.added.at(-1)?.role==='skin'),1)[0];
+     beam=[];for(const x of [frontier[0],support,skin,...frontier])if(x&&!beam.some(q=>q.key===x.key)&&beam.length<p.width)beam.push(x);
+     stats.steps.push({step:step+1,generated:children.length,survivors:beam.map(x=>({removed:x.removed,added:x.added,parts:x.placements.length,deficit:x.deficit}))});
+   }
+   const valid=rows.filter(x=>x.gateReady),finalists=selectPanelFrontier(valid,p.maxDesigns);
+   // Keep one explicitly diagnostic positive-gain design if no ready state
+   // survives; only the independent CAD gate can ever choose a winner.
+   if(!finalists.length)finalists.push(...selectPanelFrontier(rows,1));
+   stats.gateReady=valid.length;stats.viable=rows.length;stats.sourceRasterCache=advisor.cacheStats();
+   return {candidates:finalists.map(x=>({kind:'portfolio-mixed-support-skin',placements:x.placements,modules:x.modules,hullScore:x.hullScore,removedModules:x.removed,replacementModules:x.added.map(m=>m.id),branches:x.added,predictedIoUPercent:x.visual.summary.weightedIoUPercent,predictedFeatureIoUPercent:advisor.featureScore(x.visual),deficit:x.deficit,gateReady:x.gateReady,physicalFitCertified:false})),stats,policy:p,physicalFitCertified:false};
+ }
  function verifyMounted(target,base,c,verify){
    const {all,modules,graph,expected}=verifyModules(base,c),a=verify(all);
    if(!a.ok||!exact(a.validation,expected))throw Error('Mounted body failed its exact attachment and clearance audit.');
@@ -1455,5 +1533,5 @@
    }
    return out;
  }
- return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,optimiseMountedPortfolio,portfolioSearchPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });

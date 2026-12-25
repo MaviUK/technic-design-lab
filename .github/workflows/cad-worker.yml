@@ -56,6 +56,7 @@ jobs:
         if: matrix.suite == 'portfolio'
         run: |
           node cad-package-portfolio.test.cjs
+          node cad-portfolio-optimisation.test.cjs
           node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs"
       - name: Prepare official LeoCAD v26.09 and exact LDraw archive
         env:
@@ -101,7 +102,6 @@ jobs:
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-body.json --output "$RUNNER_TEMP/cad-body-source"
           node scripts/verify-cad-body-parts.cjs "$RUNNER_TEMP/cad-body-source"
       - name: Package pinned native source triangles for search
-        if: matrix.suite == 'feedback'
         run: python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-source.json --output "$RUNNER_TEMP/cad-native-source"
       - name: Render nine angles, four nominal steps, CSV and OBJ
         if: matrix.suite == 'feedback'
@@ -116,7 +116,7 @@ jobs:
         run: node scripts/cad-feedback-benchmark.cjs run "$RUNNER_TEMP/cad-feedback-inputs" "$RUNNER_TEMP/cad-evidence/feedback" "$RUNNER_TEMP/cad-native-source"
       - name: Regenerate and independently render complete package alternatives
         if: matrix.suite == 'portfolio'
-        run: node scripts/cad-package-portfolio.cjs run "$RUNNER_TEMP/cad-portfolio-inputs" "$RUNNER_TEMP/cad-evidence/portfolio"
+        run: node scripts/cad-package-portfolio.cjs run "$RUNNER_TEMP/cad-portfolio-inputs" "$RUNNER_TEMP/cad-evidence/portfolio" "$RUNNER_TEMP/cad-native-source"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

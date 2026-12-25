@@ -306,6 +306,38 @@
    if(families.length>portfolioPolicy.maxFamilies||families.some(f=>f.designs.length>portfolioPolicy.maxCheckpointDesigns))throw Error('Portfolio budget exceeded.');
    return {schema:'technic-cad-package-portfolio-v1',families,diagnostics,policy:portfolioPolicy,physicalFitCertified:false};
  }
+ function cadPortfolioContext(mechanical,family,canUse){
+   const {study,plan}=mechanical,original=study.packages.find(p=>p.id===family.packageId),config=family.config,base=family.designs?.[0];
+   if(!original?.complete||!matchingPackage(study,plan,original)||!study.summary.depthEvidenceAdequate||!['original','coordinated'].includes(family.kind)||family.id!==original.id+'-'+family.kind||family.physicalFitCertified!==false||!base||base.familyId!==family.id||base.moduleCount!==0||base.bodyModules?.length!==0)throw Error('Invalid portfolio family identity.');
+   const tyre=P.byId[plan.wheelProposal.tyre],[a,b]=plan.dimensions.axlesStuds,
+    axes=[[a,b],[Math.floor(a),Math.floor(b)],[Math.ceil(a),Math.ceil(b)]],targetZ=Math.abs(plan.wheelProposal.centres[0][2]),zs=[half(targetZ),Math.floor(targetZ*2)/2,Math.ceil(targetZ*2)/2];
+   if(!config||!tyre||!axes.some(q=>same(q,config.axles))||!Number.isInteger(config.axles[1]-config.axles[0])||config.y!==half(tyre.radius)||!zs.includes(config.z)||Math.abs(config.z-targetZ)>policy.maxTrackHalfOffsetStuds+E||![15,13,11,7,5].includes(config.width)||config.z-tyre.depth/2<config.width/2-E||!(config.kind==='stacked'&&config.bridgeSign===0||config.kind==='integrated'&&config.width===5&&[-1,1].includes(config.bridgeSign)))throw Error('Invalid portfolio mechanical config.');
+   let pkg=original,changes=[];
+   if(family.kind==='original'){
+     const candidate=mechanical.candidates.find(c=>c.pkg===original);if(!candidate?.mountedPlacements?.length||!same(candidate.config,config))throw Error('Original portfolio candidate changed.');
+     exportStudy(mechanical,candidate.id);
+   }else{
+     const partial={...original,zones:original.zones.filter(z=>!Pack.interiorPolicy.movable.includes(z.id)),complete:false},pre=attempt(study,plan,partial,config);
+     if(!pre?.report.ok)throw Error('Provisional portfolio chassis changed.');
+     const repack=Pack.repackInterior(study.target,plan,original,pre.report.placements);if(!repack.ok)throw Error('Portfolio interior allocation changed.');
+     pkg=repack.package;changes=repack.changes;
+   }
+   if(!same(pkg.zones,family.zones)||!same(changes,family.changes))throw Error('Portfolio reserved bays changed.');
+   const fresh=attempt(study,plan,pkg,config);if(!fresh?.report.ok)throw Error('Portfolio full mounted chassis changed.');
+   const r=fresh.report,metadata={mounts:r.mounts,consumedBays:r.consumedBays,reallocatedBays:r.reallocatedBays,remainingZones:r.remainingZones,bearingContacts:r.mounts.reduce((s,m)=>s+m.bearings,0),baseParts:r.placements.length,physicalFitCertified:false};
+   if(!same(metadata,family.mechanical)||fresh.assembly.architecture!==family.architecture||!same(base.placements,r.placements)||!r.placements.every(q=>canUse(q.part)))throw Error('Portfolio mechanical evidence changed.');
+   const ctx=mountedBodyContext(study,pkg,r),v=Body.verifyMounted(ctx.target,ctx.base,{placements:base.placements,modules:[]},ctx.verify);
+   if(base.frontEnd!==ctx.target.frontEnd||base.ground!==0||base.physicalFitCertified!==false||v.review.outsideHullVoxels!==0||Body.hullScore(v.review)!==base.hullScore)throw Error('Portfolio baseline hull changed.');
+   return ctx;
+ }
+ function cadPortfolioOptimise(mechanical,family,parent,advisor,canUse){
+   const ctx=cadPortfolioContext(mechanical,family,canUse);
+   if(parent.familyId!==family.id||parent.frontEnd!==ctx.target.frontEnd||parent.ground!==0||parent.physicalFitCertified!==false||!Array.isArray(parent.bodyModules)||parent.bodyModules.length!==parent.moduleCount)throw Error('Invalid portfolio optimisation parent.');
+   const v=Body.verifyMounted(ctx.target,ctx.base,{placements:parent.placements,modules:parent.bodyModules},ctx.verify);
+   if(v.review.outsideHullVoxels!==0||Body.hullScore(v.review)!==parent.hullScore)throw Error('Portfolio parent hull changed.');
+   const revised=Body.optimiseMountedPortfolio(ctx.target,ctx.reserved,ctx.base,ctx.verify,{placements:v.placements,modules:parent.bodyModules},advisor,canUse);
+   return {designs:revised.candidates.map((q,i)=>({id:family.id+'-mixed-'+i,familyId:family.id,parentId:parent.id,revisionKind:q.kind,removedModules:q.removedModules,replacementModules:q.replacementModules,branches:q.branches,frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),bodyPartIds:[...new Set(q.modules.map(m=>m.partId))].sort(),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,predictedFeatureIoUPercent:q.predictedFeatureIoUPercent,predictedDeficits:q.deficit,sourceGateReady:q.gateReady,physicalFitCertified:false})),stats:revised.stats,policy:revised.policy};
+ }
  // Recreate the original wheel package; do not trust a saved parent's
  // claims about its mechanics, module count, bounds or part identities.
  function cadRevisions(study,id,parent,advisor,roundIndex,canUse){
@@ -396,5 +428,5 @@
    const result=attempt(mechanical.study,mechanical.plan,source.pkg,config);if(!result?.report.ok)return null;
    const r=result.report;return {...source,config:clone(config),mountedPlacements:r.placements,placements:r.placements,body:null,summary:{...source.summary,config:clone(config),mounts:r.mounts,consumedBays:r.consumedBays,reallocatedBays:r.reallocatedBays,parts:r.placements.length}};
  }
- return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,cadPanelSearch,cadLocalRepair,cadCoordinatedRepair,cadConflictReplan,cadFeatureCompensation,cadJointFeatureCompensation,cadPackagePortfolio,portfolioPolicy,makeWheelStack:wheelStack,alternateMounted,policy,scope});
+ return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,cadPanelSearch,cadLocalRepair,cadCoordinatedRepair,cadConflictReplan,cadFeatureCompensation,cadJointFeatureCompensation,cadPackagePortfolio,cadPortfolioOptimise,cadPortfolioContext,portfolioPolicy,makeWheelStack:wheelStack,alternateMounted,policy,scope});
 });

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Synthetic-only multi-package comparison. Every family is regenerated and
 // audited against its own complete package before any external CAD scoring.
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ME=require('../car-mechanical-integration'),F=require('./cad-fixed-frame.cjs'),Features=require('./cad-feature-feedback.cjs'),V=require('../car-visual-feedback'),B=require('../cad-bridge'),N=require('../car-nine-view-evaluation'),W=require('./leocad-worker.cjs'),fixture=require('./cad-portfolio-fixture.cjs'),{syntheticPrepared}=require('./cad-feedback-benchmark.cjs');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ME=require('../car-mechanical-integration'),F=require('./cad-fixed-frame.cjs'),Features=require('./cad-feature-feedback.cjs'),V=require('../car-visual-feedback'),B=require('../cad-bridge'),N=require('../car-nine-view-evaluation'),W=require('./leocad-worker.cjs'),Source=require('./cad-source-guide.cjs'),fixture=require('./cad-portfolio-fixture.cjs'),{syntheticPrepared}=require('./cad-feedback-benchmark.cjs');
 const types=['coupe','pickup','estate'],mapped=id=>!!require('../cad-native-parts').parts[id],signature=(p)=>F.hash(JSON.stringify(p));
 function context(type){
  if(!types.includes(type))throw Error('Unknown synthetic portfolio family.');
  const {pack,plan,target}=fixture(type),study=ME.generate(pack,plan),portfolio=ME.cadPackagePortfolio(study,mapped),reference=F.pack(syntheticPrepared(target)),features=Features.prepare(F.unpack(reference),plan);
- return {reference,portfolio,features,originalPackageId:study.candidates.find(c=>c.id===study.summary.preferredId)?.pkg.id??null};
+ return {reference,portfolio,features,mechanical:study,originalPackageId:study.candidates.find(c=>c.id===study.summary.preferredId)?.pkg.id??null};
 }
 function comparableMechanical(a,b){
  const aSpent=new Set(a.mechanical.consumedBays.map(z=>z.id)),bSpent=new Set(b.mechanical.consumedBays.map(z=>z.id)),corridor=f=>f.mechanical.remainingZones.find(z=>z.id==='transmission'),length=f=>{const c=corridor(f);return c?c.box.max[0]-c.box.min[0]:0;};
@@ -43,6 +43,43 @@ function select(reference,portfolio,results,features,originalPackageId){
  const best=improved??incumbent??eligible.slice().sort(rank)[0];
  return {schema:'technic-cad-package-portfolio-review-v1',referenceHash:signature(reference),originalId:incumbent?.design.id??null,preferredId:best?.design.id??null,status:improved?'verified-cross-package-improvement':incumbent?'verified-original-retained':best?'verified-exploratory-body-study':'withheld',families:rows,comparisons,physicalFitCertified:false,completedVehicle:false};
 }
+ const optimisationPolicy=Object.freeze({maxFamilyLanes:2,maxExternalFinalistsPerFamily:3});
+ function lanePlan(portfolio,review,results){
+   const eligible=review.families.filter(f=>f.bodyStudy).map(f=>{
+     const family=portfolio.families.find(q=>q.id===f.id),parent=family?.designs.find(d=>d.id===f.choice.preferredId),evidence=results.find(r=>r.id===parent?.id);
+     if(!family||!parent||!evidence||parent.familyId!==f.id)throw Error('Missing verified portfolio parent.');
+     return {family,parent,evidence};
+   });
+   const selected=eligible.find(x=>x.parent.id===review.preferredId);
+   if(!selected){if(review.preferredId!==null)throw Error('Portfolio incumbent is not a verified family winner.');return [];}
+   return [selected,...eligible.filter(x=>x!==selected).sort((a,b)=>b.evidence.actual.weightedIoUPercent-a.evidence.actual.weightedIoUPercent||b.evidence.nominal.weightedIoUPercent-a.evidence.nominal.weightedIoUPercent||a.parent.id.localeCompare(b.parent.id))].slice(0,optimisationPolicy.maxFamilyLanes);
+ }
+ function chooseOptimised(reference,portfolio,review,baseline,features,lanes){
+   const planned=lanePlan(portfolio,review,baseline);
+   if(review.referenceHash!==signature(reference)||lanes.length!==planned.length||new Set(lanes.map(l=>l.familyId)).size!==lanes.length||lanes.some(l=>!planned.some(p=>p.family.id===l.familyId)))throw Error('Invalid portfolio optimisation lanes.');
+   const rows=[],verified=[];
+   for(const {family,parent,evidence} of planned){
+     const lane=lanes.find(l=>l.familyId===family.id),ds=lane.designs,rs=lane.results;
+     if(lane.parentId!==parent.id||ds.length>optimisationPolicy.maxExternalFinalistsPerFamily||ds.some(d=>d.familyId!==family.id||d.parentId!==parent.id||d.revisionKind!=='portfolio-mixed-support-skin'||d.physicalFitCertified!==false))throw Error('Portfolio revision identity changed.');
+     const featureChoice=F.chooseFeatureRevision(reference,family.designs[0],parent,evidence,ds,rs,features),
+      candidates=featureChoice.candidates.map(c=>{
+       const a=V.decision(evidence.actual,c.actual),n=V.decision(evidence.nominal,c.nominal),ok=c.status==='external-cad-feature-improved-revision'&&a.ok&&n.ok;
+       return {...c,status:ok?'external-cad-portfolio-improved-revision':'withheld',reason:ok?null:c.reason||a.reason||('Nominal: '+n.reason)};
+      }),winner=candidates.filter(c=>c.status==='external-cad-portfolio-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||b.featureGain-a.featureGain||a.parts-b.parts||a.id.localeCompare(b.id))[0],
+      choice={...featureChoice,schema:'technic-portfolio-family-optimisation-v1',candidates,preferredId:winner?.id??parent.id,improved:!!winner},
+      design=winner?ds.find(d=>d.id===winner.id):parent,result=winner?rs.find(r=>r.id===design.id):evidence;
+     rows.push({familyId:family.id,parentId:parent.id,initialIoUPercent:evidence.actual.weightedIoUPercent,finalIoUPercent:result.actual.weightedIoUPercent,choice,physicalFitCertified:false});
+     verified.push({family,design,result,improved:choice.improved});
+   }
+   const original=planned[0],parent=verified[0];
+   if(!parent)return {schema:'technic-portfolio-optimisation-v1',preferredId:null,improved:false,initialIoUPercent:null,finalIoUPercent:null,lanes:rows,comparisons:[],physicalFitCertified:false,completedVehicle:false};
+   const previous={family:original.family,design:original.parent,result:original.evidence};
+   const comparisons=verified.slice(1).map(x=>({id:x.design.id,reason:!x.improved?'No independently improved alternative in this family.':crossGate(parent,x,features)??crossGate(previous,x,features)})),
+    winner=verified.slice(1).filter(x=>comparisons.some(q=>q.id===x.design.id&&q.reason===null)).sort((a,b)=>b.result.actual.weightedIoUPercent-a.result.actual.weightedIoUPercent||a.design.id.localeCompare(b.design.id))[0]??parent;
+   const initial=original.evidence.actual.weightedIoUPercent,final=winner.result.actual.weightedIoUPercent;
+   if(final+1e-7<initial)throw Error('Portfolio incumbent regressed.');
+   return {schema:'technic-portfolio-optimisation-v1',referenceHash:signature(reference),parentId:original.parent.id,preferredId:winner.design.id,improved:winner.design.id!==original.parent.id,initialIoUPercent:initial,finalIoUPercent:final,lanes:rows,comparisons,physicalFitCertified:false,completedVehicle:false};
+ }
 function prepare(out){
  fs.mkdirSync(out,{recursive:true});
  for(const type of types){
@@ -51,22 +88,41 @@ function prepare(out){
   console.log(type,JSON.stringify({originalPackageId,families:portfolio.families.map(f=>({id:f.id,config:f.config,changes:f.changes,designs:f.designs.map(d=>[d.id,d.placements.length,d.moduleCount])})),diagnostics:portfolio.diagnostics}));
  }
 }
-function run(input,out){
+function run(input,out,sourceDir=null){
+ const meshes=sourceDir?Source.load(sourceDir):null;
  for(const type of types){
   const data=JSON.parse(fs.readFileSync(path.join(input,type,'portfolio.json'),'utf8')),fresh=context(type),dir=path.join(out,type);fs.mkdirSync(dir,{recursive:true});
   assert.equal(signature(data),signature({reference:fresh.reference,portfolio:fresh.portfolio,originalPackageId:fresh.originalPackageId}),'Saved package, chassis, bay or body differs from regenerated audited search.');
   const {reference,portfolio,originalPackageId}=data,results=[],seen=new Map();
   fs.copyFileSync(path.join(input,type,'portfolio.json'),path.join(dir,'portfolio.json'));
-  for(const d of portfolio.families.flatMap(f=>f.designs)){
+  function render(d){
    const file=path.join(dir,d.id+'.json'),folder=path.join(dir,d.id),key=signature(B.exportModel(d.placements).ldr);
    fs.writeFileSync(file,JSON.stringify(d));
    if(seen.has(key))fs.cpSync(seen.get(key),folder,{recursive:true});else{W.run(file,folder);seen.set(key,folder);}
-   results.push(F.evaluate(reference,d,F.loadVerified(d,folder),fresh.features));
+   return F.evaluate(reference,d,F.loadVerified(d,folder),fresh.features);
   }
+  for(const d of portfolio.families.flatMap(f=>f.designs))results.push(render(d));
   const result=select(reference,portfolio,results,fresh.features,originalPackageId);
   fs.writeFileSync(path.join(dir,'review.json'),JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify({type,status:result.status,preferredId:result.preferredId,originalId:result.originalId,comparisons:result.comparisons,candidates:result.families.map(f=>({id:f.id,preferredId:f.choice.preferredId,choices:f.choice.candidates.map(c=>({id:c.id,status:c.status,actual:c.actual.weightedIoUPercent,nominal:c.nominal.weightedIoUPercent,reason:c.reason}))}))}));
+  // Use two genuinely independent mechanical contexts; never redefine the
+  // previously verified family-specific wheel/chassis base.
+  if(meshes){
+   const lanes=[],search=[];
+   for(const {family,parent,evidence} of lanePlan(portfolio,result,results)){
+     const focus=Features.focus(evidence.features.actual),guide=Source.guide(reference,parent,meshes,fresh.features,focus);
+     assert.equal(guide.designHash,signature(parent));assert.equal(guide.basis,Source.BASIS);
+     const trial=ME.cadPortfolioOptimise(fresh.mechanical,family,parent,guide,mapped);
+     assert(trial.designs.length<=trial.policy.maxDesigns&&trial.designs.every(d=>B.audit(d.placements).complete&&d.hullScore+1e-7>=parent.hullScore&&d.moduleCount<=trial.policy.maxModules&&d.placements.length<=parent.placements.length+trial.policy.maxExtraParts));
+     for(const d of trial.designs){const retained=parent.bodyModules.filter(m=>!d.removedModules.includes(m.id));assert.deepEqual(d.bodyModules.slice(0,retained.length),retained);assert.equal(d.familyId,family.id);}
+     lanes.push({familyId:family.id,parentId:parent.id,designs:trial.designs,results:trial.designs.map(render)});search.push({familyId:family.id,parentId:parent.id,focus,stats:trial.stats});
+   }
+   const optimised=chooseOptimised(reference,portfolio,result,results,fresh.features,lanes);
+   fs.writeFileSync(path.join(dir,'optimisation.json'),JSON.stringify({...optimised,search},null,2)+'\n');
+   console.log(JSON.stringify({type,phase:'portfolio-optimisation',parentId:optimised.parentId,preferredId:optimised.preferredId,initialIoUPercent:optimised.initialIoUPercent,finalIoUPercent:optimised.finalIoUPercent,improved:optimised.improved,lanes:optimised.lanes.map(l=>({familyId:l.familyId,parentId:l.parentId,initialIoUPercent:l.initialIoUPercent,finalIoUPercent:l.finalIoUPercent,candidates:l.choice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))})),comparisons:optimised.comparisons}));
+  }else fs.writeFileSync(path.join(dir,'optimisation.json'),JSON.stringify({reason:'Pinned source triangles not supplied.',physicalFitCertified:false},null,2)+'\n');
+
  }
 }
-if(require.main===module){const [mode,input,out]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out);else throw Error('Usage: cad-package-portfolio.cjs prepare <inputs> | run <inputs> <evidence>');}
-module.exports={types,context,select,crossGate,comparableMechanical,prepare,run};
+if(require.main===module){const [mode,input,out,sourceDir]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out,sourceDir);else throw Error('Usage: cad-package-portfolio.cjs prepare <inputs> | run <inputs> <evidence> [pinned-source-dir]');}
+module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,optimisationPolicy,prepare,run};
