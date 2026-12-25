@@ -1,0 +1,54 @@
+// Real retained moving wheel-side keyed towers. Fixed hinge mounts and
+// continuous link/shaft motion are deliberately not asserted.
+(function(root,factory){const l=typeof module==='object'&&module.exports,p=factory(l?require('./car-articulated-pinion-bridge'):root.TechnicArticulatedPinionBridge,l?require('./car-articulated-stationary-cradle'):root.TechnicArticulatedStationaryCradle,l?require('./car-articulated-support-stations'):root.TechnicArticulatedSupportStations,l?require('./car-articulated-joint-source-profile'):root.TechnicArticulatedJointSourceProfile,l?require('./cad-native-parts'):root.TechnicCadNativeParts,l?require('./car-articulated-joint-kinematics'):root.TechnicArticulatedJointKinematics,l?require('./cad-bridge'):root.TechnicCadBridge,l?require('./connections'):root.TechnicConnections);if(l)module.exports=p;else root.TechnicArticulatedWheelBrackets=p;})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,B,J,N,K,D,V){
+ 'use strict';
+ const schema='technic-moving-wheel-bracket-v1',scope='Original retained wheel-bearing hinge towers using mapped cross-ended liftarms, actual keyed shafts, bushes and orthogonal connectors. Conservative source wheel axial and central route crosswise bounds, separate nominal bracket graph. Fixed hinge brackets, link installation, continuous differential or shaft running fit, chassis, springs and physical buildability are withheld.',
+ E=1e-7,r=x=>Math.round(x*1e6)/1e6||0,copy=x=>JSON.parse(JSON.stringify(x)),pair=(a,b)=>[a,b].sort(),policy=Object.freeze({minimumSourceGapLdu:.5,outerBearingPhaseLdu:5,additionalReserveLdu:[0,5,10],bearingMounts:{'6632':20,'11478':40},sourceRiser:'6632',sourceAdapter:'6536',sourceCollar:'4265c',pivotRelativeToBearingLdu:-25,upperRiserOffsetLdu:40}),cache=new Map();
+ function box(p){const {center,size}=N.parts[p.part].boundsLdu,c=p.position.map((x,i)=>x+p.matrix.slice(i*3,i*3+3).reduce((s,v,j)=>s+v*center[j],0)),h=c.map((_,i)=>p.matrix.slice(i*3,i*3+3).reduce((s,v,j)=>s+Math.abs(v)*size[j]/2,0));return {min:c.map((n,i)=>r(n-h[i])),max:c.map((n,i)=>r(n+h[i]))};}
+ // Inboard-biased exact uninterrupted source seats. Use the shortest real
+ // supported shaft, then minimise the source tip beyond the wheel-side collar.
+ function shaft(seats){const q=C.shaftOption(seats,{minStuds:2,maxStuds:5});if(!q)return null;const hi=Math.max(...seats.map(x=>x.interval[1])),shift=-Math.floor(2*(q.fullKeySpanLdu[1]-hi)+E)/2,full=q.fullKeySpanLdu.map(x=>r(x+shift)),source=q.sourceSpanLdu.map(x=>r(x+shift)),rows=seats.map(x=>({...x,minimumFullKeyCoverageMarginLdu:r(Math.min(x.interval[0]-full[0],full[1]-x.interval[1]))}));if(rows.some(x=>x.minimumFullKeyCoverageMarginLdu<0))return null;return {...q,centreLdu:r(q.centreLdu+shift),sourceSpanLdu:source,fullKeySpanLdu:full,seats:rows,marginLdu:Math.min(...rows.map(x=>x.minimumFullKeyCoverageMarginLdu))};}
+ function tower(side,sign,c,x,d){
+   const pre=side+(x<0?'-front':'-rear')+'-moving-',records=[],mates=[],faces=[],shafts=[],pivots=[],id=k=>pre+k,host=side+'-outer-bearing',y=n=>d*n,z=n=>sign*(c+n);
+   const nr=(k,part,pos,mat=N.parts[part].matrix)=>{const p={id:id(k),part,modelId:N.parts[part].modelId,position:pos,matrix:mat,colour:['4519','3705','32073'].includes(part)?'0':'7'};records.push(p);return p;},face=(a,b)=>faces.push(pair(a,b)),mate=(a,b)=>mates.push({shaft:a,host:b,type:'keyed'});
+   nr('riser',policy.sourceRiser,[x,0,z(-10)],K.mm(K.sz(90*d),N.parts[policy.sourceRiser].matrix));
+   for(const [label,dy] of [['lower',0],['upper',40]]){
+     const a=label+'-adapter',s=label+'-shaft',i=label+'-inner-collar',o=label+'-outer-collar',lower=label==='lower',
+      seats=[...lower?[{id:host,interval:[c-5,c+5]}]:[],{id:id('riser'),interval:[c-15,c-5]},{id:id(a),interval:[c-35,c-15]},{id:id(i),interval:[c-45,c-35]},{id:id(o),interval:lower?[c+5,c+15]:[c-5,c+5]}],opt=shaft(seats);
+     if(!opt)throw Error('No exact uninterrupted support-shaft option.');
+     nr(a,policy.sourceAdapter,[x,y(dy),z(-25)],[0,0,d,0,-d,0,1,0,0]);nr(s,opt.part,[x,y(dy),sign*opt.centreLdu]);nr(i,policy.sourceCollar,[x,y(dy),z(-40)]);nr(o,policy.sourceCollar,[x,y(dy),z(lower?10:0)]);
+     for(const v of seats)mate(id(s),v.id);face(id('riser'),id(a));face(id(a),id(i));face(id(o),lower?host:id('riser'));shafts.push({id:id(s),...opt});
+     pivots.push({adapterId:id(a),centreLdu:[x,y(dy-20),z(-25)],axis:[1,0,0],roundSourcePort:true,hingeInstalled:false});
+   }
+   face(id('riser'),host);return {records,mates,faces,shafts,pivots};
+ }
+ function host(side,c,sign,bearing){const n=N.parts[bearing],x=policy.bearingMounts[bearing];return {id:side+'-outer-bearing',part:bearing,modelId:n.modelId,position:[n.offset[0]-x,0,sign*c+n.offset[2]],matrix:n.matrix,colour:'7'};}
+ function assembly(side,sign,c,bearing,d,options,bound){
+   const x=policy.bearingMounts[bearing],t=[tower(side,sign,c,-x,d),tower(side,sign,c,x,d)],records=t.flatMap(q=>q.records),mates=t.flatMap(q=>q.mates),faces=t.flatMap(q=>q.faces),shafts=t.flatMap(q=>q.shafts),pivots=t.flatMap(q=>q.pivots),bearingRecord=host(side,c,sign,bearing),raw=[bearingRecord,...records],ldr=raw.flatMap(q=>['0 !TECHNIC_ID '+q.id,'1 '+[16,...q.position,...q.matrix,q.modelId+'.dat'].join(' ')]).join('\n'),nominal=V.validateAssembly(D.importModel(ldr).placements),nominalPairs=new Set(nominal.mates.map(q=>pair(q.shaft,q.host).join('/'))),wheelInner=10*options.trackStuds-J.wheelProfiles[options.wheelDiameterMm].tyreLateralHalfWidthLdu,
+    rows=records.map(q=>{const b=box(q),cross=Math.max(0,b.min[0],-b.max[0]),outer=Math.max(Math.abs(b.min[2]),Math.abs(b.max[2]));return {id:q.id,sourceBox:b,wheelAxialGapLdu:r(wheelInner-outer),centralRouteCrosswiseGapLdu:r(cross-bound.centralRouteCrosswiseBoundLdu)};});
+   const margin=Math.min(...rows.flatMap(q=>[q.wheelAxialGapLdu,q.centralRouteCrosswiseGapLdu]));
+   if(!nominal.ok||nominal.components.length!==1||nominal.mates.length!==mates.length||!mates.every(q=>nominalPairs.has(pair(q.shaft,q.host).join('/'))))return {reason:'Nominal retained moving-bearing graph rejected.',issues:nominal.issues};
+   if(margin<policy.minimumSourceGapLdu-E)return {reason:'Moving bracket intrudes into conservative rotating wheel or central route envelope.',marginLdu:r(margin)};
+   return {side,sign,bearingRecord,centreLdu:c,bearing,xMountLdu:x,records,mates,faces,shafts,pivots,rows,marginLdu:r(margin),wheelInnerLdu:wheelInner,nominal:{parts:raw.length,mates:nominal.mates.length,components:nominal.components.length,issues:nominal.issues,allExpectedMates:true},longitudinalFixedPlaneAligned:x===40,physicalFitCertified:false,hingeInstalled:false};
+ }
+ function assess(options={}){
+   const key=[options.wheelDiameterMm,options.trackStuds,options.verticalTravelEachWayStuds??.75].join(':');if(cache.has(key))return copy(cache.get(key));
+   const b=B.assess(options),attempts=[],candidates=[],wheel=J.wheelProfiles[options.wheelDiameterMm];if(wheel&&b.configurationsWithTwoInboardCollars){
+     const minReserve=5*Math.ceil((wheel.tyreLateralHalfWidthLdu+17.5+policy.minimumSourceGapLdu)/5),center=10*options.trackStuds;
+     for(const outerBearing of Object.keys(policy.bearingMounts))for(const reserveDelta of policy.additionalReserveLdu)for(const innerPhaseLdu of [0,5]){
+       const reserve=minReserve+reserveDelta,config={id:['11478',outerBearing,innerPhaseLdu,5,'two-inner-collars','mount-clearance-'+reserve].join('/'),innerBearing:'11478',outerBearing,innerPhaseLdu,outerPhaseLdu:5,innerCollars:true,outerBearingMaximumLdu:center-reserve},layout=B.evaluateLayout(options,config);
+       for(const direction of [-1,1]){const row={config:config.id,direction,reserveLdu:reserve,status:'withheld',reason:null};
+         if(!layout.selected){row.reason='No actual bearing and shaft route with the reserved bracket axial clearance.';attempts.push(row);continue;}
+         const bridge=P.construct(options,{layout,direction},{negative:0,positive:20},-40,60);if(!bridge.id){row.reason=bridge.reason;attempts.push(row);continue;}
+         let n,p;try{n=assembly('negative',-1,layout.selected.negative.outer.support.centreLdu,outerBearing,direction,options,bridge.base.sourceBounds);p=assembly('positive',1,layout.selected.positive.outer.support.centreLdu,outerBearing,direction,options,bridge.base.sourceBounds);}catch(e){row.reason='Mapped bracket geometry rejected: '+e.message;attempts.push(row);continue;}
+         if(!n.records||!p.records){row.reason=n.reason??p.reason;row.marginLdu=n.marginLdu??p.marginLdu??null;attempts.push(row);continue;}
+         const margin=Math.min(n.marginLdu,p.marginLdu),id=bridge.id+'/moving-towers';row.status='nominal-source-bracket-candidate';row.id=id;attempts.push(row);candidates.push({id,bridge,negative:n,positive:p,sourceMountMarginLdu:margin,marginLdu:r(Math.min(bridge.marginLdu,margin)),fixedPlanesAligned:n.longitudinalFixedPlaneAligned&&p.longitudinalFixedPlaneAligned,partsPerWheel:n.nominal.parts,nominalMatesPerWheel:n.nominal.mates,reserveLdu:reserve,linkInstalled:false,fixedHingeInstalled:false,vehicleInstalled:false,physicalFitCertified:false});
+       }
+     }
+   }
+   candidates.sort((a,b)=>Number(b.fixedPlanesAligned)-Number(a.fixedPlanesAligned)||b.marginLdu-a.marginLdu||b.sourceMountMarginLdu-a.sourceMountMarginLdu||a.reserveLdu-b.reserveLdu||a.id.localeCompare(b.id));
+   const out={schema,scope,policy,status:candidates.length?'nominal-retained-moving-wheel-bracket-research':'withheld',attempts,candidates:candidates.length,selected:candidates[0]??null,alternatives:candidates.slice(0,12),linkInstalled:false,fixedHingeInstalled:false,sourceMotionAccepted:false,vehicleInstalled:false,physicalFitCertified:false};cache.set(key,out);return copy(out);
+ }
+ function diagnostic(options,pose='neutral',candidateId=null){const a=assess(options),q=candidateId?a.alternatives.find(x=>x.id===candidateId):a.selected;if(!q)throw Error('No paired moving bracket study at this track.');const base=P.diagnosticCandidate(options,pose,q.bridge),h=pose==='bump'?20*(options.verticalTravelEachWayStuds??.75):pose==='droop'?-20*(options.verticalTravelEachWayStuds??.75):0,records=base.records.concat(...[q.negative,q.positive].map(x=>x.records.map(p=>({...p,position:p.position.map((v,i)=>i===1?v-h:v)})))),ldr=['0 Technic Design Lab - SOURCE MOVING WHEEL HINGE BRACKET STUDY - '+pose.toUpperCase(),'0 NOT FOR ASSEMBLY OR PURCHASE. Hinge links and fixed brackets are absent; source finite observations only.','0 '+scope,'0 Individual official LDraw source components, CC BY 4.0.',...records.flatMap(p=>['0 !TECHNIC_DIAGNOSTIC_ID '+p.id,'1 '+[p.colour,...p.position,...p.matrix,p.modelId+'.dat'].join(' ')])].join('\n')+'\n';return {schema,pose,records,ldr,candidate:q,base,report:a,vehicleInstalled:false,sourceMotionAccepted:false,physicalFitCertified:false};}
+ return Object.freeze({schema,scope,policy,shaft,tower,assembly,assess,diagnostic});
+});
