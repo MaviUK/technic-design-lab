@@ -31,6 +31,7 @@ jobs:
           node cad-bridge.test.cjs
           node cad-worker.test.cjs
           node cad-fixed-frame.test.cjs
+          node cad-repair-loop.test.cjs
           /usr/bin/python3 scripts/test-verify-cad-artifacts.py
           node scripts/cad-worker-fixtures.cjs "$RUNNER_TEMP/cad-inputs"
           node scripts/cad-feedback-benchmark.cjs prepare "$RUNNER_TEMP/cad-feedback-inputs"
@@ -76,7 +77,7 @@ jobs:
           for id in coupe van supported-axle body-coupons; do
             node scripts/leocad-worker.cjs "$RUNNER_TEMP/cad-inputs/$id.json" "$RUNNER_TEMP/cad-evidence/$id"
           done
-      - name: Compare mounted body checkpoints against shared nine-view targets
+      - name: Compare fixed-frame checkpoints and run the bounded CAD-guided revision loop
         run: node scripts/cad-feedback-benchmark.cjs run "$RUNNER_TEMP/cad-feedback-inputs" "$RUNNER_TEMP/cad-evidence/feedback"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()

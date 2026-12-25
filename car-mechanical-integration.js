@@ -248,14 +248,25 @@
      const verified=Body.verifyMounted(ctx.target,ctx.base,{placements,modules},ctx.verify);
      if(!verified.placements.every(p=>canUse(p.part)))throw Error('Unmapped checkpoint part.');
      if(verified.review.outsideHullVoxels!==0)continue;
-     out.push({id:'checkpoint-'+count,frontEnd:ctx.target.frontEnd,ground,placements:verified.placements,moduleCount:count,bodyPartIds:[...new Set(modules.map(m=>m.partId))].sort(),hullScore:Body.hullScore(verified.review),physicalFitCertified:false});
+     out.push({id:'checkpoint-'+count,frontEnd:ctx.target.frontEnd,ground,placements:verified.placements,moduleCount:count,bodyModules:clone(modules),bodyPartIds:[...new Set(modules.map(m=>m.partId))].sort(),hullScore:Body.hullScore(verified.review),physicalFitCertified:false});
    }
    return out;
+ }
+ // Recreate the original wheel package; do not trust a saved parent's
+ // claims about its mechanics, module count, bounds or part identities.
+ function cadRevisions(study,id,parent,advisor,roundIndex,canUse){
+   exportStudy(study,id);
+   const c=study.candidates.find(c=>c.id===id),fresh=attempt(study.study,study.plan,c.pkg,c.config),ctx=mountedBodyContext(study.study,c.pkg,fresh.report);
+   if(parent.frontEnd!==ctx.target.frontEnd||parent.ground!==0||!Array.isArray(parent.bodyModules)||parent.bodyModules.length!==parent.moduleCount||parent.physicalFitCertified!==false)throw Error('Invalid CAD revision parent.');
+   const original=Body.verifyMounted(ctx.target,ctx.base,{placements:parent.placements,modules:parent.bodyModules},ctx.verify);
+   if(Body.hullScore(original.review)!==parent.hullScore||original.review.outsideHullVoxels!==0)throw Error('CAD parent hull audit changed.');
+   const repaired=Body.reviseMounted(ctx.target,ctx.reserved,ctx.base,ctx.verify,{placements:original.placements,modules:parent.bodyModules},advisor,roundIndex,canUse);
+   return {designs:repaired.candidates.map((q,i)=>({id:'revision-'+roundIndex+'-'+i,parentId:parent.id,revisionKind:q.kind,removedModules:q.removedModules,replacementModules:q.replacementModules,frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),bodyPartIds:[...new Set(q.modules.map(m=>m.partId))].sort(),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,physicalFitCertified:false})),stats:repaired.stats,policy:repaired.policy};
  }
  function alternateMounted(mechanical,source,config){
    if(!source?.mountedPlacements?.length||!matchingPackage(mechanical.study,mechanical.plan,source.pkg)||!mechanical.study.summary.depthEvidenceAdequate||!source.pkg.complete)return null;
    const result=attempt(mechanical.study,mechanical.plan,source.pkg,config);if(!result?.report.ok)return null;
    const r=result.report;return {...source,config:clone(config),mountedPlacements:r.placements,placements:r.placements,body:null,summary:{...source.summary,config:clone(config),mounts:r.mounts,consumedBays:r.consumedBays,reallocatedBays:r.reallocatedBays,parts:r.placements.length}};
  }
- return Object.freeze({generate,exportStudy,cadTrials,makeWheelStack:wheelStack,alternateMounted,policy,scope});
+ return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,makeWheelStack:wheelStack,alternateMounted,policy,scope});
 });

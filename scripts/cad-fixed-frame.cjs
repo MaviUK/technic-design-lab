@@ -71,6 +71,51 @@ function evaluate(p,design,mesh){
  const coverage=actual.map((r,i)=>({id:p.views[i].id,actualVsNominal:N.compare(r.mask,nominal[i].mask).metrics.iouPercent,reference:prepared.registered[i]&&!r.clipped?N.compare(prepared.registered[i].mask,r.mask,prepared.frames[i].rect).metrics:null}));
  return {id:design.id,parts:design.placements.length,referenceHash:hash(JSON.stringify(p)),designHash:hash(JSON.stringify(design)),geometryBasis:mesh.basis||'unverified-mesh',objHash:mesh.objHash||null,actual:a.summary,nominal:n.summary,diagnostics:coverage,physicalFitCertified:false};
 }
+// Use the actual parent silhouette as a residual map. Nominal geometry
+// changes predict where material would be added/removed; unchanged pixels
+// keep the measured CAD mask. This is a search hint, never acceptance evidence.
+function proxyGuide(p,design,mesh){
+ const prepared=unpack(p),advisor=F.prepare(prepared),ground=design.ground??0;
+ if(design.frontEnd!==p.frontEnd||!Number.isFinite(ground))throw Error('Invalid parent orientation.');
+ const raster=placements=>{const solids=N.geometry({placements,ground});return prepared.frames.map(f=>N.raster(solids,f,true));};
+ const actual=prepared.frames.map(f=>project(mesh,f)),parentNominal=raster(design.placements),summary=advisor.assessRasters(actual).summary;
+ if(!summary.valid)throw Error('Parent CAD silhouettes cannot guide repair.');
+ const guidance=summary.regions.map(r=>r.target?Math.min(2,(r.missing+r.excess)/r.target):0);
+ function assess(nominal){
+  const proxy=nominal.map((r,i)=>{
+   const a=actual[i],b=parentNominal[i],mask=new Uint8Array(r.mask.length);
+   for(let j=0;j<mask.length;j++)mask[j]=r.mask[j]===b.mask[j]?a.mask[j]:r.mask[j];
+   return {mask,clipped:a.clipped||r.clipped};
+  });
+  return {nominal,summary:advisor.assessRasters(proxy).summary};
+ }
+ return {basis:mesh.basis||'unverified-mesh',referenceHash:hash(JSON.stringify(p)),designHash:hash(JSON.stringify(design)),summary,guidance,
+  assess:placements=>assess(raster(placements)),
+  addition:(state,placements)=>assess(raster(placements).map((r,i)=>{const a=state.nominal[i],mask=new Uint8Array(r.mask.length);for(let j=0;j<mask.length;j++)mask[j]=a.mask[j]|r.mask[j];return {mask,clipped:a.clipped||r.clipped};}))};
+}
+function verifiedGuide(p,design,folder){return proxyGuide(p,design,loadVerified(design,folder));}
+function evidence(p,d,r){
+ if(!r||r.id!==d.id||r.referenceHash!==hash(JSON.stringify(p))||r.designHash!==hash(JSON.stringify(d))||r.geometryBasis!=='leocad-worker-verified'||!r.objHash||d.frontEnd!==p.frontEnd||d.placements.length!==r.parts)throw Error('Mismatched revision evidence.');
+}
+function chassisGate(base,d){
+ const original=C.validateAssembly(base.placements),next=C.validateAssembly(d.placements),mates=new Set(original.mates.map(m=>JSON.stringify(m))),now=new Set(next.mates.map(m=>JSON.stringify(m))),ids=new Set(base.placements.map(q=>q.id));
+ return original.ok&&original.components.length===1&&d.frontEnd===base.frontEnd&&d.ground===base.ground&&JSON.stringify(d.placements.slice(0,base.placements.length))===JSON.stringify(base.placements)&&next.ok&&next.components.length===1&&[...mates].every(m=>now.has(m))&&!next.mates.some(m=>ids.has(m.shaft)&&!mates.has(JSON.stringify(m)));
+}
+function chooseRevision(p,base,parent,parentResult,designs,results){
+ if(designs.length!==results.length||designs.length>3||new Set([parent.id,...designs.map(d=>d.id)]).size!==designs.length+1)throw Error('Invalid revision family.');
+ evidence(p,parent,parentResult);
+ if(!chassisGate(base,parent)||!parentResult.actual.valid||!parentResult.nominal.valid||!Number.isFinite(parent.hullScore))throw Error('Invalid incumbent.');
+ const candidates=designs.map((d,i)=>{
+  const r=results[i];evidence(p,d,r);
+  const a=F.decision(parentResult.actual,r.actual),n=F.decision(parentResult.nominal,r.nominal),
+    raw=parentResult.actual.views.filter(v=>v.weight===1).every(v=>{const x=r.actual.views.find(q=>q.id===v.id);return Number.isFinite(x?.rawIoUPercent)&&Number.isFinite(v.rawIoUPercent)&&x.rawIoUPercent+F.policy.maxTrustedViewLoss+1e-6>=v.rawIoUPercent;}),
+    structure=chassisGate(base,d)&&Number.isFinite(d.hullScore)&&d.hullScore+1e-7>=parent.hullScore&&d.parentId===parent.id;
+  const ok=structure&&a.ok&&n.ok&&raw;
+  return {...r,status:ok?'external-cad-improved-revision':'withheld',structure,gain:a.gain??null,reason:ok?null:!structure?'Fixed chassis or parent hull gate failed.':!a.ok?a.reason:!n.ok?'Nominal gate: '+n.reason:'Reviewed raw silhouette regressed.'};
+ });
+ const winner=candidates.filter(c=>c.status==='external-cad-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {schema:'technic-cad-repair-round-v1',parentId:parent.id,preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false,scope};
+}
 function choose(p,designs,results){
  if(designs.length!==results.length||!designs.length||designs.length>5||new Set(designs.map(d=>d.id)).size!==designs.length)throw Error('Invalid checkpoint family.');
  const base=designs[0],b=results[0],original=C.validateAssembly(base.placements),mating=new Set(original.mates.map(m=>JSON.stringify(m)));
@@ -90,4 +135,4 @@ function choose(p,designs,results){
  const preferred=candidates.filter(c=>c.status==='external-cad-improved-checkpoint').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
  return {schema:'technic-cad-feedback-v1',referenceHash:hash(JSON.stringify(p)),preferredId:preferred?.id??base.id,improved:!!preferred,candidates,physicalFitCertified:false,scope};
 }
-module.exports={pack,unpack,parseObj,project,loadVerified,evaluate,choose,hash,scope};
+module.exports={pack,unpack,parseObj,project,loadVerified,evaluate,choose,proxyGuide,verifiedGuide,chooseRevision,hash,scope};
