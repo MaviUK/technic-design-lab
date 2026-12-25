@@ -2,6 +2,216 @@
 (function(root){const data={
   "release": "2026-11",
   "parts": {
+    "6629": {
+      "modelId": "6629",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "straight arm starts at native origin; local X=CAD Z, Y=CAD X, Z=CAD Y",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=6629.dat",
+      "sourceRootSha256": "a861b01f87a8312b527f24823c6b9270a7964f8e055e4acac7a12e7cf2f077e0",
+      "sourceBundleSha256": "165baa1bbdddeeee94e9f80b204420b1d4f7e8f41e205772277635e8f4cf7285",
+      "boundsLdu": {
+        "center": [
+          23.954502750000003,
+          0,
+          67.95473
+        ],
+        "size": [
+          65.9099145,
+          20,
+          153.90946
+        ]
+      }
+    },
+    "11954": {
+      "modelId": "11954",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native lower row centre; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=11954.dat",
+      "sourceRootSha256": "6bad5f2c5716b4f139bae7b9eb1776641c9d0afaf289611e53f0a744a6e99d77",
+      "sourceBundleSha256": "2a3c8a02cf9578543eb73fd36d776c75b409a38bcf9423d6a5eb747a2e445300",
+      "boundsLdu": {
+        "center": [
+          -10,
+          -19.5,
+          0
+        ],
+        "size": [
+          40,
+          59,
+          220
+        ]
+      }
+    },
+    "15458": {
+      "modelId": "15458",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native panel centre; local X=CAD X, Y=CAD Z, Z=-CAD Y",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=15458.dat",
+      "sourceRootSha256": "da7e43f5b2bd60962843f45933fa1013024ae07ae42665dbd9270e58f744b1fa",
+      "sourceBundleSha256": "ffe5d6518dfe806f043039852bae28df447d23d7a9516e4759574f7c49720eb6",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          220,
+          20,
+          60
+        ]
+      }
+    },
+    "32271": {
+      "modelId": "32271",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "straight arm starts at native origin; local X=CAD Z, Y=CAD X, Z=CAD Y",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32271.dat",
+      "sourceRootSha256": "868df3f41a90a21e22996e71646fe33e02dc739d7d3cf9bf6f9bb3f1c8d31664",
+      "sourceBundleSha256": "1e5294c8b3785f40248f22c6f65be45bc0c631a46df334308945ded1f16eb9cb",
+      "boundsLdu": {
+        "center": [
+          15.954502750000001,
+          0,
+          71.95473
+        ],
+        "size": [
+          49.9099145,
+          20,
+          161.90946
+        ]
+      }
+    },
+    "64782": {
+      "modelId": "64782",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native panel centre; local X=CAD X, Y=CAD Z, Z=-CAD Y",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=64782.dat",
+      "sourceRootSha256": "a72c12583b7fd105d66a50d5205e43cc6c1e12e107f3b5af4c782d3b7a416df3",
+      "sourceBundleSha256": "c713a583ee316b3a0f5cf3e2dd1b6fe745988db1c0489736aecc5deac24f0b75",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          220,
+          20,
+          100
+        ]
+      }
+    },
+    "71709": {
+      "modelId": "71709",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native panel centre; local X=CAD X, Y=CAD Z, Z=-CAD Y",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=71709.dat",
+      "sourceRootSha256": "096c3949fde89ccf3397245f8227cb4dc2c69a808949e4c11924d305ff357d6f",
+      "sourceBundleSha256": "e458796f9ceeeb5ef047dbd99595af32613474d5f411eae580e1435fcffad356",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          140,
+          20,
+          60
+        ]
+      }
+    },
     "2780": {
       "modelId": "2780",
       "matrix": [

@@ -120,6 +120,7 @@
       }else port(p.center,p.axis,p.type,p.depth,def.thinArm?[.5,.5,.25]:undefined);
     }
     for(const c of def.bodyCells||[])body(c,[.5,.5,.5]);
+    for(const b of def.bodyBoxes||[])body(b.center,b.half);
   }else if(def.kind==='bush'){
     port([0,0,0],Z,'cross',def.length,[def.radius??.5,def.radius??.5,def.length/2]);out.cells.at(-1).bushRadius=def.radius??.5;
   }else if(def.kind==='gear'||def.kind==='wheel'){

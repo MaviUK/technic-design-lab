@@ -23,8 +23,15 @@ function prepare(out){
  for(const [type,frontEnd] of [['van','left'],['hatchback','right']]){
   const {plan,pack}=fixture({type,frontEnd}),target=pack.target,study=ME.generate(pack,plan),candidate=study.candidates.find(c=>c.mountedPlacements?.length&&B.audit(c.mountedPlacements).complete);
   assert(candidate,'No mapped mounted-body candidate for '+type);
-  const designs=ME.cadTrials(study,candidate.id,id=>!!require('../cad-native-parts').parts[id]).filter(c=>B.audit(c.placements).complete);
-  assert.equal(designs.length,3);assert(designs.every(d=>d.hullScore>=designs[0].hullScore));
+  const mapped=id=>!!require('../cad-native-parts').parts[id],newIds=new Set(require('./ldraw-cad-body.json').models);
+  const legacy=ME.cadTrials(study,candidate.id,id=>mapped(id)&&!newIds.has(id));
+  const expanded=ME.cadTrials(study,candidate.id,mapped,true);
+  assert(legacy.length>=2&&expanded.length>=2);assert.deepEqual(legacy[0].placements,expanded[0].placements);
+  // Retain every old alternative so an enlarged part palette cannot replace
+  // an existing better result through nominal score alone.
+  const designs=[legacy[0],...legacy.slice(1).map(d=>({...d,id:'legacy-'+d.id})),...expanded.slice(1).map(d=>({...d,id:'expanded-'+d.id}))];
+  assert(designs.length<=5&&designs.every(d=>B.audit(d.placements).complete&&d.hullScore>=designs[0].hullScore));
+  assert(legacy.every(d=>d.placements.every(p=>!newIds.has(p.part))));
   const ref=F.pack(syntheticPrepared(target)),folder=path.join(out,type);fs.mkdirSync(folder,{recursive:true});
   fs.writeFileSync(path.join(folder,'reference.json'),JSON.stringify(ref));fs.writeFileSync(path.join(folder,'designs.json'),JSON.stringify(designs));
   console.log(type,designs.map(d=>[d.id,d.placements.length,d.moduleCount,d.hullScore]));

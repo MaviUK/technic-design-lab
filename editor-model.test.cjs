@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const M=require('./editor-model.js'),C=require('./connections.js'),P=require('./parts.js');
-assert.equal(M.nominal.length,79);assert.equal(M.placeable.length,81);
+assert.equal(M.nominal.length,81);assert.equal(M.placeable.length,83);
 for(const def of M.placeable){
  const mesh=M.mesh(def);assert(mesh.positions.length>0);assert.equal(mesh.positions.length,mesh.normals.length);
  assert.equal(mesh.positions.length%9,0);assert(mesh.positions.every(Number.isFinite));assert(mesh.normals.every(Number.isFinite));

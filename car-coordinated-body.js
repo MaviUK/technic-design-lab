@@ -26,11 +26,11 @@
      ports=p.ports.map(q=>JSON.stringify([r(q.center),axisOf(q.axis),q.type,q.depth])).sort();
    return JSON.stringify([p.part,cells,ports]);
  }
- function templateCatalog(){
+ function templateCatalog(expanded=false){
    const shapes=new Map(),templates=new Map();
-   for(const e of I.find('body-support'))for(const o of I.orientations){
+   for(const e of I.find('body-support').concat(expanded?I.find('cad-body-support'):[]))for(const o of I.orientations){
      const p=C.place(raw('template',e.id,[0,0,0],o.axis,o.along)),key=shapeKey(p);
-     if(!shapes.has(key))shapes.set(key,{p,key,mirror:shapeKey(p,true),kind:e.kind,b:cellBounds(p)});
+     if(!shapes.has(key))shapes.set(key,{p,key,mirror:shapeKey(p,true),kind:e.roles.includes('cad-body-support')?'angled-beam':e.kind,b:cellBounds(p)});
    }
    for(const s of shapes.values()){
      const {p,b}=s,m=shapes.get(s.mirror);if(!m)continue;
@@ -47,10 +47,10 @@
    }
    return templates;
  }
- let cachedTemplates;
+ let cachedTemplates,cachedCadTemplates;
  // Occupied round holes are not attachment opportunities. Port lookup uses
  // exact center and normal, including the reflected partner on the other side.
- function anchorPairs(placed,validation,target){
+ function anchorPairs(placed,validation,target,templates){
    const used=new Set(validation.mates.filter(m=>m.type==='pin-joint'||m.type==='free-rotation'||m.type==='keyed'||m.type==='stud-pin-joint').map(m=>m.host+':'+m.port)),
      ports=placed.flatMap(p=>p.ports.filter(q=>isRound(q)&&!used.has(q.id))),lookup=new Map(ports.map(q=>[portKey(q.center,q.axis),q])),
      positive=ports.filter(q=>q.center[2]>0),pairs=[];
@@ -63,7 +63,7 @@
      for(let k=0;k<3;k++)if(k!==j)for(let gap=2;gap<=14;gap++){
        const b=lookup.get(portKey(add(a.center,mul(AXES[k],gap)),a.axis)),mb=b&&mir(b);
        if(!b||b.center[2]<=0||!mb||new Set([a.id,b.id,ma.id,mb.id]).size!==4)continue;
-       const key=pairKey(j,sub(b.center,a.center));if(!cachedTemplates.has(key))continue;
+       const key=pairKey(j,sub(b.center,a.center));if(!templates.has(key))continue;
        for(const sign of j===2?[1]:j===1?[1,-1]:[1,-1]){
          const anchor={kind:'mirror',hosts:[a,b,ma,mb],direction:mul(AXES[j],sign),key,center:mul(add(a.center,b.center),.5)};
          pairs.push(anchor);
@@ -74,7 +74,7 @@
      // The two host axes must both accept identical-direction seated pins.
      if(j!==2){
        const key=pairKey(j,sub(a.center,ma.center));
-       if(cachedTemplates.has(key))for(const sign of j===1?[1]:[1,-1])pairs.push({kind:'bridge',hosts:[ma,a],direction:mul(AXES[j],sign),key,center:mul(add(ma.center,a.center),.5)});
+       if(templates.has(key))for(const sign of j===1?[1]:[1,-1])pairs.push({kind:'bridge',hosts:[ma,a],direction:mul(AXES[j],sign),key,center:mul(add(ma.center,a.center),.5)});
      }
    }
    const region=p=>Math.min(2,Math.max(0,Math.floor(p.center[0]/target.dimensions.lengthStuds*3)));
@@ -206,10 +206,10 @@
  }
  // Reuse exactly the same nominal proposal generator for the baseline
  // search and independent visual optimisation; the default order is unchanged.
- function proposer(target,sample,clear,stats,{prefix='body-',maxProposals=policy.maxProposalsPerStep,canUse=()=>true}={}){
+ function proposer(target,sample,clear,stats,{prefix='body-',maxProposals=policy.maxProposalsPerStep,canUse=()=>true,templates=cachedTemplates}={}){
    let counter=0;const choicesCache=new Map();
    return function proposalPool(current,mode,avoid=new Set(),feedback=null){
-     const regionCoverage=sample.coverage(current.coverage),pairs=anchorPairs(current.placed,current.audit.validation,target);
+     const regionCoverage=sample.coverage(current.coverage),pairs=anchorPairs(current.placed,current.audit.validation,target,templates);
      // Spread the bounded search over real attachable regions and directions,
      // favoring uncovered thirds and new, higher/outboard hosts.
      const groups=[[],[],[]];
@@ -218,10 +218,11 @@
        if(!choicesCache.has(key)){
          if(p.kind==='outrigger')choicesCache.set(key,[5,3,7,9,11].flatMap(length=>[1,-1].map(tie=>({length,tie}))));
          else{
-           const list=(cachedTemplates.get(p.key)||[]).filter(t=>(p.kind!=='bridge'||t.sym)&&canUse(t.part));
+           const list=(templates.get(p.key)||[]).filter(t=>(p.kind!=='bridge'||t.sym)&&canUse(t.part));
            // First try compact geometries across every family, not a large
            // panel at every anchor while short fitting parts remain untried.
-           const byFamily=mode.types.map(kind=>list.filter(t=>t.kind===kind).sort((a,b)=>a.extent.reduce((n,v)=>n*v,1)-b.extent.reduce((n,v)=>n*v,1)||a.part.localeCompare(b.part)));
+           const types=templates===cachedCadTemplates?[...mode.types.slice(0,2),'angled-beam',...mode.types.slice(2)]:mode.types;
+           const byFamily=types.map(kind=>list.filter(t=>t.kind===kind).sort((a,b)=>a.extent.reduce((n,v)=>n*v,1)-b.extent.reduce((n,v)=>n*v,1)||a.part.localeCompare(b.part)));
            const merged=[];for(let i=0;i<Math.max(0,...byFamily.map(g=>g.length));i++)for(const group of byFamily)if(group[i])merged.push(group[i]);
            choicesCache.set(key,merged);
          }
@@ -271,7 +272,7 @@
      if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))throw Error('Body search state failed its independent nominal audit.');
      return {modules,placements,audit,placed,coverage:sample.samples(placed)};
    }
-   const pool=proposer(target,sample,clear,stats,{canUse:options.canUse});
+   const pool=proposer(target,sample,clear,stats,{canUse:options.canUse,templates:options.templates});
    function step(current,mode,avoid=new Set()){
      const quick=pool(current,mode,avoid);
      for(const q of quick.slice(0,policy.maxAuditsPerStep)){
@@ -428,7 +429,7 @@
  function verifyModules(baseRecord,c){
    const base=baseRecord.placements,all=M.validate(c.placements),modules=c.modules,graph=dependencies(modules,base),expected=modules.flatMap(m=>m.expected);
    if(JSON.stringify(all)!==JSON.stringify(M.validate([...base,...modules.flatMap(m=>m.added)])))throw Error('Body study placements changed.');
-   const supportIds=new Set(I.find('body-support').map(e=>e.id)),pinIds=new Set(),hostPorts=new Set(),componentPorts=new Set();
+   const supportIds=new Set(I.find('body-support').concat(I.find('cad-body-support')).map(e=>e.id)),pinIds=new Set(),hostPorts=new Set(),componentPorts=new Set();
    for(const m of modules){
      const p=m.added.filter(q=>q.part!=='2780').map(C.place),pins=m.added.filter(q=>q.part==='2780'),mirror=m.kind==='mirror',outrigger=m.kind==='outrigger';
      const mirrorPair=(a,b)=>{const x=cellBounds(a),y=cellBounds(b);return shapeKey(a,true)===shapeKey(b)&&eq([x.min[0],x.min[1],-x.max[2]||0],y.min)&&eq([x.max[0],x.max[1],-x.min[2]||0],y.max);};
@@ -449,11 +450,12 @@
  // Grow new body structure around an already-audited mechanical base.
  // The caller supplies the strict full-assembly check; the normal package
  // audit and the normal v0.92/v0.94 result paths remain unchanged.
- function growMounted(target,pkg,base,verify,modeId,maxModules,canUse){
+ function growMounted(target,pkg,base,verify,modeId,maxModules,canUse,expanded=false){
    if(!Number.isInteger(maxModules)||maxModules<1||maxModules>policy.maxModulesPerCandidate)throw Error('Invalid mounted body budget.');
    cachedTemplates??=templateCatalog();
+   if(expanded)cachedCadTemplates??=templateCatalog(true);
    const mode=modes.find(m=>m.id===modeId)||modes[1],measure=p=>metric(target,p.filter(q=>!q.id.startsWith('wheel-stack-'))),
-     s=search(target,pkg,base,mode,null,{verify,measure,maxModules,canUse});
+     s=search(target,pkg,base,mode,null,{verify,measure,maxModules,canUse,templates:expanded?cachedCadTemplates:cachedTemplates});
    return {base,placements:s.placements,modules:s.modules,graph:s.graph,review:s.metric,baseline:s.baseMetric,score:s.score,baselineScore:s.baselineScore,improvedThirds:s.exteriorThirds,search:s.stats};
  }
  function verifyMounted(target,base,c,verify){

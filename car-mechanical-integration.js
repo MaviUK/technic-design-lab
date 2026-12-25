@@ -235,20 +235,20 @@
  }
  // Re-audit complete dependency prefixes of the existing mounted-body search.
  // Competing checkpoints retain the same exact four-wheel mechanical base.
- function cadTrials(study,id,canUse=()=>true){
+ function cadTrials(study,id,canUse=()=>true,expanded=false){
    exportStudy(study,id);
    const c=study.candidates.find(c=>c.id===id),fresh=attempt(study.study,study.plan,c.pkg,c.config),ctx=mountedBodyContext(study.study,c.pkg,fresh.report),ground=0;
    if(!ctx.base.placements.every(p=>canUse(p.part)))return [];
    // Independent CAD-mapped body search; do not substitute unsupported parts,
    // and do not change the existing nominal candidate.
-   const body=Body.growMounted(ctx.target,ctx.reserved,ctx.base,ctx.verify,c.pkg.enginePosition==='front'?'surface':'balanced',policy.maxBodyModules,canUse);
+   const body=Body.growMounted(ctx.target,ctx.reserved,ctx.base,ctx.verify,c.pkg.enginePosition==='front'?'surface':'balanced',policy.maxBodyModules,canUse,expanded);
    const counts=[0,Math.max(1,Math.floor(body.modules.length/2)),body.modules.length].filter(n=>n<=body.modules.length),out=[];
    for(const count of [...new Set(counts)]){
      const modules=body.modules.slice(0,count),placements=[...ctx.base.placements,...modules.flatMap(m=>m.added)];
      const verified=Body.verifyMounted(ctx.target,ctx.base,{placements,modules},ctx.verify);
      if(!verified.placements.every(p=>canUse(p.part)))throw Error('Unmapped checkpoint part.');
      if(verified.review.outsideHullVoxels!==0)continue;
-     out.push({id:'checkpoint-'+count,frontEnd:ctx.target.frontEnd,ground,placements:verified.placements,moduleCount:count,hullScore:Body.hullScore(verified.review),physicalFitCertified:false});
+     out.push({id:'checkpoint-'+count,frontEnd:ctx.target.frontEnd,ground,placements:verified.placements,moduleCount:count,bodyPartIds:[...new Set(modules.map(m=>m.partId))].sort(),hullScore:Body.hullScore(verified.review),physicalFitCertified:false});
    }
    return out;
  }

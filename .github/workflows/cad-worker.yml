@@ -27,6 +27,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+          node cad-body-parts.test.cjs
           node cad-bridge.test.cjs
           node cad-worker.test.cjs
           node cad-fixed-frame.test.cjs
@@ -64,11 +65,15 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cad-evidence"
           cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
           sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
+      - name: Verify six added part maps, source ports and envelope coverage
+        run: |
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-body.json --output "$RUNNER_TEMP/cad-body-source"
+          node scripts/verify-cad-body-parts.cjs "$RUNNER_TEMP/cad-body-source"
       - name: Render nine angles, four nominal steps, CSV and OBJ
         shell: bash
         run: |
           set -euo pipefail
-          for id in coupe van supported-axle; do
+          for id in coupe van supported-axle body-coupons; do
             node scripts/leocad-worker.cjs "$RUNNER_TEMP/cad-inputs/$id.json" "$RUNNER_TEMP/cad-evidence/$id"
           done
       - name: Compare mounted body checkpoints against shared nine-view targets

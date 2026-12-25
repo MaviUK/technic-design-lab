@@ -1134,3 +1134,19 @@ Private mounted-chassis regression: olive 56 mm 73/73 transferred, white Shelby 
   ```
 
   The compare command expects trusted generator-audited trial snapshots and matching verified worker output directories under their IDs; it is not a general import or engineering validation endpoint. Actual pipeline execution remains separate from Netlify; v1.07 has no public CAD execution service, full-model instructions or physical certification.
+
+### v1.08 — Expanded source-mapped body portfolio (experimental)
+
+- Add native LDraw placement maps for the existing 71709, 15458 and 64782 flat panels and curved 11954 panel, plus 32271 and 6629 thick bent liftarms. 45 mapped identities in total. The two bent components expose only their verified straight-arm round/cross bores; their elbow/angled segment is conservatively reserved by overlapping swept boxes (not exact collision geometry). They have a distinct CAD-body-support role and are not steering parts. Normal coordinated body search remains unchanged.
+- Verify the exact pinned 2026-11 root and dependency hashes, source primitive bore positions/axes and types, and sampled containment of every source triangle in the nominal boxes. Local result: 77 port anchors and 465,180 sampled points across six parts. This does not establish bore approach, mould tolerance, exhaustive triangle intersection, strength or assembly sequence. Six independently connected two-pin calibration coupons verify exact nominal mating and native interchange. The combined CAD fixture contains six intentionally separate coupons, not one buildable object.
+- Entire mounted-body expansion uses the same four-wheel base and independently audited exact mirrored/bridge/brace dependencies, protected bays and conservative collision checks. Retain the two original v1.07 alternatives alongside the two new alternatives in the five-checkpoint comparison. A better nominal outline alone cannot promote a result. Both synthetic expanded finalists use angled 32271 and curved 11954; 6629 and 64782 are mapped and tested but were not selected in these finalists.
+- Local fixed-frame **source mesh diagnostics** (not LeoCAD acceptance): van 68-part baseline 30.6802%, legacy 101-part finalist 47.0546%, expanded 118-part finalist 55.1967%; reversed hatchback 68-part baseline 35.4861%, legacy 107-part finalist 54.3458%, expanded 118-part finalist 57.9906%. All nine views register. Both private Mustang sheets (three scales, 73/89/111 pieces) reproduce v1.07 source diagnostics exactly, without publishing their reference data. These are weighted silhouette IoU scores, not appearance ratings or physical certification.
+- The isolated workflow rebuilds source bundles from the verified archive, checks all six maps, renders the coupon fixture and all ten competing synthetic assemblies, verifies actual inventories/bounds and evaluates against shared targets. Actual v1.08 LeoCAD acceptance is pending until that run finishes. No new public CAD service, BrickLink purchasing, physical guarantee or production deployment.
+
+  ```sh
+  python3 scripts/build-ldraw.py --archive /trusted/complete.zip --manifest scripts/ldraw-cad-body.json --output /tmp/cad-body-source
+  node scripts/verify-cad-body-parts.cjs /tmp/cad-body-source
+  node cad-body-parts.test.cjs
+  node scripts/cad-feedback-benchmark.cjs prepare /tmp/cad-inputs
+  node scripts/cad-feedback-benchmark.cjs run /tmp/cad-inputs /tmp/cad-evidence
+  ```

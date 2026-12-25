@@ -110,7 +110,18 @@
   // Y=-CAD Y, Z=CAD X; deliberately ignore other partial bores.
   const curvePorts=[...[-3,-1,1,3].map(x=>({center:[x,0,0],axis:[0,0,1],type:'round',depth:1})),...[-4,-3,-2,2,3,4].map(x=>({center:[x,2,-1],axis:[0,0,1],type:'round',depth:1}))];
   panels.push({id:'11954',kind:'curved-panel',name:'Technic smooth curved panel 11 × 2 × 3',length:11,width:2,ports:curvePorts,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch=11954.dat',referenceRelease:'2026-11'});
-  const catalog=[...gears,...beams,...studded,...bodywork,...panels,
+  // Original conservative swept boxes for the 53.13-degree liftarms.
+  // Only straight-arm bores are exposed; the elbow and angled arm are
+  // occupied geometry until their pin approach clearances are established.
+  function bentLiftarm(id,bend,angled){
+    const ports=Array.from({length:bend},(_,i)=>({center:[i,0,0],axis:[0,0,1],type:i===0?'cross':'round',depth:1}));
+    const bodyBoxes=Array.from({length:angled*4},(_,i)=>{
+      const t=(i+.5)/4;
+      return {center:[bend+.6*t,.8*t,0],half:[.575,.6,.5]};
+    });
+    return {id,kind:'connector',name:'Technic 53.13° thick bent liftarm '+(angled+1)+' × '+(bend+1),ports,bodyBoxes,cadBodySupport:true,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch='+id+'.dat',referenceRelease:'2026-11'};
+  }
+  const catalog=[bentLiftarm('32271',6,2),bentLiftarm('6629',5,3),...gears,...beams,...studded,...bodywork,...panels,
     {id:'60483',kind:'beam',name:'2-hole liftarm (round + cross)',holes:2,portTypes:['round','cross'],geometryStatus:'nominal',source:source.mixed},
     // LDraw 6536 (James Jessiman, CC BY 4.0): perpendicular bores, centres 20 LDU apart.
     // Original conservative one-stud cells, not the source mesh or measured mould.
@@ -136,7 +147,7 @@
     {id:'4265c',kind:'bush',name:'Half axle bush (0.5L)',length:.5,radius:.45,portTypes:['cross'],geometryStatus:'nominal',source:'https://www.bricklink.com/v2/catalog/catalogitem.page?P=4265c'},
     ...wheels,...tyres,...largeWheels,...largeTyres,...suspension,...previews
   ];
-  for(const p of catalog){if(p.holeXs)Object.freeze(p.holeXs);if(p.studXs)Object.freeze(p.studXs);if(p.portTypes)Object.freeze(p.portTypes);if(p.ports){for(const x of p.ports){Object.freeze(x.center);Object.freeze(x.axis);Object.freeze(x);}Object.freeze(p.ports);}if(p.bodyCells){for(const c of p.bodyCells)Object.freeze(c);Object.freeze(p.bodyCells);}if(p.fits)Object.freeze(p.fits);Object.freeze(p);}
+  for(const p of catalog){if(p.holeXs)Object.freeze(p.holeXs);if(p.studXs)Object.freeze(p.studXs);if(p.portTypes)Object.freeze(p.portTypes);if(p.ports){for(const x of p.ports){Object.freeze(x.center);Object.freeze(x.axis);Object.freeze(x);}Object.freeze(p.ports);}if(p.bodyCells){for(const c of p.bodyCells)Object.freeze(c);Object.freeze(p.bodyCells);}if(p.bodyBoxes){for(const b of p.bodyBoxes){Object.freeze(b.center);Object.freeze(b.half);Object.freeze(b);}Object.freeze(p.bodyBoxes);}if(p.fits)Object.freeze(p.fits);Object.freeze(p);}
   Object.freeze(catalog);
   // Source-geometry parts are registered only after their LDraw mesh has been
   // fetched and parsed. They deliberately have no mechanically verified ports.
