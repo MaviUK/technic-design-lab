@@ -1373,3 +1373,17 @@ The independent v1.27 **portfolio** job 160242227495 succeeded: genuine handed s
 - Reviewed scale targets now expose **Generate competing designs**. A dedicated same-origin browser worker rebuilds the parametric target from the selected geometry, searches complete original front/rear package families and their bounded body checkpoints using the same mapped-part generator as the existing LeoCAD studies, and reports fixed-camera weighted nominal silhouette diagnostics. The reference inputs stay inside the browser for this search; no automatic upload, CAD-worker submission or public CI transfer is performed. Other photo-workflow functions are unchanged.
 - Missing or insufficient source evidence produces withheld/provisional results rather than a ranked recommendation. All candidates retained for display use existing native mappings and reproduce their neutral LDraw placement round trip. A selected candidate can be previewed, transferred to the existing editor or exported to LeoCAD; the original model and original JSON export remain separate. Search cancellation and reference rebuilds invalidate obsolete worker responses.
 - A deliberate private CAD-request download binds exact placements to nine fixed-camera reference silhouettes and nominal review metadata, without embedding source RGB imagery. It uses the existing fixed-view reference-pack format; the download is **not** an independent CAD report or assembly instruction. Keep derived silhouettes private. No external CAD worker has run on that user-generated request; no moving functions, assembly access, colour availability or physical buildability is inferred.
+
+### v1.35 — Private browser-to-LeoCAD acceptance handoff (experimental)
+
+A selected browser candidate's private request can now be reviewed on a computer with the separately installed, verified LeoCAD 26.09 executable, official matching LDraw library, and Python verifier prerequisites. The request and destination **must be outside the Git checkout**, as this command rejects CI and never uploads the request or results automatically. Use a fresh destination:
+
+```bash
+export LEOCAD_BIN=/path/to/verified/leocad
+export LEOCAD_LIB=/path/to/extracted/verified/ldraw
+node scripts/cad-private-request.cjs ~/private-cad/request.json ~/private-cad/review-001
+```
+
+The worker revalidates canonical camera orientations and mask bytes, the exact original part mapping and neutral round-trip, connected nominal assembly and collision envelopes, and recomputes the nominal view scores before executing LeoCAD. It generates the separate nine-angle PNGs, inventory, OBJ and deep artifact checks; the resulting `review.json` binds request, design, reference, native placement and independent mesh hashes. It distinguishes independently measured fixed-view comparison from insufficient reference evidence. Neither status declares a winner across candidate families, a verified mechanism, a safe sequence or physical buildability. Failed render/verification leaves a failure record.
+
+The public CI adapter tests only the regenerated original synthetic coupe against its already independently rendered CAD evidence. It cannot be passed a photo or private request path. Local unit tests reject changed cameras, altered scores, shifted placements, unavailable parts, disconnected models, CI use and tampered artifacts; test stubs are explicitly not independent render evidence.
