@@ -29,7 +29,8 @@
      const score=c.score;
      portfolioReview.append(el('p',c.design.placements.length+' mapped parts · '+c.family.mechanical.bearingContacts+' nominal bearing contacts · '+c.design.moduleCount+' body modules.','note'),
        el('p',score.valid?'Weighted nominal silhouette overlap: '+score.weightedIoUPercent.toFixed(2)+'% across '+score.scoredViews+' scored views. This is not photographic likeness.':'Reference evidence or framing is insufficient for a ranked comparison. Diagnostic view scores only.','note'));
-     for(const v of score.views)portfolioReview.append(el('p',v.id+': '+(v.iouPercent===null?'unavailable':v.iouPercent.toFixed(2)+'% nominal overlap')+(v.weight===0?' (unweighted)':''),'note'));
+     if(c.sourceScore)portfolioReview.append(el('p',c.sourceScore.valid?'Checked LDraw source triangle overlap: '+c.sourceScore.weightedIoUPercent.toFixed(2)+'%. Independent LeoCAD review is still required.':'Checked source geometry available, but the reference comparison is not rankable.','note'));
+     for(const v of score.views){const source=c.sourceScore?.views.find(x=>x.id===v.id);portfolioReview.append(el('p',v.id+': '+(v.iouPercent===null?'unavailable':v.iouPercent.toFixed(2)+'% nominal')+(source?' · '+(source.iouPercent===null?'source unavailable':source.iouPercent.toFixed(2)+'% checked source'):'')+(v.weight===0?' (unweighted)':''),'note'));}
    }
    portfolioControls();
  }
@@ -47,12 +48,12 @@
        if(data.type==='progress'){portfolioStatus.textContent=data.message;return;}
        if(data.type==='result'){
          portfolioResult=data.result;const rows=portfolioResult.candidates;
-         portfolioStatus.textContent=rows.length?rows.length+' nominal candidates from '+new Set(rows.map(c=>c.family.id)).size+' complete package families. '+(portfolioResult.preferredNominalId?'Ranked by fixed-view nominal overlap; independent CAD review still required.':'No trusted visual ranking; select a study to inspect.'):'No complete mapped package passed the nominal gates. Review the reference geometry; existing model retained.';
+         portfolioStatus.textContent=rows.length?rows.length+' nominal candidates from '+new Set(rows.map(c=>c.family.id)).size+' complete package families. '+(portfolioResult.preferredSourceId?'Ranked by fixed-view checked LDraw source triangle overlap; independent LeoCAD review still required.':portfolioResult.preferredNominalId?'Nominal-only ranking; full checked source comparison unavailable or insufficient.':'No trusted visual ranking; select a study to inspect.'):'No complete mapped package passed the nominal gates. Review the reference geometry; existing model retained.';
          for(const c of rows){
-           const label=c.label+' · '+c.design.placements.length+' parts'+(c.design.id===portfolioResult.preferredNominalId?' · highest nominal overlap':'');
+           const label=c.label+' · '+c.design.placements.length+' parts'+(c.design.id===portfolioResult.preferredSourceId?' · highest checked source overlap':!portfolioResult.preferredSourceId&&c.design.id===portfolioResult.preferredNominalId?' · highest nominal overlap':'');
            portfolioChoice.append(shapeOption(c.design.id,label));shapeSelect.append(shapeOption('portfolio:'+c.design.id,'Portfolio · '+label));
          }
-         if(rows.length){portfolioChoice.value=portfolioResult.preferredNominalId??rows[0].design.id;portfolioResults.classList.remove('hidden');portfolioReviewSelection();}
+         if(rows.length){portfolioChoice.value=portfolioResult.preferredSourceId??portfolioResult.preferredNominalId??rows[0].design.id;portfolioResults.classList.remove('hidden');portfolioReviewSelection();}
          else for(const d of portfolioResult.diagnostics)portfolioStatus.textContent+=' '+(d.packageId??d.candidateId??'Package')+': '+(d.reason??d.originalReason??'no accepted family');
        }else portfolioStatus.textContent='Local search failed: '+(data.message||'Unexpected worker response')+'. Existing model retained.';
        finish();

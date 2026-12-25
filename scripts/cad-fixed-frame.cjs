@@ -46,17 +46,7 @@ function parseObj(raw,ground=0){
  if(!triangles.length)throw Error('Empty OBJ mesh.');
  return {vertices,triangles:Uint32Array.from(triangles)};
 }
-function project(mesh,f){
- const mask=new Uint8Array(W*H),points=mesh.vertices.map(a=>[f.ox+dot(a,f.u)*f.scale,f.oy-dot(a,f.v)*f.scale]),ids=mesh.triangles;
- let clipped=false;
- for(let i=0;i<ids.length;i+=3){
-  const a=points[ids[i]],b=points[ids[i+1]],c=points[ids[i+2]];if([a,b,c].some(p=>p[0]<0||p[0]>W||p[1]<0||p[1]>H))clipped=true;
-  const ax=b[0]-a[0],ay=b[1]-a[1],bx=c[0]-a[0],by=c[1]-a[1],det=ax*by-ay*bx;if(Math.abs(det)<1e-8)continue;
-  const loX=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),hiX=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),loY=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),hiY=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));
-  for(let y=loY;y<=hiY;y++)for(let x=loX;x<=hiX;x++){const dx=x+.5-a[0],dy=y+.5-a[1],s=(dx*by-dy*bx)/det,t=(ax*dy-ay*dx)/det;if(s>=-1e-7&&t>=-1e-7&&s+t<=1+1e-7)mask[y*W+x]=1;}
- }
- return {mask,clipped};
-}
+const {project}=require('../cad-fixed-projection');
 function loadVerified(design,folder){
  const objFile=path.join(folder,'model.obj');if(fs.statSync(objFile).size>150e6)throw Error('Mesh exceeds bounded feedback input.');
  const report=JSON.parse(fs.readFileSync(path.join(folder,'report.json'),'utf8')),ldr=fs.readFileSync(path.join(folder,'model.ldr')),obj=fs.readFileSync(objFile);
