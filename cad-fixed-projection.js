@@ -5,9 +5,13 @@
  if(local)module.exports=api;else root.TechnicCADFixedProjection=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(N){
  'use strict';
- const {WIDTH:W,HEIGHT:H}=N,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-function project(mesh,f,surface=null){
- const mask=new Uint8Array(W*H),points=mesh.vertices.map(a=>[f.ox+dot(a,f.u)*f.scale,f.oy-dot(a,f.v)*f.scale,surface?dot(a,f.n):0]),ids=mesh.triangles;
+ const {WIDTH:W0,HEIGHT:H0}=N,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function project(mesh,f,surface=null,resolution=1){
+ if(![1,2].includes(resolution))throw Error('Invalid projection resolution.');
+ const W=W0*resolution,H=H0*resolution;
+ if(resolution!==1&&!surface)throw Error('Higher resolution is illustration-only.');
+ if(surface&&(surface.depth?.length!==W*H||surface.data?.length!==W*H*4))throw Error('Invalid shaded projection dimensions.');
+ const mask=new Uint8Array(W*H),points=mesh.vertices.map(a=>[(f.ox+dot(a,f.u)*f.scale)*resolution,(f.oy-dot(a,f.v)*f.scale)*resolution,surface?dot(a,f.n):0]),ids=mesh.triangles;
  let clipped=false;
  for(let i=0;i<ids.length;i+=3){
   const a=points[ids[i]],b=points[ids[i+1]],c=points[ids[i+2]];if([a,b,c].some(p=>p[0]<0||p[0]>W||p[1]<0||p[1]>H))clipped=true;

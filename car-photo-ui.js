@@ -49,15 +49,72 @@
  const accessCompetition=q('car-portfolio-access-competition'),accessButton=q('car-portfolio-access'),accessCancel=q('car-portfolio-access-cancel'),accessStatus=q('car-portfolio-access-status'),accessSummary=q('car-portfolio-access-summary'),accessDownload=q('car-portfolio-access-download'),accessChapters=q('car-portfolio-chapters');
  let accessWorker=null,accessCandidate=null,accessResult=null;
  const accessComplete='conditional-nominal-rigid-sequence-found';
+ const instructionStart=q('car-instructions-start'),instructionClose=q('car-instructions-close'),instructionStatus=q('car-instructions-status'),instructionPanel=q('car-instructions-panel'),instructionChoice=q('car-instructions-choice'),instructionPrev=q('car-instructions-prev'),instructionNext=q('car-instructions-next'),instructionDetail=q('car-instructions-detail'),instructionGallery=q('car-instructions-gallery');
+ const instructionSchema='technic-provisional-instruction-illustrations-v1';
+ let instructionWorker=null,instructionSession=null,instructionBusy=false,instructionPending=null;
+ function clearInstructions(message='A complete nominal access review and checked source geometry are required.'){
+   instructionWorker?.terminate();instructionWorker=null;instructionSession=null;instructionBusy=false;instructionPending=null;
+   if(!instructionStart)return;
+   instructionPanel.classList.add('hidden');instructionChoice.replaceChildren();instructionDetail.replaceChildren();instructionGallery.replaceChildren();instructionStatus.textContent=message;
+ }
+ function instructionControls(){
+   if(!instructionStart)return;
+   instructionStart.disabled=!!instructionWorker||!accessResult?.chaptersLdr||!selectedPortfolio()?.visuals?.source||blocked()||typeof root.Worker!=='function';
+   instructionClose.disabled=!instructionWorker;
+   const rows=instructionSession?.operations??[],index=rows.findIndex(r=>r.key===instructionChoice.value),disabled=!instructionWorker||instructionBusy||!rows.length||blocked();
+   instructionChoice.disabled=disabled;instructionPrev.disabled=disabled||index<=0;instructionNext.disabled=disabled||index<0||index>=rows.length-1;
+ }
+ function requestInstruction(){
+   if(instructionChoice.disabled||!instructionSession||instructionBusy)return;
+   instructionPending=instructionChoice.value;instructionBusy=true;instructionDetail.replaceChildren();instructionGallery.replaceChildren();
+   instructionStatus.textContent='Rendering exact seated operation '+instructionPending+'…';instructionControls();
+   try{instructionWorker.postMessage({type:'render',key:instructionPending});}catch(e){clearInstructions('Illustrations withheld: '+e.message);instructionControls();}
+ }
+ function startInstructions(){
+   const c=selectedPortfolio(),review=accessResult;if(!c||!review||instructionStart.disabled)return;
+   clearInstructions();let worker;
+   try{worker=new root.Worker('car-instruction-illustrator-worker.js');instructionWorker=worker;}
+   catch(e){clearInstructions('Illustrations unavailable: '+e.message);instructionControls();return;}
+   const fail=message=>{clearInstructions('Illustrations withheld: '+message);instructionControls();};
+   const identity=r=>r?.schema===instructionSchema&&r.candidateId===c.design.id&&r.placementHash===review.placementHash&&r.independentCADAccepted===false&&r.physicalFitCertified===false;
+   worker.onmessage=({data})=>{
+     if(instructionWorker!==worker||accessResult!==review||selectedPortfolio()?.design.id!==c.design.id)return;
+     if(data.type==='progress'){instructionStatus.textContent=data.message;return;}
+     const r=data.result;
+     try{
+       if(data.type==='ready'){
+         if(!identity(r)||!Array.isArray(r.operations)||!r.operations.length||r.operations.length>review.placements.length*4||new Set(r.operations.map(o=>o.key)).size!==r.operations.length||r.operations.some(o=>!/^\d+(\.\d+){0,3}$/.test(o.key)||!['vehicle','subassembly'].includes(o.scope)||!Number.isInteger(o.addedCount)||o.addedCount<1||!Number.isInteger(o.seatedCount)||o.seatedCount<o.addedCount))throw Error('Operation manifest or placement identity changed.');
+         instructionSession=r;instructionChoice.replaceChildren(...r.operations.map(o=>shapeOption(o.key,o.label+' · '+o.addedCount+' part'+(o.addedCount===1?'':'s'))));
+         instructionChoice.value=r.operations[0].key;instructionPanel.classList.remove('hidden');instructionBusy=false;instructionControls();requestInstruction();return;
+       }
+       if(data.type!=='operation')return fail(data.message||'Unexpected illustration response.');
+       if(data.key!==instructionPending)return;
+       const row=instructionSession?.operations.find(o=>o.key===instructionPending),known=new Map(c.design.placements.map(p=>[p.id,p]));
+       if(!row||!identity(r)||JSON.stringify(r.operation)!==JSON.stringify(row)||r.addedIds?.length!==row.addedCount||r.prefixIds?.length!==row.seatedCount||new Set(r.prefixIds).size!==r.prefixIds.length||new Set(r.addedIds).size!==r.addedIds.length||r.prefixIds.some(id=>!known.has(id))||r.addedIds.some(id=>!r.prefixIds.includes(id))||JSON.stringify(r.inventory)!==JSON.stringify(root.TechnicCadBridge.exportModel(r.addedIds.map(id=>known.get(id))).inventory)||r.views?.length!==3||r.views.some(v=>v.image?.width!==Nine.WIDTH*2||v.image?.height!==Nine.HEIGHT*2||v.image?.data?.length!==Nine.WIDTH*Nine.HEIGHT*16))throw Error('Provisional operation membership, inventory or illustration dimensions changed.');
+       instructionDetail.replaceChildren(el('p',row.label+' · '+row.addedCount+' added · '+row.seatedCount+' seated in '+row.scope+'.','note'),el('p','Modelled insertion: '+r.insertionDirectionLabel+' · '+r.travelStuds+' studs travel'+(row.conditional?' · '+row.conditional:'' )+'. Not a physically tested path.','note'));
+       if(r.temporarySupportMayBeRequired)instructionDetail.append(el('p','Temporary support may be required by the nominal model.','note'));
+       if(r.incompleteShaftSeats?.length)instructionDetail.append(el('p',r.incompleteShaftSeats.length+' shaft seat(s) remain incomplete at this operation.','note'));
+       instructionDetail.append(el('p','Added native inventory: '+r.inventory.map(p=>p.modelId+' × '+p.quantity).join(' · ')+'. Amber is a highlight, not available part colour.','note'));
+       instructionGallery.replaceChildren(...r.views.map(v=>{const tile=el('div',null,'car-nine-view-tile'),canvas=el('canvas');canvas.setAttribute('aria-label',v.label);paintPixels(canvas,v.image);tile.append(el('strong',v.label),canvas);return tile;}));
+       instructionStatus.textContent='Provisional operation '+(instructionSession.operations.findIndex(o=>o.key===row.key)+1)+' of '+instructionSession.operations.length+'. Fitted views of seated geometry, not physical assembly verification.';
+       instructionBusy=false;instructionPending=null;instructionControls();
+     }catch(e){fail(e.message);}
+   };
+   worker.onerror=e=>{if(instructionWorker===worker)fail(e.message||'Worker error.');};
+   worker.onmessageerror=()=>{if(instructionWorker===worker)fail('Worker response could not be decoded.');};
+   instructionBusy=true;instructionStatus.textContent='Preparing local illustrated sequence…';instructionControls();
+   try{worker.postMessage({type:'prepare',input:{design:c.design,access:review,reference:portfolioResult.reference,visuals:c.visuals}});}catch(e){fail(e.message);}
+ }
+
  function clearAccess(message="Review the selected candidate's exact mapped placements using bounded nominal translation and rigid-subassembly paths. Not a physical assembly test."){
-   accessWorker?.terminate();accessWorker=null;accessCandidate=null;accessResult=null;
+   clearInstructions();accessWorker?.terminate();accessWorker=null;accessCandidate=null;accessResult=null;
    if(accessSummary)accessSummary.replaceChildren();if(accessStatus)accessStatus.textContent=message;
  }
  function accessControls(){
    if(!accessButton)return;
    accessButton.disabled=!!accessWorker||!selectedPortfolio()||blocked()||typeof root.Worker!=='function';
    accessCancel.disabled=!accessWorker;accessDownload.disabled=!accessResult||blocked();
-   accessChapters.disabled=!accessResult?.chaptersLdr||blocked();
+   accessChapters.disabled=!accessResult?.chaptersLdr||blocked();instructionControls();
  }
  function startAccess(){
    const c=selectedPortfolio();if(!c||accessButton.disabled)return;
@@ -165,6 +222,10 @@
        const gain=c.comparison;
        portfolioReview.append(el('p','Redesigned from '+gain.parentId+': +'+gain.sourceGain.toFixed(2)+' percentage points checked source, +'+gain.nominalGain.toFixed(2)+' nominal; focused region gains +'+gain.sourceFeatureGain.toFixed(2)+' and +'+gain.nominalFeatureGain.toFixed(2)+'. Required chassis, connections and target hull retained. Independent CAD not yet reviewed.','note'));
      }
+     if(c.comparison?.status==='local-access-improvement'){
+       const g=c.comparison.accessGate;
+       portfolioReview.append(el('p','Dependency-closed redesign from '+c.comparison.parentId+': '+g.beforeResidualParts+' → '+g.afterResidualParts+' unresolved nominal placements; '+g.releasedRetainedIds.length+' retained placement(s) released; no new trapped placements. Fixed-view global, orthogonal, per-view, feature, arch, continuity and hull loss limits applied. Independent LeoCAD and physical assembly remain unverified.','note'));
+     }
      if(c.comparison?.revisionKind==='portfolio-shaped-skin')portfolioReview.append(el('p','Real newly mounted shaped panels; measured wheel-adjacent sectors preserved and no new unresolved or newly trapped retained placements relative to the exact parent. Actual wheel travel and physical fit are unverified.','note'));
      for(const v of score.views){const source=c.sourceScore?.views.find(x=>x.id===v.id);portfolioReview.append(el('p',v.id+': '+(v.iouPercent===null?'unavailable':v.iouPercent.toFixed(2)+'% nominal')+(source?' · '+(source.iouPercent===null?'source unavailable':source.iouPercent.toFixed(2)+'% checked source'):'')+(v.weight===0?' (unweighted)':''),'note'));}
    }
@@ -178,6 +239,11 @@
      accessDownload.onclick=()=>{if(accessDownload.disabled||!accessResult)return;const {chaptersLdr,...report}=accessResult;root.download('private-access-'+report.candidateId+'.json',JSON.stringify(report,null,2),'application/json');};
      accessChapters.onclick=()=>{if(accessChapters.disabled||!accessResult?.chaptersLdr)return;root.download('provisional-chapters-'+accessResult.candidateId+'.ldr',accessResult.chaptersLdr,'text/plain');};
    }
+   if(instructionStart){
+     instructionStart.onclick=startInstructions;instructionClose.onclick=()=>{clearInstructions('Illustrations closed. Candidate and access review retained.');instructionControls();};
+     instructionChoice.onchange=requestInstruction;instructionPrev.onclick=()=>{if(instructionPrev.disabled)return;const rows=instructionSession.operations,i=rows.findIndex(r=>r.key===instructionChoice.value);instructionChoice.value=rows[i-1].key;requestInstruction();};
+     instructionNext.onclick=()=>{if(instructionNext.disabled)return;const rows=instructionSession.operations,i=rows.findIndex(r=>r.key===instructionChoice.value);instructionChoice.value=rows[i+1].key;requestInstruction();};
+   }
    portfolioChoice.onchange=()=>{portfolioUserSelected=true;portfolioReviewSelection();};
    portfolioStart.onclick=()=>{
      if(portfolioStart.disabled)return;portfolioUserSelected=false;
@@ -189,7 +255,7 @@
      worker.onmessage=({data})=>{
        if(portfolioWorker!==worker)return;
        if(data.type==='progress'){portfolioStatus.textContent=data.message;return;}
-       if(['baseline','mixed-result','visual-result','result'].includes(data.type)){
+       if(['baseline','mixed-result','shaped-result','visual-result','result'].includes(data.type)){
          const previousIds=new Set(portfolioResult?.candidates.map(c=>c.design.id)||[]),oldChoice=portfolioChoice.value;
          portfolioResult=data.result;const rows=portfolioResult.candidates;portfolioChoice.replaceChildren();
          portfolioStatus.textContent=rows.length?rows.length+' nominal candidates from '+new Set(rows.map(c=>c.family.id)).size+' complete package families. '+(portfolioResult.preferredSourceId?'Ranked by fixed-view checked LDraw source triangle overlap; independent LeoCAD review still required.':portfolioResult.preferredNominalId?'Nominal-only ranking; full checked source comparison unavailable or insufficient.':'No trusted visual ranking; select a study to inspect.'):'No complete mapped package passed the nominal gates. Review the reference geometry; existing model retained.';
@@ -197,6 +263,7 @@
          if(rows.length&&optimisation)portfolioStatus.textContent+=' '+(optimisation.accepted?optimisation.accepted+' local body redesign'+(optimisation.accepted===1?'':'s')+' cleared both geometry comparison gates.':optimisation.status==='completed'?'No body redesign cleared every checked-source and nominal gate; original checkpoints retained.':'Body redesign withheld: '+(optimisation.reason??'insufficient reviewed evidence.'));
          const shaped=portfolioResult.shapedSkin;
          if(rows.length&&shaped)portfolioStatus.textContent+=' '+(shaped.accepted.length?shaped.accepted.length+' curved/angled skin redesigns cleared local visual, wheel-adjacent and assembly-access gates.':'Curved/angled skin: '+(shaped.reason??'no qualifying finalist.'));
+         const repaired=portfolioResult.accessRepair;if(repaired)portfolioStatus.textContent+=' '+(repaired.accepted.length?repaired.accepted.length+' dependency-closed assembly-access repairs cleared strict local gates.':'Assembly repair: '+(repaired.reason??'no qualifying finalist.'));
          for(const c of rows){
            const label=c.label+' · '+c.design.placements.length+' parts'+(c.design.id===portfolioResult.accessCompetition?.preferredAccessId?' · local access preference':'')+(c.design.id===portfolioResult.preferredSourceId?' · highest checked source overlap':!portfolioResult.preferredSourceId&&c.design.id===portfolioResult.preferredNominalId?' · highest nominal overlap':'');
            portfolioChoice.append(shapeOption(c.design.id,label));if(!previousIds.has(c.design.id))shapeSelect.append(shapeOption('portfolio:'+c.design.id,'Portfolio · '+c.label+' · '+c.design.placements.length+' parts'));
@@ -205,6 +272,7 @@
          else for(const d of portfolioResult.diagnostics)portfolioStatus.textContent+=' '+(d.packageId??d.candidateId??'Package')+': '+(d.reason??d.originalReason??'no accepted family');
          if(data.type==='baseline'){portfolioStatus.textContent+=' Initial checkpoints ready; body redesign continues if sufficient source evidence exists.';portfolioControls();return;}
          if(data.type==='mixed-result'){portfolioStatus.textContent+=' Mixed body designs ready; advanced curved and angled skin search continues.';portfolioControls();return;}
+         if(data.type==='shaped-result'){portfolioStatus.textContent+=' Shaped body candidates ready; dependency-closed assembly repair continues.';portfolioControls();return;}
          if(data.type==='visual-result'){portfolioStatus.textContent+=' Measured visual candidates ready; bounded assembly access comparison continues.';portfolioControls();return;}
          if(portfolioResult.accessCompetition?.preferredAccessId)portfolioStatus.textContent+=' Separate local access preference available.';
        }else portfolioStatus.textContent='Local search failed: '+(data.message||'Unexpected worker response')+(portfolioResult?.candidates.length?'. Measured initial candidates retained.':'. Existing model retained.');

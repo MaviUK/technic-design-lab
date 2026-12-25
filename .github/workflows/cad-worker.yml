@@ -74,6 +74,8 @@ jobs:
           node car-candidate-access.test.cjs
           node car-portfolio-access.test.cjs
           node car-browser-shaped-skin.test.cjs
+          node car-browser-access-repair.test.cjs
+          node car-instruction-illustrator.test.cjs
           node car-browser-portfolio.test.cjs
           node cad-private-request.test.cjs
           node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs"
