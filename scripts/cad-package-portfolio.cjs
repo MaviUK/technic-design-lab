@@ -159,6 +159,55 @@ function chooseSegmentedArches(reference,family,parent,parentEvidence,designs,re
  }),winner=candidates.filter(c=>c.status==='external-cad-segmented-arch-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
  return {...chosen,schema:'technic-cad-segmented-arch-choice-v1',preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false};
 }
+function chooseHandedSkin(reference,family,parent,parentEvidence,designs,results,features,before,after,ctx){
+ const Body=require('../car-coordinated-body'),parts=require('../parts').byId,policy={...Body.portfolioSearchPolicy,maxModules:28,maxExtraParts:20};
+ if(!Array.isArray(after)||after.length!==designs.length||new Set(after.map(a=>a.id)).size!==after.length)throw Error('Handed skin evidence membership changed.');
+ for(const d of designs){
+   if(d.familyId!==family.id||d.parentId!==parent.id||d.revisionKind!=='portfolio-handed-skin'||d.physicalFitCertified!==false||d.moduleCount!==d.bodyModules?.length||d.moduleCount>policy.maxModules||d.placements.length>parent.placements.length+policy.maxExtraParts||!Array.isArray(d.removedModules)||d.removedModules.length>policy.maxCut||!Array.isArray(d.replacementModules))throw Error('Handed skin candidate identity changed.');
+   const retained=parent.bodyModules.filter(x=>!d.removedModules.includes(x.id)),fresh=d.bodyModules.slice(retained.length);
+   assert.deepEqual(d.bodyModules.slice(0,retained.length),retained,'Handed skin retained modules changed.');
+   assert.deepEqual(d.placements,[...family.designs[0].placements,...d.bodyModules.flatMap(x=>x.added)],'Handed skin assembly membership changed.');
+   assert.deepEqual(fresh.map(m=>m.id),d.replacementModules);
+   if(new Set(d.removedModules).size!==d.removedModules.length||d.removedModules.some(id=>!parent.bodyModules.some(q=>q.id===id))||fresh.some(m=>parent.bodyModules.some(q=>q.id===m.id)))throw Error('Handed skin target or new module identity changed.');
+   const verified=Body.verifyMounted(ctx.target,ctx.base,{placements:d.placements,modules:d.bodyModules},ctx.verify);
+   if(verified.review.outsideHullVoxels!==0||Body.hullScore(verified.review)!==d.hullScore)throw Error('Handed skin hull evidence changed.');
+   const pairs=fresh.filter(m=>m.mirrorPartId&&parts[m.partId]?.cadHandedMate===m.mirrorPartId&&parts[m.mirrorPartId]?.cadHandedMate===m.partId);
+   if(!pairs.length)throw Error('Handed skin has no fresh genuine counterpart pair.');
+   assert.deepEqual(d.bodyPartIds,[...new Set(d.bodyModules.flatMap(m=>m.mirrorPartId?[m.partId,m.mirrorPartId]:[m.partId]))].sort(),'Handed skin real-part inventory changed.');
+ }
+ const chosen=F.chooseFeatureRevision(reference,family.designs[0],parent,parentEvidence,designs,results,features),candidates=chosen.candidates.map(c=>{
+   const d=designs.find(x=>x.id===c.id),m=after.find(q=>q.id===c.id);
+   if(!m||m.objHash!==c.objHash||m.basis!=='verified-leocad-fixed-arch-sectors-and-nominal')throw Error('Mismatched independent handed skin evidence.');
+   const a=V.decision(parentEvidence.actual,c.actual),n=V.decision(parentEvidence.nominal,c.nominal),arch=Arch.preserve(before,m.report),ok=c.status==='external-cad-feature-improved-revision'&&a.ok&&n.ok&&arch.ok;
+   return {...c,archDecision:arch,status:ok?'external-cad-handed-skin-improved-revision':'withheld',reason:ok?null:c.reason||a.reason||n.reason||arch.reason};
+ }),winner=candidates.filter(c=>c.status==='external-cad-handed-skin-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {...chosen,schema:'technic-cad-handed-skin-choice-v1',preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false};
+}
+function choosePanelCarriers(reference,family,parent,parentEvidence,designs,results,features,before,after,ctx){
+ const Body=require('../car-coordinated-body'),policy=Body.panelCarrierPolicy;
+ if(!Array.isArray(after)||after.length!==designs.length||new Set(after.map(a=>a.id)).size!==after.length)throw Error('Panel carrier evidence membership changed.');
+ for(const d of designs){
+   if(d.familyId!==family.id||d.parentId!==parent.id||d.revisionKind!=='portfolio-panel-carrier'||d.physicalFitCertified!==false||d.moduleCount!==d.bodyModules?.length||d.moduleCount>policy.maxModules||d.placements.length>parent.placements.length+policy.maxExtraParts||!Array.isArray(d.removedModules)||d.removedModules.length>policy.maxCut||!Array.isArray(d.replacementModules))throw Error('Panel carrier candidate identity changed.');
+   const retained=parent.bodyModules.filter(x=>!d.removedModules.includes(x.id)),fresh=d.bodyModules.slice(retained.length);
+   assert.deepEqual(d.bodyModules.slice(0,retained.length),retained,'Panel carrier retained modules changed.');
+   assert.deepEqual(d.placements,[...family.designs[0].placements,...d.bodyModules.flatMap(x=>x.added)],'Panel carrier assembly membership changed.');
+   assert.deepEqual(fresh.map(m=>m.id),d.replacementModules);
+   if(new Set(d.removedModules).size!==d.removedModules.length||d.removedModules.some(id=>!parent.bodyModules.some(q=>q.id===id))||fresh.some(m=>parent.bodyModules.some(q=>q.id===m.id)))throw Error('Panel carrier target or new module identity changed.');
+   const verified=Body.verifyMounted(ctx.target,ctx.base,{placements:d.placements,modules:d.bodyModules},ctx.verify);
+   if(verified.review.outsideHullVoxels!==0||Body.hullScore(verified.review)!==d.hullScore)throw Error('Panel carrier hull evidence changed.');
+   const witness=Body.carrierSkinWitness(d.bodyModules,fresh.map(m=>m.id));
+   if(witness.length!==1)throw Error('Panel carrier has no new genuine handed-skin carrier path.');
+   assert.deepEqual(d.carrier,witness[0],'Panel carrier seat witness changed.');
+   assert.deepEqual(d.bodyPartIds,[...new Set(d.bodyModules.flatMap(m=>m.mirrorPartId?[m.partId,m.mirrorPartId]:[m.partId]))].sort(),'Panel carrier real-part inventory changed.');
+ }
+ const chosen=F.chooseFeatureRevision(reference,family.designs[0],parent,parentEvidence,designs,results,features),candidates=chosen.candidates.map(c=>{
+   const d=designs.find(x=>x.id===c.id),m=after.find(q=>q.id===c.id);
+   if(!m||m.objHash!==c.objHash||m.basis!=='verified-leocad-fixed-arch-sectors-and-nominal')throw Error('Mismatched independent panel carrier evidence.');
+   const a=V.decision(parentEvidence.actual,c.actual),n=V.decision(parentEvidence.nominal,c.nominal),arch=Arch.preserve(before,m.report),ok=c.status==='external-cad-feature-improved-revision'&&a.ok&&n.ok&&arch.ok;
+   return {...c,archDecision:arch,status:ok?'external-cad-panel-carrier-improved-revision':'withheld',reason:ok?null:c.reason||a.reason||n.reason||arch.reason};
+ }),winner=candidates.filter(c=>c.status==='external-cad-panel-carrier-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {...chosen,schema:'technic-cad-panel-carrier-choice-v1',preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false};
+}
 function prepare(out){
  fs.mkdirSync(out,{recursive:true});
  for(const type of types){
@@ -261,6 +310,24 @@ function run(input,out,sourceDir=null){
     assert(segmentScore>=segmentEvidence.actual.weightedIoUPercent);
     fs.writeFileSync(path.join(dir,'segmented-arch.json'),JSON.stringify({before:segmentBefore,after:segmentAfter,choice:segmentChoice,search:segment.stats,initialIoUPercent:segmentEvidence.actual.weightedIoUPercent,finalIoUPercent:segmentScore,physicalFitCertified:false},null,2)+'\n');
     console.log(JSON.stringify({type,phase:'segmented-arch',parentId:segmentParent.id,preferredId:segmentChoice.preferredId,initialIoUPercent:segmentEvidence.actual.weightedIoUPercent,finalIoUPercent:segmentScore,composed:segment.stats.composed,candidates:segmentChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
+    const handedParent=segmentChoice.improved?segment.designs.find(d=>d.id===segmentChoice.preferredId):segmentParent,handedEvidence=segmentChoice.improved?segmentResults.find(r=>r.id===segmentChoice.preferredId):segmentEvidence,
+     handedBefore=arch.assess(actualVisual(handedParent)),handedGuide=Source.guide(reference,handedParent,meshes,fresh.features,Features.focus(handedEvidence.features.actual)),
+     handed=ME.cadPortfolioHandedSkin(fresh.mechanical,family,handedParent,handedGuide,mapped),handedResults=handed.designs.map(render),
+     handedAfter=handed.designs.map((d,i)=>({id:d.id,objHash:handedResults[i].objHash,basis:'verified-leocad-fixed-arch-sectors-and-nominal',report:arch.assess(actualVisual(d))})),
+     handedChoice=chooseHandedSkin(reference,family,handedParent,handedEvidence,handed.designs,handedResults,fresh.features,handedBefore,handedAfter,ME.cadPortfolioContext(fresh.mechanical,family,mapped)),
+     handedScore=handedChoice.improved?handedResults.find(r=>r.id===handedChoice.preferredId).actual.weightedIoUPercent:handedEvidence.actual.weightedIoUPercent;
+    assert(handedScore>=handedEvidence.actual.weightedIoUPercent);
+    fs.writeFileSync(path.join(dir,'handed-skin.json'),JSON.stringify({before:handedBefore,after:handedAfter,choice:handedChoice,search:handed.stats,initialIoUPercent:handedEvidence.actual.weightedIoUPercent,finalIoUPercent:handedScore,physicalFitCertified:false},null,2)+'\n');
+    console.log(JSON.stringify({type,phase:'handed-skin',parentId:handedParent.id,preferredId:handedChoice.preferredId,initialIoUPercent:handedEvidence.actual.weightedIoUPercent,finalIoUPercent:handedScore,partsUsed:handed.stats.partsUsed,candidates:handedChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
+    const carrierParent=handedChoice.improved?handed.designs.find(d=>d.id===handedChoice.preferredId):handedParent,carrierEvidence=handedChoice.improved?handedResults.find(r=>r.id===carrierParent.id):handedEvidence,
+     carrierBefore=arch.assess(actualVisual(carrierParent)),carrierGuide=Source.guide(reference,carrierParent,meshes,fresh.features,Features.focus(carrierEvidence.features.actual)),
+     carrier=ME.cadPortfolioPanelCarriers(fresh.mechanical,family,carrierParent,carrierGuide,mapped),carrierResults=carrier.designs.map(render),
+     carrierAfter=carrier.designs.map((d,i)=>({id:d.id,objHash:carrierResults[i].objHash,basis:'verified-leocad-fixed-arch-sectors-and-nominal',report:arch.assess(actualVisual(d))})),
+     carrierChoice=choosePanelCarriers(reference,family,carrierParent,carrierEvidence,carrier.designs,carrierResults,fresh.features,carrierBefore,carrierAfter,ME.cadPortfolioContext(fresh.mechanical,family,mapped)),
+     carrierScore=carrierChoice.improved?carrierResults.find(r=>r.id===carrierChoice.preferredId).actual.weightedIoUPercent:carrierEvidence.actual.weightedIoUPercent;
+    assert(carrierScore>=carrierEvidence.actual.weightedIoUPercent);
+    fs.writeFileSync(path.join(dir,'panel-carrier.json'),JSON.stringify({before:carrierBefore,after:carrierAfter,choice:carrierChoice,search:carrier.stats,initialIoUPercent:carrierEvidence.actual.weightedIoUPercent,finalIoUPercent:carrierScore,physicalFitCertified:false},null,2)+'\n');
+    console.log(JSON.stringify({type,phase:'panel-carrier',parentId:carrierParent.id,preferredId:carrierChoice.preferredId,initialIoUPercent:carrierEvidence.actual.weightedIoUPercent,finalIoUPercent:carrierScore,mounted:carrier.stats.mounted,candidates:carrierChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
 
    }
   }else fs.writeFileSync(path.join(dir,'optimisation.json'),JSON.stringify({reason:'Pinned source triangles not supplied.',physicalFitCertified:false},null,2)+'\n');
@@ -268,4 +335,4 @@ function run(input,out,sourceDir=null){
  }
 }
 if(require.main===module){const [mode,input,out,sourceDir]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out,sourceDir);else throw Error('Usage: cad-package-portfolio.cjs prepare <inputs> | run <inputs> <evidence> [pinned-source-dir]');}
-module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,chooseShapedSkin,chooseMudguards,mudguardArchDecision,chooseSegmentedArches,optimisationPolicy,prepare,run};
+module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,chooseShapedSkin,chooseMudguards,mudguardArchDecision,chooseSegmentedArches,chooseHandedSkin,choosePanelCarriers,optimisationPolicy,prepare,run};

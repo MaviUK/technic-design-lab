@@ -74,6 +74,16 @@ function run(file,width,height,mode,bundleDir,out,search=false){
    segmentBest=segmentRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
   report.search.segmented={parentId:segmentParent.id,stats:segment.stats,results:segmentRows,diagnosticId:segmentBest?.design.id??null,physicalFitCertified:false};
   finalScore=segmentBest?.sourceIoUPercent??finalScore;finalParts=segmentBest?.design.placements.length??finalParts;
+  const handedParent=segmentBest?.design??segmentParent,handedGuide=Source.guide(reference,handedParent,meshes,features),handedBefore=arch.assess(handedGuide.assess(handedParent.placements)),
+   handed=ME.cadPortfolioHandedSkin(mechanical,family,handedParent,handedGuide,mapped),handedRows=diagnose(handedParent,handed.designs,handedGuide,(d,v)=>Arch.preserve(handedBefore,arch.assess(v))),
+   handedBest=handedRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
+  report.search.handed={parentId:handedParent.id,stats:handed.stats,results:handedRows,diagnosticId:handedBest?.design.id??null,physicalFitCertified:false};
+  finalScore=handedBest?.sourceIoUPercent??finalScore;finalParts=handedBest?.design.placements.length??finalParts;
+  const carrierParent=handedBest?.design??handedParent,carrierGuide=Source.guide(reference,carrierParent,meshes,features),carrierBefore=arch.assess(carrierGuide.assess(carrierParent.placements)),
+   carrier=ME.cadPortfolioPanelCarriers(mechanical,family,carrierParent,carrierGuide,mapped),carrierRows=diagnose(carrierParent,carrier.designs,carrierGuide,(d,v)=>Arch.preserve(carrierBefore,arch.assess(v))),
+   carrierBest=carrierRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
+  report.search.carrier={parentId:carrierParent.id,stats:carrier.stats,results:carrierRows,diagnosticId:carrierBest?.design.id??null,physicalFitCertified:false};
+  finalScore=carrierBest?.sourceIoUPercent??finalScore;finalParts=carrierBest?.design.placements.length??finalParts;
 
 
  }

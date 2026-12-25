@@ -1891,6 +1891,286 @@
           260
         ]
       }
+    },
+    "2438": {
+      "modelId": "2438",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "handed genuine mould; native origin; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=2438.dat",
+      "sourceRootSha256": "09d407e3a8458c9da25e3b240f0738d519b1106be4111ced65693fb0744603da",
+      "sourceBundleSha256": "6bf4e893a5f922470f6a067933b68f72c56f56d5b00ec4551f81c3060aa3440c",
+      "boundsLdu": {
+        "center": [
+          19.5,
+          -10,
+          -39.5
+        ],
+        "size": [
+          59,
+          38,
+          99
+        ]
+      }
+    },
+    "2442": {
+      "modelId": "2442",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "handed genuine mould; native origin; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=2442.dat",
+      "sourceRootSha256": "47dbb9b70186edac449aeb116d621140a4f39108dcb367ab47938c996d933d03",
+      "sourceBundleSha256": "6715427a9546a5ae7a9b7a2c416bbe440e6338cf03b26be41c7b296390db3f87",
+      "boundsLdu": {
+        "center": [
+          -19.5,
+          -10,
+          -39.5
+        ],
+        "size": [
+          59,
+          38,
+          99
+        ]
+      }
+    },
+    "61071": {
+      "modelId": "61071",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "handed genuine mould; native origin; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=61071.dat",
+      "sourceRootSha256": "c476aa9dfaa6352fcee603e9e64cfdd2463d923166e5b1d2d3901f006f0250dc",
+      "sourceBundleSha256": "bfa3072b43c90f7c5523e0ead16c9d54285676a77d17b2465816f943ea2fe2ea",
+      "boundsLdu": {
+        "center": [
+          24,
+          9.75,
+          -8.75
+        ],
+        "size": [
+          68,
+          78.5,
+          112.5
+        ]
+      }
+    },
+    "61070": {
+      "modelId": "61070",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "handed genuine mould; native origin; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=61070.dat",
+      "sourceRootSha256": "d9fc50686a40c8384eb68640bbd86d1e488844efedcf3d01e0242be88bf2cec1",
+      "sourceBundleSha256": "cb5df81cdfa709819f9f3f7f0af27a6c98e5607c4ea6e19570bd8fee8d464ec0",
+      "boundsLdu": {
+        "center": [
+          -24,
+          9.75,
+          -8.75
+        ],
+        "size": [
+          68,
+          78.5,
+          112.5
+        ]
+      }
+    },
+    "4527": {
+      "modelId": "4527",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "handed genuine mould; native origin; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=4527.dat",
+      "sourceRootSha256": "d8157812814540b2c029d4d98b5d6d3230f81a1b1a092a47bb22a0a6106626f5",
+      "sourceBundleSha256": "e24c89a90f7fae231a6eb6765b4820c1b18c04f319eae185089963a6971273b3",
+      "boundsLdu": {
+        "center": [
+          -20,
+          -9.7,
+          0
+        ],
+        "size": [
+          60,
+          37.4,
+          258
+        ]
+      }
+    },
+    "5426": {
+      "modelId": "5426",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "handed genuine mould; native origin; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=5426.dat",
+      "sourceRootSha256": "c9864c34e16b13fff9218147fe0a770f61cda3b2da434507f974d81ae0e6c335",
+      "sourceBundleSha256": "66191db5bb8ce0b3b3416e97d49e90ac1adcc6cffcc6b63ba2595b74ee75d22f",
+      "boundsLdu": {
+        "center": [
+          20,
+          -9.7,
+          0
+        ],
+        "size": [
+          60,
+          37.4,
+          258
+        ]
+      }
+    },
+    "67142": {
+      "modelId": "67142",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "handed genuine mould; native origin; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=67142.dat",
+      "sourceRootSha256": "8abf444068922ae3592a4a1c08d8bb6798315487901580af146faa649862fb62",
+      "sourceBundleSha256": "f3850cab68f738d74695f5cd852780f0cd72c399d1c14bc5672a6b3c9c9a481a",
+      "boundsLdu": {
+        "center": [
+          -40,
+          -9.7,
+          0
+        ],
+        "size": [
+          100,
+          37.4,
+          258
+        ]
+      }
+    },
+    "68196": {
+      "modelId": "68196",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "handed genuine mould; native origin; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=68196.dat",
+      "sourceRootSha256": "46aab59bd3a67c868ac87fb6c0fe7aebf8f1fb4eac8829d8af88a6987ea56233",
+      "sourceBundleSha256": "62e066c47a7a2d45b9dc348b27c6b706189ceb463a5a6957a50151600b1cf65f",
+      "boundsLdu": {
+        "center": [
+          40,
+          -9.7,
+          0
+        ],
+        "size": [
+          100,
+          37.4,
+          258
+        ]
+      }
     }
   }
 };if(typeof module==='object'&&module.exports)module.exports=data;else root.TechnicCadNativeParts=data;})(typeof globalThis!=='undefined'?globalThis:this);
