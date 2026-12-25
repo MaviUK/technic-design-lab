@@ -1446,3 +1446,35 @@ synthetic blocked assembly (52 → 26 unresolved) and the previously generated
 190-placement original synthetic coupe (0 unresolved, 186 ordered operations,
 8 provisional chapters), with exact Node/worker report parity and no physical-fit
 certification.
+
+### v1.41 — Assembly-aware competition among checked visual candidates
+
+The browser search now emits the measured visual portfolio before running a
+bounded local assembly competition. From the checked-source ranking it reviews
+the strongest candidate in up to two distinct package lanes plus each exact
+redesign parent (up to four placements sets), preserving all original visual
+candidates and their unchanged evidence. Reuse the same exact hierarchical
+access analysis and SHA-256 placement identity as manual review. A failed
+shortlist measurement, unavailable checked-source ranking or mismatched
+parent withholds the access preference rather than pretending every candidate
+was reviewed.
+
+A separate access preference is eligible only within 0.30 percentage points
+weighted and orthogonal overlap loss relative to the visual leader, in both
+nominal and checked-source geometry; preserve existing 0.35 trusted and 0.75
+oblique per-view losses for both raw and reviewed overlap, and exact view weights.
+A redesigned candidate cannot increase the bounded residual, introduce new
+unresolved placements or trap a previously removable retained placement
+relative to its measured parent. Rank eligible measured competitors by fewer
+unresolved placements and then checked-source score. Explicit user selection
+is retained; the visual leader remains separately identified. No preference
+is certified beyond this local bounded shortlist. On-demand access report and
+chapter exports still require the separate exact replay; no source-only
+external acceptance, functional mechanism or physical buildability claim.
+
+Original regression fixtures include the 181-to-190-placement synthetic coupe
+with 5-to-0 unresolved placements and two exact retained releases, the reverse
+access regression, the independent 52-piece blocked candidate, cross-basis/raw
+view losses, failed and missing parent evidence, and unchanged visual candidate
+identity. Complete visual worker results are available while access review runs
+and remain available on cancellation.

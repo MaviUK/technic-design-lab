@@ -67,6 +67,14 @@ for(const c of improved){
 }
 console.log('Browser optimisation lanes:',r.optimisation.lanes, 'accepted:',improved.map(c=>[c.design.id,c.comparison.sourceGain,c.comparison.nominalGain]));
 
+const visualStage=messages.find(m=>m.type==='visual-result')?.result,accessCompetition=r.accessCompetition,accessAPI=require('./car-portfolio-access'),rigid=require('./scripts/cad-rigid-sequence.cjs');
+assert(visualStage);assert(!visualStage.accessCompetition);assert.deepEqual(r.candidates,visualStage.candidates);
+assert.equal(accessCompetition.schema,accessAPI.schema);assert.equal(accessCompetition.independentCADAccepted,false);assert.equal(accessCompetition.physicalFitCertified,false);
+assert.equal(accessCompetition.status,'completed',accessCompetition.reason);
+assert(accessCompetition.candidates.length>=2&&accessCompetition.candidates.length<=accessAPI.policy.maxCandidates);
+assert.equal(accessCompetition.visualLeaderId,r.preferredSourceId);assert.deepEqual(accessCompetition.lanes,accessAPI.shortlist(r));
+for(const row of accessCompetition.candidates){const d=r.candidates.find(c=>c.design.id===row.id).design,expected=rigid.analyse(d.placements);assert.equal(row.residualParts,expected.stats.residualParts);assert.equal(row.placementHash,expected.designHash);}
+assert.equal(accessCompetition.preferredAccessId,accessAPI.choose(r.preferredSourceId,accessCompetition.candidates));
 const assets=require('./car-browser-native-assets');
 const shadedCandidate=r.candidates.find(c=>c.design.id===r.preferredSourceId),surface=require('./car-candidate-surface'),sourceMeshes=await assets.load(async url=>new Response(fs.readFileSync(url)));
 const shaded=surface.render({design:shadedCandidate.design,reference:r.reference,visuals:shadedCandidate.visuals},sourceMeshes);

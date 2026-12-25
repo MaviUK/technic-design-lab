@@ -46,7 +46,7 @@
    try{worker.postMessage({design:c.design,reference:portfolioResult.reference,visuals:c.visuals});}catch(e){failure(e.message);}
  }
 
- const accessButton=q('car-portfolio-access'),accessCancel=q('car-portfolio-access-cancel'),accessStatus=q('car-portfolio-access-status'),accessSummary=q('car-portfolio-access-summary'),accessDownload=q('car-portfolio-access-download'),accessChapters=q('car-portfolio-chapters');
+ const accessCompetition=q('car-portfolio-access-competition'),accessButton=q('car-portfolio-access'),accessCancel=q('car-portfolio-access-cancel'),accessStatus=q('car-portfolio-access-status'),accessSummary=q('car-portfolio-access-summary'),accessDownload=q('car-portfolio-access-download'),accessChapters=q('car-portfolio-chapters');
  let accessWorker=null,accessCandidate=null,accessResult=null;
  const accessComplete='conditional-nominal-rigid-sequence-found';
  function clearAccess(message="Review the selected candidate's exact mapped placements using bounded nominal translation and rigid-subassembly paths. Not a physical assembly test."){
@@ -98,6 +98,22 @@
    accessStatus.textContent='Starting local assembly review…';accessControls();
    try{worker.postMessage({id:c.design.id,placements:c.design.placements});}catch(e){fail(e.message);}
  }
+ function renderAccessCompetition(){
+   if(!accessCompetition)return;
+   accessCompetition.replaceChildren();
+   const a=portfolioResult?.accessCompetition;
+   if(!a)return;
+   if(!a.candidates.length){accessCompetition.append(el('p','Automatic access comparison withheld: '+(a.reason??'insufficient evidence.'),'note'));return;}
+   accessCompetition.append(el('p','Automatic bounded comparison: '+a.candidates.filter(r=>r.measured).length+' of '+a.candidates.length+' shortlisted designs reviewed. Source and nominal view losses are separately limited; redesigns must not introduce unresolved pieces or trap retained pieces.','note'));
+   if(a.preferredAccessId){
+     const winner=a.candidates.find(r=>r.id===a.preferredAccessId);
+     accessCompetition.append(el('p','Local access preference: '+winner.id+' · '+winner.residualParts+' unresolved of '+winner.parts+' placements. This is not independent CAD acceptance or physical buildability.','note'));
+   }else accessCompetition.append(el('p','No access preference issued: '+(a.reason??'insufficient evidence.'),'note'));
+   for(const r of a.candidates){
+     const text=r.measured?r.id+' · '+r.residualParts+' unresolved of '+r.parts+' · '+r.sourceScore.toFixed(2)+'% checked source comparison'+(r.visual.ok?'':' · outside visual loss limits')+(r.parentGate.ok?'':' · '+r.parentGate.reason):r.id+' · review unavailable: '+r.reason;
+     accessCompetition.append(el('p',text,'note'));
+   }
+ }
  function renderPortfolioGallery(){
    if(!portfolioVisuals||!portfolioVisualBasis||!portfolioGallery)return;
    const c=selectedPortfolio();
@@ -133,7 +149,7 @@
    portfolioPreview.disabled=!available||!renderer;portfolioLdr.disabled=portfolioHandoff.disabled=!available;surfaceControls();accessControls();
  }
  function resetPortfolio(){
-   clearAccess();clearSurface();portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;portfolioUserSelected=false;
+   if(accessCompetition)accessCompetition.replaceChildren();clearAccess();clearSurface();portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;portfolioUserSelected=false;
    if(!portfolioStart)return;
    portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');if(portfolioGallery)portfolioGallery.replaceChildren();if(portfolioVisuals)portfolioVisuals.classList.add('hidden');if(portfolioVisualBasis)portfolioVisualBasis.value='';
    portfolioStatus.textContent='Generate a scale model with reviewed side, end and overhead views first.';portfolioControls();
@@ -151,7 +167,7 @@
      }
      for(const v of score.views){const source=c.sourceScore?.views.find(x=>x.id===v.id);portfolioReview.append(el('p',v.id+': '+(v.iouPercent===null?'unavailable':v.iouPercent.toFixed(2)+'% nominal')+(source?' · '+(source.iouPercent===null?'source unavailable':source.iouPercent.toFixed(2)+'% checked source'):'')+(v.weight===0?' (unweighted)':''),'note'));}
    }
-   renderPortfolioGallery();portfolioControls();
+   renderPortfolioGallery();renderAccessCompetition();portfolioControls();
  }
  if(portfolioStart){
    if(portfolioVisualBasis)portfolioVisualBasis.onchange=renderPortfolioGallery;if(surfaceButton)surfaceButton.onclick=startSurface;
@@ -164,7 +180,7 @@
    portfolioChoice.onchange=()=>{portfolioUserSelected=true;portfolioReviewSelection();};
    portfolioStart.onclick=()=>{
      if(portfolioStart.disabled)return;portfolioUserSelected=false;
-     if(portfolioResult){clearAccess();clearSurface();portfolioResult=null;portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');showShapeChoice();shapeSelect.onchange();}
+     if(portfolioResult){if(accessCompetition)accessCompetition.replaceChildren();clearAccess();clearSurface();portfolioResult=null;portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');showShapeChoice();shapeSelect.onchange();}
      let worker;
      try{worker=new root.Worker('car-browser-portfolio-worker.js');portfolioWorker=worker;}
      catch(e){portfolioStatus.textContent='Local search could not start: '+e.message;portfolioControls();return;}
@@ -172,19 +188,21 @@
      worker.onmessage=({data})=>{
        if(portfolioWorker!==worker)return;
        if(data.type==='progress'){portfolioStatus.textContent=data.message;return;}
-       if(data.type==='baseline'||data.type==='result'){
+       if(['baseline','visual-result','result'].includes(data.type)){
          const previousIds=new Set(portfolioResult?.candidates.map(c=>c.design.id)||[]),oldChoice=portfolioChoice.value;
          portfolioResult=data.result;const rows=portfolioResult.candidates;portfolioChoice.replaceChildren();
          portfolioStatus.textContent=rows.length?rows.length+' nominal candidates from '+new Set(rows.map(c=>c.family.id)).size+' complete package families. '+(portfolioResult.preferredSourceId?'Ranked by fixed-view checked LDraw source triangle overlap; independent LeoCAD review still required.':portfolioResult.preferredNominalId?'Nominal-only ranking; full checked source comparison unavailable or insufficient.':'No trusted visual ranking; select a study to inspect.'):'No complete mapped package passed the nominal gates. Review the reference geometry; existing model retained.';
          const optimisation=portfolioResult.optimisation;
          if(rows.length&&optimisation)portfolioStatus.textContent+=' '+(optimisation.accepted?optimisation.accepted+' local body redesign'+(optimisation.accepted===1?'':'s')+' cleared both geometry comparison gates.':optimisation.status==='completed'?'No body redesign cleared every checked-source and nominal gate; original checkpoints retained.':'Body redesign withheld: '+(optimisation.reason??'insufficient reviewed evidence.'));
          for(const c of rows){
-           const label=c.label+' · '+c.design.placements.length+' parts'+(c.design.id===portfolioResult.preferredSourceId?' · highest checked source overlap':!portfolioResult.preferredSourceId&&c.design.id===portfolioResult.preferredNominalId?' · highest nominal overlap':'');
+           const label=c.label+' · '+c.design.placements.length+' parts'+(c.design.id===portfolioResult.accessCompetition?.preferredAccessId?' · local access preference':'')+(c.design.id===portfolioResult.preferredSourceId?' · highest checked source overlap':!portfolioResult.preferredSourceId&&c.design.id===portfolioResult.preferredNominalId?' · highest nominal overlap':'');
            portfolioChoice.append(shapeOption(c.design.id,label));if(!previousIds.has(c.design.id))shapeSelect.append(shapeOption('portfolio:'+c.design.id,'Portfolio · '+c.label+' · '+c.design.placements.length+' parts'));
          }
-         if(rows.length){portfolioChoice.value=portfolioUserSelected&&rows.some(c=>c.design.id===oldChoice)?oldChoice:portfolioResult.preferredSourceId??portfolioResult.preferredNominalId??rows[0].design.id;portfolioResults.classList.remove('hidden');portfolioReviewSelection();}
+         if(rows.length){portfolioChoice.value=portfolioUserSelected&&rows.some(c=>c.design.id===oldChoice)?oldChoice:portfolioResult.accessCompetition?.preferredAccessId??portfolioResult.preferredSourceId??portfolioResult.preferredNominalId??rows[0].design.id;portfolioResults.classList.remove('hidden');portfolioReviewSelection();}
          else for(const d of portfolioResult.diagnostics)portfolioStatus.textContent+=' '+(d.packageId??d.candidateId??'Package')+': '+(d.reason??d.originalReason??'no accepted family');
          if(data.type==='baseline'){portfolioStatus.textContent+=' Initial checkpoints ready; body redesign continues if sufficient source evidence exists.';portfolioControls();return;}
+         if(data.type==='visual-result'){portfolioStatus.textContent+=' Measured visual candidates ready; bounded assembly access comparison continues.';portfolioControls();return;}
+         if(portfolioResult.accessCompetition?.preferredAccessId)portfolioStatus.textContent+=' Separate local access preference available.';
        }else portfolioStatus.textContent='Local search failed: '+(data.message||'Unexpected worker response')+(portfolioResult?.candidates.length?'. Measured initial candidates retained.':'. Existing model retained.');
        finish();
      };
