@@ -124,5 +124,5 @@
    if(!Number.isFinite(front)||front<m.front.minDegrees-E||front>m.front.maxDegrees+E||Object.entries(rear).some(([g,a])=>!Number.isFinite(a)||a<m.rear.sides[g].minDegrees-E||a>m.rear.sides[g].maxDegrees+E))throw Error('Pose outside accepted coordinated range');
    return Rear.pose(Front.pose(c.placements,c.kinematics.front,front),c.kinematics.rear,rear);
  }
- return Object.freeze({generate,exportStudy,pose,separation,trigRange,policy,scope});
+ return Object.freeze({generate,exportStudy,pose,separation,trigRange,merge,policy,scope});
 });

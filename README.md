@@ -1,4 +1,4 @@
-# Technic Design Lab — v1.00 preview (spring-aware rear chassis co-design)
+# Technic Design Lab — v1.01 preview (coordinated steering and springs)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -1034,3 +1034,12 @@ The user prioritised converting an uploaded car photograph into an original LEGO
 - Jointly choose both shocks rather than combining independently best mounts. Prefer outward shaft protrusion, require monotonically shortening shock length during bump and lengthening during droop, and bound the continuous swept capsule. Exact stationary separating-plane extrema can establish nominal non-overlap at tangency, **not positive physical running clearance**. Keep the source-bounded 4.625–5.375 stud range.
 - A separate connected rear test rig and the larger olive Mustang chassis demonstrate two retained 73129 shocks and up to ±20° nominal rear motion. The spring-aware candidate deliberately has no body modules or steering motion; reserve the rear-drive bay for suspension. Other bays stay protected. Do not infer a physically functioning suspension, spring rate, load-bearing strength, measured clearance, or completed model.
 - Neutral export reconstructs the selected topology from the original exact mounted chassis, audits both shock mounts and motion again, and reports actual parts. Search counts are diagnostic telemetry, not an independently replayed exhaustive search. Render selected neutral candidates from all nine source angles, with independent articulation sliders. Run `node car-sprung-chassis.test.cjs`. See [engineering roadmap](docs/generative-engine-roadmap.md#v100--spring-aware-rear-chassis-co-design-implemented).
+
+
+### v1.01 — Coordinated sprung steering and drivetrain packaging
+
+- Preserve the v0.96/v0.97 steering and v1.00 spring-aware alternatives. Only combine parents that share the original stationary mounted chassis; no incompatible reframed parent is silently combined. Preserve exact surviving neutral contacts, both shock shafts and all declared joints, one connected fixed structure and one connected neutral assembly.
+- Re-screen continuous front steering and rear arm travel with both sets of hardware present; re-screen both telescoping shock capsules and monotonic bump/droop response. Prove longitudinal separation of the complete swept front and rear bounding volumes, including both telescoping shocks, plus invariant lateral independence of the rear groups. These are conservative nominal geometry checks, not measured tolerances or dynamics.
+- Search the rear-drive bay for a full-length rectangular shaft clearance corridor using outward-rounded continuous swept cell bounds, with a 0.125-stud (1 mm) nominal margin around the cross-section and beyond each end. Search 1, 0.75 and 0.5-stud square sections on a 0.25-stud grid; withhold the corridor if all fail. This does not free the entire bay, demonstrate a connection to another mechanical bay or install an axle, bearings, gearing or a differential.
+- Accepted alternatives have three independent pose controls and nine neutral views. Downloads reconstruct the exact selected parent topologies and combined joints, clearance corridor and motion evidence. BOM and placements are neutral-only; all earlier models and exports stay available. No complete outer body, physical buildability certificate, BrickLink or production release.
+- Run `node car-sprung-steering.test.cjs` for a source-independent original four-wheel bench rig, continuous box/capsule extrema, obstruction rejection and three-control motion. See the [engineering roadmap](docs/generative-engine-roadmap.md#v101--coordinated-steering-and-springs-implemented).
