@@ -59,6 +59,7 @@ jobs:
           node car-differential-input.test.cjs
           node car-differential-internal-motion.test.cjs
           node car-rear-module-packaging.test.cjs
+          node car-compact-rear-carrier.test.cjs
           node cad-fixed-frame.test.cjs
           node cad-repair-loop.test.cjs
           node cad-feature-feedback.test.cjs
@@ -186,6 +187,8 @@ jobs:
           node scripts/cad-internal-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/internal-differential-obstructed" firstObstruction
           node scripts/cad-rear-package-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-package-coupe" coupe toward-front
           node scripts/cad-rear-package-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-package-wide" wide-utility toward-rear
+          node scripts/cad-compact-carrier-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/compact-carrier-56" 56
+          node scripts/cad-compact-carrier-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/compact-carrier-81" 81.6
       - name: Render nine angles, four nominal steps, CSV and OBJ
         if: matrix.suite == 'feedback'
         shell: bash
