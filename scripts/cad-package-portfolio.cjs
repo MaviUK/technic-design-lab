@@ -235,17 +235,18 @@ function chooseContinuity(reference,family,parent,parentEvidence,designs,results
  }),winner=candidates.filter(c=>c.status==='external-cad-continuity-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
  return {...chosen,schema:'technic-cad-continuity-choice-v1',preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false};
 }
-function prepare(out){
+function selectedTypes(type){if(type==null)return types;if(!types.includes(type))throw Error('Unknown synthetic portfolio shard.');return [type];}
+function prepare(out,selected=null){
  fs.mkdirSync(out,{recursive:true});
- for(const type of types){
+ for(const type of selectedTypes(selected)){
   const {reference,portfolio,originalPackageId}=context(type),dir=path.join(out,type);fs.mkdirSync(dir,{recursive:true});
   fs.writeFileSync(path.join(dir,'portfolio.json'),JSON.stringify({reference,portfolio,originalPackageId}));
   console.log(type,JSON.stringify({originalPackageId,families:portfolio.families.map(f=>({id:f.id,config:f.config,changes:f.changes,designs:f.designs.map(d=>[d.id,d.placements.length,d.moduleCount])})),diagnostics:portfolio.diagnostics}));
  }
 }
-function run(input,out,sourceDir=null){
+function run(input,out,sourceDir=null,selected=null){
  const meshes=sourceDir?Source.load(sourceDir):null;
- for(const type of types){
+ for(const type of selectedTypes(selected)){
   const data=JSON.parse(fs.readFileSync(path.join(input,type,'portfolio.json'),'utf8')),fresh=context(type),dir=path.join(out,type);fs.mkdirSync(dir,{recursive:true});
   assert.equal(signature(data),signature({reference:fresh.reference,portfolio:fresh.portfolio,originalPackageId:fresh.originalPackageId}),'Saved package, chassis, bay or body differs from regenerated audited search.');
   const {reference,portfolio,originalPackageId}=data,results=[],seen=new Map();
@@ -416,5 +417,5 @@ function run(input,out,sourceDir=null){
 
  }
 }
-if(require.main===module){const [mode,input,out,sourceDir]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out,sourceDir);else throw Error('Usage: cad-package-portfolio.cjs prepare <inputs> | run <inputs> <evidence> [pinned-source-dir]');}
-module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,chooseShapedSkin,chooseMudguards,mudguardArchDecision,chooseSegmentedArches,chooseHandedSkin,choosePanelCarriers,chooseContinuity,optimisationPolicy,prepare,run};
+if(require.main===module){const [mode,input,out,sourceDir,selected]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input,out);else if(mode==='run'&&input&&out)run(input,out,sourceDir,selected);else throw Error('Usage: cad-package-portfolio.cjs prepare <inputs> [vehicle] | run <inputs> <evidence> [pinned-source-dir] [vehicle]');}
+module.exports={types,selectedTypes,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,chooseShapedSkin,chooseMudguards,mudguardArchDecision,chooseSegmentedArches,chooseHandedSkin,choosePanelCarriers,chooseContinuity,optimisationPolicy,prepare,run};

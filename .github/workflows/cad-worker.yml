@@ -20,11 +20,18 @@ jobs:
     # Only this repository's branches; no credentials or uploaded vehicle photos.
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 70 # Full cumulative portfolio, render and evidence upload; no gates skipped.
     strategy:
       fail-fast: false
       matrix:
-        suite: [feedback, portfolio]
+        include:
+          - suite: feedback
+          - suite: portfolio
+            vehicle: coupe
+          - suite: portfolio-pickup
+            vehicle: pickup
+          - suite: portfolio-estate
+            vehicle: estate
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
       QT_QPA_PLATFORM: xcb
@@ -78,6 +85,7 @@ jobs:
           node cad-access-projection.test.cjs
           node car-multiview-hull.test.cjs
           node car-feature-demand.test.cjs
+          node car-feature-repair.test.cjs
           node car-fixed-view-visuals.test.cjs
           node car-candidate-surface.test.cjs
           node car-candidate-access.test.cjs
@@ -87,7 +95,11 @@ jobs:
           node car-instruction-illustrator.test.cjs
           node car-browser-portfolio.test.cjs
           node cad-private-request.test.cjs
-          node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs"
+          node car-motion-body.test.cjs "$RUNNER_TEMP/motion-body-inputs"
+          node car-motion-reframe.test.cjs "$RUNNER_TEMP/motion-reframe-inputs"
+      - name: Prepare original synthetic vehicle package shard
+        if: startsWith(matrix.suite, 'portfolio')
+        run: node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs" "${{ matrix.vehicle }}"
       - name: Prepare official LeoCAD v26.09 and exact LDraw archive
         env:
           GH_TOKEN: ${{ github.token }}
@@ -146,9 +158,14 @@ jobs:
       - name: Compare fixed-frame checkpoints, CAD-guided revision, feature, topology, support-skeleton panel-frontier, source-triangle local correction, coordinated repair, conflict replanning, feature compensation and joint feature rounds
         if: matrix.suite == 'feedback'
         run: node scripts/cad-feedback-benchmark.cjs run "$RUNNER_TEMP/cad-feedback-inputs" "$RUNNER_TEMP/cad-evidence/feedback" "$RUNNER_TEMP/cad-native-source"
-      - name: Regenerate and independently render complete package alternatives
+      - name: Verify original neutral moving-body assemblies from all nine fixed angles
         if: matrix.suite == 'portfolio'
-        run: node scripts/cad-package-portfolio.cjs run "$RUNNER_TEMP/cad-portfolio-inputs" "$RUNNER_TEMP/cad-evidence/portfolio" "$RUNNER_TEMP/cad-native-source"
+        run: |
+          node scripts/cad-motion-body.cjs "$RUNNER_TEMP/motion-body-inputs" "$RUNNER_TEMP/cad-evidence/motion-body"
+          node scripts/cad-motion-body.cjs "$RUNNER_TEMP/motion-reframe-inputs" "$RUNNER_TEMP/cad-evidence/motion-reframe"
+      - name: Regenerate and independently render complete package alternatives
+        if: startsWith(matrix.suite, 'portfolio')
+        run: node scripts/cad-package-portfolio.cjs run "$RUNNER_TEMP/cad-portfolio-inputs" "$RUNNER_TEMP/cad-evidence/portfolio" "$RUNNER_TEMP/cad-native-source" "${{ matrix.vehicle }}"
       - name: Verify browser handoff against independently rendered original synthetic evidence
         if: matrix.suite == 'portfolio'
         run: node scripts/cad-synthetic-request-check.cjs

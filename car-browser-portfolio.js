@@ -2,13 +2,13 @@
  * local worker; these results are nominal candidates, never CAD acceptance. */
 (function(root,factory){
  const local=typeof module==='object'&&module.exports,
- api=factory(local?require('./car-vehicle-target'):root.TechnicVehicleTarget,local?require('./car-packaging'):root.TechnicCarPackaging,local?require('./car-mechanical-integration'):root.TechnicMechanicalIntegration,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation,local?require('./car-visual-feedback'):root.TechnicVisualFeedback,local?require('./cad-bridge'):root.TechnicCadBridge,local?require('./cad-native-parts'):root.TechnicCadNativeParts,local?require('./cad-native-raster'):root.TechnicCADNativeRaster,local?require('./cad-feature-feedback'):root.TechnicCADFeatures,local?require('./cad-source-advisor'):root.TechnicCADSourceAdvisor,local?require('./car-coordinated-body'):root.TechnicCoordinatedBody,local?require('./car-fixed-view-visuals'):root.TechnicFixedViewVisuals,local?require('./cad-wheel-arch'):root.TechnicCADWheelArch,local?require('./car-candidate-access'):root.TechnicCandidateAccess,local?require('./cad-access-repair'):root.TechnicCADAccessRepair,local?require('./cad-continuity'):root.TechnicCADContinuity,local?require('./car-multiview-hull'):root.TechnicMultiviewHull);
+ api=factory(local?require('./car-vehicle-target'):root.TechnicVehicleTarget,local?require('./car-packaging'):root.TechnicCarPackaging,local?require('./car-mechanical-integration'):root.TechnicMechanicalIntegration,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation,local?require('./car-visual-feedback'):root.TechnicVisualFeedback,local?require('./cad-bridge'):root.TechnicCadBridge,local?require('./cad-native-parts'):root.TechnicCadNativeParts,local?require('./cad-native-raster'):root.TechnicCADNativeRaster,local?require('./cad-feature-feedback'):root.TechnicCADFeatures,local?require('./cad-source-advisor'):root.TechnicCADSourceAdvisor,local?require('./car-coordinated-body'):root.TechnicCoordinatedBody,local?require('./car-fixed-view-visuals'):root.TechnicFixedViewVisuals,local?require('./cad-wheel-arch'):root.TechnicCADWheelArch,local?require('./car-candidate-access'):root.TechnicCandidateAccess,local?require('./cad-access-repair'):root.TechnicCADAccessRepair,local?require('./cad-continuity'):root.TechnicCADContinuity,local?require('./car-multiview-hull'):root.TechnicMultiviewHull,local?require('./car-feature-demand'):root.TechnicFeatureDemand,local?require('./car-feature-repair'):root.TechnicFeatureRepair,local?require('./car-motion-body'):root.TechnicMotionBody);
  if(local)module.exports=api;else root.TechnicBrowserPortfolio=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(T,P,M,N,V,B,Native,R,X,A,Body,Visuals,Arch,Access,Repair,Continuity,MultiHull){
+})(typeof globalThis!=='undefined'?globalThis:this,function(T,P,M,N,V,B,Native,R,X,A,Body,Visuals,Arch,Access,Repair,Continuity,MultiHull,FeatureDemand,FeatureRepair,MotionBody){
  'use strict';
  const optimisationPolicy=Object.freeze({maxPackageLanes:2,minimumGlobalGain:.15,minimumFocusedGain:.25});
  const shapePolicy=Object.freeze({maxParentLanes:1,maxFinalists:3,maxModules:20,maxExtraParts:20,palette:Object.freeze(['24119','4500','5427','42531','2509','42545'])});
- const scope='Local original package candidates with bounded source-guided body redesign; nominal stationary wheel and body envelope checks, with separately labelled hash-checked source triangles when available. No independent LeoCAD, actual motion or assembly, load, colour or physical buildability evidence.';
+ const scope='Local original package candidates with bounded source-guided body redesign; nominal stationary wheel and body envelope checks, and separately labelled nominal motion-protected alternatives, with separately labelled hash-checked source triangles when available. No independent LeoCAD, actual motion or assembly, load, colour or physical buildability evidence.';
  // Same wire format as scripts/cad-fixed-frame.cjs. No source RGB pixels.
  function referencePack({target,frames,registered,refs}){
    const encode=mask=>typeof Buffer!=='undefined'?Buffer.from(mask).toString('base64'):btoa(String.fromCharCode(...mask));
@@ -290,13 +290,61 @@
    result.preferredSourceId=result.candidates.filter(c=>c.score.valid&&c.sourceScore?.valid).sort((a,b)=>b.sourceScore.weightedIoUPercent-a.sourceScore.weightedIoUPercent||a.design.id.localeCompare(b.design.id))[0]?.design.id??null;
    return result;
  }
- async function runOptimised(input,progress=()=>{},meshes=null,onBaseline=()=>{},onMixed=()=>{},onShaped=()=>{},onContinuity=()=>{},onRepair=()=>{}){
+ async function repairFeatures(context,input,meshes,progress){
+   const {prepared,portfolio,mechanical,result}=context,summary={status:'withheld',accepted:[],parentId:null,policy:FeatureRepair.policy,independentCADAccepted:false,physicalFitCertified:false};result.featureRepair=summary;
+   if(!meshes||!result.preferredSourceId||result.sourceBasis!==R.BASIS){summary.reason='Complete checked source and measured fixed references required.';return result;}
+   let study;try{study=FeatureDemand.prepare(prepared,input.sourceCues,input.source?.frontDirection);}catch(e){summary.reason=e.message;return result;}
+   if(study.report.status!=='estimated-cue-surfaces'||study.regions.length<2){summary.reason='Two separate qualified local feature cue regions required.';return result;}
+   const parent=result.candidates.find(c=>c.design.id===result.preferredSourceId),family=portfolio.families.find(f=>f.id===parent?.family.id);
+   if(!family||!parent?.design.moduleCount){summary.reason='No exact original body package to review.';return result;}summary.parentId=parent.design.id;
+   try{
+     const plan=input.plan,mapped=id=>Object.hasOwn(Native.parts,id),features=await X.prepareAsync(prepared,plan),arch=await Arch.prepareAsync(prepared,plan),continuity=await Continuity.prepareAsync(prepared,plan),guide=A.guidePrepared(prepared,parent.design,meshes,features,null,{referenceHash:await X.digest(JSON.stringify(result.reference)),designHash:await X.digest(JSON.stringify(parent.design))});
+     if(JSON.stringify(guide.summary)!==JSON.stringify(parent.sourceScore)||JSON.stringify(guide.nominalSummary)!==JSON.stringify(parent.score))throw Error('Original feature repair guide changed.');
+     const ctx=M.cadPortfolioContext(mechanical,family,mapped),search=await FeatureRepair.search({study,prepared,parent,ctx,meshes,guide,arch,continuity,mapped,progress});
+     summary.status=search.stats.status;summary.search=search.stats;summary.reason=search.stats.reason??null;
+     for(const c of search.candidates){
+       if(result.candidates.some(x=>x.design.id===c.design.id)||c.design.parentId!==parent.design.id||c.design.familyId!==family.id||c.design.featureModuleIds.length!==2||!c.comparison.featureGate.ok||!c.comparison.accessGate.ok)throw Error('Joint cue candidate evidence or identity changed.');
+       result.candidates.push({...c,family:parent.family,label:parent.family.packageId+' / '+parent.family.kind+' / coordinated feature surfaces'});summary.accepted.push(c.design.id);
+     }
+   }catch(e){summary.status='withheld';summary.reason=e.message;}
+   result.candidates.sort((a,b)=>Number(b.score.valid)-Number(a.score.valid)||(b.score.valid?b.score.weightedIoUPercent-a.score.weightedIoUPercent:0)||a.design.id.localeCompare(b.design.id));
+   result.preferredNominalId=result.candidates.find(c=>c.score.valid)?.design.id??null;result.preferredSourceId=result.candidates.filter(c=>c.score.valid&&c.sourceScore?.valid).sort((a,b)=>b.sourceScore.weightedIoUPercent-a.sourceScore.weightedIoUPercent||a.design.id.localeCompare(b.design.id))[0]?.design.id??null;
+   return result;
+ }
+ // Do not replace earlier static candidates or run their stationary-only
+ // revision algorithms against moving assemblies. Compare neutral geometry
+ // only AFTER original static redesign lanes have completed.
+ function motionLane(context,meshes,progress=()=>{}){
+   const {prepared,mechanical,result}=context,summary={schema:MotionBody.schema,status:'withheld',accepted:[],diagnostics:[],independentCADAccepted:false,physicalFitCertified:false};
+   result.motionCompetition=summary;
+   if(!meshes||result.sourceBasis!==R.BASIS){summary.reason='Complete checked native source is required for motion-protected competition.';return result;}
+   try{
+     const motion=MotionBody.generate(mechanical,progress),native=R.createRasters(prepared,meshes),advisor=V.prepare(prepared);
+     summary.diagnostics=motion.diagnostics.slice();summary.frameTrials=motion.frameTrials??[];
+     for(const row of motion.candidates){
+       try{
+         const solid=N.geometry(row.design),models=prepared.frames.map(f=>N.raster(solid,f,true)),sourceRasters=native.raster(row.design.placements),score=advisor.assessRasters(models).summary,sourceScore=advisor.assessRasters(sourceRasters).summary;
+         result.candidates.push({...row,score,sourceScore,visuals:Visuals.pack(prepared.frames,models,sourceRasters)});
+         summary.accepted.push(row.design.id);
+       }catch(e){summary.diagnostics.push({id:row.design.id,reason:e.message});}
+     }
+     summary.status=summary.accepted.length?'nominal-motion-protected-candidates':'withheld';
+     if(!summary.accepted.length)summary.reason='No mapped protected body extension cleared the exact neutral, swept clearance and full range gates.';
+     result.candidates.sort((a,b)=>Number(b.score.valid)-Number(a.score.valid)||(b.score.valid?b.score.weightedIoUPercent-a.score.weightedIoUPercent:0)||a.design.id.localeCompare(b.design.id));
+     result.preferredNominalId=result.candidates.find(c=>c.score.valid)?.design.id??null;
+     result.preferredSourceId=result.candidates.filter(c=>c.score.valid&&c.sourceScore?.valid).sort((a,b)=>b.sourceScore.weightedIoUPercent-a.sourceScore.weightedIoUPercent||a.design.id.localeCompare(b.design.id))[0]?.design.id??null;
+   }catch(e){summary.reason=e.message;}
+   return result;
+ }
+ async function runOptimised(input,progress=()=>{},meshes=null,onBaseline=()=>{},onMixed=()=>{},onShaped=()=>{},onContinuity=()=>{},onRepair=()=>{},onFeature=()=>{}){
    const context=runCore(input,progress,meshes);onBaseline(context.result);
    await optimise(context,input?.plan,meshes,progress);onMixed(context.result);
    await shapedSkin(context,input?.plan,meshes,progress);onShaped(context.result);
    await continuitySkin(context,input?.plan,meshes,progress);onContinuity(context.result);
    await repairAccess(context,input?.plan,meshes,progress);onRepair(context.result);
-   return refinedLane(context,input?.plan,meshes,progress);
+   await repairFeatures(context,input,meshes,progress);onFeature(context.result);
+   await refinedLane(context,input?.plan,meshes,progress);
+   return motionLane(context,meshes,progress);
  }
  // Deliberate download only, no photos, no automatic upload. A later local
  // independent worker can consume the exact unmodified placement/reference pair.
@@ -305,5 +353,5 @@
    const c=result.candidates.find(c=>c.design.id===id);if(!c||!B.verifyRoundTrip(c.design.placements).unchanged)throw Error('Select an intact candidate.');
    return {schema:'technic-private-cad-request-v1',reference:result.reference,design:c.design,nominal:c.score,...(c.sourceScore?{sourceDiagnostic:{basis:R.BASIS,summary:c.sourceScore}}:{}),family:c.family,...(c.comparison?{localOptimisation:c.comparison}:{}),independentCADAccepted:false,physicalFitCertified:false,scope};
  }
- return Object.freeze({run,runOptimised,optimisationPolicy,shapePolicy,refinedPolicy,refinedMechanicalGate,refinedAccessGate,materialiseRefinedTarget,refinedLane,verifyShapedIdentity,verifyContinuityIdentity,continuitySkin,referencePack,handoff,scope});
+ return Object.freeze({run,runOptimised,optimisationPolicy,shapePolicy,refinedPolicy,refinedMechanicalGate,refinedAccessGate,materialiseRefinedTarget,refinedLane,motionLane,verifyShapedIdentity,verifyContinuityIdentity,continuitySkin,referencePack,handoff,scope});
 });

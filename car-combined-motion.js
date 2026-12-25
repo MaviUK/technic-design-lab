@@ -118,11 +118,24 @@
    const mounts=[...front.mounts.filter(m=>m.role==='front'),...rear.mounts.filter(m=>m.role==='rear')];
    return {schema:'technic-coordinated-motion-study-v1',candidateId:id,sourceCandidateId:s.id,parentIds:{front:f.id,rear:r.id},placements:fresh.placements,bom:M.bom(fresh.placements),validation:fresh.validation,kinematics:fresh.kinematics,mounts,motion:fresh.motion,separation:fresh.separation,remainingZones:fresh.remainingZones,retainedBodyModules:fresh.retained,withheldBodyModules:fresh.withheld,frontKingpinSupports:front.kingpinSupports??[],rearHinges:rear.hinges,rearTowers:rear.towers,review:copy(c.summary),scope,physicalFitCertified:false,completedVehicle:false,buildabilityPromoted:false};
  }
+ // Rebuild the exact independent parents once; every subsequent body
+ // extension must preserve the neutral base, contacts and original full sweeps.
+ function bodyVerifier(study,id){
+   const original=exportStudy(study,id),source=study.mechanical.candidates.find(s=>s.id===original.sourceCandidateId),zones=zonesOf(source),kin=original.kinematics;
+   const required=original.validation.mates,base=copy(original.placements),motion=original.motion;
+   return {original,verify(raw){
+     if(!Array.isArray(raw)||!same(raw.slice(0,base.length),base))return {ok:false,reason:'Original coordinated chassis changed'};
+     const r=check(raw,kin,zones,required);
+     if(!r.ok)return r;
+     if(r.motion.front.minDegrees>motion.front.minDegrees+E||r.motion.front.maxDegrees<motion.front.maxDegrees-E||Object.keys(motion.rear.sides).some(g=>r.motion.rear.sides[g].minDegrees>motion.rear.sides[g].minDegrees+E||r.motion.rear.sides[g].maxDegrees<motion.rear.sides[g].maxDegrees-E||r.motion.rear.sides[g].bumpStuds+E<motion.rear.sides[g].bumpStuds||r.motion.rear.sides[g].droopStuds-E>motion.rear.sides[g].droopStuds))return {ok:false,reason:'Body extension reduces accepted continuous motion'};
+     return r;
+   }};
+ }
  function pose(c,angles){
    if(!c.placements.length||!angles||Object.keys(angles).some(k=>!['front','left','right'].includes(k)))throw Error('Invalid coordinated pose');
    const front=angles.front??0,rear={left:angles.left??0,right:angles.right??0},m=c.summary.motion;
    if(!Number.isFinite(front)||front<m.front.minDegrees-E||front>m.front.maxDegrees+E||Object.entries(rear).some(([g,a])=>!Number.isFinite(a)||a<m.rear.sides[g].minDegrees-E||a>m.rear.sides[g].maxDegrees+E))throw Error('Pose outside accepted coordinated range');
    return Rear.pose(Front.pose(c.placements,c.kinematics.front,front),c.kinematics.rear,rear);
  }
- return Object.freeze({generate,exportStudy,pose,separation,trigRange,merge,policy,scope});
+ return Object.freeze({generate,exportStudy,bodyVerifier,pose,separation,trigRange,merge,policy,scope});
 });

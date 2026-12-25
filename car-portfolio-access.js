@@ -31,7 +31,7 @@
    for(const c of ranked){
      const packageId=c.family.packageId;if(seen.has(packageId))continue;
      seen.add(packageId);
-     const parentId=['local-source-improvement','local-access-improvement'].includes(c.comparison?.status)?c.comparison.parentId:null;
+     const parentId=['local-source-improvement','local-access-improvement','local-feature-surface-improvement'].includes(c.comparison?.status)?c.comparison.parentId:null;
      const parent=parentId?result.candidates.find(x=>x.design.id===parentId):null;
      if(parentId&&(!valid(parent)||parent.family.id!==c.family.id||parent.family.packageId!==packageId||c.design.parentId!==parentId||parent.design.id===c.design.id))throw Error('Redesign parent identity differs in '+c.design.id+'.');
      lanes.push({packageId,candidateId:c.design.id,parentId});
@@ -64,7 +64,7 @@
      try{
        const r=await A.review(candidate.design);
        if(!r.report.staticValid||!r.report.nativeMapped||!Number.isInteger(r.report.stats?.residualParts))throw Error('Static or mapped access review failed.');
-       reviews.set(id,r);row.measured=true;row.placementHash=r.placementHash;row.residualParts=r.report.stats.residualParts;row.resolvedParts=r.report.stats.removedParts;row.sequenceComplete=r.report.status===A.complete;row.status=r.report.status;row.parentGate=['local-source-improvement','local-access-improvement'].includes(candidate.comparison?.status)?{ok:false,reason:'Exact redesign predecessor not compared.'}:{ok:true,reason:null};
+       reviews.set(id,r);row.measured=true;row.placementHash=r.placementHash;row.residualParts=r.report.stats.residualParts;row.resolvedParts=r.report.stats.removedParts;row.sequenceComplete=r.report.status===A.complete;row.status=r.report.status;row.parentGate=['local-source-improvement','local-access-improvement','local-feature-surface-improvement'].includes(candidate.comparison?.status)?{ok:false,reason:'Exact redesign predecessor not compared.'}:{ok:true,reason:null};
      }catch(e){row.reason=e.message;}
    }
    for(const l of summary.lanes){

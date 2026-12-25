@@ -21,6 +21,7 @@ const assert=require('node:assert/strict'),N=require('./car-nine-view-evaluation
  const refined=make('refined-independent',other,79.3,'refined-front'),second=make('second-independent',other,79.2,'mid');
  const moved={...repairResult,candidates:[refined,second,leader,repairCandidate,competitor],preferredSourceId:refined.design.id};
  assert.deepEqual(API.shortlist(moved),[{packageId:'refined-front',candidateId:refined.design.id,parentId:null},{packageId:'mid',candidateId:second.design.id,parentId:null},{packageId:'front',candidateId:repairCandidate.design.id,parentId:leader.design.id,repair:true}]);
+ const directed=make('joint-feature',after,79.1,'front',parent.design.id);directed.comparison={status:'local-feature-surface-improvement',parentId:parent.design.id};assert.equal(API.shortlist({...result,preferredSourceId:directed.design.id,candidates:[directed,parent,competitor]})[0].parentId,parent.design.id);
  const rawLoss=structuredClone(p),candidateView=structuredClone(competitor);candidateView.sourceScore.views[0].rawIoUPercent=70;assert(!API.visualDecision(candidate,candidateView).ok);
  const orthLoss=structuredClone(competitor);orthLoss.score.orthogonalMeanIoUPercent=70;assert(!API.visualDecision(candidate,orthLoss).ok);
  const crossBasis=structuredClone(competitor);crossBasis.score.views[1].weight=0;assert(!API.visualDecision(candidate,crossBasis).ok);

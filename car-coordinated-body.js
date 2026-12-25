@@ -339,7 +339,7 @@
      if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))throw Error('Body search state failed its independent nominal audit.');
      return {modules,placements,audit,placed,coverage:sample.samples(placed)};
    }
-   const pool=proposer(target,sample,clear,stats,{canUse:options.canUse,templates:options.templates});
+   const pool=proposer(target,sample,clear,stats,{canUse:options.canUse,templates:options.templates,...(options.prefix?{prefix:options.prefix}:{})});
    function step(current,mode,avoid=new Set()){
      const quick=pool(current,mode,avoid);
      for(const q of quick.slice(0,policy.maxAuditsPerStep)){
@@ -549,8 +549,8 @@
    if(!Number.isInteger(maxModules)||maxModules<1||maxModules>policy.maxModulesPerCandidate)throw Error('Invalid mounted body budget.');
    cachedTemplates??=templateCatalog();
    if(expanded)cachedCadTemplates??=templateCatalog(true);
-   const mode=modes.find(m=>m.id===modeId)||modes[1],measure=p=>metric(target,p.filter(q=>!q.id.startsWith('wheel-stack-'))),
-     s=search(target,pkg,base,mode,null,{verify,measure,maxModules,canUse,templates:expanded?cachedCadTemplates:cachedTemplates});
+   const mode=modes.find(m=>m.id===modeId)||modes[1],measure=p=>metric(target,p.filter(q=>!q.id.startsWith('wheel-stack-')&&!base.metricExcludedIds?.includes(q.id))),
+     s=search(target,pkg,base,mode,null,{verify,measure,maxModules,canUse,templates:expanded?cachedCadTemplates:cachedTemplates,prefix:base.idPrefix});
    return {base,placements:s.placements,modules:s.modules,graph:s.graph,review:s.metric,baseline:s.baseMetric,score:s.score,baselineScore:s.baselineScore,improvedThirds:s.exteriorThirds,search:s.stats};
  }
  // v1.09 experimental repair proposals, independently reconstructed from the
@@ -2175,7 +2175,7 @@
  function verifyMounted(target,base,c,verify){
    const {all,modules,graph,expected}=verifyModules(base,c),a=verify(all);
    if(!a.ok||!exact(a.validation,expected))throw Error('Mounted body failed its exact attachment and clearance audit.');
-   return {placements:all,validation:a.validation,bom:a.bom,modules:modules.map(m=>({id:m.id,kind:m.kind,partId:m.partId,...(m.mirrorPartId?{mirrorPartId:m.mirrorPartId}:{}),family:m.family,partIds:m.added.map(p=>p.id),attachments:m.expected})),dependencies:graph,review:metric(target,all.filter(q=>!q.id.startsWith('wheel-stack-')))};
+   return {placements:all,validation:a.validation,bom:a.bom,modules:modules.map(m=>({id:m.id,kind:m.kind,partId:m.partId,...(m.mirrorPartId?{mirrorPartId:m.mirrorPartId}:{}),family:m.family,partIds:m.added.map(p=>p.id),attachments:m.expected})),dependencies:graph,review:metric(target,all.filter(q=>!q.id.startsWith('wheel-stack-')&&!base.metricExcludedIds?.includes(q.id)))};
  }
  function exportStudy(study,id){
    const c=study.candidates.find(c=>c.id===id);if(!c?.placements.length)throw Error('Choose a generated body study.');

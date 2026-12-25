@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),F=require('./car-feature-repair');
+const row=(id,supported,rest={})=>{const tally={supported,missing:100-supported,recessed:0,nonBody:0,protruding:0,ambiguous:0,...rest};return {id,estimatedSurfacePixels:100,tally,visibleBodyParts:[{placementId:id+'-fresh',pixels:Math.max(0,supported-20)}],demandSamples:[{position:[1,2,3],reason:'missing'},{position:[2,2,3],reason:'recessed'}]};};
+const before={regions:[row('window',20),row('lamp',30),row('other',50)]},after={regions:[row('window',35),row('lamp',42),row('other',50)]},ids=['window','lamp'],membership=new Map(ids.map(id=>[id,new Set([id+'-fresh'])]));
+const good=F.requirements(before,after,ids,membership);assert(good.ok);assert.equal(good.gains[0].newSupportedPixels,15);assert.equal(good.gains[1].newSupportedPixels,12);
+assert.deepEqual(F.lanes(before).map(r=>r.id),['window','lamp']);assert.equal(F.lanes({regions:[row('single',99)]}).length,0);
+assert(!F.requirements(before,{regions:[row('window',35),row('lamp',31),row('other',50)]},ids,membership).ok);
+assert(!F.requirements(before,{regions:[row('window',35),row('lamp',42),row('other',49)]},ids,membership).ok);
+assert(!F.requirements(before,{regions:[row('window',35,{missing:64,ambiguous:1}),row('lamp',42),row('other',50)]},ids,membership).ok);
+assert(!F.requirements(before,{regions:[row('window',35,{missing:64,protruding:1}),row('lamp',42),row('other',50)]},ids,membership).ok);
+assert(!F.requirements(before,{regions:[row('window',35),row('lamp',42),row('other',50,{missing:49})]},ids,membership).ok);
+assert(!F.requirements(before,after,ids,new Map([['window',new Set(['lamp-fresh'])],['lamp',new Set(['lamp-fresh'])]])).ok);
+assert(!F.requirements(before,after,['window','window'],membership).ok);assert(!F.requirements(before,after,['unobserved'],membership).ok);
+console.log('PASS independent two-region minimum support gains, distinct fresh placement witnesses, unchanged exact sample membership and non-target, protrusion and ambiguity preservation.');
