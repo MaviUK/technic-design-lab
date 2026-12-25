@@ -1,4 +1,4 @@
-# Technic Design Lab — v1.01 preview (coordinated steering and springs)
+# Technic Design Lab — v1.02 preview (supported longitudinal driveline)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -1043,3 +1043,13 @@ The user prioritised converting an uploaded car photograph into an original LEGO
 - Search the rear-drive bay for a full-length rectangular shaft clearance corridor using outward-rounded continuous swept cell bounds, with a 0.125-stud (1 mm) nominal margin around the cross-section and beyond each end. Search 1, 0.75 and 0.5-stud square sections on a 0.25-stud grid; withhold the corridor if all fail. This does not free the entire bay, demonstrate a connection to another mechanical bay or install an axle, bearings, gearing or a differential.
 - Accepted alternatives have three independent pose controls and nine neutral views. Downloads reconstruct the exact selected parent topologies and combined joints, clearance corridor and motion evidence. BOM and placements are neutral-only; all earlier models and exports stay available. No complete outer body, physical buildability certificate, BrickLink or production release.
 - Run `node car-sprung-steering.test.cjs` for a source-independent original four-wheel bench rig, continuous box/capsule extrema, obstruction rejection and three-control motion. See the [engineering roadmap](docs/generative-engine-roadmap.md#v101--coordinated-steering-and-springs-implemented).
+
+
+### v1.02 — Supported longitudinal driveline
+
+- Keep v1.01's sprung steering family unchanged. Search vacant fixed X-normal round ports near the rear-drive reservation; generate two independently two-pin-supported coaxial bearing beams and a real catalogue axle with keyed half-bush stops. No unsupported shaft or invented part is exported.
+- If no pair fits, consider a bounded structural alternative: lower an upper transverse beam across its common stationary rail-anchor plane, retaining its actual friction pins, host ports and every original nominal mate. Recheck estimated vehicle envelope, reserved spaces, connected neutral layout and conservative continuous swept motion (including both shock capsules) for every moved or added part. Require positive nominal swept separation.
+- Require two actual free-rotation shaft/bearing contacts, two keyed collar contacts and no unplanned bore contact. Analytically screen the full ±0.05-stud axial float of the entire shaft/collar unit against stationary and swept occupied envelopes; assumes collars remain keyed/gripping, not measured axial retention. Each stationary exposed key interval is the intersection of both axial extremes.
+- The shaft must span the rear-drive region longitudinally. If the viable route is lower than the original bay, report that difference and retain the spring reservation. Where possible reserve a screened half-stud engagement pocket at either exposed end; no actual gearbox, differential or wheel-drive coupling is installed. Only shorten the rear-facing end of the transmission reservation; preserve a minimum 3L remaining volume.
+- Three independent existing motion controls, nine neutral-angle renders and exact neutral BOM/export replay. No complete drivetrain, assembly access, torque, strength, measured physical clearance or buildability certification. No BrickLink purchasing or production merge.
+- The v1.01 source-independent four-wheel bench test now also exercises the 132-part retained shaft fixture, a blocked bearing station repaired by moving the actual pinned bridge, conditional axial float, input/output interface screening and withholding. See [engineering roadmap](docs/generative-engine-roadmap.md#v102--supported-longitudinal-driveline-implemented).

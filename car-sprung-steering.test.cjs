@@ -49,3 +49,20 @@ assert.throws(()=>SS.pose(result,{front:m.front.maxDegrees+1}),/outside/i);asser
 const parent=sprung.candidates[0],front=(result.config.dual?reinforced:steered).candidates[0];assert(!SS.build(source,front,{...parent,summary:{...parent.summary,originalChassisRetained:false}}).ok);
 const withheld=SS.generate(mechanical,steered,reinforced,{candidates:[]});assert.equal(withheld.candidates[0].summary.installedShocks,0);assert.throws(()=>SS.exportStudy(withheld,withheld.candidates[0].id),/Choose/);
 console.log('PASS v1.01 original four-wheel coordinated rig, continuous envelope extrema, exact neutral joints and BOM, three independent inputs, shaft margin and obstruction withholding.',result.placements.length,'parts');
+// v1.02: reuse the original source-independent four-wheel fixture.
+// The driveline must add real supported parts, not just show a corridor.
+const D=require('./car-supported-driveline'),parentBefore=JSON.stringify(study),drive=D.generate(study),dc=drive.candidates[0];
+assert.equal(JSON.stringify(study),parentBefore);assert.equal(dc.summary.status,'nominal-supported-driveline-study');assert.equal(dc.summary.installedDriveShafts,1);assert.equal(dc.placements.length,result.placements.length+9);assert.deepEqual(dc.summary.motion,result.summary.motion);assert(!dc.summary.driveToWheelsVerified&&!dc.summary.physicalFitCertified);
+const dv=C.validateAssembly(dc.placements),shaft=dv.mates.filter(m=>m.shaft===dc.summary.shaftId);assert(dv.ok&&dv.components.length===1);assert.equal(shaft.filter(m=>m.type==='free-rotation').length,2);assert.equal(shaft.filter(m=>m.type==='keyed').length,2);
+assert.equal(dc.summary.bearings.length,2);assert(dc.summary.bearings.every(q=>q.anchors.length===2));assert.equal(dc.summary.totalNominalFloatStuds,.1);assert(dc.summary.sweptClearanceStuds>=D.policy.minimumSweptGapStuds);assert(dc.summary.interfaces.every(q=>q.guaranteedExposedKeyStuds>=.5&&!q.coupled&&Math.abs(q.stationaryExposedKeyRangeStuds[1]-q.stationaryExposedKeyRangeStuds[0]-q.guaranteedExposedKeyStuds)<1e-6));assert(dc.summary.interfaces.some(q=>q.couplingPocket.status==='nominal-reserved-half-stud-engagement'));assert.equal(M.bom(dc.placements).reduce((n,q)=>n+q.quantity,0),dc.placements.length);
+assert(v.mates.every(m=>dv.mates.some(q=>JSON.stringify(q)===JSON.stringify(m))));
+for(const front of [m.front.minDegrees,m.front.maxDegrees])for(const left of [m.rear.sides.left.minDegrees,m.rear.sides.left.maxDegrees])for(const right of [m.rear.sides.right.minDegrees,m.rear.sides.right.maxDegrees]){
+ const posed=D.pose(dc,{front,left,right}),old=SS.pose(result,{front,left,right});for(const p of old)assert.deepEqual(posed.find(q=>q.id===p.id),p);assert.deepEqual(posed.find(p=>p.id==='drive-shaft'),dc.placements.find(p=>p.id==='drive-shaft'));
+}
+// Block that bearing station with a real transverse crossmember connected to
+// two stationary rail ends. The planner must flip the same two pin mates,
+// not remove the obstructing bridge or sacrifice suspension travel.
+const upper=[part('drive-test-bridge','32525',[33.5,5,-5],[0,1,0],[0,0,1]),...[-5,5].map((z,i)=>part('drive-test-bridge-pin-'+i,'2780',[33.5,4.5,z]))],blocked={...result,placements:[...result.placements,...upper]},blockedAudit=C.validateAssembly(blocked.placements);
+assert(blockedAudit.ok);const repaired=D.solve(blocked,target);assert(repaired.ok);assert.equal(repaired.summary.relocation.bridgeId,'drive-test-bridge');assert.equal(repaired.summary.relocation.to[1],3);assert.equal(repaired.placements.length,blocked.placements.length+9);assert(blockedAudit.mates.every(m=>repaired.validation.mates.some(q=>JSON.stringify(q)===JSON.stringify(m))));
+const bad=D.solve(blocked,{dimensions:{...target.dimensions,heightStuds:3}});assert(!bad.ok);assert.equal(D.generate(withheld).candidates[0].summary.installedDriveShafts,0);assert.throws(()=>D.exportStudy(D.generate(withheld),'invalid'),/Choose/);
+console.log('PASS v1.02 exact two-bearing retained shaft, two-pin support stations, full continuous moving-envelope clearance, conditional axial float, unused key stubs and retained-pin bridge relocation.',dc.placements.length,'parts');
