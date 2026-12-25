@@ -62,6 +62,7 @@ jobs:
           node cad-shaped-skin.test.cjs
           node cad-mudguard-mount.test.cjs
           node cad-segmented-arch.test.cjs
+          node cad-handed-skin.test.cjs
           node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs"
       - name: Prepare official LeoCAD v26.09 and exact LDraw archive
         env:
@@ -101,12 +102,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cad-evidence"
           cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
           sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
-      - name: Verify fifteen added part maps, source ports and envelope coverage
+      - name: Verify twenty-three added part maps, source ports and envelope coverage
         if: matrix.suite == 'feedback'
         run: |
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-body.json --output "$RUNNER_TEMP/cad-body-source"
           node scripts/verify-cad-body-parts.cjs "$RUNNER_TEMP/cad-body-source"
           node scripts/cad-skin-source.cjs "$RUNNER_TEMP/cad-body-source" --verify
+          node scripts/cad-handed-source.cjs "$RUNNER_TEMP/cad-body-source" --verify
       - name: Package pinned native source triangles for search
         run: python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-source.json --output "$RUNNER_TEMP/cad-native-source"
       - name: Render nine angles, four nominal steps, CSV and OBJ

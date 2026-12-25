@@ -19,7 +19,7 @@ function clip(poly,k,bound,sign){
  }
  return out;
 }
-function columns(faces,matrix=MATRIX){
+function columns(faces,matrix=MATRIX,symmetric=true,deferPlane=false){
  // Clip every source triangle against each XY grid cell. A Z interval spans
  // the entire clipped projection, including any enclosed solid material.
  const cells=new Map();const include=(ix,iy,lo,hi)=>{const k=ix+','+iy,v=cells.get(k);cells.set(k,{ix,iy,lo:v?Math.min(lo,v.lo):lo,hi:v?Math.max(hi,v.hi):hi});};
@@ -32,9 +32,10 @@ function columns(faces,matrix=MATRIX){
    const z=q.map(p=>p[2]),lo=Math.floor(Math.min(...z)/Z_STEP+E)*Z_STEP,hi=Math.ceil(Math.max(...z)/Z_STEP-E)*Z_STEP;
    // A triangle on a zero-thickness grid plane still occupies a small
    // conservative slab; symmetry is explicit and enlarges, never trims.
-   const b=hi===lo?hi+Z_STEP:hi;include(x,y,lo,b);include(-x-1,y,lo,b);
+   const b=hi===lo&&!deferPlane?hi+Z_STEP:hi;include(x,y,lo,b);if(symmetric)include(-x-1,y,lo,b);
   }
  }
+ if(deferPlane)for(const c of cells.values())if(c.lo===c.hi)c.hi+=Z_STEP;
  // Compress horizontal runs with exactly identical depth reservation. Keep
  // each original half-stud row so concave wheel openings are not filled.
  const rows=[];
