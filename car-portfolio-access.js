@@ -1,9 +1,9 @@
 /* Bounded whole-vehicle access competition on checked visual candidates.
  * No independent CAD promotion or physical fit claim. */
 (function(root,factory){
- const local=typeof module==='object'&&module.exports,api=factory(local?require('./car-candidate-access'):root.TechnicCandidateAccess,local?require('./cad-rigid-access'):root.TechnicCadRigidAccess,local?require('./car-visual-feedback'):root.TechnicVisualFeedback,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation);
+ const local=typeof module==='object'&&module.exports,api=factory(local?require('./car-candidate-access'):root.TechnicCandidateAccess,local?require('./car-visual-feedback'):root.TechnicVisualFeedback,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation);
  if(local)module.exports=api;else root.TechnicPortfolioAccess=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(A,R,V,N){
+})(typeof globalThis!=='undefined'?globalThis:this,function(A,V,N){
  'use strict';
  const schema='technic-portfolio-access-comparison-v1',policy=Object.freeze({maxPackageLanes:2,maxCandidates:4,maxWeightedLoss:.30,maxOrthogonalLoss:.30,maxTrustedViewLoss:V.policy.maxTrustedViewLoss,maxObliqueLoss:V.policy.maxObliqueLoss});
  const scope='Bounded comparison of the strongest checked-source candidate in up to two independent package lanes and their exact redesign parents. The access preference is separate from visual ranking, based on nominal bounded assembly replay and fixed-view loss limits, not independent LeoCAD, actual motion or physical buildability.';
@@ -66,12 +66,7 @@
      const row=summary.candidates.find(r=>r.id===l.candidateId),before=reviews.get(l.parentId),after=reviews.get(l.candidateId);
      if(!before||!after){row.parentGate={ok:false,reason:'Exact redesign parent access review unavailable.'};continue;}
      try{
-       const hashes=new Map([[JSON.stringify(before.placements),before.placementHash],[JSON.stringify(after.placements),after.placementHash]]),core=R.create(s=>{if(!hashes.has(s))throw Error('Unreviewed placement identity.');return hashes.get(s);});
-       const gate=core.compareReports(before.placements,after.placements,before.report,after.report);
-       // A visually improved revision must not add unresolved new components
-       // or trap formerly accessible retained components, even at equal count.
-       const ok=gate.ok&&!gate.newTrappedIds.length;
-       row.parentGate={...gate,ok,parentId:l.parentId,reason:ok?null:gate.reason??'Redesign introduces unresolved new placements.'};
+       row.parentGate=A.compareReviewed(before,after);
      }catch(e){row.parentGate={ok:false,parentId:l.parentId,reason:e.message};}
    }
    summary.status=summary.candidates.every(r=>r.measured)?'completed':'partial';

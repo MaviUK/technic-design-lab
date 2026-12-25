@@ -1478,3 +1478,36 @@ access regression, the independent 52-piece blocked candidate, cross-basis/raw
 view losses, failed and missing parent evidence, and unchanged visual candidate
 identity. Complete visual worker results are available while access review runs
 and remain available on cancellation.
+
+### v1.42 — Browser curved and angled skin search with arch and access gates
+
+After the original bounded mixed-body search, retain the complete mixed
+portfolio and run a separate advanced shaped-skin lane on its highest
+checked-source body candidate. The same six real mapped moulds as the isolated
+shaped-skin study (24119, 4500, 5427, 42531, 2509, 42545), connected supports
+and actual compatible ports are used. No new parts or arbitrary free-floating
+panels are invented. Limit the additional stage to one parent, three finalists,
+20 total body modules and 20 extra placements. Retain exact unchanged modules
+and dependency identity, require freshly mounted shaped geometry, unchanged
+mechanical base, exact nominal attachment/reservation/hull re-audit, native
+round trip and repeated dual fixed-view and focused-feature gain.
+
+Use the shared fixed upper wheel-adjacent annular sector metric from the
+independent CAD workflow, with identical Node/Web Crypto manifest and demand
+hashes. Require observed support around both axles and preserve all measured
+source-triangle and nominal shoulder sectors within the existing side and
+sector loss limits. These are not 3D fender shape or moving clearance checks.
+Every shaped finalist also receives a local hierarchical access review against
+its exact parent: withhold any residual increase, newly trapped retained
+placement or newly unresolved added placement. If no finalist clears every
+gate, keep the previously measured mixed candidate. The independent LeoCAD
+selection adapter remains separate and unchanged; no actual physical build,
+load, steering or suspension travel, or catalogue colour availability conclusion.
+
+Publish mixed candidates progressively before the advanced stage, then the
+visual portfolio before bounded access competition. The user can select/export
+or cancel at these stages without losing previously measured designs. Unit
+regression covers exact original arch hashes, three synthetic vehicle types,
+source/nominal/clipped-loss withholding, real six-mould membership and unchanged
+retained base. Both private Mustang photo regressions run locally, never in
+public CI or the repository.
