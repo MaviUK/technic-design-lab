@@ -121,7 +121,38 @@
     });
     return {id,kind:'connector',name:'Technic 53.13° thick bent liftarm '+(angled+1)+' × '+(bend+1),ports,bodyBoxes,cadBodySupport:true,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch='+id+'.dat',referenceRelease:'2026-11'};
   }
-  const catalog=[bentLiftarm('32271',6,2),bentLiftarm('6629',5,3),...gears,...beams,...studded,...bodywork,...panels,
+  // Expanded experimental CAD palette. Only observed full-depth, grid-aligned
+  // bores are enabled; omitted bores remain occupied geometry. Separate
+  // role so the existing baseline generators retain their exact choices.
+  const palettePort=(x,y,type='round')=>({center:[x,y,0],axis:[0,0,1],type,depth:1});
+  function paletteArm(id,name,ports,bodyBoxes){
+    // Remove regions already reserved by an exposed port's occupied cell.
+    // Otherwise the conservative sweep would falsely obstruct that bore.
+    let boxes=bodyBoxes.map(b=>({lo:b.center.map((v,i)=>v-b.half[i]),hi:b.center.map((v,i)=>v+b.half[i])}));
+    for(const port of ports)boxes=boxes.flatMap(b=>{
+      const lo=b.lo.map((v,i)=>Math.max(v,port.center[i]-.5)),hi=b.hi.map((v,i)=>Math.min(v,port.center[i]+.5));
+      if(lo.some((v,i)=>v>=hi[i]-1e-8))return [b];
+      const out=[],low=b.lo.slice(),high=b.hi.slice();
+      for(let i=0;i<3;i++){
+        if(lo[i]-low[i]>1e-8){const next=high.slice();next[i]=lo[i];out.push({lo:low.slice(),hi:next});low[i]=lo[i];}
+        if(high[i]-hi[i]>1e-8){const next=low.slice();next[i]=hi[i];out.push({lo:next,hi:high.slice()});high[i]=hi[i];}
+      }
+      return out;
+    });
+    bodyBoxes=boxes.map(b=>({center:b.lo.map((v,i)=>(v+b.hi[i])/2),half:b.lo.map((v,i)=>(b.hi[i]-v)/2)}));
+    return {id,kind:'connector',name,ports,bodyBoxes,cadBodySupport:true,cadPalette:'v123',geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch='+id+'.dat',referenceRelease:'2026-11'};
+  }
+  const paletteArms=[
+    paletteArm('32140','Technic 2 × 4 thick right-angle liftarm',
+      [palettePort(0,0,'cross'),palettePort(1,0),palettePort(2,0),palettePort(3,0),palettePort(3,1)],[]),
+    paletteArm('32348','Technic 4 × 4 thick 53.13° bent liftarm',
+      [palettePort(0,0,'cross'),palettePort(1,0),palettePort(2,0),palettePort(3,0)],
+      Array.from({length:12},(_,i)=>{const t=(i+.5)/4;return {center:[3+.6*t,.8*t,0],half:[.575,.6,.5]};})),
+    paletteArm('32009','Technic thick double 45° bent liftarm',
+      [...Array.from({length:7},(_,i)=>palettePort(i,0,i===6?'cross':'round')),palettePort(-2,2),palettePort(-2,3),palettePort(-2,4,'cross')],
+      Array.from({length:8},(_,i)=>{const t=(i+.5)/4;return {center:[-t,t,0],half:[.65,.65,.5]};}))
+  ];
+  const catalog=[...paletteArms,bentLiftarm('32271',6,2),bentLiftarm('6629',5,3),...gears,...beams,...studded,...bodywork,...panels,
     {id:'60483',kind:'beam',name:'2-hole liftarm (round + cross)',holes:2,portTypes:['round','cross'],geometryStatus:'nominal',source:source.mixed},
     // LDraw 6536 (James Jessiman, CC BY 4.0): perpendicular bores, centres 20 LDU apart.
     // Original conservative one-stud cells, not the source mesh or measured mould.

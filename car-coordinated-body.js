@@ -26,11 +26,11 @@
      ports=p.ports.map(q=>JSON.stringify([r(q.center),axisOf(q.axis),q.type,q.depth])).sort();
    return JSON.stringify([p.part,cells,ports]);
  }
- function templateCatalog(expanded=false,offset=false){
+ function templateCatalog(expanded=false,offset=false,paletteOnly=false){
    const shapes=new Map(),templates=new Map();
-   for(const e of I.find('body-support').concat(expanded?I.find('cad-body-support'):[]))for(const o of I.orientations){
+   for(const e of (paletteOnly?I.find('cad-body-support-v123'):I.find('body-support').concat(expanded?I.find('cad-body-support'):[])))for(const o of I.orientations){
      const p=C.place(raw('template',e.id,[0,0,0],o.axis,o.along)),key=shapeKey(p);
-     if(!shapes.has(key))shapes.set(key,{p,key,mirror:shapeKey(p,true),kind:e.roles.includes('cad-body-support')?'angled-beam':e.kind,b:cellBounds(p)});
+     if(!shapes.has(key))shapes.set(key,{p,key,mirror:shapeKey(p,true),kind:e.roles.some(r=>r.startsWith('cad-body-support'))?'angled-beam':e.kind,b:cellBounds(p)});
    }
    for(const s of shapes.values()){
      const {p,b}=s,m=shapes.get(s.mirror);if(!m)continue;
@@ -48,7 +48,7 @@
    }
    return templates;
  }
- let cachedTemplates,cachedCadTemplates,cachedOffsetTemplates;
+ let cachedTemplates,cachedCadTemplates,cachedOffsetTemplates,cachedPaletteTemplates;
  // Occupied round holes are not attachment opportunities. Port lookup uses
  // exact center and normal, including the reflected partner on the other side.
  function anchorPairs(placed,validation,target,templates){
@@ -522,7 +522,7 @@
  function verifyModules(baseRecord,c){
    const base=baseRecord.placements,all=M.validate(c.placements),modules=c.modules,graph=dependencies(modules,base),expected=modules.flatMap(m=>m.expected);
    if(JSON.stringify(all)!==JSON.stringify(M.validate([...base,...modules.flatMap(m=>m.added)])))throw Error('Body study placements changed.');
-   const supportIds=new Set(I.find('body-support').concat(I.find('cad-body-support')).map(e=>e.id)),pinIds=new Set(),hostPorts=new Set(),componentPorts=new Set();
+   const supportIds=new Set(I.find('body-support').concat(I.find('cad-body-support'),I.find('cad-body-support-v123')).map(e=>e.id)),pinIds=new Set(),hostPorts=new Set(),componentPorts=new Set();
    for(const m of modules){
      const p=m.added.filter(q=>q.part!=='2780').map(C.place),pins=m.added.filter(q=>q.part==='2780'),mirror=m.kind==='mirror'||m.kind==='offset-mirror',outrigger=m.kind==='outrigger'||m.kind==='carrier';
      const mirrorPair=(a,b)=>{const x=cellBounds(a),y=cellBounds(b);return shapeKey(a,true)===shapeKey(b)&&eq([x.min[0],x.min[1],-x.max[2]||0],y.min)&&eq([x.max[0],x.max[1],-x.min[2]||0],y.max);};
@@ -1425,18 +1425,22 @@
  // exact dependency cut, and the two geometry bases protect all measured
  // views/features rather than optimizing one longitudinal panel at a time.
  const portfolioSearchPolicy=Object.freeze({maxModules:13,maxExtraParts:28,maxCut:3,maxCutSeeds:2,steps:3,width:3,proposalsPerPool:420,shortlistPerPool:14,auditsPerPool:3,maxDesigns:3,minimumGlobalGain:.15});
- function optimiseMountedPortfolio(target,pkg,base,verify,source,advisor,canUse){
-   const p=portfolioSearchPolicy,stats={schema:'technic-portfolio-mixed-search-v1',proposals:0,screenRejected:0,fullAudits:0,sourceTrials:0,cuts:[],steps:[],physicalFitCertified:false};
+ function optimiseMountedPortfolio(target,pkg,base,verify,source,advisor,canUse,palette=false){
+   const p=palette?Object.freeze({...portfolioSearchPolicy,maxModules:18,maxExtraParts:20}):portfolioSearchPolicy,
+    paletteIds=new Set(I.find('cad-body-support-v123').filter(e=>canUse(e.id)).map(e=>e.id)),
+    stats={schema:palette?'technic-portfolio-expanded-palette-v1':'technic-portfolio-mixed-search-v1',...(palette?{palettePartIds:[...paletteIds].sort(),paletteMode:true}:{}),proposals:0,screenRejected:0,fullAudits:0,sourceTrials:0,cuts:[],steps:[],physicalFitCertified:false};
    if(advisor.geometryMode!=='source-triangle-union-v1'||!source.modules.length||source.modules.length>p.maxModules||!source.placements.every(q=>canUse(q.part)))throw Error('Invalid mapped portfolio optimisation input.');
    const initialAudit=verifyMounted(target,base,source,verify);if(initialAudit.review.outsideHullVoxels!==0)throw Error('Portfolio source outside hull.');
    cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
-   const templates=new Map([...cachedCadTemplates,...cachedOffsetTemplates]),panels=panelTemplates(templates,canUse),
-    panelIds=new Set([...panels.values()].flat().map(t=>t.part)),supportIds=new Set(I.find('body-support').concat(I.find('cad-body-support')).filter(e=>['beam','frame','connector'].includes(e.kind)).map(e=>e.id)),
+   const templates=new Map([...cachedCadTemplates,...cachedOffsetTemplates]),panels=panelTemplates(templates,canUse);
+   if(palette)cachedPaletteTemplates??=new Map([...templateCatalog(true,false,true),...templateCatalog(true,true,true)]);
+   const
+    panelIds=new Set([...panels.values()].flat().map(t=>t.part)),supportIds=palette?paletteIds:new Set(I.find('body-support').concat(I.find('cad-body-support')).filter(e=>['beam','frame','connector'].includes(e.kind)).map(e=>e.id)),
     legal=ids=>id=>canUse(id)&&(id==='2780'||ids.has(id)),kind=(m,ids)=>m.added.some(q=>ids.has(q.part))&&m.added.every(q=>q.part==='2780'||ids.has(q.part)),
     sample=sampler(target,pkg),clear=screening(target,pkg),partsLimit=source.placements.length+p.maxExtraParts,minimumHull=score(initialAudit.review),
     fingerprint=raw=>raw.map(signature).sort().join(';'),sourceKey=fingerprint(source.placements),sourceIds=new Set(source.modules.map(m=>m.id)),rows=[],seen=new Set(),
-    skinPool=proposer(target,sample,clear,stats,{prefix:'body-portfolio-skin-',maxProposals:p.proposalsPerPool,canUse:legal(panelIds),templates:panels,mixedTopology:true,panelOnly:true}),
-    supportPool=proposer(target,sample,clear,stats,{prefix:'body-portfolio-support-',maxProposals:p.proposalsPerPool,canUse:legal(supportIds),templates,mixedTopology:true});
+    skinPool=proposer(target,sample,clear,stats,{prefix:palette?'body-palette-skin-':'body-portfolio-skin-',maxProposals:p.proposalsPerPool,canUse:legal(panelIds),templates:panels,mixedTopology:true,panelOnly:true}),
+    supportPool=proposer(target,sample,clear,stats,{prefix:palette?'body-palette-support-':'body-portfolio-support-',maxProposals:p.proposalsPerPool,canUse:legal(supportIds),templates:palette?cachedPaletteTemplates:templates,mixedTopology:true,panelOnly:palette});
    function state(modules,removed,added){
      const placements=[...base.placements,...modules.flatMap(m=>m.added)];
      if(modules.length>p.maxModules||placements.length>partsLimit)return null;
@@ -1451,7 +1455,7 @@
    const initial=state(source.modules,[],[]);
    if(!initial||JSON.stringify(initial.visual.summary)!==JSON.stringify(advisor.summary)||JSON.stringify(initial.visual.nominalSummary)!==JSON.stringify(advisor.nominalSummary)||JSON.stringify(initial.visual.features)!==JSON.stringify(advisor.featureSummary)||JSON.stringify(initial.visual.nominalFeatures)!==JSON.stringify(advisor.nominalFeatureSummary))throw Error('Portfolio source guide is not bound to its incumbent.');
    function consider(x){
-     if(!x||!x.added.length||x.key===sourceKey||seen.has(x.key)||x.hullScore+1e-7<minimumHull||x.deficit.globalGain<p.minimumGlobalGain||x.deficit.nominalGlobalGain<p.minimumGlobalGain)return;
+     if(!x||!x.added.length||palette&&!x.placements.some(q=>paletteIds.has(q.part))||x.key===sourceKey||seen.has(x.key)||x.hullScore+1e-7<minimumHull||x.deficit.globalGain<p.minimumGlobalGain||x.deficit.nominalGlobalGain<p.minimumGlobalGain)return;
      const retained=source.modules.filter(m=>!x.removed.includes(m.id));
      if(JSON.stringify(x.modules.slice(0,retained.length))!==JSON.stringify(retained)||x.added.some(m=>sourceIds.has(m.id)))throw Error('Portfolio search altered retained seed dependency.');
      seen.add(x.key);rows.push({...x,gateReady:ready(x)});
@@ -1495,8 +1499,8 @@
    // Keep one explicitly diagnostic positive-gain design if no ready state
    // survives; only the independent CAD gate can ever choose a winner.
    if(!finalists.length)finalists.push(...selectPanelFrontier(rows,1));
-   stats.gateReady=valid.length;stats.viable=rows.length;stats.sourceRasterCache=advisor.cacheStats();
-   return {candidates:finalists.map(x=>({kind:'portfolio-mixed-support-skin',placements:x.placements,modules:x.modules,hullScore:x.hullScore,removedModules:x.removed,replacementModules:x.added.map(m=>m.id),branches:x.added,predictedIoUPercent:x.visual.summary.weightedIoUPercent,predictedFeatureIoUPercent:advisor.featureScore(x.visual),deficit:x.deficit,gateReady:x.gateReady,physicalFitCertified:false})),stats,policy:p,physicalFitCertified:false};
+   if(palette)stats.partsUsed=[...new Set(finalists.flatMap(x=>x.placements.filter(p=>paletteIds.has(p.part)).map(q=>q.part)))].sort();stats.gateReady=valid.length;stats.viable=rows.length;stats.sourceRasterCache=advisor.cacheStats();
+   return {candidates:finalists.map(x=>({kind:palette?'portfolio-expanded-palette':'portfolio-mixed-support-skin',placements:x.placements,modules:x.modules,hullScore:x.hullScore,removedModules:x.removed,replacementModules:x.added.map(m=>m.id),branches:x.added,predictedIoUPercent:x.visual.summary.weightedIoUPercent,predictedFeatureIoUPercent:advisor.featureScore(x.visual),deficit:x.deficit,gateReady:x.gateReady,physicalFitCertified:false})),stats,policy:p,physicalFitCertified:false};
  }
  function verifyMounted(target,base,c,verify){
    const {all,modules,graph,expected}=verifyModules(base,c),a=verify(all);

@@ -1576,6 +1576,111 @@
           10
         ]
       }
+    },
+    "32009": {
+      "modelId": "32009",
+      "matrix": [
+        0,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0
+      ],
+      "offset": [
+        -40,
+        0,
+        0
+      ],
+      "anchor": "straight arm anchor at CAD (0,0,-40); local X=-CAD Z, Y=CAD X, Z=-CAD Y",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32009.dat",
+      "sourceRootSha256": "aacf33974d07de7cddf19a803972f12c224e1a2a6fd10b59ed1213288ff65f4c",
+      "sourceBundleSha256": "50778602eb258f71d0c61e07192e5d173631e8cdb66a12e3b06ba5d77a12c1bb",
+      "boundsLdu": {
+        "center": [
+          40,
+          0,
+          -80
+        ],
+        "size": [
+          98,
+          20,
+          178
+        ]
+      }
+    },
+    "32140": {
+      "modelId": "32140",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "straight arm starts at native origin; local X=CAD Z, Y=CAD X, Z=CAD Y",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32140.dat",
+      "sourceRootSha256": "5c9def4c5be03a5be161a060cd0a106cbb9bffef7117973181123c33f6200f4d",
+      "sourceBundleSha256": "562c38372303430feaccb99afcd9311991cecc524439de7298ba01c0614a4ce2",
+      "boundsLdu": {
+        "center": [
+          10,
+          0,
+          30
+        ],
+        "size": [
+          38,
+          20,
+          78
+        ]
+      }
+    },
+    "32348": {
+      "modelId": "32348",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "straight arm starts at native origin; local X=CAD Z, Y=CAD X, Z=CAD Y",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32348.dat",
+      "sourceRootSha256": "e3bfd1bb85696b7079974511b3b7ad1c686cd90e6dc7abec9281b5e1c7abb981",
+      "sourceBundleSha256": "013c6114bd294263fba7ffc35642080a4a24be0ee618160e7dafa1c80fc2bd2c",
+      "boundsLdu": {
+        "center": [
+          23.954502750000003,
+          0,
+          47.95473
+        ],
+        "size": [
+          65.9099145,
+          20,
+          113.90946
+        ]
+      }
     }
   }
 };if(typeof module==='object'&&module.exports)module.exports=data;else root.TechnicCadNativeParts=data;})(typeof globalThis!=='undefined'?globalThis:this);

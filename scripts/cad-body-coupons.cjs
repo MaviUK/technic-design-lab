@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),C=require('../connections'),B=require('../cad-bridge'),manifest=require('./ldraw-cad-body.json');
-const cases=[['71709',-2,-1,'32316',4],['15458',-4,-1,'40490',8],['64782',-4,-2,'40490',8],['11954',-3,0,'32523',2],['32271',1,0,'32523',2],['6629',1,0,'32523',2]];
+const cases=[['71709',-2,-1,'32316',4],['15458',-4,-1,'40490',8],['64782',-4,-2,'40490',8],['11954',-3,0,'32523',2],['32271',1,0,'32523',2],['6629',1,0,'32523',2],['32009',1,0,'32523',2],['32140',1,0,'32523',2],['32348',1,0,'32523',2]];
 const raw=(id,part,position)=>({id,part,position,axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'});
 function coupons(){
  return cases.map(([part,x,y,beam,span],i)=>{
@@ -10,6 +10,6 @@ function coupons(){
   return {part,placements};
  });
 }
-// Six independent coupons, intentionally spaced apart; not a single assembly.
+// Nine independent coupons, intentionally spaced apart; not a single assembly.
 function fixture(){const x=coupons();assert.deepEqual(x.map(c=>c.part),manifest.models);return {id:'body-coupons',frontEnd:'left',placements:x.flatMap(c=>c.placements)};}
 module.exports={coupons,fixture};

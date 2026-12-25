@@ -58,6 +58,7 @@ jobs:
           node cad-package-portfolio.test.cjs
           node cad-portfolio-optimisation.test.cjs
           node cad-wheel-arch.test.cjs
+          node cad-palette.test.cjs
           node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs"
       - name: Prepare official LeoCAD v26.09 and exact LDraw archive
         env:
@@ -97,7 +98,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cad-evidence"
           cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
           sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
-      - name: Verify six added part maps, source ports and envelope coverage
+      - name: Verify nine added part maps, source ports and envelope coverage
         if: matrix.suite == 'feedback'
         run: |
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-body.json --output "$RUNNER_TEMP/cad-body-source"
@@ -124,4 +125,27 @@ jobs:
           name: synthetic-cad-evidence-${{ matrix.suite }}
           path: ${{ runner.temp }}/cad-evidence/
           if-no-files-found: warn
+          retention-days: 7
+  palette-candidates:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test and discover official panel candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/test-discover-cad-palette.py
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
+          python3 scripts/discover-cad-palette.py --archive "$RUNNER_TEMP/complete.zip" --output "$RUNNER_TEMP/palette"
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest "$RUNNER_TEMP/palette/bundle-manifest.json" --output "$RUNNER_TEMP/palette/bundles"
+          node scripts/scan-cad-palette.cjs "$RUNNER_TEMP/palette"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: official-palette-candidate-queue
+          path: ${{ runner.temp }}/palette/
+          if-no-files-found: error
           retention-days: 7

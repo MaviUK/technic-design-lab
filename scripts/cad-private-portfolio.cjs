@@ -53,6 +53,11 @@ function run(file,width,height,mode,bundleDir,out,search=false){
    repairBest=repairRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
   report.search={basis:Source.BASIS,familyId:family.id,startId:start.id,mixed:{stats:mixed.stats,results:mixedRows,diagnosticId:mixedBest?.design.id??null},arch:{plan:archPlan.report,before,stats:repairs.stats,results:repairRows,diagnosticId:repairBest?.design.id??null},physicalFitCertified:false};
   finalScore=repairBest?.sourceIoUPercent??mixedBest?.sourceIoUPercent??finalScore;finalParts=repairBest?.design.placements.length??mixedBest?.design.placements.length??finalParts;
+  const paletteParent=repairBest?.design??seed,paletteGuide=Source.guide(reference,paletteParent,meshes,features),paletteBefore=arch.assess(paletteGuide.assess(paletteParent.placements)),
+   palette=ME.cadPortfolioPalette(mechanical,family,paletteParent,paletteGuide,mapped),paletteRows=diagnose(paletteParent,palette.designs,paletteGuide,(d,v)=>Arch.preserve(paletteBefore,arch.assess(v))),
+   paletteBest=paletteRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
+  report.search.palette={parentId:paletteParent.id,stats:palette.stats,results:paletteRows,diagnosticId:paletteBest?.design.id??null,physicalFitCertified:false};
+  finalScore=paletteBest?.sourceIoUPercent??finalScore;finalParts=paletteBest?.design.placements.length??finalParts;
  }
  fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'portfolio.json'),JSON.stringify(report,null,2),{flag:'wx'});
  console.log(JSON.stringify({basis:report.basis,families:portfolio.families.length,checkpoints:rows.reduce((n,r)=>n+r.results.length,0),bestSourceIoUPercent:best?.actual.weightedIoUPercent??null,parts:best?.parts??null,measuredArchSectors:arch.manifest.filter(s=>s.status==='measured-arch-sector').length,...(search?{finalDiagnosticSourceIoUPercent:finalScore,finalDiagnosticParts:finalParts}:{}),physicalFitCertified:false}));

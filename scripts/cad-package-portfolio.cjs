@@ -80,6 +80,28 @@ function select(reference,portfolio,results,features,originalPackageId){
    if(final+1e-7<initial)throw Error('Portfolio incumbent regressed.');
    return {schema:'technic-portfolio-optimisation-v1',referenceHash:signature(reference),parentId:original.parent.id,preferredId:winner.design.id,improved:winner.design.id!==original.parent.id,initialIoUPercent:initial,finalIoUPercent:final,lanes:rows,comparisons,physicalFitCertified:false,completedVehicle:false};
  }
+// The expanded palette is exploratory until the same fixed-frame independent
+// global, feature, chassis and arch protections accept a complete assembly.
+const paletteIds=new Set(['32009','32140','32348']);
+function choosePalette(reference,family,parent,parentEvidence,designs,results,features,before,after){
+ if(!Array.isArray(after)||after.length!==designs.length||new Set(after.map(a=>a.id)).size!==after.length||designs.some(d=>d.familyId!==family.id||d.parentId!==parent.id||d.revisionKind!=='portfolio-expanded-palette'||d.physicalFitCertified!==false||d.moduleCount!==d.bodyModules.length||d.moduleCount>18||d.placements.length>parent.placements.length+20||!d.placements.some(p=>paletteIds.has(p.part))))throw Error('Expanded palette candidate identity changed.');
+ for(const d of designs){
+   const retained=parent.bodyModules.filter(m=>!d.removedModules.includes(m.id));
+   assert.deepEqual(d.bodyModules.slice(0,retained.length),retained,'Expanded palette changed retained modules.');
+   assert.deepEqual(d.placements,[...family.designs[0].placements,...d.bodyModules.flatMap(m=>m.added)],'Expanded palette assembly/module membership changed.');
+   assert(d.bodyModules.slice(retained.length).some(m=>m.added.some(p=>paletteIds.has(p.part))),'Expanded palette has no newly attached part.');
+
+ }
+ const chosen=F.chooseFeatureRevision(reference,family.designs[0],parent,parentEvidence,designs,results,features);
+ const candidates=chosen.candidates.map(c=>{
+   const m=after.find(q=>q.id===c.id);
+   if(!m||m.objHash!==c.objHash||m.basis!=='verified-leocad-fixed-arch-sectors-and-nominal')throw Error('Mismatched independent palette arch evidence.');
+   const a=V.decision(parentEvidence.actual,c.actual),n=V.decision(parentEvidence.nominal,c.nominal),arch=Arch.preserve(before,m.report),ok=c.status==='external-cad-feature-improved-revision'&&a.ok&&n.ok&&arch.ok;
+   return {...c,archPreservation:arch,status:ok?'external-cad-palette-improved-revision':'withheld',reason:ok?null:c.reason||a.reason||n.reason||arch.reason};
+ });
+ const winner=candidates.filter(c=>c.status==='external-cad-palette-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {...chosen,schema:'technic-cad-palette-choice-v1',preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false};
+}
 function prepare(out){
  fs.mkdirSync(out,{recursive:true});
  for(const type of types){
@@ -128,6 +150,7 @@ function run(input,out,sourceDir=null){
      prepared=F.unpack(reference),arch=Arch.prepare(prepared,fresh.mechanical.plan),
      actualVisual=d=>{const mesh=F.loadVerified(d,path.join(dir,d.id)),nominal=N.geometry({placements:d.placements,ground:d.ground});return {sourceMasks:prepared.frames.map(f=>F.project(mesh,f)),nominalMasks:prepared.frames.map(f=>N.raster(nominal,f,true))};},
      baseline=actualVisual(incumbent),before=arch.assess(baseline),focusPlan=arch.demand(fresh.mechanical.study.target,baseline);
+    let paletteParent=incumbent,paletteEvidence=incumbentEvidence;
     let report={schema:'technic-cad-portfolio-arch-report-v1',parentId:incumbent.id,initialIoUPercent:incumbentEvidence.actual.weightedIoUPercent,finalIoUPercent:incumbentEvidence.actual.weightedIoUPercent,plan:focusPlan.report,before,physicalFitCertified:false};
     if(focusPlan.report.targets.length){
      const guide=Source.guide(reference,incumbent,meshes,fresh.features,Features.focus(incumbentEvidence.features.actual)),
@@ -135,15 +158,27 @@ function run(input,out,sourceDir=null){
      for(const d of trial.designs){assert(B.audit(d.placements).complete&&d.hullScore+1e-7>=incumbent.hullScore&&d.placements.length<=incumbent.placements.length+28&&d.moduleCount<=17);assert.equal(d.arch.repairHash,focusPlan.report.repairHash);for(const id of d.arch.retained)assert.deepEqual(d.bodyModules.find(m=>m.id===id),incumbent.bodyModules.find(m=>m.id===id));}
      const verified=trial.designs.map(render),choice=F.chooseFeatureRevision(reference,family.designs[0],incumbent,incumbentEvidence,trial.designs,verified,fresh.features),measurements=trial.designs.map(d=>({id:d.id,parentId:incumbent.id,repairHash:focusPlan.report.repairHash,targetIds:d.arch.targetIds,basis:'verified-leocad-fixed-arch-sectors-and-nominal',after:arch.assess(actualVisual(d))})),
       accepted=Arch.select(choice,trial.designs,measurements,focusPlan.report,before);
+     if(accepted.improved){paletteParent=trial.designs.find(d=>d.id===accepted.preferredId);paletteEvidence=verified.find(r=>r.id===accepted.preferredId);}
      report={...report,search:trial.stats,comparison:accepted,finalIoUPercent:accepted.improved?verified.find(r=>r.id===accepted.preferredId).actual.weightedIoUPercent:report.initialIoUPercent};
     }else report.reason='No measurable unresolved arch sectors.';
     assert(report.finalIoUPercent>=report.initialIoUPercent);
     fs.writeFileSync(path.join(dir,'arch-compensation.json'),JSON.stringify(report,null,2)+'\n');
     console.log(JSON.stringify({type,phase:'portfolio-arch',parentId:report.parentId,initialIoUPercent:report.initialIoUPercent,finalIoUPercent:report.finalIoUPercent,preferredId:report.comparison?.preferredId??report.parentId,targets:focusPlan.report.targets.map(t=>({id:t.id,stations:t.stations.length})),candidates:report.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,reason:c.reason,status:c.status,arch:c.archDecision}))}));
+    // Compete only after the prior arch choice, protecting its measured sectors.
+    const paletteBefore=arch.assess(actualVisual(paletteParent)),
+     paletteGuide=Source.guide(reference,paletteParent,meshes,fresh.features,Features.focus(paletteEvidence.features.actual)),
+     palette=ME.cadPortfolioPalette(fresh.mechanical,family,paletteParent,paletteGuide,mapped),
+     paletteResults=palette.designs.map(render),
+     paletteAfter=palette.designs.map((d,i)=>({id:d.id,objHash:paletteResults[i].objHash,basis:'verified-leocad-fixed-arch-sectors-and-nominal',report:arch.assess(actualVisual(d))})),
+     paletteChoice=choosePalette(reference,family,paletteParent,paletteEvidence,palette.designs,paletteResults,fresh.features,paletteBefore,paletteAfter),
+     finalScore=paletteChoice.improved?paletteResults.find(r=>r.id===paletteChoice.preferredId).actual.weightedIoUPercent:paletteEvidence.actual.weightedIoUPercent;
+    assert(finalScore>=paletteEvidence.actual.weightedIoUPercent);
+    fs.writeFileSync(path.join(dir,'palette.json'),JSON.stringify({before:paletteBefore,after:paletteAfter,choice:paletteChoice,search:palette.stats,initialIoUPercent:paletteEvidence.actual.weightedIoUPercent,finalIoUPercent:finalScore,physicalFitCertified:false},null,2)+'\n');
+    console.log(JSON.stringify({type,phase:'expanded-palette',parentId:paletteParent.id,preferredId:paletteChoice.preferredId,initialIoUPercent:paletteEvidence.actual.weightedIoUPercent,finalIoUPercent:finalScore,partsUsed:palette.stats.partsUsed,candidates:paletteChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
    }
   }else fs.writeFileSync(path.join(dir,'optimisation.json'),JSON.stringify({reason:'Pinned source triangles not supplied.',physicalFitCertified:false},null,2)+'\n');
 
  }
 }
 if(require.main===module){const [mode,input,out,sourceDir]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out,sourceDir);else throw Error('Usage: cad-package-portfolio.cjs prepare <inputs> | run <inputs> <evidence> [pinned-source-dir]');}
-module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,optimisationPolicy,prepare,run};
+module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,optimisationPolicy,prepare,run};

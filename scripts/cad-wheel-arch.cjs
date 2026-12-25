@@ -77,8 +77,8 @@ function prepare(prepared,plan){
  }
  return {specHash,manifest,measure,assess,demand,policy,scope};
 }
-function decision(before,after,ids){
- if(!Array.isArray(before?.sectors)||!Array.isArray(after?.sectors)||new Set(before.sectors.map(s=>s.id)).size!==before.sectors.length||JSON.stringify(before.sectors.map(s=>s.id))!==JSON.stringify(after.sectors.map(s=>s.id))||before?.specHash!==after?.specHash||!Array.isArray(ids)||!ids.length||ids.length>policy.maxTargets||new Set(ids).size!==ids.length||ids.some(id=>!before.sectors.some(s=>s.id===id&&s.source&&s.nominal)))throw Error('Invalid fixed arch evidence.');
+function decision(before,after,ids,allowEmpty=false){
+ if(!Array.isArray(before?.sectors)||!Array.isArray(after?.sectors)||new Set(before.sectors.map(s=>s.id)).size!==before.sectors.length||JSON.stringify(before.sectors.map(s=>s.id))!==JSON.stringify(after.sectors.map(s=>s.id))||before?.specHash!==after?.specHash||!Array.isArray(ids)||!allowEmpty&&!ids.length||ids.length>policy.maxTargets||new Set(ids).size!==ids.length||ids.some(id=>!before.sectors.some(s=>s.id===id&&s.source&&s.nominal)))throw Error('Invalid fixed arch evidence.');
  const windows=[],reasons=[];
  for(const old of before.sectors){
    if(!old.source||!old.nominal)continue;
@@ -95,6 +95,7 @@ function decision(before,after,ids){
  const focused=windows.filter(w=>w.targeted);
  return {ok:reasons.length===0&&focused.length===ids.length,minimumGain:focused.length?Math.min(...focused.flatMap(w=>[w.source,w.nominal])):null,windows,reason:reasons[0]??null,physicalFitCertified:false};
 }
+function preserve(before,after){return decision(before,after,[],true);}
 function select(choice,designs,measurements,report,before){
  if(!Array.isArray(designs)||!Array.isArray(measurements)||designs.length!==choice.candidates.length||measurements.length!==designs.length||new Set(measurements.map(m=>m.id)).size!==measurements.length||report.schema!=='technic-arch-compensation-v1'||before.specHash!==report.specHash)throw Error('Invalid arch selection evidence.');
  const allowed=report.targets.map(t=>t.id),candidates=choice.candidates.map(c=>{
@@ -106,4 +107,4 @@ function select(choice,designs,measurements,report,before){
  const winner=candidates.filter(c=>c.status==='external-cad-arch-improved-revision').sort((a,b)=>Number(b.archDecision.windows.filter(w=>w.targeted).length)-Number(a.archDecision.windows.filter(w=>w.targeted).length)||b.archDecision.minimumGain-a.archDecision.minimumGain||b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.id.localeCompare(b.id))[0];
  return {...choice,schema:'technic-cad-arch-choice-v1',preferredId:winner?.id??choice.parentId,improved:!!winner,candidates,physicalFitCertified:false};
 }
-module.exports={prepare,decision,select,policy,scope};
+module.exports={prepare,decision,preserve,select,policy,scope};
