@@ -6,7 +6,7 @@ self.onmessage=async({data})=>{
    let meshes=null;
    self.postMessage({type:'progress',message:'Checking fixed public LDraw source assets…'});
    try{meshes=await self.TechnicBrowserNativeAssets.load();}catch(e){self.postMessage({type:'progress',message:'Source assets unavailable; continuing with nominal geometry only.'});}
-   const result=await self.TechnicBrowserPortfolio.runOptimised(data,message=>self.postMessage({type:'progress',message}),meshes,result=>self.postMessage({type:'baseline',result}),result=>self.postMessage({type:'mixed-result',result}),result=>self.postMessage({type:'shaped-result',result}),result=>self.postMessage({type:'continuity-result',result}));
+   const result=await self.TechnicBrowserPortfolio.runOptimised(data,message=>self.postMessage({type:'progress',message}),meshes,result=>self.postMessage({type:'baseline',result}),result=>self.postMessage({type:'mixed-result',result}),result=>self.postMessage({type:'shaped-result',result}),result=>self.postMessage({type:'continuity-result',result}),result=>self.postMessage({type:'repair-result',result}));
    self.postMessage({type:'visual-result',result});
    result.accessCompetition=await self.TechnicPortfolioAccess.run(result,message=>self.postMessage({type:'progress',message}));
    self.postMessage({type:'result',result});}

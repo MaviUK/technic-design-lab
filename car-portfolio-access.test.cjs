@@ -18,6 +18,9 @@ const assert=require('node:assert/strict'),N=require('./car-nine-view-evaluation
  repairCandidate.comparison={status:'local-access-improvement',parentId:leader.design.id,accessGate:c.parentGate};
  const repairResult={...result,candidates:[leader,repairCandidate,competitor],preferredSourceId:leader.design.id,accessRepair:{parentId:leader.design.id,accepted:[repairCandidate.design.id]}};
  const accessRepair=await API.run(repairResult);assert.equal(accessRepair.preferredAccessId,repairCandidate.design.id);assert.equal(accessRepair.lanes.length,3);assert(accessRepair.lanes.at(-1).repair);assert.equal(accessRepair.candidates.find(r=>r.id===repairCandidate.design.id).parentGate.residualChange,-5);
+ const refined=make('refined-independent',other,79.3,'refined-front'),second=make('second-independent',other,79.2,'mid');
+ const moved={...repairResult,candidates:[refined,second,leader,repairCandidate,competitor],preferredSourceId:refined.design.id};
+ assert.deepEqual(API.shortlist(moved),[{packageId:'refined-front',candidateId:refined.design.id,parentId:null},{packageId:'mid',candidateId:second.design.id,parentId:null},{packageId:'front',candidateId:repairCandidate.design.id,parentId:leader.design.id,repair:true}]);
  const rawLoss=structuredClone(p),candidateView=structuredClone(competitor);candidateView.sourceScore.views[0].rawIoUPercent=70;assert(!API.visualDecision(candidate,candidateView).ok);
  const orthLoss=structuredClone(competitor);orthLoss.score.orthogonalMeanIoUPercent=70;assert(!API.visualDecision(candidate,orthLoss).ok);
  const crossBasis=structuredClone(competitor);crossBasis.score.views[1].weight=0;assert(!API.visualDecision(candidate,crossBasis).ok);

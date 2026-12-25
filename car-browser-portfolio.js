@@ -18,7 +18,7 @@
    progress('Reconstructing the reviewed parametric target…');
    const target=T.reconstruct(plan,reconstruction),prepared=N.prepare(target,source),advisor=V.prepare(prepared),reference=referencePack(prepared),native=meshes?R.createRasters(prepared,meshes):null;
    progress('Testing symmetric multiview envelope refinement against the same fixed cameras…');
-   let hullRefinement;try{hullRefinement=MultiHull.refine(prepared,plan).report;}catch(e){hullRefinement={schema:MultiHull.schema,status:'withheld',reason:e.message,physicalFitCertified:false,calibrated:false};}
+   let hullStudy;try{hullStudy=MultiHull.refine(prepared,plan);}catch(e){hullStudy={report:{schema:MultiHull.schema,status:'withheld',reason:e.message,physicalFitCertified:false,calibrated:false},cells:null};}const hullRefinement=hullStudy.report;
    progress('Searching independent chassis packages and body checkpoints…');
    const study=P.generate(target,plan),mechanical=M.generate(study,plan),portfolio=M.cadPackagePortfolio(mechanical,id=>Object.hasOwn(Native.parts,id));
    const candidates=[],diagnostics=portfolio.diagnostics.slice(),all=portfolio.families.flatMap(f=>f.designs.map(d=>({family:f,design:d})));
@@ -38,7 +38,7 @@
    const sourceComplete=!!native&&candidates.length===all.length&&candidates.length>0&&candidates.every(c=>c.sourceScore!==null);
    const preferredSourceId=sourceComplete?candidates.filter(c=>c.score.valid&&c.sourceScore.valid).sort((a,b)=>b.sourceScore.weightedIoUPercent-a.sourceScore.weightedIoUPercent||a.design.id.localeCompare(b.design.id))[0]?.design.id??null:null;
    const result={schema:'technic-browser-portfolio-v1',sourceBasis:sourceComplete?R.BASIS:'unavailable',preferredSourceId,status:candidates.length?advisor.ready?'nominal-candidates':'provisional-candidates':'withheld',reference,hullRefinement,candidates,diagnostics,referenceEvidence:advisor.evidence,preferredNominalId:candidates.find(c=>c.score.valid)?.design.id??null,independentCADAccepted:false,physicalFitCertified:false,scope};
-   return {prepared,portfolio,mechanical,result};
+   return {prepared,portfolio,mechanical,result,hullStudy};
  }
  function run(input,progress,meshes){return runCore(input,progress,meshes).result;}
  // Independently recompute each proposed finalist, rather than trusting the
@@ -223,12 +223,80 @@
    result.preferredSourceId=result.candidates.filter(c=>c.score.valid&&c.sourceScore?.valid).sort((a,b)=>b.sourceScore.weightedIoUPercent-a.sourceScore.weightedIoUPercent||a.design.id.localeCompare(b.design.id))[0]?.design.id??null;
    return result;
  }
- async function runOptimised(input,progress=()=>{},meshes=null,onBaseline=()=>{},onMixed=()=>{},onShaped=()=>{},onContinuity=()=>{}){
+ // A distinct field hypothesis never inherits an incumbent's assembly identity.
+ const refinedPolicy=Object.freeze({maxFamilies:4,maxAccepted:1,minimumGlobalGain:.15,minimumFocusedGain:.25});
+ function refinedMechanicalGate(before,after){
+   const valid=m=>m?.physicalFitCertified===false&&Number.isInteger(m.bearingContacts)&&m.bearingContacts>=4&&Array.isArray(m.mounts)&&m.mounts.length===4&&m.mounts.every(q=>['front','rear'].includes(q.role)&&[-1,1].includes(q.sign)&&q.rimTyreSeated===true&&Array.isArray(q.offsetFromReferenceStuds)&&q.offsetFromReferenceStuds.length===3&&q.offsetFromReferenceStuds.every(Number.isFinite))&&new Set(m.mounts.map(q=>q.role+':'+q.sign)).size===4&&Array.isArray(m.consumedBays)&&m.consumedBays.every(q=>typeof q.id==='string'&&q.partIds?.length)&&Array.isArray(m.remainingZones);
+   if(!valid(before)||!valid(after))return {ok:false,reason:'Incomplete reviewed wheel and package evidence.'};
+   const length=m=>{const z=m.remainingZones.find(q=>q.id==='transmission');return z?.box?.max?.[0]-z?.box?.min?.[0];};
+   const a=length(before),b=length(after),loss=before.mounts.some(q=>{const r=after.mounts.find(x=>x.role===q.role&&x.sign===q.sign);return q.offsetFromReferenceStuds.some((n,i)=>Math.abs(r.offsetFromReferenceStuds[i])>Math.abs(n)+1e-7);});
+   const ok=Number.isFinite(a)&&Number.isFinite(b)&&a>=3&&b+1e-7>=a&&after.bearingContacts>=before.bearingContacts&&!loss&&before.consumedBays.every(q=>after.consumedBays.some(x=>x.id===q.id));
+   return {ok,reason:ok?null:'Alternative reduces bearing, axle alignment, consumed-bay or transmission corridor evidence.',beforeBearingContacts:before.bearingContacts,afterBearingContacts:after.bearingContacts,beforeTransmissionStuds:a,afterTransmissionStuds:b,physicalFitCertified:false};
+ }
+ function refinedAccessGate(before,after){
+   const valid=r=>r?.physicalFitCertified===false&&r.independentCADAccepted===false&&r.report?.staticValid&&r.report.nativeMapped&&Number.isInteger(r.report.stats?.residualParts)&&r.report.stats.residualParts>=0&&Number.isInteger(r.report.partCount)&&r.report.partCount>0&&r.report.partCount===r.placements?.length&&r.report.stats.residualParts<=r.report.partCount&&/^[a-f0-9]{64}$/.test(r.placementHash)&&r.report.designHash===r.placementHash;
+   if(!valid(before)||!valid(after))return {ok:false,reason:'Incomplete exact nominal assembly-access evidence.'};
+   const a=before.report.stats.residualParts,b=after.report.stats.residualParts,ok=b<=a;
+   return {ok,beforeResidualParts:a,afterResidualParts:b,reason:ok?null:'Alternative has more unresolved nominal placements.',scope:'Absolute unresolved counts of independently reviewed designs, not retained-part release.',physicalFitCertified:false};
+ }
+ function materialiseRefinedTarget(target,hullStudy){
+   const report=hullStudy?.report,p=report?.preferred,g=target.grid;
+   if(report?.schema!==MultiHull.schema||report.status!=='refined-estimate'||report.physicalFitCertified!==false||p?.physicalFitCertified!==false||p.grid?.pitchStuds!==T.PITCH||p.grid?.encoding!=='lsb-first-bitset-base64'||!['lo','hi','n'].every(k=>JSON.stringify(p.grid[k])===JSON.stringify(g[k])))throw Error('No qualifying exact shared-grid estimate.');
+   const t=T.restrict(target,hullStudy.cells);
+   if(t.occupied!==p.occupiedSamples||target.occupied-t.occupied!==p.removedSamples||!Number.isFinite(p.weightedGain)||p.weightedGain<MultiHull.policy.minWeightedGain||!Number.isFinite(p.obliqueGain)||p.obliqueGain<MultiHull.policy.minObliqueGain)throw Error('Refined field counts or gain evidence differ.');
+   const bytes=typeof Buffer!=='undefined'?Buffer.from(p.grid.bits,'base64'):Uint8Array.from(atob(p.grid.bits),c=>c.charCodeAt(0));
+   if(bytes.length!==Math.ceil(t.grid.cells.length/8)||t.grid.cells.some((v,i)=>v!==((bytes[i>>3]>>(i&7))&1)))throw Error('Refined field identity differs from exported evidence.');
+   return t;
+ }
+ async function refinedLane(context,plan,meshes,progress){
+   const {prepared,result,hullStudy}=context,summary={status:'withheld',comparedToId:null,accepted:[],trials:[],policy:refinedPolicy,independentCADAccepted:false,physicalFitCertified:false};result.refinedLane=summary;
+   if(hullStudy?.report?.status!=='refined-estimate'){summary.reason='No qualifying refined envelope; original designs retained.';return result;}
+   if(!meshes||result.sourceBasis!==R.BASIS||!result.preferredSourceId){summary.reason='Complete checked source and reliable reference views required.';return result;}
+   const leader=result.candidates.find(c=>c.design.id===result.preferredSourceId);summary.comparedToId=leader?.design.id??null;
+   if(!leader?.design.moduleCount){summary.reason='No complete ranked original body checkpoint.';return result;}
+   try{
+     const target=materialiseRefinedTarget(prepared.target,hullStudy),mapped=id=>Object.hasOwn(Native.parts,id),fieldHash=await X.digest(JSON.stringify(hullStudy.report.preferred.grid));
+     summary.fieldHash=fieldHash;summary.removedSamples=prepared.target.occupied-target.occupied;
+     const features=await X.prepareAsync(prepared,plan),arch=await Arch.prepareAsync(prepared,plan),continuity=await Continuity.prepareAsync(prepared,plan),guide=A.guidePrepared(prepared,leader.design,meshes,features,null,{referenceHash:await X.digest(JSON.stringify(result.reference)),designHash:await X.digest(JSON.stringify(leader.design))});
+     if(JSON.stringify(guide.summary)!==JSON.stringify(leader.sourceScore)||JSON.stringify(guide.nominalSummary)!==JSON.stringify(leader.score))throw Error('Original visual leader differs from exact fixed-frame guide.');
+     const before=guide.assess(leader.design.placements),archBefore=arch.assess(before),continuityBefore=continuity.assess(before),accessBefore=await Access.review(leader.design);
+     if(!accessBefore.report.staticValid||!accessBefore.report.nativeMapped)throw Error('Original leader access evidence unavailable.');
+     progress('Regenerating complete alternative packages on the refined estimated envelope…');
+     const study=P.generate(target,plan),mechanical=M.generate(study,plan),portfolio=M.cadPackagePortfolio(mechanical,mapped);summary.diagnostics=portfolio.diagnostics;
+     if(portfolio.families.length>refinedPolicy.maxFamilies)throw Error('Refined package budget exceeded.');
+     const qualified=[];summary.status='completed';
+     for(const family of portfolio.families){
+       const d=family.designs.slice().sort((a,b)=>b.moduleCount-a.moduleCount||a.id.localeCompare(b.id))[0],row={familyId:family.id,id:d?.id??null,ok:false};summary.trials.push(row);
+       try{
+         if(!d?.moduleCount||d.physicalFitCertified!==false||d.familyId!==family.id||d.frontEnd!==leader.design.frontEnd||d.ground!==leader.design.ground||d.moduleCount!==d.bodyModules?.length||!d.placements.every(p=>mapped(p.part))||!B.verifyRoundTrip(d.placements).unchanged)throw Error('No intact native full-body alternative.');
+         const ctx=M.cadPortfolioContext(mechanical,family,mapped),audit=Body.verifyMounted(ctx.target,ctx.base,{placements:d.placements,modules:d.bodyModules},ctx.verify);
+         if(audit.review.outsideHullVoxels!==0||!Number.isFinite(d.hullScore)||Math.abs(Body.hullScore(audit.review)-d.hullScore)>1e-7)throw Error('Alternative exact package or refined target audit differs.');
+         const mechanicalGate=refinedMechanicalGate(leader.family.mechanical,family.mechanical);row.mechanicalGate=mechanicalGate;if(!mechanicalGate.ok)throw Error(mechanicalGate.reason);
+         const measured=guide.assess(d.placements),focus=guide.focus.map(x=>x.id),decisions=[V.decision(guide.summary,measured.summary,refinedPolicy.minimumGlobalGain),V.decision(guide.nominalSummary,measured.nominalSummary,refinedPolicy.minimumGlobalGain),X.decision(guide.featureSummary,measured.features,focus),X.decision(guide.nominalFeatureSummary,measured.nominalFeatures,focus)];
+         row.gains=decisions.map(q=>q.gain);const deficits=Body.dualPanelDeficits(guide,measured);
+         if(decisions.some(q=>!q.ok)||!deficits.valid||!deficits.gateReady)throw Error(decisions.find(q=>!q.ok)?.reason??'Alternative failed repeated raw/feature gates.');
+         const archGate=Arch.preserve(archBefore,arch.assess(measured)),continuityGate=Continuity.preserve(continuityBefore,continuity.assess(measured));if(!archGate.ok||!continuityGate.ok)throw Error(archGate.reason??continuityGate.reason??'Alternative wheel-adjacent or exterior continuity loss.');
+         const design={...d,id:'refined-'+d.id,familyId:'refined-'+family.id,hullHypothesis:{schema:MultiHull.schema,fieldHash,removedSamples:summary.removedSamples,originalPackageId:family.packageId,estimated:true,physicalFitCertified:false}};
+         const accessGate=refinedAccessGate(accessBefore,await Access.review(design));row.accessGate=accessGate;if(!accessGate.ok)throw Error(accessGate.reason);
+         qualified.push({design,score:measured.nominalSummary,sourceScore:measured.summary,visuals:Visuals.pack(prepared.frames,measured.nominalMasks,measured.sourceMasks),label:family.packageId+' / '+family.kind+' / refined envelope hypothesis',family:{id:design.familyId,kind:family.kind,packageId:'refined-'+family.packageId,architecture:family.architecture,changes:family.changes,mechanical:family.mechanical},comparison:{status:'local-refined-hull-alternative',comparedToId:leader.design.id,fieldHash,focus,sourceGain:decisions[0].gain,nominalGain:decisions[1].gain,sourceFeatureGain:decisions[2].gain,nominalFeatureGain:decisions[3].gain,mechanicalGate,archGate,continuityGate,accessGate,independentCADAccepted:false,physicalFitCertified:false},physicalFitCertified:false});row.ok=true;row.id=design.id;
+       }catch(e){row.reason=e.message;}
+     }
+     qualified.sort((a,b)=>b.sourceScore.weightedIoUPercent-a.sourceScore.weightedIoUPercent||a.design.id.localeCompare(b.design.id));const best=qualified[0];
+     if(best){if(result.candidates.some(c=>c.design.id===best.design.id))throw Error('Alternative identity conflicts with original portfolio.');result.candidates.push(best);summary.accepted.push(best.design.id);}
+     else summary.reason='No refined package cleared every original fixed-view, mechanical and assembly-access gate; original candidates retained.';
+   }catch(e){summary.status='withheld';summary.reason=e.message;result.diagnostics.push({candidateId:leader.design.id,reason:'Refined envelope competition withheld: '+e.message});}
+   result.candidates.sort((a,b)=>Number(b.score.valid)-Number(a.score.valid)||(b.score.valid?b.score.weightedIoUPercent-a.score.weightedIoUPercent:0)||a.design.id.localeCompare(b.design.id));
+   result.preferredNominalId=result.candidates.find(c=>c.score.valid)?.design.id??null;
+   result.preferredSourceId=result.candidates.filter(c=>c.score.valid&&c.sourceScore?.valid).sort((a,b)=>b.sourceScore.weightedIoUPercent-a.sourceScore.weightedIoUPercent||a.design.id.localeCompare(b.design.id))[0]?.design.id??null;
+   return result;
+ }
+ async function runOptimised(input,progress=()=>{},meshes=null,onBaseline=()=>{},onMixed=()=>{},onShaped=()=>{},onContinuity=()=>{},onRepair=()=>{}){
    const context=runCore(input,progress,meshes);onBaseline(context.result);
    await optimise(context,input?.plan,meshes,progress);onMixed(context.result);
    await shapedSkin(context,input?.plan,meshes,progress);onShaped(context.result);
    await continuitySkin(context,input?.plan,meshes,progress);onContinuity(context.result);
-   return repairAccess(context,input?.plan,meshes,progress);
+   await repairAccess(context,input?.plan,meshes,progress);onRepair(context.result);
+   return refinedLane(context,input?.plan,meshes,progress);
  }
  // Deliberate download only, no photos, no automatic upload. A later local
  // independent worker can consume the exact unmodified placement/reference pair.
@@ -237,5 +305,5 @@
    const c=result.candidates.find(c=>c.design.id===id);if(!c||!B.verifyRoundTrip(c.design.placements).unchanged)throw Error('Select an intact candidate.');
    return {schema:'technic-private-cad-request-v1',reference:result.reference,design:c.design,nominal:c.score,...(c.sourceScore?{sourceDiagnostic:{basis:R.BASIS,summary:c.sourceScore}}:{}),family:c.family,...(c.comparison?{localOptimisation:c.comparison}:{}),independentCADAccepted:false,physicalFitCertified:false,scope};
  }
- return Object.freeze({run,runOptimised,optimisationPolicy,shapePolicy,verifyShapedIdentity,verifyContinuityIdentity,continuitySkin,referencePack,handoff,scope});
+ return Object.freeze({run,runOptimised,optimisationPolicy,shapePolicy,refinedPolicy,refinedMechanicalGate,refinedAccessGate,materialiseRefinedTarget,refinedLane,verifyShapedIdentity,verifyContinuityIdentity,continuitySkin,referencePack,handoff,scope});
 });

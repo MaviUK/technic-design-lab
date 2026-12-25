@@ -114,6 +114,39 @@
    for(let i=0;i<cells.length;i++){if(cells[i]>1)throw Error('Candidate field must be binary.');if(cells[i]){occupied++;if(!g.cells[i])outside++;}}
    return {occupiedSamples:occupied,outsideSamples:outside,retainedTargetPercent:round(100*(occupied-outside)/target.occupied),projections:project(target,{...g,cells}),physicalFitCertified:false};
  }
+ // Materialise a strictly conservative alternative field. Preserve the
+ // original measured constraints, coordinate grid and summary semantics;
+ // rebuild actual cross sections/surface counts rather than copying them.
+ function restrict(target,cells){
+   const base=target?.grid;
+   if(target?.schema!=='technic-vehicle-target-v1'||!target.summary||!base||!Array.isArray(base.n)||base.n.length!==3||!base.n.every(n=>Number.isSafeInteger(n)&&n>0)||!(base.cells instanceof Uint8Array)||!(cells instanceof Uint8Array)||cells.length!==base.cells.length||cells.length!==base.n.reduce((a,b)=>a*b,1)||cells.length>MAX_CELLS||!Array.isArray(base.lo)||!Array.isArray(base.hi)||base.lo.length!==3||base.hi.length!==3||!base.lo.every(Number.isInteger)||!base.hi.every((n,i)=>n===base.lo[i]+base.n[i])||base.lo[2]!==-base.hi[2])throw Error('Refined target must use the exact symmetric original grid.');
+   const [nx,ny,nz]=base.n,plane=ny*nz,g={lo:base.lo.slice(),hi:base.hi.slice(),n:base.n.slice(),cells:new Uint8Array(cells)},beforeSections=new Int32Array(nx),afterSections=new Int32Array(nx);
+   let occupied=0,original=0;
+   for(let i=0;i<cells.length;i++){
+     const v=cells[i],b=base.cells[i],z=i%nz,x=Math.floor(i/plane);
+     if(v>1||b>1||v>b||b!==base.cells[i+nz-1-2*z]||v!==cells[i+nz-1-2*z])throw Error('Refined target must be a symmetric binary subset.');
+     original+=b;occupied+=v;beforeSections[x]+=b;afterSections[x]+=v;
+   }
+   if(original!==target.occupied||occupied<=0||occupied>=original||occupied/original<.85||beforeSections.some((n,i)=>n&&afterSections[i]/n<.65))throw Error('Refined target exceeds conservative removal or longitudinal retention budget.');
+   // Whole-field connectivity, not a structural or part mating test.
+   const visited=new Uint8Array(cells.length),queue=new Int32Array(occupied);let head=0,tail=0;
+   const push=i=>{if(cells[i]&&!visited[i]){visited[i]=1;queue[tail++]=i;}};
+   push(cells.findIndex(Boolean));
+   while(head<tail){const i=queue[head++],x=Math.floor(i/plane),y=Math.floor(i/nz)%ny,z=i%nz;if(x>0)push(i-plane);if(x<nx-1)push(i+plane);if(y>0)push(i-nz);if(y<ny-1)push(i+nz);if(z>0)push(i-1);if(z<nz-1)push(i+1);}
+   if(tail!==occupied)throw Error('Refined target is not one connected estimated field.');
+   const sections=[];let surface=0;
+   for(let x=g.lo[0];x<g.hi[0];x++){
+     let count=0,minY=Infinity,maxY=-Infinity,minZ=Infinity,maxZ=-Infinity;
+     for(let y=g.lo[1];y<g.hi[1];y++)for(let z=g.lo[2];z<g.hi[2];z++)if(at(g,x,y,z)){
+       count++;minY=Math.min(minY,y);maxY=Math.max(maxY,y);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);if(boundary(g,x,y,z))surface++;
+     }
+     sections.push({x:centre(x),samples:count,bottomStuds:count?round(minY*PITCH):null,topStuds:count?round((maxY+1)*PITCH):null,widthStuds:count?round((maxZ-minZ+1)*PITCH):null});
+   }
+   const result={...target,grid:g,sections,occupied,surface,physicalFitCertified:false,estimatedHypothesis:'symmetric-restricted-multiview'};
+   const closure=project(result,g),warnings=[...(target.summary.warnings??[]),'Alternative restricted silhouette envelope; no actual surface, calibrated depth or physical fit evidence.'];
+   result.summary={...target.summary,occupiedEnvelopeSamples:occupied,surfaceSamples:surface,closure,warnings,emptyLongitudinalSections:sections.filter(s=>!s.samples).length,estimatedHypothesis:result.estimatedHypothesis,originalEnvelopeSamples:original,removedEnvelopeSamples:original-occupied,physicalFitCertified:false};
+   return result;
+ }
  function evaluate(target,layout){
    if(target?.schema!=='technic-vehicle-target-v1'||layout?.schema!=='technic-car-scale-layout-v1'||layout.dimensions?.lengthStuds!==target.dimensions.lengthStuds||layout.dimensions?.overallWidthStuds!==target.dimensions.widthStuds||layout.dimensions?.heightStuds!==target.dimensions.heightStuds||!Array.isArray(layout.placements)||layout.placements.length>500)throw Error('Candidate must share the target scale and nominal placement limit.');
    const ground=layout.mount?.groundPlaneStuds??0;
@@ -161,5 +194,5 @@
    }
    return {colour:[.61,.35,.93],lines};
  }
- return Object.freeze({reconstruct:reconstruction,evaluate,compareField,guides,PITCH});
+ return Object.freeze({reconstruct:reconstruction,restrict,evaluate,compareField,guides,PITCH});
 });

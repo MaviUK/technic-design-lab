@@ -86,6 +86,10 @@ assert(repair&&repair.physicalFitCertified===false&&repair.independentCADAccepte
 assert(['completed','not-needed'].includes(repair.status),repair.reason);
 const repaired=r.candidates.filter(c=>c.comparison?.status==='local-access-improvement');assert.deepEqual(repaired.map(c=>c.design.id).sort(),repair.accepted.slice().sort());
 for(const c of repaired){assert(c.comparison.accessGate.ok&&c.comparison.accessGate.residualChange<0&&c.comparison.accessGate.releasedRetainedIds.length);assert.equal(c.design.parentId,repair.parentId);assert.equal(c.design.physicalFitCertified,false);}
+const repairStage=messages.find(m=>m.type==='repair-result')?.result;assert(repairStage&&!repairStage.refinedLane);for(const c of repairStage.candidates)assert.deepEqual(r.candidates.find(x=>x.design.id===c.design.id),c);
+assert(r.refinedLane&&r.refinedLane.physicalFitCertified===false&&r.refinedLane.independentCADAccepted===false);assert(r.refinedLane.accepted.length<=API.refinedPolicy.maxAccepted);
+if(r.hullRefinement.status!=='refined-estimate')assert.equal(r.refinedLane.status,'withheld');
+for(const c of r.candidates.filter(c=>c.comparison?.status==='local-refined-hull-alternative')){assert(r.refinedLane.accepted.includes(c.design.id));assert(c.comparison.mechanicalGate.ok&&c.comparison.archGate.ok&&c.comparison.continuityGate.ok&&c.comparison.accessGate.ok);assert(c.design.id.startsWith('refined-')&&c.design.hullHypothesis.fieldHash===r.refinedLane.fieldHash);}
 const visualStage=messages.find(m=>m.type==='visual-result')?.result,accessCompetition=r.accessCompetition,accessAPI=require('./car-portfolio-access'),rigid=require('./scripts/cad-rigid-sequence.cjs');
 assert(visualStage);assert(!visualStage.accessCompetition);assert.deepEqual(r.candidates,visualStage.candidates);
 assert.equal(accessCompetition.schema,accessAPI.schema);assert.equal(accessCompetition.independentCADAccepted,false);assert.equal(accessCompetition.physicalFitCertified,false);
