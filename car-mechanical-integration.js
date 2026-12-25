@@ -363,6 +363,14 @@
    const revised=Body.mountMudguards(ctx.target,ctx.reserved,ctx.base,ctx.verify,{placements:v.placements,modules:parent.bodyModules},advisor,canUse);
    return {designs:revised.candidates.map((q,i)=>({id:family.id+'-mudguard-'+i,familyId:family.id,parentId:parent.id,revisionKind:q.kind,removedModules:q.removedModules,replacementModules:q.replacementModules,mudguard:q.mudguard,frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),bodyPartIds:[...new Set(q.modules.flatMap(m=>m.mirrorPartId?[m.partId,m.mirrorPartId]:[m.partId]))].sort(),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,predictedFeatureIoUPercent:q.predictedFeatureIoUPercent,predictedDeficits:q.deficit,sourceGateReady:q.gateReady,physicalFitCertified:false})),stats:revised.stats,policy:revised.policy};
  }
+ function cadPortfolioContinuity(mechanical,family,parent,advisor,focusPlan,canUse){
+   const ctx=cadPortfolioContext(mechanical,family,canUse);
+   if(parent.familyId!==family.id||parent.frontEnd!==ctx.target.frontEnd||parent.ground!==0||parent.physicalFitCertified!==false||!Array.isArray(parent.bodyModules)||parent.bodyModules.length!==parent.moduleCount||focusPlan.report.schema!=='technic-continuity-demand-v1')throw Error('Invalid continuity portfolio parent.');
+   const v=Body.verifyMounted(ctx.target,ctx.base,{placements:parent.placements,modules:parent.bodyModules},ctx.verify);
+   if(v.review.outsideHullVoxels!==0||Body.hullScore(v.review)!==parent.hullScore)throw Error('Continuity parent hull changed.');
+   const revised=Body.continuityRepair(ctx.target,ctx.reserved,ctx.base,ctx.verify,{placements:v.placements,modules:parent.bodyModules},advisor,focusPlan,canUse);
+   return {designs:revised.candidates.map((q,i)=>({id:family.id+'-continuity-'+i,familyId:family.id,parentId:parent.id,revisionKind:q.kind,removedModules:q.removedModules,replacementModules:q.replacementModules,continuity:q.continuity,frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),bodyPartIds:[...new Set(q.modules.flatMap(m=>m.mirrorPartId?[m.partId,m.mirrorPartId]:[m.partId]))].sort(),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,predictedFeatureIoUPercent:q.predictedFeatureIoUPercent,predictedDeficits:q.deficit,physicalFitCertified:false})),stats:revised.stats,policy:revised.policy};
+ }
  function cadPortfolioSegmentedArches(mechanical,family,parent,advisor,focusPlan,canUse){
    const ctx=cadPortfolioContext(mechanical,family,canUse);
    if(parent.familyId!==family.id||parent.frontEnd!==ctx.target.frontEnd||parent.ground!==0||parent.physicalFitCertified!==false||!Array.isArray(parent.bodyModules)||parent.bodyModules.length!==parent.moduleCount||focusPlan.report.schema!=='technic-arch-segment-demand-v1')throw Error('Invalid segmented arch portfolio parent.');
@@ -478,5 +486,5 @@
    const result=attempt(mechanical.study,mechanical.plan,source.pkg,config);if(!result?.report.ok)return null;
    const r=result.report;return {...source,config:clone(config),mountedPlacements:r.placements,placements:r.placements,body:null,summary:{...source.summary,config:clone(config),mounts:r.mounts,consumedBays:r.consumedBays,reallocatedBays:r.reallocatedBays,parts:r.placements.length}};
  }
- return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,cadPanelSearch,cadLocalRepair,cadCoordinatedRepair,cadConflictReplan,cadFeatureCompensation,cadJointFeatureCompensation,cadPackagePortfolio,cadPortfolioOptimise,cadPortfolioPalette,cadPortfolioShapedSkin,cadPortfolioHandedSkin,cadPortfolioPanelCarriers,cadPortfolioMudguards,cadPortfolioSegmentedArches,cadPortfolioArchCompensation,cadPortfolioContext,portfolioPolicy,makeWheelStack:wheelStack,alternateMounted,policy,scope});
+ return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,cadPanelSearch,cadLocalRepair,cadCoordinatedRepair,cadConflictReplan,cadFeatureCompensation,cadJointFeatureCompensation,cadPackagePortfolio,cadPortfolioOptimise,cadPortfolioPalette,cadPortfolioShapedSkin,cadPortfolioHandedSkin,cadPortfolioPanelCarriers,cadPortfolioContinuity,cadPortfolioMudguards,cadPortfolioSegmentedArches,cadPortfolioArchCompensation,cadPortfolioContext,portfolioPolicy,makeWheelStack:wheelStack,alternateMounted,policy,scope});
 });

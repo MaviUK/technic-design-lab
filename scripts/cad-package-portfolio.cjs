@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Synthetic-only multi-package comparison. Every family is regenerated and
 // audited against its own complete package before any external CAD scoring.
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ME=require('../car-mechanical-integration'),F=require('./cad-fixed-frame.cjs'),Features=require('./cad-feature-feedback.cjs'),V=require('../car-visual-feedback'),B=require('../cad-bridge'),N=require('../car-nine-view-evaluation'),W=require('./leocad-worker.cjs'),Source=require('./cad-source-guide.cjs'),Arch=require('./cad-wheel-arch.cjs'),fixture=require('./cad-portfolio-fixture.cjs'),{syntheticPrepared}=require('./cad-feedback-benchmark.cjs');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ME=require('../car-mechanical-integration'),F=require('./cad-fixed-frame.cjs'),Features=require('./cad-feature-feedback.cjs'),V=require('../car-visual-feedback'),B=require('../cad-bridge'),N=require('../car-nine-view-evaluation'),W=require('./leocad-worker.cjs'),Source=require('./cad-source-guide.cjs'),Arch=require('./cad-wheel-arch.cjs'),Continuity=require('./cad-continuity.cjs'),fixture=require('./cad-portfolio-fixture.cjs'),{syntheticPrepared}=require('./cad-feedback-benchmark.cjs');
 const types=['coupe','pickup','estate'],mapped=id=>!!require('../cad-native-parts').parts[id],signature=(p)=>F.hash(JSON.stringify(p));
 function context(type){
  if(!types.includes(type))throw Error('Unknown synthetic portfolio family.');
@@ -208,6 +208,33 @@ function choosePanelCarriers(reference,family,parent,parentEvidence,designs,resu
  }),winner=candidates.filter(c=>c.status==='external-cad-panel-carrier-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
  return {...chosen,schema:'technic-cad-panel-carrier-choice-v1',preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false};
 }
+function chooseContinuity(reference,family,parent,parentEvidence,designs,results,features,before,after,focusPlan,ctx){
+ const Body=require('../car-coordinated-body'),policy=Body.continuityPolicy;
+ if(focusPlan.report.schema!=='technic-continuity-demand-v1'||!Array.isArray(after)||after.length!==designs.length||new Set(after.map(a=>a.id)).size!==after.length)throw Error('Continuity evidence membership changed.');
+ for(const d of designs){
+   if(d.familyId!==family.id||d.parentId!==parent.id||d.revisionKind!=='portfolio-continuity'||d.physicalFitCertified!==false||d.moduleCount!==d.bodyModules?.length||d.moduleCount>policy.maxModules||d.placements.length>parent.placements.length+policy.maxExtraParts||!Array.isArray(d.removedModules)||d.removedModules.length>policy.maxCut||!Array.isArray(d.replacementModules))throw Error('Continuity candidate identity changed.');
+   const retained=parent.bodyModules.filter(x=>!d.removedModules.includes(x.id)),fresh=d.bodyModules.slice(retained.length);
+   assert.deepEqual(d.bodyModules.slice(0,retained.length),retained,'Continuity retained modules changed.');
+   assert.deepEqual(d.placements,[...family.designs[0].placements,...d.bodyModules.flatMap(x=>x.added)],'Continuity assembly membership changed.');
+   assert.deepEqual(fresh.map(m=>m.id),d.replacementModules);
+   if(new Set(d.removedModules).size!==d.removedModules.length||d.removedModules.some(id=>!parent.bodyModules.some(q=>q.id===id))||fresh.some(m=>parent.bodyModules.some(q=>q.id===m.id)))throw Error('Continuity target or new module identity changed.');
+   const verified=Body.verifyMounted(ctx.target,ctx.base,{placements:d.placements,modules:d.bodyModules},ctx.verify);
+   if(verified.review.outsideHullVoxels!==0||Body.hullScore(verified.review)!==d.hullScore)throw Error('Continuity hull evidence changed.');
+   const target=focusPlan.report.targets.find(t=>t.id===d.continuity?.targetId);
+   if(!target||d.continuity.repairHash!==focusPlan.report.repairHash)throw Error('Continuity fixed target identity changed.');
+   const witness=Body.continuityWitness(d.bodyModules,target,fresh.map(m=>m.id));
+   if(witness.length<2)throw Error('Continuity has no two freshly mounted opposite-half witnesses.');
+   assert.deepEqual(d.continuity.witness,witness,'Continuity physical footprint witness changed.');
+   assert.deepEqual(d.bodyPartIds,[...new Set(d.bodyModules.flatMap(m=>m.mirrorPartId?[m.partId,m.mirrorPartId]:[m.partId]))].sort(),'Continuity real-part inventory changed.');
+ }
+ const chosen=F.chooseFeatureRevision(reference,family.designs[0],parent,parentEvidence,designs,results,features),candidates=chosen.candidates.map(c=>{
+   const d=designs.find(x=>x.id===c.id),m=after.find(q=>q.id===c.id);
+   if(!m||m.objHash!==c.objHash||m.basis!=='verified-leocad-fixed-continuity-arch-and-nominal')throw Error('Mismatched independent continuity evidence.');
+   const a=V.decision(parentEvidence.actual,c.actual),n=V.decision(parentEvidence.nominal,c.nominal),arch=Arch.preserve(before.arch,m.report.arch),continuity=Continuity.decision(before.continuity,m.report.continuity,[d.continuity.targetId]),ok=c.status==='external-cad-feature-improved-revision'&&a.ok&&n.ok&&arch.ok&&continuity.ok;
+   return {...c,archDecision:arch,continuityDecision:continuity,status:ok?'external-cad-continuity-improved-revision':'withheld',reason:ok?null:c.reason||a.reason||n.reason||arch.reason||continuity.reason};
+ }),winner=candidates.filter(c=>c.status==='external-cad-continuity-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {...chosen,schema:'technic-cad-continuity-choice-v1',preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false};
+}
 function prepare(out){
  fs.mkdirSync(out,{recursive:true});
  for(const type of types){
@@ -328,6 +355,16 @@ function run(input,out,sourceDir=null){
     assert(carrierScore>=carrierEvidence.actual.weightedIoUPercent);
     fs.writeFileSync(path.join(dir,'panel-carrier.json'),JSON.stringify({before:carrierBefore,after:carrierAfter,choice:carrierChoice,search:carrier.stats,initialIoUPercent:carrierEvidence.actual.weightedIoUPercent,finalIoUPercent:carrierScore,physicalFitCertified:false},null,2)+'\n');
     console.log(JSON.stringify({type,phase:'panel-carrier',parentId:carrierParent.id,preferredId:carrierChoice.preferredId,initialIoUPercent:carrierEvidence.actual.weightedIoUPercent,finalIoUPercent:carrierScore,mounted:carrier.stats.mounted,candidates:carrierChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
+    const continuityParent=carrierChoice.improved?carrier.designs.find(d=>d.id===carrierChoice.preferredId):carrierParent,continuityEvidence=carrierChoice.improved?carrierResults.find(r=>r.id===continuityParent.id):carrierEvidence,
+     continuityMetric=Continuity.prepare(F.unpack(reference),fresh.mechanical.plan),continuityVisual=actualVisual(continuityParent),continuityBefore={arch:arch.assess(continuityVisual),continuity:continuityMetric.assess(continuityVisual)},continuityGuide=Source.guide(reference,continuityParent,meshes,fresh.features,Features.focus(continuityEvidence.features.actual)),
+     continuityPlan=continuityMetric.demand(fresh.mechanical.study.target,continuityGuide.assess(continuityParent.placements)),
+     continuity=ME.cadPortfolioContinuity(fresh.mechanical,family,continuityParent,continuityGuide,continuityPlan,mapped),continuityResults=continuity.designs.map(render),
+     continuityAfter=continuity.designs.map((d,i)=>{const v=actualVisual(d);return {id:d.id,objHash:continuityResults[i].objHash,basis:'verified-leocad-fixed-continuity-arch-and-nominal',report:{arch:arch.assess(v),continuity:continuityMetric.assess(v)}};}),
+     continuityChoice=chooseContinuity(reference,family,continuityParent,continuityEvidence,continuity.designs,continuityResults,fresh.features,continuityBefore,continuityAfter,continuityPlan,ME.cadPortfolioContext(fresh.mechanical,family,mapped)),
+     continuityScore=continuityChoice.improved?continuityResults.find(r=>r.id===continuityChoice.preferredId).actual.weightedIoUPercent:continuityEvidence.actual.weightedIoUPercent;
+    assert(continuityScore>=continuityEvidence.actual.weightedIoUPercent);
+    fs.writeFileSync(path.join(dir,'continuity.json'),JSON.stringify({before:continuityBefore,after:continuityAfter,choice:continuityChoice,search:continuity.stats,initialIoUPercent:continuityEvidence.actual.weightedIoUPercent,finalIoUPercent:continuityScore,physicalFitCertified:false},null,2)+'\n');
+    console.log(JSON.stringify({type,phase:'continuity',parentId:continuityParent.id,preferredId:continuityChoice.preferredId,initialIoUPercent:continuityEvidence.actual.weightedIoUPercent,finalIoUPercent:continuityScore,composed:continuity.stats.composed,candidates:continuityChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
 
    }
   }else fs.writeFileSync(path.join(dir,'optimisation.json'),JSON.stringify({reason:'Pinned source triangles not supplied.',physicalFitCertified:false},null,2)+'\n');
@@ -335,4 +372,4 @@ function run(input,out,sourceDir=null){
  }
 }
 if(require.main===module){const [mode,input,out,sourceDir]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out,sourceDir);else throw Error('Usage: cad-package-portfolio.cjs prepare <inputs> | run <inputs> <evidence> [pinned-source-dir]');}
-module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,chooseShapedSkin,chooseMudguards,mudguardArchDecision,chooseSegmentedArches,chooseHandedSkin,choosePanelCarriers,optimisationPolicy,prepare,run};
+module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,chooseShapedSkin,chooseMudguards,mudguardArchDecision,chooseSegmentedArches,chooseHandedSkin,choosePanelCarriers,chooseContinuity,optimisationPolicy,prepare,run};

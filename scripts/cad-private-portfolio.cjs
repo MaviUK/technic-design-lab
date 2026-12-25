@@ -84,6 +84,11 @@ function run(file,width,height,mode,bundleDir,out,search=false){
    carrierBest=carrierRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
   report.search.carrier={parentId:carrierParent.id,stats:carrier.stats,results:carrierRows,diagnosticId:carrierBest?.design.id??null,physicalFitCertified:false};
   finalScore=carrierBest?.sourceIoUPercent??finalScore;finalParts=carrierBest?.design.placements.length??finalParts;
+  const continuityParent=carrierBest?.design??carrierParent,continuityGuide=Source.guide(reference,continuityParent,meshes,features),continuityVisual=continuityGuide.assess(continuityParent.placements),continuityMetric=require('./cad-continuity.cjs').prepare(prepared,plan),continuityPlan=continuityMetric.demand(target,continuityVisual),continuityArch=arch.assess(continuityVisual),
+   continuity=ME.cadPortfolioContinuity(mechanical,family,continuityParent,continuityGuide,continuityPlan,mapped),continuityRows=diagnose(continuityParent,continuity.designs,continuityGuide,(d,v)=>{const a=Arch.preserve(continuityArch,arch.assess(v)),b=continuityPlan.check(continuityPlan.assess(v),d.continuity.targetId);return {ok:a.ok&&b.ok,arch:a,continuity:b};}),
+   continuityBest=continuityRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
+  report.search.continuity={parentId:continuityParent.id,stats:continuity.stats,results:continuityRows,diagnosticId:continuityBest?.design.id??null,physicalFitCertified:false};
+  finalScore=continuityBest?.sourceIoUPercent??finalScore;finalParts=continuityBest?.design.placements.length??finalParts;
 
 
  }
