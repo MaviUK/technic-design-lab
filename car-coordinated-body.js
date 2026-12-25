@@ -187,11 +187,11 @@
  function exact(validation,expected){
    return expected.every(e=>{const m=validation.mates.filter(q=>q.shaft===e.pin);return m.length===2&&m.every(q=>q.type==='pin-joint')&&m.some(q=>q.host===e.host&&q.port===e.hostPort)&&m.some(q=>q.host===e.component&&q.port===e.componentPort);});
  }
- function screening(target,pkg){
+ function screening(target,pkg,thinMudguards=false){
    const cache=new Map(),zones=pkg.zones.filter(z=>z.status==='reserved');
    return p=>{
      const key=signature(p);if(cache.has(key))return cache.get(key);
-     const cells=I.cells(p),ok=cells.every(c=>P.hullBox(target,c.box).inside&&!pkg.wheelReservations.some(w=>C.cellOverlap(c,w))&&!zones.some(z=>C.cellOverlap(c,{box:z.box})));
+     const cells=I.cells(p),ok=cells.every(c=>P.hullBox(target,c.box,thinMudguards&&mudguards.has(p.part)).inside&&!pkg.wheelReservations.some(w=>C.cellOverlap(c,w))&&!zones.some(z=>C.cellOverlap(c,{box:z.box})));
      if(cache.size<15000)cache.set(key,ok);return ok;
    };
  }
@@ -1440,6 +1440,170 @@
      });
    });
  }
+ // Search backwards from the real tyre and genuine skin bores, not forwards
+ // from arbitrary available panel stations. Each hypothesis is deliberately
+ // separate from a mounted module until all four contacts have been audited.
+ const mudguardMountPolicy=Object.freeze({maxPosesPerAxlePart:4,maxExtraParts:22,maxModules:23,maxCut:3,maxSupportSteps:2,maxSupportChoices:3,maxAudits:124,maxDesigns:3,minimumGlobalGain:.15});
+ function mudguardPoses(target,pkg,canUse=()=>true){
+   const clear=screening(target,pkg,true),wheels=pkg.wheelReservations.filter(w=>w.id.startsWith('installed-')&&w.radial&&w.radial.center[2]>0).sort((a,b)=>a.radial.center[0]-b.radial.center[0]),rows=[],poses=[];
+   for(const [i,w] of wheels.entries())for(const part of mudguards){
+     if(!canUse(part)||!canUse('2780'))continue;
+     const c=w.radial.center,r=w.radial.radius,half=(w.box.max[2]-w.box.min[2])/2,shape=C.place(raw('arch-template',part,[0,0,0],AXES[2],AXES[0])),opening=Math.min(...shape.def.skinRows.filter(q=>q[0]<=0&&q[2]>0).map(q=>q[1]/2)),
+       role=(target.frontEnd==='left'?i===0:i===wheels.length-1)?'front':'rear',stats={role,part,tested:0,clear:0,rejected:{hull:0,wheel:0,bay:0,hostPlane:0},nearMiss:null},options=[],centerX=Math.round(c[0]*2)/2;
+     if(!Number.isFinite(opening)||shape.ports.length!==2||!shape.ports.every(q=>isRound(q)&&axisOf(q.axis)===2))throw Error('Invalid mudguard geometry.');
+     // Multiple offsets test both the wheel crown and the projected shoulder.
+     // The whole concave solid (not a bounding rectangular block) must clear
+     // both the reference and installed wheel reservations and every bay.
+     for(const dx of [-.5,0,.5])for(let y=Math.ceil((c[1]+r-opening-1.5)*2)/2;y<=c[1]+r-opening+1.5+E;y+=.5)for(let z=Math.ceil((c[2]+half-1.5)*2)/2;z<=c[2]+half+2+E;z+=.5){
+       if(z<=0)continue;
+       const p=raw('planned-positive',part,[centerX+dx,y,z],AXES[2],AXES[0]),m=raw('planned-negative',part,reflect(p.position),mul(AXES[2],-1),mul(AXES[0],-1)),module={kind:'mirror',added:[p,m]};
+       if(!mudguardStation(module,pkg))continue;
+       stats.tested++;
+       const placed=module.added.map(C.place),cells=placed.flatMap(I.cells),failed={hull:0,wheel:0,bay:0};
+       for(const b of cells){
+         if(!P.hullBox(target,b.box,true).inside)failed.hull++;
+         if(pkg.wheelReservations.some(w=>C.cellOverlap(b,w)))failed.wheel++;
+         if(pkg.zones.some(z=>z.status==='reserved'&&C.cellOverlap(b,{box:z.box})))failed.bay++;
+       }
+       const cost=Object.values(failed).reduce((a,b)=>a+b,0);
+       if(cost){
+         for(const k of Object.keys(failed))if(failed[k])stats.rejected[k]++;
+         if(!stats.nearMiss||cost<stats.nearMiss.violations)stats.nearMiss={position:p.position,violations:cost,cells:failed};
+         continue;
+       }
+       if(!placed.every(clear))throw Error('Mudguard screening disagrees with rejection attribution.');
+       const contacts=module.added.flatMap(q=>C.place(q).ports.map(b=>({side:Math.sign(q.position[2]),index:b.index,center:sub(b.center,q.axis),axis:q.axis.slice()})));
+       // All four desired host centres are exact depth-one bore locations.
+       if(contacts.some(b=>b.center[2]*b.side<=0)){stats.rejected.hostPlane++;continue;}
+       stats.clear++;options.push({role,part,axle:c[0],wheelId:w.id,skins:module.added,contacts,opening,cost:round(Math.abs(dx)*2+Math.abs(y+opening-c[1]-r)+Math.abs(z-c[2]-half))});
+     }
+     options.sort((a,b)=>a.cost-b.cost||signature(a.skins[0]).localeCompare(signature(b.skins[0])));
+     rows.push(stats);poses.push(...options.slice(0,mudguardMountPolicy.maxPosesPerAxlePart));
+   }
+   return {poses,rows,physicalFitCertified:false};
+ }
+ function mudguardContacts(pose,placed,validation){
+   const used=new Set(validation.mates.map(m=>m.host+':'+m.port)),ports=placed.flatMap(p=>p.ports.filter(q=>isRound(q)&&!used.has(q.id)));
+   return pose.contacts.map(b=>({desired:b,host:ports.find(q=>eq(q.center,b.center)&&axisOf(q.axis)===axisOf(b.axis))??null}));
+ }
+ function mudguardModule(pose,placed,validation,id){
+   const matches=mudguardContacts(pose,placed,validation);
+   if(matches.some(x=>!x.host)||new Set(matches.map(x=>x.host.id)).size!==4)return null;
+   const skins=pose.skins.map((p,i)=>({...p,id:id+'-body-'+i})),expected=[],pins=[];
+   for(const [i,x] of matches.entries()){
+     const side=x.desired.side>0?0:1,pin=raw(id+'-pin-'+i,'2780',add(x.host.center,mul(x.desired.axis,.5)),AXES[2],AXES[0]);
+     pins.push(pin);expected.push({pin:pin.id,host:x.host.owner,hostPort:x.host.index,component:skins[side].id,componentPort:x.desired.index});
+   }
+   return {id,kind:'mirror',partId:pose.part,family:'curved-panel',added:[...skins,...pins],expected};
+ }
+ // Find an outgoing bore on an independently two-pin mounted support
+ // BEFORE constructing it. No blind surface-score search or invented port.
+ let cachedMountTemplates,cachedMountOffsets,cachedMountPalette,cachedMountPaletteOffsets;
+ const mountExitPorts=new WeakMap();
+ function mudguardSupportProposals(target,pose,placed,validation,canUse=()=>true){
+   cachedMountTemplates??=templateCatalog(true);
+   // Source-expanded angled supports have their own deliberately isolated lane.
+   cachedMountPalette??=templateCatalog(true,false,true);cachedMountPaletteOffsets??=templateCatalog(true,true,true);
+   cachedMountOffsets??=templateCatalog(true,true);
+   const missing=mudguardContacts(pose,placed,validation).filter(x=>!x.host&&x.desired.side>0).map(x=>x.desired.center);
+   if(!missing.length)return [];
+   const pairs=[...anchorPairs(placed,validation,target,cachedMountTemplates).filter(q=>q.kind==='mirror').map(q=>[q,cachedMountTemplates]),...topologyPairs(placed,validation,target,cachedMountOffsets).filter(q=>q.kind==='offset-mirror').map(q=>[q,cachedMountOffsets]),...anchorPairs(placed,validation,target,cachedMountPalette).filter(q=>q.kind==='mirror').map(q=>[q,cachedMountPalette]),...topologyPairs(placed,validation,target,cachedMountPaletteOffsets).filter(q=>q.kind==='offset-mirror').map(q=>[q,cachedMountPaletteOffsets])],
+    allowed=new Set(I.find('body-support').concat(I.find('cad-body-support'),I.find('cad-body-support-v123')).filter(q=>['beam','frame','connector'].includes(q.kind)||q.roles.some(r=>r.startsWith('cad-body-support'))).map(q=>q.id)),
+    seen=new Set(),options=[];
+   for(const [pair,templates] of pairs)for(const t of templates.get(pair.key)??[]){
+     if(!allowed.has(t.part)||!canUse(t.part)||!canUse('2780'))continue;
+     // Translation is known from the two anchors; derive unused exit holes.
+     let exits=mountExitPorts.get(t);if(!exits){const p=C.place(raw('mount-template',t.part,[0,0,0],t.axis,t.along));exits=p.ports.filter(q=>isRound(q)&&axisOf(q.axis)===2&&!t.port.includes(q.index)).map(q=>q.center);mountExitPorts.set(t,exits);}
+     const translation=sub(add(pair.hosts[0].center,pair.direction),t.a),
+       count=missing.filter(x=>exits.some(q=>eq(add(q,translation),x))).length;
+     if(!count)continue;
+     const key=[t.part,translation.join(','),t.axis.join(','),t.along.join(','),pair.hosts.map(q=>q.id).join(',')].join('/');
+     if(!seen.has(key)){seen.add(key);options.push({t,pair,count,key});}
+   }
+   return options.sort((a,b)=>b.count-a.count||a.t.extent.reduce((x,y)=>x*y,1)-b.t.extent.reduce((x,y)=>x*y,1)||a.key.localeCompare(b.key));
+ }
+ // Isolated inverse-mount calibration with the same exact prospective
+ // geometry and contact validation as the mounted portfolio search.
+ function mudguardMountCoupons(target,pkg,pose,rawParts,canUse=()=>true){
+   const placed=rawParts.map(C.place),v=C.validateAssembly(rawParts),clear=screening(target,pkg,true),index=spatial(placed.flatMap(I.cells)),skins=pose.skins.map(C.place).flatMap(I.cells),out=[];
+   function attempt(raw,parents,validation){
+     const m=mudguardModule(pose,raw.map(C.place),validation,'arch-coupon-skin');if(!m||!candidateGeometry(m,spatial(raw.map(C.place).flatMap(I.cells)),clear))return;
+     const placements=[...raw,...m.added],final=C.validateAssembly(placements),modules=[...parents,m];
+     if(final.issues.some(q=>q.code!=='DISCONNECTED')||final.components.length!==v.components.length||!exact(final,modules.flatMap(q=>q.expected)))return;
+     out.push({modules,placements,physicalFitCertified:false});
+   }
+   if(canUse('2780')&&mudguardStation({kind:'mirror',added:pose.skins},pkg)&&pose.skins.map(C.place).every(clear)){
+     attempt(rawParts,[],v);
+     if(!out.length)for(const [i,t] of mudguardSupportProposals(target,pose,placed,v,canUse).entries()){
+       const m=propose(t.t,t.pair,'arch-coupon-support-'+i),ps=candidateGeometry(m,index,clear);if(!ps||ps.flatMap(I.cells).some(c=>skins.some(s=>C.cellOverlap(c,s))))continue;
+       const all=[...rawParts,...m.added],a=C.validateAssembly(all);
+       if(a.issues.some(q=>q.code!=='DISCONNECTED')||!exact(a,m.expected))continue;
+       attempt(all,[m],a);if(out.length)break;
+     }
+   }
+   return out;
+ }
+ function mountMudguards(target,pkg,base,verify,source,advisor,canUse){
+   const policy=mudguardMountPolicy,initial=verifyMounted(target,base,source,verify),initialScore=score(initial.review),
+    plan=mudguardPoses(target,pkg,canUse),stats={schema:'technic-mudguard-inverse-mount-v1',...plan,attempted:0,baseConflicts:0,cutBudgetRejected:0,missingHosts:0,fullAudits:0,supportProposals:0,supportAccepted:0,attached:0,gateReady:0,physicalFitCertified:false},
+    clear=screening(target,pkg,true),graph=dependencies(source.modules,base.placements),owner=new Map(source.modules.flatMap(m=>m.added.map(p=>[p.id,m.id]))),
+    initialPlaced=initial.placements.map(C.place),sourceIds=new Set(source.modules.map(m=>m.id)),partsLimit=source.placements.length+policy.maxExtraParts,rows=[],seen=new Set();
+   if(initial.review.outsideHullVoxels!==0||advisor.geometryMode!=='source-triangle-union-v1'||!initial.placements.every(q=>canUse(q.part)))throw Error('Invalid mudguard incumbent.');
+   const visual=advisor.assess(initial.placements);
+   if(JSON.stringify(visual.summary)!==JSON.stringify(advisor.summary)||JSON.stringify(visual.nominalSummary)!==JSON.stringify(advisor.nominalSummary)||JSON.stringify(visual.features)!==JSON.stringify(advisor.featureSummary)||JSON.stringify(visual.nominalFeatures)!==JSON.stringify(advisor.nominalFeatureSummary))throw Error('Mudguard source guide not bound to incumbent.');
+   function state(modules){
+     if(stats.fullAudits>=policy.maxAudits||modules.length>policy.maxModules)return null;
+     const placements=[...base.placements,...modules.flatMap(m=>m.added)];if(placements.length>partsLimit)return null;
+     stats.fullAudits++;const audit=verify(placements);
+     if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))return null;
+     return {modules,placements,placed:placements.map(C.place),audit};
+   }
+   function attach(current,pose,cuts,id){
+     const m=mudguardModule(pose,current.placed,current.audit.validation,id);
+     if(!m||!candidateGeometry(m,spatial(current.placed.flatMap(I.cells)),clear))return false;
+     const x=state([...current.modules,m]);if(!x)return false;
+     const v=verifyMounted(target,base,x,()=>x.audit),hullScore=score(v.review);
+     stats.attached++;
+     const result=advisor.assess(x.placements),deficit=dualPanelDeficits(advisor,result),key=x.placements.map(signature).sort().join(';');
+     if(v.review.outsideHullVoxels!==0||hullScore+E<initialScore||!deficit.valid||!deficit.gateReady||deficit.globalGain<policy.minimumGlobalGain||deficit.nominalGlobalGain<policy.minimumGlobalGain||seen.has(key))return true;
+     seen.add(key);const retained=source.modules.filter(m=>!cuts.includes(m.id));
+     if(JSON.stringify(x.modules.slice(0,retained.length))!==JSON.stringify(retained)||x.modules.slice(retained.length).some(m=>sourceIds.has(m.id)))throw Error('Mudguard search changed retained modules.');
+     rows.push({...x,key,deficit,hullScore,removedModules:cuts,replacementModules:x.modules.slice(retained.length).map(m=>m.id),mudguard:{role:pose.role,part:pose.part,axle:pose.axle,wheelId:pose.wheelId,moduleId:m.id,position:pose.skins[0].position,contacts:pose.contacts},predictedIoUPercent:result.summary.weightedIoUPercent,predictedFeatureIoUPercent:advisor.featureScore(result),gateReady:true});return true;
+   }
+   for(const [i,pose] of plan.poses.entries()){
+     if(stats.fullAudits>=policy.maxAudits)break;
+     stats.attempted++;
+     const skins=pose.skins.map(C.place).flatMap(I.cells),colliders=initialPlaced.filter(p=>I.cells(p).some(c=>skins.some(s=>C.cellOverlap(c,s))));
+     if(colliders.some(p=>!owner.has(p.id))){stats.baseConflicts++;continue;}
+     const cuts=[...new Set(colliders.flatMap(p=>descendantClosure(graph,owner.get(p.id))))].sort();
+     if(cuts.length>policy.maxCut){stats.cutBudgetRejected++;continue;}
+     const seed=state(source.modules.filter(m=>!cuts.includes(m.id)));if(!seed)continue;
+     let current=[seed];
+     for(let step=0;step<=policy.maxSupportSteps&&current.length;step++){
+       const next=[];
+       for(const [j,x] of current.entries()){
+         const prefix='body-mudguard-mount-'+i+'-'+step+'-'+j;
+         if(attach(x,pose,cuts,prefix+'-skin'))continue;
+         stats.missingHosts++;
+         if(step===policy.maxSupportSteps)continue;
+         const missing=mudguardContacts(pose,x.placed,x.audit.validation).filter(q=>!q.host).length,
+          offers=mudguardSupportProposals(target,pose,x.placed,x.audit.validation,canUse),index=spatial(x.placed.flatMap(I.cells));
+         stats.supportProposals+=offers.length;
+         for(const [k,t] of offers.entries()){
+           if(next.length>=policy.maxSupportChoices||stats.fullAudits>=policy.maxAudits)break;
+           const m=propose(t.t,t.pair,prefix+'-support-'+k),parts=candidateGeometry(m,index,clear);
+           if(!parts||parts.flatMap(I.cells).some(c=>skins.some(s=>C.cellOverlap(c,s))))continue;
+           const n=state([...x.modules,m]);if(!n||mudguardContacts(pose,n.placed,n.audit.validation).filter(q=>!q.host).length>=missing)continue;
+           stats.supportAccepted++;next.push(n);
+         }
+       }
+       current=next;
+     }
+   }
+   stats.gateReady=rows.length;stats.sourceRasterCache=advisor.cacheStats();delete stats.poses;
+   if(!rows.length)stats.reason=!plan.poses.length?'No genuine upright mudguard pose satisfies the fixed hull, wheel and bay reservations.':'No exact mounted mudguard revision passed the bounded dual-geometry improvement gate.';
+   return {candidates:selectPanelFrontier(rows,policy.maxDesigns).map(x=>({kind:'portfolio-axle-mudguard',placements:x.placements,modules:x.modules,hullScore:x.hullScore,removedModules:x.removedModules,replacementModules:x.replacementModules,mudguard:x.mudguard,predictedIoUPercent:x.predictedIoUPercent,predictedFeatureIoUPercent:x.predictedFeatureIoUPercent,deficit:x.deficit,gateReady:true,physicalFitCertified:false})),stats,policy,physicalFitCertified:false};
+ }
  function optimiseMountedPortfolio(target,pkg,base,verify,source,advisor,canUse,palette=false){
    const skin=palette==='skin',p=skin?Object.freeze({...portfolioSearchPolicy,maxModules:20,maxExtraParts:20}):palette?Object.freeze({...portfolioSearchPolicy,maxModules:18,maxExtraParts:20}):portfolioSearchPolicy,
     paletteIds=new Set(I.find(skin?'cad-skin-v124':'cad-body-support-v123').filter(e=>canUse(e.id)).map(e=>e.id)),
@@ -1554,5 +1718,5 @@
    }
    return out;
  }
- return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,optimiseMountedPortfolio,mudguardStation,portfolioSearchPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,optimiseMountedPortfolio,mudguardStation,mudguardMountPolicy,mudguardPoses,mudguardContacts,mudguardModule,mudguardSupportProposals,mudguardMountCoupons,mountMudguards,portfolioSearchPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });

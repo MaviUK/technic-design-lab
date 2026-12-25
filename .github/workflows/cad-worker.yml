@@ -60,6 +60,7 @@ jobs:
           node cad-wheel-arch.test.cjs
           node cad-palette.test.cjs
           node cad-shaped-skin.test.cjs
+          node cad-mudguard-mount.test.cjs
           node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs"
       - name: Prepare official LeoCAD v26.09 and exact LDraw archive
         env:

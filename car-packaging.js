@@ -15,7 +15,7 @@
  // Conservative half-stud centre sampling of every cell of a box. Boxes
  // used for reserved components are grid-aligned. Uncertain hull is a gate,
  // not a claim that surfaces or hidden material have been recovered.
- function hullBox(target,b){
+ function hullBox(target,b,subcell=false){
    if(!goodBox(b))return {samples:0,outside:0,inside:false};
    const g=target.grid,lo=b.min.map(v=>Math.floor(v/P)),hi=b.max.map(v=>Math.ceil(v/P)),bud=hi.reduce((n,v,i)=>n*(v-lo[i]),1);
    if(bud>2000000)return {samples:0,outside:0,inside:false};
@@ -25,6 +25,13 @@
      total++;
      if([x,y,z].some((v,i)=>v<g.lo[i]||v>=g.hi[i])||!g.cells[((x-g.lo[0])*g.n[1]+y-g.lo[1])*g.n[2]+z-g.lo[2]])miss++;
    }
+   // Thin source columns may lie entirely between sampled centres. For
+   // explicitly opted-in source skins test every positively overlapped voxel
+   // instead of passing unsampled geometry or inventing new hull material.
+   if(subcell){total=0;miss=0;for(let x=lo[0];x<hi[0];x++)for(let y=lo[1];y<hi[1];y++)for(let z=lo[2];z<hi[2];z++){
+     const a=[x,y,z];if(a.some((v,i)=>Math.min((v+1)*P,b.max[i])-Math.max(v*P,b.min[i])<=E))continue;
+     total++;if(a.some((v,i)=>v<g.lo[i]||v>=g.hi[i])||!g.cells[((x-g.lo[0])*g.n[1]+y-g.lo[1])*g.n[2]+z-g.lo[2]])miss++;
+   }}
    const d=target.dimensions,bounds=box([0,0,-d.widthStuds/2],[d.lengthStuds,d.heightStuds,d.widthStuds/2]);
    return {samples:total,outside:miss,inside:total>0&&miss===0&&inside(b,bounds)};
  }

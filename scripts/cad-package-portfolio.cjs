@@ -106,6 +106,35 @@ function choosePalette(reference,family,parent,parentEvidence,designs,results,fe
 function chooseShapedSkin(reference,family,parent,parentEvidence,designs,results,features,before,after){
  return choosePalette(reference,family,parent,parentEvidence,designs,results,features,before,after,true);
 }
+// Require a measured improvement in at least one sector of the exact
+// mounted axle, not a global-only silhouette improvement elsewhere.
+function mudguardArchDecision(before,after,role){
+ if(!['front','rear'].includes(role))throw Error('Invalid mounted axle role.');
+ const protectedSectors=Arch.preserve(before,after);
+ const rows=before.sectors.filter(s=>s.id.startsWith(role+'-arch-')&&s.source&&s.nominal).map(s=>({id:s.id,...Arch.decision(before,after,[s.id])}));
+ const winner=rows.find(x=>x.ok);
+ return {ok:protectedSectors.ok&&!!winner,targetId:winner?.id??null,protectedSectors,rows,reason:!protectedSectors.ok?protectedSectors.reason:!winner?'No independently improved measured sector of the mounted axle.':null,physicalFitCertified:false};
+}
+function chooseMudguards(reference,family,parent,parentEvidence,designs,results,features,before,after){
+ const ids=new Set(['42531','2509','42545']);
+ if(!Array.isArray(after)||after.length!==designs.length||new Set(after.map(a=>a.id)).size!==after.length)throw Error('Mudguard evidence membership changed.');
+ for(const d of designs){
+   const m=d.bodyModules?.find(x=>x.id===d.mudguard?.moduleId),retained=parent.bodyModules.filter(x=>!d.removedModules?.includes(x.id));
+   if(d.familyId!==family.id||d.parentId!==parent.id||d.revisionKind!=='portfolio-axle-mudguard'||d.physicalFitCertified!==false||d.moduleCount!==d.bodyModules?.length||d.moduleCount>23||d.placements.length>parent.placements.length+22||!ids.has(d.mudguard?.part)||!m||m.kind!=='mirror'||m.partId!==d.mudguard.part||m.added.filter(p=>p.part===m.partId).length!==2||!m.added.some(p=>p.part===m.partId&&JSON.stringify(p.position)===JSON.stringify(d.mudguard.position))||m.expected?.length!==4||retained.some(x=>x.id===m.id)||!d.replacementModules?.includes(m.id))throw Error('Mudguard candidate identity changed.');
+   const axles=family.config?.axles?.slice().sort((a,b)=>a-b),roleIndex=(d.frontEnd==='left')===(d.mudguard.role==='front')?0:1,
+    skins=m.added.filter(p=>p.part===m.partId),pos=skins.find(p=>p.position[2]>0),neg=skins.find(p=>p.position[2]<0);
+   if(!axles||axles.length!==2||!['front','rear'].includes(d.mudguard.role)||d.mudguard.axle!==axles[roleIndex]||!pos||!neg||Math.abs(pos.position[0]-d.mudguard.axle)>.75||pos.axis[2]!==1||pos.along[0]!==1||neg.axis[2]!==-1||neg.along[0]!==-1||JSON.stringify(pos.position)!==JSON.stringify([neg.position[0],neg.position[1],-neg.position[2]]))throw Error('Mudguard mounted axle identity changed.');
+   assert.deepEqual(d.bodyModules.slice(0,retained.length),retained,'Mudguard retained dependencies changed.');
+   assert.deepEqual(d.placements,[...family.designs[0].placements,...d.bodyModules.flatMap(x=>x.added)],'Mudguard assembly membership changed.');
+ }
+ const chosen=F.chooseFeatureRevision(reference,family.designs[0],parent,parentEvidence,designs,results,features),candidates=chosen.candidates.map(c=>{
+   const d=designs.find(x=>x.id===c.id),m=after.find(q=>q.id===c.id);
+   if(!m||m.objHash!==c.objHash||m.basis!=='verified-leocad-fixed-arch-sectors-and-nominal')throw Error('Mismatched independent mudguard arch evidence.');
+   const a=V.decision(parentEvidence.actual,c.actual),n=V.decision(parentEvidence.nominal,c.nominal),arch=mudguardArchDecision(before,m.report,d.mudguard.role),ok=c.status==='external-cad-feature-improved-revision'&&a.ok&&n.ok&&arch.ok;
+   return {...c,archDecision:arch,status:ok?'external-cad-axle-mudguard-improved-revision':'withheld',reason:ok?null:c.reason||a.reason||n.reason||arch.reason};
+ }),winner=candidates.filter(c=>c.status==='external-cad-axle-mudguard-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {...chosen,schema:'technic-cad-axle-mudguard-choice-v1',preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false};
+}
 function prepare(out){
  fs.mkdirSync(out,{recursive:true});
  for(const type of types){
@@ -189,6 +218,15 @@ function run(input,out,sourceDir=null){
     assert(skinScore>=skinEvidence.actual.weightedIoUPercent);
     fs.writeFileSync(path.join(dir,'shaped-skin.json'),JSON.stringify({before:skinBefore,after:skinAfter,choice:skinChoice,search:skin.stats,initialIoUPercent:skinEvidence.actual.weightedIoUPercent,finalIoUPercent:skinScore,physicalFitCertified:false},null,2)+'\n');
     console.log(JSON.stringify({type,phase:'shaped-skin',parentId:skinParent.id,preferredId:skinChoice.preferredId,initialIoUPercent:skinEvidence.actual.weightedIoUPercent,finalIoUPercent:skinScore,partsUsed:skin.stats.partsUsed,candidates:skinChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
+    const mountParent=skinChoice.improved?skin.designs.find(d=>d.id===skinChoice.preferredId):skinParent,mountEvidence=skinChoice.improved?skinResults.find(r=>r.id===mountParent.id):skinEvidence,
+     mountBefore=arch.assess(actualVisual(mountParent)),mountGuide=Source.guide(reference,mountParent,meshes,fresh.features,Features.focus(mountEvidence.features.actual)),
+     mount=ME.cadPortfolioMudguards(fresh.mechanical,family,mountParent,mountGuide,mapped),mountResults=mount.designs.map(render),
+     mountAfter=mount.designs.map((d,i)=>({id:d.id,objHash:mountResults[i].objHash,basis:'verified-leocad-fixed-arch-sectors-and-nominal',report:arch.assess(actualVisual(d))})),
+     mountChoice=chooseMudguards(reference,family,mountParent,mountEvidence,mount.designs,mountResults,fresh.features,mountBefore,mountAfter),
+     mountScore=mountChoice.improved?mountResults.find(r=>r.id===mountChoice.preferredId).actual.weightedIoUPercent:mountEvidence.actual.weightedIoUPercent;
+    assert(mountScore>=mountEvidence.actual.weightedIoUPercent);
+    fs.writeFileSync(path.join(dir,'axle-mudguard.json'),JSON.stringify({before:mountBefore,after:mountAfter,choice:mountChoice,search:mount.stats,initialIoUPercent:mountEvidence.actual.weightedIoUPercent,finalIoUPercent:mountScore,physicalFitCertified:false},null,2)+'\n');
+    console.log(JSON.stringify({type,phase:'axle-mudguard',parentId:mountParent.id,preferredId:mountChoice.preferredId,initialIoUPercent:mountEvidence.actual.weightedIoUPercent,finalIoUPercent:mountScore,posed:mount.stats.rows.reduce((n,q)=>n+q.clear,0),attached:mount.stats.attached,candidates:mountChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
 
    }
   }else fs.writeFileSync(path.join(dir,'optimisation.json'),JSON.stringify({reason:'Pinned source triangles not supplied.',physicalFitCertified:false},null,2)+'\n');
@@ -196,4 +234,4 @@ function run(input,out,sourceDir=null){
  }
 }
 if(require.main===module){const [mode,input,out,sourceDir]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out,sourceDir);else throw Error('Usage: cad-package-portfolio.cjs prepare <inputs> | run <inputs> <evidence> [pinned-source-dir]');}
-module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,chooseShapedSkin,optimisationPolicy,prepare,run};
+module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,chooseShapedSkin,chooseMudguards,mudguardArchDecision,optimisationPolicy,prepare,run};

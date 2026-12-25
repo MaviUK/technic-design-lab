@@ -63,6 +63,12 @@ function run(file,width,height,mode,bundleDir,out,search=false){
    skinBest=skinRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
   report.search.skin={parentId:skinParent.id,stats:skin.stats,results:skinRows,diagnosticId:skinBest?.design.id??null,physicalFitCertified:false};
   finalScore=skinBest?.sourceIoUPercent??finalScore;finalParts=skinBest?.design.placements.length??finalParts;
+  const mountParent=skinBest?.design??skinParent,mountGuide=Source.guide(reference,mountParent,meshes,features),mountBefore=arch.assess(mountGuide.assess(mountParent.placements)),
+   mount=ME.cadPortfolioMudguards(mechanical,family,mountParent,mountGuide,mapped),mountRows=diagnose(mountParent,mount.designs,mountGuide,(d,v)=>require('./cad-package-portfolio.cjs').mudguardArchDecision(mountBefore,arch.assess(v),d.mudguard.role)),
+   mountBest=mountRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
+  report.search.mudguard={parentId:mountParent.id,stats:mount.stats,results:mountRows,diagnosticId:mountBest?.design.id??null,physicalFitCertified:false};
+  finalScore=mountBest?.sourceIoUPercent??finalScore;finalParts=mountBest?.design.placements.length??finalParts;
+
 
  }
  fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'portfolio.json'),JSON.stringify(report,null,2),{flag:'wx'});
