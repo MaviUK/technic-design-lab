@@ -320,7 +320,7 @@
    if(!meshes||result.sourceBasis!==R.BASIS){summary.reason='Complete checked native source is required for motion-protected competition.';return result;}
    try{
      const motion=MotionBody.generate(mechanical,progress),native=R.createRasters(prepared,meshes),advisor=V.prepare(prepared);
-     summary.diagnostics=motion.diagnostics.slice();summary.frameTrials=motion.frameTrials??[];
+     summary.diagnostics=motion.diagnostics.slice();summary.frameTrials=motion.frameTrials??[];summary.steeringTrials=motion.steeringTrials??[];
      for(const row of motion.candidates){
        try{
          const solid=N.geometry(row.design),models=prepared.frames.map(f=>N.raster(solid,f,true)),sourceRasters=native.raster(row.design.placements),score=advisor.assessRasters(models).summary,sourceScore=advisor.assessRasters(sourceRasters).summary;

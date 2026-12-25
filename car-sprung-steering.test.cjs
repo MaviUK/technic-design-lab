@@ -37,6 +37,34 @@ const source={id:'rig',pkg:{id:'rig',enginePosition:'front',zones:[{id:'rear-dri
 const steered=ST.generate(mechanical),reinforced=ST.generateReinforced(mechanical,steered),sprung=SP.generate(mechanical),before=JSON.stringify([steered,reinforced,sprung]),study=SS.generate(mechanical,steered,reinforced,sprung),result=study.candidates[0];
 assert.equal(JSON.stringify([steered,reinforced,sprung]),before);
 assert.equal(result.summary.status,'nominal-sprung-steering-study');assert.equal(result.summary.installedShocks,2);assert.equal(M.bom(result.placements).find(q=>q.id==='73129').quantity,2);
+for(const [side,e] of Object.entries(result.summary.sourceShockDiagnostic)){assert(['left','right'].includes(side));assert(e.rigidRadiusStuds>.5);assert.equal(e.neutral.saleableAssemblyQuantity,1);assert(!e.coilDeformationVerified&&!e.physicalFitCertified);assert.deepEqual(e.nominalRange,{minDegrees:result.summary.motion.rear.sides[side].minDegrees,maxDegrees:result.summary.motion.rear.sides[side].maxDegrees});}
+assert.equal(Object.keys(result.summary.sourceShockDiagnostic).length,2);
+console.log('Rigid source diagnostic',Object.fromEntries(Object.entries(result.summary.sourceShockDiagnostic).map(([side,e])=>[side,{status:e.status,minDegrees:e.sourceSweep.minDegrees,maxDegrees:e.sourceSweep.maxDegrees,neutralSpan:e.neutral.eyeSpanStuds}])));
+// v1.54: the full-travel nominal design stays intact. Its source envelope
+// is obstructed at the tower; search a real retained 5L hinge and tower.
+assert.equal(study.sourceAlternatives.length,1);
+const alternative=study.sourceAlternatives[0],repair=alternative.summary.sourceRepair,oldMotion=result.summary.motion;
+assert.equal(alternative.summary.status,'nominal-rigid-source-travel-tradeoff');assert.equal(repair.rockerVariant,'retained-5L-inboard-rocker');
+assert(!repair.fullRangeRetained&&repair.towersScreened>=2&&repair.fullTrials>0&&repair.fullTrials<=SP.repairPolicy.maximumFullTrials);
+assert.equal(alternative.placements.length,result.placements.length+4);
+assert.deepEqual(alternative.kinematics.front,result.kinematics.front);
+assert.deepEqual(alternative.kinematics.rear.pivots,result.kinematics.rear.pivots);assert.deepEqual(alternative.kinematics.rear.wheelCentres,result.kinematics.rear.wheelCentres);
+assert.deepEqual([alternative.summary.motion.front.minDegrees,alternative.summary.motion.front.maxDegrees],[oldMotion.front.minDegrees,oldMotion.front.maxDegrees]);
+const av=C.validateAssembly(alternative.placements);assert(av.ok&&av.components.length===1);
+assert.equal(M.bom(alternative.placements).find(q=>q.id==='73129').quantity,2);
+for(const side of ['left','right']){
+ const m=alternative.summary.motion.rear.sides[side],old=oldMotion.rear.sides[side],e=alternative.summary.sourceShockDiagnostic[side],sign=side==='right'?1:-1;
+ assert(e.rangeRetained&&!e.coilDeformationVerified&&!e.physicalFitCertified);assert(m.minDegrees>old.minDegrees&&m.maxDegrees===old.maxDegrees&&m.droopStuds<-.6&&m.bumpStuds===old.bumpStuds);
+ const axle=alternative.placements.find(p=>p.id==='susp-'+side+'-pivot-axle'),prior=result.placements.find(p=>p.id===axle.id),inner=alternative.placements.find(p=>p.id==='susp-'+side+'-pivot-inner-stop'),outer=alternative.placements.find(p=>p.id==='susp-'+side+'-pivot-outer-stop');
+ assert.equal(axle.part,'32073');assert.equal(axle.position[2]+sign*2.5,prior.position[2]+sign*2);
+ assert.equal(inner.position[2],axle.position[2]-sign*2.25);assert.equal(outer.position[2],axle.position[2]+sign*2.25);
+ for(const p of [inner,outer])assert(av.mates.some(q=>q.host===p.id&&q.shaft===axle.id&&q.type==='keyed'));
+}
+for(const p of result.placements.filter(p=>!repair.changedPartIds.includes(p.id)))assert.deepEqual(alternative.placements.find(q=>q.id===p.id),p);
+assert.throws(()=>SS.pose(alternative,{left:-20}),/outside/i);
+const altPose=SS.pose(alternative,{left:alternative.summary.motion.rear.sides.left.minDegrees,right:20,front:alternative.summary.motion.front.maxDegrees});assert.equal(altPose.length,alternative.placements.length);assert.deepEqual(SS.pose(alternative,{front:0,left:0,right:0}),alternative.placements);
+const parentTampered=structuredClone(sprung.candidates[0]);parentTampered.pairs[0].shock.position[0]+=.25;assert(!Shocks.stripMounts(parentTampered).ok);
+console.log('PASS v1.54 independent source-checked suspension trade-off',alternative.placements.length,'parts, full original layout unchanged, actual retained 5L axles and source clearance',Object.values(alternative.summary.motion.rear.sides).map(x=>[x.minDegrees,x.maxDegrees,x.droopStuds,x.bumpStuds]));
 const v=C.validateAssembly(result.placements),k=result.kinematics,m=result.summary.motion;assert(v.ok&&v.components.length===1);assert(result.summary.separation.ok&&result.summary.separation.includesShockCapsules);assert(!result.summary.physicalFitCertified);
 const fixed=C.validateAssembly(result.placements.filter(p=>!k.front.groups[p.id]&&!k.rear.groups[p.id]&&!result.pairs.some(q=>q.id===p.id)));assert(fixed.ok&&fixed.components.length===1);
 for(const j of [...k.front.joints,...k.rear.joints,...result.pairs.flatMap(p=>p.expected)])assert(v.mates.some(q=>q.shaft===j.shaft&&q.host===j.host&&q.port===j.port&&q.type===j.type&&q.friction===j.friction));

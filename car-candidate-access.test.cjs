@@ -14,7 +14,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  assert.equal(beam.report.status,API.complete);assert.equal(beam.report.stats.residualParts,0);assert.deepEqual(B.parseLdr(beam.chaptersLdr).inventory,beam.report.nativeInventory);
  const locked={id:'original-52-piece',placements:require('./scripts/fixtures/rigid-access-synthetic.json')},incomplete=await run(locked);
  assert.equal(incomplete.report.stats.singletonResidualParts,52);assert.equal(incomplete.report.stats.residualParts,26);assert.equal(incomplete.chaptersLdr,null);assert.deepEqual(incomplete.report.chapters,[]);assert.deepEqual(incomplete.report.steps,[]);assert(incomplete.report.subassemblyWitnesses.length);
- const invalid=await run({id:'unmapped-axle',placements:C.axleCoupon({}).placements});assert.equal(invalid.report.status,'static-or-native-rejected');assert.equal(invalid.chaptersLdr,null);
+ const mixed=await run({id:'mapped-mixed-axle',placements:C.axleCoupon({}).placements});assert.equal(mixed.report.status,API.complete);assert.deepEqual(B.parseLdr(mixed.chaptersLdr).inventory,mixed.report.nativeInventory);
+ const invalid=await run({id:'nominal-only-brick',placements:[{id:'brick',part:'3700',position:[0,0,0],axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'}]});assert.equal(invalid.report.status,'static-or-native-rejected');assert.equal(invalid.chaptersLdr,null);
  ctx.job=JSON.stringify({id:'unknown-model',placements:[{...coupon.placements[0],part:'invalid'}]});await vm.runInContext('self.onmessage({data:JSON.parse(job)})',ctx);
  assert.equal(messages.at(-1).type,'error');assert(/Unsupported connection geometry/.test(messages.at(-1).message));
  const fixture=require('./scripts/fixtures/access-projected-coupe-synthetic.json'),removed=new Set(fixture.removedIds),placements=[...fixture.parent.filter(p=>!removed.has(p.id)),...fixture.added],full=await run({id:'original-coupe-190',placements});

@@ -6,5 +6,5 @@ for(const id of bent){
  const q=C.place({id,part:id,position:[0,0,0],axis:[0,0,1],along:[1,0,0]});assert(q.cells.length>q.ports.length);
 }
 for(const c of coupons()){assert(R.parts[c.part]);assert(B.verifyRoundTrip(c.placements).unchanged);}
-const f=fixture();assert.equal(f.placements.length,92);assert.equal(C.validateAssembly(f.placements).components.length,23);assert(B.verifyRoundTrip(f.placements).unchanged);
-console.log('PASS twenty-three source-mapped independent two-pin body coupons, bent-arm conservative occupied envelopes, separate experimental portfolio and neutral round trip.');
+const f=fixture();assert.equal(f.placements.length,96);assert.equal(C.validateAssembly(f.placements).components.length,24);assert(B.verifyRoundTrip(f.placements).unchanged);
+console.log('PASS twenty-four source-mapped independent body / mixed-port steering coupons, bent-arm conservative occupied envelopes, separate experimental portfolio and neutral round trip.');
