@@ -1,0 +1,93 @@
+// Actual external OBJ geometry, reprojected into the existing target's fixed
+// cameras. LeoCAD screenshots are separately checked; auto-framing is never
+// used as a similarity score. No proprietary models or rendering executable.
+const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path'),N=require('../car-nine-view-evaluation'),F=require('../car-visual-feedback'),B=require('../cad-bridge'),C=require('../connections');
+const {WIDTH:W,HEIGHT:H}=N,hash=s=>crypto.createHash('sha256').update(s).digest('hex'),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const scope='Registered external CAD triangle silhouettes, not LeoCAD screenshot pixel matching or calibrated photographic reconstruction. Nominal connections and structure gates are not physical certification.';
+function pack(prepared){
+ const {target,frames,registered,refs}=prepared;
+ return {schema:'technic-cad-reference-pack-v1',dimensions:target.dimensions,frontEnd:target.frontEnd,views:frames.map((f,i)=>({id:f.pose.id,u:f.u,v:f.v,n:f.n,scale:f.scale,ox:f.ox,oy:f.oy,rect:f.rect,yaw:f.yaw,pitch:f.pitch,aspectErrorPercent:f.aspectErrorPercent,basis:refs[i]?.basis||null,mask:registered[i]&&!registered[i].clipped?Buffer.from(registered[i].mask).toString('base64'):null}))};
+}
+function unpack(p){
+ if(p?.schema!=='technic-cad-reference-pack-v1'||!['left','right'].includes(p.frontEnd)||!p.dimensions||!['lengthStuds','widthStuds','heightStuds'].every(k=>Number.isFinite(p.dimensions[k])&&p.dimensions[k]>0&&p.dimensions[k]<=100)||p.views?.length!==9)throw Error('Invalid fixed reference pack.');
+ const target={schema:'technic-vehicle-target-v1',dimensions:p.dimensions,frontEnd:p.frontEnd},frames=[],registered=[],refs=[];
+ for(const [i,x] of p.views.entries()){
+  const pose=N.poses[i];if(x.id!==pose.id||Math.abs(x.ox)>5000||Math.abs(x.oy)>5000||!Number.isFinite(x.scale)||x.scale<=0||x.scale>1000||![x.ox,x.oy,x.rect?.left,x.rect?.right,x.rect?.top,x.rect?.bottom].every(Number.isFinite)||x.rect.left>=x.rect.right||x.rect.top>=x.rect.bottom)throw Error('Invalid fixed camera frame.');
+  if(pose.oblique&&(![30,45,60].includes(x.yaw)||![8,15,23].includes(x.pitch)||!(x.aspectErrorPercent===null||Number.isFinite(x.aspectErrorPercent)&&x.aspectErrorPercent>=0)))throw Error('Invalid oblique camera parameters.');
+  const cam=N.camera(target,pose,x.yaw??45,x.pitch??15);
+  for(const k of ['u','v','n'])if(!Array.isArray(x[k])||x[k].length!==3||!x[k].every((n,j)=>Number.isFinite(n)&&Math.abs(n-cam[k][j])<1e-7))throw Error('Camera orientation changed.');
+  // Frame origin and scale must be target-derived (not fitted to candidate).
+  const corners=[];for(const a of [0,target.dimensions.lengthStuds])for(const b of [0,target.dimensions.heightStuds])for(const c of [-target.dimensions.widthStuds/2,target.dimensions.widthStuds/2])corners.push([a,b,c]);
+  const us=corners.map(a=>dot(a,cam.u)),vs=corners.map(a=>dot(a,cam.v)),l=Math.min(...us),r=Math.max(...us),b=Math.min(...vs),t=Math.max(...vs),scale=Math.min((W-20)/(r-l),(H-20)/(t-b));
+  if(Math.abs(x.scale-scale)>1e-7||Math.abs(x.ox-(W/2-(l+r)*scale/2))>1e-7||Math.abs(x.oy-(H/2+(b+t)*scale/2))>1e-7)throw Error('Candidate-refitted or changed camera frame.');
+  frames.push({...x,pose});refs.push({basis:x.basis});
+  if(x.mask===null){registered.push(null);continue;}
+  if(typeof x.mask!=='string'||x.mask.length!==W*H/3*4)throw Error('Invalid registered reference mask.');
+  const m=Buffer.from(x.mask,'base64');if(m.length!==W*H||m.toString('base64')!==x.mask||m.some(v=>v!==0&&v!==1))throw Error('Invalid registered reference mask.');
+  registered.push({mask:new Uint8Array(m),clipped:false});
+ }
+ return {target,frames,registered,refs};
+}
+// OBJ is in LeoCAD coordinates (LD x,z,-y); engine is LD x,-y,-z.
+// Keep world X, Y=-LD y, Z=-LD z, in studs. No candidate normalization.
+function parseObj(raw,ground=0){
+ if(!Number.isFinite(ground)||Math.abs(ground)>100||typeof raw!=='string'||raw.length>150e6)throw Error('Invalid CAD mesh input.');
+ const vertices=[],triangles=[];let group=null;
+ for(const line of raw.split(/\r?\n/)){
+  const t=line.trim().split(/\s+/);if(t[0]==='v'){if(t.length!==4)throw Error('Invalid OBJ vertex.');const a=t.slice(1).map(Number);if(!a.every(v=>Number.isFinite(v)&&Math.abs(v)<300000))throw Error('Invalid OBJ vertex.');vertices.push([a[0]/20,a[2]/20-ground,-a[1]/20]);}
+  else if(t[0]==='g'){if(t.length!==2||!/^Piece\d+$/.test(t[1]))throw Error('Invalid OBJ group.');group=t[1];}
+  else if(t[0]==='f'){
+   if(!group||t.length<4||t.length>5)throw Error('Invalid OBJ face.');const ids=t.slice(1).map(a=>Number(a.split('/')[0])-1);
+   if(ids.some(i=>!Number.isSafeInteger(i)||i<0||i>=vertices.length))throw Error('Invalid OBJ vertex index.');
+   for(let i=1;i<ids.length-1;i++)triangles.push(ids[0],ids[i],ids[i+1]);
+   if(triangles.length>9e6)throw Error('Mesh exceeds triangle budget.');
+  }
+ }
+ if(!triangles.length)throw Error('Empty OBJ mesh.');
+ return {vertices,triangles:Uint32Array.from(triangles)};
+}
+function project(mesh,f){
+ const mask=new Uint8Array(W*H),points=mesh.vertices.map(a=>[f.ox+dot(a,f.u)*f.scale,f.oy-dot(a,f.v)*f.scale]),ids=mesh.triangles;
+ let clipped=false;
+ for(let i=0;i<ids.length;i+=3){
+  const a=points[ids[i]],b=points[ids[i+1]],c=points[ids[i+2]];if([a,b,c].some(p=>p[0]<0||p[0]>W||p[1]<0||p[1]>H))clipped=true;
+  const ax=b[0]-a[0],ay=b[1]-a[1],bx=c[0]-a[0],by=c[1]-a[1],det=ax*by-ay*bx;if(Math.abs(det)<1e-8)continue;
+  const loX=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),hiX=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),loY=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),hiY=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));
+  for(let y=loY;y<=hiY;y++)for(let x=loX;x<=hiX;x++){const dx=x+.5-a[0],dy=y+.5-a[1],s=(dx*by-dy*bx)/det,t=(ax*dy-ay*dx)/det;if(s>=-1e-7&&t>=-1e-7&&s+t<=1+1e-7)mask[y*W+x]=1;}
+ }
+ return {mask,clipped};
+}
+function loadVerified(design,folder){
+ const objFile=path.join(folder,'model.obj');if(fs.statSync(objFile).size>150e6)throw Error('Mesh exceeds bounded feedback input.');
+ const report=JSON.parse(fs.readFileSync(path.join(folder,'report.json'),'utf8')),ldr=fs.readFileSync(path.join(folder,'model.ldr')),obj=fs.readFileSync(objFile);
+ const exact=B.exportModel(design.placements,{steps:design.cadStepGroups}).ldr;
+ if(report.status!=='external-cad-evidence-verified'||!report.csvComparison?.matches||report.partCount!==design.placements.length||report.artifactEvidence?.geometry?.matchedPieces!==design.placements.length||report.artifactEvidence?.images?.length<9||ldr.toString()!==exact||report.artifactHashes?.obj!==hash(obj)||report.artifactHashes?.ldr!==hash(ldr))throw Error('CAD evidence does not match this exact verified assembly.');
+ return {...parseObj(obj.toString('utf8'),design.ground??0),basis:'leocad-worker-verified',modelHash:hash(ldr),objHash:hash(obj)};
+}
+function evaluate(p,design,mesh){
+ if(design.frontEnd!==p.frontEnd||!Number.isFinite(design.ground??0))throw Error('Candidate reference orientation or ground changed.');
+ const prepared=unpack(p),advisor=F.prepare(prepared),solids=N.geometry({placements:design.placements,ground:design.ground??0}),nominal=prepared.frames.map(f=>N.raster(solids,f,true)),actual=prepared.frames.map(f=>project(mesh,f));
+ const a=advisor.assessRasters(actual),n=advisor.assessRasters(nominal);
+ const coverage=actual.map((r,i)=>({id:p.views[i].id,actualVsNominal:N.compare(r.mask,nominal[i].mask).metrics.iouPercent,reference:prepared.registered[i]&&!r.clipped?N.compare(prepared.registered[i].mask,r.mask,prepared.frames[i].rect).metrics:null}));
+ return {id:design.id,parts:design.placements.length,referenceHash:hash(JSON.stringify(p)),designHash:hash(JSON.stringify(design)),geometryBasis:mesh.basis||'unverified-mesh',objHash:mesh.objHash||null,actual:a.summary,nominal:n.summary,diagnostics:coverage,physicalFitCertified:false};
+}
+function choose(p,designs,results){
+ if(designs.length!==results.length||!designs.length||designs.length>5||new Set(designs.map(d=>d.id)).size!==designs.length)throw Error('Invalid checkpoint family.');
+ const base=designs[0],b=results[0],original=C.validateAssembly(base.placements),mating=new Set(original.mates.map(m=>JSON.stringify(m)));
+ if(!original.ok||original.components.length!==1)throw Error('Invalid original baseline.');
+ const candidates=designs.map((d,i)=>{
+  const r=results[i];if(r.id!==d.id||r.referenceHash!==hash(JSON.stringify(p))||r.designHash!==hash(JSON.stringify(d))||r.geometryBasis!=='leocad-worker-verified'||!r.objHash||d.frontEnd!==base.frontEnd||d.ground!==base.ground||d.placements.length!==r.parts)throw Error('Mismatched checkpoint evidence.');
+  const report=C.validateAssembly(d.placements),now=new Set(report.mates.map(m=>JSON.stringify(m))),geometry=JSON.stringify(d.placements.slice(0,base.placements.length))===JSON.stringify(base.placements);
+  const originalIds=new Set(base.placements.map(p=>p.id));
+  const structure=geometry&&report.ok&&report.components.length===1&&[...mating].every(m=>now.has(m))&&!report.mates.some(m=>originalIds.has(m.shaft)&&!mating.has(JSON.stringify(m)))&&Number.isFinite(d.hullScore)&&d.hullScore+1e-7>=base.hullScore;
+  if(i===0)return {...r,status:'baseline',structure};
+  const a=F.decision(b.actual,r.actual),n=F.decision(b.nominal,r.nominal);
+  // Raw reviewed outlines must also avoid regression, not just repaired obliques.
+  const raw=b.actual.views.filter(v=>v.weight===1).every(v=>{const x=r.actual.views.find(q=>q.id===v.id);return Number.isFinite(x?.rawIoUPercent)&&Number.isFinite(v.rawIoUPercent)&&x.rawIoUPercent+F.policy.maxTrustedViewLoss+1e-6>=v.rawIoUPercent;});
+  const ok=a.ok&&n.ok&&raw&&structure;
+  return {...r,status:ok?'external-cad-improved-checkpoint':'withheld',gain:a.gain??null,structure,reason:ok?null:!structure?'Original connections or mechanical base changed.':!a.ok?a.reason:!n.ok?'Nominal gate: '+n.reason:'Reviewed raw silhouette regressed.'};
+ });
+ const preferred=candidates.filter(c=>c.status==='external-cad-improved-checkpoint').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {schema:'technic-cad-feedback-v1',referenceHash:hash(JSON.stringify(p)),preferredId:preferred?.id??base.id,improved:!!preferred,candidates,physicalFitCertified:false,scope};
+}
+module.exports={pack,unpack,parseObj,project,loadVerified,evaluate,choose,hash,scope};

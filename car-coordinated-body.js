@@ -206,7 +206,7 @@
  }
  // Reuse exactly the same nominal proposal generator for the baseline
  // search and independent visual optimisation; the default order is unchanged.
- function proposer(target,sample,clear,stats,{prefix='body-',maxProposals=policy.maxProposalsPerStep}={}){
+ function proposer(target,sample,clear,stats,{prefix='body-',maxProposals=policy.maxProposalsPerStep,canUse=()=>true}={}){
    let counter=0;const choicesCache=new Map();
    return function proposalPool(current,mode,avoid=new Set(),feedback=null){
      const regionCoverage=sample.coverage(current.coverage),pairs=anchorPairs(current.placed,current.audit.validation,target);
@@ -218,7 +218,7 @@
        if(!choicesCache.has(key)){
          if(p.kind==='outrigger')choicesCache.set(key,[5,3,7,9,11].flatMap(length=>[1,-1].map(tie=>({length,tie}))));
          else{
-           const list=(cachedTemplates.get(p.key)||[]).filter(t=>p.kind!=='bridge'||t.sym);
+           const list=(cachedTemplates.get(p.key)||[]).filter(t=>(p.kind!=='bridge'||t.sym)&&canUse(t.part));
            // First try compact geometries across every family, not a large
            // panel at every anchor while short fitting parts remain untried.
            const byFamily=mode.types.map(kind=>list.filter(t=>t.kind===kind).sort((a,b)=>a.extent.reduce((n,v)=>n*v,1)-b.extent.reduce((n,v)=>n*v,1)||a.part.localeCompare(b.part)));
@@ -252,6 +252,7 @@
        const t=group.list[v];if(!t)continue;
        if(checked>=maxProposals)break loop;checked++;stats.proposals++;
        const m=propose(t,group.p,id);if(!m){stats.screenRejected++;continue;}
+       if(!m.added.every(q=>canUse(q.part)))continue;
        const key=m.added.map(signature).sort().join(';');if(duplicate.has(key)||avoid.has(key))continue;duplicate.add(key);
        const parts=candidateGeometry(m,index,clear);if(!parts){stats.screenRejected++;continue;}
        const samples=sample.samples(parts),gain=sample.gain(samples,current.coverage,mode,parts)/Math.sqrt(m.added.length);
@@ -270,7 +271,7 @@
      if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))throw Error('Body search state failed its independent nominal audit.');
      return {modules,placements,audit,placed,coverage:sample.samples(placed)};
    }
-   const pool=proposer(target,sample,clear,stats);
+   const pool=proposer(target,sample,clear,stats,{canUse:options.canUse});
    function step(current,mode,avoid=new Set()){
      const quick=pool(current,mode,avoid);
      for(const q of quick.slice(0,policy.maxAuditsPerStep)){
@@ -448,11 +449,11 @@
  // Grow new body structure around an already-audited mechanical base.
  // The caller supplies the strict full-assembly check; the normal package
  // audit and the normal v0.92/v0.94 result paths remain unchanged.
- function growMounted(target,pkg,base,verify,modeId,maxModules){
+ function growMounted(target,pkg,base,verify,modeId,maxModules,canUse){
    if(!Number.isInteger(maxModules)||maxModules<1||maxModules>policy.maxModulesPerCandidate)throw Error('Invalid mounted body budget.');
    cachedTemplates??=templateCatalog();
    const mode=modes.find(m=>m.id===modeId)||modes[1],measure=p=>metric(target,p.filter(q=>!q.id.startsWith('wheel-stack-'))),
-     s=search(target,pkg,base,mode,null,{verify,measure,maxModules});
+     s=search(target,pkg,base,mode,null,{verify,measure,maxModules,canUse});
    return {base,placements:s.placements,modules:s.modules,graph:s.graph,review:s.metric,baseline:s.baseMetric,score:s.score,baselineScore:s.baselineScore,improvedThirds:s.exteriorThirds,search:s.stats};
  }
  function verifyMounted(target,base,c,verify){

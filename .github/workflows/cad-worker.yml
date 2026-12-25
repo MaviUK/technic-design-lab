@@ -29,8 +29,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
           node cad-bridge.test.cjs
           node cad-worker.test.cjs
+          node cad-fixed-frame.test.cjs
           /usr/bin/python3 scripts/test-verify-cad-artifacts.py
           node scripts/cad-worker-fixtures.cjs "$RUNNER_TEMP/cad-inputs"
+          node scripts/cad-feedback-benchmark.cjs prepare "$RUNNER_TEMP/cad-feedback-inputs"
       - name: Prepare official LeoCAD v26.09 and exact LDraw archive
         shell: bash
         run: |
@@ -69,6 +71,8 @@ jobs:
           for id in coupe van supported-axle; do
             node scripts/leocad-worker.cjs "$RUNNER_TEMP/cad-inputs/$id.json" "$RUNNER_TEMP/cad-evidence/$id"
           done
+      - name: Compare mounted body checkpoints against shared nine-view targets
+        run: node scripts/cad-feedback-benchmark.cjs run "$RUNNER_TEMP/cad-feedback-inputs" "$RUNNER_TEMP/cad-evidence/feedback"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

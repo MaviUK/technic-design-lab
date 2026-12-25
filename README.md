@@ -1114,3 +1114,23 @@ Private mounted-chassis regression: olive 56 mm 73/73 transferred, white Shelby 
   ```
 
   Supply an executable/wrapper with a working display (e.g. Xvfb and Mesa on Linux). All actual artifact checks must pass before the report can say `external-cad-evidence-verified`. The local developer environment does not include LeoCAD; synthetic verification tests and a prepared job are not evidence of a real CAD render. The Mustang photos remain offline regression inputs; actual renders, photo registration/comparison, general CAD import and physical testing are still separate gates. BrickLink and production merge remain on hold.
+
+### v1.07 — External CAD visual feedback and coordinated checkpoints
+
+- v1.06's actual isolated acceptance run passed: 208/208 pieces across three original synthetic assemblies, nine neutral views per assembly, four explicit-step images, three exact identity/quantity inventories and three Wavefront exports. [Run evidence](https://github.com/MaviUK/technic-design-lab/actions/runs/51790634213).
+- Reproject the actual LeoCAD-exported world-space OBJ faces into the **same target-registered 192 × 128 orthographic frames** used by the nine-view reviewer. Do not resize each candidate to its own bounding box or compare the auto-framed presentation PNGs. Handle the LeoCAD-to-engine axis convention, canonical front orientation and a supplied common ground. Reject clipping, changed camera frames, invalid masks and altered OBJ/LDR content. Evidence is for a trusted local worker, not cryptographic authentication of an untrusted file.
+- Reuse the confidence-weighted silhouette evaluator (reviewed orthogonal views, bounded oblique recovery and withholding). Report actual triangle and nominal envelope IoU, raw coverage, nine regional gaps and the agreement between actual and nominal masks. Actual reference similarity measures shape occupancy only, not materials, photographic appearance or physical fit.
+- Independently grow a CAD-mapped whole-vehicle mounted body around the retained four-wheel package using the existing dependency-aware generator. Restrict only this experimental search to source-mapped part types, never substitute an unmapped part. Re-audit the baseline, intermediate and final module checkpoints with the original package, wheel, exact attachment and reservation guards. Rank only improvements passing **both** external-mesh and nominal confidence/orthogonal no-regression gates plus preserved original mates and hull score. Otherwise retain the original baseline. Existing generation paths remain unchanged and no user model is mutated.
+- CI uses independent nine-angle synthetic target projections for a van and reversed hatchback; no uploaded photos or private vehicle geometry. Local private Mustang regression generates reviewed source reference packs and checks pinned LDraw source meshes in those same frames. Source meshes are explicitly not verified LeoCAD evidence and cannot promote a CAD checkpoint.
+- Isolated worker usage:
+
+  ```sh
+  node scripts/cad-feedback-benchmark.cjs prepare /tmp/cad-feedback-inputs
+  # with LEOCAD_BIN and LEOCAD_LIB configured as in v1.06:
+  node scripts/cad-feedback-benchmark.cjs run /tmp/cad-feedback-inputs /tmp/cad-feedback-results
+  node scripts/cad-feedback-review.cjs compare reference.json designs.json evidence-root
+  # one exact design (no winner selection):
+  node scripts/cad-feedback-review.cjs diagnose reference.json design.json evidence-folder
+  ```
+
+  The compare command expects trusted generator-audited trial snapshots and matching verified worker output directories under their IDs; it is not a general import or engineering validation endpoint. Actual pipeline execution remains separate from Netlify; v1.07 has no public CAD execution service, full-model instructions or physical certification.

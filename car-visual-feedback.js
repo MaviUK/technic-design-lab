@@ -60,7 +60,13 @@
      const added=rasters(placements);
      return score(added.map((r,i)=>{const a=prior.rendered[i],mask=new Uint8Array(r.mask.length);for(let j=0;j<mask.length;j++)mask[j]=a.mask[j]|r.mask[j];return {mask,clipped:a.clipped||r.clipped};}));
    }
-   return {ready,evidence,assess,addition,scope,policy};
+   // External silhouettes must already be registered to these exact frames.
+   // No rescaling or translation to fit a candidate.
+   function assessRasters(rendered){
+     if(!Array.isArray(rendered)||rendered.length!==frames.length||rendered.some(r=>!(r?.mask instanceof Uint8Array)||r.mask.length!==W*H||typeof r.clipped!=='boolean'||r.mask.some(v=>v!==0&&v!==1)))throw Error('Invalid externally registered silhouettes.');
+     return score(rendered);
+   }
+   return {ready,evidence,assess,addition,assessRasters,scope,policy};
  }
  function decision(before,after){
    if(!before.valid||!after.valid||before.weightedIoUPercent===null||after.weightedIoUPercent===null)return {ok:false,reason:'Insufficient reliable common source views or clipping.'};

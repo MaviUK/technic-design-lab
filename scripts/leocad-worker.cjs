@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Isolated CAD acceptance worker; use a trusted, separately installed binary
    and hash-verified LDraw release. Never called by a public HTTP endpoint. */
-const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process'),Worker=require('./leocad-check.cjs'),B=require('../cad-bridge'),N=require('../cad-native-parts');
+const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path'),{spawnSync}=require('node:child_process'),Worker=require('./leocad-check.cjs'),B=require('../cad-bridge'),N=require('../cad-native-parts');
 function expectedBounds(placements){
  const {records}=B.exportModel(placements);
  return records.map(r=>{
@@ -38,7 +38,7 @@ function run(input,out,{binary=process.env.LEOCAD_BIN||'leocad',libpath=process.
   checkedCommand(binary,[path.resolve(out,'model.ldr'),'--libpath',path.resolve(libpath),'--export-wavefront',obj]);
   const verified=JSON.parse(checkedCommand(python,[path.resolve(__dirname,'verify-cad-artifacts.py'),out]).trim());
   m.status='external-cad-evidence-verified';
-  m.artifactEvidence=verified;m.geometryComparison='Per-part exported face bounds matched to source-derived expected bounds; decoded PNG foreground/framing checks. Not a pixel-aligned photo comparison, topology or physical validation.';
+  m.artifactEvidence=verified;m.artifactHashes={ldr:crypto.createHash('sha256').update(fs.readFileSync(path.resolve(out,'model.ldr'))).digest('hex'),obj:crypto.createHash('sha256').update(fs.readFileSync(obj)).digest('hex')};m.geometryComparison='Per-part exported face bounds matched to source-derived expected bounds; decoded PNG foreground/framing checks. Not a pixel-aligned photo comparison, topology or physical validation.';
   save();return m;
  }catch(e){m=fs.existsSync(report)?JSON.parse(fs.readFileSync(report,'utf8')):m;m.status='failed';m.error=e.message;save();throw e;}
 }
