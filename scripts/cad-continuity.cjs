@@ -74,8 +74,8 @@ function prepare(prepared,plan){
  }
  return {specHash,manifest,assess,demand,policy,scope};
 }
-function decision(before,after,ids){
- if(!Array.isArray(before?.windows)||!Array.isArray(after?.windows)||typeof before.specHash!=='string'||!before.specHash||before.specHash!==after.specHash||new Set(before.windows.map(w=>w.id)).size!==before.windows.length||JSON.stringify(before.windows.map(w=>w.id))!==JSON.stringify(after.windows.map(w=>w.id))||!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!before.windows.some(w=>w.id===id&&w.source&&w.nominal)))throw Error('Invalid fixed continuity evidence.');
+function decision(before,after,ids,allowEmpty=false){
+ if(!Array.isArray(before?.windows)||!Array.isArray(after?.windows)||typeof before.specHash!=='string'||!before.specHash||before.specHash!==after.specHash||new Set(before.windows.map(w=>w.id)).size!==before.windows.length||JSON.stringify(before.windows.map(w=>w.id))!==JSON.stringify(after.windows.map(w=>w.id))||!Array.isArray(ids)||!allowEmpty&&!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!before.windows.some(w=>w.id===id&&w.source&&w.nominal)))throw Error('Invalid fixed continuity evidence.');
  const rows=[],reasons=[],finite=x=>Number.isFinite(x)&&x>=0&&x<=100;
  for(const a of before.windows){if(!a.source||!a.nominal)continue;const b=after.windows.find(w=>w.id===a.id),targeted=ids.includes(a.id);
    for(const mode of ['source','nominal']){
@@ -92,4 +92,5 @@ function decision(before,after,ids){
  }
  return {ok:!reasons.length,rows,reason:reasons[0]??null,reasons,physicalFitCertified:false};
 }
-module.exports={prepare,decision,policy,scope};
+function preserve(before,after){return decision(before,after,[],true);}
+module.exports={prepare,decision,preserve,policy,scope};

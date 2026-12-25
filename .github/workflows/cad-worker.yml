@@ -67,6 +67,7 @@ jobs:
           node cad-continuity.test.cjs
           node cad-assembly-sequence.test.cjs
           node cad-rigid-sequence.test.cjs
+          node cad-access-repair.test.cjs
           node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs"
       - name: Prepare official LeoCAD v26.09 and exact LDraw archive
         env:

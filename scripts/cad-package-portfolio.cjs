@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Synthetic-only multi-package comparison. Every family is regenerated and
 // audited against its own complete package before any external CAD scoring.
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ME=require('../car-mechanical-integration'),F=require('./cad-fixed-frame.cjs'),Features=require('./cad-feature-feedback.cjs'),V=require('../car-visual-feedback'),B=require('../cad-bridge'),N=require('../car-nine-view-evaluation'),W=require('./leocad-worker.cjs'),Source=require('./cad-source-guide.cjs'),Arch=require('./cad-wheel-arch.cjs'),Continuity=require('./cad-continuity.cjs'),Access=require('./cad-assembly-sequence.cjs'),Rigid=require('./cad-rigid-sequence.cjs'),fixture=require('./cad-portfolio-fixture.cjs'),{syntheticPrepared}=require('./cad-feedback-benchmark.cjs');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ME=require('../car-mechanical-integration'),F=require('./cad-fixed-frame.cjs'),Features=require('./cad-feature-feedback.cjs'),V=require('../car-visual-feedback'),B=require('../cad-bridge'),N=require('../car-nine-view-evaluation'),W=require('./leocad-worker.cjs'),Source=require('./cad-source-guide.cjs'),Arch=require('./cad-wheel-arch.cjs'),Continuity=require('./cad-continuity.cjs'),Access=require('./cad-assembly-sequence.cjs'),Rigid=require('./cad-rigid-sequence.cjs'),AccessRepair=require('./cad-access-repair.cjs'),fixture=require('./cad-portfolio-fixture.cjs'),{syntheticPrepared}=require('./cad-feedback-benchmark.cjs');
 const types=['coupe','pickup','estate'],mapped=id=>!!require('../cad-native-parts').parts[id],signature=(p)=>F.hash(JSON.stringify(p));
 function context(type){
  if(!types.includes(type))throw Error('Unknown synthetic portfolio family.');
@@ -383,6 +383,28 @@ function run(input,out,sourceDir=null){
     fs.writeFileSync(path.join(dir,'rigid-sequence.json'),JSON.stringify({...hierarchicalReport,illustration},null,2)+'\n');
     console.log(JSON.stringify({type,phase:'sequence-access',visualPreferredId:access.visualPreferredId,preferredId:access.preferredId,score:access.score,residualBefore:access.before.stats.residualParts,residualAfter:sequence.stats.residualParts,status:sequence.status,physicalFitCertified:false}));
     console.log(JSON.stringify({type,phase:'rigid-sequence',visualPreferredId:rigid.visualPreferredId,cardinalPreferredId:rigid.cardinalPreferredId,preferredId:rigid.preferredId,score:rigid.score,singletonResidual:hierarchical.stats.singletonResidualParts,residual:hierarchical.stats.residualParts,rigidOperations:hierarchical.stats.rigidOperations,status:hierarchical.status,candidates:rigid.candidates.map(c=>({id:c.id,score:c.score,access:c.access,eligible:c.eligible})),illustration:illustration.status,physicalFitCertified:false}));
+    const rigidEvidence=rigid.improved?continuityResults.find(r=>r.id===rigid.preferredId):continuityEvidence,
+     repairGuide=Source.guide(reference,rigidDesign,meshes,fresh.features,Features.focus(rigidEvidence.features.actual)),
+     accessCtx=ME.cadPortfolioContext(fresh.mechanical,family,mapped),
+     repair=AccessRepair.repair(reference,fresh.mechanical.plan,accessCtx,rigidDesign,repairGuide,mapped),repairResults=repair.designs.map(render),
+     accessMeasurements=(d,r)=>{const v=actualVisual(d);return {id:d.id,basis:'verified-leocad-fixed-arch-continuity',objHash:r.objHash,arch:arch.assess(v),continuity:continuityMetric.assess(v)};},
+     repairChoice=AccessRepair.choose(reference,accessCtx,rigidDesign,rigidEvidence,repair.designs,repairResults,accessMeasurements(rigidDesign,rigidEvidence),repair.designs.map((d,i)=>accessMeasurements(d,repairResults[i]))),
+     repairDesign=repairChoice.improved?repair.designs.find(d=>d.id===repairChoice.preferredId):rigidDesign,
+     repairSequence=Rigid.verify(repairDesign.placements,repairChoice.selectedReport);
+    let repairIllustration={status:'withheld-no-complete-nominal-rigid-sequence',physicalFitCertified:false};
+    if(repairSequence.status==='conditional-nominal-rigid-sequence-found'){
+     if(!repairChoice.improved)repairIllustration={status:'see-hierarchical-sequence-report',physicalFitCertified:false};
+     else {
+      const input=path.join(dir,'access-repair-chapters.json'),output=path.join(dir,'access-repair-illustrations');
+      fs.writeFileSync(input,JSON.stringify({...repairDesign,cadStepGroups:repairSequence.chapters}));
+      const verified=W.run(input,output);
+      assert.equal(verified.status,'external-cad-evidence-verified');assert.equal(verified.partCount,repairDesign.placements.length);assert.equal(verified.artifactEvidence.images.filter(i=>i.file.startsWith('step-')).length,repairSequence.chapters.length);
+      repairIllustration={status:'verified-provisional-hierarchical-chapter-renders',chapterCount:repairSequence.chapters.length,artifactHashes:verified.artifactHashes,physicalFitCertified:false};
+     }
+    }
+    fs.writeFileSync(path.join(dir,'access-repair.json'),JSON.stringify({...repairChoice,search:repair.stats,illustration:repairIllustration},null,2)+'\n');
+    console.log(JSON.stringify({type,phase:'access-repair',parentId:rigidDesign.id,preferredId:repairChoice.preferredId,initialScore:repairChoice.initialScore,score:repairChoice.score,residualBefore:repairChoice.before.stats.residualParts,residualAfter:repairSequence.stats.residualParts,status:repairSequence.status,candidates:repairChoice.candidates.map(c=>({id:c.id,score:c.score,access:c.access,mode:c.mode,status:c.status,reason:c.reason})),illustration:repairIllustration.status,physicalFitCertified:false}));
+
 
 
    }
