@@ -2003,6 +2003,36 @@
    }
    return out.sort((a,b)=>Number(!!b.witness.halves.length)-Number(!!a.witness.halves.length)||b.hits-a.hits||a.near-b.near||a.key.localeCompare(b.key));
  }
+ // v1.32: repair the actual lost cell footprint and released anchor
+ // neighbourhood of a dependency-closed access cut. Same mapped templates
+ // and exact two-pin/static reservation screen; this does not decide access.
+ function accessReplacementAtlas(target,pkg,placed,validation,stations,freed,avoid,canUse,stats,id){
+   const maps=continuityTemplates(),pairs=[...anchorPairs(placed,validation,target,maps.straight).filter(p=>['mirror','bridge'].includes(p.kind)).map(p=>[p,maps.straight]),...topologyPairs(placed,validation,target,maps.offset).filter(p=>p.kind==='offset-mirror').map(p=>[p,maps.offset])],seen=new Set(),coarse=[],clear=screening(target,pkg),index=spatial(placed.flatMap(I.cells));
+   if(!stations.length||!canUse('2780'))return [];
+   for(const [pair,map] of pairs)for(const t of map.get(pair.key)||[]){
+     if(!canUse(t.part)||t.mirror.part&&!canUse(t.mirror.part)||pair.kind==='bridge'&&!t.sym)continue;
+     let b=continuityBounds.get(t);if(!b){b=cellBounds(C.place(raw('access-template',t.part,[0,0,0],t.axis,t.along)));continuityBounds.set(t,b);}
+     const at=sub(add(pair.hosts[0].center,pair.direction),t.a),box={min:add(b.min,at),max:add(b.max,at)},boxes=[box];
+     if(pair.kind!=='bridge')boxes.push({min:[box.min[0],box.min[1],-box.max[2]],max:[box.max[0],box.max[1],-box.min[2]]});
+     const ds=stations.map(s=>Math.min(...boxes.map(q=>boxDistance(s,q)))),near=Math.min(...ds),hits=ds.filter(d=>d<=.8).length,reuse=pair.hosts.filter(h=>freed.has(h.id)).length;
+     if(near>2.5&&!reuse)continue;
+     const key=[t.part,at.join(','),t.axis.join(','),t.along.join(','),pair.hosts.map(h=>h.id).join(',')].join('|');if(seen.has(key))continue;seen.add(key);
+     coarse.push({t,pair,key,near,hits,reuse});stats.atlasPoses++;
+   }
+   const rank=(a,b)=>b.hits-a.hits||b.reuse-a.reuse||a.near-b.near||a.t.extent.reduce((n,x)=>n*x,1)-b.t.extent.reduce((n,x)=>n*x,1)||a.key.localeCompare(b.key),lanes=new Map(),chosen=[],keys=new Set();
+   for(const q of coarse.sort(rank)){const k=q.t.part+'|'+q.pair.kind+'|'+axisOf(q.pair.direction);if(!lanes.has(k))lanes.set(k,[]);lanes.get(k).push(q);}
+   const take=q=>{if(q&&!keys.has(q.key)&&chosen.length<360){chosen.push(q);keys.add(q.key);}};
+   for(let i=0;i<3;i++)for(const q of lanes.values())take(q[i]);for(const q of coarse)take(q);
+   const out=[],geometries=new Set();
+   for(const [i,q] of chosen.entries()){
+     stats.proposals++;const m=propose(q.t,q.pair,id+'-'+i),parts=candidateGeometry(m,index,clear);if(!parts){stats.screenRejected++;continue;}
+     const key=m.added.map(signature).sort().join(';');if(avoid.has(key)||geometries.has(key))continue;geometries.add(key);
+     const actual=parts.filter(p=>!p.rod).flatMap(I.cells),covered=stations.filter(s=>actual.some(c=>boxDistance(s,c.box)<=1.25)).length;
+     if(!covered&&!q.reuse)continue;
+     out.push({m,key,hits:q.hits,covered,reuse:q.reuse,near:q.near,axis:axisOf(q.pair.direction)});stats.cleared++;
+   }
+   return out.sort((a,b)=>b.covered-a.covered||b.reuse-a.reuse||b.hits-a.hits||a.near-b.near||a.key.localeCompare(b.key));
+ }
  function continuityRepair(target,pkg,base,verify,source,advisor,focusPlan,canUse){
    const p=continuityPolicy,initial=verifyMounted(target,base,source,verify),minimumHull=score(initial.review),original=advisor.assess(initial.placements),graph=dependencies(source.modules,base.placements),sourceIds=new Set(source.modules.map(m=>m.id)),stats={schema:'technic-body-continuity-v1',atlasPoses:0,proposals:0,screenRejected:0,cleared:0,sourceTrials:0,fullAudits:0,composed:0,gateReady:0,lanes:[],physicalFitCertified:false},rows=[],seen=new Set(),fingerprint=r=>r.map(signature).sort().join(';');
    if(initial.review.outsideHullVoxels!==0||advisor.geometryMode!=='source-triangle-union-v1'||!initial.placements.every(q=>canUse(q.part))||focusPlan.report.schema!=='technic-continuity-demand-v1'||focusPlan.report.targets.length>2||typeof focusPlan.check!=='function'||JSON.stringify(original.summary)!==JSON.stringify(advisor.summary)||JSON.stringify(original.nominalSummary)!==JSON.stringify(advisor.nominalSummary)||JSON.stringify(original.features)!==JSON.stringify(advisor.featureSummary)||JSON.stringify(original.nominalFeatures)!==JSON.stringify(advisor.nominalFeatureSummary)||JSON.stringify(focusPlan.assess(original))!==JSON.stringify(focusPlan.baseline))throw Error('Invalid fixed continuity incumbent.');
@@ -2190,5 +2220,5 @@
    }
    return out;
  }
- return Object.freeze({continuityPolicy,continuityAtlas,continuityModuleWitness,continuityWitness,continuityRepair,panelCarrierPolicy,carrierSkinWitness,carrierSkinCoupons,mountCarrierSkins,handedMirrorCoupons,topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,optimiseMountedPortfolio,mudguardStation,mudguardMountPolicy,mudguardPoses,mudguardContacts,mudguardModule,mudguardSupportProposals,mudguardMountCoupons,mountMudguards,installedArcs,arcSector,segmentModuleAllowed,segmentWitness,segmentedArchEvidence,segmentMountAtlas,segmentedArches,segmentedArchPolicy,portfolioSearchPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({accessReplacementAtlas,continuityPolicy,continuityAtlas,continuityModuleWitness,continuityWitness,continuityRepair,panelCarrierPolicy,carrierSkinWitness,carrierSkinCoupons,mountCarrierSkins,handedMirrorCoupons,topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,optimiseMountedPortfolio,mudguardStation,mudguardMountPolicy,mudguardPoses,mudguardContacts,mudguardModule,mudguardSupportProposals,mudguardMountCoupons,mountMudguards,installedArcs,arcSector,segmentModuleAllowed,segmentWitness,segmentedArchEvidence,segmentMountAtlas,segmentedArches,segmentedArchPolicy,portfolioSearchPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });
