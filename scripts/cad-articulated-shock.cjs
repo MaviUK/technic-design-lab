@@ -3,10 +3,12 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{spawnSync}=require('node:child_process'),crypto=require('node:crypto'),D=require('../cad-shock-diagnostic'),N=require('../cad-native-parts'),P=require('../car-shock-source-profiles'),L=require('../ldraw-preview'),{fixture,bundle}=require('../cad-shock-diagnostic.test.cjs');
 const out=process.argv[2],lib=process.env.LEOCAD_LIB,binary=process.env.LEOCAD_BIN||'leocad',python=process.env.CAD_PYTHON||'python3';
 if(!out||!lib||fs.existsSync(out)||!fs.existsSync(path.join(lib,'parts')))throw Error('Supply fresh output and verified LDraw library.');
-const diag=D.exportDiagnostic(fixture),byId=new Map(fixture.map(p=>[p.id,p]));
+const input=process.argv[3]?JSON.parse(fs.readFileSync(process.argv[3],'utf8')):null,placements=input?.placements??fixture;
+if(input&&(!input.bodyEvidence||input.bodyEvidence.status!=='nominal-source-sprung-motion-body'||input.bodyEvidence.physicalFitCertified!==false||input.bodyEvidence.independentCADAccepted!==false))throw Error('Only generated original public protected-body diagnostics are accepted.');
+const diag=D.exportDiagnostic(placements),byId=new Map(placements.map(p=>[p.id,p])),meshCache=new Map();
 function geometry(r){
- const placement=byId.get(r.ownerId),root=N.parts[placement.part].modelId,b=bundle(root);
- const m=L.parse({...b,root:r.role==='unchanged-native-part'?b.root:'parts/'+r.modelId+'.dat'}),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+ const placement=byId.get(r.ownerId),root=N.parts[placement.part].modelId,key=root+'|'+r.modelId;if(!meshCache.has(key)){const b=bundle(root);meshCache.set(key,L.parse({...b,root:r.role==='unchanged-native-part'?b.root:'parts/'+r.modelId+'.dat'}));}
+ const m=meshCache.get(key),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
  for(let i=0;i<m.faces.length;i+=12)for(let j=0;j<9;j+=3){
    const v=Array.from(m.faces.slice(i+j,i+j+3)),q=r.position.map((x,k)=>x+v.reduce((sum,t,l)=>sum+t*r.matrix[k*3+l],0)),p=[q[0],q[2],-q[1]];
    p.forEach((x,k)=>{min[k]=Math.min(min[k],x);max[k]=Math.max(max[k],x);});

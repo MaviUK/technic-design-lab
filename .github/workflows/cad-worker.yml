@@ -97,6 +97,7 @@ jobs:
           node cad-private-request.test.cjs
           node car-shock-source.test.cjs
           node cad-shock-diagnostic.test.cjs
+          node car-sprung-steering.test.cjs --emit-sprung-bodies "$RUNNER_TEMP/sprung-body-inputs"
           node car-motion-body.test.cjs "$RUNNER_TEMP/motion-body-inputs"
           node car-motion-reframe.test.cjs "$RUNNER_TEMP/motion-reframe-inputs"
       - name: Prepare original synthetic vehicle package shard
@@ -164,6 +165,9 @@ jobs:
         if: matrix.suite == 'portfolio'
         run: |
           node scripts/cad-articulated-shock.cjs "$RUNNER_TEMP/cad-evidence/shock-diagnostic"
+          for design in "$RUNNER_TEMP/sprung-body-inputs/"*.json; do
+            node scripts/cad-articulated-shock.cjs "$RUNNER_TEMP/cad-evidence/$(basename "$design" .json)" "$design"
+          done
           node scripts/cad-motion-body.cjs "$RUNNER_TEMP/motion-body-inputs" "$RUNNER_TEMP/cad-evidence/motion-body"
           node scripts/cad-motion-body.cjs "$RUNNER_TEMP/motion-reframe-inputs" "$RUNNER_TEMP/cad-evidence/motion-reframe"
       - name: Regenerate and independently render complete package alternatives

@@ -70,6 +70,37 @@ const diagnostic=require('./cad-shock-diagnostic').exportDiagnostic(alternative.
 assert.equal(diagnostic.originalPlacementCount,alternative.placements.length);assert.equal(diagnostic.renderComponentCount,alternative.placements.length+4);assert.equal(diagnostic.shocks.length,2);assert(diagnostic.shocks.every(q=>q.affineCoilContained&&!q.actualCompressedWireVerified));
 assert.throws(()=>require('./cad-bridge').exportModel(alternative.placements),/Compressed shock geometry/);
 console.log('PASS v1.54 independent source-checked suspension trade-off',alternative.placements.length,'parts, full original layout unchanged, actual retained 5L axles and source clearance',Object.values(alternative.summary.motion.rear.sides).map(x=>[x.minDegrees,x.maxDegrees,x.droopStuds,x.bumpStuds]));
+// v1.56: reconstruct an original public 44 × 24 × 16 stud target
+// independently from the bench mechanism, not a commercial model.
+const SB=require('./car-sprung-body'),T=require('./car-vehicle-target'),Dg=require('./cad-shock-diagnostic'),L=44,W=24,H=16,plan={schema:'technic-car-scale-plan-v1',source:{frontEnd:'left',topView:{view:'top'}},dimensions:{lengthStuds:L,overallWidthStuds:W,heightStuds:H},target:{stations:Array.from({length:L+1},(_,x)=>({x,top:H,bottom:0,planWidth:W}))}};
+const realTarget=T.reconstruct(plan,{}),wheels=axles.flatMap(x=>[-9,9].map(z=>[x,5,z])).map((p,i)=>({id:'wheel-'+i,box:{min:[p[0]-5.6,p[1]-5.6,p[2]-2.625],max:[p[0]+5.6,p[1]+5.6,p[2]+2.625]}})),
+ bodySource={...source,pkg:{...source.pkg,wheelReservations:wheels}},bodyParents={...study,mechanical:{...mechanical,study:{target:realTarget},candidates:[bodySource]}},bodyBefore=JSON.stringify(study),bodies=SB.generate(bodyParents,console.log);
+assert.equal(JSON.stringify(study),bodyBefore);assert.equal(bodies.status,'nominal-source-sprung-bodies',JSON.stringify(bodies.diagnostics));assert.equal(bodies.candidates.length,2);
+assert.notDeepEqual(bodies.candidates[0].placements,bodies.candidates[1].placements);
+assert.throws(()=>SB.context(bodyParents,result.id),/rigid-source/);
+const ctx=SB.context(bodyParents,alternative.id);
+for(const d of bodies.candidates){
+ const e=d.bodyEvidence,checked=SB.verifyDesign(ctx,d);assert.deepEqual(checked.evidence,e);assert.deepEqual(checked.bom,M.bom(d.placements));assert.deepEqual(d.placements.slice(0,e.baseParts),alternative.placements);
+ assert.equal(e.baseParts,127);assert.equal(e.addedModules,6);assert(e.parts>e.baseParts&&e.hullAfter>e.hullBefore);
+ assert.equal(e.renderComponentCount,d.placements.length+4);assert.equal(checked.diagnostic.shocks.length,2);assert(!e.actualCompressedWireVerified&&!e.independentCADAccepted&&!e.physicalFitCertified);
+ assert.deepEqual([e.after.front.minDegrees,e.after.front.maxDegrees],[e.before.front.minDegrees,e.before.front.maxDegrees]);
+ for(const g of ['left','right']){assert(e.sourceShockDiagnostic[g].rangeRetained);for(const key of ['minDegrees','maxDegrees','bumpStuds','droopStuds'])assert.equal(e.after.rear.sides[g][key],e.before.rear.sides[g][key]);}
+ for(const p of d.placements.slice(e.baseParts).map(C.place))assert((p.rod?[{box:p.rod.box}]:p.cells).every(c=>!ctx.swept.some(w=>C.cellOverlap(c,w))));
+ assert(d.bodyModules.every(m=>m.expected.every(q=>!ctx.motion.moving.has(q.host))));
+ assert.deepEqual(SS.pose(d,{left:e.after.rear.sides.left.minDegrees,front:e.after.front.maxDegrees}).slice(e.baseParts),d.placements.slice(e.baseParts));
+ assert.throws(()=>SB.verifyDesign(ctx,{...d,bodyEvidence:{...e,sweptCells:e.sweptCells+1}}),/evidence changed/);
+ const changed=structuredClone(d);changed.placements[0].position[0]+=.5;assert.throws(()=>SB.verifyDesign(ctx,changed));
+ const fake=structuredClone(d);fake.kinematics.front.pivots.left[0]+=.5;assert.throws(()=>SB.verifyDesign(ctx,fake),/identity/);
+ assert.throws(()=>require('./cad-bridge').exportModel(d.placements),/Compressed shock geometry/);
+ console.log('PASS source-sprung body',d.id,e.baseParts,'→',e.parts,'parts;',e.hullBefore,'→',e.hullAfter,'estimated hull;',e.sweptCells,'swept records; six stationary modules');
+}
+const broken=structuredClone(bodyParents.sourceAlternatives[0]);broken.summary.motion.rear.sides.left.minDegrees+=1;
+assert.throws(()=>SS.extensionVerifier({...bodyParents,sourceAlternatives:[broken]},broken.id),/diagnostic does not match/);
+if(process.argv[2]==='--emit-sprung-bodies'){
+ const fs=require('node:fs'),path=require('node:path'),out=process.argv[3];if(!out)throw Error('Supply independent diagnostic fixture directory.');fs.mkdirSync(out,{recursive:true});
+ for(const d of bodies.candidates)fs.writeFileSync(path.join(out,d.id+'.json'),JSON.stringify({placements:d.placements,bodyEvidence:d.bodyEvidence}));
+ return;
+}
 const v=C.validateAssembly(result.placements),k=result.kinematics,m=result.summary.motion;assert(v.ok&&v.components.length===1);assert(result.summary.separation.ok&&result.summary.separation.includesShockCapsules);assert(!result.summary.physicalFitCertified);
 const fixed=C.validateAssembly(result.placements.filter(p=>!k.front.groups[p.id]&&!k.rear.groups[p.id]&&!result.pairs.some(q=>q.id===p.id)));assert(fixed.ok&&fixed.components.length===1);
 for(const j of [...k.front.joints,...k.rear.joints,...result.pairs.flatMap(p=>p.expected)])assert(v.mates.some(q=>q.shaft===j.shaft&&q.host===j.host&&q.port===j.port&&q.type===j.type&&q.friction===j.friction));
