@@ -70,6 +70,7 @@ jobs:
           node cad-rigid-sequence.test.cjs
           node cad-access-repair.test.cjs
           node cad-access-projection.test.cjs
+          node car-multiview-hull.test.cjs
           node car-fixed-view-visuals.test.cjs
           node car-candidate-surface.test.cjs
           node car-candidate-access.test.cjs

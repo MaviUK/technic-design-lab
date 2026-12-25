@@ -9,6 +9,7 @@
  let cadSelection=null;
  let portfolioJob=null,portfolioWorker=null,portfolioResult=null,portfolioUserSelected=false;
  const portfolioStart=q('car-portfolio-start'),portfolioCancel=q('car-portfolio-cancel'),portfolioStatus=q('car-portfolio-status'),portfolioResults=q('car-portfolio-results'),portfolioChoice=q('car-portfolio-choice'),portfolioReview=q('car-portfolio-review'),portfolioPreview=q('car-portfolio-preview'),portfolioLdr=q('car-portfolio-ldr'),portfolioHandoff=q('car-portfolio-handoff');
+ const hullStudy=q('car-portfolio-hull-study'),hullExport=q('car-portfolio-hull-export');
  const portfolioVisuals=q('car-portfolio-visuals'),portfolioVisualBasis=q('car-portfolio-visual-basis'),portfolioGallery=q('car-portfolio-gallery');
  const surfaceButton=q('car-portfolio-surface'),surfaceStatus=q('car-portfolio-surface-status'),surfaceGallery=q('car-portfolio-surface-gallery');
  let surfaceWorker=null,surfaceCandidate=null;
@@ -201,14 +202,14 @@
  function portfolioControls(){
    if(!portfolioStart)return;
    portfolioStart.disabled=!portfolioJob||!concept||!!portfolioWorker||blocked()||typeof root.Worker!=='function'||!root.TechnicBrowserPortfolio;
-   portfolioCancel.disabled=!portfolioWorker;
+   portfolioCancel.disabled=!portfolioWorker;if(hullExport)hullExport.disabled=!portfolioResult?.hullRefinement||blocked();
    const available=!!selectedPortfolio()&&!blocked();
    portfolioPreview.disabled=!available||!renderer;portfolioLdr.disabled=portfolioHandoff.disabled=!available;surfaceControls();accessControls();
  }
  function resetPortfolio(){
    if(accessCompetition)accessCompetition.replaceChildren();clearAccess();clearSurface();portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;portfolioUserSelected=false;
    if(!portfolioStart)return;
-   portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');if(portfolioGallery)portfolioGallery.replaceChildren();if(portfolioVisuals)portfolioVisuals.classList.add('hidden');if(portfolioVisualBasis)portfolioVisualBasis.value='';
+   portfolioChoice.replaceChildren();portfolioReview.replaceChildren();if(hullStudy)hullStudy.replaceChildren();portfolioResults.classList.add('hidden');if(portfolioGallery)portfolioGallery.replaceChildren();if(portfolioVisuals)portfolioVisuals.classList.add('hidden');if(portfolioVisualBasis)portfolioVisualBasis.value='';
    portfolioStatus.textContent='Generate a scale model with reviewed side, end and overhead views first.';portfolioControls();
  }
  function portfolioReviewSelection(){
@@ -233,6 +234,7 @@
    renderPortfolioGallery();renderAccessCompetition();portfolioControls();
  }
  if(portfolioStart){
+   if(hullExport)hullExport.onclick=()=>{if(hullExport.disabled)return;const r=portfolioResult.hullRefinement;root.download('private-estimated-envelope-study.json',JSON.stringify(r,null,2),'application/json');};
    if(portfolioVisualBasis)portfolioVisualBasis.onchange=renderPortfolioGallery;if(surfaceButton)surfaceButton.onclick=startSurface;
    if(accessButton){
      accessButton.onclick=startAccess;
@@ -248,7 +250,7 @@
    portfolioChoice.onchange=()=>{portfolioUserSelected=true;portfolioReviewSelection();};
    portfolioStart.onclick=()=>{
      if(portfolioStart.disabled)return;portfolioUserSelected=false;
-     if(portfolioResult){if(accessCompetition)accessCompetition.replaceChildren();clearAccess();clearSurface();portfolioResult=null;portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');showShapeChoice();shapeSelect.onchange();}
+     if(portfolioResult){if(accessCompetition)accessCompetition.replaceChildren();clearAccess();clearSurface();portfolioResult=null;portfolioChoice.replaceChildren();portfolioReview.replaceChildren();if(hullStudy)hullStudy.replaceChildren();portfolioResults.classList.add('hidden');showShapeChoice();shapeSelect.onchange();}
      let worker;
      try{worker=new root.Worker('car-browser-portfolio-worker.js');portfolioWorker=worker;}
      catch(e){portfolioStatus.textContent='Local search could not start: '+e.message;portfolioControls();return;}
@@ -260,6 +262,8 @@
          const previousIds=new Set(portfolioResult?.candidates.map(c=>c.design.id)||[]),oldChoice=portfolioChoice.value;
          portfolioResult=data.result;const rows=portfolioResult.candidates;portfolioChoice.replaceChildren();
          portfolioStatus.textContent=rows.length?rows.length+' nominal candidates from '+new Set(rows.map(c=>c.family.id)).size+' complete package families. '+(portfolioResult.preferredSourceId?'Ranked by fixed-view checked LDraw source triangle overlap; independent LeoCAD review still required.':portfolioResult.preferredNominalId?'Nominal-only ranking; full checked source comparison unavailable or insufficient.':'No trusted visual ranking; select a study to inspect.'):'No complete mapped package passed the nominal gates. Review the reference geometry; existing model retained.';
+         const hull=portfolioResult.hullRefinement;
+         if(hullStudy){hullStudy.textContent=hull?.status==='refined-estimate'?'Alternative multiview envelope: '+hull.preferred.removedSamples+' samples removed ('+hull.preferred.removedPercent.toFixed(2)+'%); fixed weighted outline +'+hull.preferred.weightedGain.toFixed(2)+' percentage points, oblique +'+hull.preferred.obliqueGain.toFixed(2)+'. Estimated field only; original design target retained for this stage.':hull?'Multiview envelope: '+(hull.reason??'No qualifying refinement.')+' Original target retained.':'';}
          const optimisation=portfolioResult.optimisation;
          if(rows.length&&optimisation)portfolioStatus.textContent+=' '+(optimisation.accepted?optimisation.accepted+' local body redesign'+(optimisation.accepted===1?'':'s')+' cleared both geometry comparison gates.':optimisation.status==='completed'?'No body redesign cleared every checked-source and nominal gate; original checkpoints retained.':'Body redesign withheld: '+(optimisation.reason??'insufficient reviewed evidence.'));
          const shaped=portfolioResult.shapedSkin;

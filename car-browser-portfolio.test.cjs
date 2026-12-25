@@ -23,7 +23,7 @@ const result=JSON.parse(JSON.stringify(messages.at(-1)));
 assert.equal(result.type,'result',result.message);
 const r=result.result;
 const initial=messages.find(m=>m.type==='baseline')?.result;
-assert(initial?.candidates.length>=2);assert(!initial.optimisation);assert(initial.candidates.every(c=>!c.comparison));
+assert(initial?.candidates.length>=2);assert.equal(initial.hullRefinement.schema,'technic-multiview-estimated-hull-v1');assert.equal(initial.hullRefinement.calibrated,false);assert.equal(initial.hullRefinement.physicalFitCertified,false);assert.deepEqual(initial.hullRefinement,r.hullRefinement);assert(!initial.optimisation);assert(initial.candidates.every(c=>!c.comparison));
 for(const c of initial.candidates){const final=r.candidates.find(x=>x.design.id===c.design.id);assert.deepEqual(final,c);}
 
 assert.equal(r.independentCADAccepted,false);assert.equal(r.physicalFitCertified,false);assert(r.candidates.length>1);
