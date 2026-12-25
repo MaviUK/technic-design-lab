@@ -22,7 +22,8 @@ assert.deepEqual(C.place(bush([0,0,1.775])).position,[0,0,1.775]);
 assert.deepEqual(C.place(bush([0,-1.775,0],[0,-1,0])).position,[0,-1.775,0]);
 assert.throws(()=>C.place(bush([.025,0,1.775])),/position/);
 assert.throws(()=>C.place(bush([0,0,1.777])),/position/);
-assert.throws(()=>C.place({...bush([0,0,1.775]),part:'3737'}),/position/);
+assert.deepEqual(C.place({...bush([0,0,1.775]),part:'3737'}).position,[0,0,1.775]);
+assert.throws(()=>C.place({...bush([.025,0,1.775]),part:'3737'}),/position/);
 assert.throws(()=>C.place({...bush([0,0,1.775]),part:'32524'}),/position/);
 for(const wheelDiameterMm of [56,81.6]){
  const d=D.generateRetained({wheelDiameterMm}),s=d.summary,old=D.generate({wheelDiameterMm});
