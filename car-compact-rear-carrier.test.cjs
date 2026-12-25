@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),X=require('./car-compact-rear-carrier'),C=require('./connections'),D=require('./car-differential-input'),W=require('./scripts/cad-compact-carrier-diagnostic.cjs');
+function place(position){return C.place({id:'test',part:'4019',position,axis:[0,0,1],along:[1,0,0]});}
+assert(place([0,0,7.25]));assert.throws(()=>place([.25,0,7.25]));assert.throws(()=>place([0,0,7.125]));
+for(const diameter of [56,81.6]){
+ const parent=D.generate({wheelDiameterMm:diameter}),before=JSON.stringify(parent.regularPlacements),r=X.search({wheelDiameterMm:diameter}),s=r.selected.summary,o=r.selected.options;
+ assert.equal(r.status,'nominal-compact-research');assert.equal(r.tested,216);assert.equal(r.accepted,2);assert.equal(o.bearingSpanStuds,2);assert.equal(o.inputLengthStuds,9);assert.equal(o.outputLengthStuds,8);assert.equal(o.tieLengthStuds,4);assert.equal(o.wheelApproachStuds,0);assert.equal(s.widthStuds,diameter===56?27:27.75);assert.equal(s.wheelTrackStuds,diameter===56?23:23.5);assert.equal(s.widthReductionStuds,2);assert.equal(s.trackReductionStuds,2);assert.equal(s.partCount,118);assert.equal(s.nominalMappedParts,111);assert.equal(s.retainedFixedMates,56);assert.equal(s.totalMates,140);
+ assert.equal(r.physicalFitCertified,false);assert.equal(r.vehicleInstalled,false);assert.equal(r.differentialMotionAccepted,false);assert.equal(s.physicalFitCertified,false);
+ assert(s.sourceSeatCoverage.length>0&&s.sourceSeatCoverage.every(q=>q.minimumSourceAxialCoverageLdu>=0));assert.equal(s.gearIntervals.length,4);for(const g of s.gearIntervals){assert.deepEqual(g.proposedGearTranslationLdu,[-5,5]);assert.equal(g.plateGapLdu,30);assert.equal(g.minimumAxialEnvelopeOverlapLdu,10);assert(!g.plateFaceContactCertified);}
+ assert.deepEqual(s.wheelClearance.map(q=>q.minimumLateralGapLdu),diameter===56?[5.5,5.5]:[3.5,3.5]);for(const p of Object.values(s.motion.sides)){assert.equal(p.minDegrees,-20);assert.equal(p.maxDegrees,20);}
+ assert(r.candidates.filter(q=>q.bearingSpanStuds<2).every(q=>!q.ok));assert(r.candidates.filter(q=>q.wheelApproachStuds>.0).every(q=>!q.ok));assert(C.validateAssembly(r.diagnostic.placements).ok);assert.equal(JSON.stringify(parent.regularPlacements),before);
+ const f=X.fit(r,25.5,21.25);assert.equal(f.status,'withheld-width-or-track');assert(f.minimumPerSideCompactionStuds>0);assert.equal(f.physicalFitCertified,false);
+ const d=W.prepare('/tmp/compact-carrier',diameter);assert.equal(d.jobs.length,9);assert.equal(d.expected.length,118);assert.equal(d.inventory.reduce((n,q)=>n+q.quantity,0),118);assert(d.d.ldr.includes('NOT FOR ASSEMBLY OR PURCHASE'));assert(!d.d.ldr.includes('0 STEP'));
+ r.selected.summary.partCount=0;assert.equal(X.search({wheelDiameterMm:diameter}).selected.summary.partCount,118);
+}
+assert.equal(X.search({wheelDiameterMm:49.5}).status,'unavailable');console.log('432 competing compact carrier placements, 4 nominal survivors, preserved fixed source tip/stop geometry, real shaft and gear axial envelope checks, independent +/-20 degree carrier interval, no physical acceptance.');
