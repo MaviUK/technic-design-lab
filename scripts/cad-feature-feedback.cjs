@@ -202,4 +202,18 @@ function selectCompensation(choice,designs,measurements,minimum=.25){
  const winner=candidates.filter(c=>c.status==='external-cad-feature-compensation-improved-revision').sort((a,b)=>b.featureGain-a.featureGain||b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
  return {...choice,schema:'technic-cad-feature-compensation-choice-v1',candidates,preferredId:winner?.id??choice.parentId,improved:!!winner,physicalFitCertified:false};
 }
-module.exports={prepare,landmarks,focus,focusScore,decision,selectCompensation,policy,scope};
+// All fixed target windows must clear the verified dual gain separately.
+function selectJointCompensation(choice,designs,measurements,minimum=.25){
+ if(!Number.isFinite(minimum)||minimum<0||designs.length!==choice.candidates.length||measurements.length!==designs.length||new Set(measurements.map(x=>x.id)).size!==designs.length)throw Error('Invalid joint feature evidence family.');
+ const gain=(a,b)=>[a,b].every(x=>Number.isFinite(x)&&x>=0&&x<=100)?round(b-a):null;
+ const candidates=choice.candidates.map(c=>{
+  const d=designs.find(x=>x.id===c.id),m=measurements.find(x=>x.id===c.id),ids=d?.joint?.targetIds;
+  if(!d||!m||m.basis!=='verified-leocad-joint-fixed-feature-and-nominal'||d.seedId!==m.seedId||d.joint.repairHash!==m.repairHash||!Array.isArray(ids)||ids.length!==2||new Set(ids).size!==2||!Array.isArray(m.windows)||m.windows.length!==2||new Set(m.windows.map(w=>w.id)).size!==2||ids.some(id=>!m.windows.some(w=>w.id===id)))throw Error('Mismatched joint feature evidence.');
+  const windows=m.windows.map(w=>({...w,sourceGain:gain(w.before?.source,w.after?.source),nominalGain:gain(w.before?.nominal,w.after?.nominal)}));
+  const ok=c.status==='external-cad-feature-improved-revision'&&windows.every(w=>Number.isFinite(w.sourceGain)&&Number.isFinite(w.nominalGain)&&w.sourceGain>=minimum&&w.nominalGain>=minimum);
+  return {...c,jointFeatureEvidence:{...m,windows},status:ok?'external-cad-joint-feature-improved-revision':'withheld',reason:ok?null:c.reason||'At least one fixed feature failed independent dual gain.'};
+ });
+ const winner=candidates.filter(c=>c.status==='external-cad-joint-feature-improved-revision').sort((a,b)=>b.featureGain-a.featureGain||b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {...choice,schema:'technic-cad-joint-feature-choice-v1',candidates,preferredId:winner?.id??choice.parentId,improved:!!winner,physicalFitCertified:false};
+}
+module.exports={prepare,landmarks,focus,focusScore,decision,selectCompensation,selectJointCompensation,policy,scope};

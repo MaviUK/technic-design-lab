@@ -283,6 +283,7 @@ function run(input,out,sourceDir=null){
   // design. Both the independently accepted incumbent and a valid,
   // stronger diagnostic candidate can seed direct feature repair.
   const compensationReport={schema:'technic-cad-feature-compensation-report-v1',parentId:compensationParent.id,initialIoUPercent:compensationIncumbent.actual.weightedIoUPercent,finalIoUPercent:compensationIncumbent.actual.weightedIoUPercent,physicalFitCertified:false,seeds:[]};
+  let jointReport={schema:'technic-cad-joint-feature-compensation-report-v1',parentId:compensationParent.id,initialIoUPercent:compensationIncumbent.actual.weightedIoUPercent,finalIoUPercent:compensationIncumbent.actual.weightedIoUPercent,physicalFitCertified:false,seeds:[]};
   if(meshes){
    const prepared=F.unpack(ref),actualVisual=d=>{
     const mesh=F.loadVerified(d,path.join(dest,d.id)),nominal=N.geometry({placements:d.placements,ground:d.ground});
@@ -313,10 +314,36 @@ function run(input,out,sourceDir=null){
    }),selected=Features.selectCompensation(choice,finalists,measurements),best=selected.improved?evidence.find(r=>r.id===selected.preferredId):compensationIncumbent;
    compensationReport.comparison=selected;compensationReport.finalIoUPercent=best.actual.weightedIoUPercent;
    assert(compensationReport.finalIoUPercent>=compensationReport.initialIoUPercent);
+   // Stage twelve coordinates both frozen targets on the same original seed.
+   // The previous single-feature winner, if any, is now the incumbent.
+   const jointParent=selected.improved?finalists.find(d=>d.id===selected.preferredId):compensationParent,
+    jointIncumbent=best,jointFocus=Features.focus(jointIncumbent.features.actual),jp=Source.guide(ref,jointParent,meshes,features,jointFocus),jointLanes=[];
+   jointReport={...jointReport,parentId:jointParent.id,initialIoUPercent:jointIncumbent.actual.weightedIoUPercent,finalIoUPercent:jointIncumbent.actual.weightedIoUPercent};
+   for(const [i,row] of seeds.entries()){
+     const {focusPlan}=plans.get(row.d.id),guide=Source.guide(ref,row.d,meshes,features,jointFocus);
+     const proposed=ME.cadJointFeatureCompensation(study,id,jointParent,row.d,lanes[i],jp,guide,focusPlan,i,part=>!!require('../cad-native-parts').parts[part]);
+     assert(proposed.designs.length<=proposed.policy.maxDesigns);
+     for(const d of proposed.designs){
+       assert(B.audit(d.placements).complete&&d.hullScore+1e-7>=jointParent.hullScore&&d.moduleCount<=proposed.policy.maxModules&&d.seedId===row.d.id&&d.joint.repairHash===focusPlan.report.repairHash);
+       for(const id of d.joint.retained)assert.deepEqual(d.bodyModules.find(m=>m.id===id),row.d.bodyModules.find(m=>m.id===id));
+     }
+     jointLanes.push(proposed.designs);jointReport.seeds.push({id:row.d.id,actual:row.r.actual.weightedIoUPercent,targets:focusPlan.report.targets.map(t=>t.id),search:proposed.stats,candidateIds:proposed.designs.map(d=>d.id)});
+   }
+   const jointShort=[],jointSeen=new Set([key(jointParent),...lanes.flat().map(key)]),jointRank=(a,b)=>a.predictedJointQuality.worst-b.predictedJointQuality.worst||a.predictedJointQuality.total-b.predictedJointQuality.total||safe(a,b);
+   for(const list of [...jointLanes,jointLanes.flat()])for(const d of list.slice().sort(jointRank)){if(jointSeen.has(key(d)))continue;jointShort.push(d);jointSeen.add(key(d));break;}
+   const jointFinalists=jointShort.slice(0,3),jointEvidence=jointFinalists.map(d=>render(d,features)),jointChoice=F.chooseFeatureRevision(ref,designs[0],jointParent,jointIncumbent,jointFinalists,jointEvidence,features),jointMeasurements=jointFinalists.map(d=>{
+     const {focusPlan,sv}=plans.get(d.seedId),v=actualVisual(d);
+     return {id:d.id,seedId:d.seedId,repairHash:focusPlan.report.repairHash,windows:d.joint.targetIds.map(id=>({id,before:focusPlan.measure(id,sv),after:focusPlan.measure(id,v)})),basis:'verified-leocad-joint-fixed-feature-and-nominal'};
+   }),jointSelected=Features.selectJointCompensation(jointChoice,jointFinalists,jointMeasurements),jointBest=jointSelected.improved?jointEvidence.find(r=>r.id===jointSelected.preferredId):jointIncumbent;
+   jointReport.comparison=jointSelected;jointReport.finalIoUPercent=jointBest.actual.weightedIoUPercent;
+   assert(jointReport.finalIoUPercent>=jointReport.initialIoUPercent);
+
   }else compensationReport.reason='Pinned source bundles not supplied.';
   fs.writeFileSync(path.join(dest,'feature-compensation.json'),JSON.stringify(compensationReport,null,2)+'\n');
   console.log(JSON.stringify({type,phase:'feature-compensation',parentId:compensationReport.parentId,seeds:compensationReport.seeds.map(s=>({id:s.id,actual:s.actual,targets:s.plan.targets.map(t=>({id:t.id,loss:t.loss,residual:t.residual,stations:t.stations.length})),search:{proposals:s.search.proposals,fullAudits:s.search.fullAudits,sourceTrials:s.search.sourceTrials,targets:s.search.targets},candidates:s.candidateIds})),preferredId:compensationReport.comparison?.preferredId??compensationReport.parentId,improved:compensationReport.comparison?.improved??false,initialIoUPercent:compensationReport.initialIoUPercent,finalIoUPercent:compensationReport.finalIoUPercent,candidates:compensationReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,target:c.compensationEvidence,status:c.status,reason:c.reason})),reason:compensationReport.reason}));
-
+  if(!meshes)jointReport.reason='Pinned source bundles not supplied.';
+  fs.writeFileSync(path.join(dest,'joint-feature-compensation.json'),JSON.stringify(jointReport,null,2)+'\n');
+  console.log(JSON.stringify({type,phase:'joint-feature-compensation',parentId:jointReport.parentId,seeds:jointReport.seeds,preferredId:jointReport.comparison?.preferredId??jointReport.parentId,improved:jointReport.comparison?.improved??false,initialIoUPercent:jointReport.initialIoUPercent,finalIoUPercent:jointReport.finalIoUPercent,candidates:jointReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,targets:c.jointFeatureEvidence,status:c.status,reason:c.reason})),reason:jointReport.reason}));
 
  }
 }

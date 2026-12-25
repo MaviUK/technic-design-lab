@@ -1282,6 +1282,144 @@
    const candidates=shortlist.sort(compareReplan).slice(0,p.maxDesigns).map(x=>({kind:'feature-compensation',placements:x.placements,modules:x.modules,hullScore:x.hullScore,predictedIoUPercent:x.visual.summary.weightedIoUPercent,predictedFeatureIoUPercent:seedAdvisor.featureScore(x.visual),deficit:x.deficit,compensation:{id:x.targetId,repairHash:focusPlan.report.repairHash,removed:x.removed,retained:x.retained,replacements:x.replacements,before:focusPlan.measure(x.targetId,seedVisual),after:x.targetScore,sourceGain:x.quality.sourceGain,nominalGain:x.quality.nominalGain},physicalFitCertified:false}));
    stats.sourceRasterCache=seedAdvisor.cacheStats();return {candidates,stats,policy:p,physicalFitCertified:false};
  }
+ // Feature patches share a frozen seed and target plan. A second target
+ // can never silently overwrite the geometry or dependency of the first.
+ const jointFeaturePolicy=Object.freeze({maxPatches:3,maxTargets:2,maxModules:17,maxExtraParts:28,maxDesigns:3,maxCut:3,steps:2,width:2,proposalsPerStep:480,shortlist:18,auditLimit:4,radius:8,minimumGain:.25});
+ function featurePatch(base,seed,patch,report){
+   const c=patch.compensation,eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),fail=reason=>({ok:false,reason}),ids=new Set(seed.map(m=>m.id)),graph=dependencies(seed,base);
+   if(!c||c.repairHash!==report.repairHash||!report.targets.some(t=>t.id===c.id)||!Array.isArray(c.removed)||c.removed.length>featureCompensationPolicy.maxRemoved||new Set(c.removed).size!==c.removed.length||c.removed.some(id=>!ids.has(id)))return fail('Invalid feature patch identity or cut.');
+   const cut=new Set(c.removed),retained=seed.filter(m=>!cut.has(m.id));
+   if(c.removed.some(id=>descendantClosure(graph,id).some(x=>!cut.has(x)))||!eq(retained.map(m=>m.id),c.retained)||!eq(patch.modules.slice(0,retained.length),retained))return fail('Incomplete feature closure or changed retained module.');
+   const fresh=patch.modules.slice(retained.length);
+   if(!Array.isArray(c.replacements)||!eq(fresh.map(m=>m.id),c.replacements.map(m=>m.id))||c.replacements.some(x=>!['generated','incumbent-module'].includes(x.origin))||fresh.some(m=>ids.has(m.id)&&!cut.has(m.id)))return fail('Invalid feature replacement membership.');
+   try{dependencies(patch.modules,base);}catch(e){return fail('Invalid patch dependency: '+e.message);}
+   return {ok:true,cut:c.removed,retained:retained.map(m=>m.id),fresh,targetId:c.id};
+ }
+ function composeFeaturePatches(base,seed,patches,report){
+   const fail=reason=>({ok:false,reason});
+   if(patches.length!==2||report.targets.length!==2||new Set(patches.map(x=>x.compensation?.id)).size!==2)return fail('Two distinct fixed feature targets are required.');
+   const removed=new Set(),fresh=[],newIds=new Set();
+   for(const patch of patches.slice().sort((a,b)=>a.compensation.id.localeCompare(b.compensation.id)||a.id.localeCompare(b.id))){
+     const q=featurePatch(base,seed,patch,report);if(!q.ok)return q;
+     if(q.cut.some(id=>removed.has(id)))return fail('Overlapping feature cuts.');
+     if(q.fresh.some(m=>newIds.has(m.id)))return fail('Duplicate feature replacement module.');
+     q.cut.forEach(id=>removed.add(id));q.fresh.forEach(m=>{newIds.add(m.id);fresh.push(m);});
+   }
+   const retained=seed.filter(m=>!removed.has(m.id)),modules=[...retained,...fresh];
+   try{dependencies(modules,base);}catch(e){return fail('Cross-feature dependency conflict: '+e.message);}
+   return {ok:true,modules,removed:[...removed],retained:retained.map(m=>m.id),fresh:fresh.map(m=>m.id)};
+ }
+ function jointFeatureQuality(deficit,targets,minimum=jointFeaturePolicy.minimumGain){
+   const gain=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?round(b-a):null;
+   const windows=targets.map(t=>({...t,sourceGain:gain(t.before?.source,t.after?.source),nominalGain:gain(t.before?.nominal,t.after?.nominal)}));
+   return {quality:replanQuality(deficit,windows,minimum),windows};
+ }
+ function jointMountedFeatures(target,pkg,base,verify,source,seed,patches,parentAdvisor,seedAdvisor,focusPlan,canUse){
+   const p=jointFeaturePolicy,stats={schema:'technic-joint-feature-search-v1',proposals:0,screenRejected:0,fullAudits:0,sourceTrials:0,pairs:[],rejectedPatches:[],steps:[],physicalFitCertified:false},rows=[],starts=[],seen=new Set();
+   if(parentAdvisor.geometryMode!=='source-triangle-union-v1'||seedAdvisor.geometryMode!==parentAdvisor.geometryMode||parentAdvisor.referenceHash!==seedAdvisor.referenceHash||JSON.stringify(parentAdvisor.focus)!==JSON.stringify(seedAdvisor.focus)||patches.length>p.maxPatches||new Set(patches.map(x=>x.id)).size!==patches.length)throw Error('Invalid joint feature guidance.');
+   const report=focusPlan.report;
+   if(report.targets.length!==p.maxTargets||new Set(report.targets.map(t=>t.id)).size!==p.maxTargets)return {candidates:[],stats:{...stats,reason:'Two fixed measurable feature targets are required.'},policy:p,physicalFitCertified:false};
+   for(const d of [source,seed,...patches])if(verifyMounted(target,base,d,verify).review.outsideHullVoxels!==0||!d.placements.every(q=>canUse(q.part)))throw Error('Unmapped or outside-hull joint feature input.');
+   cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
+   const templates=new Map([...cachedCadTemplates,...cachedOffsetTemplates]),panels=panelTemplates(templates,canUse),panelIds=new Set([...panels.values()].flat().map(t=>t.part)),supportIds=new Set(I.find('body-support').concat(I.find('cad-body-support')).filter(e=>['beam','frame','connector'].includes(e.kind)).map(e=>e.id)),
+    isSkin=m=>m.added.some(q=>panelIds.has(q.part))&&m.added.every(q=>q.part==='2780'||panelIds.has(q.part)),isSupport=m=>m.added.some(q=>supportIds.has(q.part))&&m.added.every(q=>q.part==='2780'||supportIds.has(q.part)),
+    sample=sampler(target,pkg),clear=screening(target,pkg),legal=ids=>id=>canUse(id)&&(id==='2780'||ids.has(id)),
+    skinPool=proposer(target,sample,clear,stats,{prefix:'body-joint-feature-skin-',maxProposals:p.proposalsPerStep,canUse:legal(panelIds),templates:panels,mixedTopology:true,panelOnly:true}),
+    supportPool=proposer(target,sample,clear,stats,{prefix:'body-joint-feature-support-',maxProposals:p.proposalsPerStep,canUse:legal(supportIds),templates,mixedTopology:true}),
+    seedVisual=seedAdvisor.assess(seed.placements),seedIds=new Set(seed.modules.map(m=>m.id)),minimumHull=score(metric(target,source.placements.filter(q=>!q.id.startsWith('wheel-stack-')))),partsLimit=Math.min(500,source.placements.length+p.maxExtraParts),
+    fingerprint=placements=>placements.map(signature).sort().join(';'),existing=new Set([source,seed,...patches].map(d=>fingerprint(d.placements))),
+    stations=new Map(report.targets.map(t=>[t.id,supportStations({schema:'technic-support-demand-v1',stations:t.stations},pkg).filter(s=>!s.blocked)])),
+    baseline=new Map(report.targets.map(t=>[t.id,focusPlan.measure(t.id,seedVisual)]));
+   function assess(visual,key){
+     const deficit=dualPanelDeficits(parentAdvisor,visual),{quality,windows}=jointFeatureQuality(deficit,report.targets.map(t=>({id:t.id,before:baseline.get(t.id),after:focusPlan.measure(t.id,visual)})),p.minimumGain);
+     return {visual,deficit,quality,windows,key};
+   }
+   function audit(modules){
+     const placements=[...base.placements,...modules.flatMap(m=>m.added)];stats.fullAudits++;
+     if(modules.length>p.maxModules||placements.length>partsLimit)return {ok:false,reason:'Joint module or piece budget exceeded.'};
+     let a;try{
+       a=verify(placements);
+       if(!a.ok||!exact(a.validation,modules.flatMap(m=>m.expected)))return {ok:false,reason:'Exact joint audit failed.',audit:a};
+       const v=verifyMounted(target,base,{placements,modules},()=>a);if(v.review.outsideHullVoxels!==0)return {ok:false,reason:'Joint hull escaped.'};
+       const placed=v.placements.map(C.place);return {ok:true,modules,placements:v.placements,audit:a,placed,coverage:sample.samples(placed),hullScore:score(v.review),key:fingerprint(v.placements)};
+     }catch(e){return {ok:false,reason:e.message,audit:a};}
+   }
+   function state(checked,meta,visual=null){
+     return checked.ok?{...checked,...assess(visual??seedAdvisor.assess(checked.placements),checked.key),...meta}:null;
+   }
+   const local=(a,b)=>Math.min(...b.windows.flatMap(w=>[w.sourceGain,w.nominalGain]))-Math.min(...a.windows.flatMap(w=>[w.sourceGain,w.nominalGain]))||compareReplan(a,b);
+   function frontier(entries,width){
+     const valid=entries.filter(x=>x?.quality?.valid),out=[],keys=new Set();
+     for(const rank of [compareReplan,local])for(const x of valid.slice().sort(rank)){if(keys.has(x.key))continue;keys.add(x.key);out.push(x);break;}
+     for(const x of valid.slice().sort(compareReplan)){if(out.length>=width)break;if(!keys.has(x.key)){out.push(x);keys.add(x.key);}}
+     return out.slice(0,width);
+   }
+   function consider(x){
+     if(!x?.quality.valid||x.quality.localWorst>0||x.hullScore+1e-7<minimumHull||existing.has(x.key)||seen.has(x.key))return;
+     for(const id of x.retained){const m=seed.modules.find(q=>q.id===id);if(!m||JSON.stringify(x.modules.find(q=>q.id===id))!==JSON.stringify(m))throw Error('Joint feature repair changed unaffected seed geometry.');}
+     seen.add(x.key);rows.push(x);
+   }
+   // Every patch itself is reaudited, including unpublished source-only
+   // proposals. Only the final compound vehicle is eligible for promotion.
+   const checkedPatches=patches.map(d=>({d,q:featurePatch(base.placements,seed.modules,d,report)})),validPatches=checkedPatches.filter(x=>x.q.ok);
+   stats.rejectedPatches=checkedPatches.filter(x=>!x.q.ok).map(x=>({id:x.d.id,reason:x.q.reason}));
+   for(const {d,q} of validPatches){
+     const a=state(audit(d.modules),{patchIds:[d.id],cuts:q.cut,retained:q.retained,adjustments:[],kind:'sequential'});if(a?.quality.valid)starts.push(a);
+   }
+   for(let i=0;i<validPatches.length;i++)for(let j=i+1;j<validPatches.length;j++){
+     const pair=[validPatches[i].d,validPatches[j].d];if(pair[0].compensation.id===pair[1].compensation.id)continue;
+     const entry={ids:pair.map(d=>d.id),targets:pair.map(d=>d.compensation.id),status:'withheld'};stats.pairs.push(entry);
+     const joined=composeFeaturePatches(base.placements,seed.modules,pair,report);if(!joined.ok){entry.reason=joined.reason;continue;}
+     const a=audit(joined.modules),meta={patchIds:entry.ids,cuts:joined.removed,retained:joined.retained,adjustments:[],kind:'composed'};
+     if(a.ok){
+       const x=state(a,meta);entry.quality=x.quality;entry.windows=x.windows;entry.status='audited';
+       if(x.quality.valid){starts.push(x);consider(x);}continue;
+     }
+     entry.reason=a.reason;const issues=[...(a.audit?.validation.issues??[]),...(a.audit?.conflicts??[]).map(c=>({code:'STATIC_CLEARANCE',parts:c.partId?[c.partId]:[],message:c.reason}))];entry.issues=issues;
+     // Only actual attributed fresh-module conflicts may be removed here.
+     const cuts=issues.length?conflictCuts(joined.modules,base.placements,joined.fresh,issues).slice(0,2):[];
+     for(const c of cuts){const x=state(audit(joined.modules.filter(m=>!c.removed.includes(m.id))),{...meta,adjustments:[{kind:'collision-cut',removed:c.removed}],kind:'rerouted'});if(x?.quality.valid){starts.push(x);consider(x);}}
+   }
+   // When pairs are impossible or only one target has a single finalist,
+   // the joint beam still searches from that exact audited repair.
+   let beam=frontier(starts,p.width);
+   for(let step=0;step<p.steps;step++){
+     const children=[];
+     for(const initial of beam){
+       let states=[initial];
+       // When the module budget is full, or a composed state has unresolved
+       // loss, allow one bounded fresh dependency closure to free a route.
+       const graph=dependencies(initial.modules,base.placements),fresh=initial.modules.filter(m=>!initial.retained.includes(m.id));
+       if(initial.modules.length>=p.maxModules||initial.quality.worst>0){
+         const cuts=fresh.map(m=>descendantClosure(graph,m.id)).filter(ids=>ids.length<=p.maxCut&&ids.every(id=>!initial.retained.includes(id))),alternatives=[];
+         for(const ids of cuts.slice(0,4)){
+           const x=state(audit(initial.modules.filter(m=>!ids.includes(m.id))),{patchIds:initial.patchIds,cuts:initial.cuts,retained:initial.retained,adjustments:[...initial.adjustments,{kind:'route-cut',removed:ids}],kind:'rerouted'});if(x?.quality.valid){alternatives.push(x);consider(x);}
+         }
+         states=frontier([...states,...alternatives],p.width);
+       }
+       for(const current of states){
+         if(current.modules.length>=p.maxModules||current.placements.length>=partsLimit)continue;
+         // Allocate proposals to whichever fixed target still has a
+         // shortfall, but rank every placement on BOTH target gains.
+         const needs=current.windows.map(w=>{const t=report.targets.find(t=>t.id===w.id);return {id:w.id,weight:1+Math.max(0,p.minimumGain-w.sourceGain,p.minimumGain-w.nominalGain,t.incumbent.source-w.after.source,t.incumbent.nominal-w.after.nominal)};}),
+          maxNeed=Math.max(...needs.map(n=>n.weight)),bias=point=>Math.max(0,...needs.flatMap(n=>stations.get(n.id).map(s=>n.weight/maxNeed*Math.max(0,1-Math.hypot(point[0]-s.position[0],point[1]-s.position[1],Math.abs(point[2])-s.position[2])/p.radius)))),
+          avoid=new Set(seed.modules.filter(m=>current.cuts.includes(m.id)).map(m=>m.added.map(signature).sort().join(';'))),options=[];
+         if(![...stations.values()].some(s=>s.length))continue;
+         for(const pool of [skinPool,...(step===0?[supportPool]:[])])for(const q of pool(current,modes[step%2],avoid,seedAdvisor.guidance,bias).filter(q=>q.stationBias>0&&current.placements.length+q.m.added.length<=partsLimit&&(pool===skinPool?isSkin(q.m):isSupport(q.m))).slice(0,p.shortlist)){
+           const v=seedAdvisor.addition(current.visual,q.m.added),x=assess(v,q.m.added.map(signature).sort().join(';'));stats.sourceTrials++;if(x.quality.valid)options.push({...x,m:q.m});
+         }
+         for(const x of frontier(options,p.auditLimit)){
+           const next=state(audit([...current.modules,x.m]),{patchIds:current.patchIds,cuts:current.cuts,retained:current.retained,adjustments:[...current.adjustments,{kind:'addition',id:x.m.id}],kind:'joint-search'});if(!next)continue;
+           if(JSON.stringify(next.visual.summary)!==JSON.stringify(x.visual.summary)||JSON.stringify(next.visual.nominalSummary)!==JSON.stringify(x.visual.nominalSummary)||JSON.stringify(next.visual.features)!==JSON.stringify(x.visual.features)||JSON.stringify(next.visual.nominalFeatures)!==JSON.stringify(x.visual.nominalFeatures)||JSON.stringify(next.windows)!==JSON.stringify(x.windows))throw Error('Joint feature incremental/full parity failed.');
+           children.push(next);consider(next);
+         }
+       }
+     }
+     beam=frontier(children,p.width);stats.steps.push({step,children:children.length,frontier:beam.map(x=>({quality:x.quality,windows:x.windows,parts:x.placements.length}))});if(!beam.length)break;
+   }
+   const candidates=frontier(rows,p.maxDesigns).map(x=>({kind:'joint-feature-compensation',placements:x.placements,modules:x.modules,hullScore:x.hullScore,predictedIoUPercent:x.visual.summary.weightedIoUPercent,predictedFeatureIoUPercent:seedAdvisor.featureScore(x.visual),deficit:x.deficit,quality:x.quality,joint:{repairHash:report.repairHash,targetIds:report.targets.map(t=>t.id),patchIds:x.patchIds,cuts:x.cuts,retained:x.retained,adjustments:x.adjustments,kind:x.kind,windows:x.windows},physicalFitCertified:false}));
+   stats.sourceRasterCache=seedAdvisor.cacheStats();if(!candidates.length)stats.reason='No bounded joint design preserved both fixed target gains and the incumbent hull.';return {candidates,stats,policy:p,physicalFitCertified:false};
+ }
  function verifyMounted(target,base,c,verify){
    const {all,modules,graph,expected}=verifyModules(base,c),a=verify(all);
    if(!a.ok||!exact(a.validation,expected))throw Error('Mounted body failed its exact attachment and clearance audit.');
@@ -1317,5 +1455,5 @@
    }
    return out;
  }
- return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });
