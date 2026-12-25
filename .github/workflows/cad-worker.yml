@@ -65,6 +65,7 @@ jobs:
           node cad-handed-skin.test.cjs
           node cad-panel-carrier.test.cjs
           node cad-continuity.test.cjs
+          node car-browser-continuity.test.cjs
           node cad-assembly-sequence.test.cjs
           node cad-rigid-sequence.test.cjs
           node cad-access-repair.test.cjs

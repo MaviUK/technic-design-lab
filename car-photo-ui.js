@@ -222,6 +222,7 @@
        const gain=c.comparison;
        portfolioReview.append(el('p','Redesigned from '+gain.parentId+': +'+gain.sourceGain.toFixed(2)+' percentage points checked source, +'+gain.nominalGain.toFixed(2)+' nominal; focused region gains +'+gain.sourceFeatureGain.toFixed(2)+' and +'+gain.nominalFeatureGain.toFixed(2)+'. Required chassis, connections and target hull retained. Independent CAD not yet reviewed.','note'));
      }
+     if(c.comparison?.revisionKind==='portfolio-continuity')portfolioReview.append(el('p','Two newly mounted exterior modules span the measured join; both longitudinal halves and adjacency improved in source and nominal projections. Wheel-adjacent and assembly-access gates retained. This is a silhouette continuity proxy, not reconstructed glazing or a physically proven surface.','note'));
      if(c.comparison?.status==='local-access-improvement'){
        const g=c.comparison.accessGate;
        portfolioReview.append(el('p','Dependency-closed redesign from '+c.comparison.parentId+': '+g.beforeResidualParts+' → '+g.afterResidualParts+' unresolved nominal placements; '+g.releasedRetainedIds.length+' retained placement(s) released; no new trapped placements. Fixed-view global, orthogonal, per-view, feature, arch, continuity and hull loss limits applied. Independent LeoCAD and physical assembly remain unverified.','note'));
@@ -255,7 +256,7 @@
      worker.onmessage=({data})=>{
        if(portfolioWorker!==worker)return;
        if(data.type==='progress'){portfolioStatus.textContent=data.message;return;}
-       if(['baseline','mixed-result','shaped-result','visual-result','result'].includes(data.type)){
+       if(['baseline','mixed-result','shaped-result','continuity-result','visual-result','result'].includes(data.type)){
          const previousIds=new Set(portfolioResult?.candidates.map(c=>c.design.id)||[]),oldChoice=portfolioChoice.value;
          portfolioResult=data.result;const rows=portfolioResult.candidates;portfolioChoice.replaceChildren();
          portfolioStatus.textContent=rows.length?rows.length+' nominal candidates from '+new Set(rows.map(c=>c.family.id)).size+' complete package families. '+(portfolioResult.preferredSourceId?'Ranked by fixed-view checked LDraw source triangle overlap; independent LeoCAD review still required.':portfolioResult.preferredNominalId?'Nominal-only ranking; full checked source comparison unavailable or insufficient.':'No trusted visual ranking; select a study to inspect.'):'No complete mapped package passed the nominal gates. Review the reference geometry; existing model retained.';
@@ -263,6 +264,7 @@
          if(rows.length&&optimisation)portfolioStatus.textContent+=' '+(optimisation.accepted?optimisation.accepted+' local body redesign'+(optimisation.accepted===1?'':'s')+' cleared both geometry comparison gates.':optimisation.status==='completed'?'No body redesign cleared every checked-source and nominal gate; original checkpoints retained.':'Body redesign withheld: '+(optimisation.reason??'insufficient reviewed evidence.'));
          const shaped=portfolioResult.shapedSkin;
          if(rows.length&&shaped)portfolioStatus.textContent+=' '+(shaped.accepted.length?shaped.accepted.length+' curved/angled skin redesigns cleared local visual, wheel-adjacent and assembly-access gates.':'Curved/angled skin: '+(shaped.reason??'no qualifying finalist.'));
+         const continuity=portfolioResult.continuitySkin;if(continuity)portfolioStatus.textContent+=' '+(continuity.accepted.length?continuity.accepted.length+' coordinated longitudinal transition redesigns cleared local gates.':'Exterior joins: '+(continuity.reason??'no qualifying finalist.'));
          const repaired=portfolioResult.accessRepair;if(repaired)portfolioStatus.textContent+=' '+(repaired.accepted.length?repaired.accepted.length+' dependency-closed assembly-access repairs cleared strict local gates.':'Assembly repair: '+(repaired.reason??'no qualifying finalist.'));
          for(const c of rows){
            const label=c.label+' · '+c.design.placements.length+' parts'+(c.design.id===portfolioResult.accessCompetition?.preferredAccessId?' · local access preference':'')+(c.design.id===portfolioResult.preferredSourceId?' · highest checked source overlap':!portfolioResult.preferredSourceId&&c.design.id===portfolioResult.preferredNominalId?' · highest nominal overlap':'');
@@ -272,7 +274,8 @@
          else for(const d of portfolioResult.diagnostics)portfolioStatus.textContent+=' '+(d.packageId??d.candidateId??'Package')+': '+(d.reason??d.originalReason??'no accepted family');
          if(data.type==='baseline'){portfolioStatus.textContent+=' Initial checkpoints ready; body redesign continues if sufficient source evidence exists.';portfolioControls();return;}
          if(data.type==='mixed-result'){portfolioStatus.textContent+=' Mixed body designs ready; advanced curved and angled skin search continues.';portfolioControls();return;}
-         if(data.type==='shaped-result'){portfolioStatus.textContent+=' Shaped body candidates ready; dependency-closed assembly repair continues.';portfolioControls();return;}
+         if(data.type==='continuity-result'){portfolioStatus.textContent+=' Coordinated exterior candidates ready; dependency-closed assembly repair continues.';portfolioControls();return;}
+         if(data.type==='shaped-result'){portfolioStatus.textContent+=' Shaped body candidates ready; longitudinal transition search continues.';portfolioControls();return;}
          if(data.type==='visual-result'){portfolioStatus.textContent+=' Measured visual candidates ready; bounded assembly access comparison continues.';portfolioControls();return;}
          if(portfolioResult.accessCompetition?.preferredAccessId)portfolioStatus.textContent+=' Separate local access preference available.';
        }else portfolioStatus.textContent='Local search failed: '+(data.message||'Unexpected worker response')+(portfolioResult?.candidates.length?'. Measured initial candidates retained.':'. Existing model retained.');

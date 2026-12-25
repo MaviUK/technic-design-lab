@@ -46,6 +46,11 @@ const nominalTarget={...target,schema:'technic-vehicle-target-v1',surface:10000,
  afterEvidence=(front,rear,afterContinuity=after)=>[{id:trial.id,objHash:ev(trial,50).objHash,basis:'verified-leocad-fixed-continuity-arch-and-nominal',report:{arch:arch(front,rear),continuity:afterContinuity}}],
  choose=(d,r,a)=>Review.chooseContinuity(ref,family,parent,ev(parent,40),[d],[r],features,{arch:arch(40,40),continuity:before},a,{report:{schema:"technic-continuity-demand-v1",repairHash:"test-plan",targets:[window]}},ctx);
 
+const browser=require('./car-browser-portfolio'),focusPlan={report:{schema:'technic-continuity-demand-v1',repairHash:'test-plan',targets:[window]}};
+browser.verifyContinuityIdentity(parent,trial,family,focusPlan);
+assert.throws(()=>browser.verifyContinuityIdentity(parent,{...trial,continuity:{...trial.continuity,witness:[]}},family,focusPlan),/distinct freshly mounted witnesses/);
+assert.throws(()=>browser.verifyContinuityIdentity(parent,{...trial,replacementModules:[]},family,focusPlan),/membership/);
+assert.throws(()=>browser.verifyContinuityIdentity(parent,{...trial,continuity:{...trial.continuity,repairHash:'other'}},family,focusPlan),/identity/);
 assert(choose(trial,ev(trial,50),afterEvidence(40,40)).improved);
 assert(!choose(trial,ev(trial,50),afterEvidence(40,40,before)).improved);
 assert(!choose(trial,ev(trial,50),afterEvidence(40,39)).improved);
