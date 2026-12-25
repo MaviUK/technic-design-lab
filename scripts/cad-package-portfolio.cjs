@@ -386,10 +386,14 @@ function run(input,out,sourceDir=null){
     const rigidEvidence=rigid.improved?continuityResults.find(r=>r.id===rigid.preferredId):continuityEvidence,
      repairGuide=Source.guide(reference,rigidDesign,meshes,fresh.features,Features.focus(rigidEvidence.features.actual)),
      accessCtx=ME.cadPortfolioContext(fresh.mechanical,family,mapped),
-     repair=AccessRepair.repair(reference,fresh.mechanical.plan,accessCtx,rigidDesign,repairGuide,mapped),repairResults=repair.designs.map(render),
+     repair=AccessRepair.repair(reference,fresh.mechanical.plan,accessCtx,rigidDesign,repairGuide,mapped),
      accessMeasurements=(d,r)=>{const v=actualVisual(d);return {id:d.id,basis:'verified-leocad-fixed-arch-continuity',objHash:r.objHash,arch:arch.assess(v),continuity:continuityMetric.assess(v)};},
-     repairChoice=AccessRepair.choose(reference,accessCtx,rigidDesign,rigidEvidence,repair.designs,repairResults,accessMeasurements(rigidDesign,rigidEvidence),repair.designs.map((d,i)=>accessMeasurements(d,repairResults[i]))),
-     repairDesign=repairChoice.improved?repair.designs.find(d=>d.id===repairChoice.preferredId):rigidDesign,
+     accessBefore=accessMeasurements(rigidDesign,rigidEvidence),
+     independentlyChoose=search=>{const results=search.designs.map(render);return AccessRepair.choose(reference,accessCtx,rigidDesign,rigidEvidence,search.designs,results,accessBefore,search.designs.map((d,i)=>accessMeasurements(d,results[i])));},
+     primaryRepairChoice=independentlyChoose(repair),
+     projectedRepair=!primaryRepairChoice.improved&&primaryRepairChoice.before.stats.residualParts?AccessRepair.repair(reference,fresh.mechanical.plan,accessCtx,rigidDesign,repairGuide,mapped,{projected:true}):null,
+     repairChoice=projectedRepair?independentlyChoose(projectedRepair):primaryRepairChoice,
+     repairDesign=repairChoice.improved?(projectedRepair??repair).designs.find(d=>d.id===repairChoice.preferredId):rigidDesign,
      repairSequence=Rigid.verify(repairDesign.placements,repairChoice.selectedReport);
     let repairIllustration={status:'withheld-no-complete-nominal-rigid-sequence',physicalFitCertified:false};
     if(repairSequence.status==='conditional-nominal-rigid-sequence-found'){
@@ -402,8 +406,8 @@ function run(input,out,sourceDir=null){
       repairIllustration={status:'verified-provisional-hierarchical-chapter-renders',chapterCount:repairSequence.chapters.length,artifactHashes:verified.artifactHashes,physicalFitCertified:false};
      }
     }
-    fs.writeFileSync(path.join(dir,'access-repair.json'),JSON.stringify({...repairChoice,search:repair.stats,illustration:repairIllustration},null,2)+'\n');
-    console.log(JSON.stringify({type,phase:'access-repair',parentId:rigidDesign.id,preferredId:repairChoice.preferredId,initialScore:repairChoice.initialScore,score:repairChoice.score,residualBefore:repairChoice.before.stats.residualParts,residualAfter:repairSequence.stats.residualParts,status:repairSequence.status,candidates:repairChoice.candidates.map(c=>({id:c.id,score:c.score,access:c.access,mode:c.mode,status:c.status,reason:c.reason})),illustration:repairIllustration.status,physicalFitCertified:false}));
+    fs.writeFileSync(path.join(dir,'access-repair.json'),JSON.stringify({...repairChoice,search:repair.stats,projectionSearch:projectedRepair?.stats??null,primaryChoice:projectedRepair?primaryRepairChoice:null,illustration:repairIllustration},null,2)+'\n');
+    console.log(JSON.stringify({type,phase:'access-repair',projectionFallback:!!projectedRepair,parentId:rigidDesign.id,preferredId:repairChoice.preferredId,initialScore:repairChoice.initialScore,score:repairChoice.score,residualBefore:repairChoice.before.stats.residualParts,residualAfter:repairSequence.stats.residualParts,status:repairSequence.status,candidates:repairChoice.candidates.map(c=>({id:c.id,score:c.score,access:c.access,mode:c.mode,status:c.status,reason:c.reason})),illustration:repairIllustration.status,physicalFitCertified:false}));
 
 
 

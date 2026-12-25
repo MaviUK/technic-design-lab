@@ -2006,7 +2006,7 @@
  // v1.32: repair the actual lost cell footprint and released anchor
  // neighbourhood of a dependency-closed access cut. Same mapped templates
  // and exact two-pin/static reservation screen; this does not decide access.
- function accessReplacementAtlas(target,pkg,placed,validation,stations,freed,avoid,canUse,stats,id){
+ function accessReplacementAtlas(target,pkg,placed,validation,stations,freed,avoid,canUse,stats,id,projection=null){
    const maps=continuityTemplates(),pairs=[...anchorPairs(placed,validation,target,maps.straight).filter(p=>['mirror','bridge'].includes(p.kind)).map(p=>[p,maps.straight]),...topologyPairs(placed,validation,target,maps.offset).filter(p=>p.kind==='offset-mirror').map(p=>[p,maps.offset])],seen=new Set(),coarse=[],clear=screening(target,pkg),index=spatial(placed.flatMap(I.cells));
    if(!stations.length||!canUse('2780'))return [];
    for(const [pair,map] of pairs)for(const t of map.get(pair.key)||[]){
@@ -2017,21 +2017,22 @@
      const ds=stations.map(s=>Math.min(...boxes.map(q=>boxDistance(s,q)))),near=Math.min(...ds),hits=ds.filter(d=>d<=.8).length,reuse=pair.hosts.filter(h=>freed.has(h.id)).length;
      if(near>2.5&&!reuse)continue;
      const key=[t.part,at.join(','),t.axis.join(','),t.along.join(','),pair.hosts.map(h=>h.id).join(',')].join('|');if(seen.has(key))continue;seen.add(key);
-     coarse.push({t,pair,key,near,hits,reuse});stats.atlasPoses++;
+     const projected=projection?.active?projection.rank(boxes):0;coarse.push({t,pair,key,near,hits,reuse,projected});stats.atlasPoses++;
    }
-   const rank=(a,b)=>b.hits-a.hits||b.reuse-a.reuse||a.near-b.near||a.t.extent.reduce((n,x)=>n*x,1)-b.t.extent.reduce((n,x)=>n*x,1)||a.key.localeCompare(b.key),lanes=new Map(),chosen=[],keys=new Set();
-   for(const q of coarse.sort(rank)){const k=q.t.part+'|'+q.pair.kind+'|'+axisOf(q.pair.direction);if(!lanes.has(k))lanes.set(k,[]);lanes.get(k).push(q);}
-   const take=q=>{if(q&&!keys.has(q.key)&&chosen.length<360){chosen.push(q);keys.add(q.key);}};
-   for(let i=0;i<3;i++)for(const q of lanes.values())take(q[i]);for(const q of coarse)take(q);
+   const rank=(a,b)=>b.hits-a.hits||b.reuse-a.reuse||a.near-b.near||a.t.extent.reduce((n,x)=>n*x,1)-b.t.extent.reduce((n,x)=>n*x,1)||a.key.localeCompare(b.key),projectedRank=(a,b)=>b.projected-a.projected||rank(a,b),lanes=new Map(),chosen=[],keys=new Set(),cap=projection?.active?640:360;
+   for(const q of coarse.sort(projection?.active?projectedRank:rank)){const k=q.t.part+'|'+q.pair.kind+'|'+axisOf(q.pair.direction);if(!lanes.has(k))lanes.set(k,[]);lanes.get(k).push(q);}
+   const take=q=>{if(q&&!keys.has(q.key)&&chosen.length<cap){chosen.push(q);keys.add(q.key);}};
+   for(let i=0;i<(projection?.active?4:3);i++)for(const q of lanes.values())take(q[i]);
+   if(projection?.active){const shape=coarse.slice().sort(rank);for(let i=0;i<coarse.length&&chosen.length<cap;i++){take(coarse[i]);take(shape[i]);}}else for(const q of coarse)take(q);
    const out=[],geometries=new Set();
    for(const [i,q] of chosen.entries()){
      stats.proposals++;const m=propose(q.t,q.pair,id+'-'+i),parts=candidateGeometry(m,index,clear);if(!parts){stats.screenRejected++;continue;}
      const key=m.added.map(signature).sort().join(';');if(avoid.has(key)||geometries.has(key))continue;geometries.add(key);
      const actual=parts.filter(p=>!p.rod).flatMap(I.cells),covered=stations.filter(s=>actual.some(c=>boxDistance(s,c.box)<=1.25)).length;
      if(!covered&&!q.reuse)continue;
-     out.push({m,key,hits:q.hits,covered,reuse:q.reuse,near:q.near,axis:axisOf(q.pair.direction)});stats.cleared++;
+     out.push({m,key,hits:q.hits,covered,reuse:q.reuse,near:q.near,axis:axisOf(q.pair.direction),...(projection?.active?{projected:q.projected}:{})});stats.cleared++;
    }
-   return out.sort((a,b)=>b.covered-a.covered||b.reuse-a.reuse||b.hits-a.hits||a.near-b.near||a.key.localeCompare(b.key));
+   return out.sort((a,b)=>(projection?.active?b.projected-a.projected:0)||b.covered-a.covered||b.reuse-a.reuse||b.hits-a.hits||a.near-b.near||a.key.localeCompare(b.key));
  }
  function continuityRepair(target,pkg,base,verify,source,advisor,focusPlan,canUse){
    const p=continuityPolicy,initial=verifyMounted(target,base,source,verify),minimumHull=score(initial.review),original=advisor.assess(initial.placements),graph=dependencies(source.modules,base.placements),sourceIds=new Set(source.modules.map(m=>m.id)),stats={schema:'technic-body-continuity-v1',atlasPoses:0,proposals:0,screenRejected:0,cleared:0,sourceTrials:0,fullAudits:0,composed:0,gateReady:0,lanes:[],physicalFitCertified:false},rows=[],seen=new Set(),fingerprint=r=>r.map(signature).sort().join(';');

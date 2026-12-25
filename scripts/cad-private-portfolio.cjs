@@ -99,12 +99,13 @@ function run(file,width,height,mode,bundleDir,out,search=false){
   Rigid.verify(rigidDesign.placements,rigidBest?.report??rigidBefore);
   report.search.rigid={basis:Source.BASIS,parentId:continuityParent.id,visualDiagnosticId:continuityBest?.design.id??continuityParent.id,cardinalDiagnosticId:accessDesign.id,diagnosticId:rigidDesign.id,before:rigidBefore,results:rigidRows,selectedReport:rigidBest?.report??rigidBefore,physicalFitCertified:false};
   finalScore=rigidBest?.score??continuityGuide.summary.weightedIoUPercent;finalParts=rigidDesign.placements.length;
-  const AccessRepair=require('./cad-access-repair.cjs'),repairGuide=Source.guide(reference,rigidDesign,meshes,features),
-   repair=AccessRepair.repair(reference,plan,ME.cadPortfolioContext(mechanical,family,mapped),rigidDesign,repairGuide,mapped),
-   repairDesign=repair.designs[0]??rigidDesign,repairReport=Rigid.analyse(repairDesign.placements);
+  const AccessRepair=require('./cad-access-repair.cjs'),repairGuide=Source.guide(reference,rigidDesign,meshes,features),accessCtx=ME.cadPortfolioContext(mechanical,family,mapped),
+   repair=AccessRepair.repair(reference,plan,accessCtx,rigidDesign,repairGuide,mapped),
+   projected=!repair.designs.length&&(rigidBest?.report??rigidBefore).stats.residualParts?AccessRepair.repair(reference,plan,accessCtx,rigidDesign,repairGuide,mapped,{projected:true}):null,
+   repairDesign=(projected??repair).designs[0]??rigidDesign,repairReport=Rigid.analyse(repairDesign.placements);
   Rigid.verify(repairDesign.placements,repairReport);
-  report.search.accessRepair={basis:Source.BASIS,parentId:rigidDesign.id,diagnosticId:repairDesign.id,search:repair.stats,designs:repair.designs,selectedReport:repairReport,physicalFitCertified:false};
-  finalScore=repair.designs[0]?.predictedIoUPercent??finalScore;finalParts=repairDesign.placements.length;
+  report.search.accessRepair={basis:Source.BASIS,parentId:rigidDesign.id,diagnosticId:repairDesign.id,search:repair.stats,projectionSearch:projected?.stats??null,designs:(projected??repair).designs,selectedReport:repairReport,physicalFitCertified:false};
+  finalScore=(projected??repair).designs[0]?.predictedIoUPercent??finalScore;finalParts=repairDesign.placements.length;
 
 
 
