@@ -53,6 +53,7 @@ jobs:
           node car-geared-swing.test.cjs
           node car-paired-swing.test.cjs
           node car-differential-diagnostic.test.cjs
+          node car-differential-axial-search.test.cjs
           node cad-fixed-frame.test.cjs
           node cad-repair-loop.test.cjs
           node cad-feature-feedback.test.cjs
@@ -164,6 +165,8 @@ jobs:
           node scripts/cad-differential-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify
           node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-interface-56" 56
           node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-interface-81" 81.6
+          node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-retained-56" 56 searched
+          node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-retained-81" 81.6 searched
       - name: Render nine angles, four nominal steps, CSV and OBJ
         if: matrix.suite == 'feedback'
         shell: bash

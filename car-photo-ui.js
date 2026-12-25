@@ -849,6 +849,15 @@
        }else d.append(el('p','Withheld: '+a.reason,'note'));
        report.append(d);
      }
+     if(root.TechnicDifferentialDiagnostic&&[56,81.6].includes(concept.wheelProposal?.diameterMm)){
+       const d=el('details'),a=root.TechnicDifferentialDiagnostic.generateRetained({wheelDiameterMm:concept.wheelProposal.diameterMm});d.append(el('summary','Coupled differential axial retention · v1.63'));
+       if(a.status==='retained-source-key-range-diagnostic'){const s=a.summary,e=s.axialSearchEvidence;
+         d.append(el('p',e.tested+' collar-stack combinations screened; '+e.feasible+' pass the provisional sampled source interface policy. Selected '+s.diagnosticPieceCount+'-component diagnostic retains at least '+s.seat.map(q=>q.side+' '+(q.hardStopMinimumKeyOverlapLdu/20).toFixed(3)+'L').join(', ')+' keyed overlap across the full coupled case/output hard-stop range.'));
+         d.append(el('p','Minimum source-sampled blind-stop gap '+Math.min(...s.seat.map(q=>q.hardStopSampledBottomGapLdu))/20+'L; full shaft rectangle leaves '+e.proof.minimumCavityFreedomLdu/20+'L cavity freedom. Nominal clearance only, selected half-LDU collar settings require actual tolerances and physical testing. Wider separate research assembly; internal mesh, pinion, carrier axial running fit, spring, full vehicle and physical certification withheld.','note'));
+         const btn=el('button','Download retained output interface diagnostic (LDraw)');btn.type='button';btn.onclick=()=>root.download('retained-differential-interface-diagnostic.ldr',a.ldr,'text/plain');d.append(btn);
+       }else d.append(el('p','Withheld: '+a.reason,'note'));
+       report.append(d);
+     }
      const detail=el('details');detail.append(el('summary','Generative design engine · nine-angle visual review (v0.93)'),el('p','Each actual assembly is rendered in nine shared, fixed cameras. Compare nominal part envelopes and source silhouettes — not photorealistic LEGO renders. The original v0.92/v0.94 exploratory bodies do not contain mounted wheels. The separate v0.95 mounted studies contain actual stationary wheels; The v0.96 and v0.97 studies add nominal parallel steering, viewed here in neutral. The v0.98 rear-arm and v0.99 combined candidates demonstrate nominal unsprung articulation; separate shock fit candidates are withheld unless both real mounts and continuous motion pass. No drivetrain motion is established. These are the original unrecovered reference-mask scores; the optimisation report uses separately weighted recovered silhouettes.','note'));
      for(const c of study.summary.candidates)detail.append(el('p',c.label+' — '+c.parts+' parts; '+c.scoredViews+' / 9 scored views; mean silhouette IoU '+(c.meanIoUPercent==null?'unavailable':c.meanIoUPercent+'%')+'; common-view mean '+(c.commonMeanIoUPercent==null?'unavailable':c.commonMeanIoUPercent+'%')+'.','note'));
      const label=el('label','Compare assembly'),select=el('select'),gallery=el('div',null,'car-nine-view-grid'),feedback=el('p',null,'note');
