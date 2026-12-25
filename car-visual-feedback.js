@@ -68,10 +68,11 @@
    }
    return {ready,evidence,assess,addition,assessRasters,scope,policy};
  }
- function decision(before,after){
+ function decision(before,after,minimumGain=policy.minimumWeightedGain){
+   if(!Number.isFinite(minimumGain)||minimumGain<0)throw Error('Invalid visual gain threshold.');
    if(!before.valid||!after.valid||before.weightedIoUPercent===null||after.weightedIoUPercent===null)return {ok:false,reason:'Insufficient reliable common source views or clipping.'};
    const gain=round(after.weightedIoUPercent-before.weightedIoUPercent);
-   if(gain<policy.minimumWeightedGain)return {ok:false,reason:'Confidence-weighted overlap did not improve enough.',gain};
+   if(gain<minimumGain)return {ok:false,reason:'Confidence-weighted overlap did not improve enough.',gain};
    if(after.orthogonalMeanIoUPercent+1e-6<before.orthogonalMeanIoUPercent)return {ok:false,reason:'Reviewed orthogonal mean regressed.',gain};
    for(const b of before.views){
      const a=after.views.find(v=>v.id===b.id);

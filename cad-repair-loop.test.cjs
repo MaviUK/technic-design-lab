@@ -31,4 +31,13 @@ const clipped=structuredClone(after);clipped.actual.valid=false;assert.equal(F.c
 const nominal=structuredClone(after);nominal.nominal=before.nominal;assert.equal(F.chooseRevision(ref,base,parent,before,[trial],[nominal]).preferredId,parent.id);
 assert.throws(()=>F.chooseRevision(ref,base,parent,before,[trial],[{...after,designHash:'changed'}]),/Mismatched/);
 assert.throws(()=>F.chooseRevision(ref,base,parent,before,[trial,trial],[after,after]),/Invalid revision family/);
+// Feature acceptance is strictly additional to a successful global gate.
+const specHash='synthetic-feature-unit-test',featureSummary=(score,other=score)=>({specHash,regions:[{id:'targeted',status:'measured-outline-region',targetPixels:100,missingPixels:100-score,excessPixels:0,iouPercent:score},{id:'other',status:'measured-outline-region',targetPixels:100,missingPixels:100-other,excessPixels:0,iouPercent:other}]});
+const reportWithFeatures=(d,overall,score,other=score)=>({...evidence(d,overall),features:{actual:featureSummary(score,other),nominal:featureSummary(score,other)}}),context={specHash};
+const fb=reportWithFeatures(parent,40,30,80),fa=reportWithFeatures(trial,43,35,81);
+assert.equal(F.chooseFeatureRevision(ref,base,parent,fb,[trial],[fa],context).preferredId,trial.id);
+assert.equal(F.chooseFeatureRevision(ref,base,parent,fb,[trial],[reportWithFeatures(trial,43,35,74)],context).preferredId,parent.id);
+assert.equal(F.chooseFeatureRevision(ref,base,parent,fb,[trial],[reportWithFeatures(trial,40,35,81)],context).preferredId,trial.id);
+assert.equal(F.chooseFeatureRevision(ref,base,parent,fb,[trial],[reportWithFeatures(trial,39.99,35,81)],context).preferredId,parent.id);
+const wrongSpec=structuredClone(fa);wrongSpec.features.actual.specHash='changed';assert.throws(()=>F.chooseFeatureRevision(ref,base,parent,fb,[trial],[wrongSpec],context),/Trial feature reference changed/);
 console.log('PASS CAD residual proxy identity, incremental/full projection parity, incumbent-relative actual/nominal/raw-view/chassis/hull gates, no-gain fallback and tamper rejection.');

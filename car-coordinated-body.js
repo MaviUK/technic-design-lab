@@ -461,10 +461,10 @@
  // v1.09 experimental repair proposals, independently reconstructed from the
  // mounted chassis and exact dependency graph. The supplied silhouette proxy
  // ranks alternatives only; it does not certify or select external CAD.
- const cadRevisionPolicy=Object.freeze({growthSteps:2,repairBranches:2,repairModules:2,maxExtraParts:28,maxExtraModules:2,shortlistPerRegion:3,fullAuditsPerStep:5,maxRounds:2});
+ const cadRevisionPolicy=Object.freeze({growthSteps:2,repairBranches:2,repairModules:2,maxExtraParts:28,maxExtraModules:2,shortlistPerRegion:3,fullAuditsPerStep:5,maxRounds:2,maxFeatureRounds:1,featureRepairBranches:4,featureAuditAlternatives:8});
  function reviseMounted(target,pkg,base,verify,source,advisor,roundIndex,canUse){
-   const policy=cadRevisionPolicy;
-   if(!Number.isInteger(roundIndex)||roundIndex<1||roundIndex>policy.maxRounds||!Array.isArray(advisor.guidance)||advisor.guidance.length!==3||advisor.guidance.some(v=>!Number.isFinite(v)||v<0||v>2)||!source.modules.length||source.modules.length>12)throw Error('Invalid mounted repair input.');
+   const policy=cadRevisionPolicy,featureMode=typeof advisor.objective==='function'&&typeof advisor.featureScore==='function',objective=v=>featureMode?advisor.objective(v):v.summary.weightedIoUPercent;
+   if(!Number.isInteger(roundIndex)||roundIndex<1||roundIndex>policy.maxRounds+(featureMode?policy.maxFeatureRounds:0)||featureMode!== (roundIndex>policy.maxRounds)||!Array.isArray(advisor.guidance)||advisor.guidance.length!==3||advisor.guidance.some(v=>!Number.isFinite(v)||v<0||v>2)||!source.modules.length||source.modules.length>12)throw Error('Invalid mounted repair input.');
    const first=verifyMounted(target,base,source,verify);
    if(first.review.outsideHullVoxels!==0||!source.placements.every(p=>canUse(p.part)))throw Error('Invalid mapped repair parent.');
    cachedCadTemplates??=templateCatalog(true);
@@ -479,32 +479,35 @@
    }
    const initial=state(source.modules);
    if(!initial.visual.summary.valid)throw Error('Repair parent lacks valid registered view evidence.');
-   function step(current,mode,avoid=new Set()){
+   function step(current,mode,avoid=new Set(),finalStep=false){
      if(current.modules.length>=moduleLimit)return null;
      const quick=pool(current,mode,avoid,advisor.guidance).filter(q=>current.placements.length+q.m.added.length<=partsLimit),
        chosen=new Set(quick.slice(0,4));
      for(let r=0;r<3;r++)for(const q of quick.filter(q=>q.region===r).slice(0,policy.shortlistPerRegion))chosen.add(q);
      const ranked=[...chosen].map(q=>{stats.proxyTrials++;const visual=advisor.addition(current.visual,q.m.added);return {q,visual};})
-       .filter(x=>x.visual.summary.valid&&x.visual.summary.weightedIoUPercent>current.visual.summary.weightedIoUPercent+.02)
-       .sort((a,b)=>b.visual.summary.weightedIoUPercent-a.visual.summary.weightedIoUPercent||(b.q.gain*(1+advisor.guidance[b.q.region]))-(a.q.gain*(1+advisor.guidance[a.q.region])));
-     for(const {q,visual} of ranked.slice(0,policy.fullAuditsPerStep)){
+       .filter(x=>x.visual.summary.valid&&objective(x.visual)>objective(current.visual)+.02)
+       .sort((a,b)=>objective(b.visual)-objective(a.visual)||(b.q.gain*(1+advisor.guidance[b.q.region]))-(a.q.gain*(1+advisor.guidance[a.q.region])));
+     for(const {q,visual} of ranked.slice(0,featureMode?policy.featureAuditAlternatives:policy.fullAuditsPerStep)){
        stats.fullAudits++;const placements=[...current.placements,...q.m.added],audit=verify(placements),modules=[...current.modules,q.m];
        if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))continue;
        const next=state(modules);
-       if(JSON.stringify(next.visual.summary)!==JSON.stringify(visual.summary))continue;
-       if(next.metric.outsideHullVoxels===0)return next;
+       if(JSON.stringify(next.visual.summary)!==JSON.stringify(visual.summary)||(featureMode&&JSON.stringify(next.visual.features)!==JSON.stringify(visual.features)))continue;
+       if(next.metric.outsideHullVoxels===0&&(!finalStep||finalGate(next)))return next;
      }
      return null;
    }
    const candidates=[],fingerprints=new Set();
+   function finalGate(candidate){
+     return candidate.modules.length>=source.modules.length-(featureMode?1:0)&&candidate.placements.length<=partsLimit&&candidate.modules.length<=moduleLimit&&optimisationHullGate(initial.metric,candidate.metric)&&round(candidate.visual.summary.weightedIoUPercent-initial.visual.summary.weightedIoUPercent)>.02&&(!featureMode||advisor.featureScore(candidate.visual)>advisor.featureScore(initial.visual)+.05);
+   }
    function option(candidate,kind,removed){
      const proxyGain=round(candidate.visual.summary.weightedIoUPercent-initial.visual.summary.weightedIoUPercent),key=candidate.placements.map(signature).sort().join(';');
-     const ok=candidate.modules.length>=source.modules.length&&candidate.placements.length<=partsLimit&&candidate.modules.length<=moduleLimit&&optimisationHullGate(initial.metric,candidate.metric)&&proxyGain>.02&&!fingerprints.has(key);
-     stats.branches.push({kind,removed:[...removed],proxyGain,proposed:ok});
+     const ok=finalGate(candidate)&&!fingerprints.has(key);
+     stats.branches.push({kind,removed:[...removed],proxyGain,...(featureMode?{featureProxyGain:round(advisor.featureScore(candidate.visual)-advisor.featureScore(initial.visual)),moduleCount:candidate.modules.length,hullBefore:score(initial.metric),hullAfter:score(candidate.metric),hullGate:optimisationHullGate(initial.metric,candidate.metric)}:{}),proposed:ok});
      if(!ok)return;
      const checked=verifyMounted(target,base,{placements:candidate.placements,modules:candidate.modules},verify);
      fingerprints.add(key);
-     candidates.push({kind,removedModules:[...removed],replacementModules:candidate.modules.filter(m=>!source.modules.some(s=>s.id===m.id)).map(m=>m.id),placements:checked.placements,modules:candidate.modules,hullScore:score(checked.review),predictedIoUPercent:candidate.visual.summary.weightedIoUPercent,physicalFitCertified:false});
+     candidates.push({kind,removedModules:[...removed],replacementModules:candidate.modules.filter(m=>!source.modules.some(s=>s.id===m.id)).map(m=>m.id),placements:checked.placements,modules:candidate.modules,hullScore:score(checked.review),predictedIoUPercent:candidate.visual.summary.weightedIoUPercent,...(featureMode?{predictedFeatureIoUPercent:advisor.featureScore(candidate.visual)}:{}),physicalFitCertified:false});
    }
    let growth=initial;
    for(let i=0;i<policy.growthSteps;i++){const next=step(growth,modes[(roundIndex+i)%2]);if(!next)break;growth=next;}
@@ -517,18 +520,18 @@
      if(remove.size>policy.repairModules)continue;
      const retained=state(initial.modules.filter(q=>!remove.has(q.id)));
      if(!retained.visual.summary.valid)continue;
-     branches.push({remove,retained,loss:(initial.visual.summary.weightedIoUPercent-retained.visual.summary.weightedIoUPercent)/remove.size});
+     branches.push({remove,retained,loss:(objective(initial.visual)-objective(retained.visual))/remove.size});
    }
    branches.sort((a,b)=>a.loss-b.loss||b.remove.size-a.remove.size||[...a.remove][0].localeCompare([...b.remove][0]));
-   for(const {remove,retained} of branches.slice(0,policy.repairBranches)){
+   for(const {remove,retained} of branches.slice(0,featureMode?policy.featureRepairBranches:policy.repairBranches)){
      const avoid=new Set(initial.modules.filter(m=>remove.has(m.id)).map(m=>m.added.map(signature).sort().join(';')));
      let trial=retained;
      // Replace removed modules and optionally grow by one more in the
      // underserved region; the previous design remains an independent choice.
-     for(let i=0;i<remove.size+1;i++){const next=step(trial,modes[(roundIndex+i+1)%2],avoid);if(!next)break;trial=next;}
+     for(let i=0;i<remove.size+1;i++){const next=step(trial,modes[(roundIndex+i+1)%2],avoid,featureMode&&(trial.modules.length+1>=moduleLimit||i===remove.size));if(!next)break;trial=next;}
      option(trial,'branch-rebuild',remove);
    }
-   return {candidates,stats,policy,physicalFitCertified:false};
+   return {candidates:featureMode?candidates.sort((a,b)=>b.predictedFeatureIoUPercent-a.predictedFeatureIoUPercent||b.predictedIoUPercent-a.predictedIoUPercent).slice(0,3):candidates,stats,policy,physicalFitCertified:false};
  }
  function verifyMounted(target,base,c,verify){
    const {all,modules,graph,expected}=verifyModules(base,c),a=verify(all);

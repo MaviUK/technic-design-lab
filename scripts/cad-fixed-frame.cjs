@@ -1,7 +1,7 @@
 // Actual external OBJ geometry, reprojected into the existing target's fixed
 // cameras. LeoCAD screenshots are separately checked; auto-framing is never
 // used as a similarity score. No proprietary models or rendering executable.
-const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path'),N=require('../car-nine-view-evaluation'),F=require('../car-visual-feedback'),B=require('../cad-bridge'),C=require('../connections');
+const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path'),N=require('../car-nine-view-evaluation'),F=require('../car-visual-feedback'),B=require('../cad-bridge'),C=require('../connections'),Features=require('./cad-feature-feedback.cjs');
 const {WIDTH:W,HEIGHT:H}=N,hash=s=>crypto.createHash('sha256').update(s).digest('hex'),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const scope='Registered external CAD triangle silhouettes, not LeoCAD screenshot pixel matching or calibrated photographic reconstruction. Nominal connections and structure gates are not physical certification.';
 function pack(prepared){
@@ -64,36 +64,36 @@ function loadVerified(design,folder){
  if(report.status!=='external-cad-evidence-verified'||!report.csvComparison?.matches||report.partCount!==design.placements.length||report.artifactEvidence?.geometry?.matchedPieces!==design.placements.length||report.artifactEvidence?.images?.length<9||ldr.toString()!==exact||report.artifactHashes?.obj!==hash(obj)||report.artifactHashes?.ldr!==hash(ldr))throw Error('CAD evidence does not match this exact verified assembly.');
  return {...parseObj(obj.toString('utf8'),design.ground??0),basis:'leocad-worker-verified',modelHash:hash(ldr),objHash:hash(obj)};
 }
-function evaluate(p,design,mesh){
+function evaluate(p,design,mesh,features=null){
  if(design.frontEnd!==p.frontEnd||!Number.isFinite(design.ground??0))throw Error('Candidate reference orientation or ground changed.');
  const prepared=unpack(p),advisor=F.prepare(prepared),solids=N.geometry({placements:design.placements,ground:design.ground??0}),nominal=prepared.frames.map(f=>N.raster(solids,f,true)),actual=prepared.frames.map(f=>project(mesh,f));
  const a=advisor.assessRasters(actual),n=advisor.assessRasters(nominal);
  const coverage=actual.map((r,i)=>({id:p.views[i].id,actualVsNominal:N.compare(r.mask,nominal[i].mask).metrics.iouPercent,reference:prepared.registered[i]&&!r.clipped?N.compare(prepared.registered[i].mask,r.mask,prepared.frames[i].rect).metrics:null}));
- return {id:design.id,parts:design.placements.length,referenceHash:hash(JSON.stringify(p)),designHash:hash(JSON.stringify(design)),geometryBasis:mesh.basis||'unverified-mesh',objHash:mesh.objHash||null,actual:a.summary,nominal:n.summary,diagnostics:coverage,physicalFitCertified:false};
+ return {id:design.id,parts:design.placements.length,referenceHash:hash(JSON.stringify(p)),designHash:hash(JSON.stringify(design)),geometryBasis:mesh.basis||'unverified-mesh',objHash:mesh.objHash||null,actual:a.summary,nominal:n.summary,diagnostics:coverage,...(features?{features:{actual:features.assess(actual),nominal:features.assess(nominal)}}:{}),physicalFitCertified:false};
 }
 // Use the actual parent silhouette as a residual map. Nominal geometry
 // changes predict where material would be added/removed; unchanged pixels
 // keep the measured CAD mask. This is a search hint, never acceptance evidence.
-function proxyGuide(p,design,mesh){
+function proxyGuide(p,design,mesh,features=null){
  const prepared=unpack(p),advisor=F.prepare(prepared),ground=design.ground??0;
  if(design.frontEnd!==p.frontEnd||!Number.isFinite(ground))throw Error('Invalid parent orientation.');
  const raster=placements=>{const solids=N.geometry({placements,ground});return prepared.frames.map(f=>N.raster(solids,f,true));};
  const actual=prepared.frames.map(f=>project(mesh,f)),parentNominal=raster(design.placements),summary=advisor.assessRasters(actual).summary;
  if(!summary.valid)throw Error('Parent CAD silhouettes cannot guide repair.');
- const guidance=summary.regions.map(r=>r.target?Math.min(2,(r.missing+r.excess)/r.target):0);
+ const guidance=summary.regions.map(r=>r.target?Math.min(2,(r.missing+r.excess)/r.target):0),featureSummary=features?features.assess(actual):null,focus=featureSummary?Features.focus(featureSummary):[],focusIds=focus.map(q=>q.id);
  function assess(nominal){
   const proxy=nominal.map((r,i)=>{
    const a=actual[i],b=parentNominal[i],mask=new Uint8Array(r.mask.length);
    for(let j=0;j<mask.length;j++)mask[j]=r.mask[j]===b.mask[j]?a.mask[j]:r.mask[j];
    return {mask,clipped:a.clipped||r.clipped};
   });
-  return {nominal,summary:advisor.assessRasters(proxy).summary};
+  return {nominal,summary:advisor.assessRasters(proxy).summary,...(features?{features:features.assess(proxy)}:{})};
  }
- return {basis:mesh.basis||'unverified-mesh',referenceHash:hash(JSON.stringify(p)),designHash:hash(JSON.stringify(design)),summary,guidance,
+ return {basis:mesh.basis||'unverified-mesh',referenceHash:hash(JSON.stringify(p)),designHash:hash(JSON.stringify(design)),summary,guidance,...(features&&focusIds.length?{featureSummary,focus,featureScore:state=>Features.focusScore(state.features,focusIds),objective:state=>state.summary.weightedIoUPercent+Features.policy.objectiveWeight*(Features.focusScore(state.features,focusIds)??0)}:{}),
   assess:placements=>assess(raster(placements)),
   addition:(state,placements)=>assess(raster(placements).map((r,i)=>{const a=state.nominal[i],mask=new Uint8Array(r.mask.length);for(let j=0;j<mask.length;j++)mask[j]=a.mask[j]|r.mask[j];return {mask,clipped:a.clipped||r.clipped};}))};
 }
-function verifiedGuide(p,design,folder){return proxyGuide(p,design,loadVerified(design,folder));}
+function verifiedGuide(p,design,folder,features=null){return proxyGuide(p,design,loadVerified(design,folder),features);}
 function evidence(p,d,r){
  if(!r||r.id!==d.id||r.referenceHash!==hash(JSON.stringify(p))||r.designHash!==hash(JSON.stringify(d))||r.geometryBasis!=='leocad-worker-verified'||!r.objHash||d.frontEnd!==p.frontEnd||d.placements.length!==r.parts)throw Error('Mismatched revision evidence.');
 }
@@ -101,13 +101,13 @@ function chassisGate(base,d){
  const original=C.validateAssembly(base.placements),next=C.validateAssembly(d.placements),mates=new Set(original.mates.map(m=>JSON.stringify(m))),now=new Set(next.mates.map(m=>JSON.stringify(m))),ids=new Set(base.placements.map(q=>q.id));
  return original.ok&&original.components.length===1&&d.frontEnd===base.frontEnd&&d.ground===base.ground&&JSON.stringify(d.placements.slice(0,base.placements.length))===JSON.stringify(base.placements)&&next.ok&&next.components.length===1&&[...mates].every(m=>now.has(m))&&!next.mates.some(m=>ids.has(m.shaft)&&!mates.has(JSON.stringify(m)));
 }
-function chooseRevision(p,base,parent,parentResult,designs,results){
+function chooseRevision(p,base,parent,parentResult,designs,results,minimumGlobalGain=F.policy.minimumWeightedGain){
  if(designs.length!==results.length||designs.length>3||new Set([parent.id,...designs.map(d=>d.id)]).size!==designs.length+1)throw Error('Invalid revision family.');
  evidence(p,parent,parentResult);
  if(!chassisGate(base,parent)||!parentResult.actual.valid||!parentResult.nominal.valid||!Number.isFinite(parent.hullScore))throw Error('Invalid incumbent.');
  const candidates=designs.map((d,i)=>{
   const r=results[i];evidence(p,d,r);
-  const a=F.decision(parentResult.actual,r.actual),n=F.decision(parentResult.nominal,r.nominal),
+  const a=F.decision(parentResult.actual,r.actual,minimumGlobalGain),n=F.decision(parentResult.nominal,r.nominal,minimumGlobalGain),
     raw=parentResult.actual.views.filter(v=>v.weight===1).every(v=>{const x=r.actual.views.find(q=>q.id===v.id);return Number.isFinite(x?.rawIoUPercent)&&Number.isFinite(v.rawIoUPercent)&&x.rawIoUPercent+F.policy.maxTrustedViewLoss+1e-6>=v.rawIoUPercent;}),
     structure=chassisGate(base,d)&&Number.isFinite(d.hullScore)&&d.hullScore+1e-7>=parent.hullScore&&d.parentId===parent.id;
   const ok=structure&&a.ok&&n.ok&&raw;
@@ -115,6 +115,24 @@ function chooseRevision(p,base,parent,parentResult,designs,results){
  });
  const winner=candidates.filter(c=>c.status==='external-cad-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
  return {schema:'technic-cad-repair-round-v1',parentId:parent.id,preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false,scope};
+}
+// Feature ranking is additional to the verified global/incumbent gates.
+// The focus is derived from the incumbent, never refitted to a trial.
+function chooseFeatureRevision(p,base,parent,parentResult,designs,results,features){
+ // The feature-specific round requires no global loss, but need not clear the
+ // previous global-only 0.15pp threshold. All trusted-view and structure
+ // checks remain; local actual AND nominal gains must each clear 0.25pp.
+ const selected=chooseRevision(p,base,parent,parentResult,designs,results,0);
+ const before=parentResult.features?.actual,nominalBefore=parentResult.features?.nominal;
+ if(before?.specHash!==features.specHash||nominalBefore?.specHash!==features.specHash)throw Error('Parent feature reference changed.');
+ const focus=Features.focus(before),ids=focus.map(q=>q.id);
+ const candidates=selected.candidates.map(r=>{
+  if(r.features?.actual?.specHash!==features.specHash||r.features?.nominal?.specHash!==features.specHash)throw Error('Trial feature reference changed.');
+  const local=Features.decision(before,r.features.actual,ids),nominal=Features.decision(nominalBefore,r.features.nominal,ids),ok=r.status==='external-cad-improved-revision'&&local.ok&&nominal.ok;
+  return {...r,status:ok?'external-cad-feature-improved-revision':'withheld',featureGain:local.gain,nominalFeatureGain:nominal.gain,reason:ok?null:r.reason||local.reason||('Nominal feature gate: '+nominal.reason)};
+ });
+ const winner=candidates.filter(c=>c.status==='external-cad-feature-improved-revision').sort((a,b)=>b.featureGain-a.featureGain||b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {schema:'technic-cad-feature-repair-v1',specHash:features.specHash,focus,parentId:parent.id,preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false,scope:Features.scope};
 }
 function choose(p,designs,results){
  if(designs.length!==results.length||!designs.length||designs.length>5||new Set(designs.map(d=>d.id)).size!==designs.length)throw Error('Invalid checkpoint family.');
@@ -135,4 +153,4 @@ function choose(p,designs,results){
  const preferred=candidates.filter(c=>c.status==='external-cad-improved-checkpoint').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
  return {schema:'technic-cad-feedback-v1',referenceHash:hash(JSON.stringify(p)),preferredId:preferred?.id??base.id,improved:!!preferred,candidates,physicalFitCertified:false,scope};
 }
-module.exports={pack,unpack,parseObj,project,loadVerified,evaluate,choose,proxyGuide,verifiedGuide,chooseRevision,hash,scope};
+module.exports={pack,unpack,parseObj,project,loadVerified,evaluate,choose,proxyGuide,verifiedGuide,chooseRevision,chooseFeatureRevision,hash,scope};

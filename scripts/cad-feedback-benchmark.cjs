@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Synthetic target and original mounted-body searches only on public CI.
 // Run on a local trusted CAD host; do not transmit user photos to CI.
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),N=require('../car-nine-view-evaluation'),F=require('./cad-fixed-frame.cjs'),ME=require('../car-mechanical-integration'),W=require('./leocad-worker.cjs'),fixture=require('../car-mechanical-fixture.cjs'),B=require('../cad-bridge');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),N=require('../car-nine-view-evaluation'),F=require('./cad-fixed-frame.cjs'),ME=require('../car-mechanical-integration'),W=require('./leocad-worker.cjs'),fixture=require('../car-mechanical-fixture.cjs'),B=require('../cad-bridge'),Features=require('./cad-feature-feedback.cjs');
 function syntheticPrepared(target){
  // Reference is a projection of the independently specified synthetic hull,
  // NOT a reference generated from any of the competing LEGO assemblies.
@@ -21,7 +21,7 @@ function syntheticPrepared(target){
 function context(type,frontEnd){
  const {plan,pack}=fixture({type,frontEnd}),target=pack.target,study=ME.generate(pack,plan),candidate=study.candidates.find(c=>c.mountedPlacements?.length&&B.audit(c.mountedPlacements).complete);
  assert(candidate,'No mapped mounted-body candidate for '+type);
- return {target,study,id:candidate.id};
+ return {target,plan,study,id:candidate.id};
 }
 function prepare(out){
  fs.mkdirSync(out,{recursive:true});
@@ -46,11 +46,11 @@ function run(input,out){
  for(const type of ['van','hatchback']){
   const folder=path.join(input,type),ref=JSON.parse(fs.readFileSync(path.join(folder,'reference.json'))),designs=JSON.parse(fs.readFileSync(path.join(folder,'designs.json'))),dest=path.join(out,type);
   fs.mkdirSync(dest,{recursive:true});fs.copyFileSync(path.join(folder,'reference.json'),path.join(dest,'reference.json'));fs.copyFileSync(path.join(folder,'designs.json'),path.join(dest,'designs.json'));
-  function render(d){
+  function render(d,features=null){
    const file=path.join(dest,d.id+'.json'),dir=path.join(dest,d.id);fs.writeFileSync(file,JSON.stringify(d));W.run(file,dir);
-   return F.evaluate(ref,d,F.loadVerified(d,dir));
+   return F.evaluate(ref,d,F.loadVerified(d,dir),features);
   }
-  const results=designs.map(render);
+  const results=designs.map(d=>render(d));
   const result=F.choose(ref,designs,results);
   fs.writeFileSync(path.join(dest,'feedback.json'),JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify({type,preferredId:result.preferredId,improved:result.improved,candidates:result.candidates.map(c=>({id:c.id,parts:c.parts,status:c.status,actual:c.actual.weightedIoUPercent,nominal:c.nominal.weightedIoUPercent,scoredViews:c.actual.scoredViews,reason:c.reason}))}));
@@ -59,8 +59,10 @@ function run(input,out){
   assert(result.improved,'Expected a connected improvement on synthetic '+type);
   // The independent CAD-selected winner, not the nominal favourite, drives
   // each subsequent search. Every proposed revision receives fresh evidence.
-  const {target,study,id}=context(type,ref.frontEnd);
-  assert.deepEqual(F.pack(syntheticPrepared(target)),ref);
+  const {target,plan,study,id}=context(type,ref.frontEnd);
+  // Reference packs are persisted as JSON; signed zero is canonicalized.
+  // Still require byte-identical serialized masks, scales and camera data.
+  assert.equal(F.hash(JSON.stringify(F.pack(syntheticPrepared(target)))),F.hash(JSON.stringify(ref)),'Reconstructed reference pack changed.');
   let parent=designs.find(d=>d.id===result.preferredId),parentResult=results.find(r=>r.id===parent.id);
   const initialId=parent.id,initialScore=parentResult.actual.weightedIoUPercent,rounds=[];
   for(let i=1;i<=2;i++){
@@ -68,7 +70,7 @@ function run(input,out){
    assert.equal(advisor.designHash,F.hash(JSON.stringify(parent)));assert.equal(advisor.basis,'leocad-worker-verified');assert.deepEqual(advisor.summary,parentResult.actual);
    const {designs:trials,stats}=ME.cadRevisions(study,id,parent,advisor,i,part=>!!require('../cad-native-parts').parts[part]);
    assert(trials.every(t=>B.audit(t.placements).complete));
-   const verified=trials.map(render),selection=F.chooseRevision(ref,designs[0],parent,parentResult,trials,verified);
+   const verified=trials.map(d=>render(d)),selection=F.chooseRevision(ref,designs[0],parent,parentResult,trials,verified);
    rounds.push({...selection,guidance:advisor.guidance,search:stats,proposals:trials.map(t=>({id:t.id,kind:t.revisionKind,removedModules:t.removedModules,replacementModules:t.replacementModules,predictedIoUPercent:t.predictedIoUPercent,parts:t.placements.length}))});
    console.log(JSON.stringify({type,round:i,parent:parent.id,preferredId:selection.preferredId,improved:selection.improved,proposals:rounds.at(-1).proposals,candidates:selection.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,nominal:c.nominal.weightedIoUPercent,status:c.status,reason:c.reason}))}));
    if(!selection.improved)break;
@@ -77,6 +79,22 @@ function run(input,out){
   const report={schema:'technic-cad-revision-loop-v1',initialId,initialScore,preferredId:parent.id,finalScore:parentResult.actual.weightedIoUPercent,rounds,physicalFitCertified:false};
   assert(report.finalScore>=report.initialScore);fs.writeFileSync(path.join(dest,'repair-loop.json'),JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify({type,initialScore,finalScore:report.finalScore,preferredId:parent.id,rounds:rounds.length}));
+  // The preceding v1.09 winner is retained independently. One further
+  // round focuses on only the measured outline landmarks, not glass/material.
+  const features=Features.prepare(F.unpack(ref),plan),parentFeatures=F.evaluate(ref,parent,F.loadVerified(parent,path.join(dest,parent.id)),features);
+  const featureGuide=F.verifiedGuide(ref,parent,path.join(dest,parent.id),features);
+  assert.deepEqual(parentFeatures.actual,parentResult.actual);
+  assert.deepEqual(featureGuide.featureSummary,parentFeatures.features.actual);
+  assert(featureGuide.focus?.length,'Synthetic targets must expose feature landmarks');
+  const revised=ME.cadRevisions(study,id,parent,featureGuide,3,part=>!!require('../cad-native-parts').parts[part]);
+  assert(revised.designs.every(d=>B.audit(d.placements).complete));
+  const featureResults=revised.designs.map(d=>render(d,features)),featureChoice=F.chooseFeatureRevision(ref,designs[0],parent,parentFeatures,revised.designs,featureResults,features);
+  const final=featureChoice.improved?featureResults.find(r=>r.id===featureChoice.preferredId):parentFeatures;
+  const reportFeatures={schema:'technic-cad-feature-repair-report-v1',features:{landmarks:features.landmarks,manifest:features.manifest,specHash:features.specHash},comparison:featureChoice,search:revised.stats,initial:parentFeatures.features,final:final.features,initialIoUPercent:parentFeatures.actual.weightedIoUPercent,finalIoUPercent:final.actual.weightedIoUPercent,physicalFitCertified:false};
+  assert(reportFeatures.finalIoUPercent>=reportFeatures.initialIoUPercent);
+  fs.writeFileSync(path.join(dest,'feature-repair.json'),JSON.stringify(reportFeatures,null,2)+'\n');
+  console.log(JSON.stringify({type,phase:'feature-repair',selected:featureChoice.preferredId,improved:featureChoice.improved,focus:featureChoice.focus,measured:features.manifest.filter(m=>m.status==='measurable-outline-region').length,withheld:features.manifest.filter(m=>m.status==='withheld').map(m=>m.id),initialIoUPercent:reportFeatures.initialIoUPercent,finalIoUPercent:reportFeatures.finalIoUPercent,candidates:featureChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,featureGain:c.featureGain,nominalFeatureGain:c.nominalFeatureGain,status:c.status,reason:c.reason}))}));
+
 
  }
 }
