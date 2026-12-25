@@ -15,9 +15,9 @@
    mateKey=m=>JSON.stringify(m),has=(v,m)=>v.mates.some(q=>mateKey(q)===mateKey(m)),
    fixed=(c,id)=>!c.kinematics.front.groups[id]&&!c.kinematics.rear.groups[id]&&!c.pairs.some(p=>p.id===id),
    envelope=p=>cells(C.place(p)).map(c=>c.box);
- function context(c,target){
+ function context(c,target,sourceAware=false){
    const zones=c.summary.remainingZones,bay=zones.find(q=>q.id==='rear-drive'),transmission=zones.find(q=>q.id==='transmission'&&q.status==='reserved'),v=C.validateAssembly(c.placements),
-     swept=SS.envelopes(c.placements,c.kinematics,c.pairs,c.summary.motion).filter(p=>p.group!=='fixed'),d=target.dimensions,body={min:[0,0,-d.widthStuds/2],max:[d.lengthStuds,d.heightStuds,d.widthStuds/2]},
+     swept=SS.envelopes(c.placements,c.kinematics,c.pairs,c.summary.motion,sourceAware).filter(p=>p.group!=='fixed'),d=target.dimensions,body={min:[0,0,-d.widthStuds/2],max:[d.lengthStuds,d.heightStuds,d.widthStuds/2]},
      prohibited=zones.filter(z=>!['rear-drive','transmission'].includes(z.id)&&z.status!=='withheld'),memo=new Map();
    const inTarget=b=>{
      const key=JSON.stringify(b);if(memo.has(key))return memo.get(key);
@@ -77,6 +77,75 @@
    }
    out.sort((a,b)=>P.byId[a.beam.part].holes-P.byId[b.beam.part].holes||Math.abs(a.centre[2]-centreZ)-Math.abs(b.centre[2]-centreZ)||a.centre[0]-b.centre[0]||JSON.stringify(a).localeCompare(JSON.stringify(b)));
    return out.slice(0,policy.maximumBearingOptions);
+ }
+ // Alternate real shaped bearing brackets on existing stationary X-normal
+ // bores. Do not allow repeated variants at a single station to exhaust the
+ // whole candidate budget. Preserve the immutable sprung/body placements.
+ const sourcePolicy=Object.freeze({maxGeometries:12000,maxOptionsPerStation:12,maxStationPairs:48,maxTrials:384,shapeIds:['32523','32316','32524','40490','32526','64179','39794','71708','32140','32009']});
+ const complexity=p=>P.byId[p.part].holes??P.byId[p.part].ports.length;
+ function shapedSupports(ctx){
+   const {c,bay,v}=ctx,raw=c.placements,ports=raw.filter(p=>fixed(c,p.id)).flatMap(p=>C.place(p).ports).filter(q=>q.type==='round'&&Math.abs(q.axis[0])===1&&q.depth===1&&q.center[0]>=bay.box.min[0]-policy.bearingMarginStuds&&q.center[0]<=bay.box.max[0]+policy.bearingMarginStuds&&!v.mates.some(m=>m.host===q.owner&&m.port===q.index));
+   const definitions=sourcePolicy.shapeIds.flatMap(id=>[Z,Y,[0,0,-1],[0,-1,0]].map(along=>({id,along,ports:C.place(mk('drive-shape-probe',id,[0,0,0],X,along)).ports.filter(q=>q.type==='round'&&Math.abs(q.axis[0])===1&&q.depth===1)}))),seen=new Set(),stations=new Map(),z0=(bay.box.min[2]+bay.box.max[2])/2;
+   search:for(const h of ports)for(const dir of [-1,1])for(const d of definitions)for(const port of d.ports){
+     const pos=h.center.map((n,i)=>n+dir*X[i]-port.center[i]),key=JSON.stringify([d.id,pos,d.along,dir]);if(seen.has(key))continue;if(seen.size>=sourcePolicy.maxGeometries)break search;seen.add(key);
+     const beam=mk('drive-bearing-probe',d.id,pos,X,d.along),p=C.place(beam),choices=p.ports.filter(q=>q.type==='round'&&q.depth===1&&Math.abs(q.axis[0])===1&&Math.abs(q.center[2]-z0)<=.5+E&&q.center[1]>=bay.box.min[1]+.3-E&&q.center[1]<=bay.box.max[1]-.3+E&&(q.center[0]<=bay.box.min[0]+E||q.center[0]>=bay.box.max[0]-E));
+     if(!choices.length||!ctx.clear(envelope(beam)))continue;
+     const attachments=p.ports.filter(q=>q.type==='round'&&q.depth===1&&Math.abs(q.axis[0])===1).flatMap(q=>ports.filter(a=>near(a.center[0]+dir,q.center[0])&&near(a.center[1],q.center[1])&&near(a.center[2],q.center[2])).map(a=>({q,a})));
+     for(const bore of choices){
+       const key=JSON.stringify(bore.center),prior=stations.get(key)??[];
+       if(prior.length>=sourcePolicy.maxOptionsPerStation&&prior.every(q=>complexity(q.beam)<=complexity(beam)))continue;
+       const pairs=[];for(let i=0;i<attachments.length;i++)for(let j=i+1;j<attachments.length;j++){const a=attachments[i],b=attachments[j];if(a.q.index!==b.q.index&&![a.q.index,b.q.index].includes(bore.index))pairs.push([a,b]);}
+       pairs.sort((a,b)=>Number(b[0].a.owner!==b[1].a.owner)-Number(a[0].a.owner!==a[1].a.owner)||Math.abs(b[0].q.index-b[1].q.index)-Math.abs(a[0].q.index-a[1].q.index));
+       for(const pair of pairs.slice(0,4)){
+         const pins=pair.map(({q,a},i)=>mk('drive-pin-probe-'+i,'2780',q.center.map((n,k)=>(n+a.center[k])/2)));
+         if(!ctx.clear(pins.flatMap(envelope)))continue;
+         const audit=C.validateAssembly([...raw,beam,...pins]);if(!audit.ok||pins.some(pin=>audit.mates.filter(m=>m.shaft===pin.id&&m.type==='pin-joint'&&m.friction).length!==2)||!v.mates.every(m=>has(audit,m)))continue;
+         const option={beam,pins,centre:bore.center,port:bore.index,anchors:pair.map(({a})=>({host:a.owner,port:a.index}))};
+         if(!prior.some(q=>same(q,option)))prior.push(option);prior.sort((a,b)=>complexity(a.beam)-complexity(b.beam)||JSON.stringify(a).localeCompare(JSON.stringify(b)));stations.set(key,prior.slice(0,sourcePolicy.maxOptionsPerStation));break;
+       }
+     }
+   }
+   return {stations:[...stations.values()],geometries:seen.size};
+ }
+ // Preflight the float envelopes against the complete immovable parent.
+ // This is the same conservative intersection predicate used by install;
+ // no candidate is accepted here. Reject blocked routes before spending
+ // full assembly trials on dozens of equivalent bracket pairs.
+ function shaftRoutes(ctx,a,b){
+   const [lo,y,z]=a,hi=b[0],g=policy.axialGapStuds,mid=(lo+hi)/2,base=ctx.c.placements.flatMap(envelope),out=[];
+   for(const def of P.catalog.filter(p=>p.kind==='axle').sort((a,b)=>a.length-b.length)){
+     const low=hi+1+3*g+policy.minimumExposedKeyStuds-def.length/2,high=lo-1-3*g-policy.minimumExposedKeyStuds+def.length/2,xs=[];
+     for(let x=Math.ceil(low*2-E)/2;x<=high+E;x+=.5)xs.push(x);
+     xs.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid)||a-b);
+     for(const x of xs){
+       const shaft=mk('drive-shaft',def.id,[x,y,z]),stops=[mk('drive-low-stop','4265c',[lo-.75-g,y,z]),mk('drive-high-stop','4265c',[hi+.75+g,y,z])],box=envelope(shaft)[0],boxes=[shaft,...stops].flatMap(p=>envelope(p).map(b=>expandX(b,g)));
+       if(![1,2].every(i=>box.min[i]>=ctx.bay.box.min[i]-E&&box.max[i]<=ctx.bay.box.max[i]+E)||!ctx.clear(boxes)||boxes.some(b=>base.some(q=>boxHit(b,q))))continue;
+       out.push({def,x,boxes});if(out.length>=3)return out;
+     }
+   }
+   return out;
+ }
+ function solveSource(c,target){
+   const counts={geometries:0,stations:0,collinearStationPairs:0,clearRoutes:0,attempts:0,physicalFitCertified:false};
+   const fail=reason=>({ok:false,reason,...counts});
+   if(!c?.placements?.length||!c.summary.sourceShockDiagnostic||Object.keys(c.summary.sourceShockDiagnostic).length!==2||!Object.values(c.summary.sourceShockDiagnostic).every(q=>q.rangeRetained))return fail('No source-range-retained sprung parent');
+   const ctx=context(c,target,true);if(!ctx.bay||!ctx.v.ok||ctx.v.components.length!==1)return fail('No valid source-ranged rear-drive bay');
+   const found=shapedSupports(ctx),stations=found.stations;counts.geometries=found.geometries;counts.stations=stations.length;const layouts=[];
+   for(const a of stations)for(const b of stations){const lo=a[0].centre,hi=b[0].centre;if(hi[0]-lo[0]<policy.minimumBearingSpanStuds||lo[0]>ctx.bay.box.min[0]+E||hi[0]<ctx.bay.box.max[0]-E||!near(lo[1],hi[1])||!near(lo[2],hi[2]))continue;counts.collinearStationPairs++;const routes=shaftRoutes(ctx,lo,hi);if(routes.length){counts.clearRoutes+=routes.length;layouts.push({a,b,routes,lo,hi});}}
+   layouts.sort((a,b)=>(a.hi[0]-a.lo[0])-(b.hi[0]-b.lo[0])||Math.abs(a.lo[1]-(ctx.bay.box.min[1]+ctx.bay.box.max[1])/2)-Math.abs(b.lo[1]-(ctx.bay.box.min[1]+ctx.bay.box.max[1])/2)||JSON.stringify(a.lo).localeCompare(JSON.stringify(b.lo)));
+   const plans=layouts.slice(0,sourcePolicy.maxStationPairs).map(q=>({...q,pairs:q.a.flatMap(a=>q.b.map(b=>[a,b])).sort((a,b)=>complexity(a[0].beam)+complexity(a[1].beam)-complexity(b[0].beam)-complexity(b[1].beam))}));
+   // Round-robin station pairs, first reject any bracket material in the
+   // floated shaft/collar envelope other than the declared full bearing bore.
+   for(let rank=0;rank<Math.max(0,...plans.map(q=>q.pairs.length));rank++)for(const plan of plans){const pair=plan.pairs[rank];if(!pair)continue;const [a,b]=pair;
+     for(const route of plan.routes){
+       const obstruction=[a,b].some(q=>[...C.place(q.beam).cells.filter(c=>c.port?.index!==q.port).map(c=>c.box),...q.pins.flatMap(envelope)].some(cell=>route.boxes.some(box=>boxHit(cell,box))));
+       if(obstruction)continue;
+       if(counts.attempts>=sourcePolicy.maxTrials)return fail('Bounded source-aware assembly trials exhausted');counts.attempts++;
+       const r=install(ctx,{raw:c.placements,relocation:null},a,b,route.def,route.x);
+       if(r&&r.summary.shaftInsideRearBayCrossSection&&same(r.placements.slice(0,c.placements.length),c.placements))return {ok:true,...r,...counts};
+     }
+   }
+   return fail('No exact source-range bearing/float path survived the bounded station search');
  }
  function allocated(ctx,boxes){
    const z=ctx.transmission;if(!z)return {remainingZones:copy(ctx.zones),transmissionReallocated:null};
@@ -164,5 +233,5 @@
    const parent=SS.exportStudy(study.parent,p.id),fresh=generate({...study.parent,candidates:[p]}).candidates[0];if(!fresh.placements.length||!same(fresh.placements,c.placements)||!same(fresh.summary,c.summary)||!same(fresh.kinematics,c.kinematics)||!same(fresh.pairs,c.pairs))throw Error('Supported driveline placement or evidence changed.');
    return {schema:'technic-supported-driveline-study-v1',candidateId:id,parentId:p.id,placements:fresh.placements,bom:M.bom(fresh.placements),validation:C.validateAssembly(fresh.placements),kinematics:fresh.kinematics,mounts:parent.mounts,shockMounts:parent.shockMounts,motion:fresh.summary.motion,review:fresh.summary,scope,physicalFitCertified:false,completedVehicle:false,buildabilityPromoted:false};
  }
- return Object.freeze({generate,exportStudy,pose:SS.pose,solve,policy,scope});
+ return Object.freeze({generate,exportStudy,pose:SS.pose,solve,solveSource,sourcePolicy,policy,scope});
 });

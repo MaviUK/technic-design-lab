@@ -94,11 +94,27 @@ for(const d of bodies.candidates){
  assert.throws(()=>require('./cad-bridge').exportModel(d.placements),/Compressed shock geometry/);
  console.log('PASS source-sprung body',d.id,e.baseParts,'→',e.parts,'parts;',e.hullBefore,'→',e.hullAfter,'estimated hull;',e.sweptCells,'swept records; six stationary modules');
 }
+// v1.57: compete both protected bodies as real bearing support structures.
+const SD=require('./car-source-driveline'),driveBodies=SD.generate(bodyParents,bodies,console.log);assert.equal(driveBodies.status,'nominal-source-body-driveline-candidates',JSON.stringify(driveBodies.diagnostics));
+assert.equal(driveBodies.candidates.length,1);const sourceDrive=driveBodies.candidates[0],driveEvidence=sourceDrive.sourceDriveEvidence,bodyChosen=bodies.candidates.find(c=>c.id===sourceDrive.sourceDriveParentId);
+assert.equal(bodyChosen.placements.length,157);assert.equal(sourceDrive.placements.length,166);assert.deepEqual(sourceDrive.placements.slice(0,157),bodyChosen.placements);
+assert.equal(driveEvidence.shaft.shaftPart,'23948');assert.equal(driveEvidence.shaft.bearingSpanStuds,7);assert(driveEvidence.shaft.shaftInsideRearBayCrossSection&&driveEvidence.shaft.shaftCrossesRearBayLongitudinally);assert.equal(sourceDrive.placements.find(p=>p.id==='drive-bearing-1').part,'32526');
+assert.equal(driveEvidence.shaft.totalNominalFloatStuds,.1);assert.equal(driveEvidence.shaft.relocation,null);assert(!driveEvidence.independentCADAccepted&&!driveEvidence.actualCompressedWireVerified&&!driveEvidence.driveToWheelsVerified&&!driveEvidence.physicalFitCertified);
+assert(driveEvidence.clearRoutes>0&&driveEvidence.attempts<=require('./car-supported-driveline').sourcePolicy.maxTrials);
+const driveAudit=C.validateAssembly(sourceDrive.placements);assert(driveAudit.ok&&driveAudit.components.length===1);assert.equal(driveAudit.mates.filter(q=>q.shaft==='drive-shaft'&&q.type==='free-rotation').length,2);assert.equal(driveAudit.mates.filter(q=>q.shaft==='drive-shaft'&&q.type==='keyed').length,2);
+for(const side of ['left','right']){assert(driveEvidence.sourceShockDiagnostic[side].rangeRetained);for(const k of ['minDegrees','maxDegrees','bumpStuds','droopStuds'])assert.equal(driveEvidence.motion.rear.sides[side][k],bodyChosen.summary.motion.rear.sides[side][k]);}
+assert.deepEqual([driveEvidence.motion.front.minDegrees,driveEvidence.motion.front.maxDegrees],[bodyChosen.summary.motion.front.minDegrees,bodyChosen.summary.motion.front.maxDegrees]);
+assert(driveBodies.diagnostics.some(q=>q.bodyParentId===bodies.candidates[1].id&&!q.ok));assert(!SD.generate(bodyParents,{candidates:[]}).candidates.length);
+assert.throws(()=>SD.exportStudy(bodyParents,bodies,driveBodies,'invalid'),/Choose/);
+const tamperedDrive=structuredClone(sourceDrive);tamperedDrive.placements[0].position[0]+=.5;assert.throws(()=>SD.check(bodyParents,bodyChosen,{ok:true,placements:tamperedDrive.placements,summary:driveEvidence.shaft}),/immutable/);
+assert.throws(()=>require('./cad-bridge').exportModel(sourceDrive.placements),/Compressed shock geometry/);
+console.log('PASS v1.57 source-checked supported axle',bodyChosen.placements.length,'→',sourceDrive.placements.length,'placements; 7L bearing span, full motion retained, no torque claim');
 const broken=structuredClone(bodyParents.sourceAlternatives[0]);broken.summary.motion.rear.sides.left.minDegrees+=1;
 assert.throws(()=>SS.extensionVerifier({...bodyParents,sourceAlternatives:[broken]},broken.id),/diagnostic does not match/);
 if(process.argv[2]==='--emit-sprung-bodies'){
  const fs=require('node:fs'),path=require('node:path'),out=process.argv[3];if(!out)throw Error('Supply independent diagnostic fixture directory.');fs.mkdirSync(out,{recursive:true});
  for(const d of bodies.candidates)fs.writeFileSync(path.join(out,d.id+'.json'),JSON.stringify({placements:d.placements,bodyEvidence:d.bodyEvidence}));
+ fs.writeFileSync(path.join(out,sourceDrive.id+'.json'),JSON.stringify({placements:sourceDrive.placements,sourceDriveEvidence:sourceDrive.sourceDriveEvidence}));
  return;
 }
 const v=C.validateAssembly(result.placements),k=result.kinematics,m=result.summary.motion;assert(v.ok&&v.components.length===1);assert(result.summary.separation.ok&&result.summary.separation.includesShockCapsules);assert(!result.summary.physicalFitCertified);
