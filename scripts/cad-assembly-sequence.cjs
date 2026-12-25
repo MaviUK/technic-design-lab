@@ -76,7 +76,7 @@ function pairTest(p,h,a,sc,pairMates){
  }
  return null;
 }
-function prepare(raw){
+function prepare(raw,allDirections=false){
  if(!Array.isArray(raw)||!raw.length||raw.length>policy.maxParts)throw Error('Review 1–'+policy.maxParts+' mapped placements.');
  const audit=B.audit(raw),validation=C.validateAssembly(raw),base={schema,scope,policy,designHash:fingerprint(raw),physicalFitCertified:false,partCount:raw.length,bom:C.billOfMaterials(raw),nativeInventory:audit.inventory,nativeMapped:audit.complete,staticValid:validation.ok};
  if(!audit.complete||!validation.ok)return {base,issues:[...audit.issues,...validation.issues]};
@@ -87,7 +87,7 @@ function prepare(raw){
  }
  const whole=bounds(model.flatMap(cells)),paths=new Map(),stats={groups:groups.length,paths:0,pairChecks:0,blockedPairs:0};
  for(const g of groups){
-   const options=[];for(const a of groupDirections(g)){
+   const options=[];for(const a of allDirections?axes:groupDirections(g)){
     const j=axisIndex(a),d=Math.ceil(10*(a[j]>0?whole.max[j]-g.bounds.min[j]+1:g.bounds.max[j]-whole.min[j]+1))/10,
      sweeps=g.parts.map(p=>({p,sc:cells(p).map(c=>swept(c,a,d))})),box=bounds(sweeps.flatMap(x=>x.sc)),blockers=[];
     stats.paths++;
@@ -217,4 +217,4 @@ function select(reference,parent,parentEvidence,designs,choice){
  return {schema:'technic-cad-access-aware-choice-v1',basis:'verified-leocad-visual-choice-and-recomputed-nominal-access',parentId:parent.id,visualPreferredId:choice.preferredId,preferredId:winner?.id??parent.id,improved:!!winner,score:winner?.score??parentEvidence.actual.weightedIoUPercent,before,candidates,selectedReport:winner?.report??before,physicalFitCertified:false};
 }
 function compare(parent,after){return compareReports(parent,after,analyse(parent),analyse(after));}
-module.exports={schema,policy,scope,analyse,verify,compare,select};
+module.exports={schema,policy,scope,analyse,verify,compare,select,rigidGraph:raw=>prepare(raw,true),singleDirections:g=>groupDirections(g),connectedGroups:components};

@@ -94,6 +94,12 @@ function run(file,width,height,mode,bundleDir,out,search=false){
   Access.verify(accessDesign.placements,accessBest?.report??accessBefore);
   report.search.access={basis:Source.BASIS,parentId:continuityParent.id,visualDiagnosticId:continuityBest?.design.id??continuityParent.id,diagnosticId:accessDesign.id,before:accessBefore,results:accessRows,selectedReport:accessBest?.report??accessBefore,physicalFitCertified:false};
   finalScore=accessBest?.score??continuityGuide.summary.weightedIoUPercent;finalParts=accessDesign.placements.length;
+  const Rigid=require('./cad-rigid-sequence.cjs'),rigidBefore=Rigid.analyse(continuityParent.placements),rigidRows=continuityRows.map(r=>({id:r.design.id,score:r.sourceIoUPercent,visualAccepted:r.predictedGateReady,access:Rigid.compare(continuityParent.placements,r.design.placements),report:Rigid.analyse(r.design.placements)})),
+   rigidBest=rigidRows.filter(r=>r.visualAccepted&&r.access.ok).sort((a,b)=>a.access.afterResidualParts-b.access.afterResidualParts||b.score-a.score||a.id.localeCompare(b.id))[0],rigidDesign=rigidBest?continuity.designs.find(d=>d.id===rigidBest.id):continuityParent;
+  Rigid.verify(rigidDesign.placements,rigidBest?.report??rigidBefore);
+  report.search.rigid={basis:Source.BASIS,parentId:continuityParent.id,visualDiagnosticId:continuityBest?.design.id??continuityParent.id,cardinalDiagnosticId:accessDesign.id,diagnosticId:rigidDesign.id,before:rigidBefore,results:rigidRows,selectedReport:rigidBest?.report??rigidBefore,physicalFitCertified:false};
+  finalScore=rigidBest?.score??continuityGuide.summary.weightedIoUPercent;finalParts=rigidDesign.placements.length;
+
 
 
 
