@@ -1511,3 +1511,7 @@ regression covers exact original arch hashes, three synthetic vehicle types,
 source/nominal/clipped-loss withholding, real six-mould membership and unchanged
 retained base. Both private Mustang photo regressions run locally, never in
 public CI or the repository.
+
+### v1.43 — Provisional interactive assembly illustrations
+
+A candidate with an exact complete local nominal access sequence and checked source geometry can open an illustrated sequence without uploading private references. The dedicated local worker replays the access report and chapter export, verifies exact placement identity and checks the complete source surface against its nine measured masks before allowing operation-level views. Internal subassembly operations precede attachment of the group; each illustrated prefix contains the exact seated members of its assembly scope. Every requested operation shows two fitted shaded views of the seated prefix and an isolated view of the added geometry using the checked LDraw meshes, with the exact native part inventory and modelled approach, temporary-support and shaft-seat warnings. It does not use the fitted cameras for visual scores and amber highlights are not available LEGO colours. Images are produced on demand at 384 × 256, not pre-rendered for hundreds of operations. Incomplete, changed, clipped or mismatched evidence withholds the diagrams; changing the review or candidate clears the session. These are provisional illustrations, not independently accepted CAD or physically validated building instructions.
