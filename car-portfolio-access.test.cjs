@@ -14,6 +14,10 @@ const assert=require('node:assert/strict'),N=require('./car-nine-view-evaluation
  for(const row of r.candidates){const d=result.candidates.find(x=>x.design.id===row.id).design,expected=R.analyse(d.placements);assert.equal(row.residualParts,expected.stats.residualParts);assert.equal(row.placementHash,crypto.createHash('sha256').update(JSON.stringify(d.placements)).digest('hex'));assert(!('chapters' in row)&&!('report' in row));}
  const bad=make('visual-but-blocked',fixture.parent,79,'front','retained-clean'),good=make('retained-clean',after,78.85,'front');
  const back=await API.run({...result,preferredSourceId:bad.design.id,candidates:[bad,good]});assert.equal(back.preferredAccessId,good.design.id);assert(!back.candidates.find(x=>x.id===bad.design.id).parentGate.ok);
+ const repairCandidate=make('lower-overlap-repair',after,78.85,'front','blocked-leader'),leader=make('blocked-leader',fixture.parent,79,'front');
+ repairCandidate.comparison={status:'local-access-improvement',parentId:leader.design.id,accessGate:c.parentGate};
+ const repairResult={...result,candidates:[leader,repairCandidate,competitor],preferredSourceId:leader.design.id,accessRepair:{parentId:leader.design.id,accepted:[repairCandidate.design.id]}};
+ const accessRepair=await API.run(repairResult);assert.equal(accessRepair.preferredAccessId,repairCandidate.design.id);assert.equal(accessRepair.lanes.length,3);assert(accessRepair.lanes.at(-1).repair);assert.equal(accessRepair.candidates.find(r=>r.id===repairCandidate.design.id).parentGate.residualChange,-5);
  const rawLoss=structuredClone(p),candidateView=structuredClone(competitor);candidateView.sourceScore.views[0].rawIoUPercent=70;assert(!API.visualDecision(candidate,candidateView).ok);
  const orthLoss=structuredClone(competitor);orthLoss.score.orthogonalMeanIoUPercent=70;assert(!API.visualDecision(candidate,orthLoss).ok);
  const crossBasis=structuredClone(competitor);crossBasis.score.views[1].weight=0;assert(!API.visualDecision(candidate,crossBasis).ok);

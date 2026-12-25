@@ -2,9 +2,9 @@
  * local worker; these results are nominal candidates, never CAD acceptance. */
 (function(root,factory){
  const local=typeof module==='object'&&module.exports,
- api=factory(local?require('./car-vehicle-target'):root.TechnicVehicleTarget,local?require('./car-packaging'):root.TechnicCarPackaging,local?require('./car-mechanical-integration'):root.TechnicMechanicalIntegration,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation,local?require('./car-visual-feedback'):root.TechnicVisualFeedback,local?require('./cad-bridge'):root.TechnicCadBridge,local?require('./cad-native-parts'):root.TechnicCadNativeParts,local?require('./cad-native-raster'):root.TechnicCADNativeRaster,local?require('./cad-feature-feedback'):root.TechnicCADFeatures,local?require('./cad-source-advisor'):root.TechnicCADSourceAdvisor,local?require('./car-coordinated-body'):root.TechnicCoordinatedBody,local?require('./car-fixed-view-visuals'):root.TechnicFixedViewVisuals,local?require('./cad-wheel-arch'):root.TechnicCADWheelArch,local?require('./car-candidate-access'):root.TechnicCandidateAccess);
+ api=factory(local?require('./car-vehicle-target'):root.TechnicVehicleTarget,local?require('./car-packaging'):root.TechnicCarPackaging,local?require('./car-mechanical-integration'):root.TechnicMechanicalIntegration,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation,local?require('./car-visual-feedback'):root.TechnicVisualFeedback,local?require('./cad-bridge'):root.TechnicCadBridge,local?require('./cad-native-parts'):root.TechnicCadNativeParts,local?require('./cad-native-raster'):root.TechnicCADNativeRaster,local?require('./cad-feature-feedback'):root.TechnicCADFeatures,local?require('./cad-source-advisor'):root.TechnicCADSourceAdvisor,local?require('./car-coordinated-body'):root.TechnicCoordinatedBody,local?require('./car-fixed-view-visuals'):root.TechnicFixedViewVisuals,local?require('./cad-wheel-arch'):root.TechnicCADWheelArch,local?require('./car-candidate-access'):root.TechnicCandidateAccess,local?require('./cad-access-repair'):root.TechnicCADAccessRepair);
  if(local)module.exports=api;else root.TechnicBrowserPortfolio=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(T,P,M,N,V,B,Native,R,X,A,Body,Visuals,Arch,Access){
+})(typeof globalThis!=='undefined'?globalThis:this,function(T,P,M,N,V,B,Native,R,X,A,Body,Visuals,Arch,Access,Repair){
  'use strict';
  const optimisationPolicy=Object.freeze({maxPackageLanes:2,minimumGlobalGain:.15,minimumFocusedGain:.25});
  const shapePolicy=Object.freeze({maxParentLanes:1,maxFinalists:3,maxModules:20,maxExtraParts:20,palette:Object.freeze(['24119','4500','5427','42531','2509','42545'])});
@@ -142,10 +142,45 @@
    result.preferredSourceId=result.candidates.filter(c=>c.score.valid&&c.sourceScore?.valid).sort((a,b)=>b.sourceScore.weightedIoUPercent-a.sourceScore.weightedIoUPercent||a.design.id.localeCompare(b.design.id))[0]?.design.id??null;
    return result;
  }
- async function runOptimised(input,progress=()=>{},meshes=null,onBaseline=()=>{},onMixed=()=>{}){
+ async function repairAccess(context,plan,meshes,progress){
+   const {prepared,portfolio,mechanical,result}=context,summary={status:'withheld',parentId:null,accepted:[],rejected:[],policy:Repair.projectedPolicy,independentCADAccepted:false,physicalFitCertified:false};
+   result.accessRepair=summary;
+   if(!meshes||result.sourceBasis!==R.BASIS||!result.preferredSourceId){summary.reason='Complete measured source and nominal geometry are required.';return result;}
+   const parent=result.candidates.find(c=>c.design.id===result.preferredSourceId);summary.parentId=parent?.design.id??null;
+   if(!parent?.design.moduleCount){summary.reason='No ranked body checkpoint to repair.';return result;}
+   try{
+     const family=portfolio.families.find(f=>f.id===parent.family.id),mapped=id=>Object.hasOwn(Native.parts,id);
+     if(!family)throw Error('Access repair family missing.');
+     const before=await Access.review(parent.design);summary.beforeResidual=before.report.stats.residualParts;
+     if(!before.report.staticValid||!before.report.nativeMapped)throw Error('Incumbent access review unavailable.');
+     if(!summary.beforeResidual){summary.status='not-needed';summary.reason='Visual leader has a complete bounded nominal sequence.';return result;}
+     const features=await X.prepareAsync(prepared,plan),guide=A.guidePrepared(prepared,parent.design,meshes,features,null,{referenceHash:await X.digest(JSON.stringify(result.reference)),designHash:await X.digest(JSON.stringify(parent.design))}),ctx=M.cadPortfolioContext(mechanical,family,mapped);
+     if(JSON.stringify(guide.summary)!==JSON.stringify(parent.sourceScore)||JSON.stringify(guide.nominalSummary)!==JSON.stringify(parent.score))throw Error('Access repair incumbent differs from visual ranking.');
+     progress('Searching dependency-closed body cuts and fixed lost-pixel replacements…');
+     const revised=await Repair.repairAsync(result.reference,prepared,plan,ctx,parent.design,guide,mapped,{projected:true,progress});summary.status='completed';summary.search=revised.stats;
+     if(revised.designs.length>Repair.projectedPolicy.maxDesigns)throw Error('Access repair finalist budget exceeded.');
+     for(const design of revised.designs){
+       try{
+         const measured=guide.assess(design.placements),after=await Access.review(design),gate=Access.compareReviewed(before,after);
+         if(design.parentId!==parent.design.id||design.familyId!==parent.design.familyId||!gate.ok||gate.residualChange>=0||!gate.releasedRetainedIds.length||gate.newTrappedIds.length||JSON.stringify(measured.summary.weightedIoUPercent)!==JSON.stringify(design.predictedIoUPercent)||measured.nominalSummary.weightedIoUPercent!==design.predictedNominalIoUPercent)throw Error(gate.reason??'Strict repair replay or exact fixed projection changed.');
+         result.candidates.push({design,score:measured.nominalSummary,sourceScore:measured.summary,visuals:Visuals.pack(prepared.frames,measured.nominalMasks,measured.sourceMasks),comparison:{status:'local-access-improvement',parentId:parent.design.id,accessGate:gate,independentCADAccepted:false,physicalFitCertified:false},label:parent.family.packageId+' / '+parent.family.kind+' / assembly-access repair',family:parent.family,physicalFitCertified:false});
+         summary.accepted.push(design.id);
+       }catch(e){summary.rejected.push({id:design.id,reason:e.message});}
+     }
+     if(!summary.accepted.length)summary.reason=revised.stats.reason??'No repair finalist cleared exact local assembly and visual gates.';
+   }catch(e){summary.reason=e.message;result.diagnostics.push({candidateId:parent.design.id,reason:'Local access repair withheld: '+e.message});}
+   // Keep visual ranks and separate access preference. A qualifying repair can
+   // legitimately have slightly less overlap, or improve it.
+   result.candidates.sort((a,b)=>Number(b.score.valid)-Number(a.score.valid)||(b.score.valid?b.score.weightedIoUPercent-a.score.weightedIoUPercent:0)||a.design.id.localeCompare(b.design.id));
+   result.preferredNominalId=result.candidates.find(c=>c.score.valid)?.design.id??null;
+   result.preferredSourceId=result.candidates.filter(c=>c.score.valid&&c.sourceScore?.valid).sort((a,b)=>b.sourceScore.weightedIoUPercent-a.sourceScore.weightedIoUPercent||a.design.id.localeCompare(b.design.id))[0]?.design.id??null;
+   return result;
+ }
+ async function runOptimised(input,progress=()=>{},meshes=null,onBaseline=()=>{},onMixed=()=>{},onShaped=()=>{}){
    const context=runCore(input,progress,meshes);onBaseline(context.result);
    await optimise(context,input?.plan,meshes,progress);onMixed(context.result);
-   return shapedSkin(context,input?.plan,meshes,progress);
+   await shapedSkin(context,input?.plan,meshes,progress);onShaped(context.result);
+   return repairAccess(context,input?.plan,meshes,progress);
  }
  // Deliberate download only, no photos, no automatic upload. A later local
  // independent worker can consume the exact unmodified placement/reference pair.
