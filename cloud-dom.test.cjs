@@ -38,8 +38,12 @@ async function main(){
  await wait(()=>q('#account-button').textContent==='Account');
  await add.emit('click');assert(q('#inventory-dialog').open);q('#inventory-colour-select').value='rb:0';await q('#inventory-colour-select').emit('change');
  inv.elements.quantity.value='12';inv.elements.notes.value='Test bin';await inv.emit('submit');await wait(()=>q('#inventory-content').textContent.includes('12 pieces'));assert.match(q('#inventory-content').textContent,/Black/);
+ const events=[];const unsubscribe=scope.TechCloud.subscribePrototypeInventory(()=>events.push('changed'));
+ const entries=await scope.TechCloud.prototypeInventory(['2780','10928']);assert.equal(entries.length,1);assert.equal(entries[0].quantity,12);assert(!('notes' in entries[0]));assert(!('user_id' in entries[0]));
+ assert.equal((await scope.TechCloud.prototypeInventory(['10928'])).length,0);
+ await assert.rejects(scope.TechCloud.prototypeInventory(['2780','2780']),/Invalid prototype/);
  await saveBtns[0].emit('click');assert(q('#save-dialog').open);save.elements.name.value='Test gear';await save.emit('submit');await wait(()=>q('#saved-content').textContent.includes('Test gear'));
- await q('#signout-button').emit('click');await wait(()=>q('#saved-content').textContent.includes('Sign in to access'));assert(!q('#inventory-content').textContent.includes('Test bin'));
+ await q('#signout-button').emit('click');await wait(()=>q('#saved-content').textContent.includes('Sign in to access'));assert(!q('#inventory-content').textContent.includes('Test bin'));assert(events.length>0);unsubscribe();await assert.rejects(scope.TechCloud.prototypeInventory(['2780']),/Sign in/);
  console.log('PASS catalogue pagination/filtering, account gate, sign-in, inventory quantity, atomic-save caller, sign-out clearing via DOM and SDK fixtures.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

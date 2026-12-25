@@ -3,18 +3,26 @@
  'use strict';
  const M=window.TechnicEditorModel,P=window.TechnicParts;
  const {add,sub,mul,dot,cross,norm}=M;
+ // Dimensional guides are drawing primitives only; never part identities or
+ // selectable geometry. Include their extents in camera fit but not BOM/validation.
+ function guideBounds(parts,groups){
+   const base=M.bounds(parts),lo=base.center.map((x,i)=>x-base.size[i]/2),hi=base.center.map((x,i)=>x+base.size[i]/2);
+   for(const group of groups)for(const line of group.lines)for(const point of line)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],point[i]);hi[i]=Math.max(hi[i],point[i]);}
+   return {center:lo.map((v,i)=>(v+hi[i])/2),size:sub(hi,lo),floor:lo[1]};
+ }
+
 
  // Orthographic software renderer for environments without hardware WebGL.
  // Per-pixel software depth buffer keeps occluding surfaces and bores coherent.
  function makeSoftwareRenderer(canvas,onError){
    const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('3D graphics unavailable. Position controls are still usable.');
    const cache=new Map(),camera={yaw:.75,pitch:.62,center:[0,0,0],scale:40};
-   let current=[],selected=null,colourFor=()=>[.49,.58,.64],sceneBounds=M.bounds([]),frame=0,pickBuffer=null,pixelWidth=0,pixelHeight=0;
+   let guides=[],current=[],selected=null,colourFor=()=>[.49,.58,.64],sceneBounds=M.bounds([]),frame=0,pickBuffer=null,pixelWidth=0,pixelHeight=0;
    function basis(){
      const {yaw,pitch}=camera,forward=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],right=[Math.cos(yaw),0,-Math.sin(yaw)];
      return {forward,right,up:cross(forward,right)};
    }
-   function getMesh(id){if(!cache.has(id))cache.set(id,M.mesh(P.byId[id],16));return cache.get(id);}
+   function getMesh(p){const span=p.shockSpanStuds==null?null:Math.round(p.shockSpanStuds*100)/100,id=span==null?p.part:p.part+':'+span;if(!cache.has(id))cache.set(id,M.mesh(span==null?P.byId[p.part]:{...P.byId[p.part],eyeSpan:span},16));return cache.get(id);}
    function render(){
      const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(w<1||h<1)return;
      const dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1000000/(w*h))),pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
@@ -46,7 +54,7 @@
        }
      }
      for(let partIndex=0;partIndex<current.length;partIndex++){const p=current[partIndex];
-       const mesh=getMesh(p.part),ax=p.along,az=p.axis,ay=cross(az,ax),origin=project(p.position),base=colourFor(p);
+       const mesh=getMesh(p),ax=p.along,az=p.axis,ay=cross(az,ax),origin=project(p.position),base=colourFor(p);
        const rx=ax.map((_,i)=>dot([ax,ay,az][i],b.right)*scale),ry=ax.map((_,i)=>-dot([ax,ay,az][i],b.up)*scale),rz=ax.map((_,i)=>dot([ax,ay,az][i],b.forward));
        const lf=[dot(ax,light),dot(ay,light),dot(az,light)];
        const v=mesh.positions,ns=mesh.normals;
@@ -61,9 +69,14 @@
        }
      }
      ctx.putImageData(image,0,0);
+     for(const group of guides){const rgb='rgb('+group.colour.map(v=>Math.round(v*255)).join(',')+')';for(const [a,b] of group.lines)line(a,b,rgb);}
    }
    function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();});}
-   function setScene(p,id,getColour){current=p;selected=id;colourFor=getColour;sceneBounds=M.bounds(p);schedule();}
+   function setScene(p,id,getColour){guides=[];current=p;selected=id;colourFor=getColour;sceneBounds=M.bounds(p);schedule();}
+   function setReferenceLines(groups){guides=groups;sceneBounds=guideBounds(current,guides);schedule();}
+   // Renderer-only motion poses may contain non-cardinal XY orientation vectors.
+   // Keep original static scene bounds; do not feed these to M.bounds/C.place.
+   function setAnimatedFrame(p){current=p;schedule();}
    function fit(){const r=canvas.getBoundingClientRect(),span=Math.max(5,Math.hypot(...sceneBounds.size));camera.center=sceneBounds.center.slice();camera.scale=Math.max(.2,Math.min(105,Math.min(r.width||320,r.height||380)*.78/span));schedule();}
    function orbit(dx,dy){camera.yaw-=dx*.009;camera.pitch=Math.max(-1.54,Math.min(1.54,camera.pitch+dy*.009));schedule();}
    function pan(dx,dy){const b=basis();camera.center=add(camera.center,add(mul(b.right,-dx/camera.scale),mul(b.up,dy/camera.scale)));schedule();}
@@ -75,7 +88,7 @@
      const px=Math.floor((x-r.left)*pixelWidth/r.width),py=Math.floor((y-r.top)*pixelHeight/r.height);
      return current[pickBuffer[py*pixelWidth+px]-1]?.id||null;
    }
-   return {setScene,fit,pick,orbit,pan,zoom,view,schedule,mode:'software'};
+   return {setScene,setReferenceLines,setAnimatedFrame,fit,pick,orbit,pan,zoom,view,schedule,mode:'software'};
  }
 
  function makeRenderer(canvas,onError){
@@ -109,8 +122,9 @@
    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.DITHER);
    const buffers=new Map();
    function buffer(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return b;}
-   function getMesh(id){
-     if(!buffers.has(id)){const mesh=M.mesh(P.byId[id]);buffers.set(id,{p:buffer(mesh.positions),n:buffer(mesh.normals),count:mesh.positions.length/3});}
+   function getMesh(p){
+     const span=p.shockSpanStuds==null?null:Math.round(p.shockSpanStuds*100)/100,id=span==null?p.part:p.part+':'+span;
+     if(!buffers.has(id)){const mesh=M.mesh(span==null?P.byId[p.part]:{...P.byId[p.part],eyeSpan:span});buffers.set(id,{p:buffer(mesh.positions),n:buffer(mesh.normals),count:mesh.positions.length/3});}
      return buffers.get(id);
    }
    function bind(buf){
@@ -119,7 +133,7 @@
      else{gl.disableVertexAttribArray(an);gl.vertexAttrib3f(an,0,1,0);}
    }
    const camera={yaw:.75,pitch:.62,center:[0,0,0],scale:40};
-   let current=[],selected=null,colourFor=()=>[.49,.58,.64],sceneBounds=M.bounds([]),gridBuffer=gl.createBuffer();
+   let guides=[],current=[],selected=null,colourFor=()=>[.49,.58,.64],sceneBounds=M.bounds([]),gridBuffer=gl.createBuffer();
    let frame=0,lost=false;
    function basis(){
      const {yaw,pitch}=camera,f=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],right=[Math.cos(yaw),0,-Math.sin(yaw)];
@@ -150,13 +164,21 @@
        vec('colour',[.66,.29,.23]);gl.drawArrays(gl.LINES,0,2);vec('colour',[.25,.48,.76]);gl.drawArrays(gl.LINES,2,2);
      }
      current.forEach((p,i)=>{
-       const m=getMesh(p.part);bind(m);transform(p.position,p.along,p.axis);
+       const m=getMesh(p);bind(m);transform(p.position,p.along,p.axis);
        const colour=pick?[(i+1&255)/255,((i+1)>>8&255)/255,0]:colourFor(p);
        vec('colour',colour);float('flat',pick?1:0);float('selected',!pick&&p.id===selected?1:0);gl.drawArrays(gl.TRIANGLES,0,m.count);
      });
+     if(!pick&&guides.length){
+       gl.disable(gl.DEPTH_TEST);transform();float('flat',1);float('selected',0);
+       for(const group of guides){const lines=group.lines.flat(2);gl.bindBuffer(gl.ARRAY_BUFFER,gridBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(lines),gl.DYNAMIC_DRAW);bind({p:gridBuffer});vec('colour',group.colour);gl.drawArrays(gl.LINES,0,lines.length/3);}
+       gl.enable(gl.DEPTH_TEST);
+     }
    }
    function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();});}
-   function setScene(placements,id,getColour){current=placements;selected=id;colourFor=getColour;sceneBounds=M.bounds(placements);schedule();}
+   function setScene(placements,id,getColour){guides=[];current=placements;selected=id;colourFor=getColour;sceneBounds=M.bounds(placements);schedule();}
+   function setReferenceLines(groups){guides=groups;sceneBounds=guideBounds(current,guides);schedule();}
+   // Fractional animated orientations bypass static snap/connection validation.
+   function setAnimatedFrame(placements){current=placements;schedule();}
    function fit(){
      const rect=canvas.getBoundingClientRect();camera.center=sceneBounds.center.slice();
      const span=Math.max(5,Math.hypot(...sceneBounds.size));camera.scale=Math.max(.2,Math.min(105,Math.min(rect.width||320,rect.height||380)*.78/span));schedule();
@@ -172,7 +194,7 @@
    function zoom(factor){camera.scale=Math.max(.2,Math.min(180,camera.scale*factor));schedule();}
    function view(which){const angles={iso:[.75,.62],front:[0,0],side:[Math.PI/2,0],top:[0,Math.PI/2-0.00001]};[camera.yaw,camera.pitch]=angles[which]||angles.iso;schedule();}
    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;onError('3D graphics paused. Reload the page to restore the renderer.');});
-   return {setScene,fit,pick,orbit,pan,zoom,view,schedule,mode:'webgl'};
+   return {setScene,setReferenceLines,setAnimatedFrame,fit,pick,orbit,pan,zoom,view,schedule,mode:'webgl'};
  }
  window.TechnicRenderer={makeRenderer};
 })();

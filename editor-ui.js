@@ -4,23 +4,25 @@
  const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
  const opt=(value,label)=>{const e=n('option',label);e.value=String(value);return e;};
  const hidden=(selector,hide)=>q(selector).classList.toggle('hidden',hide);
- let parts=[],selected=null,palettePart='32524',seq=0,undo=[],redo=[],renderer=null,opened=false,report=null,activeView='iso';
+ let parts=[],selected=null,palettePart='32524',seq=0,undo=[],redo=[],renderer=null,opened=false,report=null,activeView='iso',previewPaint=new Map();
  const get=()=>parts.find(p=>p.id===selected);
  const id=()=>{let x;do{x='piece-'+(++seq);}while(parts.some(p=>p.id===x));return x;};
  const label=p=>P.byId[p.part].name;
- const defaultRGB={beam:'#c9d0d0',axle:'#697d86',pin:'#2788c3',bush:'#b7c0c2',gear:'#bfc9cc',frame:'#899ca0',wheel:'#8a9da2',tyre:'#27343a',shock:'#c5a347',rack:'#7f9499',link:'#9dacaf',ldraw:'#a5bbc0'};
+ const defaultRGB={'technic-brick':'#9daeb2',plate:'#738993',tile:'#9daeb2',slope:'#9daeb2',beam:'#c9d0d0',axle:'#697d86',pin:'#2788c3',bush:'#b7c0c2',gear:'#bfc9cc',frame:'#899ca0',wheel:'#8a9da2',tyre:'#27343a',shock:'#c5a347',rack:'#7f9499',link:'#9dacaf',ldraw:'#a5bbc0'};
  const rgb=p=>window.TechCloud?.editorColour(p.colour_key)?.rgb?('#'+window.TechCloud.editorColour(p.colour_key).rgb):defaultRGB[P.byId[p.part].kind];
  const colourName=k=>window.TechCloud?.editorColour(k)?.name||(k==='unspecified'?'Unspecified':'Colour '+k.slice(3));
- function colourVector(p){const hex=rgb(p);return /^#[0-9a-f]{6}$/i.test(hex)?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255*.88+.06):[.55,.63,.65];}
+ function colourVector(p){if(p.colour_key==='unspecified'&&previewPaint.has(p.id))return previewPaint.get(p.id);const hex=rgb(p);return /^#[0-9a-f]{6}$/i.test(hex)?[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255*.88+.06):[.55,.63,.65];}
  function colourOptions(el,part,key){
    const options=[opt('unspecified','Unspecified'),...(window.TechCloud?.editorColours(part)||[]).map(c=>opt('rb:'+c.colour_id,c.name))];
    if(!options.some(o=>o.value===key))options.push(opt(key,colourName(key)+' (saved)'));
    el.replaceChildren(...options);el.value=key;
  }
  function status(msg='',error=false){const e=q('#editor-message');e.textContent=msg;e.classList.toggle('error',error);}
- function historyState(){return {parts:M.copy(parts),selected};}
- function setState(state){parts=M.validate(state.parts);selected=parts.some(p=>p.id===state.selected)?state.selected:parts.at(-1)?.id||null;refresh();}
- function commit(next,sel=selected){const valid=M.validate(next);undo.push(historyState());if(undo.length>80)undo.shift();redo=[];setState({parts:valid,selected:sel});}
+ function safePaint(raw,items){const keep=new Set(items.map(p=>p.id)),out=new Map();if(!Array.isArray(raw)||raw.length>M.MAX)return out;for(const entry of raw){if(!Array.isArray(entry)||entry.length!==2||!keep.has(entry[0])||!Array.isArray(entry[1])||entry[1].length!==3||!entry[1].every(v=>Number.isFinite(v)&&v>=0&&v<=1))continue;out.set(entry[0],entry[1].slice());}return out;}
+ function historyState(){return {parts:M.copy(parts),selected,paint:[...previewPaint]};}
+ function snapshot(){const s=M.snapshot(parts);if(s&&previewPaint.size)s.result.previewPaint=[...previewPaint];return s;}
+ function setState(state){parts=M.validate(state.parts);previewPaint=safePaint(state.paint,parts);selected=parts.some(p=>p.id===state.selected)?state.selected:parts.at(-1)?.id||null;refresh();}
+ function commit(next,sel=selected,paint=[...previewPaint]){const valid=M.validate(next);undo.push(historyState());if(undo.length>80)undo.shift();redo=[];setState({parts:valid,selected:sel,paint});}
  function update(p){commit(parts.map(old=>old.id===p.id?p:old),p.id);}
  function choose(id){selected=parts.some(p=>p.id===id)?id:null;refresh();}
  function action(fn){try{fn();status();}catch(e){status(e.message,true);}}
@@ -31,12 +33,16 @@
    if(def.kind==='beam'){
      const count=Math.min(8,def.holes),w=34,step=count>1?w/(count-1):0;
      area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="2" y="9" width="40" height="12" rx="6" fill="#607c80"/>'+Array.from({length:count},(_,i)=>'<circle cx="'+(5+i*step)+'" cy="15" r="'+Math.min(2.5,step*.36)+'" fill="#e9f0ee"/>').join('')+'</svg>';
-   }else if(def.kind==='pin')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="7" y="11" width="30" height="8" rx="3" fill="#358fc0"/><rect x="19" y="8" width="6" height="14" rx="2" fill="#226c94"/></svg>';
+   }else if(def.kind==='stud-pin')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="8" y="11" width="22" height="8" rx="3" fill="#358fc0"/><rect x="28" y="8" width="4" height="14" rx="2" fill="#226c94"/><rect x="32" y="11" width="7" height="8" rx="2" fill="#358fc0"/></svg>';
+   else if(def.kind==='pin')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="7" y="11" width="30" height="8" rx="3" fill="#358fc0"/><rect x="19" y="8" width="6" height="14" rx="2" fill="#226c94"/></svg>';
    else if(def.kind==='axle')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="3" y="12" width="38" height="6" rx="1" fill="#53666e"/><rect x="3" y="14" width="38" height="2" fill="#94a4a5"/></svg>';
+   else if(def.kind==='panel'||def.kind==='curved-panel')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><path d="M3 10L31 5L41 13L13 20Z" fill="#a5b5b9"/><path d="M3 10V17L13 25L41 18V13L13 20Z" fill="#718689"/><circle cx="9" cy="17" r="1.7" fill="#eff3f2"/><circle cx="35" cy="16" r="1.7" fill="#eff3f2"/></svg>';
    else if(def.kind==='frame')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="3" y="4" width="38" height="22" rx="3" fill="#607c80"/><rect x="10" y="10" width="24" height="10" rx="1" fill="#eff3f2"/><circle cx="7" cy="7" r="1.8" fill="#eff3f2"/><circle cx="37" cy="23" r="1.8" fill="#eff3f2"/></svg>';
    else if(def.kind==='gear')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><circle cx="22" cy="15" r="10" fill="#718689" stroke="#526b70" stroke-width="5" stroke-dasharray="2 3"/><circle cx="22" cy="15" r="3" fill="#eff3f2"/></svg>';
    else if(def.kind==='wheel'||def.kind==='tyre')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><circle cx="22" cy="15" r="12" fill="'+(def.kind==='tyre'?'#24373c':'#718689')+'"/><circle cx="22" cy="15" r="'+(def.kind==='tyre'?8:3)+'" fill="#eff3f2"/></svg>';
    else if(def.kind==='shock')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><path d="M7 15h30M10 10l4 10 4-10 4 10 4-10 4 10 4-10" stroke="#a27e35" stroke-width="2" fill="none"/><circle cx="5" cy="15" r="4" fill="#718689"/><circle cx="39" cy="15" r="4" fill="#718689"/></svg>';
+   else if(def.kind==='slope')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><path d="M5 23V7h15l19 14v2z" fill="#718689"/></svg>';
+   else if(def.kind==='tile'||def.kind==='plate')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><path d="M5 15l25-6 9 5-25 7z" fill="#a5b5b9"/><path d="M5 15v5l9 6 25-7v-5l-25 7z" fill="#718689"/></svg>';
    else if(def.kind==='rack'||def.kind==='link')area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="5" y="12" width="34" height="7" rx="2" fill="#718689"/><circle cx="6" cy="15" r="3" fill="#eff3f2"/><circle cx="38" cy="15" r="3" fill="#eff3f2"/></svg>';
    else area.innerHTML='<svg viewBox="0 0 44 30" aria-hidden="true"><circle cx="22" cy="15" r="10" fill="#718689"/><path d="M20 8h4v5h5v4h-5v5h-4v-5h-5v-4h5z" fill="#e9f0ee"/></svg>';
    return area;
@@ -62,12 +68,19 @@
  }
  function example(){
    const sample=M.example(q('#editor-example-mode').value||'pin');
-   commit(sample,sample[0].id);renderer?.fit();
+   commit(sample,sample[0].id,[]);renderer?.fit();
  }
  function restore(design){
    const restored=M.restore(design);if(!restored)return false;
    // Opening another saved design must not expose the former account's undo history.
-   opened=true;undo=[];redo=[];setState({parts:restored,selected:restored[0].id});renderer?.fit();status('Saved 3D assembly opened.');return true;
+   opened=true;undo=[];redo=[];setState({parts:restored,selected:restored[0].id,paint:design.result?.previewPaint});renderer?.fit();status('Saved 3D assembly opened.');return true;
+ }
+ function loadTechnique(raw,paint=[]){
+   const sample=M.validate(raw);
+   if(!sample.length)throw Error('Technique has no editable parts.');
+   opened=true;commit(sample,sample[0].id,paint);renderer?.fit();
+   status(previewPaint.size?'Car concept opened with preview-only paint. Catalogue colours are not assigned.':'Construction example loaded. Nominal checks do not certify physical fit.');
+   return true;
  }
  function fillHoleSelect(el,p,prev){
    const placed=p?C.place(p):null,visual=placed?.def.kind==='ldraw';
@@ -98,7 +111,7 @@
    hidden('#editor-offset-label',provisional||!isAxle||isTyre);hidden('#editor-side-label',!provisional&&(isAxle||isTyre));
    q('#editor-snap').disabled=!p||!target||unsupported;
    q('#editor-snap').textContent=provisional?'Align candidate interface':isGear?'Mesh gears':isTyre?'Fit tyre':'Align & snap';
-   q('#editor-snap-note').textContent=a?.kind==='ldraw'&&!ownN?'No complete, supported Technic interface primitives detected for this model.':!target?'Add a nominal engineering part as a target.':provisional?(verdict.reason+(verdict.possible?' Connection, clearance and strength remain unverified.':'')):preview?'Select the LDraw piece to align its candidate with a nominal part; other previews remain manual only.':isGear?'Align gear pitches in the same plane. Tooth phase is not checked.':isTyre?(compatibleTyre?'Known compatible rim and tyre.':'Select a compatible rim or tyre.'):unsupported?'Choose a host with a hole.':ownN&&targetN?'Align two bores with clearance; add a shaft to connect them.':isAxle?'Align the axle with the selected bore.':'Seat a pin half a stud from the hole centre.';
+   q('#editor-snap-note').textContent=a?.kind==='ldraw'&&!ownN?'No complete, supported Technic interface primitives detected for this model.':!target?'Add a nominal engineering part as a target.':provisional?(verdict.reason+(verdict.possible?' Connection, clearance and strength remain unverified.':'')):preview?'Select the LDraw piece to align its candidate with a nominal part; other previews remain manual only.':isGear?'Align gear pitches in the same plane. Tooth phase is not checked.':isTyre?(compatibleTyre?'Known compatible rim and tyre.':'Select a compatible rim or tyre.'):unsupported?'Choose a host with a hole.':ownN&&targetN?'Align two bores with clearance; add a shaft to connect them.':isAxle?'Align the axle with the selected bore.':[a?.kind,b?.kind].includes('stud-pin')?'Seat the half pin in the bore; choose its outward stud side.':'Seat a pin half a stud from the hole centre.';
  }
  function renderSelection(){
    const p=get();hidden('#editor-no-selection',!!p);hidden('#editor-selection',!p);
@@ -110,7 +123,7 @@
    q('#editor-selection-name').textContent=label(p)+' · '+p.part+(P.byId[p.part].geometryStatus==='preview'?' · Visual only':'');
    const source=P.byId[p.part],hintLabel=q('#editor-hint-note');
    hintLabel.textContent=source.kind==='ldraw'?(source.candidatePorts.length+' bore centres and '+(source.candidateInterfaces||[]).length+' possible axle/pin/gear interfaces. These are unverified geometry clues.'):'';
-   for(const [i,axis] of ['x','y','z'].entries()){const input=q('#editor-'+axis);input.value=p.position[i];input.step=source.kind==='ldraw'?'any':'.5';}
+   for(const [i,axis] of ['x','y','z'].entries()){const input=q('#editor-'+axis);input.value=p.position[i];input.step=source.kind==='ldraw'?'any':source.kind==='bush'?'.05':['plate','tile','slope','technic-brick'].includes(source.kind)?'.1':'.5';}
    colourOptions(q('#editor-selected-colour'),p.part,p.colour_key);
    const target=q('#editor-target'),old=target.value,candidates=parts.filter(i=>i.id!==p.id);
    target.replaceChildren(...candidates.map(i=>opt(i.id,i.id+' · '+label(i))));if(candidates.some(i=>i.id===old))target.value=old;
@@ -126,6 +139,15 @@
    else for(const i of report?.issues.slice(0,50)||[])content.append(n('p',i.message,'error'));
    for(const mate of report?.mates.filter(m=>m.type==='gear-pitch'||m.type==='rim-tyre')||[])content.append(n('p',mate.shaft+' / '+mate.host+(mate.type==='gear-pitch'?' · Pitch match ('+Number(mate.ratio.toFixed(3))+':1)':' · Compatible rim and tyre')));
    if(report?.issues.length>50)content.append(n('p','Plus '+(report.issues.length-50)+' additional issues.'));
+   if(parts.some(p=>P.byId[p.part].kind==='ldraw')){
+     const clearance=window.LDrawClearance.screen(parts);
+     content.append(n('p','Visual clearance screening: '+clearance.potentialIntersections.length+
+       ' potential overlaps across '+clearance.screenedPairs+' source-to-nominal pairs'+
+       (clearance.skipped.length?' ('+clearance.skipped.length+' source meshes skipped)':'')+'.'));
+     for(const hit of clearance.potentialIntersections.slice(0,12))
+       content.append(n('p',hit.parts.join(' / ')+' · Possible geometric overlap; inspect manually.','error'));
+     content.append(n('p',clearance.note,'note'));
+   }
    const table=q('#editor-bom');table.replaceChildren();
    const signed=window.TechCloud?.editorSignedIn()||false;
    for(const item of M.bom(parts)){
@@ -135,11 +157,11 @@
    }
    if(!parts.length){const tr=n('tr'),td=n('td','No parts yet.');td.colSpan=4;tr.append(td);table.append(tr);}
    q('#editor-bom-note').textContent=signed?'Owned quantities are compared by exact recorded part and colour.':'Sign in to compare with your inventory.';
-   q('#editor-bom-export').disabled=!parts.length;q('#editor-export').disabled=!parts.length;q('#editor-save').disabled=!parts.length;
+   q('#editor-cad-export').disabled=!parts.length||!window.TechnicCadBridge;q('#editor-bom-export').disabled=!parts.length;q('#editor-export').disabled=!parts.length;q('#editor-save').disabled=!parts.length;
  }
  function refresh(){
    q('#editor-undo').disabled=!undo.length;q('#editor-redo').disabled=!redo.length;q('#editor-add').disabled=!palettePart||parts.length>=M.MAX;
-   hidden('#editor-empty',parts.length>0);renderSelection();renderReport();renderer?.setScene(parts,selected,colourVector);
+   hidden('#editor-empty',parts.length>0);hidden('#editor-paint-note',previewPaint.size===0);renderSelection();renderReport();renderer?.setScene(parts,selected,colourVector);
  }
  function show(){
    if(!opened){opened=true;if(!parts.length&&!undo.length)example();}
@@ -147,7 +169,7 @@
    palette();refresh();renderer?.schedule();
  }
  function clearPrivate(){
-   parts=[];selected=null;undo=[];redo=[];opened=true;status('Private assembly cleared from this browser session.');refresh();renderer?.fit();
+   parts=[];previewPaint=new Map();selected=null;undo=[];redo=[];opened=true;status('Private assembly cleared from this browser session.');refresh();renderer?.fit();
  }
  function selectFromCatalogue(part){
    if(!M.placeable.some(p=>p.id===part))return;
@@ -192,7 +214,10 @@
  q('#editor-duplicate').onclick=guarded(()=>{const p=get();if(!p)return;const clone=M.clean({...p,id:id(),position:M.add(p.position,[0,1,0])});commit([...parts,clone],clone.id);renderer?.fit();});
  q('#editor-target').onchange=snapFields;
  q('#editor-snap').onclick=guarded(()=>{const p=get(),t=parts.find(x=>x.id===q('#editor-target').value);if(!p||!t)throw Error('Choose a target part.');update(M.snap(p,t,{selectedHole:Number(q('#editor-own-hole').value||0),targetHole:Number(q('#editor-target-hole').value||0),side:Number(q('#editor-side').value),axialOffset:Number(q('#editor-offset').value||0)}));});
- q('#editor-export').onclick=()=>{const s=M.snapshot(parts);if(s)download('technic-assembly.json',JSON.stringify(s,null,2),'application/json');};
+ q('#editor-export').onclick=()=>{const s=snapshot();if(s)download('technic-assembly.json',JSON.stringify(s,null,2),'application/json');};
+ q('#editor-cad-export').onclick=()=>{try{const B=window.TechnicCadBridge,p=B.exportModel(parts);if(!B.verifyRoundTrip(parts).unchanged)throw Error('CAD round-trip changed the nominal assembly.');download('technic-assembly.ldr',p.ldr,'text/plain');status('LDraw file exported. Colours unspecified; no assembly sequence certified.');}catch(e){status(e.message,true);}};
+ let cadImportRevision=0;
+ q('#editor-cad-import').onchange=async()=>{const ticket=++cadImportRevision;const input=q('#editor-cad-import'),file=input.files?.[0];input.value='';if(!file)return;try{if(!/\.ldr$/i.test(file.name)||file.size>4e6)throw Error('Choose a flat LDraw .ldr file up to 4 MB.');const before=JSON.stringify(historyState()),parsed=window.TechnicCadBridge.importModel(await file.text()),clean=M.validate(parsed.placements);if(ticket!==cadImportRevision)return;if(before!==JSON.stringify(historyState()))throw Error('Assembly changed while reading the file. Please import again.');if(!window.confirm('Replace the editor assembly with '+clean.length+' imported placements? Undo restores the previous model.'))return;loadTechnique(clean);status('Imported '+clean.length+' LDraw placements. Nominal checks rerun; no physical fit or sequence certification.');}catch(e){status(e.message,true);}};
  q('#editor-bom-export').onclick=()=>{const rows=M.bom(parts);const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';download('technic-assembly-parts.csv','Part ID,Part,Colour,Colour key,Quantity\n'+rows.map(i=>[i.id,i.name,colourName(i.colour_key),i.colour_key,i.quantity].map(cell).join(',')).join('\n'),'text/csv');};
  for(const b of document.querySelectorAll('[data-editor-view]'))b.onclick=()=>{activeView=b.dataset.editorView;for(const item of document.querySelectorAll('[data-editor-view]'))item.setAttribute('aria-pressed',String(item===b));renderer?.view(activeView);};
  q('#editor-fit').onclick=()=>renderer?.fit();q('#editor-zoom-in').onclick=()=>renderer?.zoom(1.25);q('#editor-zoom-out').onclick=()=>renderer?.zoom(.8);
@@ -210,6 +235,6 @@
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('wheel',e=>{e.preventDefault();renderer?.zoom(Math.exp(-Math.max(-150,Math.min(150,e.deltaY))*.003));},{passive:false});
  window.addEventListener('resize',()=>{if(!q('#editor').classList.contains('hidden'))renderer?.schedule();});
- window.TechnicEditor={show,snapshot:()=>M.snapshot(parts),restore,hydrate,addFromLDrawCatalogue,clearPrivate,selectFromCatalogue,cloudChange(){if(opened){palette();refresh();}}};
+ window.TechnicEditor={show,snapshot,restore,loadTechnique,hydrate,addFromLDrawCatalogue,clearPrivate,selectFromCatalogue,cloudChange(){if(opened){palette();refresh();}}};
  q('#editor-model-count').textContent=M.placeable.length+' nominal/preview types + loaded LDraw models';palette();refresh();
 })();

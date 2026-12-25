@@ -1,0 +1,155 @@
+name: Isolated LeoCAD acceptance
+on:
+  pull_request:
+    paths:
+      - 'cad-*.js'
+      - 'cad-*.test.cjs'
+      - 'scripts/**'
+      - '.github/workflows/cad-worker.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  external-cad:
+    # Only this repository's branches; no credentials or uploaded vehicle photos.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [feedback, portfolio]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install isolated CAD system dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Test verifier and create synthetic-only inputs
+        if: matrix.suite == 'feedback'
+        run: |
+          node cad-body-parts.test.cjs
+          node cad-bridge.test.cjs
+          node cad-worker.test.cjs
+          node cad-fixed-frame.test.cjs
+          node cad-repair-loop.test.cjs
+          node cad-feature-feedback.test.cjs
+          node cad-topology.test.cjs
+          node cad-support-skeleton.test.cjs
+          node cad-panel-frontier.test.cjs
+          node cad-source-guide.test.cjs
+          node cad-local-demand.test.cjs
+          node cad-coordinated-repair.test.cjs
+          node cad-conflict-replan.test.cjs
+          node cad-feature-compensation.test.cjs
+          node cad-joint-feature-compensation.test.cjs
+          /usr/bin/python3 scripts/test-verify-cad-artifacts.py
+          node scripts/cad-worker-fixtures.cjs "$RUNNER_TEMP/cad-inputs"
+          node scripts/cad-feedback-benchmark.cjs prepare "$RUNNER_TEMP/cad-feedback-inputs"
+      - name: Test and prepare independent package portfolio
+        if: matrix.suite == 'portfolio'
+        run: |
+          node cad-package-portfolio.test.cjs
+          node cad-portfolio-optimisation.test.cjs
+          node cad-wheel-arch.test.cjs
+          node cad-palette.test.cjs
+          node cad-shaped-skin.test.cjs
+          node cad-mudguard-mount.test.cjs
+          node cad-segmented-arch.test.cjs
+          node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs"
+      - name: Prepare official LeoCAD v26.09 and exact LDraw archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          # Authenticate only to the public GitHub metadata endpoint to avoid
+          # shared anonymous-runner rate limits. Never send the token to the
+          # release asset host or LDraw. Keep the official digest check.
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          # Only the official x86 Linux release asset; require its GitHub SHA-256.
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o library.zip
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          unzip -q library.zip -d "$RUNNER_TEMP/leocad"
+          echo "LEOCAD_LIB=$RUNNER_TEMP/leocad/ldraw" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+          sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
+      - name: Verify fifteen added part maps, source ports and envelope coverage
+        if: matrix.suite == 'feedback'
+        run: |
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-body.json --output "$RUNNER_TEMP/cad-body-source"
+          node scripts/verify-cad-body-parts.cjs "$RUNNER_TEMP/cad-body-source"
+          node scripts/cad-skin-source.cjs "$RUNNER_TEMP/cad-body-source" --verify
+      - name: Package pinned native source triangles for search
+        run: python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-source.json --output "$RUNNER_TEMP/cad-native-source"
+      - name: Render nine angles, four nominal steps, CSV and OBJ
+        if: matrix.suite == 'feedback'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for id in coupe van supported-axle body-coupons topology-coupons; do
+            node scripts/leocad-worker.cjs "$RUNNER_TEMP/cad-inputs/$id.json" "$RUNNER_TEMP/cad-evidence/$id"
+          done
+      - name: Compare fixed-frame checkpoints, CAD-guided revision, feature, topology, support-skeleton panel-frontier, source-triangle local correction, coordinated repair, conflict replanning, feature compensation and joint feature rounds
+        if: matrix.suite == 'feedback'
+        run: node scripts/cad-feedback-benchmark.cjs run "$RUNNER_TEMP/cad-feedback-inputs" "$RUNNER_TEMP/cad-evidence/feedback" "$RUNNER_TEMP/cad-native-source"
+      - name: Regenerate and independently render complete package alternatives
+        if: matrix.suite == 'portfolio'
+        run: node scripts/cad-package-portfolio.cjs run "$RUNNER_TEMP/cad-portfolio-inputs" "$RUNNER_TEMP/cad-evidence/portfolio" "$RUNNER_TEMP/cad-native-source"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: synthetic-cad-evidence-${{ matrix.suite }}
+          path: ${{ runner.temp }}/cad-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+  palette-candidates:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test and discover official panel candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/test-discover-cad-palette.py
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
+          python3 scripts/discover-cad-palette.py --archive "$RUNNER_TEMP/complete.zip" --output "$RUNNER_TEMP/palette"
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest "$RUNNER_TEMP/palette/bundle-manifest.json" --output "$RUNNER_TEMP/palette/bundles"
+          node scripts/scan-cad-palette.cjs "$RUNNER_TEMP/palette"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: official-palette-candidate-queue
+          path: ${{ runner.temp }}/palette/
+          if-no-files-found: error
+          retention-days: 7

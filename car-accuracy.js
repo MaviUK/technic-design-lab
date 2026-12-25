@@ -1,0 +1,34 @@
+/* Compare bounded, connected body designs against the whole silhouette.
+ * Preserve the prior candidate as a floor, never infer physical validity. */
+(function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./car-scale-upper'):root.TechnicCarUpper,local?require('./car-panel-bodywork'):root.TechnicCarPanels,local?require('./car-end-bodywork'):root.TechnicCarEnds,local?require('./car-shape-review'):root.TechnicCarShapeReview,local?require('./car-shell-bodywork'):root.TechnicCarShell);if(local)module.exports=api;else root.TechnicCarAccuracy=api;})(typeof globalThis!=='undefined'?globalThis:this,function(Upper,Panels,Ends,Shape,Shell){
+ 'use strict';
+ const summary=(name,c,m)=>({name,parts:c.placements.length,sideCoveragePercent:m.side.coveragePercent,topCoveragePercent:m.top.coveragePercent,meanOverlapPercent:m.meanOverlapPercent,roof:m.roof,endFaces:c.endBodywork?.roles.filter(a=>a.status==='nominal-connected').length||0});
+ const roofGap=m=>m.roof?.heightGapStuds==null?Infinity:Math.abs(m.roof.heightGapStuds);
+ function prepare(layout){
+   const base=Panels.refine(Upper.assemble(layout,{preferPanels:true})),before=Shape.review(base);
+   const candidates=[{name:'original panel strategy',concept:base,metrics:before}];
+   if(layout.mount?.status==='nominal-mounted'){
+     const frontRear=Ends.refine(base),peak=Ends.refine(Panels.refine(Upper.assemble(layout,{preferPanels:true,preferPeak:true})));
+     for(const [name,concept] of [['front and rear refinement',frontRear],['roof-first refinement',peak]])candidates.push({name,concept,metrics:Shape.review(concept)});
+   }
+   // Require at least the prior mean overlap. A roof at least one stud
+   // closer to the target can win within half a percentage point of the
+   // best mean overlap, provided the number of connected upper modules
+   // and availability of side bodywork have not been reduced.
+   const eligible=candidates.filter(({concept,metrics})=>metrics.meanOverlapPercent>=before.meanOverlapPercent&&
+     (concept.upperBodywork?.acceptedModules||0)>=(base.upperBodywork?.acceptedModules||0)&&
+     (base.scaleBodywork?.status!=='nominal-side-structure'||concept.scaleBodywork?.status==='nominal-side-structure'));
+   eligible.sort((a,b)=>b.metrics.meanOverlapPercent-a.metrics.meanOverlapPercent);
+   let best=eligible[0];
+   for(const candidate of eligible.slice(1))if(eligible[0].metrics.meanOverlapPercent-candidate.metrics.meanOverlapPercent<=.5000001&&roofGap(best.metrics)-roofGap(candidate.metrics)>=1)best=candidate;
+   return {base,before,best,candidates};
+ }
+ // Reuse the exact same pre-shell candidate for both final strategies.
+ function finish({base,before,best,candidates},{reserveCabin=false,localShell=null}={}){
+   const out=Shell?(localShell?Shell.replayWithoutGroup(best.concept,localShell.original,localShell.group):Shell.refine(best.concept,{reserveCabin})):JSON.parse(JSON.stringify(best.concept)),after=Shape.review(out);
+   out.shapeReview={schema:'technic-car-fidelity-comparison-v1',before:summary('previous panel strategy',base,before),after,selected:best.name+(out.shellBodywork?.localReplay?' + local shell replay':out.shellBodywork?.panels.length?' + exterior gap fill':''),alternatives:candidates.map(c=>summary(c.name,c.concept,c.metrics)),shell:out.shellBodywork?{before:out.shellBodywork.before,after:out.shellBodywork.after,panels:out.shellBodywork.panels.length}:null,selectionRule:'Retain prior mean overlap and connected body sections. Prefer maximum mean overlap, or a roof at least one stud closer within 0.5 percentage point of the best eligible overlap. Then add only supported symmetric or centreline shell panels that improve mean overlap without reducing either projection.',physicalFitCertified:false};
+   return out;
+ }
+ const assemble=(layout,options={})=>finish(prepare(layout),options);
+ return Object.freeze({assemble,prepare,finish});
+});

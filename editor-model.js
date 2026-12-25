@@ -1,10 +1,10 @@
 /* Original nominal Technic assembly editor. No exact mould geometry. */
 (function(root,factory){
- const model=factory(typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,typeof module==='object'&&module.exports?require('./connections.js'):root.TechnicConnections,typeof module==='object'&&module.exports?require('./ldraw-interfaces.js'):root.LDrawInterfaces);
+ const model=factory(typeof module==='object'&&module.exports?require('./parts.js'):root.TechnicParts,typeof module==='object'&&module.exports?require('./connections.js'):root.TechnicConnections,typeof module==='object'&&module.exports?require('./ldraw-interfaces.js'):root.LDrawInterfaces,typeof module==='object'&&module.exports?require('./gear-profile.js'):root.TechnicToothProfile);
  if(typeof module==='object'&&module.exports)module.exports=model;else root.TechnicEditorModel=model;
-})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,I){
+})(typeof globalThis!=='undefined'?globalThis:this,function(P,C,I,Tooth){
  'use strict';
- const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],AXES=[X,Y,Z],MAX=250;
+ const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],AXES=[X,Y,Z],MAX=500;
  const add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,n)=>a.map(v=>v*n), sub=(a,b)=>add(a,mul(b,-1)), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
  const norm=a=>mul(a,1/(Math.hypot(...a)||1));
@@ -17,7 +17,7 @@
    if(p.position.some(v=>Math.abs(v)>1000))throw Error('Position exceeds the editor range (±1000 studs).');
    const colourKey=raw.colour_key||'unspecified';
    if(!/^(unspecified|rb:\d{1,5})$/.test(colourKey))throw Error('Unknown colour key.');
-   return {id:p.id,part:p.part,position:p.position,axis:p.axis,along:p.along||defaultAlong(p.axis),colour_key:colourKey};
+   return {id:p.id,part:p.part,position:p.position,axis:p.axis,along:p.along||defaultAlong(p.axis),colour_key:colourKey,...(p.shockSpanStuds!==undefined?{shockSpanStuds:p.shockSpanStuds}:{})};
  }
  function validate(raw){
    if(!Array.isArray(raw)||raw.length>MAX)throw Error('Use up to '+MAX+' pieces per assembly.');
@@ -91,6 +91,7 @@
    let position,axis,along;
    if(a.rod){
      const hole=port(b,targetHole);
+     if(a.rod.kind==='stud-pin'){if(hole.type!=='round'||hole.depth!==1||axialOffset!==0)throw Error('A half pin needs a complete round bore and no offset.');const axis=mul(hole.axis,side).map(v=>v||0);return clean({...selected,position:hole.center,axis,along:defaultAlong(axis)});}
      if(a.rod.kind==='pin'&&(hole.type!=='round'||hole.depth!==1))throw Error('Pins require round holes of one-stud depth; use an axle for a cross hole.');
      axis=hole.axis;
      position=add(hole.center,mul(axis,a.rod.kind==='pin'?side*.5:axialOffset));
@@ -100,6 +101,7 @@
      const hole=port(a,selectedHole),targetPort=b.rod?null:port(b,targetHole);
      if(b.rod?.kind==='pin'&&(hole.type!=='round'||hole.depth!==1))throw Error('Pins require round holes of one-stud depth.');
      const desired=b.rod?b.axis:targetPort.axis;
+     if(b.rod?.kind==='stud-pin'&&(hole.type!=='round'||hole.depth!==1||axialOffset!==0))throw Error('A half pin needs a complete round bore and no offset.');
      ({axis,along}=orientFor(a,hole.localAxis,desired));
      const depth=targetPort?Math.ceil((hole.depth+targetPort.depth)-1e-8)/2:0;
      const offset=b.rod?(b.rod.kind==='pin'?side*.5:axialOffset):side*depth;
@@ -192,22 +194,97 @@
    }
    const round=t=>circle(t,.30),crossHole=t=>circle(t,crossRadius(t,.30));
    const square=t=>circle(t,Math.min(.5/Math.max(.000001,Math.abs(Math.cos(t))),.5/Math.max(.000001,Math.abs(Math.sin(t)))));
-   if(def.kind==='beam'){
+   if(def.kind==='technic-brick'){
+     const half=def.holeXs.length===1?1:.5;
+     for(const x of def.holeXs){
+       const outer=t=>{const c=Math.cos(t),s=Math.sin(t);return circle(t,Math.min(half/Math.max(1e-8,Math.abs(c)),(s>=0?.5:.7)/Math.max(1e-8,Math.abs(s))));};
+       ring(x,outer,round,.5);
+     }
+     for(const x of def.studXs)ring(x,t=>circle(t,.3),t=>circle(t,.22),.09,{cy:.59,direction:Y});
+   }else if(def.kind==='plate'||def.kind==='tile'){
+     // Original simplified face details; reserve the same conservative tile
+     // bounding cells and stud sockets in the nominal connection model.
+     if(def.roundFace)ring(0,t=>circle(t,.5),t=>circle(t,.001),.2,{cy:-.2,direction:Y});
+     else if(def.grilleFace){box([.5,-.28,0],[1,.12,.5]);for(const z of [-.36,0,.36])box([.5,-.08,z],[1,.08,.10]);}
+     else box([(def.length-1)/2,-.2,(def.width-1)/2],[def.length/2,.2,def.width/2]);
+     if(def.kind==='plate')for(let x=0;x<def.length;x++)for(let z=0;z<def.width;z++)ring(x,t=>circle(t,.3),t=>circle(t,.001),.09,{cy:.09,cz:z,direction:Y});
+   }else if(def.kind==='slope'){
+     // Extrude an original simplified longitudinal profile, high end at local x=0.
+     const p=[[-.5,0],[def.length-.5,0],[def.length-.5,def.lowHeight],...(def.plateau?[[def.plateau-.5,def.height]]:[]),[-.5,def.height]];
+     const v=(a,z)=>[a[0],a[1],z];
+     for(let i=1;i<p.length-1;i++){tri(v(p[0],.5),v(p[i],.5),v(p[i+1],.5));tri(v(p[0],-.5),v(p[i+1],-.5),v(p[i],-.5));}
+     for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];quad(v(a,-.5),v(b,-.5),v(b,.5),v(a,.5));}
+     for(let x=0;x<def.plateau;x++)ring(x,t=>circle(t,.3),t=>circle(t,.001),.09,{cy:def.height+.09,direction:Y});
+   }else if(def.kind==='beam'){
      for(let i=0;i<def.holes;i++){
        const outer=t=>{const x=Math.cos(t),y=Math.sin(t);const rounded=(i===0&&x<0)||(i===def.holes-1&&x>0);const r=rounded?.47:Math.min(.5/Math.max(.000001,Math.abs(x)),.47/Math.max(.000001,Math.abs(y)));return circle(t,r);};
        const inner=t=>circle(t,def.portTypes[i]==='cross'?crossRadius(t,.30):.30);
        ring(i,outer,inner,.45);
      }
+   }else if(def.cadSkin){
+     for(const p of def.ports)ring(p.center[0],square,round,.5,{cy:p.center[1],cz:p.center[2],direction:p.axis});
+     for(const b of def.bodyBoxes)box(b.center,b.half);
+   }else if(def.kind==='panel'||def.kind==='curved-panel'){
+     const curved=def.kind==='curved-panel';
+     // Original simplified geometry; flat faces are continuous, edge
+     // openings use the same source-checked nominal locations as physics.
+     for(let x=-(def.length-1)/2;x<=(def.length-1)/2;x++)for(let y=curved?0:-(def.width-1)/2;y<=(curved?2:(def.width-1)/2);y++)for(let z=curved?-1:0;z<=0;z++){
+       const c=[x,y,z],p=def.ports.find(p=>p.center.every((v,i)=>v===c[i]));
+       if(p)ring(x,square,round,.5,{cy:y,cz:z,direction:p.axis});
+       else if(!curved||(y===0&&z===0)||(y===2&&z===-1))box(c,[.5,.5,.5]);
+     }
+     if(curved){
+       // Original rounded transition between lower and upper rows;
+       // collision remains the larger rectangular reservation.
+       const profile=[[.5,.5],[.75,.44],[1,.25],[1.25,-.04],[1.5,-.5],[1.5,-1.5],[1.25,-1.25],[1,-1],[.75,-.75],[.5,-.5]];
+       const a=-5.5,b=5.5;for(let i=0;i<profile.length;i++){const [y,z]=profile[i],[yy,zz]=profile[(i+1)%profile.length];quad([a,y,z],[b,y,z],[b,yy,zz],[a,yy,zz]);}
+       for(let i=1;i<profile.length-1;i++){const pts=[profile[0],profile[i],profile[i+1]];tri(...pts.map(([y,z])=>[a,y,z]));tri(...pts.slice().reverse().map(([y,z])=>[b,y,z]));}
+     }
+   }else if(def.kind==='connector'){
+     for(const p of def.ports)ring(p.center[0],def.roundedThinEnds&&p.type==='cross'?t=>circle(t,.45):square,t=>circle(t,p.type==='cross'?crossRadius(t,.30):.30),def.thinArm?.25:.5,{cy:p.center[1],cz:p.center[2],direction:p.axis});
+     // The connection envelope includes the curved infill as full cells.
+     for(const c of def.bodyCells||[])box(c,[.5,.5,.5]);
+     for(const b of def.bodyBoxes||[])box(b.center,b.half);
    }else if(def.kind==='frame'){
      for(const p of def.ports)ring(p.center[0],square,round,.5,{cy:p.center[1],direction:p.axis});
    }else if(def.kind==='gear'){
-     const n=def.teeth,root=Math.max(.38,def.pitchRadius-.14);
-     const tooth=t=>{const phase=Math.round(t/(2*Math.PI)*n*6)%6;return circle(t,[0,5].includes(phase)?root:[1,4].includes(phase)?def.pitchRadius:def.radius);};
-     ring(0,tooth,crossHole,.45,{count:n*6});
+     if(def.profile==='spur'&&def.geometryStatus==='nominal'&&Tooth){
+       // The 3D nominal gear's polygon samples now match the same 2D
+       // involute-inspired outline used in the phase trial. It is NOT
+       // measured mould geometry or a verified involute tooth profile.
+       const outline=Tooth.outline(def),inner=v=>crossHole(v.theta);
+       const outer=(v,z)=>[v.x,v.y,z],
+         bore=(v,z)=>[...inner(v),z];
+       for(let i=0;i<outline.length;i++){
+         const a=outline[i],b=outline[(i+1)%outline.length];
+         quad(outer(a,.45),outer(b,.45),bore(b,.45),bore(a,.45));
+         quad(bore(a,-.45),bore(b,-.45),outer(b,-.45),outer(a,-.45));
+         quad(outer(a,-.45),outer(b,-.45),outer(b,.45),outer(a,.45));
+         quad(bore(a,-.45),bore(a,.45),bore(b,.45),bore(b,-.45));
+       }
+     }else{
+       // The preview-only non-spur/pitch-only gears keep legacy diagrammatic
+       // meshes; they never participate in the nominal phase validator.
+       const n=def.teeth,root=Math.max(.38,def.pitchRadius-.14);
+       const tooth=t=>{const phase=Math.round(t/(2*Math.PI)*n*6)%6;return circle(t,[0,5].includes(phase)?root:[1,4].includes(phase)?def.pitchRadius:def.radius);};
+       ring(0,tooth,crossHole,.45,{count:n*6});
+     }
    }else if(def.kind==='wheel'){
-     ring(0,t=>circle(t,def.radius),crossHole,def.depth/2,{count:Math.max(N,32)});
-     // Raised rim lip, centre hub remains visibly axle-keyed.
-     ring(0,t=>circle(t,def.radius),t=>circle(t,def.radius*.83),def.depth/2+.035,{count:Math.max(N,32)});
+     if(def.hubDepth){
+       // Original simplified rim, six spokes, actual nominal keyed bore depth.
+       ring(0,t=>circle(t,def.radius),t=>circle(t,def.radius*.82),def.depth/2,{count:48});
+       ring(0,t=>circle(t,.6),crossHole,def.hubDepth/2,{cz:def.hubOffset,count:32});
+       for(let i=0;i<6;i++){
+         const t=i*Math.PI/3,dir=[Math.cos(t),Math.sin(t)],side=[-dir[1],dir[0]],r0=.55,r1=def.radius*.84,w=.14,z=def.hubOffset;
+         const v=(r,s,h)=>[r*dir[0]+s*side[0],r*dir[1]+s*side[1],z+h];
+         const vs=[v(r0,-w,-.22),v(r1,-w,-.22),v(r1,w,-.22),v(r0,w,-.22),v(r0,-w,.22),v(r1,-w,.22),v(r1,w,.22),v(r0,w,.22)];
+         for(const f of [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]])quad(...f.map(j=>vs[j]));
+       }
+     }else{
+       ring(0,t=>circle(t,def.radius),crossHole,def.depth/2,{count:Math.max(N,32)});
+       // Raised rim lip, centre hub remains visibly axle-keyed.
+       ring(0,t=>circle(t,def.radius),t=>circle(t,def.radius*.83),def.depth/2+.035,{count:Math.max(N,32)});
+     }
    }else if(def.kind==='tyre'){
      ring(0,t=>circle(t,def.radius*(Math.round(t/(2*Math.PI)*48)%2?.994:1)),t=>circle(t,def.innerRadius),def.depth/2,{count:48});
    }else if(def.kind==='shock'){
@@ -223,8 +300,9 @@
      ring(-(def.length-1)/2,t=>circle(t,.43),t=>circle(t,.28),.32);
      ring((def.length-1)/2,t=>circle(t,.43),t=>circle(t,.28),.32);
      rodX(-(def.length-1)/2+.35,(def.length-1)/2-.35,.15);
-   }else if(def.kind==='bush'){ring(0,t=>circle(t,.47),t=>circle(t,crossRadius(t,.30)),.45);}
+   }else if(def.kind==='bush'){ring(0,t=>circle(t,def.radius??.47),t=>circle(t,crossRadius(t,.30)),.45*def.length);}
    else if(def.kind==='pin'){shaft(1.94,t=>circle(t,.25));shaft(.15,t=>circle(t,.36));shaft(.12,t=>circle(t,.29),.83);shaft(.12,t=>circle(t,.29),-.83);}
+   else if(def.kind==='stud-pin'){shaft(.94,t=>circle(t,.25));shaft(.10,t=>circle(t,.36),.45);shaft(.2,t=>circle(t,.30),.60);}
    else if(def.kind==='axle'){shaft(def.length-.05,t=>circle(t,crossRadius(t,.29)));}
    else throw Error('No nominal mesh for '+def.id);
    return {positions:new Float32Array(vs),normals:new Float32Array(ns)};

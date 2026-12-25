@@ -9,4 +9,7 @@ const r=scope.TechnicRenderer.makeRenderer(canvas,()=>{});assert.equal(r.mode,'s
 r.setScene([M.create('pin','2780')],'pin',()=>[.2,.5,.8]);r.fit();while(queued.length)queued.shift()();
 assert(fills>4);assert(strokes>4);assert.equal(r.pick(300,200),'pin');assert.equal(r.pick(1,1),null);
 r.orbit(40,20);r.zoom(1.2);r.pan(10,10);r.view('top');r.fit();while(queued.length)queued.shift()();assert.equal(r.pick(300,200),'pin');
-console.log('PASS software 3D projection, face rendering, camera controls and hit testing.');
+const before=strokes;r.setReferenceLines([{colour:[1,.6,.1],lines:[[[6,0,0],[6,2,0]],[[0,0,0],[0,1,0]]]}]);r.fit();while(queued.length)queued.shift()();assert(strokes>before);
+r.setScene([],'',()=>[.2,.5,.8]);r.setReferenceLines([{colour:[1,.6,.1],lines:[[[0,-5,0],[0,5,0]]]}]);r.fit();while(queued.length)queued.shift()();assert.equal(r.pick(300,200),null);
+r.setScene([M.create('pin','2780')],'pin',()=>[.2,.5,.8]);r.fit();while(queued.length)queued.shift()();assert.equal(r.pick(300,200),'pin');
+console.log('PASS software 3D projection, face rendering, camera controls, non-pickable reference guides and hit testing.');

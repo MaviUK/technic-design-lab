@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),Body=require('./car-coordinated-body');
+const piece=id=>({id}),mod=(id,host)=>({id,added:[piece(id+'-piece')],expected:[{host}]});
+const base=[piece('chassis')],host=mod('unchanged','chassis'),supportA=mod('a','unchanged-piece'),skinA=mod('skin-a','a-piece'),supportB=mod('b','unchanged-piece'),skinB=mod('skin-b','b-piece'),modules=[host,supportA,skinA,supportB,skinB],fresh=['a','skin-a','b','skin-b'];
+const clash={code:'BODY_OVERLAP',parts:['skin-a-piece','skin-b-piece']},pinClash={code:'PORT_OCCUPIED',parts:['a-piece','b-piece','unchanged-piece']};
+const cuts=Body.conflictCuts(modules,base,fresh,[clash]);assert.deepEqual(cuts.slice(0,2).map(x=>x.removed),[['skin-a'],['skin-b']]);
+const two=Body.conflictCuts(modules,base,fresh,[clash,pinClash]);assert(two.every(x=>!x.removed.includes('unchanged')&&x.removed.some(id=>id==='skin-a'||id==='skin-b')&&x.removed.some(id=>id==='a'||id==='b')));
+assert(two.some(x=>x.removed.includes('a')&&x.removed.includes('skin-a')));
+assert.deepEqual(Body.conflictCuts(modules,base,fresh,[{code:'BODY_OVERLAP',parts:['chassis','unchanged-piece']}]),[]);
+assert.deepEqual(Body.conflictCuts(modules,base,fresh,[{code:'DISCONNECTED',parts:['skin-a-piece']}]),[]);
+assert.deepEqual(Body.conflictCuts(modules,base,['a','b'],[clash]),[]);
+assert.deepEqual(Body.conflictCuts(modules,base,['a','b'],[pinClash]),[]); // cannot destroy a retained child
+assert.deepEqual(Body.conflictCuts(modules,base,fresh,[]),[]);
+const deficit={valid:true,worst:2,total:3},pass=[{sourceGain:.1,nominalGain:.25},{sourceGain:2,nominalGain:.05}];
+assert.deepEqual(Body.replanQuality(deficit,pass),{valid:true,worst:2,total:3,localWorst:0});
+assert.deepEqual(Body.replanQuality(deficit,[{sourceGain:90,nominalGain:-4}]),{valid:true,worst:4.05,total:7.05,localWorst:4.05});
+assert.equal(Body.replanQuality(deficit,[{sourceGain:null,nominalGain:2}]).valid,false);
+assert.equal(Body.replanQuality({valid:false},pass).valid,false);
+assert.equal(Body.replanQuality(deficit,[]).valid,false);
+assert.equal(Body.replanQuality({...deficit,worst:NaN},pass).valid,false);
+assert.equal(Body.replanQuality(deficit,pass,-1).valid,false);
+assert.equal(Body.replanPolicy.maxDesigns,3);
+console.log('PASS v1.17 exact conflict attribution, minimal disjoint dependency cuts, retained-chassis withholding, unrecognized/missing evidence withholding, dual region deficit and protected-view minimax.');

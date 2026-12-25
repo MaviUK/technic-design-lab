@@ -1,0 +1,191 @@
+/* v0.61 Original pinned Technic side structure around fixed wheels.
+ * No invented panel geometry; horizontal liftarm courses leave static
+ * tyre openings and use two distinct, seated pins per exterior piece. */
+(function(root,factory){
+ const local=typeof module==='object'&&module.exports,api=factory(local?require('./editor-model'):root.TechnicEditorModel,local?require('./connections'):root.TechnicConnections,local?require('./car-wheel-mount'):root.TechnicCarMount);
+ if(local)module.exports=api;else root.TechnicCarScaleBodywork=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,Mount){
+ 'use strict';
+ const EPS=1e-7,X=[1,0,0],Y=[0,1,0],Z=[0,0,1],copy=o=>JSON.parse(JSON.stringify(o)),round=n=>Math.round(n*100)/100;
+ const beamIds={2:'43857',3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'},lengths=[15,13,11,9,7,5,3,2];
+ const scope='Original stepped liftarm side structure only. Full pin seating, static reserved tyre volumes and sampled side/plan envelopes checked. No smooth moulded exterior, steering/suspension swept clearance, assembly sequence, structural strength or physical fit certification. Paint is preview-only.';
+ function profileAt(stations,x){
+   const a=stations[Math.floor(x)],b=stations[Math.ceil(x)],t=x-Math.floor(x);
+   return {top:a.top+(b.top-a.top)*t,bottom:a.bottom+(b.bottom-a.bottom)*t,planWidth:a.planWidth+(b.planWidth-a.planWidth)*t};
+ }
+ function boxFits(layout,box,visible=true){
+   const s=layout.target.stations,g=layout.mount.groundPlaneStuds,lo=box.min[0],hi=box.max[0];
+   if(lo<-EPS||hi>s.length-1+EPS)return false;
+   const points=[Math.max(0,lo),Math.min(s.length-1,hi)];
+   for(let x=Math.ceil(lo);x<hi;x++)points.push(x);
+   return points.every(x=>{const p=profileAt(s,x);return box.max[1]<=p.top+g+EPS&&(!visible||box.min[1]>=p.bottom+g-EPS)&&Math.max(Math.abs(box.min[2]),Math.abs(box.max[2]))<=p.planWidth/2+EPS;});
+ }
+ function reserveFits(layout,box){
+   return layout.mount.staticArchReservations.every(a=>{
+     const [x,y,z]=a.centre,r=a.radiusStuds,h=a.halfWidthStuds;
+     if(box.max[2]<=z-h+EPS||box.min[2]>=z+h-EPS)return true;
+     return Math.hypot(Math.max(box.min[0]-x,0,x-box.max[0]),Math.max(box.min[1]-y,0,y-box.max[1]))>=r-EPS;
+   });
+ }
+ function unit(x,y,z){return {min:[x-.5,y-.5,z-.5],max:[x+.5,y+.5,z+.5]};}
+ function runs(xs){
+   const result=[];for(const x of xs){if(!result.length||x!==result.at(-1).at(-1)+1)result.push([]);result.at(-1).push(x);}return result;
+ }
+ function candidates(available,anchors,axles,r,upper,outerLimit){
+   const out=[];
+   for(const run of runs(available))for(const n of lengths){
+     if(n<3||n>run.length)continue;
+     for(let k=0;k+n<=run.length;k++){
+       const start=run[k],end=start+n-1;
+       const a=run.slice(k,k+n).filter(x=>anchors.has(x));
+       if(a.length<2)continue;
+       // Two separated fasteners near the ends, so no speculative long
+       // one-sided cantilever. At later levels use unused holes only.
+       const left=a[0],right=a.at(-1);
+       if(right-left<2||left-start>outerLimit||end-right>outerLimit)continue;
+       const bridges=upper?axles.filter(x=>start-.5<=x-r+EPS&&end+.5>=x+r-EPS&&left<x&&right>x):[];
+       const near=axles.reduce((v,x)=>Math.min(v,Math.abs((start+end)/2-x)),Infinity);
+       out.push({start,end,n,pins:[left,right],bridges,score:n+bridges.length*100-near*.025});
+     }
+   }
+   return out.sort((a,b)=>b.score-a.score||a.start-b.start||a.n-b.n);
+ }
+ function refine(layout,{maxParts=250}={}){
+   if(layout?.schema!=='technic-car-scale-layout-v1'||!Array.isArray(layout.placements)||layout.scaleBodywork)throw Error('Start with a captured scale chassis without side bodywork.');
+   const out=copy(layout),base=M.validate(layout.placements);
+   if(!Number.isInteger(maxParts)||maxParts<base.length||maxParts>M.MAX)throw Error('Invalid side structure part budget.');
+   const withheld=reason=>({...out,scaleBodywork:{status:'withheld',reason,scope,physicalFitCertified:false,staticOnly:true,addedParts:0,arches:[]}});
+   if(layout.mount?.status!=='nominal-mounted')return withheld('Side bodywork requires all four nominally mounted wheels.');
+   const validation=C.validateAssembly(base);
+   if(!validation.ok)throw Error('The mounted chassis has unresolved nominal geometry.');
+   const d=layout.dimensions,stations=layout.target.stations;
+   if(!Array.isArray(stations)||stations.length!==d.lengthStuds+1||stations.some((s,i)=>s.x!==i||![s.top,s.bottom,s.planWidth].every(Number.isFinite)||s.top<s.bottom||s.planWidth<=0))throw Error('Invalid sampled bodywork target.');
+   const axles=d.axlesStuds,r=layout.mount.staticArchReservations[0].radiusStuds,railHalf=(d.railWidthStuds-1)/2,railY=d.railYStuds,baseY=railY+2;
+   const crownY=baseY+Math.max(0,Math.ceil(layout.mount.wheelAxisHeightStuds+r+.5-baseY-EPS));
+   const railParts=base.filter(p=>p.id.startsWith('wheelbase-rail-')),freeRail=new Set();
+   const usedPorts=(v)=>new Set(v.mates.map(t=>t.host+':'+t.port));
+   const railPorts=new Map(railParts.flatMap(p=>C.place(p).ports.map(t=>[t.center.join(','),t])));
+   const used=usedPorts(validation);
+   for(let x=1;x<=d.lengthStuds-2;x++)if([-1,1].every(s=>{const p=railPorts.get([x,railY,s*railHalf].join(','));return p&&!used.has(p.id);}))freeRail.add(x);
+   // An unchanged chassis is the fallback for all failures. Choose the outer
+   // plane closest to the target tyre-side breadth, not an invented offset.
+   const planes=lengths.map(n=>({n,z:railHalf+n-1})).filter(a=>a.n>=2&&a.z>=Math.abs(layout.wheelProposal.centres[0][2])-.5&&a.z+.5<=d.overallWidthStuds/2+EPS).sort((a,b)=>b.z-a.z);
+   if(!planes.length)return withheld('No supported outrigger span reaches the outer side plane inside the target width.');
+   const add=(id,part,position,along=X)=>({id,part,position,axis:Y,along,colour_key:'unspecified'});
+   const visibleFits=(x,y,z)=>boxFits(layout,unit(x,y,z),true)&&reserveFits(layout,unit(x,y,z));
+   function outriggersFit(x,z){
+     // Internal outrigger need not match lower visible sill outline, but
+     // cannot exceed roof or plan width, or intersect static reservations.
+     const box={min:[x-.5,railY+.5,railHalf-.5],max:[x+.5,railY+1.5,z+.5]};
+     return boxFits(layout,box,false)&&reserveFits(layout,box);
+   }
+   function buildAt(plane){
+     const z=plane.z,anchors=new Set([...freeRail].filter(x=>outriggersFit(x,z))),xs=Array.from({length:d.lengthStuds-1},(_,i)=>i+1);
+     let parts=base.slice(),review=validation,seq=0,attempts=0,limited=false;
+     const courses=[],roles={},baseHoles=new Set(),archBridges=new Map(),skips=new Set();
+     function tryPair(c,y,first){
+       const tag='large-body-'+(++seq),added=[],beams=[],pinIds=[];
+       for(const sign of [-1,1]){
+         const id=tag+'-skin-'+sign;
+         beams.push(id);added.push(add(id,beamIds[c.n],[c.start,y,sign*z]));
+         for(const x of c.pins){
+           if(first){
+             added.push(add(tag+'-support-'+sign+'-'+x,beamIds[plane.n],[x,railY+1,sign*railHalf],[0,0,sign]));
+             added.push(add(tag+'-base-pin-'+sign+'-'+x,'2780',[x,railY+.5,sign*railHalf]));
+           }
+           const pin=tag+'-skin-pin-'+sign+'-'+x;pinIds.push(pin);added.push(add(pin,'2780',[x,y-.5,sign*z]));
+         }
+       }
+       if(parts.length+added.length>maxParts){limited=true;return false;}
+       if(attempts>=100){limited=true;return false;}attempts++;
+       if(!Mount.screenCladding(layout,added).ok)return false;
+       const next=parts.concat(added),v=C.validateAssembly(next);
+       if(!v.ok)return false;
+       if(!beams.every(id=>v.mates.filter(m=>m.host===id&&pinIds.includes(m.shaft)&&m.type==='pin-joint').length===2))return false;
+       parts=next;review=v;
+       for(const p of added)roles[p.id]=p.id.includes('-skin-')&&!p.id.includes('-pin-')?'skin':p.part==='2780'?'pin':'support';
+       courses.push({ids:beams,xStart:c.start,xEnd:c.end,y,z,anchors:c.pins.slice(),role:first?'sill':c.bridges.length?'arch-crown':'shoulder'});
+       for(const x of c.bridges)if(!archBridges.has(x))archBridges.set(x,beams.slice());
+       if(first)for(const x of c.pins)baseHoles.add(x);
+       return true;
+     }
+     // First layer: choose symmetric sections independently in the three
+     // longitudinal wheel-free areas. Additional sills can fill a long cabin.
+     const baseAvail=xs.filter(x=>visibleFits(x,baseY,z));
+     const zones=[baseAvail.filter(x=>x<axles[0]),baseAvail.filter(x=>x>axles[0]&&x<axles[1]),baseAvail.filter(x=>x>axles[1])];
+     const occupiedX=new Set();
+     function fillBase(zone){
+       const cands=candidates(zone.filter(x=>!occupiedX.has(x)),new Set([...anchors].filter(x=>!baseHoles.has(x))),axles,r,false,2);
+       for(const c of cands.slice(0,12)){if(tryPair(c,baseY,true)){for(let x=c.start;x<=c.end;x++)occupiedX.add(x);return true;}}
+       return false;
+     }
+     for(const zone of [zones[1],zones[0],zones[2]])fillBase(zone);
+     for(let j=0;j<2;j++)if(!fillBase(zones[1]))break;
+     if(!courses.length)return null;
+     // Prioritise actual arch bridges, not long unconnected-looking
+     // cabin stacks. Each arch grows two separate stepped shoulders.
+     // Where the source cannot contain a crown, stop after a low course.
+     function freeAbove(y){
+       const prev=courses.filter(c=>c.y===y-1),occupied=usedPorts(review);
+       const ports=new Map(parts.filter(p=>prev.some(c=>c.ids.includes(p.id))).flatMap(p=>C.place(p).ports.map(t=>[t.center.join(','),t])));
+       return new Set(xs.filter(x=>[-1,1].every(s=>{const p=ports.get([x,y-1,s*z].join(','));return p&&!occupied.has(p.id);})));
+     }
+     function availableAt(y,axle){
+       const occupied=courses.filter(c=>c.y===y);
+       return xs.filter(x=>Math.abs(x-axle)<=r+8&&visibleFits(x,y,z)&&!occupied.some(c=>x>=c.xStart&&x<=c.xEnd));
+     }
+     const canCrown=x=>candidates(availableAt(crownY,x),new Set(xs),[x],r,true,3).some(c=>c.bridges.length);
+     const plans=axles.map(x=>({x,possible:canCrown(x)})).sort((a,b)=>Number(b.possible)-Number(a.possible)||a.x-b.x);
+     for(const plan of plans){
+       const axle=plan.x,maxY=Math.min(plan.possible?crownY:baseY+2,baseY+8);
+       for(let y=baseY+1;y<=maxY&&!limited;y++){
+         const avail=availableAt(y,axle),supportXs=freeAbove(y);
+         if(y===crownY&&plan.possible){
+           const cand=candidates(avail,supportXs,[axle],r,true,3).filter(c=>c.bridges.length);
+           for(const c of cand.slice(0,8))if(tryPair(c,y,false))break;
+           break;
+         }
+         let placed=0;
+         for(const sign of [-1,1]){
+           const side=avail.filter(x=>sign*(x-axle)>0);
+           // Keep 5+ holes when further layers are needed. Bias the beam
+           // toward the arch edge and choose short enough spans for budget.
+           const cand=candidates(side,supportXs,[axle],r,false,3).filter(c=>c.n>=5||y===maxY).sort((a,b)=>{
+             const cost=c=>Math.abs((sign<0?c.end:c.start)-axle)*3+Math.abs(c.n-7)*.25;
+             return cost(a)-cost(b)||b.n-a.n||a.start-b.start;
+           });
+           for(const c of cand.slice(0,8))if(tryPair(c,y,false)){for(const x of c.pins)supportXs.delete(x);placed++;break;}
+         }
+         if(!placed)break;
+       }
+     }
+     if(limited)skips.add('The editor part/search limit was reached; remaining bodywork was left unbuilt.');
+     return {parts,review,courses,roles,attempts,limited,z,archBridges,skips,plans};
+   }
+   // At most three lateral alternatives; take the widest passing plane.
+   let built=null;
+   for(const plane of planes.slice(0,3)){built=buildAt(plane);if(built)break;}
+   if(!built)return withheld('No symmetric two-anchor sill passed the silhouette, static arch and nominal assembly checks.');
+   const b=built,added=b.parts.slice(base.length),assembly=M.validate(b.parts);
+   const archScreen=Mount.screenCladding(layout,added),final=C.validateAssembly(assembly);
+   if(!archScreen.ok||!final.ok)throw Error('Final bodywork geometry did not pass the independent nominal review.');
+   const skin=b.courses.flatMap(c=>c.ids),shell=assembly.filter(p=>skin.includes(p.id)).map(C.place);
+   const arches=layout.mount.staticArchReservations.map(a=>{
+     const [x,y,z]=a.centre,sign=Math.sign(z),ids=b.archBridges.get(x),crown=ids?.find(id=>id.endsWith('-'+sign));
+     const course=crown?b.courses.find(c=>c.ids.includes(crown)):null;
+     return {wheelId:a.wheelId,centre:a.centre.slice(),status:crown?'spanning-liftarm':'open-unbuilt-crown',crownPartId:crown||null,attachmentXs:course?.anchors||[],reason:crown?null:!b.plans.find(p=>p.x===x)?.possible?'No supported crown span fits the sampled silhouette and selected side plane.':b.limited?'The bounded search or editor part limit prevented a connected crown.':'No two-sided supported crown passed the bounded shoulder and connection search.',targetCrownConflictStations:a.targetCrownConflictStations.slice()};
+   });
+   const samples=stations.map(s=>{
+     const cells=shell.flatMap(p=>p.cells).filter(c=>s.x>=c.box.min[0]-EPS&&s.x<=c.box.max[0]+EPS);
+     return {x:s.x,targetTop:s.top,targetBottom:s.bottom,skinTop:cells.length?round(Math.max(...cells.map(c=>c.box.max[1]))-layout.mount.groundPlaneStuds):null,skinBottom:cells.length?round(Math.min(...cells.map(c=>c.box.min[1]))-layout.mount.groundPlaneStuds):null,skinWidth:cells.length?round(2*(b.z+.5)):null};
+   });
+   const covered=samples.filter(s=>s.skinTop!==null),crownCount=arches.filter(a=>a.crownPartId).length;
+   if(crownCount<4)b.skips.add((4-crownCount)+' wheel opening(s) have no connected spanning crown within the source outline and supported part budget.');
+   out.placements=assembly;out.validation=final;out.bom=M.bom(assembly);
+   out.scaleBodywork={status:'nominal-side-structure',scope,sidePlaneStuds:b.z,partBudget:maxParts,addedParts:added.length,skinParts:skin.length,supportParts:added.length-skin.length,attempts:b.attempts,partLimitReached:b.limited,sillPairs:b.courses.filter(c=>c.role==='sill').length,crownCount,courses:b.courses,appearance:b.roles,arches,archScreen,profileSamples:samples,coveredStations:covered.length,totalStations:stations.length,meanTopGapStuds:covered.length?round(covered.reduce((n,s)=>n+s.targetTop-s.skinTop,0)/covered.length):null,skips:[...b.skips],physicalFitCertified:false,staticOnly:true};
+   out.scope='Nominal stationary four-wheel chassis with partial original pinned exterior liftarm side structure. '+scope;
+   out.physicalFitCertified=false;out.buildabilityPromoted=false;
+   return out;
+ }
+ return Object.freeze({refine,boxFits,reserveFits});
+});
