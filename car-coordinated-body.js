@@ -866,6 +866,101 @@
    if(sourceMode)stats.sourceRasterCache=seedAdvisor.cacheStats();
    return {candidates,stats,policy:p,physicalFitCertified:false};
  }
+ // v1.15: local residual-driven dependency repair. The exact chassis and
+ // every module outside the selected descendant closure are immutable.
+ const localCorrectionPolicy=Object.freeze({maxBranches:3,maxRemoved:4,supportSteps:2,panelSteps:3,maxModules:13,maxExtraParts:28,proposalsPerStep:420,shortlist:16,auditLimit:6,maxDesigns:3,radius:8,minimumLocalGain:.05});
+ function descendantClosure(graph,root){
+   if(!graph.some(q=>q.id===root))throw Error('Unknown dependency root.');
+   const removed=new Set([root]);for(const row of graph)if(row.dependsOn.some(id=>removed.has(id)))removed.add(row.id);
+   return [...removed];
+ }
+ function repairMountedLocal(target,pkg,base,verify,source,seed,parentAdvisor,seedAdvisor,canUse){
+   const p=localCorrectionPolicy,stats={schema:'technic-local-support-repair-v1',proposals:0,screenRejected:0,fullAudits:0,sourceTrials:0,branches:[],physicalFitCertified:false},candidates=[];
+   if(parentAdvisor.geometryMode!=='source-triangle-union-v1'||seedAdvisor.geometryMode!==parentAdvisor.geometryMode||seedAdvisor.referenceHash!==parentAdvisor.referenceHash||JSON.stringify(parentAdvisor.focus)!==JSON.stringify(seedAdvisor.focus)||typeof seedAdvisor.localDemand!=='function')throw Error('Local repair requires fixed common source guidance.');
+   for(const d of [source,seed])if(verifyMounted(target,base,d,verify).review.outsideHullVoxels!==0||!d.placements.every(q=>canUse(q.part)))throw Error('Unmapped or outside-hull local repair input.');
+   const parentVisual=parentAdvisor.assess(source.placements),seedVisual=seedAdvisor.assess(seed.placements),local=seedAdvisor.localDemand(target,parentVisual,seedVisual),stations=supportStations(local.report,pkg);
+   stats.demand=local.report;stats.blocked=stations.filter(s=>s.blocked);
+   cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
+   const templates=new Map([...cachedCadTemplates,...cachedOffsetTemplates]),panels=panelTemplates(templates,canUse),panelIds=new Set([...panels.values()].flat().map(t=>t.part)),supportIds=new Set(I.find('body-support').concat(I.find('cad-body-support')).filter(e=>['beam','frame','connector'].includes(e.kind)).map(e=>e.id)),
+    isSupport=m=>m.added.every(q=>q.part==='2780'||supportIds.has(q.part))&&m.added.some(q=>supportIds.has(q.part)),isSkin=m=>m.added.every(q=>q.part==='2780'||panelIds.has(q.part))&&m.added.some(q=>panelIds.has(q.part)),
+    sample=sampler(target,pkg),clear=screening(target,pkg),legal=ids=>id=>canUse(id)&&(id==='2780'||ids.has(id)),partsLimit=source.placements.length+p.maxExtraParts,
+    key=placements=>placements.map(signature).sort().join(';'),originalKey=key(source.placements),seedKey=key(seed.placements),
+    hull=placements=>score(metric(target,placements.filter(q=>!q.id.startsWith('wheel-stack-')))),minimumHull=hull(source.placements),
+    graph=dependencies(seed.modules,base.placements),seen=new Set(),rows=[];
+   const supportPool=proposer(target,sample,clear,stats,{prefix:'body-local-support-',maxProposals:p.proposalsPerStep,canUse:legal(supportIds),templates,mixedTopology:true}),skinPool=proposer(target,sample,clear,stats,{prefix:'body-local-skin-',maxProposals:p.proposalsPerStep,canUse:legal(panelIds),templates:panels,mixedTopology:true,panelOnly:true});
+   function state(modules,measure){
+     const placements=[...base.placements,...modules.flatMap(m=>m.added)],audit=verify(placements),placed=placements.map(C.place);
+     if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))throw Error('Local repair state failed exact audit.');
+     const visual=seedAdvisor.assess(placements);
+     return {modules,placements,audit,placed,coverage:sample.samples(placed),visual,local:measure(visual),deficit:dualPanelDeficits(parentAdvisor,visual)};
+   }
+   const available=stations.filter(s=>!s.blocked),regions=[0,1,2].map(region=>{
+     const subset=available.filter(s=>s.region===region);return {region,stations:subset,strength:subset.reduce((n,s)=>n+s.strength,0)};
+   }).filter(r=>r.stations.length).sort((a,b)=>b.strength-a.strength||a.region-b.region);
+   const distance=(point,subset)=>Math.min(...subset.map(s=>Math.hypot(...sub(point.map((v,i)=>i===2?Math.abs(v):v),s.position))));
+   for(const region of regions.slice(0,p.maxBranches)){
+     const selected=region.stations,measure=local.window(selected.map(s=>s.id)),baseline=measure(seedVisual),reach=(placed,validation)=>supportReach(selected,panelFrontier(placed,validation,panels)),
+       bias=point=>Math.max(0,1-distance(point,selected)/p.radius),ranked=[];
+     for(const m of seed.modules){
+       const removed=descendantClosure(graph,m.id),dist=Math.min(...m.added.map(q=>distance(q.position,selected)));
+       if(removed.length>p.maxRemoved||dist>p.radius||seed.modules.length-removed.length>p.maxModules-2)continue;
+       ranked.push({root:m.id,removed,dist,rootSupport:isSupport(m)});
+     }
+     ranked.sort((a,b)=>a.dist-b.dist||Number(b.rootSupport)-Number(a.rootSupport)||a.removed.length-b.removed.length||a.root.localeCompare(b.root));
+     // Prefer an actual support-root repair if a similarly local bounded
+     // closure exists; otherwise replace a nearby skin branch with a new
+     // genuine support and skin. Never remove a dependency without children.
+     const nearest=ranked[0],chosen=ranked.find(r=>r.rootSupport&&r.dist<=(nearest?.dist??Infinity)+2)??nearest;
+     const removed=new Set(chosen?.removed??[]),retained=seed.modules.filter(m=>!removed.has(m.id)),record={region:region.region,stations:selected.map(s=>s.id),root:chosen?.root??null,removed:[...removed],retained:retained.map(m=>m.id),baseline,supportSteps:[],panelSteps:[]};
+     stats.branches.push(record);
+     if(!chosen&&retained.length>p.maxModules-2){record.reason='No bounded local dependency closure or free module budget.';continue;}
+     if(!Number.isFinite(baseline.source)||!Number.isFinite(baseline.nominal)){record.reason='Unscorable local window.';continue;}
+     let current=state(retained,measure);record.retainedLocal=current.local;record.retainedReach=reach(current.placed,current.audit.validation);
+     const avoid=new Set(seed.modules.filter(m=>removed.has(m.id)).map(m=>m.added.map(signature).sort().join(';'))),
+      shortlist=(pool,mode,kind)=>pool(current,mode,avoid,seedAdvisor.guidance,bias).filter(q=>q.stationBias>0&&current.placements.length+q.m.added.length<=partsLimit&&kind(q.m)).slice(0,p.shortlist),
+      room=()=>current.modules.length<p.maxModules,
+      nearScore=r=>r.score??0,
+      value=(v,d)=>Number.isFinite(v.source)&&Number.isFinite(v.nominal)&&d.valid?(v.source+v.nominal)*.5-.18*d.worst-.015*d.total:-Infinity;
+     function verifyTrial(q,predicted,estimatedReach=null){
+       stats.fullAudits++;const placements=[...current.placements,...q.m.added],modules=[...current.modules,q.m],audit=verify(placements);
+       if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected))||metric(target,placements.filter(q=>!q.id.startsWith('wheel-stack-'))).outsideHullVoxels!==0)return null;
+       const next=state(modules,measure);
+       if(JSON.stringify(next.visual.summary)!==JSON.stringify(predicted.summary)||JSON.stringify(next.visual.features)!==JSON.stringify(predicted.features)||JSON.stringify(next.visual.nominalSummary)!==JSON.stringify(predicted.nominalSummary)||JSON.stringify(next.visual.nominalFeatures)!==JSON.stringify(predicted.nominalFeatures))return null;
+       if(estimatedReach&&JSON.stringify(reach(next.placed,next.audit.validation))!==JSON.stringify(estimatedReach))return null;
+       return next;
+     }
+     for(let step=0;step<p.supportSteps&&current.modules.length<p.maxModules-1;step++){
+       const before=reach(current.placed,current.audit.validation),options=shortlist(supportPool,modes[step%2],isSupport).map(q=>{
+         const mates=[...current.audit.validation.mates,...q.m.expected.flatMap(e=>[{host:e.host,port:e.hostPort},{host:e.component,port:e.componentPort}])],pred=reach([...current.placed,...q.parts],{mates});
+         return {q,pred};
+       }).filter(x=>nearScore(x.pred)>nearScore(before)+.01||x.pred.allocatedNearby>before.allocatedNearby).sort((a,b)=>nearScore(b.pred)-nearScore(a.pred)||b.pred.allocatedNearby-a.pred.allocatedNearby||b.q.stationBias-a.q.stationBias||b.q.gain-a.q.gain);
+       let next=null;
+       for(const {q,pred} of options.slice(0,p.auditLimit)){stats.sourceTrials++;const visual=seedAdvisor.addition(current.visual,q.m.added);next=verifyTrial(q,visual,pred);if(next){record.supportSteps.push({id:q.m.id,part:q.m.partId,local:next.local,before:nearScore(before),after:nearScore(pred),near:pred.near,allocatedNearby:pred.allocatedNearby});break;}}
+       if(!next)break;current=next;
+     }
+     if(!record.supportSteps.length){record.reason='No audited local support-reach improvement.';continue;}
+     for(let step=0;step<p.panelSteps&&room();step++){
+       const options=shortlist(skinPool,modes[step%2],isSkin).map(q=>{stats.sourceTrials++;const visual=seedAdvisor.addition(current.visual,q.m.added),v=measure(visual),d=dualPanelDeficits(parentAdvisor,visual);return {q,visual,v,d,score:value(v,d)};}).filter(x=>x.score>value(current.local,current.deficit)+.01).sort((a,b)=>b.score-a.score||b.q.stationBias-a.q.stationBias||b.q.gain-a.q.gain);
+       let next=null;
+       for(const x of options.slice(0,p.auditLimit)){next=verifyTrial(x.q,x.visual);if(next){record.panelSteps.push({id:x.q.m.id,part:x.q.m.partId,local:next.local,source:next.visual.summary.weightedIoUPercent,nominal:next.visual.nominalSummary.weightedIoUPercent});break;}}
+       if(!next)break;current=next;
+       const fingerprint=key(current.placements),hs=hull(current.placements),localGain={source:round(current.local.source-baseline.source),nominal:round(current.local.nominal-baseline.nominal)};
+       if(current.deficit.valid&&Object.values(localGain).every(n=>n>=p.minimumLocalGain)&&hs+1e-7>=minimumHull&&fingerprint!==originalKey&&fingerprint!==seedKey&&!seen.has(fingerprint)){
+         seen.add(fingerprint);rows.push({...current,key:fingerprint,hullScore:hs,localGain,record});
+       }
+     }
+     record.finalLocal=current.local;record.finalDeficit=current.deficit;record.finalHullScore=hull(current.placements);
+     if(!record.panelSteps.length)record.reason='No connected local panel improvement on the new support.';
+     else if(!rows.some(x=>x.record===record))record.reason='Local dual gain or incumbent hull threshold not met.';
+   }
+   for(const x of selectPanelFrontier(rows,p.maxDesigns)){
+     const v=verifyMounted(target,base,x,verify),retained=seed.modules.filter(m=>x.record.retained.includes(m.id));
+     if(v.review.outsideHullVoxels!==0||score(v.review)+1e-7<minimumHull||JSON.stringify(x.modules.slice(0,retained.length))!==JSON.stringify(retained))throw Error('Unrelated local repair modules changed.');
+     candidates.push({kind:'local-support-correction',placements:v.placements,modules:x.modules,removedModules:source.modules.filter(m=>!x.modules.some(n=>n.id===m.id)).map(m=>m.id),replacementModules:x.modules.filter(m=>!source.modules.some(n=>n.id===m.id)).map(m=>m.id),hullScore:score(v.review),predictedIoUPercent:x.visual.summary.weightedIoUPercent,predictedFeatureIoUPercent:seedAdvisor.featureScore(x.visual),deficit:x.deficit,localGain:x.localGain,repair:{region:x.record.region,stations:x.record.stations,removed:x.record.removed,retained:x.record.retained,newSupport:x.modules.filter(m=>m.id.startsWith('body-local-support-')).map(m=>m.id),newSkin:x.modules.filter(m=>m.id.startsWith('body-local-skin-')).map(m=>m.id)},physicalFitCertified:false});
+   }
+   stats.sourceRasterCache=seedAdvisor.cacheStats();stats.minimumHullScore=minimumHull;
+   return {candidates,stats,policy:p,physicalFitCertified:false};
+ }
  function verifyMounted(target,base,c,verify){
    const {all,modules,graph,expected}=verifyModules(base,c),a=verify(all);
    if(!a.ok||!exact(a.validation,expected))throw Error('Mounted body failed its exact attachment and clearance audit.');
@@ -901,5 +996,5 @@
    }
    return out;
  }
- return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });

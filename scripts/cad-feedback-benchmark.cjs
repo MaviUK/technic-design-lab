@@ -162,13 +162,15 @@ function run(input,out,sourceDir=null){
    const value=d=>[...supportResults,...panelResults].find(r=>r.id===d.id).actual.weightedIoUPercent;
    return value(b)-value(a)||a.id.localeCompare(b.id);
   }),sourceSeed=ranked[0],sourceReport={schema:'technic-cad-source-frontier-v1',parentId:parent.id,seedId:sourceSeed?.id??null,initialIoUPercent:incumbent.actual.weightedIoUPercent,finalIoUPercent:incumbent.actual.weightedIoUPercent,physicalFitCertified:false};
+  let sourceDesigns=[],sourceResults=[];
   if(meshes&&sourceSeed){
    const fixedFocus=Features.focus(incumbent.features.actual),sourceParent=Source.guide(ref,parent,meshes,features,fixedFocus),guide=Source.guide(ref,sourceSeed,meshes,features,fixedFocus);
    const baseSeed=sourceSeed.seedId?planned.designs.find(d=>d.id===sourceSeed.seedId):sourceSeed,prefix=planned.stats.attempts.find(a=>'support-first-'+a.variant===baseSeed.revisionKind).skeletonModules;
    const sourceTrial=ME.cadPanelSearch(study,id,parent,sourceSeed,prefix,sourceParent,guide,part=>!!require('../cad-native-parts').parts[part]);
    assert(sourceTrial.designs.length<=sourceTrial.policy.maxDesigns&&sourceTrial.designs.every(d=>B.audit(d.placements).complete&&d.parentId===parent.id&&d.seedId===sourceSeed.id&&d.hullScore+1e-7>=parent.hullScore));
    for(const d of sourceTrial.designs)assert.deepEqual(d.bodyModules.slice(0,prefix.length),sourceSeed.bodyModules.slice(0,prefix.length));
-   const verified=sourceTrial.designs.map(d=>render(d,features)),choice=F.chooseFeatureRevision(ref,designs[0],parent,incumbent,sourceTrial.designs,verified,features),best=choice.improved?verified.find(r=>r.id===choice.preferredId):incumbent;
+   sourceDesigns=sourceTrial.designs;sourceResults=sourceDesigns.map(d=>render(d,features));
+   const verified=sourceResults,choice=F.chooseFeatureRevision(ref,designs[0],parent,incumbent,sourceTrial.designs,verified,features),best=choice.improved?verified.find(r=>r.id===choice.preferredId):incumbent;
    // Quantify source vs LeoCAD discrepancy at identical transforms. The
    // unverified source result must never be fed into chooseFeatureRevision.
    const sourceComparison=(d,r)=>{
@@ -183,6 +185,35 @@ function run(input,out,sourceDir=null){
   }else sourceReport.reason=meshes?'No independently rendered support/panel seed.':'Pinned source bundles not supplied; source search withheld.';
   fs.writeFileSync(path.join(dest,'source-frontier.json'),JSON.stringify(sourceReport,null,2)+'\n');
   console.log(JSON.stringify({type,phase:'source-frontier',seedId:sourceReport.seedId,preferredId:sourceReport.comparison?.preferredId??parent.id,improved:sourceReport.comparison?.improved??false,initialIoUPercent:sourceReport.initialIoUPercent,finalIoUPercent:sourceReport.finalIoUPercent,search:sourceReport.search?{proposals:sourceReport.search.proposals,sourceTrials:sourceReport.search.proxyTrials,hullFiltered:sourceReport.search.hullFiltered,cache:sourceReport.search.sourceRasterCache}:null,candidates:sourceReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,featureGain:c.featureGain,status:c.status,reason:c.reason})),calibration:sourceReport.calibration?.map(c=>({id:c.id,source:c.sourceIoUPercent,verified:c.verifiedIoUPercent,error:c.sourceMinusVerified})),reason:sourceReport.reason}));
+
+  // Eighth stage: remove only a bounded dependency closure near a residual
+  // station and add support then skin. All earlier winners remain eligible.
+  if(sourceReport.comparison?.improved){parent=sourceDesigns.find(d=>d.id===sourceReport.comparison.preferredId);incumbent=sourceResults.find(r=>r.id===parent.id);}
+  const localRows=[...planned.designs,...panelDesigns,...sourceDesigns].map(d=>({d,r:[...supportResults,...panelResults,...sourceResults].find(r=>r.id===d.id)})).filter(x=>x.r?.actual.valid&&x.r?.nominal.valid).sort((a,b)=>b.r.actual.weightedIoUPercent-a.r.actual.weightedIoUPercent||a.d.id.localeCompare(b.d.id)),
+   seedRow=localRows[0],localReport={schema:'technic-cad-local-support-correction-v1',parentId:parent.id,seedId:seedRow?.d.id??null,initialIoUPercent:incumbent.actual.weightedIoUPercent,finalIoUPercent:incumbent.actual.weightedIoUPercent,physicalFitCertified:false};
+  if(meshes&&seedRow){
+   const LD=require('./cad-local-demand.cjs'),fixedFocus=Features.focus(incumbent.features.actual),pg=Source.guide(ref,parent,meshes,features,fixedFocus),sg=Source.guide(ref,seedRow.d,meshes,features,fixedFocus),
+    trial=ME.cadLocalRepair(study,id,parent,seedRow.d,pg,sg,part=>!!require('../cad-native-parts').parts[part]),prepared=F.unpack(ref),demand=sg.localDemand(target,pg.assess(parent.placements),sg.assess(seedRow.d.placements));
+   assert.deepEqual(trial.stats.demand,demand.report);assert(trial.designs.length<=trial.policy.maxDesigns);
+   for(const d of trial.designs){
+    assert(B.audit(d.placements).complete&&d.hullScore+1e-7>=parent.hullScore&&d.localRepair.newSupport.length>0&&d.localRepair.newSkin.length>0);
+    assert.deepEqual(d.bodyModules.slice(0,d.localRepair.retained.length),seedRow.d.bodyModules.filter(m=>d.localRepair.retained.includes(m.id)));
+    assert(d.localRepair.removed.every(id=>!d.bodyModules.some(m=>m.id===id)));
+   }
+   const verified=trial.designs.map(d=>render(d,features)),globalChoice=F.chooseFeatureRevision(ref,designs[0],parent,incumbent,trial.designs,verified,features);
+   function actualVisual(d){
+     const mesh=F.loadVerified(d,path.join(dest,d.id)),nominal=N.geometry({placements:d.placements,ground:d.ground});
+     return {sourceMasks:prepared.frames.map(f=>F.project(mesh,f)),nominalMasks:prepared.frames.map(f=>N.raster(nominal,f,true))};
+   }
+   const baseline=trial.designs.length?actualVisual(seedRow.d):null,measurements=trial.designs.map(d=>{
+     const measure=demand.window(d.localRepair.stations),a=measure(baseline),b=measure(actualVisual(d)),
+      gain=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)?Math.round((y-x)*1e4)/1e4:null;
+     return {id:d.id,stations:d.localRepair.stations,before:a,after:b,sourceGain:gain(a.source,b.source),nominalGain:gain(a.nominal,b.nominal),basis:'verified-leocad-local-mask-and-nominal'};
+   }),choice=LD.selectLocal(globalChoice,measurements,trial.policy.minimumLocalGain),best=choice.improved?verified.find(r=>r.id===choice.preferredId):incumbent;
+   localReport.search=trial.stats;localReport.comparison=choice;localReport.finalIoUPercent=best.actual.weightedIoUPercent;assert(localReport.finalIoUPercent>=localReport.initialIoUPercent);
+  }else localReport.reason=meshes?'No independently rendered local seed.':'Pinned source bundles not supplied.';
+  fs.writeFileSync(path.join(dest,'local-correction.json'),JSON.stringify(localReport,null,2)+'\n');
+  console.log(JSON.stringify({type,phase:'local-correction',seedId:localReport.seedId,preferredId:localReport.comparison?.preferredId??parent.id,improved:localReport.comparison?.improved??false,initialIoUPercent:localReport.initialIoUPercent,finalIoUPercent:localReport.finalIoUPercent,proposals:localReport.search?.proposals??0,branches:localReport.search?.branches.map(b=>({region:b.region,root:b.root,removed:b.removed,supportSteps:b.supportSteps.length,panelSteps:b.panelSteps.length,reason:b.reason})),candidates:localReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,localGain:c.localEvidence,status:c.status,reason:c.reason})),reason:localReport.reason}));
 
  }
 }

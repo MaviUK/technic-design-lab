@@ -57,6 +57,7 @@ function guide(p,design,meshes,features,focusOverride=null){
  if(!base.summary.valid||!base.nominalSummary.valid||!ids.length||ids.length>X.policy.focusLimit||new Set(ids).size!==ids.length||ids.some(id=>!base.features.regions.some(r=>r.id===id&&r.status==='measured-outline-region')||!base.nominalFeatures.regions.some(r=>r.id===id&&r.status==='measured-outline-region')))throw Error('Source guide has no valid common measured focus.');
  return {basis:BASIS,geometryMode:MODE,referenceHash:F.hash(JSON.stringify(p)),designHash:F.hash(JSON.stringify(design)),summary:base.summary,featureSummary:base.features,nominalSummary:base.nominalSummary,nominalFeatureSummary:base.nominalFeatures,focus,
    guidance:base.summary.regions.map(r=>r.target?Math.min(2,(r.missing+r.excess)/r.target):0),featureScore:s=>X.focusScore(s.features,ids),
+   localDemand:(target,before,seed)=>require('./cad-local-demand.cjs').demand(prepared,target,before,seed),
    assess,addition:(state,placements)=>assessRasters(union(state.sourceMasks,rasterizer.raster(placements)),union(state.nominalMasks,nominal(placements))),cacheStats:rasterizer.stats};
 }
 function load(dir){return G.loadNative(dir);}
