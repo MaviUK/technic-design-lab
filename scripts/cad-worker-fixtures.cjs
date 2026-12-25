@@ -17,6 +17,7 @@ function fixtures(){
  const coupon=require('../mechanism-generator').generate({kind:'supported-axle'}).proposals[0].placements;
  cases.push({id:'supported-axle',placements:coupon,cadStepGroups:Worker.deriveSequence(coupon),frontEnd:'left'});
  cases.push(require('./cad-body-coupons.cjs').fixture());
+ cases.push(require('./cad-topology-coupons.cjs').fixture());
  return cases;
 }
 if(require.main===module){const out=process.argv[2];if(!out)throw Error('Supply output directory.');fs.mkdirSync(out,{recursive:true});for(const x of fixtures()){fs.writeFileSync(path.join(out,x.id+'.json'),JSON.stringify(x));console.log(x.id,x.placements.length,'parts',x.cadStepGroups?.length||1,'steps');}}

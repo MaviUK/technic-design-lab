@@ -26,7 +26,7 @@
      ports=p.ports.map(q=>JSON.stringify([r(q.center),axisOf(q.axis),q.type,q.depth])).sort();
    return JSON.stringify([p.part,cells,ports]);
  }
- function templateCatalog(expanded=false){
+ function templateCatalog(expanded=false,offset=false){
    const shapes=new Map(),templates=new Map();
    for(const e of I.find('body-support').concat(expanded?I.find('cad-body-support'):[]))for(const o of I.orientations){
      const p=C.place(raw('template',e.id,[0,0,0],o.axis,o.along)),key=shapeKey(p);
@@ -39,7 +39,8 @@
      const ports=p.ports.filter(isRound);
      for(const a of ports)for(const z of ports){
        const d=sub(z.center,a.center),k=d.findIndex(n=>n>0),j=axisOf(a.axis);
-       if(k<0||k===j||d[k]<2||d.some((n,i)=>i!==k&&n!==0)||axisOf(z.axis)!==j)continue;
+       // The experimental offset catalogue uses genuine non-collinear bore pairs.
+       if(offset?d[j]!==0||d.filter(Boolean).length!==2||d.find(Boolean)<0||!d.every(Number.isInteger)||axisOf(z.axis)!==j:k<0||k===j||d[k]<2||d.some((n,i)=>i!==k&&n!==0)||axisOf(z.axis)!==j)continue;
        const ma=mirroredPort(a),mz=mirroredPort(z);if(!ma||!mz)continue;
        const key=pairKey(j,d),t={part:p.part,kind:s.kind,axis:p.axis,along:p.along,a:a.center,port:[a.index,z.index],mirror:{axis:m.p.axis,along:m.p.along,a:ma.center,port:[ma.index,mz.index]},extent:b.max.map((n,i)=>n-b.min[i]),sym:s.key===s.mirror};
        if(!templates.has(key))templates.set(key,[]);templates.get(key).push(t);
@@ -47,7 +48,7 @@
    }
    return templates;
  }
- let cachedTemplates,cachedCadTemplates;
+ let cachedTemplates,cachedCadTemplates,cachedOffsetTemplates;
  // Occupied round holes are not attachment opportunities. Port lookup uses
  // exact center and normal, including the reflected partner on the other side.
  function anchorPairs(placed,validation,target,templates){
@@ -81,6 +82,68 @@
    return pairs.map(p=>({...p,region:region(p)}));
  }
  const beams={3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'};
+ // v1.11: paired attachment stations in any cardinal normal plane. Unlike
+ // the original collinear search, keep diagonal host pairs and search offset
+ // two-leg carriers. Each mirrored side retains two separate seated anchors.
+ const carrierPolicy=Object.freeze({maxDelta:6,maxProposalsPerStep:840,shortlistPerFamily:4});
+ function topologyPairs(placed,validation,target,templates){
+   const used=new Set(validation.mates.map(m=>m.host+':'+m.port)),ports=placed.flatMap(p=>p.ports.filter(q=>isRound(q)&&!used.has(q.id))),
+     lookup=new Map(ports.map(q=>[portKey(q.center,q.axis),q])),pairs=[];
+   for(const a of ports.filter(q=>q.center[2]>0)){
+     const j=axisOf(a.axis),ma=lookup.get(portKey(reflect(a.center),a.axis));if(!ma)continue;
+     const [k,l]=[0,1,2].filter(i=>i!==j);
+     for(let u=0;u<=carrierPolicy.maxDelta;u++)for(let v=-carrierPolicy.maxDelta;v<=carrierPolicy.maxDelta;v++){
+       if(u===0&&v<2||Math.abs(u)+Math.abs(v)<2)continue;
+       const delta=add(mul(AXES[k],u),mul(AXES[l],v)),b=lookup.get(portKey(add(a.center,delta),a.axis)),mb=b&&lookup.get(portKey(reflect(b.center),b.axis));
+       if(!b||b.center[2]<=0||!mb||new Set([a.id,b.id,ma.id,mb.id]).size!==4)continue;
+       const key=pairKey(j,delta),center=mul(add(a.center,b.center),.5),region=Math.min(2,Math.max(0,Math.floor(center[0]/target.dimensions.lengthStuds*3)));
+       for(const sign of j===2?[1]:[1,-1]){
+         const pair={hosts:[a,b,ma,mb],direction:mul(AXES[j],sign),key,center,region,delta};
+         if(templates.has(key))pairs.push({...pair,kind:'offset-mirror'});
+         pairs.push({...pair,kind:'carrier'});
+       }
+     }
+   }
+   return pairs;
+ }
+ // Two independently seated straight legs plus one transverse/longitudinal
+ // tie in the adjacent layer. Offsets, unequal lengths and orthogonal return
+ // legs are permitted only if the distal bores are exactly grid aligned.
+ // This is a closed connection path, NOT a proof of torsional rigidity.
+ function carrierChoices(pair){
+   const j=axisOf(pair.direction),dirs=AXES.filter((_,i)=>i!==j).flatMap(a=>[a,mul(a,-1)]),out=[];
+   for(const a of dirs)for(const b of dirs)for(const la of [3,5,7])for(const lb of [3,5,7]){
+     const delta=add(pair.delta,sub(mul(b,lb-1),mul(a,la-1))),k=axisOf(delta),gap=Math.abs(delta[k]);
+     if(k<0||k===j||gap<2||gap>8||delta.filter(Boolean).length!==1)continue;
+     // Exclude the already available two equal transverse legs on top of a
+     // longitudinal pair. Retain truly different mounting topologies.
+     if(j===1&&pair.delta[0]&&pair.delta.filter(Boolean).length===1&&eq(a,b)&&a[2]&&la===lb)continue;
+     const tieLen=Object.keys(beams).map(Number).find(n=>n>gap);if(!tieLen)continue;
+     for(const layer of [1,-1])out.push({a,b,la,lb,tieLen,gap,along:mul(AXES[k],Math.sign(delta[k])),layer});
+   }
+   // Interleave compact layouts and different reach directions; don't spend
+   // the bounded search solely on one long arm or one direction.
+   const strata=new Map();for(const t of out){const k=[t.a.join(','),t.b.join(','),t.layer].join('|');if(!strata.has(k))strata.set(k,[]);strata.get(k).push(t);}
+   for(const g of strata.values())g.sort((a,b)=>a.la+a.lb+a.tieLen-b.la-b.lb-b.tieLen||a.la-b.la||a.lb-b.lb);
+   const list=[...strata.values()],ordered=[];for(let i=0;i<Math.max(0,...list.map(g=>g.length));i++)for(const g of list)if(g[i])ordered.push(g[i]);return ordered;
+ }
+ function carrier(t,pair,id){
+   const j=axisOf(pair.direction),added=[],expected=[];
+   for(let side=0;side<2;side++){
+     const mirror=v=>side?reflect(v):v,dir=mirror(pair.direction),hosts=pair.hosts.slice(side*2,side*2+2),along=[mirror(t.a),mirror(t.b)],len=[t.la,t.lb],
+       feet=hosts.map((q,i)=>raw(id+'-leg-'+side+'-'+i,beams[len[i]],add(q.center,dir),dir,along[i])),
+       tips=feet.map((p,i)=>add(p.position,mul(along[i],len[i]-1))),tieDir=mul(dir,t.layer),
+       tie=raw(id+'-tie-'+side,beams[t.tieLen],add(tips[0],tieDir),dir,mirror(t.along));
+     added.push(...feet,tie);
+     for(const [i,q] of hosts.entries()){
+       const pin=raw(id+'-anchor-'+side+'-'+i,'2780',add(q.center,mul(dir,.5)),AXES[j],AXES[j===0?1:0]),
+         brace=raw(id+'-tie-pin-'+side+'-'+i,'2780',add(tips[i],mul(tieDir,.5)),AXES[j],AXES[j===0?1:0]);
+       added.push(pin,brace);expected.push({pin:pin.id,host:q.owner,hostPort:q.index,component:feet[i].id,componentPort:0},{pin:brace.id,host:feet[i].id,hostPort:len[i]-1,component:tie.id,componentPort:i?t.gap:0});
+     }
+   }
+   return {id,kind:'carrier',partId:beams[t.la],family:'offset-closed-carrier',added,expected};
+ }
+
  // A pair of transverse liftarms is braced by a longitudinal tie, giving
  // each real member two nominal pin joints (a connected closed load path,
  // not a validated load capacity). Generate both reflected sides together.
@@ -101,7 +164,8 @@
  }
  function propose(t,pair,id){
    if(pair.kind==='outrigger')return outrigger(t,pair,id);
-   const {direction:d,hosts:h}=pair,isMirror=pair.kind==='mirror';
+   if(pair.kind==='carrier')return carrier(t,pair,id);
+   const {direction:d,hosts:h}=pair,isMirror=pair.kind==='mirror'||pair.kind==='offset-mirror';
    const first=raw(id+'-body-0',t.part,sub(add(h[0].center,d),t.a),t.axis,t.along),parts=[first];
    if(isMirror)parts.push(raw(id+'-body-1',t.part,sub(add(h[2].center,reflect(d)),t.mirror.a),t.mirror.axis,t.mirror.along));
    else{
@@ -110,7 +174,7 @@
    }
    const pins=h.map((q,i)=>{const dir=i>=2?reflect(d):d,j=axisOf(dir);return raw(id+'-pin-'+i,'2780',add(q.center,mul(dir,.5)),AXES[j],AXES[j===0?1:0]);}),
      expected=h.map((q,i)=>({pin:pins[i].id,host:q.owner,hostPort:q.index,component:parts[i>=2?1:0].id,componentPort:(i>=2?t.mirror.port:t.port)[i%2]}));
-   return {id,kind:pair.kind,partId:t.part,family:t.kind,added:[...parts,...pins],expected};
+   return {id,kind:pair.kind,partId:t.part,family:pair.kind==='offset-mirror'?'offset-'+t.kind:t.kind,added:[...parts,...pins],expected};
  }
  // Spatial buckets are only a broad-phase accelerator. Every prospective
  // overlap is checked using the connection kernel's nominal envelopes.
@@ -206,22 +270,23 @@
  }
  // Reuse exactly the same nominal proposal generator for the baseline
  // search and independent visual optimisation; the default order is unchanged.
- function proposer(target,sample,clear,stats,{prefix='body-',maxProposals=policy.maxProposalsPerStep,canUse=()=>true,templates=cachedTemplates}={}){
+ function proposer(target,sample,clear,stats,{prefix='body-',maxProposals=policy.maxProposalsPerStep,canUse=()=>true,templates=cachedTemplates,topology=false}={}){
    let counter=0;const choicesCache=new Map();
    return function proposalPool(current,mode,avoid=new Set(),feedback=null){
-     const regionCoverage=sample.coverage(current.coverage),pairs=anchorPairs(current.placed,current.audit.validation,target,templates);
+     const regionCoverage=sample.coverage(current.coverage),pairs=topology?topologyPairs(current.placed,current.audit.validation,target,templates):anchorPairs(current.placed,current.audit.validation,target,templates);
      // Spread the bounded search over real attachable regions and directions,
      // favoring uncovered thirds and new, higher/outboard hosts.
      const groups=[[],[],[]];
      for(const p of pairs){
        const key=p.key+'|'+p.kind+'|'+mode.id;
        if(!choicesCache.has(key)){
-         if(p.kind==='outrigger')choicesCache.set(key,[5,3,7,9,11].flatMap(length=>[1,-1].map(tie=>({length,tie}))));
+         if(p.kind==='carrier')choicesCache.set(key,carrierChoices(p));
+         else if(p.kind==='outrigger')choicesCache.set(key,[5,3,7,9,11].flatMap(length=>[1,-1].map(tie=>({length,tie}))));
          else{
            const list=(templates.get(p.key)||[]).filter(t=>(p.kind!=='bridge'||t.sym)&&canUse(t.part));
            // First try compact geometries across every family, not a large
            // panel at every anchor while short fitting parts remain untried.
-           const types=templates===cachedCadTemplates?[...mode.types.slice(0,2),'angled-beam',...mode.types.slice(2)]:mode.types;
+           const types=topology||templates===cachedCadTemplates?[...mode.types.slice(0,2),'angled-beam',...mode.types.slice(2)]:mode.types;
            const byFamily=types.map(kind=>list.filter(t=>t.kind===kind).sort((a,b)=>a.extent.reduce((n,v)=>n*v,1)-b.extent.reduce((n,v)=>n*v,1)||a.part.localeCompare(b.part)));
            const merged=[];for(let i=0;i<Math.max(0,...byFamily.map(g=>g.length));i++)for(const group of byFamily)if(group[i])merged.push(group[i]);
            choicesCache.set(key,merged);
@@ -234,7 +299,7 @@
      const shortlist=groups.map(group=>{
        const strata=new Map();
        for(const entry of group){
-         const p=entry.p,key=p.kind+'|'+p.direction.join(',');if(!strata.has(key))strata.set(key,[]);strata.get(key).push(entry);
+         const p=entry.p,key=p.kind+'|'+p.direction.join(',')+(topology?'|'+p.delta.filter(Boolean).length:'');if(!strata.has(key))strata.set(key,[]);strata.get(key).push(entry);
        }
        const lists=[...strata.values()].map(g=>{
          g.sort((a,b)=>Number(b.p.hosts.some(h=>h.owner.startsWith('body-')))-Number(a.p.hosts.some(h=>h.owner.startsWith('body-')))||((b.p.center[1]+Math.abs(b.p.center[2]))-(a.p.center[1]+Math.abs(a.p.center[2])))||Math.abs(a.p.center[0]-target.dimensions.lengthStuds*(a.p.region+.5)/3)-Math.abs(b.p.center[0]-target.dimensions.lengthStuds*(b.p.region+.5)/3)||Math.abs((a.p.gap||4)-4)-Math.abs((b.p.gap||4)-4));
@@ -251,12 +316,13 @@
      const rounds=interleaved.reduce((n,g)=>Math.max(n,g.list.length),0);
      loop:for(let v=0;v<rounds;v++)for(const group of interleaved){
        const t=group.list[v];if(!t)continue;
-       if(checked>=maxProposals)break loop;checked++;stats.proposals++;
+       if(checked>=maxProposals)break loop;checked++;stats.proposals++;if(topology)stats.topologies[group.p.kind].attempted++;
        const m=propose(t,group.p,id);if(!m){stats.screenRejected++;continue;}
        if(!m.added.every(q=>canUse(q.part)))continue;
        const key=m.added.map(signature).sort().join(';');if(duplicate.has(key)||avoid.has(key))continue;duplicate.add(key);
        const parts=candidateGeometry(m,index,clear);if(!parts){stats.screenRejected++;continue;}
        const samples=sample.samples(parts),gain=sample.gain(samples,current.coverage,mode,parts)/Math.sqrt(m.added.length);
+       if(topology)stats.topologies[group.p.kind].cleared++;
        quick.push({m,parts,samples,gain,region:group.p.region});
      }
      quick.sort((a,b)=>b.gain-a.gain||a.m.partId.localeCompare(b.m.partId));
@@ -424,6 +490,32 @@
    const best=candidates.filter(c=>c.summary.status==='nominal-multi-module-study').sort((a,b)=>b.summary.score-a.summary.score||a.summary.parts-b.summary.parts||a.id.localeCompare(b.id))[0];
    return {schema,packageStudy:study,candidates,preferredId:best?.id??null,summary:{schema,status:best?'nominal-body-studies':'body-preference-withheld',preferredId:best?.id??null,candidates:candidates.map(c=>c.summary),policy,scope,physicalFitCertified:false,completedBody:false}};
  }
+ // Reconstruct topology from actual contacts, not member labels. A carrier
+ // has two disjoint three-member paths, each with different original hosts,
+ // four exact mirrored external seats and two pin links to one common tie.
+ function verifyTopologyModule(m,placed){
+   const p=m.added.filter(q=>q.part!=='2780').map(C.place),local=new Set(p.map(q=>q.id)),byId=new Map([...placed,...p].map(q=>[q.id,q])),ext=m.expected.filter(e=>!local.has(e.host)),inner=m.expected.filter(e=>local.has(e.host));
+   const port=(e,which)=>byId.get(e[which])?.ports[e[which==='host'?'hostPort':'componentPort']];
+   const fail=()=>{throw Error('Offset topology contact or path changed.');};
+   if(new Set(m.expected.map(e=>e.pin)).size!==m.expected.length||new Set(m.expected.flatMap(e=>[e.host+':'+e.hostPort,e.component+':'+e.componentPort])).size!==m.expected.length*2||ext.length!==4||ext.some(e=>!port(e,'host')||!port(e,'component')||!isRound(port(e,'host'))||!isRound(port(e,'component'))))fail();
+   const pairs=ext.map(e=>[port(e,'host'),port(e,'component')]);
+   // Every external pair must be mirrored about the actual vehicle center.
+   if(!pairs.every(([a,b])=>pairs.some(([c,d])=>a.id!==c.id&&axisOf(a.axis)===axisOf(c.axis)&&axisOf(b.axis)===axisOf(d.axis)&&eq(reflect(a.center),c.center)&&eq(reflect(b.center),d.center)&&a.center[2]*c.center[2]<0)))fail();
+   if(m.kind==='offset-mirror'){
+     if(inner.length||p.length!==2||m.family!==('offset-'+(p[0].def.cadBodySupport?'angled-beam':p[0].def.kind)))fail();
+     for(const part of p){const q=ext.filter(e=>e.component===part.id).map(e=>port(e,'host'));if(q.length!==2||sub(q[1].center,q[0].center).filter(Boolean).length!==2||axisOf(q[0].axis)!==axisOf(q[1].axis)||q[0].center[axisOf(q[0].axis)]!==q[1].center[axisOf(q[0].axis)])fail();}
+   }else if(m.kind==='carrier'){
+     if(m.family!=='offset-closed-carrier'||inner.length!==4||p.length!==6||p.some(q=>q.def.kind!=='beam'||q.def.cadBodySupport))fail();
+     const legs=new Set(ext.map(e=>e.component)),ties=p.filter(q=>!legs.has(q.id));
+     if(legs.size!==4||ties.length!==2||[...legs].some(id=>inner.filter(e=>e.host===id).length!==1)||inner.some(e=>!legs.has(e.host)||!ties.some(t=>t.id===e.component)))fail();
+     for(const tie of ties){const es=inner.filter(e=>e.component===tie.id),hs=es.map(e=>ext.find(x=>x.component===e.host));if(es.length!==2||new Set(es.map(e=>e.host)).size!==2||hs.some(e=>!e)||Math.sign(port(hs[0],'host').center[2])!==Math.sign(port(hs[1],'host').center[2]))fail();
+       // Both legs and the tie must use parallel normal planes. A missing
+       // link, cross-car tie or non-straight part is not this recipe.
+       const b=es.map(e=>port(e,'host')),a=hs.map(e=>port(e,'host')),t=es.map(e=>port(e,'component'));
+       if([...a,...b,...t].some(q=>!q||axisOf(q.axis)!==axisOf(a[0].axis))||Math.abs(a[0].center[axisOf(a[0].axis)]-a[1].center[axisOf(a[0].axis)])>E)fail();
+     }
+   }else fail();
+ }
  // Shared exact module identity, mirror, pin and dependency audit used by
  // the original body export and the independently mounted wheel study.
  function verifyModules(baseRecord,c){
@@ -431,12 +523,13 @@
    if(JSON.stringify(all)!==JSON.stringify(M.validate([...base,...modules.flatMap(m=>m.added)])))throw Error('Body study placements changed.');
    const supportIds=new Set(I.find('body-support').concat(I.find('cad-body-support')).map(e=>e.id)),pinIds=new Set(),hostPorts=new Set(),componentPorts=new Set();
    for(const m of modules){
-     const p=m.added.filter(q=>q.part!=='2780').map(C.place),pins=m.added.filter(q=>q.part==='2780'),mirror=m.kind==='mirror',outrigger=m.kind==='outrigger';
+     const p=m.added.filter(q=>q.part!=='2780').map(C.place),pins=m.added.filter(q=>q.part==='2780'),mirror=m.kind==='mirror'||m.kind==='offset-mirror',outrigger=m.kind==='outrigger'||m.kind==='carrier';
      const mirrorPair=(a,b)=>{const x=cellBounds(a),y=cellBounds(b);return shapeKey(a,true)===shapeKey(b)&&eq([x.min[0],x.min[1],-x.max[2]||0],y.min)&&eq([x.max[0],x.max[1],-x.min[2]||0],y.max);};
-     if(!['mirror','bridge','outrigger'].includes(m.kind)||p.length!==(mirror?2:outrigger?6:1)||pins.length!==(outrigger?8:2*p.length)||m.expected.length!==pins.length||p.some(q=>!supportIds.has(q.part)||(!outrigger&&q.part!==m.partId)||(outrigger&&q.def.kind!=='beam'))||!p.some(q=>q.part===m.partId))throw Error('Module part identities changed.');
+     if(!['mirror','bridge','outrigger','offset-mirror','carrier'].includes(m.kind)||p.length!==(mirror?2:outrigger?6:1)||pins.length!==(outrigger?8:2*p.length)||m.expected.length!==pins.length||p.some(q=>!supportIds.has(q.part)||(!outrigger&&q.part!==m.partId)||(outrigger&&q.def.kind!=='beam'))||!p.some(q=>q.part===m.partId))throw Error('Module part identities changed.');
      if(mirror||outrigger){
        if(!p.every(a=>p.some(b=>a.id!==b.id&&mirrorPair(a,b))))throw Error('Module mirror geometry changed.');
      }else{const b=cellBounds(p[0]);if(shapeKey(p[0],true)!==shapeKey(p[0])||Math.abs(b.min[2]+b.max[2])>E)throw Error('Bridge symmetry changed.');}
+     if(['carrier','offset-mirror'].includes(m.kind))verifyTopologyModule(m,all.map(C.place));
      const local=new Set(p.map(q=>q.id)),internal=m.expected.filter(e=>local.has(e.host));
      if(internal.length!==(outrigger?4:0)||p.some(q=>m.expected.filter(e=>e.component===q.id||e.host===q.id).length!==2)||m.expected.some(e=>!pins.some(q=>q.id===e.pin)||!local.has(e.component)||e.host===e.component))throw Error('Module contact identities changed.');
      for(const e of m.expected){
@@ -461,15 +554,15 @@
  // v1.09 experimental repair proposals, independently reconstructed from the
  // mounted chassis and exact dependency graph. The supplied silhouette proxy
  // ranks alternatives only; it does not certify or select external CAD.
- const cadRevisionPolicy=Object.freeze({growthSteps:2,repairBranches:2,repairModules:2,maxExtraParts:28,maxExtraModules:2,shortlistPerRegion:3,fullAuditsPerStep:5,maxRounds:2,maxFeatureRounds:1,featureRepairBranches:4,featureAuditAlternatives:8});
+ const cadRevisionPolicy=Object.freeze({growthSteps:2,repairBranches:2,repairModules:2,maxExtraParts:28,maxExtraModules:2,shortlistPerRegion:3,fullAuditsPerStep:5,maxRounds:2,maxFeatureRounds:1,maxTopologyRounds:1,featureRepairBranches:4,featureAuditAlternatives:8});
  function reviseMounted(target,pkg,base,verify,source,advisor,roundIndex,canUse){
-   const policy=cadRevisionPolicy,featureMode=typeof advisor.objective==='function'&&typeof advisor.featureScore==='function',objective=v=>featureMode?advisor.objective(v):v.summary.weightedIoUPercent;
-   if(!Number.isInteger(roundIndex)||roundIndex<1||roundIndex>policy.maxRounds+(featureMode?policy.maxFeatureRounds:0)||featureMode!== (roundIndex>policy.maxRounds)||!Array.isArray(advisor.guidance)||advisor.guidance.length!==3||advisor.guidance.some(v=>!Number.isFinite(v)||v<0||v>2)||!source.modules.length||source.modules.length>12)throw Error('Invalid mounted repair input.');
+   const policy=cadRevisionPolicy,topology=roundIndex===policy.maxRounds+policy.maxFeatureRounds+1,featureMode=typeof advisor.objective==='function'&&typeof advisor.featureScore==='function',objective=v=>featureMode?advisor.objective(v):v.summary.weightedIoUPercent;
+   if(!Number.isInteger(roundIndex)||roundIndex<1||roundIndex>policy.maxRounds+(featureMode?policy.maxFeatureRounds+policy.maxTopologyRounds:0)||featureMode!== (roundIndex>policy.maxRounds)||(topology&&typeof advisor.featureDecision!=='function')||!Array.isArray(advisor.guidance)||advisor.guidance.length!==3||advisor.guidance.some(v=>!Number.isFinite(v)||v<0||v>2)||!source.modules.length||source.modules.length>12)throw Error('Invalid mounted repair input.');
    const first=verifyMounted(target,base,source,verify);
    if(first.review.outsideHullVoxels!==0||!source.placements.every(p=>canUse(p.part)))throw Error('Invalid mapped repair parent.');
-   cachedCadTemplates??=templateCatalog(true);
-   const sample=sampler(target,pkg),clear=screening(target,pkg),stats={proposals:0,screenRejected:0,fullAudits:0,proxyTrials:0,branches:[]},
-     pool=proposer(target,sample,clear,stats,{prefix:'body-cad-r'+roundIndex+'-',canUse,templates:cachedCadTemplates}),
+   cachedCadTemplates??=templateCatalog(true);if(topology)cachedOffsetTemplates??=templateCatalog(true,true);
+   const sample=sampler(target,pkg),clear=screening(target,pkg),stats={proposals:0,screenRejected:0,fullAudits:0,proxyTrials:0,branches:[],...(topology?{topologies:{'offset-mirror':{attempted:0,cleared:0},carrier:{attempted:0,cleared:0}}}:{})},
+     pool=proposer(target,sample,clear,stats,{prefix:'body-cad-r'+roundIndex+'-',canUse,templates:topology?cachedOffsetTemplates:cachedCadTemplates,topology,maxProposals:topology?carrierPolicy.maxProposalsPerStep:policy.maxProposalsPerStep}),
      partsLimit=source.placements.length+policy.maxExtraParts,moduleLimit=Math.min(12,source.modules.length+policy.maxExtraModules);
    function state(modules){
      const placements=[...base.placements,...modules.flatMap(m=>m.added)],audit=verify(placements);
@@ -484,9 +577,10 @@
      const quick=pool(current,mode,avoid,advisor.guidance).filter(q=>current.placements.length+q.m.added.length<=partsLimit),
        chosen=new Set(quick.slice(0,4));
      for(let r=0;r<3;r++)for(const q of quick.filter(q=>q.region===r).slice(0,policy.shortlistPerRegion))chosen.add(q);
+     if(topology)for(const kind of ['offset-mirror','carrier'])for(const q of quick.filter(q=>q.m.kind===kind).slice(0,carrierPolicy.shortlistPerFamily))chosen.add(q);
      const ranked=[...chosen].map(q=>{stats.proxyTrials++;const visual=advisor.addition(current.visual,q.m.added);return {q,visual};})
        .filter(x=>x.visual.summary.valid&&objective(x.visual)>objective(current.visual)+.02)
-       .sort((a,b)=>objective(b.visual)-objective(a.visual)||(b.q.gain*(1+advisor.guidance[b.q.region]))-(a.q.gain*(1+advisor.guidance[a.q.region])));
+       .sort((a,b)=>(topology&&finalStep?Number(advisor.featureDecision(b.visual).ok)-Number(advisor.featureDecision(a.visual).ok):0)||objective(b.visual)-objective(a.visual)||(b.q.gain*(1+advisor.guidance[b.q.region]))-(a.q.gain*(1+advisor.guidance[a.q.region])));
      for(const {q,visual} of ranked.slice(0,featureMode?policy.featureAuditAlternatives:policy.fullAuditsPerStep)){
        stats.fullAudits++;const placements=[...current.placements,...q.m.added],audit=verify(placements),modules=[...current.modules,q.m];
        if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))continue;
@@ -502,8 +596,8 @@
    }
    function option(candidate,kind,removed){
      const proxyGain=round(candidate.visual.summary.weightedIoUPercent-initial.visual.summary.weightedIoUPercent),key=candidate.placements.map(signature).sort().join(';');
-     const ok=finalGate(candidate)&&!fingerprints.has(key);
-     stats.branches.push({kind,removed:[...removed],proxyGain,...(featureMode?{featureProxyGain:round(advisor.featureScore(candidate.visual)-advisor.featureScore(initial.visual)),moduleCount:candidate.modules.length,hullBefore:score(initial.metric),hullAfter:score(candidate.metric),hullGate:optimisationHullGate(initial.metric,candidate.metric)}:{}),proposed:ok});
+     const ok=finalGate(candidate)&&!fingerprints.has(key)&&(!topology||candidate.modules.some(m=>['carrier','offset-mirror'].includes(m.kind)&&!source.modules.some(s=>s.id===m.id)));
+     stats.branches.push({kind,removed:[...removed],proxyGain,...(topology?{featureProxyDecision:advisor.featureDecision(candidate.visual)}:{}),...(featureMode?{featureProxyGain:round(advisor.featureScore(candidate.visual)-advisor.featureScore(initial.visual)),moduleCount:candidate.modules.length,hullBefore:score(initial.metric),hullAfter:score(candidate.metric),hullGate:optimisationHullGate(initial.metric,candidate.metric)}:{}),proposed:ok});
      if(!ok)return;
      const checked=verifyMounted(target,base,{placements:candidate.placements,modules:candidate.modules},verify);
      fingerprints.add(key);
@@ -547,5 +641,26 @@
    if(!audit.ok||!exact(audit.validation,expected))throw Error('Body study no longer passes nominal attachment and clearance audit.');
    return {schema:'technic-coordinated-body-study-v1',candidateId:id,baseFrameId:baseRecord.id,packageId:pkg.id,dimensions:target.dimensions,placements:all,bom:audit.bom,moduleBom:M.bom(modules.flatMap(m=>m.added)),modules:modules.map(m=>({id:m.id,kind:m.kind,partId:m.partId,family:m.family,partIds:m.added.map(p=>p.id),attachments:m.expected})),dependencies:graph,validation:audit.validation,review:metric(target,all),physicalFitCertified:false,buildabilityPromoted:false,completedBody:false,scope};
  }
- return Object.freeze({generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ // Isolated calibration: exercise the exact new generator and nominal screen,
+ // not a separate hard-coded CAD assembly. Never promote a free coupon.
+ function topologyCoupons(rawParts,target){
+   cachedOffsetTemplates??=templateCatalog(true,true);
+   const placed=rawParts.map(C.place),validation=C.validateAssembly(rawParts),index=spatial(placed.flatMap(I.cells)),out=[],seen=new Set();
+   for(const pair of topologyPairs(placed,validation,target,cachedOffsetTemplates)){
+     for(const t of pair.kind==='carrier'?carrierChoices(pair):cachedOffsetTemplates.get(pair.key)){
+       const type=pair.kind!=='carrier'?'offset-panel-or-frame':eq(t.a,t.b)?(t.la===t.lb?'parallel-carrier':'staggered-carrier'):axisOf(t.a)===axisOf(t.b)?'return-carrier':'orthogonal-carrier';
+       if(type==='staggered-carrier'&&pair.delta.filter(Boolean).length!==2)continue;
+       if(seen.has(type))continue;
+       const m=propose(t,pair,'coupon-'+type);
+       if(!candidateGeometry(m,index,()=>true))continue;
+       const p=[...rawParts,...m.added],v=C.validateAssembly(p);
+       if(v.issues.some(i=>i.code!=='DISCONNECTED')||v.components.length!==validation.components.length||!exact(v,m.expected))continue;
+       verifyTopologyModule(m,placed);
+       out.push({type,module:m,placements:p,physicalFitCertified:false});seen.add(type);
+     }
+     if(seen.size===5)break;
+   }
+   return out;
+ }
+ return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });

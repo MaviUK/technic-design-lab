@@ -39,7 +39,7 @@ const target=hatch.prepared.target,design={id:'prism-coupon',frontEnd:target.fro
 const pts=[];for(const x of [3,12])for(const y of [1,6])for(const z of [-3,3])pts.push([x*20,-z*20,y*20]);
 const faces=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]],mesh=F.parseObj(pts.map(v=>'v '+v.join(' ')).concat(['g Piece000'],faces.map(f=>'f '+f.map(i=>i+1).join(' '))).join('\n'));
 const guide=F.proxyGuide(hatch.ref,design,mesh,hatch.feature),baseline=F.evaluate(hatch.ref,design,mesh,hatch.feature),state=guide.assess(design.placements);
-assert.deepEqual(guide.featureSummary,baseline.features.actual);assert.deepEqual(state.features,guide.featureSummary);assert(guide.focus.length===3&&Number.isFinite(guide.objective(state)));
+assert.deepEqual(guide.featureSummary,baseline.features.actual);assert.deepEqual(state.features,guide.featureSummary);assert(guide.focus.length===3&&Number.isFinite(guide.objective(state)));assert.deepEqual(guide.featureDecision(state),X.decision(guide.featureSummary,state.features,guide.focus.map(q=>q.id)));
 const added=[{...design.placements[0],id:'extra',position:[6,4,0]}];assert.deepEqual(guide.addition(state,added).features,guide.assess([...design.placements,...added]).features);
 assert.throws(()=>F.chooseFeatureRevision(hatch.ref,design,design,baseline,[],[],hatch.feature),/Mismatched revision evidence/);
 console.log('PASS thirteen fixed feature ROIs, measured arch vicinity, roof transition withholding, reversed front, isolated feature loss, missing/clipped evidence, reference serialization binding, exact proxy parity and source-only nonpromotion.');

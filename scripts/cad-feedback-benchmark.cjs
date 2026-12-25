@@ -95,7 +95,19 @@ function run(input,out){
   fs.writeFileSync(path.join(dest,'feature-repair.json'),JSON.stringify(reportFeatures,null,2)+'\n');
   console.log(JSON.stringify({type,phase:'feature-repair',selected:featureChoice.preferredId,improved:featureChoice.improved,focus:featureChoice.focus,measured:features.manifest.filter(m=>m.status==='measurable-outline-region').length,withheld:features.manifest.filter(m=>m.status==='withheld').map(m=>m.id),initialIoUPercent:reportFeatures.initialIoUPercent,finalIoUPercent:reportFeatures.finalIoUPercent,candidates:featureChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,featureGain:c.featureGain,nominalFeatureGain:c.nominalFeatureGain,status:c.status,reason:c.reason}))}));
 
-
+  // Preserve the v1.10 feature winner before broadening the feasible
+  // attachment graph. Every new structure gets fresh external evidence.
+  if(featureChoice.improved)parent=revised.designs.find(d=>d.id===featureChoice.preferredId);
+  const topologyGuide=F.verifiedGuide(ref,parent,path.join(dest,parent.id),features);
+  assert.deepEqual(topologyGuide.featureSummary,final.features.actual);
+  const topology=ME.cadRevisions(study,id,parent,topologyGuide,4,part=>!!require('../cad-native-parts').parts[part]);
+  assert(topology.designs.every(d=>B.audit(d.placements).complete&&d.bodyModules.some(m=>d.replacementModules.includes(m.id)&&['carrier','offset-mirror'].includes(m.kind))));
+  const topologyResults=topology.designs.map(d=>render(d,features)),topologyChoice=F.chooseFeatureRevision(ref,designs[0],parent,final,topology.designs,topologyResults,features),
+    winner=topologyChoice.improved?topologyResults.find(r=>r.id===topologyChoice.preferredId):final;
+  const topologyReport={schema:'technic-cad-topology-repair-v1',parentId:parent.id,search:topology.stats,comparison:topologyChoice,proposals:topology.designs.map(d=>({id:d.id,parts:d.placements.length,modules:d.bodyModules.filter(m=>d.replacementModules.includes(m.id)).map(m=>({kind:m.kind,family:m.family,parts:m.added.length,attachments:m.expected.length}))})),initialIoUPercent:final.actual.weightedIoUPercent,finalIoUPercent:winner.actual.weightedIoUPercent,physicalFitCertified:false};
+  assert(topologyReport.finalIoUPercent>=topologyReport.initialIoUPercent);
+  fs.writeFileSync(path.join(dest,'topology-repair.json'),JSON.stringify(topologyReport,null,2)+'\n');
+  console.log(JSON.stringify({type,phase:'topology-repair',preferredId:topologyChoice.preferredId,improved:topologyChoice.improved,search:topology.stats.topologies,proposals:topologyReport.proposals,initialIoUPercent:topologyReport.initialIoUPercent,finalIoUPercent:topologyReport.finalIoUPercent,candidates:topologyChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,featureGain:c.featureGain,nominalFeatureGain:c.nominalFeatureGain,status:c.status,reason:c.reason}))}));
  }
 }
 if(require.main===module){const [mode,input,out]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out);else throw Error('Usage: cad-feedback-benchmark.cjs prepare <inputs> | run <inputs> <evidence>');}
