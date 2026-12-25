@@ -42,11 +42,11 @@ function prepare(prepared,plan){
  }
  function assess(visual){return {specHash,sectors:entries.map(e=>({id:e.id,role:e.role,source:measureMasks(e,visual.sourceMasks),nominal:measureMasks(e,visual.nominalMasks)})),physicalFitCertified:false};}
  function measure(id,visual){const e=entries.find(e=>e.id===id);if(!e)throw Error('Unknown fixed arch sector.');return {source:measureMasks(e,visual.sourceMasks)?.iou??null,nominal:measureMasks(e,visual.nominalMasks)?.iou??null};}
- function demand(target,before){
+ function demand(target,before,allSectors=false){
    const g=target?.grid;
    if(target.frontEnd!==frontEnd||!['lengthStuds','widthStuds','heightStuds'].every(k=>target.dimensions[k]===prepared.target.dimensions[k])||!g||!Array.isArray(g.n)||g.n.length!==3||g.n.some(n=>!Number.isInteger(n)||n<1)||!Array.isArray(g.lo)||g.lo.length!==3||!g.lo.every(Number.isInteger)||!(g.cells instanceof Uint8Array)||g.cells.length!==g.n.reduce((a,b)=>a*b,1)||g.cells.length>2000000)throw Error('Arch demand target changed.');
    const measured=assess(before),ranked=measured.sectors.filter(s=>s.source&&s.nominal&&(s.source.missing+s.nominal.missing+s.source.excess+s.nominal.excess)>0).map(s=>({id:s.id,role:s.role,loss:0,residual:round(Math.max((s.source.missing+s.source.excess)/s.source.target,(s.nominal.missing+s.nominal.excess)/s.nominal.target)),incumbent:{source:s.source.iou,nominal:s.nominal.iou},seed:{source:s.source.iou,nominal:s.nominal.iou}})).sort((a,b)=>b.residual-a.residual||a.id.localeCompare(b.id));
-   const chosen=['front','rear'].map(role=>ranked.find(s=>s.role===role)).filter(Boolean).slice(0,policy.maxTargets);
+   const chosen=allSectors?ranked:['front','rear'].map(role=>ranked.find(s=>s.role===role)).filter(Boolean).slice(0,policy.maxTargets);
    const [nx,ny,nz]=g.n,at=(x,y,z)=>x>=0&&x<nx&&y>=0&&y<ny&&z>=0&&z<nz&&g.cells[(x*ny+y)*nz+z],dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
    for(const t of chosen){
      const entry=entries.find(e=>e.id===t.id),masks=entry.masks.map(m=>({...m,roi:new Set(m.indices)})),bins=new Map();
@@ -73,7 +73,7 @@ function prepare(prepared,plan){
      t.stations=stations;
    }
    const repairHash=hash({specHash,targets:chosen,measured});
-   return {report:{schema:'technic-arch-compensation-v1',specHash,repairHash,targets:chosen,manifest,physicalFitCertified:false},measure};
+   return {report:{schema:allSectors?'technic-arch-segment-demand-v1':'technic-arch-compensation-v1',specHash,repairHash,targets:chosen,manifest,physicalFitCertified:false},measure,assess,check:(before,after,ids)=>decision(assess(before),assess(after),ids)};
  }
  return {specHash,manifest,measure,assess,demand,policy,scope};
 }

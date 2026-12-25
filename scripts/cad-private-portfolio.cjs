@@ -69,6 +69,12 @@ function run(file,width,height,mode,bundleDir,out,search=false){
   report.search.mudguard={parentId:mountParent.id,stats:mount.stats,results:mountRows,diagnosticId:mountBest?.design.id??null,physicalFitCertified:false};
   finalScore=mountBest?.sourceIoUPercent??finalScore;finalParts=mountBest?.design.placements.length??finalParts;
 
+  const segmentParent=mountBest?.design??mountParent,segmentGuide=Source.guide(reference,segmentParent,meshes,features),segmentVisual=segmentGuide.assess(segmentParent.placements),segmentBefore=arch.assess(segmentVisual),segmentDemand=arch.demand(target,segmentVisual,true),
+   segment=ME.cadPortfolioSegmentedArches(mechanical,family,segmentParent,segmentGuide,segmentDemand,mapped),segmentRows=diagnose(segmentParent,segment.designs,segmentGuide,(d,v)=>Arch.decision(segmentBefore,arch.assess(v),[d.archSegments.targetId])),
+   segmentBest=segmentRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
+  report.search.segmented={parentId:segmentParent.id,stats:segment.stats,results:segmentRows,diagnosticId:segmentBest?.design.id??null,physicalFitCertified:false};
+  finalScore=segmentBest?.sourceIoUPercent??finalScore;finalParts=segmentBest?.design.placements.length??finalParts;
+
 
  }
  fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'portfolio.json'),JSON.stringify(report,null,2),{flag:'wx'});

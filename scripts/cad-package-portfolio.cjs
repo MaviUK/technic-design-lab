@@ -135,6 +135,30 @@ function chooseMudguards(reference,family,parent,parentEvidence,designs,results,
  }),winner=candidates.filter(c=>c.status==='external-cad-axle-mudguard-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
  return {...chosen,schema:'technic-cad-axle-mudguard-choice-v1',preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false};
 }
+function chooseSegmentedArches(reference,family,parent,parentEvidence,designs,results,features,before,after,focusPlan,ctx){
+ const Body=require('../car-coordinated-body'),arcs=Body.installedArcs(ctx.target,ctx.reserved),policy=Body.segmentedArchPolicy;
+ if(focusPlan.report.schema!=='technic-arch-segment-demand-v1'||!Array.isArray(after)||after.length!==designs.length||new Set(after.map(a=>a.id)).size!==after.length)throw Error('Segmented arch evidence membership changed.');
+ for(const d of designs){
+   if(d.familyId!==family.id||d.parentId!==parent.id||d.revisionKind!=='portfolio-segmented-arch'||d.physicalFitCertified!==false||d.moduleCount!==d.bodyModules?.length||d.moduleCount>policy.maxModules||d.placements.length>parent.placements.length+policy.maxExtraParts||!Array.isArray(d.removedModules)||d.removedModules.length>policy.maxCut||!Array.isArray(d.replacementModules)||d.archSegments?.repairHash!==focusPlan.report.repairHash)throw Error('Segmented arch candidate identity changed.');
+   const retained=parent.bodyModules.filter(x=>!d.removedModules.includes(x.id)),fresh=d.bodyModules.slice(retained.length),target=focusPlan.report.targets.find(t=>t.id===d.archSegments.targetId);
+   assert.deepEqual(d.bodyModules.slice(0,retained.length),retained,'Segmented arch retained modules changed.');
+   assert.deepEqual(d.placements,[...family.designs[0].placements,...d.bodyModules.flatMap(x=>x.added)],'Segmented arch assembly membership changed.');
+   assert.deepEqual(fresh.map(m=>m.id),d.replacementModules);
+   if(!target||new Set(d.removedModules).size!==d.removedModules.length||d.removedModules.some(id=>!parent.bodyModules.some(q=>q.id===id))||fresh.some(m=>parent.bodyModules.some(q=>q.id===m.id)||!Body.segmentModuleAllowed(m)))throw Error('Segmented arch target or new module identity changed.');
+   const verified=Body.verifyMounted(ctx.target,ctx.base,{placements:d.placements,modules:d.bodyModules},ctx.verify);
+   if(verified.review.outsideHullVoxels!==0||Body.hullScore(verified.review)!==d.hullScore)throw Error('Segmented arch hull evidence changed.');
+   const e=Body.segmentedArchEvidence(d.bodyModules,arcs.filter(a=>a.role===target.role),fresh.map(m=>m.id));
+   assert.deepEqual(e,d.archSegments.evidence,'Segmented arch physical footprint witness changed.');
+   if(e.length!==1||!e[0].targetSectors.includes(target.id.split('-').at(-1)))throw Error('Segmented arch target has no fresh component witness.');
+ }
+ const chosen=F.chooseFeatureRevision(reference,family.designs[0],parent,parentEvidence,designs,results,features),candidates=chosen.candidates.map(c=>{
+   const d=designs.find(x=>x.id===c.id),m=after.find(q=>q.id===c.id);
+   if(!m||m.objHash!==c.objHash||m.basis!=='verified-leocad-fixed-arch-sectors-and-nominal')throw Error('Mismatched independent segmented arch evidence.');
+   const a=V.decision(parentEvidence.actual,c.actual),n=V.decision(parentEvidence.nominal,c.nominal),arch=Arch.decision(before,m.report,[d.archSegments.targetId]),ok=c.status==='external-cad-feature-improved-revision'&&a.ok&&n.ok&&arch.ok;
+   return {...c,archDecision:arch,status:ok?'external-cad-segmented-arch-improved-revision':'withheld',reason:ok?null:c.reason||a.reason||n.reason||arch.reason};
+ }),winner=candidates.filter(c=>c.status==='external-cad-segmented-arch-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {...chosen,schema:'technic-cad-segmented-arch-choice-v1',preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false};
+}
 function prepare(out){
  fs.mkdirSync(out,{recursive:true});
  for(const type of types){
@@ -227,6 +251,16 @@ function run(input,out,sourceDir=null){
     assert(mountScore>=mountEvidence.actual.weightedIoUPercent);
     fs.writeFileSync(path.join(dir,'axle-mudguard.json'),JSON.stringify({before:mountBefore,after:mountAfter,choice:mountChoice,search:mount.stats,initialIoUPercent:mountEvidence.actual.weightedIoUPercent,finalIoUPercent:mountScore,physicalFitCertified:false},null,2)+'\n');
     console.log(JSON.stringify({type,phase:'axle-mudguard',parentId:mountParent.id,preferredId:mountChoice.preferredId,initialIoUPercent:mountEvidence.actual.weightedIoUPercent,finalIoUPercent:mountScore,posed:mount.stats.rows.reduce((n,q)=>n+q.clear,0),attached:mount.stats.attached,candidates:mountChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
+    const segmentParent=mountChoice.improved?mount.designs.find(d=>d.id===mountChoice.preferredId):mountParent,segmentEvidence=mountChoice.improved?mountResults.find(r=>r.id===mountChoice.preferredId):mountEvidence,
+     segmentBefore=arch.assess(actualVisual(segmentParent)),segmentGuide=Source.guide(reference,segmentParent,meshes,fresh.features,Features.focus(segmentEvidence.features.actual)),
+     segmentDemand=arch.demand(fresh.mechanical.study.target,segmentGuide.assess(segmentParent.placements),true),
+     segment=ME.cadPortfolioSegmentedArches(fresh.mechanical,family,segmentParent,segmentGuide,segmentDemand,mapped),segmentResults=segment.designs.map(render),
+     segmentAfter=segment.designs.map((d,i)=>({id:d.id,objHash:segmentResults[i].objHash,basis:'verified-leocad-fixed-arch-sectors-and-nominal',report:arch.assess(actualVisual(d))})),
+     segmentChoice=chooseSegmentedArches(reference,family,segmentParent,segmentEvidence,segment.designs,segmentResults,fresh.features,segmentBefore,segmentAfter,segmentDemand,ME.cadPortfolioContext(fresh.mechanical,family,mapped)),
+     segmentScore=segmentChoice.improved?segmentResults.find(r=>r.id===segmentChoice.preferredId).actual.weightedIoUPercent:segmentEvidence.actual.weightedIoUPercent;
+    assert(segmentScore>=segmentEvidence.actual.weightedIoUPercent);
+    fs.writeFileSync(path.join(dir,'segmented-arch.json'),JSON.stringify({before:segmentBefore,after:segmentAfter,choice:segmentChoice,search:segment.stats,initialIoUPercent:segmentEvidence.actual.weightedIoUPercent,finalIoUPercent:segmentScore,physicalFitCertified:false},null,2)+'\n');
+    console.log(JSON.stringify({type,phase:'segmented-arch',parentId:segmentParent.id,preferredId:segmentChoice.preferredId,initialIoUPercent:segmentEvidence.actual.weightedIoUPercent,finalIoUPercent:segmentScore,composed:segment.stats.composed,candidates:segmentChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
 
    }
   }else fs.writeFileSync(path.join(dir,'optimisation.json'),JSON.stringify({reason:'Pinned source triangles not supplied.',physicalFitCertified:false},null,2)+'\n');
@@ -234,4 +268,4 @@ function run(input,out,sourceDir=null){
  }
 }
 if(require.main===module){const [mode,input,out,sourceDir]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out,sourceDir);else throw Error('Usage: cad-package-portfolio.cjs prepare <inputs> | run <inputs> <evidence> [pinned-source-dir]');}
-module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,chooseShapedSkin,chooseMudguards,mudguardArchDecision,optimisationPolicy,prepare,run};
+module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,chooseShapedSkin,chooseMudguards,mudguardArchDecision,chooseSegmentedArches,optimisationPolicy,prepare,run};

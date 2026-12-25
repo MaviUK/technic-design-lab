@@ -16,6 +16,7 @@ for(const type of ['coupe','pickup']){
  const before=arch.assess({sourceMasks:empty,nominalMasks:empty}),after=arch.assess({sourceMasks:reference,nominalMasks:reference}),focus=arch.demand(target,{sourceMasks:empty,nominalMasks:empty}),ids=focus.report.targets.map(t=>t.id);
  assert.equal(ids.length,2);assert.deepEqual(focus.report.targets.map(t=>t.role),['front','rear']);
  assert.deepEqual(arch.demand(target,{sourceMasks:empty,nominalMasks:empty}).report,focus.report);
+ const expanded=arch.demand(target,{sourceMasks:empty,nominalMasks:empty},true);assert.equal(expanded.report.schema,'technic-arch-segment-demand-v1');assert(expanded.report.targets.length>=4&&expanded.report.targets.length<=6&&ids.every(id=>expanded.report.targets.some(t=>t.id===id)));assert.deepEqual(arch.demand(target,{sourceMasks:empty,nominalMasks:empty},true).report,expanded.report);assert(expanded.check({sourceMasks:empty,nominalMasks:empty},{sourceMasks:reference,nominalMasks:reference},ids).ok);
  for(const t of focus.report.targets){assert(t.stations.length>0&&t.stations.length<=5);
    const world=target.frontEnd==='left'?plan.dimensions.axlesStuds:plan.dimensions.axlesStuds.slice().reverse(),axle=world[t.role==='front'?0:1];
    assert(t.stations.every(s=>s.position[2]>0&&Math.hypot(s.position[0]-axle,s.position[1]-r)>=r+Arch.policy.innerClearanceStuds-1e-7));

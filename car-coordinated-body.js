@@ -1604,6 +1604,157 @@
    if(!rows.length)stats.reason=!plan.poses.length?'No genuine upright mudguard pose satisfies the fixed hull, wheel and bay reservations.':'No exact mounted mudguard revision passed the bounded dual-geometry improvement gate.';
    return {candidates:selectPanelFrontier(rows,policy.maxDesigns).map(x=>({kind:'portfolio-axle-mudguard',placements:x.placements,modules:x.modules,hullScore:x.hullScore,removedModules:x.removedModules,replacementModules:x.replacementModules,mudguard:x.mudguard,predictedIoUPercent:x.predictedIoUPercent,predictedFeatureIoUPercent:x.predictedFeatureIoUPercent,deficit:x.deficit,gateReady:true,physicalFitCertified:false})),stats,policy,physicalFitCertified:false};
  }
+ // v1.26: an axle-local atlas of exact compact component poses. Unlike
+ // a generic panel-gain search, every segment must occupy sampled volume
+ // in the installed tyre's upper shoulder ring and stay inside the hull.
+ const segmentedArchPolicy=Object.freeze({maxModules:25,maxExtraParts:30,maxCut:3,cutSeeds:1,steps:3,width:3,maxCoarse:240,sourceTrialsPerState:16,auditsPerState:4,maxDesigns:3,minimumGlobalGain:.15,minimumArchGain:.25,minimumWitnessCells:2});
+ function installedArcs(target,pkg){
+   const wheels=pkg.wheelReservations.filter(w=>w.id.startsWith('installed-')&&w.radial&&w.radial.center[2]>0).sort((a,b)=>a.radial.center[0]-b.radial.center[0]);
+   return wheels.map((w,i)=>({role:(target.frontEnd==='left'?i===0:i===wheels.length-1)?'front':'rear',axle:w.radial.center[0],wheelId:w.id,center:w.radial.center.slice(),radius:w.radial.radius,half:(w.box.max[2]-w.box.min[2])/2,frontSign:target.frontEnd==='left'?1:-1}));
+ }
+ function arcSector(arc,p){
+   const dx=(p[0]-arc.center[0])*arc.frontSign,dy=p[1]-arc.center[1],r=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI;
+   if(r<arc.radius+.1||r>arc.radius+3.5||angle<15||angle>165||p[2]<Math.max(.5,arc.center[2]-arc.half-.25)||p[2]>arc.center[2]+arc.half+.75)return null;
+   return angle>120?'leading':angle>=60?'crown':'trailing';
+ }
+ function segmentModuleAllowed(module){
+   return ['mirror','offset-mirror'].includes(module.kind)&&!module.added.some(q=>mudguards.has(q.part))&&module.added.filter(q=>q.part!=='2780').every(q=>{const b=cellBounds(C.place(q));return b.max.every((n,i)=>n-b.min[i]<=9.1);});
+ }
+ function segmentWitness(module,arcs){
+   if(!['mirror','offset-mirror'].includes(module.kind)||module.added.some(q=>mudguards.has(q.part)))return [];
+   const parts=module.added.filter(q=>q.part!=='2780').map(C.place),out=[];
+   if(parts.length!==2)return [];
+   for(const arc of arcs){
+     const sets={leading:new Set(),crown:new Set(),trailing:new Set()};
+     for(const p of parts)for(const {box} of p.cells){
+       const lo=box.min.map(v=>Math.floor(v*2)),hi=box.max.map(v=>Math.ceil(v*2));
+       for(let x=lo[0];x<hi[0];x++)for(let y=lo[1];y<hi[1];y++)for(let z=Math.max(0,lo[2]);z<hi[2];z++){
+         const q=[x,y,z].map(v=>(v+.5)*.5);
+         if(q.some((v,i)=>v<box.min[i]-E||v>=box.max[i]-E))continue;
+         const sector=arcSector(arc,q);if(sector)sets[sector].add(x+','+y+','+z);
+       }
+     }
+     const sectors=Object.fromEntries(Object.entries(sets).map(([k,v])=>[k,v.size]).filter(([,n])=>n>=segmentedArchPolicy.minimumWitnessCells));
+     if(Object.keys(sectors).length)out.push({role:arc.role,axle:arc.axle,wheelId:arc.wheelId,moduleId:module.id,partId:module.partId,sectors});
+   }
+   return out;
+ }
+ function segmentedArchEvidence(modules,arcs,newIds=modules.map(m=>m.id)){
+   return arcs.map(arc=>{
+     const segments=modules.flatMap(m=>segmentWitness(m,[arc])),sectors=[...new Set(segments.flatMap(s=>Object.keys(s.sectors)))].sort(),newSegments=segments.filter(s=>newIds.includes(s.moduleId)),newSectors=[...new Set(newSegments.flatMap(s=>Object.keys(s.sectors)))].sort(),
+       span=sectors.length>=2&&sectors.includes('crown'),shared=newSectors.filter(k=>newSegments.filter(s=>s.sectors[k]).length>=2),
+       // A low bonnet/deck may have no measurable crown. A pair of fresh
+       // segments in a single shoulder is still a coordinated partial
+       // repair, but is never advertised as an entire completed arch.
+       targetSectors=span?newSectors:shared;
+     return {role:arc.role,axle:arc.axle,wheelId:arc.wheelId,segments,sectors,newModuleIds:newSegments.map(s=>s.moduleId),newSectors,targetSectors,coverageKind:span?'crown-and-shoulder-span':'partial-multi-piece-shoulder',completeArch:false};
+   }).filter(a=>a.newModuleIds.length>=1&&a.segments.length>=2&&a.targetSectors.length>0);
+ }
+ let segmentMaps;
+ const segmentBounds=new WeakMap();
+ function segmentTemplates(){
+   if(segmentMaps)return segmentMaps;
+   const merge=(...maps)=>{const m=new Map();for(const map of maps)for(const [k,v] of map){if(!m.has(k))m.set(k,[]);m.get(k).push(...v.filter(t=>!mudguards.has(t.part)&&Math.max(...t.extent)<=9.1));}return m;};
+   return segmentMaps={straight:merge(templateCatalog(true),templateCatalog(true,false,true),templateCatalog(true,false,'skin')),offset:merge(templateCatalog(true,true),templateCatalog(true,true,true),templateCatalog(true,true,'skin'))};
+ }
+ function segmentMountAtlas(target,pkg,placed,validation,arc,stations,canUse,stats,id){
+   const maps=segmentTemplates(),pairs=[...anchorPairs(placed,validation,target,maps.straight).filter(q=>q.kind==='mirror').map(q=>[q,maps.straight]),...topologyPairs(placed,validation,target,maps.offset).filter(q=>q.kind==='offset-mirror').map(q=>[q,maps.offset])],
+    points=stations.map(s=>s.position),seen=new Set(),coarse=[],clear=screening(target,pkg),index=spatial(placed.flatMap(I.cells));
+   // Arc geometry contributes a deterministic backup for sparse observed
+   // stations, not additional photographic evidence. Candidates still
+   // need measured-sector gain on both independent visual bases.
+   for(const angle of [35,60,90,120,145])for(const offset of [.75,1.75,2.75]){
+     const a=angle*Math.PI/180,r=arc.radius+offset,p=[arc.center[0]+Math.cos(a)*r*arc.frontSign,arc.center[1]+Math.sin(a)*r,arc.center[2]-.75];
+     if(P.hullBox(target,{min:p.map(n=>n-.25),max:p.map(n=>n+.25)},true).inside)points.push(p);
+   }
+   if(!points.length||!canUse('2780'))return [];
+   const distance=(p,lo,hi)=>Math.hypot(...p.map((v,i)=>Math.max(lo[i]-v,0,v-hi[i])));
+   for(const [pair,map] of pairs)for(const t of map.get(pair.key)||[]){
+     if(!canUse(t.part))continue;
+     let b=segmentBounds.get(t);if(!b){b=cellBounds(C.place(raw('segment-template',t.part,[0,0,0],t.axis,t.along)));segmentBounds.set(t,b);}
+     const at=sub(add(pair.hosts[0].center,pair.direction),t.a),lo=add(b.min,at),hi=add(b.max,at);
+     if(hi[2]<arc.center[2]-2.5||lo[0]>arc.axle+arc.radius+4||hi[0]<arc.axle-arc.radius-4||hi[1]<arc.center[1]+.5)continue;
+     const ds=points.map(p=>distance(p,lo,hi)),near=Math.min(...ds),hits=ds.filter(d=>d<=.65).length;
+     if(near>3.0)continue;
+     const key=[t.part,at.join(','),t.axis.join(','),t.along.join(','),pair.hosts.map(h=>h.id).join(',')].join('|');
+     if(seen.has(key))continue;seen.add(key);coarse.push({t,pair,key,near,hits,kind:t.kind});stats.atlasPoses++;
+   }
+   const rank=(a,b)=>b.hits-a.hits||a.near-b.near||a.t.extent.reduce((n,x)=>n*x,1)-b.t.extent.reduce((n,x)=>n*x,1)||a.key.localeCompare(b.key),
+    lanes=new Map(),chosen=[],keys=new Set();
+   for(const q of coarse.sort(rank)){const k=q.kind+'-'+q.t.part;if(!lanes.has(k))lanes.set(k,[]);lanes.get(k).push(q);}
+   // Reserve trial capacity for curved skins, angled rails and straight
+   // supports rather than allowing a long beam to dominate the atlas.
+   const addChoice=q=>{if(q&&!keys.has(q.key)&&chosen.length<segmentedArchPolicy.maxCoarse){chosen.push(q);keys.add(q.key);}};
+   for(let i=0;i<8;i++)for(const lane of lanes.values())addChoice(lane[i]);
+   for(const q of coarse)addChoice(q);
+   const result=[],geometryKeys=new Set();
+   for(const [i,q] of chosen.entries()){
+     stats.proposals++;
+     const m=propose(q.t,q.pair,id+'-'+i),parts=candidateGeometry(m,index,clear);
+     if(!parts){stats.screenRejected++;continue;}
+     const key=m.added.map(signature).sort().join(';');if(geometryKeys.has(key))continue;
+     const witness=segmentWitness(m,[arc]),reachable=parts.filter(p=>!p.rod).flatMap(p=>p.ports.filter(isRound)).filter(b=>b.center[2]>0).some(b=>points.some(p=>Math.hypot(...sub(b.center,p))<=3));
+     if(!witness.length&&!reachable)continue;
+     geometryKeys.add(key);result.push({m,witness,key,reach:reachable,near:q.near,hits:q.hits});
+   }
+   stats.cleared+=result.length;return result.sort((a,b)=>Number(!!b.witness.length)-Number(!!a.witness.length)||b.hits-a.hits||a.near-b.near||a.key.localeCompare(b.key));
+ }
+ function segmentedArches(target,pkg,base,verify,source,advisor,focusPlan,canUse){
+   const p=segmentedArchPolicy,initial=verifyMounted(target,base,source,verify),minimumHull=score(initial.review),arcs=installedArcs(target,pkg),stats={schema:'technic-segmented-arch-v1',atlasPoses:0,proposals:0,screenRejected:0,cleared:0,sourceTrials:0,fullAudits:0,composed:0,gateReady:0,lanes:[],physicalFitCertified:false},
+    original=advisor.assess(initial.placements),graph=dependencies(source.modules,base.placements),sourceIds=new Set(source.modules.map(m=>m.id)),partsLimit=source.placements.length+p.maxExtraParts,rows=[],seen=new Set(),fingerprint=r=>r.map(signature).sort().join(';');
+   if(initial.review.outsideHullVoxels!==0||advisor.geometryMode!=='source-triangle-union-v1'||!initial.placements.every(q=>canUse(q.part))||focusPlan.report.schema!=='technic-arch-segment-demand-v1'||focusPlan.report.targets.length>6||typeof focusPlan.check!=='function'||JSON.stringify(original.summary)!==JSON.stringify(advisor.summary)||JSON.stringify(original.nominalSummary)!==JSON.stringify(advisor.nominalSummary)||JSON.stringify(original.features)!==JSON.stringify(advisor.featureSummary)||JSON.stringify(original.nominalFeatures)!==JSON.stringify(advisor.nominalFeatureSummary))throw Error('Invalid segmented arch parent evidence.');
+   function audited(modules,removed){
+     const placements=[...base.placements,...modules.flatMap(m=>m.added)];
+     if(modules.length>p.maxModules||placements.length>partsLimit)return null;
+     const audit=verify(placements);stats.fullAudits++;
+     if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))return null;
+     const v=verifyMounted(target,base,{placements,modules},()=>audit);
+     if(v.review.outsideHullVoxels!==0)return null;
+     return {modules,placements:v.placements,placed:v.placements.map(C.place),audit,removed,hullScore:score(v.review),key:fingerprint(v.placements),visual:advisor.assess(v.placements)};
+   }
+   for(const arc of arcs){
+     const targets=focusPlan.report.targets.filter(t=>t.role===arc.role),stations=targets.flatMap(t=>supportStations({schema:'technic-support-demand-v1',stations:t.stations},pkg).filter(q=>!q.blocked)),log={role:arc.role,axle:arc.axle,targetIds:targets.map(t=>t.id),stations:stations.length,steps:[]};stats.lanes.push(log);
+     if(!targets.length)continue;
+     const before=new Map(targets.map(t=>[t.id,focusPlan.measure(t.id,original)]));
+     function quality(visual){
+       const deficit=dualPanelDeficits(advisor,visual),wins=targets.map(t=>{const a=before.get(t.id),b=focusPlan.measure(t.id,visual);return {id:t.id,source:round(b.source-a.source),nominal:round(b.nominal-a.nominal),valid:[a.source,a.nominal,b.source,b.nominal].every(Number.isFinite)};}).filter(q=>q.valid).sort((a,b)=>Math.min(b.source,b.nominal)-Math.min(a.source,a.nominal)||a.id.localeCompare(b.id)),gain=wins.length?Math.min(wins[0].source,wins[0].nominal):-100;
+       return {deficit,wins,gain};
+     }
+     const rank=(a,b)=>Number(!a.deficit.valid)-Number(!b.deficit.valid)||(a.deficit.worst??1e6)-(b.deficit.worst??1e6)||b.gain-a.gain||b.deficit.globalGain-a.deficit.globalGain||a.key.localeCompare(b.key),local=(a,b)=>b.gain-a.gain||rank(a,b),fresh=x=>x.modules.filter(m=>!sourceIds.has(m.id)),progress=x=>{const ws=fresh(x).flatMap(m=>segmentWitness(m,[arc]));return ws.length*3+new Set(ws.flatMap(w=>Object.keys(w.sectors))).size;},composeRank=(a,b)=>b.progress-a.progress||rank(a,b);
+     function consider(x){
+       const q=quality(x.visual),evidence=segmentedArchEvidence(x.modules,[arc],fresh(x).map(m=>m.id));if(!evidence.length)return;
+       stats.composed++;const witnessed=q.wins.filter(w=>evidence[0].targetSectors.includes(w.id.split('-').at(-1))),goal=witnessed.find(w=>Math.min(w.source,w.nominal)>=p.minimumArchGain&&focusPlan.check(original,x.visual,[w.id]).ok);if(!goal||!q.deficit.gateReady||q.deficit.globalGain<p.minimumGlobalGain||q.deficit.nominalGlobalGain<p.minimumGlobalGain||x.hullScore+E<minimumHull||seen.has(x.key))return;
+       const retained=source.modules.filter(m=>!x.removed.includes(m.id));
+       if(JSON.stringify(x.modules.slice(0,retained.length))!==JSON.stringify(retained))throw Error('Segmented arch changed retained modules.');
+       seen.add(x.key);rows.push({...x,...q,evidence,targetId:goal.id});
+     }
+     let beam=[audited(source.modules,[])].filter(Boolean);
+     const cuts=source.modules.map(m=>({id:m.id,ids:descendantClosure(graph,m.id),w:segmentWitness(m,[arc]).reduce((n,s)=>n+Object.values(s.sectors).reduce((a,b)=>a+b,0),0)})).filter(c=>c.w>0&&c.ids.length<=p.maxCut).sort((a,b)=>b.w-a.w||a.ids.length-b.ids.length||a.id.localeCompare(b.id));
+     for(const c of cuts.slice(0,p.cutSeeds)){const x=audited(source.modules.filter(m=>!c.ids.includes(m.id)),c.ids);if(x)beam.push(x);}
+     for(let step=0;step<p.steps&&beam.length;step++){
+       const children=[];
+       for(const [j,current] of beam.entries()){
+         const atlas=segmentMountAtlas(target,pkg,current.placed,current.audit.validation,arc,stations,canUse,stats,'body-arc-'+arc.role+'-'+step+'-'+j),front=[];
+         const diverse=new Map();for(const q of atlas){const key=q.m.partId+'|'+q.witness.flatMap(w=>Object.keys(w.sectors)).join(',');if(!diverse.has(key))diverse.set(key,q);}
+         const short=[];for(const q of [...diverse.values(),...atlas])if(!short.includes(q)&&short.length<p.sourceTrialsPerState&&current.placements.length+q.m.added.length<=partsLimit)short.push(q);
+         for(const q of short){const v=advisor.addition(current.visual,q.m.added),z=quality(v);stats.sourceTrials++;if(z.deficit.valid)front.push({...q,...z,visual:v,progress:progress({...current,modules:[...current.modules,q.m]})});}
+         const picks=[],keys=new Set(),add=x=>{if(x&&!keys.has(x.key)&&picks.length<p.auditsPerState){keys.add(x.key);picks.push(x);}};
+         add(front.slice().sort(rank)[0]);add(front.slice().sort(local)[0]);add(front.slice().sort(composeRank)[0]);add(front.filter(q=>!q.witness.length&&q.reach).sort(rank)[0]);for(const q of front.slice().sort(rank))add(q);
+         for(const q of picks){
+           const x=audited([...current.modules,q.m],current.removed);if(!x)continue;
+           if(JSON.stringify(x.visual.summary)!==JSON.stringify(q.visual.summary)||JSON.stringify(x.visual.nominalSummary)!==JSON.stringify(q.visual.nominalSummary)||JSON.stringify(x.visual.features)!==JSON.stringify(q.visual.features)||JSON.stringify(x.visual.nominalFeatures)!==JSON.stringify(q.visual.nominalFeatures))throw Error('Segmented arc incremental/full parity failed.');
+           const z=quality(x.visual);children.push({...x,...z,progress:progress(x)});consider(x);
+         }
+       }
+       const selected=[],keys=new Set(),push=x=>{if(x&&!keys.has(x.key)&&selected.length<p.width){selected.push(x);keys.add(x.key);}};
+       push(children.slice().sort(rank)[0]);push(children.slice().sort(local)[0]);push(children.slice().sort(composeRank)[0]);for(const x of children.slice().sort(rank))push(x);
+       beam=selected;log.steps.push({step:step+1,children:children.length,frontier:beam.map(x=>({gain:x.gain,wins:x.wins,deficit:x.deficit,modules:fresh(x).length,freshWitness:fresh(x).flatMap(m=>segmentWitness(m,[arc])),witness:segmentedArchEvidence(x.modules,[arc],fresh(x).map(m=>m.id))}))});
+     }
+   }
+   const finalists=selectPanelFrontier(rows,p.maxDesigns);stats.gateReady=rows.length;stats.sourceRasterCache=advisor.cacheStats();
+   if(!finalists.length)stats.reason='No mounted multi-segment revision passed the bounded dual-geometry and local axle gain gates.';
+   return {candidates:finalists.map(x=>({kind:'portfolio-segmented-arch',placements:x.placements,modules:x.modules,hullScore:x.hullScore,removedModules:x.removed,replacementModules:x.modules.filter(m=>!sourceIds.has(m.id)).map(m=>m.id),archSegments:{evidence:x.evidence,targetId:x.targetId,repairHash:focusPlan.report.repairHash},predictedIoUPercent:x.visual.summary.weightedIoUPercent,predictedFeatureIoUPercent:advisor.featureScore(x.visual),deficit:x.deficit,physicalFitCertified:false})),stats,policy:p,physicalFitCertified:false};
+ }
  function optimiseMountedPortfolio(target,pkg,base,verify,source,advisor,canUse,palette=false){
    const skin=palette==='skin',p=skin?Object.freeze({...portfolioSearchPolicy,maxModules:20,maxExtraParts:20}):palette?Object.freeze({...portfolioSearchPolicy,maxModules:18,maxExtraParts:20}):portfolioSearchPolicy,
     paletteIds=new Set(I.find(skin?'cad-skin-v124':'cad-body-support-v123').filter(e=>canUse(e.id)).map(e=>e.id)),
@@ -1718,5 +1869,5 @@
    }
    return out;
  }
- return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,optimiseMountedPortfolio,mudguardStation,mudguardMountPolicy,mudguardPoses,mudguardContacts,mudguardModule,mudguardSupportProposals,mudguardMountCoupons,mountMudguards,portfolioSearchPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,optimiseMountedPortfolio,mudguardStation,mudguardMountPolicy,mudguardPoses,mudguardContacts,mudguardModule,mudguardSupportProposals,mudguardMountCoupons,mountMudguards,installedArcs,arcSector,segmentModuleAllowed,segmentWitness,segmentedArchEvidence,segmentMountAtlas,segmentedArches,segmentedArchPolicy,portfolioSearchPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });
