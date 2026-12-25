@@ -97,6 +97,7 @@ jobs:
           node cad-private-request.test.cjs
           node car-shock-source.test.cjs
           node cad-shock-diagnostic.test.cjs
+          node car-sprung-steering.test.cjs --emit-sprung-bodies "$RUNNER_TEMP/sprung-body-inputs"
           node car-motion-body.test.cjs "$RUNNER_TEMP/motion-body-inputs"
           node car-motion-reframe.test.cjs "$RUNNER_TEMP/motion-reframe-inputs"
       - name: Prepare original synthetic vehicle package shard
@@ -149,6 +150,11 @@ jobs:
           node scripts/cad-handed-source.cjs "$RUNNER_TEMP/cad-body-source" --verify
       - name: Package pinned native source triangles for search
         run: python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-source.json --output "$RUNNER_TEMP/cad-native-source"
+      - name: Package licensed rear-drive source research candidates
+        if: matrix.suite == 'portfolio'
+        run: |
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/cad-evidence/rear-joint-source"
+          node -e 'const fs=require("node:fs"),want=require("./scripts/ldraw-rear-joint-source.json").models,got=JSON.parse(fs.readFileSync(process.argv[1])).models;if(want.some(id=>!got.includes(id)))throw Error("Missing pinned rear drive source candidate")' "$RUNNER_TEMP/cad-evidence/rear-joint-source/available.json"
       - name: Render nine angles, four nominal steps, CSV and OBJ
         if: matrix.suite == 'feedback'
         shell: bash
@@ -164,6 +170,9 @@ jobs:
         if: matrix.suite == 'portfolio'
         run: |
           node scripts/cad-articulated-shock.cjs "$RUNNER_TEMP/cad-evidence/shock-diagnostic"
+          for design in "$RUNNER_TEMP/sprung-body-inputs/"*.json; do
+            node scripts/cad-articulated-shock.cjs "$RUNNER_TEMP/cad-evidence/$(basename "$design" .json)" "$design"
+          done
           node scripts/cad-motion-body.cjs "$RUNNER_TEMP/motion-body-inputs" "$RUNNER_TEMP/cad-evidence/motion-body"
           node scripts/cad-motion-body.cjs "$RUNNER_TEMP/motion-reframe-inputs" "$RUNNER_TEMP/cad-evidence/motion-reframe"
       - name: Regenerate and independently render complete package alternatives

@@ -20,8 +20,8 @@
    for(let i=0;i<policy.phaseTrials;i++){const outputPhase=period*i/policy.phaseTrials,trial=Tooth.stageTrial(gear,gear,[[0,-dy],[0,0]],0,outputPhase,1,-1,{frames:policy.phaseFrames,spanDegrees:period});if(!trial.overlapFrames){best={inputPhaseDegrees:0,outputPhaseDegrees:outputPhase,periodDegrees:period,trial,model:'sampled nominal tooth polygons'};break;}}
    phaseMemo.set(dy,best);return best;
  }
- function context(c,target){
-   const validation=C.validateAssembly(c.placements),drive=c.placements.find(p=>p.id==='drive-shaft'),swept=SS.envelopes(c.placements,c.kinematics,c.pairs,c.summary.motion).filter(q=>q.group!=='fixed'),d=target.dimensions,
+ function context(c,target,sourceAware=false){
+   const validation=C.validateAssembly(c.placements),drive=c.placements.find(p=>p.id==='drive-shaft'),swept=SS.envelopes(c.placements,c.kinematics,c.pairs,c.summary.motion,sourceAware).filter(q=>q.group!=='fixed'),d=target.dimensions,
    limits={min:[0,0,-d.widthStuds/2],max:[d.lengthStuds,d.heightStuds,d.widthStuds/2]},other=c.summary.remainingZones.filter(q=>!['rear-drive','transmission'].includes(q.id)&&q.status!=='withheld'),memo=new Map();
    const clear=b=>{const k=JSON.stringify(b);if(!memo.has(k))memo.set(k,b.min.every((n,i)=>n>=limits.min[i]-E&&b.max[i]<=limits.max[i]+E)&&(!target.grid||Pack.hullBox(target,b).inside)&&!other.some(q=>hit(q.box,b))&&swept.every(q=>gap(q.box,b)>=policy.minimumSweptGapStuds-E));return memo.get(k);};
    return {c,target,validation,drive,swept,clear};
@@ -51,13 +51,13 @@
    const out=[];for(const d of axleDefs)for(let x=Math.ceil((high+g-d.length/2)*2-E)/2;x<=low-g+d.length/2+E;x+=.5)out.push(mk(id,d.id,[x,y,z]));
    return out.sort((a,b)=>P.byId[a.part].length-P.byId[b.part].length||Math.abs(a.position[0]-prefer)-Math.abs(b.position[0]-prefer)||a.position[0]-b.position[0]);
  }
- function audit(ctx,raw,frame,gearX,inputY,tooth){
+ function audit(ctx,raw,frame,gearX,inputY,tooth,stations=null){
    const v=C.validateAssembly(raw),main='drive-shaft',input='train-input-shaft',mainGear='train-main-gear',inputGear='train-input-gear',parentKeys=new Set(ctx.validation.mates.map(key)),originalIds=new Set(ctx.c.placements.map(p=>p.id)),by=new Map(raw.map(p=>[p.id,C.place(p)]));
    if(!v.ok||v.components.length!==1||!ctx.validation.mates.every(m=>v.mates.some(q=>key(q)===key(m))))return null;
    const groups=[[main,'drive-low-stop','drive-high-stop',mainGear,mainGear+'-low',mainGear+'-high'],[input,'train-input-low','train-input-high',inputGear,inputGear+'-low',inputGear+'-high']],float=new Map(groups.flatMap((ids,i)=>ids.map(id=>[id,{i,amount:id===mainGear||id===inputGear?2*g:g}])));
    for(const [i,ids] of groups.entries()){
      const mates=v.mates.filter(m=>m.shaft===ids[0]),roundM=mates.filter(m=>m.type==='free-rotation'),keyed=mates.filter(m=>m.type==='keyed');
-     if(mates.length!==7||roundM.length!==2||keyed.length!==5||!ids.slice(1).every(id=>keyed.some(m=>m.host===id))||i===1&&!roundM.every(m=>m.host===frame.id))return null;
+     if(mates.length!==7||roundM.length!==2||keyed.length!==5||!ids.slice(1).every(id=>keyed.some(m=>m.host===id))||i===1&&!roundM.every(m=>stations?stations.some(q=>m.host===q.id&&m.port===q.port):m.host===frame.id))return null;
      const p=by.get(ids[0]),ends=[p.position[0]-p.def.length/2,p.position[0]+p.def.length/2];
      // Complete hub bore remains covered at all relative float extremes,
      // including round bearings and each independently moving gear.
@@ -66,9 +66,16 @@
    }
    const mesh=v.mates.filter(m=>m.type==='gear-pitch'&&!parentKeys.has(key(m)));if(mesh.length!==1||mesh[0].ratio!==1||![mesh[0].shaft,mesh[0].host].includes(mainGear)||![mesh[0].shaft,mesh[0].host].includes(inputGear))return null;
    const pins=raw.filter(p=>p.id.startsWith('train-pin-')),anchorHosts=new Set(),anchors=[];
-   for(const p of pins){const mates=v.mates.filter(m=>m.shaft===p.id);if(mates.length!==2||mates.some(m=>m.type!=='pin-joint'||!m.friction))return null;
-     for(const m of mates){if(originalIds.has(m.host)){if(!fixed(ctx.c,m.host))return null;anchorHosts.add(m.host);anchors.push({pin:p.id,host:m.host,port:m.port});}else if(m.host!==frame.id&&!m.host.startsWith('train-riser-'))return null;}}
-   if(anchors.length!==4||anchorHosts.size<2||new Set(anchors.map(q=>by.get(q.pin).position[2])).size!==2)return null;
+   for(const p of pins){const mates=v.mates.filter(m=>m.shaft===p.id);if(mates.length!==2||mates.some(m=>m.type!=='pin-joint'||!m.friction)||stations&&mates.filter(m=>originalIds.has(m.host)).length!==1)return null;
+     for(const m of mates){if(originalIds.has(m.host)){if(!fixed(ctx.c,m.host))return null;anchorHosts.add(m.host);anchors.push({pin:p.id,host:m.host,port:m.port});}else if(stations?!stations.some(q=>q.id===m.host):m.host!==frame.id&&!m.host.startsWith('train-riser-'))return null;}}
+   if(anchors.length!==4||new Set(anchors.map(q=>key([q.host,q.port]))).size!==4)return null;
+   if(stations){
+     if(stations.length!==2||stations.some(q=>pins.filter(p=>v.mates.some(m=>m.shaft===p.id&&m.host===q.id)).length!==2||!v.mates.some(m=>m.shaft===input&&m.host===q.id&&m.port===q.port&&m.type==='free-rotation')||!same(by.get(q.id).ports[q.port]?.center,q.centre)))return null;
+     // Two distinct bearings may attach to one rigid parent frame only if
+     // it has two independent pre-existing seated friction-pin connections.
+     if(anchorHosts.size===1){const id=[...anchorHosts][0],old=ctx.validation.mates.filter(m=>m.host===id&&m.type==='pin-joint'&&m.friction&&ctx.validation.mates.some(q=>q.shaft===m.shaft&&q.host!==id&&q.type==='pin-joint'&&q.friction&&fixed(ctx.c,q.host)));
+       if(by.get(id).def.kind!=='frame'||new Set(old.map(m=>m.shaft)).size<2)return null;}
+   }else if(anchorHosts.size<2||new Set(anchors.map(q=>by.get(q.pin).position[2])).size!==2)return null;
    if(v.mates.some(m=>!parentKeys.has(key(m))&&!pins.some(p=>p.id===m.shaft)&&![main,input].includes(m.shaft)&&m.type!=='gear-pitch'))return null;
    // Audit all changed/added envelopes at both independent axial extremes.
    // Members of one fixed axle unit translate together; gear alone may
@@ -87,10 +94,10 @@
    }
    const alloc=allocation(ctx,allBoxes);if(!alloc)return null;
    const rear=ctx.c.summary.interfaces.find(q=>q.role==='rear-facing-output');if(rear?.side!=='high-x')return null;
-   const mp=by.get(main),ip=by.get(input),end=mp.position[0]+mp.def.length/2-g,rearKey=end-rear.stationaryExposedKeyRangeStuds[0],inputKey=frame.position[0]-3-1-2*g-(ip.position[0]-ip.def.length/2+g);
+   const mp=by.get(main),ip=by.get(input),end=mp.position[0]+mp.def.length/2-g,rearKey=end-rear.stationaryExposedKeyRangeStuds[0],inputLo=stations?stations[0].centre[0]:frame.position[0]-3,inputHi=stations?stations[1].centre[0]:frame.position[0]+3,inputKey=inputLo-1-2*g-(ip.position[0]-ip.def.length/2+g);
    if(rearKey<policy.minimumExposedKeyStuds-E||inputKey<policy.minimumExposedKeyStuds-E)return null;
    const sweptGap=Math.min(...allBoxes.flatMap(b=>ctx.swept.map(q=>gap(b,q.box))));
-   return {ok:true,placements:M.validate(raw),validation:v,summary:{gearPart:'4019',gearIds:[inputGear,mainGear],ratio:-1,inputTeeth:16,outputTeeth:16,centreDistanceStuds:2,gearCentreX:gearX,phase:tooth,minimumAxialFaceOverlapStuds:round(1-4*g),maximumIndependentGearShiftStuds:4*g,shaftFloatEachDirectionStuds:g,gearFloatRelativeToShaftEachDirectionStuds:g,inputShaftPart:ip.part,inputShaftLengthStuds:ip.def.length,inputBearingSpanStuds:6,mainShaftPart:mp.part,mainShaftLengthStuds:mp.def.length,mainBearingSpanStuds:ctx.c.summary.bearingSpanStuds,inputFrameId:frame.id,inputFrameAnchorPins:anchors,gearOverhangStuds:round(gearX-frame.position[0]-3),inputExposedKeyStuds:round(inputKey),rearExposedKeyStuds:round(rearKey),inputAxisCentre:[gearX,inputY,frame.position[2]],mainAxisCentre:[gearX,mp.position[1],mp.position[2]],sweptClearanceStuds:Math.floor(sweptGap*1e6)/1e6,priorMotionPreserved:true,nominalGearStageInstalled:true,inputToLongitudinalShaftCoupled:true,driveToWheelsVerified:false,engineCoupled:false,physicalFitCertified:false,targetEvidence:ctx.target.grid?'sampled-envelope':'dimensional-bench-envelope',...alloc}};
+   return {ok:true,placements:M.validate(raw),validation:v,summary:{gearPart:'4019',gearIds:[inputGear,mainGear],ratio:-1,inputTeeth:16,outputTeeth:16,centreDistanceStuds:2,gearCentreX:gearX,phase:tooth,minimumAxialFaceOverlapStuds:round(1-4*g),maximumIndependentGearShiftStuds:4*g,shaftFloatEachDirectionStuds:g,gearFloatRelativeToShaftEachDirectionStuds:g,inputShaftPart:ip.part,inputShaftLengthStuds:ip.def.length,inputBearingSpanStuds:inputHi-inputLo,mainShaftPart:mp.part,mainShaftLengthStuds:mp.def.length,mainBearingSpanStuds:ctx.c.summary.bearingSpanStuds,inputFrameId:stations?null:frame.id,inputFrameAnchorPins:anchors,...(stations?{inputBearings:stations,gearBetweenBearings:gearX>inputLo&&gearX<inputHi}:{}),gearOverhangStuds:round(Math.max(inputLo-gearX,gearX-inputHi,0)),inputExposedKeyStuds:round(inputKey),rearExposedKeyStuds:round(rearKey),inputAxisCentre:[gearX,inputY,ip.position[2]],mainAxisCentre:[gearX,mp.position[1],mp.position[2]],sweptClearanceStuds:Math.floor(sweptGap*1e6)/1e6,priorMotionPreserved:true,nominalGearStageInstalled:true,inputToLongitudinalShaftCoupled:true,driveToWheelsVerified:false,engineCoupled:false,physicalFitCertified:false,targetEvidence:ctx.target.grid?'sampled-envelope':'dimensional-bench-envelope',...alloc}};
  }
  function solve(c,target){
    if(!c?.placements?.length)return {ok:false,reason:'No accepted retained longitudinal shaft parent',attempts:0,frames:0};
@@ -120,6 +127,78 @@
    }}
    return {ok:false,reason:'No retained 16T pair and independently pinned input frame passed the complete envelope, mate, axial and motion checks',attempts,frames};
  }
+ // Co-design the input around vacant stationary ports on the actual
+ // source-sprung body, rather than force a prefabricated input frame.
+ const sourcePolicy=Object.freeze({maximumCandidates:240,maximumStationPairs:48,frontReachStuds:9,gearReachStuds:5.5});
+ function solveSource(c,target){
+   const counts={geometries:0,stations:0,stationPairs:0,clearGearStages:0,attempts:0},fail=reason=>({ok:false,reason,...counts,physicalFitCertified:false});
+   if(!c?.sourceDriveEvidence?.shaft||!c.placements?.length)return fail('No accepted source-body retained axle');
+   const parent={...c,summary:{...c.summary,...c.sourceDriveEvidence.shaft}},ctx=context(parent,target,true),drive=ctx.drive;
+   if(!drive||!ctx.validation.ok||drive.axis[0]!==1)return fail('Invalid retained axle parent');
+   const [,y,z]=drive.position,low=parent.summary.bearings[0].centre[0],end=drive.position[0]+P.byId[drive.part].length/2;
+   const found=D.shapedSupports(D.context(parent,target,true),{minX:low-sourcePolicy.frontReachStuds,maxX:low-1,axes:[[y-2,z],[y+2,z]]});
+   counts.geometries=found.geometries;counts.stations=found.stations.length;
+   const solid=parent.placements.filter(p=>p.id!==drive.id).flatMap(boxes),clearParts=ps=>{const bb=ps.flatMap(p=>boxes(p).map(b=>expand(b,p.part==='4019'?2*g:g)));return bb.every(b=>ctx.clear(b)&&!solid.some(q=>hit(b,q)));};
+   const plans=[];
+   for(const dy of [-2,2]){
+     const tooth=phase(dy);if(!tooth)continue;
+     const stations=found.stations.filter(a=>a[0].centre[1]===y+dy&&a[0].centre[2]===z);
+     for(const a of stations)for(const b of stations){const lo=a[0].centre[0],hi=b[0].centre[0];if(hi-lo<2)continue;
+       for(let gx=low-2.5;gx>=low-sourcePolicy.gearReachStuds-E;gx-=.5){
+         if(Math.min(Math.abs(gx-lo),Math.abs(gx-hi))<2.5-E||Math.max(lo-gx,gx-hi,0)>policy.maximumGearOverhangStuds)continue;
+         const gearParts=[mk('train-main-gear','4019',[gx,y,z]),mk('train-input-gear','4019',[gx,y+dy,z])];
+         for(const p of gearParts.slice())for(const [suffix,sign] of [['low',-1],['high',1]])gearParts.push(mk(p.id+'-'+suffix,'4265c',[gx+sign*.8,p.position[1],z]));
+         gearParts.push(mk('train-input-low','4265c',[lo-.8,y+dy,z]),mk('train-input-high','4265c',[hi+.8,y+dy,z]));
+         if(!clearParts(gearParts))continue;
+         const mains=axleOptions('drive-shaft',y,z,gx-1.05,end-g,drive.position[0]).filter(p=>Math.abs(p.position[0]+P.byId[p.part].length/2-end)<E);
+         const inputs=axleOptions('train-input-shaft',y+dy,z,Math.min(lo-1-2*g-policy.minimumExposedKeyStuds,gx-1.05),Math.max(hi+1.05,gx+1.05),(lo+hi)/2).filter(p=>clearParts([p]));
+         if(!mains.length||!inputs.length)continue;counts.clearGearStages++;
+         const pairs=a.flatMap(s=>b.map(t=>[s,t])).filter(([s,t])=>!s.anchors.some(q=>t.anchors.some(p=>same(q,p))));
+         if(!pairs.length)continue;counts.stationPairs++;plans.push({a,b,lo,hi,gx,dy,tooth,gearParts,mains,inputs,pairs});
+       }
+     }
+   }
+   // Prefer an input gear between supports, rather than a cantilevered
+   // shaft. Search distinct stations before equivalent bracket variants.
+   plans.sort((a,b)=>Number(!(a.gx>a.lo&&a.gx<a.hi))-Number(!(b.gx>b.lo&&b.gx<b.hi))||Math.abs(a.hi-a.lo-6)-Math.abs(b.hi-b.lo-6)||Math.abs(a.gx-(a.lo+a.hi)/2)-Math.abs(b.gx-(b.lo+b.hi)/2)||a.gx-b.gx);
+   const ranked=plans.slice(0,sourcePolicy.maximumStationPairs);
+   for(let rank=0;rank<Math.max(0,...ranked.map(q=>q.pairs.length));rank++)for(const plan of ranked){
+     const pair=plan.pairs[rank];if(!pair)continue;
+     const support=pair.flatMap((s,i)=>[{...s.beam,id:'train-bearing-'+i},...s.pins.map((p,j)=>({...p,id:'train-pin-'+i+'-'+j}))]),stations=pair.map((s,i)=>({id:'train-bearing-'+i,centre:s.centre,port:s.port}));
+     const sb=support.flatMap(boxes);if(plan.gearParts.flatMap(p=>boxes(p).map(b=>expand(b,p.part==='4019'?2*g:g))).some(b=>sb.some(q=>hit(b,q))))continue;
+     for(const main of plan.mains)for(const input of plan.inputs.slice(0,4)){
+       if(counts.attempts>=sourcePolicy.maximumCandidates)return fail('Bounded independent gear support trials exhausted');counts.attempts++;
+       const raw=parent.placements.map(p=>p.id===drive.id?main:p).concat(support,plan.gearParts,input),r=audit(ctx,raw,null,plan.gx,y+plan.dy,plan.tooth,stations);
+       if(r)return {...r,...counts};
+     }
+   }
+   return fail('No source-aware independently pinned 16T gear stage survived complete axial and motion checks');
+ }
+ // Re-plan only the shaft and two retained gear/collar units to expose
+ // the rear end for a new downstream mechanism. The independently pinned
+ // input bearings, input shaft, main bearings and all original body joints
+ // are immutable. Do not demand that unused axle material be preserved.
+ const outputPolicy=Object.freeze({maximumTrials:96,maximumShiftStuds:1.5});
+ function* sourceOutputAlternatives(drive,gear,target,minimumTip){
+   if(!drive?.sourceDriveEvidence?.shaft||!gear?.sourceGearEvidence?.gear||!Number.isFinite(minimumTip))return;
+   const c={...drive,summary:{...drive.summary,...drive.sourceDriveEvidence.shaft}},ctx=context(c,target,true),prior=gear.sourceGearEvidence.gear,main=gear.placements.find(p=>p.id==='drive-shaft');
+   if(!main||!prior.inputBearings||prior.inputBearings.length!==2)return;
+   const [,,z]=main.position,y=main.position[1],iy=prior.inputAxisCentre[1],lo=prior.inputBearings[0].centre[0],hi=prior.inputBearings[1].centre[0],bearing=c.summary.bearings[0].centre[0],before=C.validateAssembly(gear.placements),keys=new Set(before.mates.map(key)),gearIds=new Set(['train-main-gear','train-main-gear-low','train-main-gear-high','train-input-gear','train-input-gear-low','train-input-gear-high']);
+   if(!before.ok||before.components.length!==1||!phase(iy-y)||!same(phase(iy-y),prior.phase))return;
+   let attempts=0;
+   for(const shift of [0,.5,-.5,1,-1,1.5,-1.5]){
+     if(Math.abs(shift)>outputPolicy.maximumShiftStuds)continue;const gx=prior.gearCentreX+shift;
+     if(gx>bearing-2.5+E||gx<bearing-sourcePolicy.gearReachStuds-E||Math.min(Math.abs(gx-lo),Math.abs(gx-hi))<2.5-E||Math.max(lo-gx,gx-hi,0)>policy.maximumGearOverhangStuds)continue;
+     for(const opt of axleOptions('drive-shaft',y,z,gx-1.05,minimumTip-g,main.position[0])){
+       if(++attempts>outputPolicy.maximumTrials)return;
+       if(opt.position[0]+P.byId[opt.part].length/2<minimumTip-E||!boxes(opt).map(b=>expand(b,g)).every(ctx.clear))continue;
+       const raw=gear.placements.map(p=>p.id===main.id?opt:gearIds.has(p.id)?{...p,position:[round(p.position[0]+shift),...p.position.slice(1)]}:p),r=audit(ctx,raw,null,gx,iy,prior.phase,prior.inputBearings);
+       if(!r||r.validation.mates.length!==before.mates.length||r.validation.mates.some(m=>!keys.has(key(m)))||r.summary.transmissionReallocated!==null)continue;
+       const changedPartIds=raw.filter((p,i)=>!same(p,gear.placements[i])).map(p=>p.id);
+       yield {...r,outputReplan:{beforeGearCentreX:prior.gearCentreX,afterGearCentreX:gx,gearShiftStuds:shift,beforeMainShaft:{part:main.part,position:main.position},afterMainShaft:{part:opt.part,position:opt.position},changedPartIds,allPriorMatesRetained:true,attempts}};
+     }
+   }
+ }
  function generate(parent){
    const target=parent.parent.mechanical.study.target,candidates=parent.candidates.map(p=>{
      const id='gear-transmission-'+p.summary.packageId,label=p.label+' · retained 1:1 gear stage';let r;try{r=solve(p,target);}catch(e){r={ok:false,reason:'Gear-stage audit failed: '+e.message,attempts:0,frames:0};}
@@ -139,5 +218,5 @@
    const first=new Set(['train-input-shaft','train-input-low','train-input-high','train-input-gear','train-input-gear-low','train-input-gear-high']),second=new Set(['drive-shaft','drive-low-stop','drive-high-stop','train-main-gear','train-main-gear-low','train-main-gear-high']);
    return raw.map(p=>{if(!first.has(p.id)&&!second.has(p.id))return p;const a=(first.has(p.id)?input:c.summary.phase.outputPhaseDegrees-input)*Math.PI/180;return {...p,along:[0,-Math.sin(a),Math.cos(a)]};});
  }
- return Object.freeze({generate,exportStudy,solve,pose,policy,scope});
+ return Object.freeze({generate,exportStudy,solve,solveSource,sourceOutputAlternatives,pose,policy,sourcePolicy,outputPolicy,scope});
 });
