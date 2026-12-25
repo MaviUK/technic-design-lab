@@ -1592,3 +1592,18 @@ The earlier fixed-pinion studies expose an important packaging conflict: articul
 The bounded rigid-envelope solver screens a continuous ±20° carrier interval, excluding only verified coaxial bore mates; 97 sampled nominal tooth profiles across two tooth pitches have no detected overlap. The 2L pivot-to-wheel spacing gives ±0.684L nominal vertical travel. A conservative mirrored-width prerequisite is 30.75L before additional lateral space for a differential and mounting; the car report explicitly withholds narrower targets instead of including an unintegrated assembly in the inventory. The independent CAD pipeline includes the neutral 35-piece fixture, nine cameras, parts CSV and source-derived per-part OBJ bounds. Earlier vehicle families and Mustang regression paths are unchanged.
 
 Scope: separate research assembly, not a complete rear axle or validated suspension. No attached spring, differential, independently bounded axial float, real tooth mesh, loads, assembly access, physical certification or purchasing. Next engineering step: source geometry/axial restraint checks and a more compact paired carrier architecture constrained by the wheel targets and differential.
+
+### v1.61 — Compact paired carrier and differential-first packaging alternatives
+
+The single large geared swing carrier is preserved. The new separate wheel-pair architecture replaces both rigid moving frame stacks with half-thick 5L bearing plates, half-thick cross links and four keyed, retained tie axles per side. Each pair of compact carriers is connected by two stationary transverse cradle beams pinned to the four stationary input supports. Each original assembly has 108 explicitly mapped placements (including the two tyres and rims); independent nominal rigid carrier rotations retain ±20° on both sides with 2L centre distance and ±0.684L wheel-centre vertical travel.
+
+The generator creates three bay lengths (1L, 3L and 5L) for each of the 56mm and 81.6mm wheel packages. Neutral connections, both continuously bounded motion intervals and an empty 5L × 5L central bay plus longitudinal entry corridor are independently screened. The central reservation is also checked against transformed, pinned native LDraw part bounding boxes; all moving source-bound lateral intervals are disjoint from the reservation throughout rotation. This is a conservative geometric reservation, not an installed differential or a general source-body collision proof.
+
+| Tyre diameter | 1L bay width | 3L bay width | 5L bay width |
+| --- | ---: | ---: | ---: |
+| 56 mm | 25L | 27L | 29L |
+| 81.6 mm | 25.75L | 27.75L | 29.75L |
+
+The photo report tests the selected vehicle's actual dimensional wheel package and proposed wheel-centre track against every alternative; width, track (maximum 0.5L error), and default provisional 3L bay width must all pass even for a packaging-only candidate. No research parts are added to the vehicle or its inventory. A narrow vehicle may reject every candidate, as intended. Independent CAD fixtures for both wheel sizes (3L bay) use the usual nine-angle, CSV, and per-part object bounds acceptance. Licensed rear-drive research geometry is also uploaded separately by the pinned-library job to make source-part analysis available sooner without bypassing the full release checks.
+
+The paired cradle is not yet a functioning axle: no differential, springs, complete vehicle integration, source running-clearance, coupled independent axial float, physical torque test or assembly sequence has been certified. Purchasing remains disabled. Next: measure the actual differential component geometry and interfaces, replace the provisional reserved volume with a source-based fit test and develop a properly coupled input/output mechanism.

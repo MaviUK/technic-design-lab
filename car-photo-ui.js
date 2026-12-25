@@ -824,6 +824,22 @@
        }else d.append(el('p','Study withheld: '+a.reason,'note'));
        report.append(d);
      }
+     if(root.TechnicPairedSwing){
+       const d=el('details');d.append(el('summary','Paired compact geared carriers · v1.61'));
+       const wheel=concept.wheelProposal,track=wheel?.centres?.length===4?Math.max(...wheel.centres.map(c=>c[2]))-Math.min(...wheel.centres.map(c=>c[2])):null;
+       const alternatives=root.TechnicPairedSwing.search({wheelDiameterMm:wheel?.diameterMm,widthStuds:vehicleTarget.dimensions.widthStuds,wheelCentreTrackStuds:track});
+       d.append(el('p','Two independently articulating coaxial gear carriers on a pinned cradle. Each side has four keyed cage ties, two input carrier bearings and two wheel-axle bearings; separate common stationary input support. The central bay is reserved, not a differential.'));
+       if(alternatives.status==='unavailable')d.append(el('p','Available only for the mapped 56 and 81.6 mm wheel packages with known target track.','note'));
+       else {
+         for(const candidate of alternatives.candidates){const s=candidate.summary,f=candidate.fit;
+           if(!candidate.placements.length){d.append(el('p','Mechanism withheld: '+f.reasons.join('; '),'note'));continue;}
+           d.append(el('p',s.centralBayStuds[2]+'L central bay · '+s.widthStuds+'L total width · '+s.wheelCentreTrackStuds+'L track · '+(f.status==='packaging-only'?'packaging option only':f.reasons.join('; '))+'.','note'));
+           const btn=el('button','Download '+s.centralBayStuds[2]+'L-bay paired CAD research study');btn.type='button';btn.onclick=()=>root.download('paired-geared-carriers-'+s.wheelDiameterMm+'-'+s.shift+'.json',JSON.stringify(candidate,null,2),'application/json');d.append(btn);
+         }
+         d.append(el('p',(alternatives.selected===null?'No matching track, width and provisional bay; vehicle model unchanged.':'Matched a width/track option only; vehicle model unchanged.')+' For each retained research assembly: 108 mapped parts, continuous nominal ±20° travel per side, source-bounds empty central volume. No actual differential, spring, tested axial float, assembly sequence, complete chassis integration or physical certification.','note'));
+       }
+       report.append(d);
+     }
      const detail=el('details');detail.append(el('summary','Generative design engine · nine-angle visual review (v0.93)'),el('p','Each actual assembly is rendered in nine shared, fixed cameras. Compare nominal part envelopes and source silhouettes — not photorealistic LEGO renders. The original v0.92/v0.94 exploratory bodies do not contain mounted wheels. The separate v0.95 mounted studies contain actual stationary wheels; The v0.96 and v0.97 studies add nominal parallel steering, viewed here in neutral. The v0.98 rear-arm and v0.99 combined candidates demonstrate nominal unsprung articulation; separate shock fit candidates are withheld unless both real mounts and continuous motion pass. No drivetrain motion is established. These are the original unrecovered reference-mask scores; the optimisation report uses separately weighted recovered silhouettes.','note'));
      for(const c of study.summary.candidates)detail.append(el('p',c.label+' — '+c.parts+' parts; '+c.scoredViews+' / 9 scored views; mean silhouette IoU '+(c.meanIoUPercent==null?'unavailable':c.meanIoUPercent+'%')+'; common-view mean '+(c.commonMeanIoUPercent==null?'unavailable':c.commonMeanIoUPercent+'%')+'.','note'));
      const label=el('label','Compare assembly'),select=el('select'),gallery=el('div',null,'car-nine-view-grid'),feedback=el('p',null,'note');
