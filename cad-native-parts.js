@@ -2,6 +2,41 @@
 (function(root){const data={
   "release": "2026-11",
   "parts": {
+    "55013": {
+      "modelId": "55013",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native +X stop faces local -Z, centred source origin; usable keyed shaft local -78 to +79.5 LDU",
+      "source": "https://library.ldraw.org/parts/10160",
+      "sourceRootSha256": "33df6317275cd8d01e333ff9d727f8741d7f59fe877d0098b8f688edda8d8ee6",
+      "sourceBundleSha256": "d5019edfbfadad0c4141add5982a1bdd747e1f2d6bf671a5c244a0ae07d0cb56",
+      "boundsLdu": {
+        "center": [
+          0.25,
+          0,
+          0
+        ],
+        "size": [
+          159.5,
+          16,
+          16
+        ]
+      }
+    },
     "6629": {
       "modelId": "6629",
       "matrix": [

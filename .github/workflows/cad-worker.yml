@@ -56,6 +56,7 @@ jobs:
           node car-differential-axial-search.test.cjs
           node car-differential-pinion.test.cjs
           node car-differential-shifted-search.test.cjs
+          node car-differential-input.test.cjs
           node cad-fixed-frame.test.cjs
           node cad-repair-loop.test.cjs
           node cad-feature-feedback.test.cjs
@@ -167,6 +168,7 @@ jobs:
           node scripts/cad-differential-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify
           node scripts/cad-differential-pinion.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify
           node scripts/cad-differential-offset.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify
+          node scripts/cad-differential-input-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify --require-bush
           node scripts/cad-differential-pinion-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/pinion-coupon"
           node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-interface-56" 56
           node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-interface-81" 81.6
@@ -174,6 +176,8 @@ jobs:
           node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-retained-81" 81.6 searched
           node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-shifted-56" 56 shifted
           node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-shifted-81" 81.6 shifted
+          node scripts/cad-supported-pinion-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/pinion-supported-56" 56
+          node scripts/cad-supported-pinion-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/pinion-supported-81" 81.6
       - name: Render nine angles, four nominal steps, CSV and OBJ
         if: matrix.suite == 'feedback'
         shell: bash
@@ -233,6 +237,7 @@ jobs:
           node scripts/cad-differential-source.cjs "$RUNNER_TEMP/rear-joint-source" --verify
           node scripts/cad-differential-pinion.cjs "$RUNNER_TEMP/rear-joint-source" --verify
           node scripts/cad-differential-offset.cjs "$RUNNER_TEMP/rear-joint-source" --verify
+          node scripts/cad-differential-input-source.cjs "$RUNNER_TEMP/rear-joint-source" --verify --require-bush
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pinned-rear-drive-research-source
