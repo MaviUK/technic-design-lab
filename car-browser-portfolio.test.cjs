@@ -91,7 +91,7 @@ const featureStage=messages.find(m=>m.type==='feature-result')?.result;assert(fe
 if(r.hullRefinement.status!=='refined-estimate')assert.equal(r.refinedLane.status,'withheld');
 for(const c of r.candidates.filter(c=>c.comparison?.status==='local-refined-hull-alternative')){assert(r.refinedLane.accepted.includes(c.design.id));assert(c.comparison.mechanicalGate.ok&&c.comparison.archGate.ok&&c.comparison.continuityGate.ok&&c.comparison.accessGate.ok);assert(c.design.id.startsWith('refined-')&&c.design.hullHypothesis.fieldHash===r.refinedLane.fieldHash);}
 const visualStage=messages.find(m=>m.type==='visual-result')?.result,accessCompetition=r.accessCompetition,accessAPI=require('./car-portfolio-access'),rigid=require('./scripts/cad-rigid-sequence.cjs');
-assert(visualStage);assert(!visualStage.accessCompetition);assert.deepEqual(r.candidates,visualStage.candidates);
+assert(visualStage);assert(visualStage.motionCompetition&&visualStage.motionCompetition.physicalFitCertified===false&&visualStage.motionCompetition.independentCADAccepted===false);for(const id of visualStage.motionCompetition.accepted){const d=visualStage.candidates.find(c=>c.design.id===id).design;assert(d.motionEvidence&&d.motionEvidence.physicalFitCertified===false&&d.motionEvidence.addedModules>0);}assert(!visualStage.accessCompetition);assert.deepEqual(r.candidates,visualStage.candidates);
 assert.equal(accessCompetition.schema,accessAPI.schema);assert.equal(accessCompetition.independentCADAccepted,false);assert.equal(accessCompetition.physicalFitCertified,false);
 assert.equal(accessCompetition.status,'completed',accessCompetition.reason);
 assert(accessCompetition.candidates.length>=2&&accessCompetition.candidates.length<=accessAPI.policy.maxCandidates);
