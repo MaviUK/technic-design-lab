@@ -83,7 +83,41 @@ function prepare(prepared,plan){
   });
   return {specHash,regions,physicalFitCertified:false,scope};
  }
- return {specHash,landmarks:lm,manifest,assess,policy,scope};
+ // Lift missing measured outline pixels back onto the independent maximal
+ // hull. These are desired support vicinities, not recovered 3D points.
+ // End-only depth is withheld except on its canonical terminal hull quarter.
+ function supportDemand(target,actual,ids){
+  if(!target?.grid||target.frontEnd!==frontEnd||!['lengthStuds','widthStuds','heightStuds'].every(k=>target.dimensions?.[k]===prepared.target.dimensions[k])||!Array.isArray(actual)||actual.length!==prepared.frames.length||!Array.isArray(ids)||ids.length>policy.focusLimit||new Set(ids).size!==ids.length)throw Error('Invalid support demand target.');
+  const g=target.grid;if(!Array.isArray(g.n)||g.n.length!==3||g.n.some(n=>!Number.isInteger(n)||n<1)||!Array.isArray(g.lo)||g.lo.length!==3||g.lo.some(n=>!Number.isInteger(n))||!(g.cells instanceof Uint8Array)||g.cells.length!==g.n.reduce((a,b)=>a*b,1)||g.cells.length>2000000)throw Error('Invalid support demand hull.');
+  const [nx,ny,nz]=g.n,at=(x,y,z)=>x>=0&&x<nx&&y>=0&&y<ny&&z>=0&&z<nz&&g.cells[(x*ny+y)*nz+z],dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
+  const active=ids.map(id=>{const e=entries.find(q=>q.id===id);if(!e)throw Error('Unknown support region.');return {id,views:e.masks.filter(m=>actual[m.i]&&!actual[m.i].clipped&&actual[m.i].mask?.length===W*H),bins:new Map()};});
+  for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)for(let z=0;z<nz;z++){
+   if(!at(x,y,z))continue;
+   const p=[x+g.lo[0]+.5,y+g.lo[1]+.5,z+g.lo[2]+.5].map(v=>v*.5);
+   if(p[2]<=0||p[1]<.5||at(x+1,y,z)&&at(x-1,y,z)&&at(x,y+1,z)&&at(x,y,z+1))continue;
+   const canonical=frontEnd==='left'?p[0]:L-p[0],pixel=prepared.frames.map(f=>{const px=Math.floor(f.ox+dot(p,f.u)*f.scale),py=Math.floor(f.oy-dot(p,f.v)*f.scale);return px>=0&&px<W&&py>=0&&py<H?py*W+px:-1;});
+   for(const e of active){
+    const hits=e.views.filter(m=>{const j=pixel[m.i];return j>=0&&m.mask[j]&&m.reference[j]&&!actual[m.i].mask[j]&&(m.view!=='front'||canonical<=L*.25)&&(m.view!=='rear'||canonical>=L*.75);});
+    if(!hits.length)continue;
+    // 2-stud cells preserve separation; prefer the actual outer side of
+    // the symmetric estimate and corroborating missing projections.
+    const key=p.map(v=>Math.floor(v/2)).join(','),point={position:p,views:hits.map(m=>m.view),strength:hits.length},old=e.bins.get(key);
+    if(!old||point.strength>old.strength||point.strength===old.strength&&p[2]>old.position[2])e.bins.set(key,point);
+   }
+  }
+  const regions=active.map(e=>{
+   const all=[...e.bins.values()].sort((a,b)=>b.strength-a.strength||b.position[2]-a.position[2]||a.position[0]-b.position[0]||b.position[1]-a.position[1]),chosen=[];
+   // Spatially spread station hypotheses rather than sample one huge void.
+   while(all.length&&chosen.length<5){
+    const distance=q=>chosen.length?Math.min(...chosen.map(p=>Math.hypot(...q.position.map((v,i)=>v-p.position[i])))):0;
+    all.sort((a,b)=>(b.strength+.2*distance(b))-(a.strength+.2*distance(a))||b.position[2]-a.position[2]||a.position[0]-b.position[0]);
+    chosen.push(all.shift());
+   }
+   return {id:e.id,status:chosen.length?'estimated-support-demand':'withheld',reason:chosen.length?null:'No missing source-supported hull-boundary samples.',binCount:e.bins.size,stations:chosen.map((q,i)=>({...q,id:e.id+'-'+i,feature:e.id}))};
+  });
+  return {schema:'technic-support-demand-v1',specHash,regions,stations:regions.flatMap(r=>r.stations),physicalFitCertified:false};
+ }
+ return {specHash,landmarks:lm,manifest,assess,supportDemand,policy,scope};
 }
 function focus(summary){
  return summary.regions.filter(r=>r.status==='measured-outline-region'&&r.targetPixels>=policy.minimumPixels).map(r=>({id:r.id,priority:round((r.missingPixels+r.excessPixels)/r.targetPixels),iouPercent:r.iouPercent})).sort((a,b)=>b.priority-a.priority||a.iouPercent-b.iouPercent||a.id.localeCompare(b.id)).slice(0,policy.focusLimit);

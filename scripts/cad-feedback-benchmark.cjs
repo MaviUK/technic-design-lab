@@ -108,6 +108,30 @@ function run(input,out){
   assert(topologyReport.finalIoUPercent>=topologyReport.initialIoUPercent);
   fs.writeFileSync(path.join(dest,'topology-repair.json'),JSON.stringify(topologyReport,null,2)+'\n');
   console.log(JSON.stringify({type,phase:'topology-repair',preferredId:topologyChoice.preferredId,improved:topologyChoice.improved,search:topology.stats.topologies,proposals:topologyReport.proposals,initialIoUPercent:topologyReport.initialIoUPercent,finalIoUPercent:topologyReport.finalIoUPercent,candidates:topologyChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,featureGain:c.featureGain,nominalFeatureGain:c.nominalFeatureGain,status:c.status,reason:c.reason}))}));
+
+  // Independent support-first designs. Rebuild the high-level body support
+  // graph from the same original wheel package before selecting any skins.
+  if(topologyChoice.improved)parent=topology.designs.find(d=>d.id===topologyChoice.preferredId);
+  const supportGuide=F.verifiedGuide(ref,parent,path.join(dest,parent.id),features),planned=ME.cadRevisions(study,id,parent,supportGuide,5,part=>!!require('../cad-native-parts').parts[part]);
+  assert.deepEqual(supportGuide.featureSummary,winner.features.actual);
+  assert(planned.designs.length<=planned.policy.maxDesigns&&planned.designs.every(d=>B.audit(d.placements).complete&&d.revisionKind.startsWith('support-first-')));
+  const P=require('../parts'),isSkin=id=>['panel','curved-panel'].includes(P.byId[id]?.kind);
+  for(const attempt of planned.stats.attempts){
+   assert(attempt.supportSteps.every(s=>s.after>s.before));
+   assert(attempt.skeleton.allocatedNearby<=attempt.skeleton.near&&attempt.skeleton.near<=attempt.skeleton.eligible);
+   const contacts=attempt.skeleton.allocations.flatMap(a=>a.hosts);assert.equal(new Set(contacts).size,contacts.length);
+  }
+  for(const d of planned.designs){
+   const a=planned.stats.attempts.find(x=>'support-first-'+x.variant===d.revisionKind),n=a.skeletonModules.length;
+   assert.deepEqual(d.bodyModules.slice(0,n).map(m=>m.id),a.skeletonModules);
+   assert(d.bodyModules.slice(0,n).every(m=>m.added.every(p=>!isSkin(p.part))));
+   assert(d.bodyModules.slice(n).every(m=>m.added.every(p=>p.part==='2780'||isSkin(p.part))));
+  }
+  const supportResults=planned.designs.map(d=>render(d,features)),supportChoice=F.chooseFeatureRevision(ref,designs[0],parent,winner,planned.designs,supportResults,features),supportWinner=supportChoice.improved?supportResults.find(r=>r.id===supportChoice.preferredId):winner;
+  const supportReport={schema:'technic-cad-support-skeleton-v1',parentId:parent.id,planner:planned.stats,comparison:supportChoice,initialIoUPercent:winner.actual.weightedIoUPercent,finalIoUPercent:supportWinner.actual.weightedIoUPercent,physicalFitCertified:false};
+  assert(supportReport.finalIoUPercent>=supportReport.initialIoUPercent);
+  fs.writeFileSync(path.join(dest,'support-skeleton.json'),JSON.stringify(supportReport,null,2)+'\n');
+  console.log(JSON.stringify({type,phase:'support-skeleton',preferredId:supportChoice.preferredId,improved:supportChoice.improved,bare:planned.stats.bare,incumbent:planned.stats.incumbent,attempts:planned.stats.attempts.map(a=>({variant:a.variant,start:a.start.score,skeleton:a.skeleton.score,near:a.skeleton.near,supportSteps:a.supportSteps.length,panelSteps:a.panelSteps.length,predicted:a.predictedIoUPercent,reason:a.reason})),initialIoUPercent:supportReport.initialIoUPercent,finalIoUPercent:supportReport.finalIoUPercent,candidates:supportChoice.candidates.map(c=>({id:c.id,parts:c.parts,actual:c.actual.weightedIoUPercent,featureGain:c.featureGain,status:c.status,reason:c.reason}))}));
  }
 }
 if(require.main===module){const [mode,input,out]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out);else throw Error('Usage: cad-feedback-benchmark.cjs prepare <inputs> | run <inputs> <evidence>');}

@@ -260,7 +260,7 @@
    if(parent.frontEnd!==ctx.target.frontEnd||parent.ground!==0||!Array.isArray(parent.bodyModules)||parent.bodyModules.length!==parent.moduleCount||parent.physicalFitCertified!==false)throw Error('Invalid CAD revision parent.');
    const original=Body.verifyMounted(ctx.target,ctx.base,{placements:parent.placements,modules:parent.bodyModules},ctx.verify);
    if(Body.hullScore(original.review)!==parent.hullScore||original.review.outsideHullVoxels!==0)throw Error('CAD parent hull audit changed.');
-   const repaired=Body.reviseMounted(ctx.target,ctx.reserved,ctx.base,ctx.verify,{placements:original.placements,modules:parent.bodyModules},advisor,roundIndex,canUse);
+   const source={placements:original.placements,modules:parent.bodyModules},repaired=roundIndex===5?Body.planMounted(ctx.target,ctx.reserved,ctx.base,ctx.verify,source,advisor,canUse):Body.reviseMounted(ctx.target,ctx.reserved,ctx.base,ctx.verify,source,advisor,roundIndex,canUse);
    return {designs:repaired.candidates.map((q,i)=>({id:'revision-'+roundIndex+'-'+i,parentId:parent.id,revisionKind:q.kind,removedModules:q.removedModules,replacementModules:q.replacementModules,frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),bodyPartIds:[...new Set(q.modules.map(m=>m.partId))].sort(),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,...(q.predictedFeatureIoUPercent!==undefined?{predictedFeatureIoUPercent:q.predictedFeatureIoUPercent}:{}),physicalFitCertified:false})),stats:repaired.stats,policy:repaired.policy};
  }
  function alternateMounted(mechanical,source,config){

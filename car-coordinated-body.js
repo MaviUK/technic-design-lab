@@ -99,7 +99,7 @@
        const key=pairKey(j,delta),center=mul(add(a.center,b.center),.5),region=Math.min(2,Math.max(0,Math.floor(center[0]/target.dimensions.lengthStuds*3)));
        for(const sign of j===2?[1]:[1,-1]){
          const pair={hosts:[a,b,ma,mb],direction:mul(AXES[j],sign),key,center,region,delta};
-         if(templates.has(key))pairs.push({...pair,kind:'offset-mirror'});
+         if(delta.filter(Boolean).length===2&&templates.has(key))pairs.push({...pair,kind:'offset-mirror'});
          pairs.push({...pair,kind:'carrier'});
        }
      }
@@ -270,14 +270,15 @@
  }
  // Reuse exactly the same nominal proposal generator for the baseline
  // search and independent visual optimisation; the default order is unchanged.
- function proposer(target,sample,clear,stats,{prefix='body-',maxProposals=policy.maxProposalsPerStep,canUse=()=>true,templates=cachedTemplates,topology=false}={}){
+ function proposer(target,sample,clear,stats,{prefix='body-',maxProposals=policy.maxProposalsPerStep,canUse=()=>true,templates=cachedTemplates,topology=false,mixedTopology=false,panelOnly=false}={}){
    let counter=0;const choicesCache=new Map();
-   return function proposalPool(current,mode,avoid=new Set(),feedback=null){
-     const regionCoverage=sample.coverage(current.coverage),pairs=topology?topologyPairs(current.placed,current.audit.validation,target,templates):anchorPairs(current.placed,current.audit.validation,target,templates);
+   return function proposalPool(current,mode,avoid=new Set(),feedback=null,stationBias=null){
+     const regionCoverage=sample.coverage(current.coverage),pairs=mixedTopology?[...anchorPairs(current.placed,current.audit.validation,target,templates),...topologyPairs(current.placed,current.audit.validation,target,templates)]:topology?topologyPairs(current.placed,current.audit.validation,target,templates):anchorPairs(current.placed,current.audit.validation,target,templates);
      // Spread the bounded search over real attachable regions and directions,
      // favoring uncovered thirds and new, higher/outboard hosts.
      const groups=[[],[],[]];
      for(const p of pairs){
+       if(panelOnly&&['outrigger','carrier'].includes(p.kind))continue;
        const key=p.key+'|'+p.kind+'|'+mode.id;
        if(!choicesCache.has(key)){
          if(p.kind==='carrier')choicesCache.set(key,carrierChoices(p));
@@ -286,7 +287,7 @@
            const list=(templates.get(p.key)||[]).filter(t=>(p.kind!=='bridge'||t.sym)&&canUse(t.part));
            // First try compact geometries across every family, not a large
            // panel at every anchor while short fitting parts remain untried.
-           const types=topology||templates===cachedCadTemplates?[...mode.types.slice(0,2),'angled-beam',...mode.types.slice(2)]:mode.types;
+           const types=mixedTopology||topology||templates===cachedCadTemplates?[...mode.types.slice(0,2),'angled-beam',...mode.types.slice(2)]:mode.types;
            const byFamily=types.map(kind=>list.filter(t=>t.kind===kind).sort((a,b)=>a.extent.reduce((n,v)=>n*v,1)-b.extent.reduce((n,v)=>n*v,1)||a.part.localeCompare(b.part)));
            const merged=[];for(let i=0;i<Math.max(0,...byFamily.map(g=>g.length));i++)for(const group of byFamily)if(group[i])merged.push(group[i]);
            choicesCache.set(key,merged);
@@ -302,7 +303,7 @@
          const p=entry.p,key=p.kind+'|'+p.direction.join(',')+(topology?'|'+p.delta.filter(Boolean).length:'');if(!strata.has(key))strata.set(key,[]);strata.get(key).push(entry);
        }
        const lists=[...strata.values()].map(g=>{
-         g.sort((a,b)=>Number(b.p.hosts.some(h=>h.owner.startsWith('body-')))-Number(a.p.hosts.some(h=>h.owner.startsWith('body-')))||((b.p.center[1]+Math.abs(b.p.center[2]))-(a.p.center[1]+Math.abs(a.p.center[2])))||Math.abs(a.p.center[0]-target.dimensions.lengthStuds*(a.p.region+.5)/3)-Math.abs(b.p.center[0]-target.dimensions.lengthStuds*(b.p.region+.5)/3)||Math.abs((a.p.gap||4)-4)-Math.abs((b.p.gap||4)-4));
+         g.sort((a,b)=>(stationBias?stationBias(b.p.center)-stationBias(a.p.center):0)||Number(b.p.hosts.some(h=>h.owner.startsWith('body-')))-Number(a.p.hosts.some(h=>h.owner.startsWith('body-')))||((b.p.center[1]+Math.abs(b.p.center[2]))-(a.p.center[1]+Math.abs(a.p.center[2])))||Math.abs(a.p.center[0]-target.dimensions.lengthStuds*(a.p.region+.5)/3)-Math.abs(b.p.center[0]-target.dimensions.lengthStuds*(b.p.region+.5)/3)||Math.abs((a.p.gap||4)-4)-Math.abs((b.p.gap||4)-4));
          const selected=[],seen=new Set();
          for(const e of g){const key=e.p.center.map(n=>Math.floor(n/2)).join(',');if(seen.has(key))continue;seen.add(key);selected.push(e);if(selected.length>=5)break;}
          return selected;
@@ -323,9 +324,9 @@
        const parts=candidateGeometry(m,index,clear);if(!parts){stats.screenRejected++;continue;}
        const samples=sample.samples(parts),gain=sample.gain(samples,current.coverage,mode,parts)/Math.sqrt(m.added.length);
        if(topology)stats.topologies[group.p.kind].cleared++;
-       quick.push({m,parts,samples,gain,region:group.p.region});
+       quick.push({m,parts,samples,gain,region:group.p.region,...(stationBias?{stationBias:Math.max(0,...parts.flatMap(p=>p.ports.filter(isRound).map(q=>stationBias(q.center))))}:{})});
      }
-     quick.sort((a,b)=>b.gain-a.gain||a.m.partId.localeCompare(b.m.partId));
+     quick.sort((a,b)=>(stationBias?b.stationBias-a.stationBias:0)||b.gain-a.gain||a.m.partId.localeCompare(b.m.partId));
      return quick;
    };
  }
@@ -627,6 +628,137 @@
    }
    return {candidates:featureMode?candidates.sort((a,b)=>b.predictedFeatureIoUPercent-a.predictedFeatureIoUPercent||b.predictedIoUPercent-a.predictedIoUPercent).slice(0,3):candidates,stats,policy,physicalFitCertified:false};
  }
+ // v1.12: support-first co-design. Source-derived desired points are
+ // hypotheses on the visual hull; a measured nearby compatible pair is a
+ // mounting opportunity, not a collision-approved panel or physical joint.
+ const skeletonPolicy=Object.freeze({maxStations:15,nearStuds:3,remoteStuds:12,supportSteps:4,retainedSupportSteps:3,maxModules:12,maxExtraParts:28,proposalsPerStep:560,shortlist:12,auditsPerStep:6,maxDesigns:3});
+ function panelTemplates(templates,canUse){return new Map([...templates].map(([k,list])=>[k,list.filter(t=>canUse(t.part)&&['panel','curved-panel'].includes(t.kind))]).filter(([,list])=>list.length));}
+ function supportStations(demand,pkg){
+   if(demand?.schema!=='technic-support-demand-v1'||!Array.isArray(demand.stations)||demand.stations.length>skeletonPolicy.maxStations||new Set(demand.stations.map(q=>q.id)).size!==demand.stations.length||demand.stations.some(q=>typeof q.id!=='string'||!Array.isArray(q.position)||q.position.length!==3||!q.position.every(Number.isFinite)||q.position[2]<=0))throw Error('Invalid support station request.');
+   const block=p=>{const cell={box:{min:p.map(n=>n-.2),max:p.map(n=>n+.2)}};
+     return pkg.wheelReservations.some(w=>C.cellOverlap(cell,w))?'wheel-reservation':pkg.zones.some(z=>z.status==='reserved'&&C.cellOverlap(cell,{box:z.box}))?'reserved-bay':null;};
+   return demand.stations.map(q=>({...q,blocked:block(q.position)||block(reflect(q.position))}));
+ }
+ function panelFrontier(placed,validation,templates){
+   const used=new Set(validation.mates.map(m=>m.host+':'+m.port)),ports=placed.flatMap(p=>p.ports.filter(q=>isRound(q)&&!used.has(q.id))),lookup=new Map(ports.map(q=>[portKey(q.center,q.axis),q])),
+     keys=[...templates.keys()].map(k=>{const [axis,delta]=k.split('|');return {axis:+axis,delta:delta.split(',').map(Number)};}),sites=[],seen=new Set();
+   for(const a of ports.filter(q=>q.center[2]>0)){
+     const j=axisOf(a.axis),ma=lookup.get(portKey(reflect(a.center),a.axis));if(!ma)continue;
+     for(const k of keys.filter(k=>k.axis===j)){
+       const b=lookup.get(portKey(add(a.center,k.delta),a.axis)),mb=b&&lookup.get(portKey(reflect(b.center),b.axis));
+       if(!b||b.center[2]<=0||!mb||new Set([a.id,b.id,ma.id,mb.id]).size!==4)continue;
+       for(const sign of j===2?[1]:[1,-1]){
+         const point=add(mul(add(a.center,b.center),.5),mul(AXES[j],sign)),key=point.join(',');
+         if(!seen.has(key)){seen.add(key);sites.push({point,hosts:[a.id,b.id,ma.id,mb.id]});}
+       }
+     }
+   }
+   return sites;
+ }
+ function nominalPanelSites(raw,canUse=()=>true){
+   cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
+   const placed=raw.map(C.place),validation=C.validateAssembly(raw);
+   if(validation.issues.some(q=>q.code!=='DISCONNECTED'))throw Error('Invalid nominal support fixture.');
+   return panelFrontier(placed,validation,panelTemplates(new Map([...cachedCadTemplates,...cachedOffsetTemplates]),canUse));
+ }
+ function supportReach(stations,sites){
+   const measured=stations.map(q=>{
+     if(q.blocked)return {id:q.id,feature:q.feature,position:q.position,status:'blocked',reason:q.blocked,distanceStuds:null};
+     let best=null,d=Infinity;for(const s of sites){const n=Math.hypot(...sub(s.point,q.position));if(n<d){d=n;best=s;}}
+     return {id:q.id,feature:q.feature,position:q.position,status:d<=skeletonPolicy.nearStuds?'near-compatible-pair':'unreached',distanceStuds:best?round(d):null,nearestHosts:best?.hosts??[],nearestPoint:best?.point??null};
+   }),eligible=measured.filter(q=>q.status!=='blocked'),near=eligible.filter(q=>q.status==='near-compatible-pair').length,
+     score=eligible.length?round(100*eligible.reduce((sum,q)=>sum+(q.distanceStuds===null?0:Math.max(0,1-q.distanceStuds/skeletonPolicy.remoteStuds)),0)/eligible.length):null;
+   // Greedy lower bound on mutually distinct nearby anchor allocations.
+   // Two demand stations may be near the same pair, but cannot both consume
+   // those four bores. This count is still not a panel-fit certificate.
+   const choices=[];for(const q of eligible)for(const s of sites){const d=Math.hypot(...sub(s.point,q.position));if(d<=skeletonPolicy.nearStuds)choices.push({stationId:q.id,hosts:s.hosts,point:s.point,distanceStuds:round(d)});}
+   choices.sort((a,b)=>a.distanceStuds-b.distanceStuds||a.stationId.localeCompare(b.stationId)||a.point.join(',').localeCompare(b.point.join(',')));
+   const taken=new Set(),used=new Set(),allocations=[];for(const a of choices){if(taken.has(a.stationId)||a.hosts.some(h=>used.has(h)))continue;allocations.push(a);taken.add(a.stationId);a.hosts.forEach(h=>used.add(h));}
+   return {score,stationCount:measured.length,eligible:eligible.length,near,unreached:eligible.length-near,blocked:measured.length-eligible,compatiblePairLocations:sites.length,allocatedNearby:allocations.length,allocations,stations:measured,physicalFitCertified:false};
+ }
+ function planMounted(target,pkg,base,verify,source,advisor,canUse){
+   if(typeof advisor.supportDemand!=='function'||typeof advisor.featureScore!=='function'||!source.modules.length)throw Error('Measured support demand required.');
+   const first=verifyMounted(target,base,source,verify);if(first.review.outsideHullVoxels!==0||!source.placements.every(p=>canUse(p.part)))throw Error('Invalid support planner parent.');
+   cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
+   const templates=new Map([...cachedCadTemplates,...cachedOffsetTemplates]),panels=panelTemplates(templates,canUse),demand=advisor.supportDemand(target),stations=supportStations(demand,pkg),sample=sampler(target,pkg),clear=screening(target,pkg),
+     reach=(placed,validation)=>supportReach(stations,panelFrontier(placed,validation,panels)),supportIds=new Set(I.find('body-support').concat(I.find('cad-body-support')).filter(e=>['beam','frame','connector'].includes(e.kind)).map(e=>e.id)),panelIds=new Set([...panels.values()].flat().map(t=>t.part)),
+     supportKind=m=>m.added.every(p=>p.part==='2780'||supportIds.has(p.part)),partsLimit=source.placements.length+skeletonPolicy.maxExtraParts,
+     stats={schema:'technic-support-skeleton-plan-v1',demand,attempts:[],physicalFitCertified:false};
+   function state(modules,wantReach=true){
+     const placements=[...base.placements,...modules.flatMap(m=>m.added)],audit=verify(placements),placed=placements.map(C.place);
+     if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))throw Error('Support plan state failed exact mounted audit.');
+     return {modules,placements,audit,placed,coverage:sample.samples(placed),visual:advisor.assess(placements),...(wantReach?{reach:reach(placed,audit.validation)}:{})};
+   }
+   const initial=state(source.modules),bare=state([]),candidates=[],seen=new Set(),sourceIds=new Set(source.modules.map(m=>m.id));
+   stats.bare=bare.reach;stats.incumbent=initial.reach;
+   if(!bare.reach.eligible)return {candidates,stats,policy:skeletonPolicy,physicalFitCertified:false};
+   const graph=dependencies(source.modules,base.placements),retained=new Set();
+   for(const m of source.modules)if(supportKind(m)&&graph.find(d=>d.id===m.id).dependsOn.every(id=>retained.has(id)))retained.add(m.id);
+   // Two independent support skeletons: fresh chassis and a reusable
+   // support-only dependency closure. No panel survives into either phase.
+   for(const variant of ['fresh','retained','retained-balanced']){
+     let current=variant==='fresh'?bare:state(source.modules.filter(m=>retained.has(m.id)));
+     if(variant!=='fresh'&&!current.modules.length)continue;
+     const start=current,run={variant,start:current.reach,supportSteps:[],panelSteps:[],supportSearch:{proposals:0,screenRejected:0},panelSearch:{proposals:0,screenRejected:0},audits:0};
+     const legal=ids=>id=>canUse(id)&&(id==='2780'||ids.has(id)),supportPool=proposer(target,sample,clear,run.supportSearch,{prefix:'body-skeleton-'+variant+'-',maxProposals:skeletonPolicy.proposalsPerStep,canUse:legal(supportIds),templates,mixedTopology:true}),
+       panelPool=proposer(target,sample,clear,run.panelSearch,{prefix:'body-skin-'+variant+'-',maxProposals:skeletonPolicy.proposalsPerStep,canUse:legal(panelIds),templates:panels,mixedTopology:true,panelOnly:true});
+     const mode=modes[variant==='fresh'?0:1],hasRoom=q=>current.placements.length+q.m.added.length<=partsLimit,
+       bias=p=>Math.max(0,...current.reach.stations.filter(q=>q.status!=='blocked').map(q=>Math.max(0,1-Math.hypot(...sub(p.map((v,i)=>i===2?Math.abs(v):v),q.position))/skeletonPolicy.remoteStuds)*(q.status==='unreached'?2:1)));
+     function shortlist(pool,guided=true){const quick=pool(current,mode,new Set(),advisor.guidance,guided?bias:null).filter(hasRoom),chosen=new Set(quick.slice(0,6));
+       for(let r=0;r<3;r++)for(const q of quick.filter(q=>q.region===r).sort((a,b)=>b.gain-a.gain).slice(0,2))chosen.add(q);
+       return [...chosen].slice(0,skeletonPolicy.shortlist);}
+     for(let i=0;i<(variant==='fresh'?skeletonPolicy.supportSteps:skeletonPolicy.retainedSupportSteps)&&current.modules.length<skeletonPolicy.maxModules-2;i++){
+       const ranked=shortlist(supportPool).map(q=>{
+         // Advisory use of the precisely screened contact list; the full
+         // independent audit below must reconstruct the same free sites.
+         const mates=[...current.audit.validation.mates,...q.m.expected.flatMap(e=>[{host:e.host,port:e.hostPort},{host:e.component,port:e.componentPort}])],pred=reach([...current.placed,...q.parts],{mates});
+         return {q,pred};
+       }).filter(x=>x.pred.score>current.reach.score+.01).sort((a,b)=>b.pred.score-a.pred.score||b.pred.near-a.pred.near||b.q.gain-a.q.gain);
+       let next=null;
+       for(const {q,pred} of ranked.slice(0,skeletonPolicy.auditsPerStep)){
+         run.audits++;const placed=[...current.placed,...q.parts],placements=[...current.placements,...q.m.added],audit=verify(placements),modules=[...current.modules,q.m];
+         if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))continue;
+         const actual=reach(placed,audit.validation);if(JSON.stringify(actual)!==JSON.stringify(pred)||!supportKind(q.m))continue;
+         next={modules,placements,audit,placed,coverage:merge(current.coverage,q.samples),visual:advisor.assess(placements),reach:actual};break;
+       }
+       if(!next)break;
+       run.supportSteps.push({module:next.modules.at(-1).id,kind:next.modules.at(-1).kind,parts:next.placements.length-current.placements.length,before:current.reach.score,after:next.reach.score,near:next.reach.near,allocatedNearby:next.reach.allocatedNearby});current=next;
+     }
+     run.skeleton=current.reach;run.skeletonModules=current.modules.map(m=>m.id);
+     if(!run.supportSteps.length){run.reason='No independently audited attachment-reach improvement.';stats.attempts.push(run);continue;}
+     // Freeze the support graph; only genuine skin modules may be placed
+     // now. No need to show silhouette gain while engineering the skeleton.
+     // An extra panel completion competes from the retained-support study,
+     // putting additional weight on previously covered views and regions.
+     // These are search penalties, NOT relaxed independent acceptance gates.
+     const panelObjective=v=>{
+       if(variant!=='retained-balanced')return advisor.objective(v);
+       const losses=initial.visual.summary.views.filter(q=>q.weight&&Number.isFinite(q.iouPercent)).map(q=>Math.max(0,q.iouPercent-(v.summary.views.find(x=>x.id===q.id)?.iouPercent??0))),
+         local=initial.visual.features.regions.filter(q=>Number.isFinite(q.iouPercent)).map(q=>Math.max(0,q.iouPercent-(v.features.regions.find(x=>x.id===q.id)?.iouPercent??0))),
+         mean=a=>a.reduce((n,v)=>n+v,0)/Math.max(1,a.length);
+       return v.summary.weightedIoUPercent+.45*(advisor.featureScore(v)??0)-1.6*mean(losses)-.8*Math.max(0,...losses)-.5*mean(local);
+     };
+     for(let i=current.modules.length;i<skeletonPolicy.maxModules;i++){
+       const ranked=shortlist(panelPool,variant!=='retained-balanced'||i%2===0).map(q=>({q,visual:advisor.addition(current.visual,q.m.added)})).filter(x=>x.visual.summary.valid&&panelObjective(x.visual)>panelObjective(current.visual)+.02).sort((a,b)=>panelObjective(b.visual)-panelObjective(a.visual)||b.q.gain-a.q.gain);
+       let next=null;
+       for(const {q,visual} of ranked.slice(0,skeletonPolicy.auditsPerStep)){
+         run.audits++;const placements=[...current.placements,...q.m.added],audit=verify(placements),modules=[...current.modules,q.m],placed=[...current.placed,...q.parts];
+         if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected))||q.m.added.some(p=>p.part!=='2780'&&!panelIds.has(p.part)))continue;
+         const exactVisual=advisor.assess(placements);if(JSON.stringify(exactVisual.summary)!==JSON.stringify(visual.summary)||JSON.stringify(exactVisual.features)!==JSON.stringify(visual.features))continue;
+         next={modules,placements,audit,placed,coverage:merge(current.coverage,q.samples),visual:exactVisual,reach:reach(placed,audit.validation)};break;
+       }
+       if(!next)break;
+       run.panelSteps.push({module:next.modules.at(-1).id,partId:next.modules.at(-1).partId,parts:next.placements.length-current.placements.length,score:next.visual.summary.weightedIoUPercent});current=next;
+     }
+     run.after=current.reach;run.predictedIoUPercent=current.visual.summary.weightedIoUPercent;run.predictedFeatureIoUPercent=advisor.featureScore(current.visual);
+     const fingerprint=current.placements.map(signature).sort().join(';');
+     if(!run.panelSteps.length||seen.has(fingerprint)){run.reason='No distinct panel-fitted support graph.';stats.attempts.push(run);continue;}
+     const checked=verifyMounted(target,base,current,verify);if(checked.review.outsideHullVoxels!==0)throw Error('Support skeleton escaped the hull.');
+     seen.add(fingerprint);stats.attempts.push(run);
+     candidates.push({kind:'support-first-'+variant,removedModules:source.modules.filter(m=>!current.modules.some(n=>n.id===m.id)).map(m=>m.id),replacementModules:current.modules.filter(m=>!sourceIds.has(m.id)).map(m=>m.id),placements:checked.placements,modules:current.modules,hullScore:score(checked.review),predictedIoUPercent:run.predictedIoUPercent,predictedFeatureIoUPercent:run.predictedFeatureIoUPercent,physicalFitCertified:false});
+   }
+   return {candidates,stats,policy:skeletonPolicy,physicalFitCertified:false};
+ }
  function verifyMounted(target,base,c,verify){
    const {all,modules,graph,expected}=verifyModules(base,c),a=verify(all);
    if(!a.ok||!exact(a.validation,expected))throw Error('Mounted body failed its exact attachment and clearance audit.');
@@ -662,5 +794,5 @@
    }
    return out;
  }
- return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });

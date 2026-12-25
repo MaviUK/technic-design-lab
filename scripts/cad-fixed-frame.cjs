@@ -89,7 +89,7 @@ function proxyGuide(p,design,mesh,features=null){
   });
   return {nominal,summary:advisor.assessRasters(proxy).summary,...(features?{features:features.assess(proxy)}:{})};
  }
- return {basis:mesh.basis||'unverified-mesh',referenceHash:hash(JSON.stringify(p)),designHash:hash(JSON.stringify(design)),summary,guidance,...(features&&focusIds.length?{featureSummary,focus,featureScore:state=>Features.focusScore(state.features,focusIds),featureDecision:state=>Features.decision(featureSummary,state.features,focusIds),objective:state=>state.summary.weightedIoUPercent+Features.policy.objectiveWeight*(Features.focusScore(state.features,focusIds)??0)}:{}),
+ return {basis:mesh.basis||'unverified-mesh',referenceHash:hash(JSON.stringify(p)),designHash:hash(JSON.stringify(design)),summary,guidance,...(features&&focusIds.length?{featureSummary,focus,featureScore:state=>Features.focusScore(state.features,focusIds),featureDecision:state=>Features.decision(featureSummary,state.features,focusIds),supportDemand:target=>{const d=features.supportDemand(target,actual,focusIds);return {...d,parentDesignHash:hash(JSON.stringify(design)),referenceHash:hash(JSON.stringify(p)),demandHash:hash(JSON.stringify(d))};},objective:state=>state.summary.weightedIoUPercent+Features.policy.objectiveWeight*(Features.focusScore(state.features,focusIds)??0)}:{}),
   assess:placements=>assess(raster(placements)),
   addition:(state,placements)=>assess(raster(placements).map((r,i)=>{const a=state.nominal[i],mask=new Uint8Array(r.mask.length);for(let j=0;j<mask.length;j++)mask[j]=a.mask[j]|r.mask[j];return {mask,clipped:a.clipped||r.clipped};}))};
 }
