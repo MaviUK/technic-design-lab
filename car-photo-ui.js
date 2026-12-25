@@ -840,6 +840,15 @@
        }
        report.append(d);
      }
+     if(root.TechnicDifferentialDiagnostic&&[56,81.6].includes(concept.wheelProposal?.diameterMm)){
+       const d=el('details'),a=root.TechnicDifferentialDiagnostic.generate({wheelDiameterMm:concept.wheelProposal.diameterMm});d.append(el('summary','Source differential output interfaces · v1.62'));
+       if(a.status==='neutral-source-key-access-diagnostic'){const s=a.summary;
+         d.append(el('p',s.retainedCradleParts+' mapped cradle parts plus seven explicit source differential components. Longer separate input shafts enter the actual keyed side gears; neutral sampled key overlap '+s.seat.map(q=>q.side+' '+(q.nominalKeyOverlapLdu/20).toFixed(3)+'L').join(', ')+'. The diagnostic requires '+s.widthStuds+'L total width and '+s.wheelCentreTrackStuds+'L track; it is a separate research assembly, not a vehicle fit.'));
+         d.append(el('p','Full axial range withheld: minimum sampled key overlap at the hard-stop limits is '+s.seat.map(q=>q.side+' '+(q.hardStopMinimumKeyOverlapLdu/20).toFixed(3)+'L').join(', ')+'. The bounded ±0.02L diagnostic subset is not the full mechanical travel. No internal tooth, pinion, load, complete vehicle, assembly access or physical certification.','note'));
+         const btn=el('button','Download neutral source differential diagnostic (LDraw)');btn.type='button';btn.onclick=()=>root.download('differential-interface-diagnostic.ldr',a.ldr,'text/plain');d.append(btn);
+       }else d.append(el('p','Withheld: '+a.reason,'note'));
+       report.append(d);
+     }
      const detail=el('details');detail.append(el('summary','Generative design engine · nine-angle visual review (v0.93)'),el('p','Each actual assembly is rendered in nine shared, fixed cameras. Compare nominal part envelopes and source silhouettes — not photorealistic LEGO renders. The original v0.92/v0.94 exploratory bodies do not contain mounted wheels. The separate v0.95 mounted studies contain actual stationary wheels; The v0.96 and v0.97 studies add nominal parallel steering, viewed here in neutral. The v0.98 rear-arm and v0.99 combined candidates demonstrate nominal unsprung articulation; separate shock fit candidates are withheld unless both real mounts and continuous motion pass. No drivetrain motion is established. These are the original unrecovered reference-mask scores; the optimisation report uses separately weighted recovered silhouettes.','note'));
      for(const c of study.summary.candidates)detail.append(el('p',c.label+' — '+c.parts+' parts; '+c.scoredViews+' / 9 scored views; mean silhouette IoU '+(c.meanIoUPercent==null?'unavailable':c.meanIoUPercent+'%')+'; common-view mean '+(c.commonMeanIoUPercent==null?'unavailable':c.commonMeanIoUPercent+'%')+'.','note'));
      const label=el('label','Compare assembly'),select=el('select'),gallery=el('div',null,'car-nine-view-grid'),feedback=el('p',null,'note');
