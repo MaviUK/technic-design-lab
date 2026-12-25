@@ -1405,3 +1405,17 @@ Each finalist is remeasured and re-audited against its own unchanged chassis, pa
 The worker preserves the same binary masks used to score every original and locally redesigned candidate. Each 192 × 128 candidate mask is losslessly bit-packed (3,072 bytes before base64), with fixed camera identity and clipping flags. The gallery renders all nine views of the selected candidate; the user can switch separately between checked LDraw source triangles and conservative nominal envelopes. It shows candidate occupancy, raw registered-reference overlap (green), missing target (orange), excess candidate (blue), coverage and the separately reported confidence-weighted review inputs. Unavailable or clipped references never receive a fabricated overlay or score. Raw-mask overlay IoU is checked against the reviewed raw score; adjusted/recovered reference scoring remains explicitly separate.
 
 No candidate-specific camera fit, photographic texture, material prediction or source masking is invented. Gallery masks remain in the local browser worker/session; the private CAD request continues to carry the existing exact reference/placement pair, not the additional gallery cache. The actual independent LeoCAD and physical gates are unchanged.
+
+### v1.39 — Shaded fixed-camera part-surface inspection
+
+The selected browser candidate can now be rendered from the nine measured, fixed cameras
+in a separate local worker. This draws actual hash-verified LDraw source triangles
+with per-pixel depth resolution and two-sided directional lighting, including a
+neutral dark tyre material. The render must reproduce every exact measured
+source silhouette and clipping flag before any views are returned; missing,
+stale or changed part/camera data is withheld. The worker loads only the static
+public catalogue; photographs and candidates remain local. This is illustrative
+neutral geometry at the measurement resolution, not availability-checked LEGO
+colours, photographic likeness, independent LeoCAD acceptance, collision
+validation or physical buildability. The existing source/nominal error gallery
+and CAD export remain separate.

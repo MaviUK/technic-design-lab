@@ -68,6 +68,9 @@ for(const c of improved){
 console.log('Browser optimisation lanes:',r.optimisation.lanes, 'accepted:',improved.map(c=>[c.design.id,c.comparison.sourceGain,c.comparison.nominalGain]));
 
 const assets=require('./car-browser-native-assets');
+const shadedCandidate=r.candidates.find(c=>c.design.id===r.preferredSourceId),surface=require('./car-candidate-surface'),sourceMeshes=await assets.load(async url=>new Response(fs.readFileSync(url)));
+const shaded=surface.render({design:shadedCandidate.design,reference:r.reference,visuals:shadedCandidate.visuals},sourceMeshes);
+assert.equal(shaded.views.length,9);assert.equal(shaded.independentCADAccepted,false);assert.equal(shaded.physicalFitCertified,false);
 await assert.rejects(assets.load(async url=>{if(url.endsWith('source-00.json.gz')){const b=fs.readFileSync(url);b[10]^=1;return new Response(b);}return new Response(fs.readFileSync(url));}),/Compressed source asset hash changed/);
 
 assert(messages.some(m=>m.type==='progress'&&m.message.includes('fixed-view candidate')));

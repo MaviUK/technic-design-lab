@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),N=require('./car-nine-view-evaluation'),R=require('./cad-native-raster'),Projection=require('./cad-fixed-projection'),V=require('./car-fixed-view-visuals'),S=require('./car-candidate-surface'),B=require('./cad-bridge'),Assets=require('./car-browser-native-assets'),F=require('./scripts/cad-fixed-frame.cjs'),Bench=require('./scripts/cad-feedback-benchmark.cjs'),fixture=require('./scripts/cad-portfolio-fixture.cjs');
+(async()=>{
+const W=N.WIDTH,H=N.HEIGHT,f={u:[1,0,0],v:[0,1,0],n:[0,0,1],scale:1,ox:90,oy:64};
+const mesh=z=>({vertices:[[-15,-15,z],[15,-15,z],[0,15,z]],triangles:[0,1,2]});
+const state=()=>({depth:new Float64Array(W*H).fill(-Infinity),data:new Uint8ClampedArray(W*H*4),colour:[220,50,20]});
+const a=state(),b=state(),near=mesh(2),far=mesh(-2),colour1=[220,50,20],colour2=[10,80,230];
+const mask=Projection.project(near,f).mask;
+assert.deepEqual(Projection.project(near,f,a).mask,mask);
+Projection.project(far,f,{...a,colour:colour2});
+Projection.project(far,f,{...b,colour:colour2});Projection.project(near,f,{...b,colour:colour1});
+assert.deepEqual(a.data,b.data);assert.equal(a.depth[64*W+90],2);assert(a.data[(64*W+90)*4]>a.data[(64*W+90)*4+2]);
+const prepared=Bench.syntheticPrepared(fixture('coupe').target),reference=F.pack(prepared),meshes=await Assets.load(async url=>new Response(fs.readFileSync(url)));
+const placements=[{id:'a',part:'32525',position:[12,4,0],axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'},{id:'b',part:'32525',position:[12,4,2],axis:[0,1,0],along:[1,0,0],colour_key:'unspecified'}];
+const design={id:'checked-two-part',ground:0,placements},source=R.createRasters(prepared,meshes).raster(placements),visuals=V.pack(prepared.frames,source,source),input={design,reference,visuals};
+assert(B.verifyRoundTrip(placements).unchanged);
+const direct=S.render(input,meshes);
+assert.equal(direct.views.length,9);assert.equal(direct.physicalFitCertified,false);assert.equal(direct.independentCADAccepted,false);
+for(const v of direct.views){assert(v.image.data.some(x=>x!==237));assert.equal(v.image.data.length,W*H*4);assert(new Set(v.image.data).size>6);}
+const wrong=structuredClone(input);wrong.visuals.source[0].bits=V.packMask(new Uint8Array(W*H));assert.throws(()=>S.render(wrong,meshes),/does not match/);
+const moved=structuredClone(input);moved.design.placements[0].position[0]+=3;assert.throws(()=>S.render(moved,meshes),/does not match/);
+const camera=structuredClone(input);camera.reference.views[0].u=[0,0,0];assert.throws(()=>S.render(camera,meshes),/camera evidence differs/);
+assert.throws(()=>S.render(input,new Map()),/Missing/);
+const messages=[],fetched=[],ctx=vm.createContext({console,btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary'),postMessage:(m,transfer)=>messages.push({m,transfer}),fetch:async url=>{assert(/^cad-native-bundles\/(manifest\.json|source-\d\d\.json\.gz)$/.test(url));fetched.push(url);return new Response(fs.readFileSync(url));},crypto:require('node:crypto').webcrypto,Response,TextEncoder,TextDecoder,DecompressionStream});
+ctx.self=ctx;ctx.importScripts=(...names)=>names.forEach(n=>vm.runInContext(fs.readFileSync(path.join(__dirname,n),'utf8'),ctx,{filename:n}));
+vm.runInContext(fs.readFileSync('car-candidate-surface-worker.js','utf8'),ctx);
+ctx.job=JSON.stringify(input);await vm.runInContext('self.onmessage({data:JSON.parse(job)})',ctx);
+const {m,transfer}=messages.at(-1);assert.equal(m.type,'result',m.message);assert.equal(transfer.length,9);assert.equal(fetched.length,9);
+for(const [i,v] of m.result.views.entries())assert.deepEqual(Array.from(v.image.data),Array.from(direct.views[i].image.data));
+console.log('PASS neutral source depth compositing, foreground parity, changed placement/camera rejection, hash-checked assets and nine-view dedicated worker transfer.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

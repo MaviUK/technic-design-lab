@@ -6,14 +6,27 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(N){
  'use strict';
  const {WIDTH:W,HEIGHT:H}=N,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-function project(mesh,f){
- const mask=new Uint8Array(W*H),points=mesh.vertices.map(a=>[f.ox+dot(a,f.u)*f.scale,f.oy-dot(a,f.v)*f.scale]),ids=mesh.triangles;
+function project(mesh,f,surface=null){
+ const mask=new Uint8Array(W*H),points=mesh.vertices.map(a=>[f.ox+dot(a,f.u)*f.scale,f.oy-dot(a,f.v)*f.scale,surface?dot(a,f.n):0]),ids=mesh.triangles;
  let clipped=false;
  for(let i=0;i<ids.length;i+=3){
   const a=points[ids[i]],b=points[ids[i+1]],c=points[ids[i+2]];if([a,b,c].some(p=>p[0]<0||p[0]>W||p[1]<0||p[1]>H))clipped=true;
   const ax=b[0]-a[0],ay=b[1]-a[1],bx=c[0]-a[0],by=c[1]-a[1],det=ax*by-ay*bx;if(Math.abs(det)<1e-8)continue;
+  let lit=null;
+  if(surface){
+    // Two-sided LDraw triangles: orient the face normal toward the camera.
+    const q=mesh.vertices[ids[i]],r=mesh.vertices[ids[i+1]],p=mesh.vertices[ids[i+2]],d=r.map((v,j)=>v-q[j]),e=p.map((v,j)=>v-q[j]),n=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]],length=Math.hypot(...n),sign=dot(n,f.n)<0?-1:1;
+    const shade=.38+.62*Math.max(0,sign*(dot(n,f.n)*.8+dot(n,f.v)*.48-dot(n,f.u)*.36)/length);
+    lit=surface.colour.map(v=>Math.round(v*shade));
+  }
   const loX=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),hiX=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),loY=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),hiY=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));
-  for(let y=loY;y<=hiY;y++)for(let x=loX;x<=hiX;x++){const dx=x+.5-a[0],dy=y+.5-a[1],s=(dx*by-dy*bx)/det,t=(ax*dy-ay*dx)/det;if(s>=-1e-7&&t>=-1e-7&&s+t<=1+1e-7)mask[y*W+x]=1;}
+  for(let y=loY;y<=hiY;y++)for(let x=loX;x<=hiX;x++){const dx=x+.5-a[0],dy=y+.5-a[1],s=(dx*by-dy*bx)/det,t=(ax*dy-ay*dx)/det;if(s>=-1e-7&&t>=-1e-7&&s+t<=1+1e-7){
+    const j=y*W+x;mask[j]=1;
+    if(surface){
+      const z=a[2]+s*(b[2]-a[2])+t*(c[2]-a[2]);
+      if(z>surface.depth[j]){surface.depth[j]=z;const k=j*4;surface.data[k]=lit[0];surface.data[k+1]=lit[1];surface.data[k+2]=lit[2];surface.data[k+3]=255;}
+    }
+  }}
  }
  return {mask,clipped};
 }

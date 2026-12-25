@@ -87,6 +87,9 @@
             <label class="field">Comparison geometry<select id="car-portfolio-visual-basis"></select></label>
             <p class="note">Green: overlap · orange: reference missing from assembly · blue: assembly beyond reference. Fixed reviewed reference masks, not photographic likeness. Views without a reliable reference show only the model silhouette.</p>
             <div class="car-nine-view-grid" id="car-portfolio-gallery"></div>
+            <div class="actions"><button type="button" class="ghost" id="car-portfolio-surface" disabled>Render checked 3D part surfaces</button></div>
+            <p class="note" id="car-portfolio-surface-status" role="status" aria-live="polite"></p>
+            <div class="car-nine-view-grid" id="car-portfolio-surface-gallery"></div>
           </section>
           <div class="actions"><button type="button" class="ghost" id="car-portfolio-preview" disabled>Preview selected candidate</button><button type="button" class="ghost" id="car-portfolio-ldr" disabled>Export candidate to LeoCAD (.ldr)</button><button type="button" class="ghost" id="car-portfolio-handoff" disabled>Download private CAD review request</button></div>
           <p class="note">The review request includes derived reference silhouettes and exact placements; keep it private. It is not an accepted CAD report. The repository README documents the separate local LeoCAD review command.</p>

@@ -10,6 +10,42 @@
  let portfolioJob=null,portfolioWorker=null,portfolioResult=null,portfolioUserSelected=false;
  const portfolioStart=q('car-portfolio-start'),portfolioCancel=q('car-portfolio-cancel'),portfolioStatus=q('car-portfolio-status'),portfolioResults=q('car-portfolio-results'),portfolioChoice=q('car-portfolio-choice'),portfolioReview=q('car-portfolio-review'),portfolioPreview=q('car-portfolio-preview'),portfolioLdr=q('car-portfolio-ldr'),portfolioHandoff=q('car-portfolio-handoff');
  const portfolioVisuals=q('car-portfolio-visuals'),portfolioVisualBasis=q('car-portfolio-visual-basis'),portfolioGallery=q('car-portfolio-gallery');
+ const surfaceButton=q('car-portfolio-surface'),surfaceStatus=q('car-portfolio-surface-status'),surfaceGallery=q('car-portfolio-surface-gallery');
+ let surfaceWorker=null,surfaceCandidate=null;
+ function clearSurface(){
+   surfaceWorker?.terminate();surfaceWorker=null;surfaceCandidate=null;
+   if(surfaceGallery)surfaceGallery.replaceChildren();if(surfaceStatus)surfaceStatus.textContent='';
+ }
+ function surfaceControls(){if(surfaceButton)surfaceButton.disabled=!!surfaceWorker||!selectedPortfolio()?.visuals?.source||blocked()||typeof root.Worker!=='function';}
+ function startSurface(){
+   const c=selectedPortfolio();if(!c||surfaceButton.disabled)return;
+   clearSurface();surfaceCandidate=c.design.id;let worker;
+   try{worker=new root.Worker('car-candidate-surface-worker.js');surfaceWorker=worker;}
+   catch(e){surfaceStatus.textContent='Local shaded render unavailable: '+e.message;surfaceControls();return;}
+   const finish=()=>{worker.terminate();if(surfaceWorker===worker)surfaceWorker=null;surfaceControls();};
+   const failure=message=>{surfaceGallery.replaceChildren();surfaceStatus.textContent='Local shaded render withheld: '+message;finish();};
+   worker.onmessage=({data})=>{
+     if(surfaceWorker!==worker||selectedPortfolio()?.design.id!==surfaceCandidate)return;
+     if(data.type==='progress'){surfaceStatus.textContent=data.message;return;}
+     if(data.type!=='result')return failure(data.message||'Unexpected render response.');
+     const r=data.result;
+     if(r?.schema!=='neutral-shaded-checked-ldraw-source-v1'||r.candidateId!==surfaceCandidate||r.independentCADAccepted!==false||r.physicalFitCertified!==false||r.views?.length!==Nine.poses.length||r.views.some((v,i)=>v.id!==Nine.poses[i].id||v.image?.width!==Nine.WIDTH||v.image?.height!==Nine.HEIGHT||v.image?.data?.length!==Nine.WIDTH*Nine.HEIGHT*4))return failure('Render identity or fixed camera evidence changed.');
+     try{
+       surfaceGallery.replaceChildren(...r.views.map((v,i)=>{
+         const tile=el('div',null,'car-nine-view-tile'),canvas=el('canvas');canvas.setAttribute('aria-label',Nine.poses[i].label+' neutral shaded checked part surfaces');paintPixels(canvas,v.image);tile.append(el('strong',Nine.poses[i].label),canvas);
+         if(v.clipped)tile.append(el('small','Candidate clipped by fixed frame; comparison withheld.'));
+         return tile;
+       }));
+       surfaceStatus.textContent='Nine neutral shaded views match the measured source masks exactly. Illustrative grey materials; no confirmed available part colours, LeoCAD acceptance or physical validation.';
+       finish();
+     }catch(e){failure(e.message);}
+   };
+   worker.onerror=e=>{if(surfaceWorker===worker)failure(e.message||'Worker error.');};
+   worker.onmessageerror=()=>{if(surfaceWorker===worker)failure('Worker response could not be decoded.');};
+   surfaceStatus.textContent='Rendering checked source geometry locally…';surfaceControls();
+   try{worker.postMessage({design:c.design,reference:portfolioResult.reference,visuals:c.visuals});}catch(e){failure(e.message);}
+ }
+
  function renderPortfolioGallery(){
    if(!portfolioVisuals||!portfolioVisualBasis||!portfolioGallery)return;
    const c=selectedPortfolio();
@@ -42,16 +78,16 @@
    portfolioStart.disabled=!portfolioJob||!concept||!!portfolioWorker||blocked()||typeof root.Worker!=='function'||!root.TechnicBrowserPortfolio;
    portfolioCancel.disabled=!portfolioWorker;
    const available=!!selectedPortfolio()&&!blocked();
-   portfolioPreview.disabled=!available||!renderer;portfolioLdr.disabled=portfolioHandoff.disabled=!available;
+   portfolioPreview.disabled=!available||!renderer;portfolioLdr.disabled=portfolioHandoff.disabled=!available;surfaceControls();
  }
  function resetPortfolio(){
-   portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;portfolioUserSelected=false;
+   clearSurface();portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;portfolioUserSelected=false;
    if(!portfolioStart)return;
    portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');if(portfolioGallery)portfolioGallery.replaceChildren();if(portfolioVisuals)portfolioVisuals.classList.add('hidden');if(portfolioVisualBasis)portfolioVisualBasis.value='';
    portfolioStatus.textContent='Generate a scale model with reviewed side, end and overhead views first.';portfolioControls();
  }
  function portfolioReviewSelection(){
-   const c=selectedPortfolio();portfolioReview.replaceChildren();
+   const c=selectedPortfolio();if(surfaceCandidate!==c?.design.id)clearSurface();portfolioReview.replaceChildren();
    if(c){
      const score=c.score;
      portfolioReview.append(el('p',c.design.placements.length+' mapped parts · '+c.family.mechanical.bearingContacts+' nominal bearing contacts · '+c.design.moduleCount+' body modules.','note'),
@@ -66,11 +102,11 @@
    renderPortfolioGallery();portfolioControls();
  }
  if(portfolioStart){
-   if(portfolioVisualBasis)portfolioVisualBasis.onchange=renderPortfolioGallery;
+   if(portfolioVisualBasis)portfolioVisualBasis.onchange=renderPortfolioGallery;if(surfaceButton)surfaceButton.onclick=startSurface;
    portfolioChoice.onchange=()=>{portfolioUserSelected=true;portfolioReviewSelection();};
    portfolioStart.onclick=()=>{
      if(portfolioStart.disabled)return;portfolioUserSelected=false;
-     if(portfolioResult){portfolioResult=null;portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');showShapeChoice();shapeSelect.onchange();}
+     if(portfolioResult){clearSurface();portfolioResult=null;portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');showShapeChoice();shapeSelect.onchange();}
      let worker;
      try{worker=new root.Worker('car-browser-portfolio-worker.js');portfolioWorker=worker;}
      catch(e){portfolioStatus.textContent='Local search could not start: '+e.message;portfolioControls();return;}
