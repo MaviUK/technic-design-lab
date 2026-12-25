@@ -5,7 +5,7 @@
  if(local)module.exports=api;else root.TechnicMotionBody=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(C,M,P,Body,Combined,SS,ST,SU,ME,B,Native){
  'use strict';
- const schema='technic-motion-protected-body-v1',policy=Object.freeze({maxLanes:2,maxFrameTrials:2,maxAddedModules:6,minAddedModules:1,minimumHullGain:.05});
+ const schema='technic-motion-protected-body-v1',policy=Object.freeze({maxLanes:2,maxFrameTrials:2,maxSteeringAlternativesPerPackage:1,maxAddedModules:6,minAddedModules:1,minimumHullGain:.05});
  const scope='Original body generated around the exact independent front steering and unsprung rear articulation package. Nominal outward-rounded continuous swept cell boxes protect all three controls; final exact neutral and full motion audits repeated. No springs, steering rack, drivetrain, load, physical clearances, assembly certification or independent CAD acceptance.';
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),cells=p=>p.rod?[{box:p.rod.box}]:p.cells,mapped=id=>Object.hasOwn(Native.parts,id),copy=x=>JSON.parse(JSON.stringify(x));
  // Rebuild an audited original mounted chassis with a smaller standard frame,
@@ -57,7 +57,7 @@
    if(!r.ok)throw Error(r.reason);
    const baseline=Body.verifyMounted(ctx.target,ctx.base,{placements:ctx.base.placements,modules:[]},ctx.verify),h0=Body.hullScore(baseline.review),h1=Body.hullScore(v.review);
    if(h1<h0+policy.minimumHullGain||v.review.outsideHullVoxels>baseline.review.outsideHullVoxels||design.hullScore!==h1)throw Error('Motion body hull gain failed.');
-   const evidence={schema,status:'nominal-motion-protected-body',parentId:ctx.original.candidateId,retainedOriginalBodyModules:ctx.original.retainedBodyModules.length,addedModules:design.moduleCount,baseParts:ctx.base.placements.length,parts:v.placements.length,protectedMovingParts:ctx.base.metricExcludedIds.length,sweptCells:ctx.swept.length,before:ctx.original.motion,after:r.motion,continuousSeparation:r.separation,originalMates:ctx.original.validation.mates.length,...(ctx.s.frameReplan?{frameReplan:copy(ctx.s.frameReplan)}:{}),hullBefore:h0,hullAfter:h1,independentCADAccepted:false,physicalFitCertified:false,scope};
+   const evidence={schema,status:'nominal-motion-protected-body',parentId:ctx.original.candidateId,steeringArchitecture:ctx.original.review.config.dual?'dual-kingpin':'compact-single-kingpin',steeringParentId:ctx.original.parentIds.front,rearParentId:ctx.original.parentIds.rear,retainedOriginalBodyModules:ctx.original.retainedBodyModules.length,addedModules:design.moduleCount,baseParts:ctx.base.placements.length,parts:v.placements.length,protectedMovingParts:ctx.base.metricExcludedIds.length,sweptCells:ctx.swept.length,before:ctx.original.motion,after:r.motion,continuousSeparation:r.separation,originalMates:ctx.original.validation.mates.length,...(ctx.s.frameReplan?{frameReplan:copy(ctx.s.frameReplan)}:{}),hullBefore:h0,hullAfter:h1,independentCADAccepted:false,physicalFitCertified:false,scope};
    if(design.motionEvidence&&!same(design.motionEvidence,evidence))throw Error("Stored motion evidence changed.");
    return {evidence,placements:v.placements,bom:v.bom};
  }
@@ -66,26 +66,55 @@
  }
  function generate(mechanical,progress=()=>{}){
    progress('Generating exact front steering and independent rear articulation packages…');
-   const original=generateFromStudy(prepare(mechanical),progress);return replan(mechanical,original,progress);
+   const study=prepare(mechanical),original=generateFromStudy(study,progress);return replan(mechanical,steeringCompetition(study,original,progress),progress);
  }
- function generateFromStudy(study,progress=()=>{}){
+ function generateFromStudy(study,progress=()=>{},variant=null){
+   if(variant!==null&&!['compact-steering','dual-kingpin'].includes(variant))throw Error('Unknown steering architecture variant.');
    const candidates=[],diagnostics=[];
    for(const c of study.candidates.slice(0,policy.maxLanes)){
      if(!c.placements.length){diagnostics.push({id:c.id,reason:c.summary.reason});continue;}
+     if(variant&&((variant==='dual-kingpin')!==c.config.dual)){diagnostics.push({id:c.id,reason:'Variant differs from exact front parent.'});continue;}
      progress('Searching body modules outside continuous moving envelopes for '+c.id+'…');
      try{
-       const ctx=context(study,c.id),growth=Body.growMounted(ctx.target,ctx.reserved,ctx.base,ctx.verify,ctx.s.pkg.enginePosition==='front'?'surface':'balanced',policy.maxAddedModules,mapped,true),id='motion-body-'+ctx.s.summary.packageId+(ctx.s.frameReplan?'-reframed-'+ctx.s.config.width:'');
+       const ctx=context(study,c.id),growth=Body.growMounted(ctx.target,ctx.reserved,ctx.base,ctx.verify,ctx.s.pkg.enginePosition==='front'?'surface':'balanced',policy.maxAddedModules,mapped,true),id='motion-body-'+ctx.s.summary.packageId+(ctx.s.frameReplan?'-reframed-'+ctx.s.config.width:'')+(variant?'-'+variant:'');
        const design={id,familyId:id,motionParentId:c.id,frontEnd:ctx.target.frontEnd,ground:0,placements:growth.placements,bodyModules:growth.modules,moduleCount:growth.modules.length,hullScore:growth.score,physicalFitCertified:false};
        const checked=verifyDesign(ctx,design);
-       candidates.push({design:{...design,motionEvidence:checked.evidence},family:{id,kind:ctx.s.frameReplan?'reframed-motion-protected-unsprung':'motion-protected-unsprung',packageId:ctx.s.summary.packageId,architecture:'coordinated-motion-protected-body',changes:ctx.s.frameReplan?[copy(ctx.s.frameReplan)]:[],mechanical:{bearingContacts:ctx.original.mounts.reduce((n,m)=>n+(m.bearings??0),0),mounts:ctx.original.mounts,physicalFitCertified:false}},label:ctx.s.summary.packageId+' / '+(ctx.s.frameReplan?'reframed '+ctx.s.config.width+'L / ':'')+'motion-protected unsprung body',physicalFitCertified:false});
+       candidates.push({design:{...design,motionEvidence:checked.evidence},family:{id,kind:ctx.s.frameReplan?'reframed-motion-protected-unsprung':'motion-protected-unsprung',packageId:ctx.s.summary.packageId,architecture:'coordinated-motion-protected-body / '+checked.evidence.steeringArchitecture,changes:ctx.s.frameReplan?[copy(ctx.s.frameReplan)]:[],mechanical:{bearingContacts:ctx.original.mounts.reduce((n,m)=>n+(m.bearings??0),0),mounts:ctx.original.mounts,physicalFitCertified:false}},label:ctx.s.summary.packageId+' / '+(ctx.s.frameReplan?'reframed '+ctx.s.config.width+'L / ':'')+'motion-protected unsprung body'+(variant?' / '+variant:''),physicalFitCertified:false});
      }catch(e){diagnostics.push({id:c.id,reason:e.message});}
    }
    return {schema,status:candidates.length?'nominal-motion-protected-candidates':'withheld',candidates,diagnostics,independentCADAccepted:false,physicalFitCertified:false,scope};
  }
+ // Compete with the other actual front mechanism on the exact same
+ // stationary chassis and rear parent. Native CAD mapping and swept-body
+ // gates apply independently; the original accepted contender stays intact.
+ function steeringCompetition(study,original,progress=()=>{}){
+   const candidates=original.candidates.slice(),diagnostics=original.diagnostics.slice(),steeringTrials=[];
+   for(const row of original.candidates){
+     const parent=study.candidates.find(c=>c.id===row.design.motionParentId);
+     if(!parent?.placements.length)continue;
+     const pkg=row.family.packageId,variant=parent.config.dual?'compact-steering':'dual-kingpin',other=parent.config.dual?study.steering:study.reinforced;
+     if(!other?.candidates.some(c=>c.summary.packageId===pkg&&c.placements.length))continue;
+     const t={packageId:pkg,parentId:row.design.id,variant,status:'withheld',physicalFitCertified:false};steeringTrials.push(t);
+     try{
+       const mechanical={...study.mechanical,candidates:study.mechanical.candidates.filter(c=>c.summary.packageId===pkg)};
+       if(mechanical.candidates.length!==1)throw Error('Steering competition requires one exact stationary package.');
+       progress('Testing '+variant+' alternative on the same '+pkg+' chassis…');
+       const alternateStudy=Combined.generate(mechanical,parent.config.dual?study.steering:null,parent.config.dual?null:study.reinforced,study.suspension),alt=alternateStudy.candidates[0];
+       if(!alt?.placements.length||alt.config.dual===parent.config.dual||alt.config.rearId!==parent.config.rearId){t.reason='No distinct independently accepted front mechanism with the same rear parent.';continue;}
+       const r=generateFromStudy(alternateStudy,progress,variant);
+       if(!r.candidates.length){t.reason='Alternate mechanism body withheld by exact mapped/swept body gates.';t.diagnostics=r.diagnostics;continue;}
+       const next=r.candidates[0];
+       if(Object.keys(row.design.motionEvidence.after.rear.sides).some(g=>{const a=row.design.motionEvidence.after.rear.sides[g],b=next.design.motionEvidence.after.rear.sides[g];return b.minDegrees>a.minDegrees+1e-7||b.maxDegrees<a.maxDegrees-1e-7||b.bumpStuds+1e-7<a.bumpStuds||b.droopStuds-1e-7>a.droopStuds;})){t.reason='Alternate steering reduced original rear articulation.';continue;}
+       if(next.design.motionEvidence.steeringArchitecture===row.design.motionEvidence.steeringArchitecture||next.design.placements.length===row.design.placements.length&&same(next.design.placements,row.design.placements))throw Error('Steering alternative did not change the exact architecture.');
+       candidates.push(next);t.status='nominal-competing-steering-body';t.candidateId=next.design.id;
+     }catch(e){t.reason=e.message;}
+   }
+   return {...original,candidates,diagnostics,steeringTrials};
+ }
  // If the legacy chassis does not reach a protected body, search at most two
  // narrower standard-width frames. Never weaken the original motion gates.
  function replan(mechanical,original,progress=()=>{}){
-   const candidates=original.candidates.slice(),diagnostics=original.diagnostics.slice(),trials=[];
+   const candidates=original.candidates.slice(),diagnostics=original.diagnostics.slice(),trials=[],steeringTrials=(original.steeringTrials??[]).slice();
    for(const source of mechanical.candidates){
      if(!source.mountedPlacements?.length||candidates.some(c=>c.family.packageId===source.summary.packageId))continue;
      for(const width of [7,5].filter(w=>w<source.config.width).slice(0,policy.maxFrameTrials)){
@@ -98,11 +127,11 @@
          if(!suspension.candidates.some(c=>c.placements.length)){log.reason='Alternate rear arm failed exact minimum travel.';log.rearFailures=suspension.candidates[0]?.summary.failures;continue;}
          const steering=ST.generate(trial),reinforced=ST.generateReinforced(trial,steering),combined=Combined.generate(trial,steering,reinforced,suspension),r=generateFromStudy(combined,progress);
          if(!r.candidates.length){log.reason='Alternate full motion-protected body withheld.';log.diagnostics=r.diagnostics;continue;}
-         candidates.push(r.candidates[0]);log.status='nominal-reframed-motion-body';log.candidateId=r.candidates[0].design.id;break;
+         const competing=steeringCompetition(combined,r,progress);candidates.push(...competing.candidates);steeringTrials.push(...competing.steeringTrials);log.status='nominal-reframed-motion-body';log.candidateId=r.candidates[0].design.id;break;
        }catch(e){log.reason=e.message;}
      }
    }
-   return {...original,status:candidates.length?'nominal-motion-protected-candidates':'withheld',candidates,diagnostics,frameTrials:trials};
+   return {...original,status:candidates.length?'nominal-motion-protected-candidates':'withheld',candidates,diagnostics,frameTrials:trials,steeringTrials};
  }
- return Object.freeze({generate,prepare,generateFromStudy,replan,alternate,context,verifyDesign,policy,schema,scope});
+ return Object.freeze({generate,prepare,generateFromStudy,replan,steeringCompetition,alternate,context,verifyDesign,policy,schema,scope});
 });

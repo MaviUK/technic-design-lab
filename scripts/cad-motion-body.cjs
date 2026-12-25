@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),F=require('./cad-fixed-frame.cjs'),W=require('./leocad-worker.cjs');
 const input=process.argv[2],out=process.argv[3];if(!input||!out)throw Error('Supply the synthetic fixture and fresh evidence directory.');
 const {reference,designs}=JSON.parse(fs.readFileSync(path.join(input,'motion.json'),'utf8'));
-assert(reference.views.every(v=>v.basis===null||v.basis.startsWith('synthetic'))&&designs.length>0&&designs.length<=2);
+assert(reference.views.every(v=>v.basis===null||v.basis.startsWith('synthetic'))&&designs.length>0&&designs.length<=4);
 fs.mkdirSync(out,{recursive:true});
 for(const d of designs){
  assert(d.motionEvidence?.status==='nominal-motion-protected-body'&&d.physicalFitCertified===false);

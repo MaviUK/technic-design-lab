@@ -17,10 +17,21 @@ for(const row of result.candidates){
  const altered=JSON.parse(JSON.stringify(d));altered.placements[0].position[0]+=1;assert.throws(()=>MB.verifyDesign(ctx,altered));
  console.log('Motion body',d.id,m.baseParts,'→',m.parts,'parts;',m.addedModules,'added modules;',m.before.front.minDegrees,m.before.front.maxDegrees,'steering;',m.hullBefore,'→',m.hullAfter,'hull;',m.sweptCells,'swept cells');
 }
+const competition=MB.steeringCompetition(study,result,console.log),extra=competition.candidates.filter(row=>!result.candidates.some(c=>c.design.id===row.design.id));
+assert(extra.length>0&&extra.length<=result.candidates.length,JSON.stringify(competition.steeringTrials));
+assert.deepEqual(competition.candidates.slice(0,result.candidates.length),result.candidates);
+for(const row of extra){
+ const d=row.design,m=d.motionEvidence,primary=result.candidates.find(c=>c.family.packageId===row.family.packageId).design;
+ assert(B.verifyRoundTrip(d.placements).unchanged&&C.validateAssembly(d.placements).ok);assert(m.steeringArchitecture!==primary.motionEvidence.steeringArchitecture&&m.rearParentId===primary.motionEvidence.rearParentId);
+ assert(m.after.front.maxDegrees>=8&&m.after.front.minDegrees<=-8&&m.hullAfter>m.hullBefore);
+ assert(m.steeringArchitecture==='compact-single-kingpin'&&d.placements.some(p=>p.part==='60483'));
+ assert(!m.physicalFitCertified&&!m.independentCADAccepted);
+ console.log('Competing compact steering',d.id,primary.placements.length,'vs',d.placements.length,'parts; front',m.after.front.minDegrees,m.after.front.maxDegrees);
+}
 if(process.argv[2]){
  const F=require('./scripts/cad-fixed-frame.cjs'),{syntheticPrepared}=require('./scripts/cad-feedback-benchmark.cjs');
  const root=process.argv[2];fs.mkdirSync(root,{recursive:true});const reference=F.pack(syntheticPrepared(pack.target));
- fs.writeFileSync(path.join(root,'motion.json'),JSON.stringify({reference,designs:result.candidates.map(c=>c.design)}));
- for(const c of result.candidates)fs.writeFileSync(path.join(root,c.design.id+'.json'),JSON.stringify(c.design));
+ fs.writeFileSync(path.join(root,'motion.json'),JSON.stringify({reference,designs:competition.candidates.map(c=>c.design)}));
+ for(const c of competition.candidates)fs.writeFileSync(path.join(root,c.design.id+'.json'),JSON.stringify(c.design));
 }
 console.log('PASS actual mapped protected motion body: immutable original base and joints, full motion re-audit, independent front and rear sweep clearance, exact module identity and native round trip.');

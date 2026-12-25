@@ -2171,6 +2171,41 @@
           258
         ]
       }
+    },
+    "60483": {
+      "modelId": "60483",
+      "matrix": [
+        0,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0
+      ],
+      "offset": [
+        20,
+        0,
+        0
+      ],
+      "anchor": "round bore at native Z=20 maps to first nominal hole X=0; keyed cross bore at native Z=0 maps to local X=1; native Y along local -Z",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=60483.dat",
+      "sourceRootSha256": "e9642b7d24f816f62a37ef798e2a7a21377febec2e857ce0ecc4eceb907ca47c",
+      "sourceBundleSha256": "f98cdffe7254d52278506df2c18d896e1e4a3b1c8751d48965f365fdf5225ba6",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          10
+        ],
+        "size": [
+          18,
+          20,
+          38
+        ]
+      }
     }
   }
 };if(typeof module==='object'&&module.exports)module.exports=data;else root.TechnicCadNativeParts=data;})(typeof globalThis!=='undefined'?globalThis:this);
