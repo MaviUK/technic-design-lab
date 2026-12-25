@@ -51,6 +51,7 @@ jobs:
           node cad-bridge.test.cjs
           node cad-worker.test.cjs
           node car-geared-swing.test.cjs
+          node car-paired-swing.test.cjs
           node cad-fixed-frame.test.cjs
           node cad-repair-loop.test.cjs
           node cad-feature-feedback.test.cjs
@@ -161,7 +162,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for id in coupe van supported-axle body-coupons topology-coupons geared-swing-carrier; do
+          for id in coupe van supported-axle body-coupons topology-coupons geared-swing-carrier paired-geared-56 paired-geared-81; do
             node scripts/leocad-worker.cjs "$RUNNER_TEMP/cad-inputs/$id.json" "$RUNNER_TEMP/cad-evidence/$id"
           done
       - name: Compare fixed-frame checkpoints, CAD-guided revision, feature, topology, support-skeleton panel-frontier, source-triangle local correction, coordinated repair, conflict replanning, feature compensation and joint feature rounds
@@ -206,6 +207,16 @@ jobs:
           python3 scripts/discover-cad-palette.py --archive "$RUNNER_TEMP/complete.zip" --output "$RUNNER_TEMP/palette"
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest "$RUNNER_TEMP/palette/bundle-manifest.json" --output "$RUNNER_TEMP/palette/bundles"
           node scripts/scan-cad-palette.cjs "$RUNNER_TEMP/palette"
+      - name: Package pinned rear-drive research source separately
+        run: |
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/rear-joint-source"
+          node -e 'const fs=require("node:fs"),want=require("./scripts/ldraw-rear-joint-source.json").models,got=JSON.parse(fs.readFileSync(process.argv[1])).models;if(want.some(id=>!got.includes(id)))throw Error("Missing pinned rear drive source candidate")' "$RUNNER_TEMP/rear-joint-source/available.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pinned-rear-drive-research-source
+          path: ${{ runner.temp }}/rear-joint-source/
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: official-palette-candidate-queue
