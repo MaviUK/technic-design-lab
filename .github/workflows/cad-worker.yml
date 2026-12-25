@@ -96,6 +96,7 @@ jobs:
           node car-browser-portfolio.test.cjs
           node cad-private-request.test.cjs
           node car-shock-source.test.cjs
+          node cad-shock-diagnostic.test.cjs
           node car-motion-body.test.cjs "$RUNNER_TEMP/motion-body-inputs"
           node car-motion-reframe.test.cjs "$RUNNER_TEMP/motion-reframe-inputs"
       - name: Prepare original synthetic vehicle package shard
@@ -162,6 +163,7 @@ jobs:
       - name: Verify original neutral moving-body assemblies from all nine fixed angles
         if: matrix.suite == 'portfolio'
         run: |
+          node scripts/cad-articulated-shock.cjs "$RUNNER_TEMP/cad-evidence/shock-diagnostic"
           node scripts/cad-motion-body.cjs "$RUNNER_TEMP/motion-body-inputs" "$RUNNER_TEMP/cad-evidence/motion-body"
           node scripts/cad-motion-body.cjs "$RUNNER_TEMP/motion-reframe-inputs" "$RUNNER_TEMP/cad-evidence/motion-reframe"
       - name: Regenerate and independently render complete package alternatives

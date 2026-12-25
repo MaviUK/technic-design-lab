@@ -64,6 +64,11 @@ for(const p of result.placements.filter(p=>!repair.changedPartIds.includes(p.id)
 assert.throws(()=>SS.pose(alternative,{left:-20}),/outside/i);
 const altPose=SS.pose(alternative,{left:alternative.summary.motion.rear.sides.left.minDegrees,right:20,front:alternative.summary.motion.front.maxDegrees});assert.equal(altPose.length,alternative.placements.length);assert.deepEqual(SS.pose(alternative,{front:0,left:0,right:0}),alternative.placements);
 const parentTampered=structuredClone(sprung.candidates[0]);parentTampered.pairs[0].shock.position[0]+=.25;assert(!Shocks.stripMounts(parentTampered).ok);
+// The real source-aware rig can be exchanged only through the explicitly
+// separate articulated diagnostic; native saleable CAD remains withheld.
+const diagnostic=require('./cad-shock-diagnostic').exportDiagnostic(alternative.placements);
+assert.equal(diagnostic.originalPlacementCount,alternative.placements.length);assert.equal(diagnostic.renderComponentCount,alternative.placements.length+4);assert.equal(diagnostic.shocks.length,2);assert(diagnostic.shocks.every(q=>q.affineCoilContained&&!q.actualCompressedWireVerified));
+assert.throws(()=>require('./cad-bridge').exportModel(alternative.placements),/Compressed shock geometry/);
 console.log('PASS v1.54 independent source-checked suspension trade-off',alternative.placements.length,'parts, full original layout unchanged, actual retained 5L axles and source clearance',Object.values(alternative.summary.motion.rear.sides).map(x=>[x.minDegrees,x.maxDegrees,x.droopStuds,x.bumpStuds]));
 const v=C.validateAssembly(result.placements),k=result.kinematics,m=result.summary.motion;assert(v.ok&&v.components.length===1);assert(result.summary.separation.ok&&result.summary.separation.includesShockCapsules);assert(!result.summary.physicalFitCertified);
 const fixed=C.validateAssembly(result.placements.filter(p=>!k.front.groups[p.id]&&!k.rear.groups[p.id]&&!result.pairs.some(q=>q.id===p.id)));assert(fixed.ok&&fixed.components.length===1);
