@@ -12,7 +12,7 @@ const side=profile('side',380,120,(x,y)=>x>=10&&x<370&&y>=20+(x<100||x>270?28:0)
  top=profile('top',380,196,(x,y)=>x>=10&&x<370&&y>=10&&y<185);
 const source={side:{profile:side,basis:'synthetic-reference'},front:{profile:reconstruction.primaryEnd,basis:'synthetic-reference'},top:{profile:top,basis:'synthetic-reference'},review:{evidence:{selection:{front:0},views:Array(9).fill(null)},profiles:{}},tiles:[],frontDirection:'left'};
 const messages=[],fetched=[],fetcher=async url=>{assert(/^cad-native-bundles\/(manifest\.json|source-\d\d\.json\.gz)$/.test(url));fetched.push(url);return new Response(fs.readFileSync(url));};
-const ctx=vm.createContext({console,btoa:s=>Buffer.from(s,'binary').toString('base64'),postMessage:m=>messages.push(m),fetch:fetcher,crypto:require('node:crypto').webcrypto,Response,TextEncoder,TextDecoder,DecompressionStream});
+const ctx=vm.createContext({console,btoa:s=>Buffer.from(s,'binary').toString('base64'),postMessage:m=>messages.push(JSON.parse(JSON.stringify(m))),fetch:fetcher,crypto:require('node:crypto').webcrypto,Response,TextEncoder,TextDecoder,DecompressionStream});
 ctx.self=ctx;
 ctx.importScripts=(...names)=>names.forEach(n=>vm.runInContext(fs.readFileSync(path.join(__dirname,n),'utf8'),ctx,{filename:n}));
 vm.runInContext(fs.readFileSync('car-browser-portfolio-worker.js','utf8'),ctx,{filename:'car-browser-portfolio-worker.js'});
@@ -22,6 +22,10 @@ await vm.runInContext('self.onmessage({data:JSON.parse(job)})',ctx);
 const result=JSON.parse(JSON.stringify(messages.at(-1)));
 assert.equal(result.type,'result',result.message);
 const r=result.result;
+const initial=messages.find(m=>m.type==='baseline')?.result;
+assert(initial?.candidates.length>=2);assert(!initial.optimisation);assert(initial.candidates.every(c=>!c.comparison));
+for(const c of initial.candidates){const final=r.candidates.find(x=>x.design.id===c.design.id);assert.deepEqual(final,c);}
+
 assert.equal(r.independentCADAccepted,false);assert.equal(r.physicalFitCertified,false);assert(r.candidates.length>1);
 assert(new Set(r.candidates.map(c=>c.family.id)).size>1);
 assert.deepEqual(r.reference, JSON.parse(JSON.stringify(F.pack(N.prepare(target,source)))));
@@ -36,6 +40,24 @@ assert(r.candidates.some(c=>c.sourceScore.weightedIoUPercent!==c.score.weightedI
 const ranked=r.candidates.filter(c=>c.score.valid&&c.sourceScore.valid).sort((a,b)=>b.sourceScore.weightedIoUPercent-a.sourceScore.weightedIoUPercent||a.design.id.localeCompare(b.design.id));
 assert.equal(r.preferredSourceId,ranked[0]?.design.id??null);
 assert(r.preferredSourceId);
+const measuredFeatures=require('./cad-feature-feedback');
+const syncFeatures=measuredFeatures.prepare(N.prepare(target,source),plan),asyncFeatures=await measuredFeatures.prepareAsync(N.prepare(target,source),plan);
+assert.equal(syncFeatures.specHash,asyncFeatures.specHash);assert.deepEqual(syncFeatures.manifest,asyncFeatures.manifest);
+assert.equal(r.optimisation.status,'completed',r.optimisation.reason);
+assert(r.optimisation.lanes.length>0&&r.optimisation.lanes.length<=API.optimisationPolicy.maxPackageLanes);
+assert.equal(new Set(r.optimisation.lanes.map(l=>l.packageId)).size,r.optimisation.lanes.length);
+assert(r.optimisation.lanes.every(l=>l.search||l.reason));
+const improved=r.candidates.filter(c=>c.comparison);
+assert.equal(improved.length,r.optimisation.accepted);assert(improved.length>0,'Synthetic coupe must produce at least one measured qualifying redesign.');
+for(const c of improved){
+ const parent=r.candidates.find(x=>x.design.id===c.comparison.parentId);
+ assert(parent&&parent.design.familyId===c.design.familyId);assert(c.design.sourceGateReady);assert(c.design.hullScore>=parent.design.hullScore-1e-7);
+ assert(c.comparison.sourceGain>=.15&&c.comparison.nominalGain>=.15&&c.comparison.sourceFeatureGain>=.25&&c.comparison.nominalFeatureGain>=.25);
+ assert.equal(c.comparison.featureSpecHash,syncFeatures.specHash);assert.equal(c.comparison.independentCADAccepted,false);
+ assert.deepEqual(API.handoff(r,c.design.id).localOptimisation,c.comparison);
+}
+console.log('Browser optimisation lanes:',r.optimisation.lanes, 'accepted:',improved.map(c=>[c.design.id,c.comparison.sourceGain,c.comparison.nominalGain]));
+
 const assets=require('./car-browser-native-assets');
 await assert.rejects(assets.load(async url=>{if(url.endsWith('source-00.json.gz')){const b=fs.readFileSync(url);b[10]^=1;return new Response(b);}return new Response(fs.readFileSync(url));}),/Compressed source asset hash changed/);
 

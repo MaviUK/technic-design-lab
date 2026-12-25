@@ -125,7 +125,12 @@ vm.runInNewContext(fs.readFileSync('car-photo-ui.js','utf8'),{window:root,docume
  cancel.click();assert(old.terminated&&!start.disabled);old.emit({type:'error',message:'late result'});assert(q('car-portfolio-status').textContent.includes('cancelled'));
  start.click();const active=workers.at(-1);const placement={id:'portfolio-test',part:'32278',position:[3,2,0],axis:[0,1,0],along:[1,0,0],colour_key:'unspecified'};
  const design={id:'test-checkpoint',placements:[placement],moduleCount:0,frontEnd:active.job.plan.source.frontEnd,ground:0},candidate={design,label:'Front / original',family:{id:'front',mechanical:{bearingContacts:4}},score:{valid:true,weightedIoUPercent:65,scoredViews:3,views:[{id:'left',iouPercent:65,weight:1}]}},result={schema:'technic-browser-portfolio-v1',candidates:[{...candidate,sourceScore:{...candidate.score,weightedIoUPercent:62,views:[{id:'left',iouPercent:62,weight:1}]}}],preferredNominalId:design.id,preferredSourceId:design.id,reference:{schema:'test-reference'},diagnostics:[]};
- active.emit({type:'result',result});assert(active.terminated);assert(!q('car-portfolio-results').classes.has('hidden'));assert(!preview.disabled&&!handoff.disabled);assert(q('car-portfolio-status').textContent.includes('checked LDraw source'));assert(q('car-portfolio-review').textContent.includes('62.00%'));
+ active.emit({type:'baseline',result});assert(!active.terminated&&!cancel.disabled&&!preview.disabled&&!handoff.disabled);assert(q('car-portfolio-status').textContent.includes('Initial checkpoints ready'));
+ assert.equal(q('car-portfolio-choice').children.length,1);
+ cancel.click();assert(active.terminated&&!preview.disabled&&!handoff.disabled);assert(q('car-portfolio-status').textContent.includes('Measured initial candidates retained'));
+ active.emit({type:'result',result});assert(q('car-portfolio-status').textContent.includes('cancelled'));
+ start.click();const finalWorker=workers.at(-1);finalWorker.emit({type:'baseline',result});assert(!preview.disabled);preview.click();
+ finalWorker.emit({type:'result',result});assert(finalWorker.terminated);assert.equal(q('car-portfolio-choice').children.length,1);assert(!q('car-portfolio-results').classes.has('hidden'));assert(!preview.disabled&&!handoff.disabled);assert(q('car-portfolio-status').textContent.includes('checked LDraw source'));assert(q('car-portfolio-review').textContent.includes('62.00%'));
  preview.click();assert.equal(scenes.at(-1).length,1);assert(q('car-frame-save').disabled);assert(!q('car-cad-save').disabled);
  q('car-portfolio-ldr').click();assert(downloads.at(-1)[0].endsWith('.ldr'));handoff.click();assert.equal(JSON.parse(downloads.at(-1)[1]).independentCADAccepted,false);
  q('car-photo-open').click();assert.equal(opened.at(-1).length,1);
