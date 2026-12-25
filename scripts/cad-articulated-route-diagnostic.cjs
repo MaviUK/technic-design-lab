@@ -1,9 +1,9 @@
 // Independent exact transformed source bounds, CSV counts and nine cameras.
 // Source joint/route research coupons are not vehicle assemblies or BOMs.
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{spawnSync}=require('node:child_process'),A=require('../car-articulated-drive-search'),Camera=require('./cad-differential-pinion-diagnostic.cjs'),CSV=require('./leocad-check.cjs'),S=require('./cad-differential-source.cjs'),L=require('../ldraw-preview');
-const kinds=['joint-neutral','joint-bent','universal-neutral','universal-bump','cv-neutral','cv-bump'];
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{spawnSync}=require('node:child_process'),A=require('../car-articulated-drive-search'),Camera=require('./cad-differential-pinion-diagnostic.cjs'),CSV=require('./leocad-check.cjs'),S=require('./cad-differential-source.cjs'),L=require('../ldraw-preview'),B=require('../car-articulated-support-stations');
+const kinds=['joint-neutral','joint-bent','universal-neutral','universal-bump','cv-neutral','cv-bump','bearing-wide-neutral','bearing-wide-bump','bearing-premium-neutral','bearing-premium-bump'];
 function prepare(sourceDir,out,kind){
- assert(kinds.includes(kind));const d=kind.startsWith('joint-')?A.coupon(kind.slice(6)):A.routeDiagnostic({wheelDiameterMm:81.6,trackStuds:21.5,familyId:kind.startsWith('universal')?'universal-3l':'cv-4.8',pose:kind.endsWith('bump')?'bump':'neutral'}),mesh=new Map();
+ assert(kinds.includes(kind));const d=kind.startsWith('bearing-')?B.diagnostic(kind.startsWith('bearing-wide')?{wheelDiameterMm:56,trackStuds:25}:{wheelDiameterMm:81.6,trackStuds:26},kind.endsWith('bump')?'bump':'neutral'):kind.startsWith('joint-')?A.coupon(kind.slice(6)):A.routeDiagnostic({wheelDiameterMm:81.6,trackStuds:21.5,familyId:kind.startsWith('universal')?'universal-3l':'cv-4.8',pose:kind.endsWith('bump')?'bump':'neutral'}),mesh=new Map();
  assert.equal(d.physicalFitCertified,false);assert(d.ldr.includes('NOT FOR ASSEMBLY OR PURCHASE'));assert(!d.ldr.includes('0 STEP'));
  const records=d.records.map(r=>{if(!mesh.has(r.modelId))mesh.set(r.modelId,L.parse(S.bundle(sourceDir,r.modelId)));const boundsLdu=S.bounds(S.triangles(mesh.get(r.modelId),r));if(r.boundsLdu)assert.deepEqual(boundsLdu,r.boundsLdu);return {...r,boundsLdu};}),
   expected=records.map(r=>({id:r.id,modelId:r.modelId,box:[r.boundsLdu.min[0],r.boundsLdu.min[2],-r.boundsLdu.max[1],r.boundsLdu.max[0],r.boundsLdu.max[2],-r.boundsLdu.min[1]]})),counts=new Map();

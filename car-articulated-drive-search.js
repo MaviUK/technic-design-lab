@@ -9,7 +9,7 @@
   copy=x=>JSON.parse(JSON.stringify(x)),grid=(lo,hi)=>{const a=Math.ceil((lo-E)/policy.stepLdu),b=Math.floor((hi+E)/policy.stepLdu);return Array.from({length:Math.max(0,b-a+1)},(_,i)=>r((a+i)*policy.stepLdu));};
  function best(a,b){if(!a)return b;if(!b)return a;return b.marginLdu>a.marginLdu+E||Math.abs(b.marginLdu-a.marginLdu)<=E&&(b.maxBendDeg<a.maxBendDeg-E||Math.abs(b.maxBendDeg-a.maxBendDeg)<=E&&b.neutralPivotGapLdu<a.neutralPivotGapLdu-E)?b:a;}
  function travel(gap,h){if(![gap,h].every(Number.isFinite)||gap<=0||h<0)throw Error('Positive lateral pivot gap and finite nonnegative vertical excursion required.');return {minimumPivotDistanceLdu:r(gap),maximumPivotDistanceLdu:up(Math.hypot(gap,h)),maximumBendDeg:up(Math.atan2(h,gap)*180/Math.PI),continuousIdealPath:true};}
- function wheelStations(f,wheel,c){
+ function wheelStations(f,wheel,c,constraints){
    const socket=P.socketProfiles[f.socket],reach=socket.mouthLdu,minInsertion=policy.minimumFullKeyInsertionLdu+policy.ordinaryAxleTipChamferReserveLdu,maxInsertion=socket.maximumProvisionalInsertionLdu,hub=wheel.keyedBoreSpanLdu.map(n=>n+c),corridor=wheel.centralCorridors.find(q=>q.radiusLdu>=P.parts[f.socket].maximumRadialLdu+policy.minimumSeparateBodyGapLdu-E);
    if(!corridor)return [];
    const mouthLimit=c+corridor.earliestPossibleSourceSurfaceLdu-policy.minimumSeparateBodyGapLdu,
@@ -20,6 +20,7 @@
        const mouth=inTip+e,pivot=mouth-reach;if(pivot<=0||mouth>mouthLimit+E)continue;
        const margin=Math.min(e-minInsertion,maxInsertion-e,mouthLimit-mouth,hub[0]-inTip-policy.ordinaryAxleTipChamferReserveLdu,tip-minTip,maxTip-tip);
        const q={pivotLdu:r(pivot),wheelAxle:a.id,wheelAxleLengthStuds:a.nominalLengthStuds,wheelShaftSourceLengthLdu:a.sourceLengthLdu,shaftTipRangeLdu:[r(inTip),r(tip)],socketInsertionLdu:e,hubSpanLdu:hub.map(r),outerSourceBodyMouthLdu:r(mouth),rimCorridorLimitLdu:r(mouthLimit),marginLdu:r(margin)};const key=pivot+':'+a.id;
+       if(constraints?.outer){const support=constraints.outer(q,f);if(!support)continue;q.support=support;q.marginLdu=r(Math.min(q.marginLdu,support.marginLdu));}
        if(!by.has(key)||by.get(key).marginLdu<q.marginLdu)by.set(key,q);
      }
    }
@@ -52,25 +53,27 @@
    }
    return out;
  }
- function side(f,tip,caseBound,wheels,h){
+ function side(f,tip,caseBound,wheels,h,constraints){
    const groups=new Map();let tested=0,geometryOptions=0,maximumPossiblePivotGapLdu=null;
-   const inners=innerStations(f,tip,caseBound);
+   const inners=innerStations(f,tip,caseBound).flatMap(q=>{if(!constraints?.inner)return [q];const support=constraints.inner(q,f);return support?[{...q,support,marginLdu:r(Math.min(q.marginLdu,support.marginLdu))}]:[];});
    for(const i of inners)for(const o of wheels){const gap=o.pivotLdu-i.pivotLdu;maximumPossiblePivotGapLdu=maximumPossiblePivotGapLdu===null?gap:Math.max(maximumPossiblePivotGapLdu,gap);tested++;
      for(const m of middleOptions(f,gap,h)){
+       if(constraints?.middle){const key=constraints.middle(m,i,o,f);if(!key)continue;m.keyEngagement=key;m.marginLdu=r(Math.min(m.marginLdu,key.marginLdu));}
        geometryOptions++;
        const id=[i.inputAxle,o.wheelAxle,m.middleAxle].join('/'),q={...m,inner:i,outer:o,marginLdu:r(Math.min(i.marginLdu,o.marginLdu,m.marginLdu)),sourceMotionAccepted:false,vehicleInstalled:false,physicalFitCertified:false};
-       groups.set(id,best(groups.get(id),q));
+       const previous=groups.get(id);groups.set(id,constraints?(!previous||q.marginLdu>previous.marginLdu+E||Math.abs(q.marginLdu-previous.marginLdu)<=E&&q.maximumBendDeg<previous.maximumBendDeg-E?q:previous):best(previous,q));
      }
    }
    return {tested,geometryOptions,groups,innerStations:inners.length,outerStations:wheels.length,maximumPossiblePivotGapLdu:maximumPossiblePivotGapLdu===null?null:r(maximumPossiblePivotGapLdu)};
  }
  const cache=new Map();
- function assess({wheelDiameterMm,trackStuds,verticalTravelEachWayStuds=policy.defaultVerticalTravelEachWayStuds}={}){
+ function assess({wheelDiameterMm,trackStuds,verticalTravelEachWayStuds=policy.defaultVerticalTravelEachWayStuds}={},constraints=null){
    if(!P.wheelProfiles[wheelDiameterMm]||![trackStuds,verticalTravelEachWayStuds].every(Number.isFinite)||trackStuds<=0||trackStuds>60||verticalTravelEachWayStuds<0||verticalTravelEachWayStuds>2)return {schema,status:'unavailable',families:[],physicalFitCertified:false};
-   const key=[wheelDiameterMm,trackStuds,verticalTravelEachWayStuds].join(':');if(cache.has(key))return copy(cache.get(key));
+   const key=[wheelDiameterMm,trackStuds,verticalTravelEachWayStuds].join(':');if(!constraints&&cache.has(key))return copy(cache.get(key));
    const selected=R.search().selected,caseRange=selected.proof.caseShiftRangeLdu,caseBound=Math.max(Math.abs(D.envelopeLdu.min[2]+caseRange[0]),Math.abs(D.envelopeLdu.max[2]+caseRange[1])),c=10*trackStuds,h=20*verticalTravelEachWayStuds,wheel=P.wheelProfiles[wheelDiameterMm],rows=[];
    for(const f of families){
-     const wheels=wheelStations(f,wheel,c),a=side(f,selected.inputs.negative.tipLdu,caseBound,wheels,h),b=side(f,selected.inputs.positive.tipLdu,caseBound,wheels,h),pairs=[];
+     if(constraints?.family&&constraints.family!==f.id)continue;
+     const wheels=wheelStations(f,wheel,c,constraints),a=side(f,selected.inputs.negative.tipLdu,caseBound,wheels,h,constraints),b=side(f,selected.inputs.positive.tipLdu,caseBound,wheels,h,constraints),pairs=[];
      for(const [id,n] of a.groups){const p=b.groups.get(id);if(!p)continue;const margin=Math.min(n.marginLdu,p.marginLdu),bend=Math.max(n.maximumBendDeg,p.maximumBendDeg),plunge=Math.max(n.requiredPlungeLdu,p.requiredPlungeLdu);pairs.push({id,negative:n,positive:p,marginLdu:r(margin),maximumBendDeg:bend,maximumPlungeLdu:plunge,sourceMotionAccepted:false,physicalFitCertified:false,vehicleInstalled:false});}
      pairs.sort((a,b)=>b.marginLdu-a.marginLdu||a.maximumBendDeg-b.maximumBendDeg||a.maximumPlungeLdu-b.maximumPlungeLdu||a.id.localeCompare(b.id));
      const directWheel=f.female?{fullKeyLengthLdu:r(P.femaleProfiles[f.female].provisionalFullKeySpanLdu[1]-P.femaleProfiles[f.female].provisionalFullKeySpanLdu[0]),hubPlusOuterRetentionLdu:r(wheel.keyedBoreSpanLdu[1]-wheel.keyedBoreSpanLdu[0]+policy.outerRetentionReserveLdu)}:null;
@@ -79,16 +82,16 @@
      rows.push({family:f.id,topology:f.kind,negative:clean(a),positive:clean(b),pairedPartCombinations:pairs.length,selected:pairs[0]??null,alternatives:pairs.slice(0,policy.maxReportedPairsPerTopology),directWheelFemaleStem:directWheel,sourcePhaseProfile:{offsetDeg:P.families[f.id].selectedOffsetDeg,fullSpinPoses:P.families[f.id].fullSpinPoses,zeroSurfaceIntersectionBends:P.families[f.id].zeroSurfaceIntersectionBends},status:pairs.length?'geometry-route-only':'withheld-route',sourceMotionAccepted:false,differentialSourceSeatAccepted:false,physicalFitCertified:false,vehicleInstalled:false});
    }
    const eligible=rows.filter(q=>q.selected).sort((a,b)=>b.selected.marginLdu-a.selected.marginLdu||a.selected.maximumBendDeg-b.selected.maximumBendDeg||a.family.localeCompare(b.family)),out={schema,status:eligible.length?'geometry-route-options-only':'withheld',scope,policy,wheelDiameterMm,trackStuds,verticalTravelEachWayStuds,caseReservedOuterLdu:r(caseBound+policy.caseBodyReserveLdu),families:rows,preferredGeometryFamily:eligible[0]?.family??null,sourceMotionAccepted:false,differentialSourceSeatAccepted:false,physicalFitCertified:false,vehicleInstalled:false};
-   cache.set(key,out);return copy(out);
+   if(!constraints)cache.set(key,out);return copy(out);
  }
  function coupon(which){const c=P.coupons[which];if(!c)throw Error('Choose neutral or bent source coupon.');
    const records=c.flatMap((q,i)=>{const x=(i-1)*110;return q.records.map(p=>({...copy(p),id:q.family+'-'+p.id,position:p.position.map((v,k)=>r(v+(k===0?x:0))),boundsLdu:{min:p.boundsLdu.min.map((v,k)=>r(v+(k===0?x:0))),max:p.boundsLdu.max.map((v,k)=>r(v+(k===0?x:0)))}}));});
    const ldr=['0 Technic Design Lab - THREE ARTICULATED JOINT SOURCE STUDIES - '+which.toUpperCase(),'0 NOT FOR ASSEMBLY OR PURCHASE. '+P.scope,'0 Philippe Hurbain (universal and CV source parts); Donald Sutter (32494); official LDraw Parts Library CC BY 4.0.',...records.flatMap(r=>['0 !TECHNIC_DIAGNOSTIC_ID '+r.id,'1 '+[r.colour,...r.position,...r.matrix,r.modelId+'.dat'].join(' ')])].join('\n')+'\n';
    return {records,ldr,which,diagnosticOnly:true,physicalFitCertified:false,sourceMotionAccepted:false};
  }
- function routeDiagnostic({wheelDiameterMm,trackStuds,verticalTravelEachWayStuds=policy.defaultVerticalTravelEachWayStuds,familyId,pose='neutral'}={}){
+ function routeDiagnostic({wheelDiameterMm,trackStuds,verticalTravelEachWayStuds=policy.defaultVerticalTravelEachWayStuds,familyId,pose='neutral'}={},constraints=null){
    if(!['neutral','bump'].includes(pose))throw Error('Choose neutral or bump geometry.');
-   const report=assess({wheelDiameterMm,trackStuds,verticalTravelEachWayStuds}),row=report.families.find(q=>q.family===familyId);
+   const report=assess({wheelDiameterMm,trackStuds,verticalTravelEachWayStuds},constraints),row=report.families.find(q=>q.family===familyId);
    if(!row?.selected)throw Error('No matching paired geometry route.');
    const f=families.find(q=>q.id===familyId),reach=P.socketProfiles[f.socket].mouthLdu,caseOffset=R.search().selected.proof.nominalCaseOffsetLdu,
      records=D.records.map(({boundsLdu,...p})=>({...copy(p),id:'differential-'+p.id,position:p.position.map((n,i)=>n+(i===2?caseOffset:0)),colour:p.id.includes('side')?'4':p.id.startsWith('planet')?'14':'72'})),
