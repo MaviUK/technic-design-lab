@@ -1419,3 +1419,30 @@ neutral geometry at the measurement resolution, not availability-checked LEGO
 colours, photographic likeness, independent LeoCAD acceptance, collision
 validation or physical buildability. The existing source/nominal error gallery
 and CAD export remain separate.
+
+### v1.40 — Local hierarchical assembly review and provisional chapter export
+
+The selected local portfolio candidate can be reviewed in a dedicated cancellable
+worker. The cardinal blocker graph and hierarchical rigid-subassembly solver
+are shared verbatim with the existing Node/independent CAD workflows; the
+external LeoCAD selection adapters remain Node-only. Web Crypto SHA-256 binds
+the report to the exact submitted placements, without reference masks or
+photographs, and no network access is required by the worker. The same native
+static/mapping checks, exact internal and external translation replay, 24-piece
+rigid-group limits, and bounded-search residual are retained.
+
+An incomplete result reports the unresolved placement IDs and separately witnessed
+subassemblies, withholds all overall construction steps/chapters, and can export
+a private diagnostic and native parts inventory JSON. A complete result must
+recompute the identical report and validate every placement, transform, part
+inventory and chapter against the native LDraw round trip before a separate
+provisional chapter LDraw download is enabled. Candidate changes, regeneration,
+cancellation and stale or inconsistent responses invalidate that review. No
+available part colour, independent CAD acceptance, actual assembly, material
+flex, finger/tool clearance, moving function or physical buildability is certified.
+
+The browser-worker regression includes the real mapped 52-piece original
+synthetic blocked assembly (52 → 26 unresolved) and the previously generated
+190-placement original synthetic coupe (0 unresolved, 186 ordered operations,
+8 provisional chapters), with exact Node/worker report parity and no physical-fit
+certification.

@@ -71,6 +71,7 @@ jobs:
           node cad-access-projection.test.cjs
           node car-fixed-view-visuals.test.cjs
           node car-candidate-surface.test.cjs
+          node car-candidate-access.test.cjs
           node car-browser-portfolio.test.cjs
           node cad-private-request.test.cjs
           node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs"

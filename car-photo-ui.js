@@ -46,6 +46,58 @@
    try{worker.postMessage({design:c.design,reference:portfolioResult.reference,visuals:c.visuals});}catch(e){failure(e.message);}
  }
 
+ const accessButton=q('car-portfolio-access'),accessCancel=q('car-portfolio-access-cancel'),accessStatus=q('car-portfolio-access-status'),accessSummary=q('car-portfolio-access-summary'),accessDownload=q('car-portfolio-access-download'),accessChapters=q('car-portfolio-chapters');
+ let accessWorker=null,accessCandidate=null,accessResult=null;
+ const accessComplete='conditional-nominal-rigid-sequence-found';
+ function clearAccess(message="Review the selected candidate's exact mapped placements using bounded nominal translation and rigid-subassembly paths. Not a physical assembly test."){
+   accessWorker?.terminate();accessWorker=null;accessCandidate=null;accessResult=null;
+   if(accessSummary)accessSummary.replaceChildren();if(accessStatus)accessStatus.textContent=message;
+ }
+ function accessControls(){
+   if(!accessButton)return;
+   accessButton.disabled=!!accessWorker||!selectedPortfolio()||blocked()||typeof root.Worker!=='function';
+   accessCancel.disabled=!accessWorker;accessDownload.disabled=!accessResult||blocked();
+   accessChapters.disabled=!accessResult?.chaptersLdr||blocked();
+ }
+ function startAccess(){
+   const c=selectedPortfolio();if(!c||accessButton.disabled)return;
+   clearAccess();accessCandidate=c.design.id;let worker;
+   try{worker=new root.Worker('car-candidate-access-worker.js');accessWorker=worker;}
+   catch(e){accessStatus.textContent='Local assembly review unavailable: '+e.message;accessControls();return;}
+   const finish=()=>{worker.terminate();if(accessWorker===worker)accessWorker=null;accessControls();};
+   const fail=message=>{accessResult=null;accessSummary.replaceChildren();accessStatus.textContent='Assembly review withheld: '+message;finish();};
+   worker.onmessage=({data})=>{
+     if(accessWorker!==worker||selectedPortfolio()?.design.id!==accessCandidate)return;
+     if(data.type==='progress'){accessStatus.textContent=data.message;return;}
+     if(data.type!=='result')return fail(data.message||'Unexpected review response.');
+     const r=data.result,p=r?.report,complete=p?.status===accessComplete;
+     try{
+       if(r?.schema!=='technic-local-candidate-access-v1'||r.candidateId!==accessCandidate||r.independentCADAccepted!==false||r.physicalFitCertified!==false||p?.schema!=='technic-cad-rigid-sequence-v1'||p.physicalFitCertified!==false||!/^[a-f0-9]{64}$/.test(r.placementHash)||p.designHash!==r.placementHash||JSON.stringify(r.placements)!==JSON.stringify(c.design.placements)||p.partCount!==c.design.placements.length||!['static-or-native-rejected','nominal-rigid-sequence-incomplete',accessComplete].includes(p.status))throw Error('Review identity or status changed.');
+       if(complete){
+         if(!p.staticValid||!p.nativeMapped||p.stats?.residualParts!==0||!p.chapters?.length||!p.steps?.length||p.blockedCore?.length||r.chaptersLdr!==root.TechnicCadBridge.exportModel(c.design.placements,{steps:p.chapters}).ldr)throw Error('Provisional chapter identity or complete replay changed.');
+       }else if(r.chaptersLdr!==null||p.chapters?.length||p.steps?.length)throw Error('Incomplete review exposed construction chapters.');
+       if(p.status==='nominal-rigid-sequence-incomplete'){
+         const ids=p.blockedCore.flatMap(g=>g.partIds);
+         if(!p.staticValid||!p.nativeMapped||!ids.length||new Set(ids).size!==ids.length||p.stats?.residualParts!==ids.length||ids.some(id=>!c.design.placements.some(x=>x.id===id)))throw Error('Unresolved placement evidence changed.');
+       }
+       accessResult=r;accessSummary.replaceChildren();
+       if(complete){
+         accessStatus.textContent='Complete provisional nominal sequence found and replayed. Physical buildability remains unverified.';
+         accessSummary.append(el('p',p.partCount+' mapped parts · '+p.steps.length+' ordered operations · '+p.chapters.length+' provisional CAD chapters.','note'));
+       }else if(p.status==='nominal-rigid-sequence-incomplete'){
+         accessStatus.textContent='Assembly sequence incomplete. Overall construction chapters are withheld.';
+         accessSummary.append(el('p',p.stats.removedParts+' of '+p.partCount+' placements resolved · '+p.stats.residualParts+' unresolved · '+(p.subassemblyWitnesses?.length??0)+' separately witnessed subassemblies. This bounded result is not proof of physical impossibility.','note'));
+         const ids=p.blockedCore.flatMap(g=>g.partIds);accessSummary.append(el('p','Unresolved placements: '+ids.slice(0,12).join(', ')+(ids.length>12?' … (full evidence in report).':'.'),'note'));
+       }else accessStatus.textContent='Static or native mapping review rejected this candidate. No sequence is issued.';
+       accessSummary.append(el('p','Inventory: '+(p.nativeInventory?.length??0)+' distinct native model/colour entries; colour availability unverified.','note'));
+       finish();
+     }catch(e){fail(e.message);}
+   };
+   worker.onerror=e=>{if(accessWorker===worker)fail(e.message||'Worker error.');};
+   worker.onmessageerror=()=>{if(accessWorker===worker)fail('Worker response could not be decoded.');};
+   accessStatus.textContent='Starting local assembly review…';accessControls();
+   try{worker.postMessage({id:c.design.id,placements:c.design.placements});}catch(e){fail(e.message);}
+ }
  function renderPortfolioGallery(){
    if(!portfolioVisuals||!portfolioVisualBasis||!portfolioGallery)return;
    const c=selectedPortfolio();
@@ -78,16 +130,16 @@
    portfolioStart.disabled=!portfolioJob||!concept||!!portfolioWorker||blocked()||typeof root.Worker!=='function'||!root.TechnicBrowserPortfolio;
    portfolioCancel.disabled=!portfolioWorker;
    const available=!!selectedPortfolio()&&!blocked();
-   portfolioPreview.disabled=!available||!renderer;portfolioLdr.disabled=portfolioHandoff.disabled=!available;surfaceControls();
+   portfolioPreview.disabled=!available||!renderer;portfolioLdr.disabled=portfolioHandoff.disabled=!available;surfaceControls();accessControls();
  }
  function resetPortfolio(){
-   clearSurface();portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;portfolioUserSelected=false;
+   clearAccess();clearSurface();portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;portfolioUserSelected=false;
    if(!portfolioStart)return;
    portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');if(portfolioGallery)portfolioGallery.replaceChildren();if(portfolioVisuals)portfolioVisuals.classList.add('hidden');if(portfolioVisualBasis)portfolioVisualBasis.value='';
    portfolioStatus.textContent='Generate a scale model with reviewed side, end and overhead views first.';portfolioControls();
  }
  function portfolioReviewSelection(){
-   const c=selectedPortfolio();if(surfaceCandidate!==c?.design.id)clearSurface();portfolioReview.replaceChildren();
+   const c=selectedPortfolio();if(surfaceCandidate!==c?.design.id)clearSurface();if(accessCandidate!==c?.design.id)clearAccess();portfolioReview.replaceChildren();
    if(c){
      const score=c.score;
      portfolioReview.append(el('p',c.design.placements.length+' mapped parts · '+c.family.mechanical.bearingContacts+' nominal bearing contacts · '+c.design.moduleCount+' body modules.','note'),
@@ -103,10 +155,16 @@
  }
  if(portfolioStart){
    if(portfolioVisualBasis)portfolioVisualBasis.onchange=renderPortfolioGallery;if(surfaceButton)surfaceButton.onclick=startSurface;
+   if(accessButton){
+     accessButton.onclick=startAccess;
+     accessCancel.onclick=()=>{if(!accessWorker)return;clearAccess('Assembly review cancelled. Candidate retained.');accessControls();};
+     accessDownload.onclick=()=>{if(accessDownload.disabled||!accessResult)return;const {chaptersLdr,...report}=accessResult;root.download('private-access-'+report.candidateId+'.json',JSON.stringify(report,null,2),'application/json');};
+     accessChapters.onclick=()=>{if(accessChapters.disabled||!accessResult?.chaptersLdr)return;root.download('provisional-chapters-'+accessResult.candidateId+'.ldr',accessResult.chaptersLdr,'text/plain');};
+   }
    portfolioChoice.onchange=()=>{portfolioUserSelected=true;portfolioReviewSelection();};
    portfolioStart.onclick=()=>{
      if(portfolioStart.disabled)return;portfolioUserSelected=false;
-     if(portfolioResult){clearSurface();portfolioResult=null;portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');showShapeChoice();shapeSelect.onchange();}
+     if(portfolioResult){clearAccess();clearSurface();portfolioResult=null;portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');showShapeChoice();shapeSelect.onchange();}
      let worker;
      try{worker=new root.Worker('car-browser-portfolio-worker.js');portfolioWorker=worker;}
      catch(e){portfolioStatus.textContent='Local search could not start: '+e.message;portfolioControls();return;}
