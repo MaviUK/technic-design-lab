@@ -90,12 +90,15 @@
    if(front?.basis==='uploaded-photo')for(const i of [0,4])out[i]={reason:'Uploaded end is not labelled front or rear; comparison withheld.'};
    return out;
  }
- function register(ref,f){
+ function registration(ref,f){
    const r=f.rect,w=r.right-r.left,h=r.bottom-r.top;
    // One uniform scale: side/top/oblique width or front/rear height.
    const scale=f.pose.id==='front'||f.pose.id==='rear'?h/ref.height:w/ref.width;
    const left=(r.left+r.right-ref.width*scale)/2,top=f.pose.id==='overhead'?(r.top+r.bottom-ref.height*scale)/2:r.bottom-ref.height*scale;
-   const clipped=left<0||top<0||left+ref.width*scale>WIDTH||top+ref.height*scale>HEIGHT,mask=new Uint8Array(WIDTH*HEIGHT);
+   return {left,top,scale,clipped:left<0||top<0||left+ref.width*scale>WIDTH||top+ref.height*scale>HEIGHT};
+ }
+ function register(ref,f){
+   const {left,top,scale,clipped}=registration(ref,f),mask=new Uint8Array(WIDTH*HEIGHT);
    if(!clipped)for(let y=Math.max(0,Math.floor(top));y<Math.min(HEIGHT,Math.ceil(top+ref.height*scale));y++)for(let x=Math.max(0,Math.floor(left));x<Math.min(WIDTH,Math.ceil(left+ref.width*scale));x++){
      const sx=Math.floor((x+.5-left)/scale),sy=Math.floor((y+.5-top)/scale);if(sx>=0&&sx<ref.width&&sy>=0&&sy<ref.height)mask[y*WIDTH+x]=ref.data[sy*ref.width+sx];
    }
@@ -174,5 +177,5 @@
    for(const c of all){c.summary.commonMeanIoUPercent=common.length?round(c.summary.views.filter(v=>common.includes(v.id)).reduce((n,v)=>n+v.metrics.iouPercent,0)/common.length):null;}
    return {candidates:all,summary:{commonScoredViews:common,schema:'technic-nine-view-evaluation-v1',renderSize:[WIDTH,HEIGHT],sourceViews:registered.filter(r=>r&&!r.clipped&&r.mask.some(Boolean)).length,candidates:all.map(c=>c.summary),sharedFrame:true,calibrated:false,physicalFitCertified:false,scope}};
  }
- return Object.freeze({evaluate,prepare,references,contour,register,camera,frame,geometry,raster,compare,poses,WIDTH,HEIGHT});
+ return Object.freeze({evaluate,prepare,references,contour,registration,register,camera,frame,geometry,raster,compare,poses,WIDTH,HEIGHT});
 });
