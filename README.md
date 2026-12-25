@@ -1,4 +1,4 @@
-# Technic Design Lab — v1.02 preview (supported longitudinal driveline)
+# Technic Design Lab — v1.03 preview (retained spur gear stage)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -1053,3 +1053,12 @@ The user prioritised converting an uploaded car photograph into an original LEGO
 - The shaft must span the rear-drive region longitudinally. If the viable route is lower than the original bay, report that difference and retain the spring reservation. Where possible reserve a screened half-stud engagement pocket at either exposed end; no actual gearbox, differential or wheel-drive coupling is installed. Only shorten the rear-facing end of the transmission reservation; preserve a minimum 3L remaining volume.
 - Three independent existing motion controls, nine neutral-angle renders and exact neutral BOM/export replay. No complete drivetrain, assembly access, torque, strength, measured physical clearance or buildability certification. No BrickLink purchasing or production merge.
 - The v1.01 source-independent four-wheel bench test now also exercises the 132-part retained shaft fixture, a blocked bearing station repaired by moving the actual pinned bridge, conditional axial float, input/output interface screening and withholding. See [engineering roadmap](docs/generative-engine-roadmap.md#v102--supported-longitudinal-driveline-implemented).
+
+
+### v1.03 — Retained spur transmission stage
+
+- From an accepted supported-driveline parent, search upper and lower original 7×11 Technic frame configurations relative to the actual input shaft bearing, using real pins and, where necessary, two independently pinned risers on each rail. Choose two catalogue axles and actual 4019 16T gears at a two-stud centre distance. Preserve the parent’s exact neutral mates, both springs and all three independent articulation ranges; withhold if no valid stage fits.
+- Require two round-bearing and five keyed contacts per shaft, exactly one new gear-pitch mate, four separate parent rail anchor pins, positive separation from continuous prior motion envelopes, conservative recovered-envelope and protected-bay checks. Keep the front input and rear output key stubs exposed and reserve at least 3L of any remaining transmission bay.
+- Each shaft/collar unit has conditional ±0.05L nominal float and each gear another ±0.05L relative float, assuming bush grip. Screen independent axial extremes; both gears retain at least 0.8L nominal axial face overlap, not physically measured contact. The approximate 2D tooth profile is screened at 49 sampled angles over a tooth period; phase is a visual study rather than real tooth measurement.
+- Four independent controls (front steering, two rear springs, 0–360° gear input) and nine neutral-angle comparisons. The input and main shafts turn in opposite directions at nominal 1:1 ratio. Engine, differential and wheels remain uncoupled; long cantilevered input gear support, shaft flex, actual friction, backlash, physical mesh, load, assembly access and rolling remain experimental. Neutral download contains actual placements, BOM and re-audited evidence, with no animated transforms.
+- Run `node car-gear-transmission.test.cjs` and the existing full suite; see [engineering roadmap](docs/generative-engine-roadmap.md#v103--retained-spur-transmission-stage-implemented). Earlier models remain selectable. No BrickLink purchasing or production merge.
