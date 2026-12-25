@@ -192,6 +192,7 @@ function run(input,out,sourceDir=null){
   const localRows=[...planned.designs,...panelDesigns,...sourceDesigns].map(d=>({d,r:[...supportResults,...panelResults,...sourceResults].find(r=>r.id===d.id)})).filter(x=>x.r?.actual.valid&&x.r?.nominal.valid).sort((a,b)=>b.r.actual.weightedIoUPercent-a.r.actual.weightedIoUPercent||a.d.id.localeCompare(b.d.id)),
    seedRow=localRows[0],localReport={schema:'technic-cad-local-support-correction-v1',parentId:parent.id,seedId:seedRow?.d.id??null,initialIoUPercent:incumbent.actual.weightedIoUPercent,finalIoUPercent:incumbent.actual.weightedIoUPercent,physicalFitCertified:false};
   let coordinatedReport={schema:'technic-cad-coordinated-local-repair-v1',parentId:parent.id,seedId:seedRow?.d.id??null,initialIoUPercent:incumbent.actual.weightedIoUPercent,finalIoUPercent:incumbent.actual.weightedIoUPercent,physicalFitCertified:false};
+  let replanReport={schema:'technic-cad-conflict-replan-v1',parentId:parent.id,seedId:seedRow?.d.id??null,initialIoUPercent:incumbent.actual.weightedIoUPercent,finalIoUPercent:incumbent.actual.weightedIoUPercent,physicalFitCertified:false};
   if(meshes&&seedRow){
    const LD=require('./cad-local-demand.cjs'),fixedFocus=Features.focus(incumbent.features.actual),pg=Source.guide(ref,parent,meshes,features,fixedFocus),sg=Source.guide(ref,seedRow.d,meshes,features,fixedFocus),
     trial=ME.cadLocalRepair(study,id,parent,seedRow.d,pg,sg,part=>!!require('../cad-native-parts').parts[part]),prepared=F.unpack(ref),demand=sg.localDemand(target,pg.assess(parent.placements),sg.assess(seedRow.d.placements));
@@ -236,6 +237,30 @@ function run(input,out,sourceDir=null){
    coordinatedReport={...coordinatedReport,parentId:coordParent.id,initialIoUPercent:coordIncumbent.actual.weightedIoUPercent,finalIoUPercent:combinedBest.actual.weightedIoUPercent,search:coordinated.stats,comparison:combinedChoice};
    if(patches.length<2)coordinatedReport.reason='Fewer than two independently rendered valid seed-relative patches.';
    assert(coordinatedReport.finalIoUPercent>=coordinatedReport.initialIoUPercent);
+   // Tenth stage: reconstruct the exact failed compositions and cut only
+   // attributed fresh modules. Never promote an invalid aggregate or refit
+   // the original local windows to a new candidate.
+   const repairParent=combinedChoice.improved?coordinated.designs.find(d=>d.id===combinedChoice.preferredId):coordParent,repairIncumbent=combinedBest,
+    repairFocus=Features.focus(repairIncumbent.features.actual),rp=Source.guide(ref,repairParent,meshes,features,repairFocus),rs=Source.guide(ref,seedRow.d,meshes,features,repairFocus),
+    replanned=ME.cadConflictReplan(study,id,repairParent,seedRow.d,patches,rp,rs,demand,part=>!!require('../cad-native-parts').parts[part]);
+   assert(replanned.designs.length<=replanned.policy.maxDesigns);
+   for(const d of replanned.designs){
+     assert(B.audit(d.placements).complete&&d.hullScore+1e-7>=repairParent.hullScore&&d.coordinatedRepairs.length>=2&&d.moduleCount<=replanned.policy.maxModules);
+     assert(d.replan.removed.every(id=>!d.bodyModules.some(m=>m.id===id)));
+     const original=[...seedRow.d.bodyModules,...patches.flatMap(q=>q.bodyModules.filter(m=>q.localRepair.newSupport.includes(m.id)||q.localRepair.newSkin.includes(m.id)))];
+     for(const id of [...d.replan.retained,...d.replan.restored])assert.deepEqual(d.bodyModules.find(m=>m.id===id),original.find(m=>m.id===id));
+   }
+   const repairedEvidence=replanned.designs.map(d=>render(d,features)),globalReplan=F.chooseFeatureRevision(ref,designs[0],repairParent,repairIncumbent,replanned.designs,repairedEvidence,features),
+    repairedMeasurements=replanned.designs.map(d=>{
+     const v=actualVisual(d),windows=d.coordinatedRepairs.map(r=>{
+       const measure=demand.window(r.stations),a=measure(baseline),b=measure(v),gain=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)?Math.round((y-x)*1e4)/1e4:null;
+       return {patchId:r.patchId,region:r.region,stations:r.stations,before:a,after:b,sourceGain:gain(a.source,b.source),nominalGain:gain(a.nominal,b.nominal)};
+     });return {id:d.id,windows,basis:'verified-leocad-local-mask-and-nominal'};
+    }),repairChoice=LD.selectCoordinated(globalReplan,replanned.designs,repairedMeasurements,replanned.policy.minimumLocalGain),repairBest=repairChoice.improved?repairedEvidence.find(r=>r.id===repairChoice.preferredId):repairIncumbent;
+   replanReport={...replanReport,parentId:repairParent.id,initialIoUPercent:repairIncumbent.actual.weightedIoUPercent,finalIoUPercent:repairBest.actual.weightedIoUPercent,search:replanned.stats,comparison:repairChoice};
+   if(patches.length<2)replanReport.reason='Fewer than two independently rendered valid seed-relative patches.';
+   assert(replanReport.finalIoUPercent>=replanReport.initialIoUPercent);
+
 
   }else localReport.reason=meshes?'No independently rendered local seed.':'Pinned source bundles not supplied.';
   fs.writeFileSync(path.join(dest,'local-correction.json'),JSON.stringify(localReport,null,2)+'\n');
@@ -244,6 +269,10 @@ function run(input,out,sourceDir=null){
   if(!coordinatedReport.search)coordinatedReport.reason=localReport.reason;
   fs.writeFileSync(path.join(dest,'coordinated-repair.json'),JSON.stringify(coordinatedReport,null,2)+'\n');
   console.log(JSON.stringify({type,phase:'coordinated-repair',parentId:coordinatedReport.parentId,seedId:coordinatedReport.seedId,preferredId:coordinatedReport.comparison?.preferredId??coordinatedReport.parentId,improved:coordinatedReport.comparison?.improved??false,initialIoUPercent:coordinatedReport.initialIoUPercent,finalIoUPercent:coordinatedReport.finalIoUPercent,attempts:coordinatedReport.search?.attempts,candidates:coordinatedReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,regions:c.coordinatedEvidence,status:c.status,reason:c.reason})),reason:coordinatedReport.reason}));
+
+  if(!replanReport.search)replanReport.reason=localReport.reason;
+  fs.writeFileSync(path.join(dest,'conflict-replan.json'),JSON.stringify(replanReport,null,2)+'\n');
+  console.log(JSON.stringify({type,phase:'conflict-replan',parentId:replanReport.parentId,seedId:replanReport.seedId,preferredId:replanReport.comparison?.preferredId??replanReport.parentId,improved:replanReport.comparison?.improved??false,initialIoUPercent:replanReport.initialIoUPercent,finalIoUPercent:replanReport.finalIoUPercent,search:replanReport.search?{proposals:replanReport.search.proposals,sourceTrials:replanReport.search.sourceTrials,fullAudits:replanReport.search.fullAudits,groups:replanReport.search.groups}:null,candidates:replanReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,regions:c.coordinatedEvidence,status:c.status,reason:c.reason})),reason:replanReport.reason}));
 
  }
 }

@@ -1024,6 +1024,162 @@
    });
    return {candidates,stats,policy:p,physicalFitCertified:false};
  }
+ // The conflict-directed round does NOT mutate rejected geometry in place.
+ // Attribute actual audit issues to fresh module owners, remove complete
+ // descendant closures, then build new real modules on the retained hosts.
+ const replanPolicy=Object.freeze({maxGroups:2,maxCuts:2,maxRemoved:3,maxModules:15,maxExtraParts:28,maxDesigns:3,steps:2,width:2,proposalsPerStep:520,shortlist:24,auditLimit:4,radius:8,minimumLocalGain:.05});
+ function conflictCuts(modules,base,allowed,issues){
+   const graph=dependencies(modules,base),permitted=new Set(allowed),owner=new Map(modules.flatMap(m=>m.added.map(q=>[q.id,m.id]))),rows=[];
+   const attributable=new Set(['BODY_OVERLAP','SHAFT_OVERLAP','PORT_OCCUPIED','INCOMPATIBLE_INTERSECTION','PIN_NOT_SEATED','STATIC_CLEARANCE']);
+   if(!issues.length||issues.some(i=>!attributable.has(i.code)||!Array.isArray(i.parts)||!i.parts.some(id=>permitted.has(owner.get(id)))))return rows;
+   const roots=modules.filter(m=>permitted.has(m.id)).map(m=>({id:m.id,closure:descendantClosure(graph,m.id)})).filter(r=>r.closure.length<=replanPolicy.maxRemoved&&r.closure.every(id=>permitted.has(id)));
+   const options=roots.map(r=>[r]);for(let i=0;i<roots.length;i++)for(let j=i+1;j<roots.length;j++)options.push([roots[i],roots[j]]);
+   const seen=new Set();
+   for(const rs of options){
+     const cut=[...new Set(rs.flatMap(r=>r.closure))].sort(),key=cut.join('|');
+     if(cut.length>replanPolicy.maxRemoved||seen.has(key)||!issues.every(i=>i.parts.some(id=>cut.includes(owner.get(id)))))continue;
+     seen.add(key);rows.push({roots:rs.map(r=>r.id),removed:cut});
+   }
+   return rows.sort((a,b)=>a.removed.length-b.removed.length||a.roots.length-b.roots.length||a.removed.join('|').localeCompare(b.removed.join('|')));
+ }
+ function replanQuality(deficit,windows,minimum=replanPolicy.minimumLocalGain){
+   if(!deficit?.valid||![deficit.worst,deficit.total,minimum].every(n=>Number.isFinite(n)&&n>=0)||!Array.isArray(windows)||!windows.length||windows.some(w=>!Number.isFinite(w.sourceGain)||!Number.isFinite(w.nominalGain)))return {valid:false,worst:Infinity,total:Infinity,localWorst:Infinity};
+   const short=windows.flatMap(w=>[Math.max(0,minimum-w.sourceGain),Math.max(0,minimum-w.nominalGain)]),localWorst=Math.max(0,...short);
+   return {valid:true,worst:round(Math.max(deficit.worst,localWorst)),total:round(deficit.total+short.reduce((a,b)=>a+b,0)),localWorst:round(localWorst)};
+ }
+ const compareReplan=(a,b)=>a.quality.worst-b.quality.worst||a.quality.total-b.quality.total||a.quality.localWorst-b.quality.localWorst||b.deficit.globalGain-a.deficit.globalGain||b.deficit.focusGain-a.deficit.focusGain||a.key.localeCompare(b.key);
+ function replanMountedConflicts(target,pkg,base,verify,source,seed,patches,parentAdvisor,seedAdvisor,demand,canUse){
+   const p=replanPolicy,stats={schema:'technic-conflict-replan-v1',proposals:0,screenRejected:0,fullAudits:0,sourceTrials:0,groups:[],physicalFitCertified:false},rows=[],groups=[];
+   if(parentAdvisor.geometryMode!=='source-triangle-union-v1'||seedAdvisor.geometryMode!==parentAdvisor.geometryMode||parentAdvisor.referenceHash!==seedAdvisor.referenceHash||JSON.stringify(seedAdvisor.focus)!==JSON.stringify(parentAdvisor.focus))throw Error('Conflict replan requires common reference guidance.');
+   if(patches.length>coordinatedRepairPolicy.maxBranches||new Set(patches.map(x=>x.id)).size!==patches.length)throw Error('Invalid conflict replan family.');
+   for(const d of [source,seed,...patches])if(verifyMounted(target,base,d,verify).review.outsideHullVoxels!==0||!d.placements.every(q=>canUse(q.part)))throw Error('Unmapped or outside-hull conflict replan input.');
+   cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
+   const templates=new Map([...cachedCadTemplates,...cachedOffsetTemplates]),panels=panelTemplates(templates,canUse),panelIds=new Set([...panels.values()].flat().map(t=>t.part)),
+    supportIds=new Set(I.find('body-support').concat(I.find('cad-body-support')).filter(e=>['beam','frame','connector'].includes(e.kind)).map(e=>e.id)),
+    isSkin=m=>m.added.some(q=>panelIds.has(q.part))&&m.added.every(q=>q.part==='2780'||panelIds.has(q.part)),
+    isSupport=m=>m.added.some(q=>supportIds.has(q.part))&&m.added.every(q=>q.part==='2780'||supportIds.has(q.part)),
+    sample=sampler(target,pkg),clear=screening(target,pkg),legal=ids=>id=>canUse(id)&&(id==='2780'||ids.has(id)),
+    skinPool=proposer(target,sample,clear,stats,{prefix:'body-replan-skin-',maxProposals:p.proposalsPerStep,canUse:legal(panelIds),templates:panels,mixedTopology:true,panelOnly:true}),
+    supportPool=proposer(target,sample,clear,stats,{prefix:'body-replan-support-',maxProposals:p.proposalsPerStep,canUse:legal(supportIds),templates,mixedTopology:true}),
+    seedVisual=seedAdvisor.assess(seed.placements),seedIds=new Set(seed.modules.map(m=>m.id)),minimumHull=score(metric(target,source.placements.filter(q=>!q.id.startsWith('wheel-stack-')))),
+    partsLimit=Math.min(500,source.placements.length+p.maxExtraParts),fingerprint=placements=>placements.map(signature).sort().join(';'),seen=new Set(),existing=new Set([source,seed,...patches].map(d=>fingerprint(d.placements)));
+   // Plan from each exact seed-relative subset, including auditable conflicts
+   // that the earlier stage could not render. Never read a saved issue claim.
+   function audit(modules){
+     const placements=[...base.placements,...modules.flatMap(m=>m.added)];stats.fullAudits++;
+     let a;try{
+       a=verify(placements);
+       if(!a.ok||!exact(a.validation,modules.flatMap(m=>m.expected)))return {ok:false,reason:'Exact mounted audit failed.',audit:a};
+       const verified=verifyMounted(target,base,{placements,modules},()=>a);
+       if(verified.review.outsideHullVoxels!==0)return {ok:false,reason:'Hull escaped.'};
+       return {ok:true,modules,placements:verified.placements,audit:a,hullScore:score(verified.review)};
+     }catch(e){return {ok:false,reason:e.message,audit:a};}
+   }
+   function assess(group,visual){
+     const windows=group.map(x=>{
+       const measure=demand.window(x.repair.stations),a=measure(seedVisual),b=measure(visual),diff=(u,v)=>Number.isFinite(u)&&Number.isFinite(v)?round(v-u):null;
+       return {patchId:x.id,region:x.repair.region,stations:x.repair.stations,before:a,after:b,sourceGain:diff(a.source,b.source),nominalGain:diff(a.nominal,b.nominal)};
+     }),deficit=dualPanelDeficits(parentAdvisor,visual),quality=replanQuality(deficit,windows);
+     return {visual,deficit,windows,quality};
+   }
+   function state(group,checked,visual=null){
+     if(!checked.ok)return null;
+     const placed=checked.placements.map(C.place),measured=assess(group,visual??seedAdvisor.assess(checked.placements));
+     return {...checked,...measured,placed,coverage:sample.samples(placed),key:fingerprint(checked.placements)};
+   }
+   for(let mask=1;mask<(1<<patches.length);mask++){
+     const group=patches.filter((_,i)=>mask&(1<<i));if(group.length<2)continue;
+     const record={ids:group.map(x=>x.id),regions:group.map(x=>x.repair.region),cuts:[],status:'withheld'};stats.groups.push(record);
+     if(group.some(x=>x.repair.stations.some(id=>!demand.report.stations.some(s=>s.id===id&&s.region===x.repair.region)))){record.reason='Station-region mismatch.';continue;}
+     const merged=composeLocalPatches(base.placements,seed.modules,group);if(!merged.ok){record.reason=merged.reason;continue;}
+     const checked=audit(merged.modules),initial=state(group,checked),graph=dependencies(merged.modules,base.placements),allowed=merged.added;
+     if(checked.ok){
+       existing.add(initial.key);record.before={deficit:initial.deficit,quality:initial.quality,windows:initial.windows};
+       if(initial.quality.valid&&initial.quality.worst===0){record.reason='No predicted deficit requiring replan.';continue;}
+     }else{
+       const a=checked.audit,conflicts=(a?.conflicts??[]).map(c=>({code:'STATIC_CLEARANCE',parts:c.partId?[c.partId]:[],message:c.reason})),issues=[...(a?.validation.issues??[]),...conflicts];
+       record.conflictEvidence={issues,reason:checked.reason};
+       if(!issues.length){record.reason='No attributable exact conflict.';continue;}
+       const cuts=conflictCuts(merged.modules,base.placements,allowed,issues);
+       if(!cuts.length){record.reason='No bounded fresh-module cut resolves all attributable conflicts.';continue;}
+       groups.push({group,record,merged,initial,cuts,kind:'collision'});continue;
+     }
+     if(!initial.quality.valid){record.reason='Unscorable combined geometry.';continue;}
+     const cuts=allowed.map(id=>({roots:[id],removed:descendantClosure(graph,id)})).filter(x=>x.removed.length<=p.maxRemoved&&x.removed.every(id=>allowed.includes(id)));
+     groups.push({group,record,merged,initial,cuts,kind:'protected-view'});
+   }
+   // Try collision groups first; for valid groups preserve both the least
+   // deficit and highest source-overlap lane instead of a single greedy seed.
+   const collisions=groups.filter(x=>x.kind==='collision'),valid=groups.filter(x=>x.initial).sort((a,b)=>compareReplan(a.initial,b.initial)),global=valid.slice().sort((a,b)=>b.initial.deficit.globalGain-a.initial.deficit.globalGain||compareReplan(a.initial,b.initial)),queue=[...collisions,...new Set([valid[0],global[0],...valid].filter(Boolean))].slice(0,p.maxGroups);
+   for(const g of groups.filter(x=>!queue.includes(x)))g.record.reason='Outside bounded replan group budget.';
+   for(const g of queue){
+     const {group,record,merged,initial,kind}=g;record.kind=kind;record.status='searched';
+     const owner=new Map(group.flatMap(x=>[...x.repair.newSupport,...x.repair.newSkin].map(id=>[id,x]))),starts=[];
+     for(const cut of g.cuts){
+       const removed=merged.modules.filter(m=>cut.removed.includes(m.id)),retained=merged.modules.filter(m=>!cut.removed.includes(m.id)),impacted=[...new Set(removed.map(m=>owner.get(m.id)))].filter(Boolean);
+       const bare=state(group,audit(retained));if(!bare?.quality.valid)continue;
+       const restorationIds=new Set(impacted.flatMap(x=>x.repair.removed)),restored=[];
+       let restoredState=bare;
+       // Reintroduce exact seed modules only if the FULL assembly independently
+       // audits at each step. The unaffected retained modules never move.
+       for(const m of seed.modules.filter(m=>restorationIds.has(m.id))){
+         const restoredId=new Set([...restored,m.id]),ids=new Set(retained.map(q=>q.id)),modules=[...seed.modules.filter(q=>ids.has(q.id)||restoredId.has(q.id)),...retained.filter(q=>!seedIds.has(q.id))],next=state(group,audit(modules));
+         if(next?.quality.valid){restored.push(m.id);restoredState=next;}
+       }
+       const origins=removed.flatMap(m=>m.added.filter(q=>q.part!=='2780').map(q=>q.position)).concat(impacted.flatMap(x=>demand.report.stations.filter(s=>x.repair.stations.includes(s.id)).map(s=>s.position))),
+        distance=point=>Math.min(...origins.map(o=>Math.hypot(point[0]-o[0],point[1]-o[1],Math.abs(point[2])-Math.abs(o[2])))),bias=point=>Math.max(0,1-distance(point)/p.radius);
+       const options=[{current:bare,restored:[]}];if(restored.length)options.push({current:restoredState,restored});
+       options.sort((a,b)=>compareReplan(a.current,b.current));
+       starts.push({cut,retained,removed,impacted,bias,options,rank:options[0].current});
+     }
+     starts.sort((a,b)=>compareReplan(a.rank,b.rank)||a.cut.removed.length-b.cut.removed.length);
+     for(const branch of starts.slice(0,p.maxCuts)){
+       const {cut,retained,removed,impacted,bias,options}=branch,entry={...cut,regions:impacted.map(x=>x.repair.region),retained:retained.map(m=>m.id),starting:options.map(o=>({restored:o.restored,quality:o.current.quality})),steps:[],finalists:0};record.cuts.push(entry);
+       const avoid=new Set(removed.map(m=>m.added.map(signature).sort().join(';'))),needsSupport=removed.some(isSupport),retainedById=new Map(retained.map(m=>[m.id,m]));
+       let frontier=options.map(o=>({...o.current,restored:o.restored,replacements:[]}));
+       function consider(x){
+         if(!x.quality.valid||x.modules.length>p.maxModules||x.placements.length>partsLimit||x.quality.localWorst>0||x.hullScore+1e-7<minimumHull||existing.has(x.key)||seen.has(x.key)||!x.replacements.some(m=>isSkin(m))&&!x.restored.some(id=>isSkin(seed.modules.find(m=>m.id===id))))return;
+         if(needsSupport&&!x.replacements.some(isSupport)&&!x.restored.some(id=>isSupport(seed.modules.find(m=>m.id===id))))return;
+         if(initial&&!(x.quality.worst<initial.quality.worst-1e-6||(Math.abs(x.quality.worst-initial.quality.worst)<=1e-6&&x.quality.total<initial.quality.total-1e-6)))return;
+         if(!retained.every(m=>JSON.stringify(x.modules.find(q=>q.id===m.id))===JSON.stringify(retainedById.get(m.id))))throw Error('Replan changed an unaffected module.');
+         seen.add(x.key);entry.finalists++;rows.push({...x,group,cut,entry,record,kind,retainedIds:retained.map(m=>m.id),targetBefore:initial?.quality??null});
+       }
+       for(const x of frontier)consider(x);
+       for(let step=0;step<p.steps;step++){
+         const children=[];
+         for(const current of frontier){
+           if(current.modules.length>=p.maxModules||current.placements.length>=partsLimit)continue;
+           const missingSupport=needsSupport&&!current.replacements.some(isSupport)&&!current.restored.some(id=>isSupport(seed.modules.find(m=>m.id===id))),
+            pools=missingSupport?[supportPool]:[skinPool,...(step===0?[supportPool]:[])],short=[];
+           for(const pool of pools)for(const q of pool(current,modes[step%2],avoid,seedAdvisor.guidance,bias).filter(q=>q.stationBias>0&&current.placements.length+q.m.added.length<=partsLimit&&(pool===skinPool?isSkin(q.m):isSupport(q.m))).slice(0,p.shortlist)){
+             stats.sourceTrials++;const v=seedAdvisor.addition(current.visual,q.m.added),a=assess(group,v);
+             if(!a.quality.valid)continue;
+             short.push({...a,q,key:q.m.added.map(signature).sort().join(';')});
+           }
+           short.sort(compareReplan);
+           // Distinct real-part alternatives retain a second lane where
+           // possible; an awkward support need not improve the mask yet.
+           const chosen=[],keys=new Set();
+           for(const q of short){if(keys.has(q.key))continue;keys.add(q.key);chosen.push(q);if(chosen.length>=p.auditLimit)break;}
+           for(const x of chosen){
+             const next=state(group,audit([...current.modules,x.q.m]));if(!next)continue;
+             if(JSON.stringify(next.visual.summary)!==JSON.stringify(x.visual.summary)||JSON.stringify(next.visual.features)!==JSON.stringify(x.visual.features)||JSON.stringify(next.visual.nominalSummary)!==JSON.stringify(x.visual.nominalSummary)||JSON.stringify(next.visual.nominalFeatures)!==JSON.stringify(x.visual.nominalFeatures))throw Error('Conflict replan incremental source parity failed.');
+             const child={...next,restored:current.restored,replacements:[...current.replacements,x.q.m]};children.push(child);consider(child);
+           }
+         }
+         const uniq=new Map(children.sort(compareReplan).map(x=>[x.key,x]));frontier=[...uniq.values()].sort(compareReplan).slice(0,p.width);
+         entry.steps.push({step,children:children.length,best:frontier[0]?.quality??null});if(!frontier.length)break;
+       }
+     }
+     if(!record.cuts.length)record.reason='No complete audited cut survived.';
+     else if(!record.cuts.some(c=>c.finalists))record.reason='No bounded replan retained every local gate and incumbent hull.';
+   }
+   const candidates=rows.sort(compareReplan).slice(0,p.maxDesigns).map(x=>{
+     x.entry.selected=(x.entry.selected??0)+1;
+     return {kind:'conflict-directed-replan',placements:x.placements,modules:x.modules,removedModules:source.modules.filter(m=>!x.modules.some(n=>n.id===m.id)).map(m=>m.id),replacementModules:x.modules.filter(m=>!source.modules.some(n=>n.id===m.id)).map(m=>m.id),hullScore:x.hullScore,predictedIoUPercent:x.visual.summary.weightedIoUPercent,predictedFeatureIoUPercent:seedAdvisor.featureScore(x.visual),deficit:x.deficit,repairs:x.group.map(q=>({patchId:q.id,...q.repair})),windows:x.windows,replan:{kind:x.kind,removed:x.cut.removed,retained:x.retainedIds,restored:x.restored,replacements:x.replacements.map(m=>m.id),before:x.targetBefore,after:x.quality},physicalFitCertified:false};
+   });
+   stats.sourceRasterCache=seedAdvisor.cacheStats();return {candidates,stats,policy:p,physicalFitCertified:false};
+ }
  function verifyMounted(target,base,c,verify){
    const {all,modules,graph,expected}=verifyModules(base,c),a=verify(all);
    if(!a.ok||!exact(a.validation,expected))throw Error('Mounted body failed its exact attachment and clearance audit.');
@@ -1059,5 +1215,5 @@
    }
    return out;
  }
- return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });
