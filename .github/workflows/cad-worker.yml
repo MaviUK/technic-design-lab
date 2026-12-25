@@ -60,6 +60,7 @@ jobs:
           node car-differential-internal-motion.test.cjs
           node car-rear-module-packaging.test.cjs
           node car-compact-rear-carrier.test.cjs
+          node car-articulated-drive-search.test.cjs
           node cad-fixed-frame.test.cjs
           node cad-repair-loop.test.cjs
           node cad-feature-feedback.test.cjs
@@ -174,6 +175,8 @@ jobs:
           node scripts/cad-differential-input-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify --require-bush
           node scripts/cad-differential-internal-motion.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify
           node scripts/cad-rear-package-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify
+          node scripts/cad-articulated-joint-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify
+          node scripts/cad-articulated-route-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify
           node scripts/cad-differential-pinion-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/pinion-coupon"
           node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-interface-56" 56
           node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-interface-81" 81.6
@@ -189,6 +192,9 @@ jobs:
           node scripts/cad-rear-package-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-package-wide" wide-utility toward-rear
           node scripts/cad-compact-carrier-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/compact-carrier-56" 56
           node scripts/cad-compact-carrier-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/compact-carrier-81" 81.6
+          for kind in joint-neutral joint-bent universal-neutral universal-bump cv-neutral cv-bump; do
+            node scripts/cad-articulated-route-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/articulated-$kind" "$kind"
+          done
       - name: Render nine angles, four nominal steps, CSV and OBJ
         if: matrix.suite == 'feedback'
         shell: bash
@@ -225,7 +231,7 @@ jobs:
   palette-candidates:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20 # Cumulative pinned source profile reproduction.
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -251,6 +257,8 @@ jobs:
           node scripts/cad-differential-input-source.cjs "$RUNNER_TEMP/rear-joint-source" --verify --require-bush
           node scripts/cad-differential-internal-motion.cjs "$RUNNER_TEMP/rear-joint-source" --verify
           node scripts/cad-rear-package-source.cjs "$RUNNER_TEMP/rear-joint-source" --verify
+          node scripts/cad-articulated-joint-source.cjs "$RUNNER_TEMP/rear-joint-source" --verify
+          node scripts/cad-articulated-route-source.cjs "$RUNNER_TEMP/rear-joint-source" --verify
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pinned-rear-drive-research-source
