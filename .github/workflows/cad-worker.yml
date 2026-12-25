@@ -14,7 +14,11 @@ jobs:
     # Only this repository's branches; no credentials or uploaded vehicle photos.
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [feedback, portfolio]
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
       QT_QPA_PLATFORM: xcb
@@ -23,10 +27,13 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Test verifier and create synthetic-only inputs
+      - name: Install isolated CAD system dependencies
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Test verifier and create synthetic-only inputs
+        if: matrix.suite == 'feedback'
+        run: |
           node cad-body-parts.test.cjs
           node cad-bridge.test.cjs
           node cad-worker.test.cjs
@@ -45,6 +52,11 @@ jobs:
           /usr/bin/python3 scripts/test-verify-cad-artifacts.py
           node scripts/cad-worker-fixtures.cjs "$RUNNER_TEMP/cad-inputs"
           node scripts/cad-feedback-benchmark.cjs prepare "$RUNNER_TEMP/cad-feedback-inputs"
+      - name: Test and prepare independent package portfolio
+        if: matrix.suite == 'portfolio'
+        run: |
+          node cad-package-portfolio.test.cjs
+          node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs"
       - name: Prepare official LeoCAD v26.09 and exact LDraw archive
         env:
           GH_TOKEN: ${{ github.token }}
@@ -84,12 +96,15 @@ jobs:
           cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
           sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
       - name: Verify six added part maps, source ports and envelope coverage
+        if: matrix.suite == 'feedback'
         run: |
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-body.json --output "$RUNNER_TEMP/cad-body-source"
           node scripts/verify-cad-body-parts.cjs "$RUNNER_TEMP/cad-body-source"
       - name: Package pinned native source triangles for search
+        if: matrix.suite == 'feedback'
         run: python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-source.json --output "$RUNNER_TEMP/cad-native-source"
       - name: Render nine angles, four nominal steps, CSV and OBJ
+        if: matrix.suite == 'feedback'
         shell: bash
         run: |
           set -euo pipefail
@@ -97,11 +112,15 @@ jobs:
             node scripts/leocad-worker.cjs "$RUNNER_TEMP/cad-inputs/$id.json" "$RUNNER_TEMP/cad-evidence/$id"
           done
       - name: Compare fixed-frame checkpoints, CAD-guided revision, feature, topology, support-skeleton panel-frontier, source-triangle local correction, coordinated repair, conflict replanning, feature compensation and joint feature rounds
+        if: matrix.suite == 'feedback'
         run: node scripts/cad-feedback-benchmark.cjs run "$RUNNER_TEMP/cad-feedback-inputs" "$RUNNER_TEMP/cad-evidence/feedback" "$RUNNER_TEMP/cad-native-source"
+      - name: Regenerate and independently render complete package alternatives
+        if: matrix.suite == 'portfolio'
+        run: node scripts/cad-package-portfolio.cjs run "$RUNNER_TEMP/cad-portfolio-inputs" "$RUNNER_TEMP/cad-evidence/portfolio"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: synthetic-cad-evidence
+          name: synthetic-cad-evidence-${{ matrix.suite }}
           path: ${{ runner.temp }}/cad-evidence/
           if-no-files-found: warn
           retention-days: 7

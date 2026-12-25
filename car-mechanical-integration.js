@@ -252,6 +252,60 @@
    }
    return out;
  }
+ // Competing full-size interior and mounted chassis configurations, kept
+ // outside the existing default generator until independent CAD acceptance.
+ const portfolioPolicy=Object.freeze({maxFamilies:4,maxTrialsPerPackage:36,maxAlternativeFamiliesPerPackage:1,maxCheckpointDesigns:3});
+ function cadPackagePortfolio(mechanical,canUse=()=>true){
+   const {study,plan}=mechanical,w=plan.wheelProposal,rim=P.byId[w.rim],tyre=P.byId[w.tyre],families=[],diagnostics=[];
+   if(!rim?.hubDepth||!tyre?.fits?.includes(rim.id)||Math.abs(w.radiusStuds-tyre.radius)>E||Math.abs(w.widthStuds-tyre.depth)>E||!study.summary.depthEvidenceAdequate)return {schema:'technic-cad-package-portfolio-v1',families,diagnostics:[{reason:'Reference or native wheel pair is incomplete.'}],policy:portfolioPolicy,physicalFitCertified:false};
+   const [a,b]=plan.dimensions.axlesStuds,y=half(tyre.radius),targetZ=Math.abs(w.centres[0][2]),
+     zs=[...new Set([half(targetZ),Math.floor(targetZ*2)/2,Math.ceil(targetZ*2)/2])].filter(z=>Math.abs(z-targetZ)<=policy.maxTrackHalfOffsetStuds+E).sort((a,b)=>Math.abs(a-targetZ)-Math.abs(b-targetZ)||a-b),
+     axes=[[a,b],[Math.floor(a),Math.floor(b)],[Math.ceil(a),Math.ceil(b)]].filter((v,i,arr)=>Number.isInteger(v[1]-v[0])&&arr.findIndex(q=>same(q,v))===i),configs=[];
+   for(const axles of axes)for(const width of [15,13,11,7,5])for(const z of zs)if(z-tyre.depth/2>=width/2-E)for(const [kind,bridgeSign] of [['stacked',0],...(width===5?[['integrated',1],['integrated',-1]]:[])])configs.push({axles,y,width,z,kind,bridgeSign});
+   function addFamily(original,pkg,config,trial,repack,kind){
+     if(!trial?.report.ok||!trial.report.placements.every(q=>canUse(q.part)))return false;
+     const ctx=mountedBodyContext(study,pkg,trial.report),body=Body.growMounted(ctx.target,ctx.reserved,ctx.base,ctx.verify,pkg.enginePosition==='front'?'surface':'balanced',policy.maxBodyModules,canUse,true),
+       id=original.id+'-'+kind,counts=[...new Set([0,Math.max(1,Math.floor(body.modules.length/2)),body.modules.length])].filter(n=>n<=body.modules.length),designs=[];
+     for(const count of counts){
+       const modules=body.modules.slice(0,count),placements=[...ctx.base.placements,...modules.flatMap(m=>m.added)],v=Body.verifyMounted(ctx.target,ctx.base,{placements,modules},ctx.verify);
+       if(v.review.outsideHullVoxels!==0||!v.placements.every(q=>canUse(q.part)))throw Error('Portfolio checkpoint escaped its exact package.');
+       designs.push({id:id+'-checkpoint-'+count,familyId:id,frontEnd:ctx.target.frontEnd,ground:0,placements:v.placements,moduleCount:count,bodyModules:clone(modules),hullScore:Body.hullScore(v.review),physicalFitCertified:false});
+     }
+     if(!designs.length)return false;
+     const r=trial.report;
+     families.push({id,kind,packageId:original.id,config:clone(config),architecture:trial.assembly.architecture,zones:clone(pkg.zones),changes:clone(repack?.changes??[]),
+       mechanical:{mounts:clone(r.mounts),consumedBays:clone(r.consumedBays),reallocatedBays:clone(r.reallocatedBays),remainingZones:clone(r.remainingZones),bearingContacts:r.mounts.reduce((s,m)=>s+m.bearings,0),baseParts:r.placements.length,physicalFitCertified:false},designs,physicalFitCertified:false});
+     return true;
+   }
+   // Old generated designs are not changed. Their exact wheel configurations
+   // compete first; the alternate lane may change chassis and spatial package.
+   for(const original of study.packages){
+     const existing=mechanical.candidates.find(c=>c.pkg===original),entry={packageId:original.id,originalStatus:existing?.summary.status??'withheld',originalReason:existing?.summary.reason??null,attempts:0,failures:{},repacked:0};
+     diagnostics.push(entry);
+     if(!original.complete||!matchingPackage(study,plan,original)){entry.reason='Original complete package and wheel reservations are required.';continue;}
+     if(existing?.mountedPlacements?.length){
+       exportStudy(mechanical,existing.id);
+       addFamily(original,original,existing.config,attempt(study,plan,original,existing.config),null,'original');
+     }
+     const provisional={...original,zones:original.zones.filter(z=>!Pack.interiorPolicy.movable.includes(z.id)),complete:false};
+     for(const config of configs.slice(0,portfolioPolicy.maxTrialsPerPackage)){
+       entry.attempts++;
+       // This partial spatial package is a search hypothesis only. Do not
+       // export or score it; all three omitted bays must be restored.
+       const pre=attempt(study,plan,provisional,config);
+       if(!pre?.report.ok){const reason=pre?.report.issues[0]?.reason??'No compatible provisional chassis';entry.failures[reason]=(entry.failures[reason]??0)+1;continue;}
+       const repack=Pack.repackInterior(study.target,plan,original,pre.report.placements);
+       if(!repack.ok){entry.failures[repack.reason]=(entry.failures[repack.reason]??0)+1;continue;}
+       if(existing?.mountedPlacements?.length&&same(config,existing.config)&&!repack.changes.length)continue;
+       const final=attempt(study,plan,repack.package,config);
+       if(!final?.report.ok){const reason=final?.report.issues[0]?.reason??'Full repacked chassis does not fit';entry.failures[reason]=(entry.failures[reason]??0)+1;continue;}
+       if(addFamily(original,repack.package,config,final,repack,'coordinated')){entry.repacked++;break;}
+       entry.failures['Unmapped or unavailable full chassis']=(entry.failures['Unmapped or unavailable full chassis']??0)+1;
+     }
+   }
+   if(families.length>portfolioPolicy.maxFamilies||families.some(f=>f.designs.length>portfolioPolicy.maxCheckpointDesigns))throw Error('Portfolio budget exceeded.');
+   return {schema:'technic-cad-package-portfolio-v1',families,diagnostics,policy:portfolioPolicy,physicalFitCertified:false};
+ }
  // Recreate the original wheel package; do not trust a saved parent's
  // claims about its mechanics, module count, bounds or part identities.
  function cadRevisions(study,id,parent,advisor,roundIndex,canUse){
@@ -342,5 +396,5 @@
    const result=attempt(mechanical.study,mechanical.plan,source.pkg,config);if(!result?.report.ok)return null;
    const r=result.report;return {...source,config:clone(config),mountedPlacements:r.placements,placements:r.placements,body:null,summary:{...source.summary,config:clone(config),mounts:r.mounts,consumedBays:r.consumedBays,reallocatedBays:r.reallocatedBays,parts:r.placements.length}};
  }
- return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,cadPanelSearch,cadLocalRepair,cadCoordinatedRepair,cadConflictReplan,cadFeatureCompensation,cadJointFeatureCompensation,makeWheelStack:wheelStack,alternateMounted,policy,scope});
+ return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,cadPanelSearch,cadLocalRepair,cadCoordinatedRepair,cadConflictReplan,cadFeatureCompensation,cadJointFeatureCompensation,cadPackagePortfolio,portfolioPolicy,makeWheelStack:wheelStack,alternateMounted,policy,scope});
 });

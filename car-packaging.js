@@ -96,6 +96,47 @@
    }
    return {id:enginePosition+'-engine',enginePosition,deckTopStuds:deck,railYStuds:railY,cabinBasis:cabin?'estimated raised roof band':'assumed between-axle cabin band (no distinct raised roof)',zones,wheelReservations:wheels,overlaps,complete:zones.every(z=>z.status==='reserved')&&!overlaps.length,physicalFitCertified:false};
  }
+ // Experimental coordinated interior reallocation. A provisional chassis
+ // can request a different engine/seat bay, never an exemption from one.
+ // Return only a complete, independently screened full-size package.
+ const interiorPolicy=Object.freeze({movable:Object.freeze(['seat-left','seat-right','engine']),maxSeatTrials:120,maxEngineTrials:1200});
+ function repackInterior(target,plan,pkg,raw){
+   const params=H.parameters(target,plan).summary,canonical=packagePlan(target,plan,params,pkg.enginePosition),fail=reason=>({ok:false,reason,physicalFitCertified:false});
+   if(!canonical.complete||JSON.stringify(canonical)!==JSON.stringify(pkg))throw Error('Repacking requires an unchanged complete original spatial package.');
+   const clean=M.validate(raw),audit=C.validateAssembly(clean);
+   if(!audit.ok||audit.components.length!==1)return fail('Provisional chassis is not nominally connected.');
+   const occupied=clean.flatMap(q=>{const p=C.place(q);return p.rod?[{box:p.rod.box}]:p.cells;}),
+     fixed=pkg.zones.filter(z=>!interiorPolicy.movable.includes(z.id)),
+     wheels=pkg.wheelReservations,clear=b=>!fixed.some(z=>C.cellOverlap({box:b},{box:z.box}))&&!occupied.some(c=>C.cellOverlap(c,{box:b})),
+     d=plan.dimensions,[a,b]=d.axlesStuds,L=d.lengthStuds,from=up(a+2),to=down(b-2),cabin=params.roof,
+     cabinFrom=Math.max(from,up(cabin?.startX??(a+(b-a)*.35))),cabinTo=Math.min(to,down(cabin?.endX??(b-(b-a)*.15))),
+     seat=pkg.zones.find(z=>z.id==='seat-left'),right=pkg.zones.find(z=>z.id==='seat-right'),engine=pkg.zones.find(z=>z.id==='engine'),
+     atLeft=(pkg.enginePosition==='front')===(target.frontEnd==='left'),
+     engineFrom=atLeft?1:Math.max(cabinTo+.5,from),engineTo=atLeft?Math.min(cabinFrom-.5,b-2):L-1,
+     sx=seat.box.min[0],ex=engine.box.min[0],ey=engine.box.min[1],stats={seatTrials:0,engineTrials:0},
+     ordered=(range,origin)=>range.sort((a,b)=>Math.abs(a-origin)-Math.abs(b-origin)||a-b);
+   let seats=null;
+   for(const x of ordered(stepRange(cabinFrom,cabinTo-3),sx).slice(0,interiorPolicy.maxSeatTrials)){
+     stats.seatTrials++;
+     const bs=[seat,right].map(z=>box([x,z.box.min[1],z.box.min[2]],[x+3,z.box.max[1],z.box.max[2]]));
+     if(!bs.every(clear))continue;
+     const zs=bs.map((b,i)=>makeZone([seat,right][i].id,[seat,right][i].label,b,target,wheels));
+     if(zs.every(z=>z.status==='reserved')){seats=zs;break;}
+   }
+   if(!seats)return {...fail('No full-size symmetric seat pair fits the cabin and provisional chassis.'),stats};
+   const positions=stepRange(engineFrom,engineTo-3).flatMap(x=>stepRange(pkg.deckTopStuds,d.heightStuds-2).map(y=>[x,y])).sort((a,b)=>Math.abs(a[0]-ex)+Math.abs(a[1]-ey)-Math.abs(b[0]-ex)-Math.abs(b[1]-ey)||a[1]-b[1]||a[0]-b[0]);
+   let mountedEngine=null;
+   for(const [x,y] of positions.slice(0,interiorPolicy.maxEngineTrials)){
+     stats.engineTrials++;const b=box([x,y,-1.5],[x+3,y+2,1.5]);
+     if(!clear(b)||seats.some(z=>C.cellOverlap({box:b},{box:z.box})))continue;
+     const z=makeZone(engine.id,engine.label,b,target,wheels);if(z.status==='reserved'){mountedEngine=z;break;}
+   }
+   if(!mountedEngine)return {...fail('No full-size engine bay fits its original end region and provisional chassis.'),stats};
+   const replacements=new Map([...seats,mountedEngine].map(z=>[z.id,z])),zones=pkg.zones.map(z=>replacements.get(z.id)??z);
+   if(zones.some(z=>z.status!=='reserved')||zones.some((z,i)=>zones.slice(i+1).some(q=>C.cellOverlap({box:z.box},{box:q.box}))))throw Error('Repacked full spatial package is not disjoint.');
+   const changes=zones.filter(z=>replacements.has(z.id)&&JSON.stringify(z.box)!==JSON.stringify(pkg.zones.find(q=>q.id===z.id).box)).map(z=>({id:z.id,before:pkg.zones.find(q=>q.id===z.id).box,after:z.box,dimensionsStuds:z.dimensionsStuds}));
+   return {ok:true,package:{...pkg,zones,overlaps:[],complete:true,physicalFitCertified:false},changes,stats,physicalFitCertified:false};
+ }
  function part(id,part,position,along=X){return {id,part,position,axis:Y,along,colour_key:'unspecified'};}
  function screening(target,pkg){
    const cache=new Map(),zones=pkg.zones.filter(z=>z.status==='reserved');
@@ -241,5 +282,5 @@
    }
    groups.push({colour:[1,.65,.16],lines:wheelLines});return groups;
  }
- return Object.freeze({generate,audit,guides,exportFrame,hullBox,wheelFrame,policy});
+ return Object.freeze({generate,audit,guides,exportFrame,hullBox,wheelFrame,repackInterior,interiorPolicy,policy});
 });
