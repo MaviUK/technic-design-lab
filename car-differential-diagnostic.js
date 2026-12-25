@@ -6,9 +6,9 @@
  const local=typeof module==='object'&&module.exports;
  const api=factory(local?require('./connections'):root.TechnicConnections,local?require('./car-suspension-motion'):root.TechnicSuspensionMotion,
  local?require('./cad-bridge'):root.TechnicCadBridge,local?require('./cad-native-parts'):root.TechnicCadNativeParts,
- local?require('./car-paired-swing'):root.TechnicPairedSwing,local?require('./car-differential-source-profile'):root.TechnicDifferentialSourceProfile,local?require('./car-differential-axial-search'):root.TechnicDifferentialAxialSearch);
+ local?require('./car-paired-swing'):root.TechnicPairedSwing,local?require('./car-differential-source-profile'):root.TechnicDifferentialSourceProfile,local?require('./car-differential-axial-search'):root.TechnicDifferentialAxialSearch,local?require('./car-differential-shifted-search'):root.TechnicDifferentialShiftedSearch);
  if(local)module.exports=api;else root.TechnicDifferentialDiagnostic=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(C,M,B,N,S,Profile,R){
+})(typeof globalThis!=='undefined'?globalThis:this,function(C,M,B,N,S,Profile,R,T){
  'use strict';
  const E=1e-7,round=n=>Math.round(n*1e6)/1e6||0,schema='technic-differential-output-interface-diagnostic-v1',
    shift=4,minimumKeyOverlapLdu=4,
@@ -26,17 +26,18 @@
    boundsLdu:{min:r.boundsLdu.min.map((n,i)=>n+(i===2?caseTranslationLdu:0)),max:r.boundsLdu.max.map((n,i)=>n+(i===2?caseTranslationLdu:0))},role:r.id});
  const scope='Separate neutral source-component research only. Seven real components use the credited LDraw assembly poses. Source bounds and interior axial rays are not a solid contact or tolerance proof. No validated internal tooth mesh, pinion, full axial running range, differential load, spring, complete vehicle attachment, building instructions or physical certification.';
  function generate({wheelDiameterMm=56,limit=20,retentionMode='original'}={}){
-   if(!['original','searched'].includes(retentionMode))throw Error('Choose original or searched output retention.');
+   if(!['original','searched','shifted'].includes(retentionMode))throw Error('Choose original, searched or shifted output retention.');
    const base=S.generate({wheelDiameterMm,shift,limit});
    const fail=reason=>({schema,status:'withheld',reason,physicalFitCertified:false,sourceComponents:[],regularPlacements:[]});
    if(base.summary.status!=='nominal-paired-geared-carriers')return fail('Original paired carrier withheld.');
-   const refined=retentionMode==='searched',search=refined?R.search():null,selected=search?.selected;
+   const shifted=retentionMode==='shifted',refined=retentionMode!=='original',search=shifted?T.search():refined?R.search():null,selected=search?.selected,translation=shifted?(selected?.translationLdu??0):0;
    if(refined&&!selected)return fail('No full output-retention stack covers the sampled source interfaces.');
+   if(shifted&&!search.cycleEvidence?.passed)return fail('Translated source gear window did not retain the complete paired-cycle finite samples.');
    const caseTranslationLdu=selected?.proof.nominalCaseOffsetLdu??1,requestedDiagnosticFloatStuds=refined?.015:.02,
      chosen=id=>selected?.inputs[getSign(id)>0?'negative':'positive'];
    const raw=base.placements.map(p=>{
      const sign=getSign(p.id),q=chosen(p.id);
-     if(/-input$/.test(p.id))return {...p,part:'3737',position:[0,0,sign*5.5]};
+     if(/-input$/.test(p.id))return {...p,part:'3737',position:[0,0,round(sign*5.5-translation/20)]};
      if(/-input-stop-0$/.test(p.id)&&q)return {...p,position:[0,0,sign*round(3.25-q.outwardLdu/20)]};
      if(/-input-stop-1$/.test(p.id))return {...p,position:[0,0,sign*(q?round(5.75+q.inwardLdu/20):5.8)]};
      return p;
@@ -70,7 +71,7 @@
        localOuterGap=innerStopFace-q.outerMouthLdu,
        key=n=>Math.max(0,Math.min(q.keyEntryLdu-q.keyNominalInnerLdu,q.keyEntryLdu-n));
      actualInputs[nativeSign<0?'negative':'positive']={tipLdu:round(tip),inwardLdu:round(inwardTravelLdu),outwardLdu:round(outwardTravelLdu),caseGapLdu:round(localOuterGap)};
-     if(Math.abs(tip-q.nominalTipLdu)>E||neutralFaceGap<=E||outwardTravelLdu<=E||inwardTravelLdu<=E||
+     if(Math.abs(tip-(chosen(side+'-input')?.tipLdu??q.nominalTipLdu))>E||neutralFaceGap<=E||outwardTravelLdu<=E||inwardTravelLdu<=E||
        nominalRelativeTip<=q.sampledBlindStopLdu+E||key(nominalRelativeTip)<minimumKeyOverlapLdu-E||
        !v.mates.some(m=>m.shaft===side+'-input'&&m.host===side+'-diff-stop'&&m.type==='keyed'))return fail('A nominal shaft key corridor or retained support is not established.');
      // Relative collar/shaft offset is constant: with the housing confined
@@ -120,14 +121,14 @@
          coverage.push({shaft,host:mate.host,port:mate.port,minimumAxialCoverageMarginLdu:round(margin)});
        }
      }
-     axialSearchEvidence={schema:search.schema,policy:R.policy,tested:search.tested,feasible:search.feasible,selected:actualInputs,proof,fullCaseBoundsWorldStuds:fullCase,fullCaseBlockers,priorBoreCoverage:coverage,sourceAxialInterfacePolicyPassed:true,physicalFitCertified:false};
+     axialSearchEvidence={schema:search.schema,policy:shifted?T.policy:R.policy,tested:search.tested,feasible:search.feasible,selected:actualInputs,proof,fullCaseBoundsWorldStuds:fullCase,fullCaseBlockers,priorBoreCoverage:coverage,sourceAxialInterfacePolicyPassed:true,physicalFitCertified:false};
    }
-   const summary={status:refined?'retained-source-key-range-diagnostic':'neutral-source-key-access-diagnostic',wheelDiameterMm,widthStuds:base.summary.widthStuds,wheelCentreTrackStuds:base.summary.wheelCentreTrackStuds,retainedCradleParts:raw.length,sourceComponentCount:sourceComponents.length,diagnosticPieceCount:raw.length+sourceComponents.length,retainedMates:before.mates.length,
+   const summary={status:shifted?'shifted-source-mesh-window-diagnostic':refined?'retained-source-key-range-diagnostic':'neutral-source-key-access-diagnostic',wheelDiameterMm,widthStuds:base.summary.widthStuds,wheelCentreTrackStuds:base.summary.wheelCentreTrackStuds,retainedCradleParts:raw.length,sourceComponentCount:sourceComponents.length,diagnosticPieceCount:raw.length+sourceComponents.length,retainedMates:before.mates.length,
      sourceProfile:Profile.schema,sourceReference:Profile.source,caseOffsetNativeLdu:caseTranslationLdu,sourceBoundsWorldStuds:e,nonOutputSourceBoundsBlockers:blockers,sourceCarrierZSeparated:sourceZSeparated,motion,seat,minimumKeyOverlapPolicyLdu:minimumKeyOverlapLdu,
-     fullHardStopKeyRangePassesPolicy:fullKeyRange,...(axialSearchEvidence?{axialSearchEvidence,fullOutputInterfaceTravelPassesSampledPolicy:true}:{}),fullNominalAxialRangeAccepted:false,sourceRunningClearanceVerified:false,sourceInternalMeshVerified:false,differentialDriveVerified:false,pinionInstalled:false,physicalFitCertified:false,scope};
+     fullHardStopKeyRangePassesPolicy:fullKeyRange,...(axialSearchEvidence?{axialSearchEvidence,fullOutputInterfaceTravelPassesSampledPolicy:true}:{}),...(shifted?{shiftedMeshWindowEvidence:{translationLdu:translation,pinionCentreXLdu:selected.pinionCentreXLdu,mesh:selected.mesh,cycle:search.cycleEvidence,fullContinuousMeshAccepted:false,pinionInstalled:false}}:{}),fullNominalAxialRangeAccepted:false,sourceRunningClearanceVerified:false,sourceInternalMeshVerified:false,differentialDriveVerified:false,pinionInstalled:false,physicalFitCertified:false,scope};
    const records=[...a.records,...sourceComponents.map(({boundsLdu,role,...r})=>r)];
    const ldr=['0 Technic Design Lab - SOURCE DIFFERENTIAL INTERFACE DIAGNOSTIC ONLY','0 '+scope,'0 Source differential neutral poses: 65414c01.dat, Philippe Hurbain, official LDraw Parts Library, CC BY 4.0.','0 Individual component source credits and licenses retained in the pinned library. No source geometry embedded.','0 No assembly sequence or purchasing inventory.',...records.flatMap(r=>['0 !TECHNIC_DIAGNOSTIC_ID '+r.id,'1 '+[r.colour,...r.position,...r.matrix,r.modelId+'.dat'].join(' ')])].join('\n')+'\n';
    return {schema,status:summary.status,summary,regularPlacements:raw,sourceComponents,records,ldr,cameras:B.cameras(raw),physicalFitCertified:false,independentCADAccepted:false};
  }
- return Object.freeze({schema,generate,generateRetained:(options={})=>generate({...options,retentionMode:'searched'}),scope});
+ return Object.freeze({schema,generate,generateRetained:(options={})=>generate({...options,retentionMode:'searched'}),generateShifted:(options={})=>generate({...options,retentionMode:'shifted'}),scope});
 });

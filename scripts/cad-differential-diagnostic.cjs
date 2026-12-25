@@ -2,8 +2,9 @@
 // source-derived OBJ bounds. This is NOT a complete assembly acceptance.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{spawnSync}=require('node:child_process'),D=require('../car-differential-diagnostic'),Native=require('./leocad-worker.cjs'),CSV=require('./leocad-check.cjs'),Source=require('./cad-differential-source.cjs'),Profile=require('../car-differential-source-profile');
 function prepare(folder,wheelDiameterMm,retentionMode='original'){
- const design=D.generate({wheelDiameterMm,retentionMode});assert.equal(design.status,retentionMode==='searched'?'retained-source-key-range-diagnostic':'neutral-source-key-access-diagnostic');
- if(retentionMode==='searched')assert.equal(design.summary.fullOutputInterfaceTravelPassesSampledPolicy,true);
+ const design=D.generate({wheelDiameterMm,retentionMode});assert.equal(design.status,retentionMode==='shifted'?'shifted-source-mesh-window-diagnostic':retentionMode==='searched'?'retained-source-key-range-diagnostic':'neutral-source-key-access-diagnostic');
+ if(retentionMode!=='original')assert.equal(design.summary.fullOutputInterfaceTravelPassesSampledPolicy,true);
+ if(retentionMode==='shifted')assert.equal(design.summary.shiftedMeshWindowEvidence.cycle.passed,true);
  assert.equal(design.records.length,117);assert.equal(design.summary.fullNominalAxialRangeAccepted,false);assert.equal(design.physicalFitCertified,false);
  const expected=Native.expectedBounds(design.regularPlacements).concat(design.sourceComponents.map(r=>({id:r.id,modelId:r.modelId,box:[r.boundsLdu.min[0],r.boundsLdu.min[2],-r.boundsLdu.max[1],r.boundsLdu.max[0],r.boundsLdu.max[2],-r.boundsLdu.min[1]]})));
  const inventoryMap=new Map();for(const r of design.records)inventoryMap.set(r.modelId,(inventoryMap.get(r.modelId)||0)+1);
@@ -30,5 +31,5 @@ function run(sourceDirectory,out,wheelDiameterMm,{retentionMode='original',binar
    return manifest;
  }catch(e){manifest.status='failed';manifest.error=e.message;save();throw e;}
 }
-if(require.main===module){const [src,out,d,retentionMode='original']=process.argv.slice(2);assert(src&&out&&[56,81.6].includes(+d)&&['original','searched'].includes(retentionMode));run(src,out,+d,{retentionMode});}
+if(require.main===module){const [src,out,d,retentionMode='original']=process.argv.slice(2);assert(src&&out&&[56,81.6].includes(+d)&&['original','searched','shifted'].includes(retentionMode));run(src,out,+d,{retentionMode});}
 module.exports={prepare,run};
