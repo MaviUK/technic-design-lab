@@ -41,7 +41,8 @@ function prepare(out){
   console.log(type,designs.map(d=>[d.id,d.placements.length,d.moduleCount,d.hullScore]));
  }
 }
-function run(input,out){
+function run(input,out,sourceDir=null){
+ const Source=require('./cad-source-guide.cjs'),meshes=sourceDir?Source.load(sourceDir):null;
  fs.mkdirSync(out,{recursive:true});
  for(const type of ['van','hatchback']){
   const folder=path.join(input,type),ref=JSON.parse(fs.readFileSync(path.join(folder,'reference.json'))),designs=JSON.parse(fs.readFileSync(path.join(folder,'designs.json'))),dest=path.join(out,type);
@@ -138,19 +139,52 @@ function run(input,out){
   const eligible=planned.designs.filter(d=>supportResults.some(r=>r.id===d.id&&r.actual.valid&&r.nominal.valid)).sort((a,b)=>supportResults.find(r=>r.id===b.id).actual.weightedIoUPercent-supportResults.find(r=>r.id===a.id).actual.weightedIoUPercent||a.id.localeCompare(b.id));
   const seed=eligible[0];
   let panelReport={schema:'technic-cad-panel-frontier-v1',parentId:parent.id,seedId:seed?.id??null,initialIoUPercent:supportWinner.actual.weightedIoUPercent,finalIoUPercent:supportWinner.actual.weightedIoUPercent,physicalFitCertified:false};
+  let panelDesigns=[],panelResults=[];
   if(seed){
    const parentGuide=F.verifiedGuide(ref,parent,path.join(dest,parent.id),features),seedGuide=F.verifiedGuide(ref,seed,path.join(dest,seed.id),features,parentGuide.focus),prefix=planned.stats.attempts.find(a=>'support-first-'+a.variant===seed.revisionKind).skeletonModules;
    const trial=ME.cadPanelSearch(study,id,parent,seed,prefix,parentGuide,seedGuide,part=>!!require('../cad-native-parts').parts[part]);
    assert(trial.designs.length<=trial.policy.maxDesigns&&trial.designs.every(d=>B.audit(d.placements).complete&&d.parentId===parent.id&&d.seedId===seed.id&&d.bodyModules.slice(prefix.length).every(m=>m.added.every(p=>p.part==='2780'||isSkin(p.part)))));
    for(const d of trial.designs)assert.deepEqual(d.bodyModules.slice(0,prefix.length),seed.bodyModules.slice(0,prefix.length));
-   const results=trial.designs.map(d=>render(d,features)),choice=F.chooseFeatureRevision(ref,designs[0],parent,supportWinner,trial.designs,results,features),best=choice.improved?results.find(r=>r.id===choice.preferredId):supportWinner;
+   panelDesigns=trial.designs;panelResults=trial.designs.map(d=>render(d,features));
+   const results=panelResults,choice=F.chooseFeatureRevision(ref,designs[0],parent,supportWinner,trial.designs,results,features),best=choice.improved?results.find(r=>r.id===choice.preferredId):supportWinner;
    panelReport={...panelReport,search:trial.stats,comparison:choice,finalIoUPercent:best.actual.weightedIoUPercent};
    assert(panelReport.finalIoUPercent>=panelReport.initialIoUPercent);
   }else panelReport.reason='No valid independently rendered support skeleton seed.';
   fs.writeFileSync(path.join(dest,'panel-frontier.json'),JSON.stringify(panelReport,null,2)+'\n');
   console.log(JSON.stringify({type,phase:'panel-frontier',seedId:panelReport.seedId,preferredId:panelReport.comparison?.preferredId??parent.id,improved:panelReport.comparison?.improved??false,proposals:panelReport.search?.proposals??0,frontiers:panelReport.search?.frontiers.map(f=>({kind:f.kind,depth:f.depth,generated:f.generated,survivors:f.survivors.map(s=>({parts:s.parts,worst:s.deficit.worst,globalGain:s.deficit.globalGain,focusGain:s.deficit.focusGain}))})),initialIoUPercent:panelReport.initialIoUPercent,finalIoUPercent:panelReport.finalIoUPercent,candidates:panelReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,featureGain:c.featureGain,status:c.status,reason:c.reason})),reason:panelReport.reason}));
 
+  // A seventh bounded search evaluates source triangles directly for each
+  // proposal; no nominal-delta substitution. The previous independent CAD
+  // winner is still the incumbent and final acceptance is unchanged.
+  let incumbent=supportWinner;
+  if(panelReport.comparison?.improved){parent=panelDesigns.find(d=>d.id===panelReport.comparison.preferredId);incumbent=panelResults.find(d=>d.id===parent.id);}
+  const ranked=[...planned.designs,...panelDesigns].filter(d=>[...supportResults,...panelResults].some(r=>r.id===d.id&&r.actual.valid&&r.nominal.valid)).sort((a,b)=>{
+   const value=d=>[...supportResults,...panelResults].find(r=>r.id===d.id).actual.weightedIoUPercent;
+   return value(b)-value(a)||a.id.localeCompare(b.id);
+  }),sourceSeed=ranked[0],sourceReport={schema:'technic-cad-source-frontier-v1',parentId:parent.id,seedId:sourceSeed?.id??null,initialIoUPercent:incumbent.actual.weightedIoUPercent,finalIoUPercent:incumbent.actual.weightedIoUPercent,physicalFitCertified:false};
+  if(meshes&&sourceSeed){
+   const fixedFocus=Features.focus(incumbent.features.actual),sourceParent=Source.guide(ref,parent,meshes,features,fixedFocus),guide=Source.guide(ref,sourceSeed,meshes,features,fixedFocus);
+   const baseSeed=sourceSeed.seedId?planned.designs.find(d=>d.id===sourceSeed.seedId):sourceSeed,prefix=planned.stats.attempts.find(a=>'support-first-'+a.variant===baseSeed.revisionKind).skeletonModules;
+   const sourceTrial=ME.cadPanelSearch(study,id,parent,sourceSeed,prefix,sourceParent,guide,part=>!!require('../cad-native-parts').parts[part]);
+   assert(sourceTrial.designs.length<=sourceTrial.policy.maxDesigns&&sourceTrial.designs.every(d=>B.audit(d.placements).complete&&d.parentId===parent.id&&d.seedId===sourceSeed.id&&d.hullScore+1e-7>=parent.hullScore));
+   for(const d of sourceTrial.designs)assert.deepEqual(d.bodyModules.slice(0,prefix.length),sourceSeed.bodyModules.slice(0,prefix.length));
+   const verified=sourceTrial.designs.map(d=>render(d,features)),choice=F.chooseFeatureRevision(ref,designs[0],parent,incumbent,sourceTrial.designs,verified,features),best=choice.improved?verified.find(r=>r.id===choice.preferredId):incumbent;
+   // Quantify source vs LeoCAD discrepancy at identical transforms. The
+   // unverified source result must never be fed into chooseFeatureRevision.
+   const sourceComparison=(d,r)=>{
+    const prediction=guide.assess(d.placements),whole=F.evaluate(ref,d,require('./cad-private-reference.cjs').sourceMesh(d.placements,meshes,d.ground),features);
+    assert.deepEqual(prediction.summary,whole.actual);assert.deepEqual(prediction.features,whole.features.actual);assert.deepEqual(prediction.nominalSummary,r.nominal);assert.deepEqual(prediction.nominalFeatures,r.features.nominal);
+    const diff=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?Math.round((a-b)*1e4)/1e4:null;
+    return {id:d.id,sourceBasis:Source.BASIS,sourceIoUPercent:prediction.summary.weightedIoUPercent,verifiedIoUPercent:r.actual.weightedIoUPercent,sourceMinusVerified:diff(prediction.summary.weightedIoUPercent,r.actual.weightedIoUPercent),views:prediction.summary.views.map(v=>({id:v.id,source:v.iouPercent,verified:r.actual.views.find(q=>q.id===v.id).iouPercent,difference:diff(v.iouPercent,r.actual.views.find(q=>q.id===v.id).iouPercent)})),features:prediction.features.regions.map(v=>({id:v.id,difference:diff(v.iouPercent,r.features.actual.regions.find(q=>q.id===v.id)?.iouPercent)}))};
+   };
+   sourceReport.search=sourceTrial.stats;sourceReport.comparison=choice;sourceReport.finalIoUPercent=best.actual.weightedIoUPercent;
+   sourceReport.calibration=[sourceComparison(parent,incumbent),...sourceTrial.designs.map((d,i)=>sourceComparison(d,verified[i]))];
+   assert(sourceReport.finalIoUPercent>=sourceReport.initialIoUPercent);
+  }else sourceReport.reason=meshes?'No independently rendered support/panel seed.':'Pinned source bundles not supplied; source search withheld.';
+  fs.writeFileSync(path.join(dest,'source-frontier.json'),JSON.stringify(sourceReport,null,2)+'\n');
+  console.log(JSON.stringify({type,phase:'source-frontier',seedId:sourceReport.seedId,preferredId:sourceReport.comparison?.preferredId??parent.id,improved:sourceReport.comparison?.improved??false,initialIoUPercent:sourceReport.initialIoUPercent,finalIoUPercent:sourceReport.finalIoUPercent,search:sourceReport.search?{proposals:sourceReport.search.proposals,sourceTrials:sourceReport.search.proxyTrials,hullFiltered:sourceReport.search.hullFiltered,cache:sourceReport.search.sourceRasterCache}:null,candidates:sourceReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,featureGain:c.featureGain,status:c.status,reason:c.reason})),calibration:sourceReport.calibration?.map(c=>({id:c.id,source:c.sourceIoUPercent,verified:c.verifiedIoUPercent,error:c.sourceMinusVerified})),reason:sourceReport.reason}));
+
  }
 }
-if(require.main===module){const [mode,input,out]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out);else throw Error('Usage: cad-feedback-benchmark.cjs prepare <inputs> | run <inputs> <evidence>');}
+if(require.main===module){const [mode,input,out,sourceDir]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out,sourceDir);else throw Error('Usage: cad-feedback-benchmark.cjs prepare <inputs> | run <inputs> <evidence> [pinned-source-dir]');}
 module.exports={syntheticPrepared,context,prepare,run};

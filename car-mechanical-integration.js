@@ -273,7 +273,7 @@
      return {placements:v.placements,modules:d.bodyModules};
    });
    const planned=Body.searchMountedPanels(ctx.target,ctx.reserved,ctx.base,ctx.verify,source,diagnostic,prefixIds,parentAdvisor,seedAdvisor,canUse);
-   return {designs:planned.candidates.map((q,i)=>({id:'revision-6-'+i,parentId:parent.id,seedId:seed.id,revisionKind:q.kind,removedModules:q.removedModules,replacementModules:q.replacementModules,frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),bodyPartIds:[...new Set(q.modules.map(m=>m.partId))].sort(),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,predictedFeatureIoUPercent:q.predictedFeatureIoUPercent,predictedDeficits:q.deficit,physicalFitCertified:false})),stats:planned.stats,policy:planned.policy};
+   return {designs:planned.candidates.map((q,i)=>({id:(seedAdvisor.geometryMode==='source-triangle-union-v1'?'revision-7-':'revision-6-')+i,parentId:parent.id,seedId:seed.id,revisionKind:q.kind,removedModules:q.removedModules,replacementModules:q.replacementModules,frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),bodyPartIds:[...new Set(q.modules.map(m=>m.partId))].sort(),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,predictedFeatureIoUPercent:q.predictedFeatureIoUPercent,predictedDeficits:q.deficit,physicalFitCertified:false})),stats:planned.stats,policy:planned.policy};
  }
  function alternateMounted(mechanical,source,config){
    if(!source?.mountedPlacements?.length||!matchingPackage(mechanical.study,mechanical.plan,source.pkg)||!mechanical.study.summary.depthEvidenceAdequate||!source.pkg.complete)return null;

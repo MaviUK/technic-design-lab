@@ -36,6 +36,7 @@ jobs:
           node cad-topology.test.cjs
           node cad-support-skeleton.test.cjs
           node cad-panel-frontier.test.cjs
+          node cad-source-guide.test.cjs
           /usr/bin/python3 scripts/test-verify-cad-artifacts.py
           node scripts/cad-worker-fixtures.cjs "$RUNNER_TEMP/cad-inputs"
           node scripts/cad-feedback-benchmark.cjs prepare "$RUNNER_TEMP/cad-feedback-inputs"
@@ -81,6 +82,8 @@ jobs:
         run: |
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-body.json --output "$RUNNER_TEMP/cad-body-source"
           node scripts/verify-cad-body-parts.cjs "$RUNNER_TEMP/cad-body-source"
+      - name: Package pinned native source triangles for search
+        run: python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-source.json --output "$RUNNER_TEMP/cad-native-source"
       - name: Render nine angles, four nominal steps, CSV and OBJ
         shell: bash
         run: |
@@ -88,8 +91,8 @@ jobs:
           for id in coupe van supported-axle body-coupons topology-coupons; do
             node scripts/leocad-worker.cjs "$RUNNER_TEMP/cad-inputs/$id.json" "$RUNNER_TEMP/cad-evidence/$id"
           done
-      - name: Compare fixed-frame checkpoints, CAD-guided revision, feature, topology, support-skeleton and panel-frontier rounds
-        run: node scripts/cad-feedback-benchmark.cjs run "$RUNNER_TEMP/cad-feedback-inputs" "$RUNNER_TEMP/cad-evidence/feedback"
+      - name: Compare fixed-frame checkpoints, CAD-guided revision, feature, topology, support-skeleton panel-frontier and source-triangle rounds
+        run: node scripts/cad-feedback-benchmark.cjs run "$RUNNER_TEMP/cad-feedback-inputs" "$RUNNER_TEMP/cad-evidence/feedback" "$RUNNER_TEMP/cad-native-source"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
