@@ -1096,3 +1096,21 @@ The original parametric vehicle, optimisation and mechanical engine remains auth
 Re-run the private source-sheet regression with `node scripts/benchmark-cad.cjs sheet.rgba 1536 1024 wheel-56 /path/to/pinned-bundles` (omit the bundle argument for the native round trip alone).
 
 Private mounted-chassis regression: olive 56 mm 73/73 transferred, white Shelby 56 mm 89/89, olive 81.6 mm 111/111, all geometries/mates/warnings round-trip identical; native triangle vs nominal nine-view silhouette IoU 96.85%, 96.35%, 94.35% respectively. All 12 prior frame alternatives round-tripped. The 176-part v1.04 rear-drive probe maps 174/176; two compressed shocks are withheld rather than misleadingly replaced by extended models. Source photographs and private CAD exports are not committed. Four-step nominal supported-axle coupon prepares step-illustration jobs but actual LeoCAD rendering is pending.
+
+### v1.06 — Isolated LeoCAD acceptance worker (experimental)
+
+- Correct inventory parsing against the upstream v26.09 CSV header (explicit native **Part ID**, not human-readable **Part Name**); compare exact identities and quantities. Unspecified colour remains unspecified.
+- A separate worker accepts a previously exported neutral design (up to 500 placements) and a separately installed official LeoCAD 26.09, renders nine orthographic angles, and generates explicit-step illustrations only from supplied step groups. It checks the decoded PNGs for nonblank foreground, plausible framing and camera/step diversity rather than trusting file headers.
+- Export Wavefront geometry from LeoCAD; require nonempty face groups, valid vertex indices and a one-to-one match of per-piece surface bounds against the source-mapped expected positions (2 LDU diagnostic tolerance, **not** a mechanical tolerance). This detects absent geometry, gross placement errors and count mismatches; it does not prove exact mesh topology or a LeoCAD save/reopen round trip.
+- The isolated GitHub Actions job uses original synthetic mounted coupe (77 parts), van (127 parts, reversed orientation) and supported-axle coupon (4 parts, 4 steps). It verifies the official 26.09 release asset against its published SHA-256 and the exact LDraw archive against the existing pinned hash. If either changes or cannot be acquired, the job fails instead of silently substituting parts. Retains synthetic artifacts for seven days. No private Mustang data, credentials, uploaded photographs or CAD binaries are put in the repository or live site.
+- Run local acceptance on a suitable graphical/software-rendering CAD host:
+
+  ```sh
+  node cad-worker.test.cjs
+  python3 scripts/test-verify-cad-artifacts.py  # Pillow required
+  node scripts/cad-worker-fixtures.cjs /tmp/cad-inputs
+  LEOCAD_BIN=/path/to/leocad LEOCAD_LIB=/path/to/verified/ldraw \
+    node scripts/leocad-worker.cjs /tmp/cad-inputs/coupe.json /tmp/fresh-cad-result
+  ```
+
+  Supply an executable/wrapper with a working display (e.g. Xvfb and Mesa on Linux). All actual artifact checks must pass before the report can say `external-cad-evidence-verified`. The local developer environment does not include LeoCAD; synthetic verification tests and a prepared job are not evidence of a real CAD render. The Mustang photos remain offline regression inputs; actual renders, photo registration/comparison, general CAD import and physical testing are still separate gates. BrickLink and production merge remain on hold.

@@ -7,10 +7,12 @@ function splitCsv(s){
 }
 function compareCsv(text,expected){
  const rows=splitCsv(text.replace(/^\uFEFF/,'')),head=rows.shift()?.map(s=>s.trim().toLowerCase().replace(/[^a-z]/g,''))||[];
- const part=head.findIndex(s=>['part','partid','partnumber','ldraw','ldrawid','piece','pieceid','partname','name'].includes(s)),qty=head.findIndex(s=>['quantity','count','qty','pieces'].includes(s));
+ // Official v26.09 exports Part Name,Color,Quantity,Part ID,Color Code.
+ // Never mistake the human-readable Part Name for the native ID.
+ const part=['partid','ldrawid','partnumber','ldraw','pieceid','part','piece','partname','name'].map(k=>head.indexOf(k)).find(i=>i>=0)??-1,qty=head.findIndex(s=>['quantity','count','qty','pieces'].includes(s));
  if(part<0||qty<0||part===qty)throw Error('Unrecognised LeoCAD CSV columns: '+head.join(', '));
  const get=(m,k,n)=>m.set(k,(m.get(k)||0)+n),actual=new Map(),wanted=new Map();
- for(const r of rows){const id=r[part]?.trim().toLowerCase().replace(/\.dat$/,''),n=Number(r[qty]);if(!/^[a-z0-9_-]+$/.test(id||'')||!Number.isSafeInteger(n)||n<1)throw Error('Invalid exported inventory row.');get(actual,id,n);}
+ for(const r of rows){if(r.length!==head.length)throw Error('Invalid exported inventory row width.');const id=r[part]?.trim().toLowerCase().replace(/\.dat$/,''),n=Number(r[qty]);if(!/^[a-z0-9_-]+$/.test(id||'')||!Number.isSafeInteger(n)||n<1)throw Error('Invalid exported inventory row.');get(actual,id,n);}
  for(const r of expected)get(wanted,r.modelId,r.quantity);
  const difference=[...new Set([...actual.keys(),...wanted.keys()])].sort().flatMap(id=>(actual.get(id)||0)===(wanted.get(id)||0)?[]:[{modelId:id,expected:wanted.get(id)||0,actual:actual.get(id)||0}]);
  return {matches:!difference.length,difference,scope:'Part identities and quantities only; unspecified design colours are not validated.'};
