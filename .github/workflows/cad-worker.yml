@@ -50,6 +50,7 @@ jobs:
           node cad-body-parts.test.cjs
           node cad-bridge.test.cjs
           node cad-worker.test.cjs
+          node car-geared-swing.test.cjs
           node cad-fixed-frame.test.cjs
           node cad-repair-loop.test.cjs
           node cad-feature-feedback.test.cjs
@@ -160,7 +161,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for id in coupe van supported-axle body-coupons topology-coupons; do
+          for id in coupe van supported-axle body-coupons topology-coupons geared-swing-carrier; do
             node scripts/leocad-worker.cjs "$RUNNER_TEMP/cad-inputs/$id.json" "$RUNNER_TEMP/cad-evidence/$id"
           done
       - name: Compare fixed-frame checkpoints, CAD-guided revision, feature, topology, support-skeleton panel-frontier, source-triangle local correction, coordinated repair, conflict replanning, feature compensation and joint feature rounds

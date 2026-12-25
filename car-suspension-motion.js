@@ -31,14 +31,14 @@
    if(a.disk||b.disk){const c=a.disk?a:b,r=a.disk?b:a,q=[c.p[0]-r.p[0],c.p[1]-r.p[1]],dx=Math.abs(dot(q,r.u))-r.hx,dy=Math.abs(dot(q,r.v))-r.hy;return Math.hypot(Math.max(dx,0),Math.max(dy,0))+Math.min(Math.max(dx,dy),0)-c.disk;}
    return Math.max(...[a.u,a.v,b.u,b.v].map(n=>Math.abs(dot(d,n))-a.hx*Math.abs(dot(a.u,n))-a.hy*Math.abs(dot(a.v,n))-b.hx*Math.abs(dot(b.u,n))-b.hy*Math.abs(dot(b.v,n))));
  }
- function sweep(raw,kin,zones,limit=20){
+ function sweepGroups(raw,kin,zones,limit=20,count=2){
    if(!Number.isFinite(limit)||limit<0||limit>30)throw Error('Invalid rear arm motion limit.');
    const shapes=geometry(raw,kin,zones),groups=Object.keys(kin.pivots),results={};
-   if(groups.length!==2||groups.some(g=>!kin.wheelCentres[g]||!shapes.some(s=>s.g===g))||shapes.some(s=>s.g&&!groups.includes(s.g)))throw Error('Two independent rear wheel groups required.');
+   if(groups.length!==count||groups.some(g=>!kin.wheelCentres[g]||!shapes.some(s=>s.g===g))||shapes.some(s=>s.g&&!groups.includes(s.g)))throw Error('Expected complete rear wheel motion groups.');
    const exempt=(a,b)=>a.rod&&kin.joints.some(j=>j.shaft===a.id&&j.host===b.id&&j.port===b.port);
    // Independent articulation is only claimed if the two side groups have
    // disjoint lateral envelopes (motion never changes Z).
-   const disjoint=shapes.filter(a=>a.g===groups[0]).every(a=>shapes.filter(b=>b.g===groups[1]).every(b=>Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)<=E));
+   const disjoint=count===1||shapes.filter(a=>a.g===groups[0]).every(a=>shapes.filter(b=>b.g===groups[1]).every(b=>Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)<=E));
    if(!disjoint)return {ok:false,reason:'Independent moving groups overlap laterally',physicalFitCertified:false};
    for(const g of groups){
      const moving=shapes.filter(a=>a.g===g),fixed=shapes.filter(a=>!a.g),pairs=[];
@@ -65,5 +65,7 @@
    }
    return {ok:true,independentLateralEnvelopes:true,sides:results,physicalFitCertified:false};
  }
- return Object.freeze({pose,sweep,point});
+ const sweep=(raw,kin,zones,limit=20)=>sweepGroups(raw,kin,zones,limit,2);
+ const sweepSingle=(raw,kin,zones,limit=20)=>sweepGroups(raw,kin,zones,limit,1);
+ return Object.freeze({pose,sweep,sweepSingle,point});
 });
