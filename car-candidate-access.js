@@ -26,5 +26,11 @@
    }else if(report.steps.length||report.chapters.length)throw Error('Incomplete review exposed construction chapters.');
    return {schema,candidateId:design.id,placementHash:hash,placements,report,chaptersLdr,scope,independentCADAccepted:false,physicalFitCertified:false};
  }
- return Object.freeze({review,schema,scope,complete});
+ function compareReviewed(before,after){
+   if(!before||!after||before.schema!==schema||after.schema!==schema||before.physicalFitCertified!==false||after.physicalFitCertified!==false||before.independentCADAccepted!==false||after.independentCADAccepted!==false||![before,after].every(r=>/^[a-f0-9]{64}$/.test(r.placementHash)&&r.report?.designHash===r.placementHash&&r.report.partCount===r.placements?.length))throw Error('Exact local access evidence required.');
+   const hashes=new Map([[JSON.stringify(before.placements),before.placementHash],[JSON.stringify(after.placements),after.placementHash]]),core=R.create(s=>{if(!hashes.has(s))throw Error('Unreviewed placement identity.');return hashes.get(s);});
+   const gate=core.compareReports(before.placements,after.placements,before.report,after.report),ok=gate.ok&&!gate.newTrappedIds.length;
+   return {...gate,ok,parentId:before.candidateId,reason:ok?null:gate.reason??'Redesign introduces unresolved new placements.'};
+ }
+ return Object.freeze({review,compareReviewed,schema,scope,complete});
 });
