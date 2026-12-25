@@ -233,5 +233,10 @@
    const remainingZones=base.remainingZones.map(z=>({...z,status:base.consumedBays.some(b=>b.id===z.id)?'occupied-by-wheel-support':z.status}));
    return {schema:'technic-mechanical-wheel-study-v1',candidateId:id,packageId:pkg.id,dimensions:clone(study.study.target.dimensions),placements:whole.placements,bom:whole.bom,validation:whole.validation,bodyModules:body?.modules??[],bodyDependencies:body?.dependencies??[],bodyStructureReview:body?.review??null,mounts:fresh.report.mounts,consumedBays:fresh.report.consumedBays,reallocatedBays:fresh.report.reallocatedBays,remainingZones,actualWheelReservations:fresh.report.actualWheelReservations,review:clone(c.summary),scope,physicalFitCertified:false,axialRetentionCertified:false,buildabilityPromoted:false,completedVehicle:false};
  }
- return Object.freeze({generate,exportStudy,makeWheelStack:wheelStack,policy,scope});
+ function alternateMounted(mechanical,source,config){
+   if(!source?.mountedPlacements?.length||!matchingPackage(mechanical.study,mechanical.plan,source.pkg)||!mechanical.study.summary.depthEvidenceAdequate||!source.pkg.complete)return null;
+   const result=attempt(mechanical.study,mechanical.plan,source.pkg,config);if(!result?.report.ok)return null;
+   const r=result.report;return {...source,config:clone(config),mountedPlacements:r.placements,placements:r.placements,body:null,summary:{...source.summary,config:clone(config),mounts:r.mounts,consumedBays:r.consumedBays,reallocatedBays:r.reallocatedBays,parts:r.placements.length}};
+ }
+ return Object.freeze({generate,exportStudy,makeWheelStack:wheelStack,alternateMounted,policy,scope});
 });

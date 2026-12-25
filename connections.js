@@ -109,7 +109,16 @@
       if(p)port(c,p.axis,p.type,p.depth);else body(c,[.5,.5,.5]);
     }
   }else if(def.kind==='frame'||def.kind==='connector'){
-    for(const p of def.ports)port(p.center,p.axis,p.type,p.depth,def.thinArm?[.5,.5,.25]:undefined);
+    for(const p of def.ports){
+      if(def.roundedThinEnds&&p.type==='cross'){
+        // The rounded outside end and inward rectangular bridge together
+        // conservatively cover the 9 LDU-radius capsule outline. Both
+        // reference one physical port, so they cannot produce two mates.
+        port(p.center,p.axis,p.type,p.depth,[.45,.45,.25],{radius:.45,innerRadius:0});
+        const q=out.ports.at(-1),sign=p.center[0]===0?1:-1;
+        out.cells.push({port:q,box:localBox([p.center[0]+sign*.25,0,0],[.25,.45,.25])});
+      }else port(p.center,p.axis,p.type,p.depth,def.thinArm?[.5,.5,.25]:undefined);
+    }
     for(const c of def.bodyCells||[])body(c,[.5,.5,.5]);
   }else if(def.kind==='bush'){
     port([0,0,0],Z,'cross',def.length,[def.radius??.5,def.radius??.5,def.length/2]);out.cells.at(-1).bushRadius=def.radius??.5;
@@ -216,6 +225,7 @@
       if(!cellOverlap(cell,{box:p.rod.box}))continue;
       const mode=cell.port?mate(p.rod,cell.port):null;
       if(!mode){error('INCOMPATIBLE_INTERSECTION',p.id+' intersects '+(cell.port?.id||h.id)+' without a compatible, fully engaged coaxial bore',[p.id,h.id]);continue;}
+      if(occupied.get(cell.port.id)===p.id)continue;
       if(occupied.has(cell.port.id))error('PORT_OCCUPIED',cell.port.id+' is occupied by '+occupied.get(cell.port.id)+' and '+p.id,[occupied.get(cell.port.id),p.id,h.id]);
       else occupied.set(cell.port.id,p.id);
       engaged.push(cell.port);mates.push({shaft:p.id,host:h.id,port:cell.port.index,type:mode,friction:['pin','stud-pin'].includes(p.def.kind)?p.def.friction:undefined});link(p.id,h.id);

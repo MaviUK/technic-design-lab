@@ -179,5 +179,6 @@
    for(const [g,m] of Object.entries(c.summary.motion.sides)){const a=angles[g]??0;if(!Number.isFinite(a)||a<m.minDegrees-E||a>m.maxDegrees+E)throw Error('Pose outside accepted rear arm sweep');}
    return Motion.pose(c.placements,c.kinematics,angles);
  }
- return Object.freeze({generate,exportStudy,pose,policy,scope});
+ // Reuse the exact bare-arm builder in the spring-aware topology search.
+ return Object.freeze({generate,exportStudy,pose,baseOf,buildBare:(source,target,config,base)=>build(source,base??baseOf(source),target,config,true),policy,scope});
 });
