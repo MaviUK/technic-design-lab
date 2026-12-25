@@ -82,9 +82,10 @@ function select(reference,portfolio,results,features,originalPackageId){
  }
 // The expanded palette is exploratory until the same fixed-frame independent
 // global, feature, chassis and arch protections accept a complete assembly.
-const paletteIds=new Set(['32009','32140','32348']);
-function choosePalette(reference,family,parent,parentEvidence,designs,results,features,before,after){
- if(!Array.isArray(after)||after.length!==designs.length||new Set(after.map(a=>a.id)).size!==after.length||designs.some(d=>d.familyId!==family.id||d.parentId!==parent.id||d.revisionKind!=='portfolio-expanded-palette'||d.physicalFitCertified!==false||d.moduleCount!==d.bodyModules.length||d.moduleCount>18||d.placements.length>parent.placements.length+20||!d.placements.some(p=>paletteIds.has(p.part))))throw Error('Expanded palette candidate identity changed.');
+const supportPaletteIds=new Set(['32009','32140','32348']),shapePaletteIds=new Set(['24119','4500','5427','42531','2509','42545']);
+function choosePalette(reference,family,parent,parentEvidence,designs,results,features,before,after,skin=false){
+ const paletteIds=skin?shapePaletteIds:supportPaletteIds;
+ if(!Array.isArray(after)||after.length!==designs.length||new Set(after.map(a=>a.id)).size!==after.length||designs.some(d=>d.familyId!==family.id||d.parentId!==parent.id||d.revisionKind!==(skin?'portfolio-shaped-skin':'portfolio-expanded-palette')||d.physicalFitCertified!==false||d.moduleCount!==d.bodyModules.length||d.moduleCount>(skin?20:18)||d.placements.length>parent.placements.length+20||!d.placements.some(p=>paletteIds.has(p.part))))throw Error('Expanded palette candidate identity changed.');
  for(const d of designs){
    const retained=parent.bodyModules.filter(m=>!d.removedModules.includes(m.id));
    assert.deepEqual(d.bodyModules.slice(0,retained.length),retained,'Expanded palette changed retained modules.');
@@ -97,10 +98,13 @@ function choosePalette(reference,family,parent,parentEvidence,designs,results,fe
    const m=after.find(q=>q.id===c.id);
    if(!m||m.objHash!==c.objHash||m.basis!=='verified-leocad-fixed-arch-sectors-and-nominal')throw Error('Mismatched independent palette arch evidence.');
    const a=V.decision(parentEvidence.actual,c.actual),n=V.decision(parentEvidence.nominal,c.nominal),arch=Arch.preserve(before,m.report),ok=c.status==='external-cad-feature-improved-revision'&&a.ok&&n.ok&&arch.ok;
-   return {...c,archPreservation:arch,status:ok?'external-cad-palette-improved-revision':'withheld',reason:ok?null:c.reason||a.reason||n.reason||arch.reason};
+   return {...c,archPreservation:arch,status:ok?(skin?'external-cad-shaped-skin-improved-revision':'external-cad-palette-improved-revision'):'withheld',reason:ok?null:c.reason||a.reason||n.reason||arch.reason};
  });
- const winner=candidates.filter(c=>c.status==='external-cad-palette-improved-revision').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
- return {...chosen,schema:'technic-cad-palette-choice-v1',preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false};
+ const winner=candidates.filter(c=>c.status===(skin?'external-cad-shaped-skin-improved-revision':'external-cad-palette-improved-revision')).sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {...chosen,schema:skin?'technic-cad-shaped-skin-choice-v1':'technic-cad-palette-choice-v1',preferredId:winner?.id??parent.id,improved:!!winner,candidates,physicalFitCertified:false};
+}
+function chooseShapedSkin(reference,family,parent,parentEvidence,designs,results,features,before,after){
+ return choosePalette(reference,family,parent,parentEvidence,designs,results,features,before,after,true);
 }
 function prepare(out){
  fs.mkdirSync(out,{recursive:true});
@@ -175,10 +179,21 @@ function run(input,out,sourceDir=null){
     assert(finalScore>=paletteEvidence.actual.weightedIoUPercent);
     fs.writeFileSync(path.join(dir,'palette.json'),JSON.stringify({before:paletteBefore,after:paletteAfter,choice:paletteChoice,search:palette.stats,initialIoUPercent:paletteEvidence.actual.weightedIoUPercent,finalIoUPercent:finalScore,physicalFitCertified:false},null,2)+'\n');
     console.log(JSON.stringify({type,phase:'expanded-palette',parentId:paletteParent.id,preferredId:paletteChoice.preferredId,initialIoUPercent:paletteEvidence.actual.weightedIoUPercent,finalIoUPercent:finalScore,partsUsed:palette.stats.partsUsed,candidates:paletteChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
+    const skinParent=paletteChoice.improved?palette.designs.find(d=>d.id===paletteChoice.preferredId):paletteParent,
+     skinEvidence=paletteChoice.improved?paletteResults.find(r=>r.id===skinParent.id):paletteEvidence,
+     skinBefore=arch.assess(actualVisual(skinParent)),skinGuide=Source.guide(reference,skinParent,meshes,fresh.features,Features.focus(skinEvidence.features.actual)),
+     skin=ME.cadPortfolioShapedSkin(fresh.mechanical,family,skinParent,skinGuide,mapped),skinResults=skin.designs.map(render),
+     skinAfter=skin.designs.map((d,i)=>({id:d.id,objHash:skinResults[i].objHash,basis:'verified-leocad-fixed-arch-sectors-and-nominal',report:arch.assess(actualVisual(d))})),
+     skinChoice=chooseShapedSkin(reference,family,skinParent,skinEvidence,skin.designs,skinResults,fresh.features,skinBefore,skinAfter),
+     skinScore=skinChoice.improved?skinResults.find(r=>r.id===skinChoice.preferredId).actual.weightedIoUPercent:skinEvidence.actual.weightedIoUPercent;
+    assert(skinScore>=skinEvidence.actual.weightedIoUPercent);
+    fs.writeFileSync(path.join(dir,'shaped-skin.json'),JSON.stringify({before:skinBefore,after:skinAfter,choice:skinChoice,search:skin.stats,initialIoUPercent:skinEvidence.actual.weightedIoUPercent,finalIoUPercent:skinScore,physicalFitCertified:false},null,2)+'\n');
+    console.log(JSON.stringify({type,phase:'shaped-skin',parentId:skinParent.id,preferredId:skinChoice.preferredId,initialIoUPercent:skinEvidence.actual.weightedIoUPercent,finalIoUPercent:skinScore,partsUsed:skin.stats.partsUsed,candidates:skinChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
+
    }
   }else fs.writeFileSync(path.join(dir,'optimisation.json'),JSON.stringify({reason:'Pinned source triangles not supplied.',physicalFitCertified:false},null,2)+'\n');
 
  }
 }
 if(require.main===module){const [mode,input,out,sourceDir]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out,sourceDir);else throw Error('Usage: cad-package-portfolio.cjs prepare <inputs> | run <inputs> <evidence> [pinned-source-dir]');}
-module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,optimisationPolicy,prepare,run};
+module.exports={types,context,select,crossGate,comparableMechanical,lanePlan,chooseOptimised,choosePalette,chooseShapedSkin,optimisationPolicy,prepare,run};

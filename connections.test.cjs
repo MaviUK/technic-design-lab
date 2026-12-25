@@ -3,10 +3,10 @@ const assert=require('node:assert/strict'), P=require('./parts.js'), C=require('
 const has=(v,code)=>v.issues.some(i=>i.code===code);
 let n=0;
 function test(name,fn){fn();n++;console.log('PASS',name);}
-test('87 unique IDs, source metadata, 84 nominal and 2 visual-only parts',()=>{
- assert.equal(P.catalog.length,87);
- assert.equal(new Set(P.catalog.map(x=>x.id)).size,87);
- assert.equal(P.catalog.filter(x=>x.geometryStatus==="nominal").length,84);
+test('93 unique IDs, source metadata, 90 nominal and 2 visual-only parts',()=>{
+ assert.equal(P.catalog.length,93);
+ assert.equal(new Set(P.catalog.map(x=>x.id)).size,93);
+ assert.equal(P.catalog.filter(x=>x.geometryStatus==="nominal").length,90);
  assert.equal(P.catalog.filter(x=>x.geometryStatus==='preview').length,2);
  assert.ok(P.catalog.every(x=>x.source.startsWith('https://')));
 });

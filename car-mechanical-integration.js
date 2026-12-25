@@ -336,10 +336,13 @@
    const v=Body.verifyMounted(ctx.target,ctx.base,{placements:parent.placements,modules:parent.bodyModules},ctx.verify);
    if(v.review.outsideHullVoxels!==0||Body.hullScore(v.review)!==parent.hullScore)throw Error('Portfolio parent hull changed.');
    const revised=Body.optimiseMountedPortfolio(ctx.target,ctx.reserved,ctx.base,ctx.verify,{placements:v.placements,modules:parent.bodyModules},advisor,canUse,palette);
-   return {designs:revised.candidates.map((q,i)=>({id:family.id+(palette?'-palette-':'-mixed-')+i,familyId:family.id,parentId:parent.id,revisionKind:q.kind,removedModules:q.removedModules,replacementModules:q.replacementModules,branches:q.branches,frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),bodyPartIds:[...new Set(q.modules.map(m=>m.partId))].sort(),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,predictedFeatureIoUPercent:q.predictedFeatureIoUPercent,predictedDeficits:q.deficit,sourceGateReady:q.gateReady,physicalFitCertified:false})),stats:revised.stats,policy:revised.policy};
+   return {designs:revised.candidates.map((q,i)=>({id:family.id+(palette==='skin'?'-skin-':palette?'-palette-':'-mixed-')+i,familyId:family.id,parentId:parent.id,revisionKind:q.kind,removedModules:q.removedModules,replacementModules:q.replacementModules,branches:q.branches,frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),bodyPartIds:[...new Set(q.modules.map(m=>m.partId))].sort(),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,predictedFeatureIoUPercent:q.predictedFeatureIoUPercent,predictedDeficits:q.deficit,sourceGateReady:q.gateReady,physicalFitCertified:false})),stats:revised.stats,policy:revised.policy};
  }
  function cadPortfolioPalette(mechanical,family,parent,advisor,canUse){
    return cadPortfolioOptimise(mechanical,family,parent,advisor,canUse,true);
+ }
+ function cadPortfolioShapedSkin(mechanical,family,parent,advisor,canUse){
+   return cadPortfolioOptimise(mechanical,family,parent,advisor,canUse,'skin');
  }
  function cadPortfolioArchCompensation(mechanical,family,parent,advisor,focusPlan,canUse){
    const ctx=cadPortfolioContext(mechanical,family,canUse);
@@ -448,5 +451,5 @@
    const result=attempt(mechanical.study,mechanical.plan,source.pkg,config);if(!result?.report.ok)return null;
    const r=result.report;return {...source,config:clone(config),mountedPlacements:r.placements,placements:r.placements,body:null,summary:{...source.summary,config:clone(config),mounts:r.mounts,consumedBays:r.consumedBays,reallocatedBays:r.reallocatedBays,parts:r.placements.length}};
  }
- return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,cadPanelSearch,cadLocalRepair,cadCoordinatedRepair,cadConflictReplan,cadFeatureCompensation,cadJointFeatureCompensation,cadPackagePortfolio,cadPortfolioOptimise,cadPortfolioPalette,cadPortfolioArchCompensation,cadPortfolioContext,portfolioPolicy,makeWheelStack:wheelStack,alternateMounted,policy,scope});
+ return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,cadPanelSearch,cadLocalRepair,cadCoordinatedRepair,cadConflictReplan,cadFeatureCompensation,cadJointFeatureCompensation,cadPackagePortfolio,cadPortfolioOptimise,cadPortfolioPalette,cadPortfolioShapedSkin,cadPortfolioArchCompensation,cadPortfolioContext,portfolioPolicy,makeWheelStack:wheelStack,alternateMounted,policy,scope});
 });

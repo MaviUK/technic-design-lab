@@ -1681,6 +1681,216 @@
           113.90946
         ]
       }
+    },
+    "24119": {
+      "modelId": "24119",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "symmetric panel centre; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=24119.dat",
+      "sourceRootSha256": "eb7d30a1228a5a0f63335dc59c012b6d116dff7e6273c48f2dda2ad8846eaaba",
+      "sourceBundleSha256": "089cce7b5fc30e65b63873948939f61464c2914ed6f57094e7e18c069499d4a0",
+      "boundsLdu": {
+        "center": [
+          -10.5,
+          -19.5,
+          0
+        ],
+        "size": [
+          39,
+          59,
+          140
+        ]
+      }
+    },
+    "4500": {
+      "modelId": "4500",
+      "matrix": [
+        0,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "symmetric panel centre; local X=CAD Z, Y=-CAD X, Z=-CAD Y",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=4500.dat",
+      "sourceRootSha256": "11d6ab511a6697f501adc781ea0d55408c11314fce701e94df92dd207172b2f3",
+      "sourceBundleSha256": "68cf163d68d2f8e568da6d33b2540e82ef6993f402f56f85e9098529cebf7e9a",
+      "boundsLdu": {
+        "center": [
+          -19.5,
+          -10.5,
+          0
+        ],
+        "size": [
+          59,
+          39,
+          140
+        ]
+      }
+    },
+    "5427": {
+      "modelId": "5427",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "symmetric panel centre; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=5427.dat",
+      "sourceRootSha256": "4412e98ab1a74148071dc36818250bafd0f6bd36c2415e2d3555a62a41f8bccc",
+      "sourceBundleSha256": "dd97c8db656bdd041afa5e19721e768a3ec11913628a1dc15382e1c40532f7d6",
+      "boundsLdu": {
+        "center": [
+          0,
+          -10,
+          0
+        ],
+        "size": [
+          60,
+          38,
+          178
+        ]
+      }
+    },
+    "42531": {
+      "modelId": "42531",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "symmetric panel centre; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=42531.dat",
+      "sourceRootSha256": "69f60ba2e85949443b9e169e38ffcbae553024eb641f49784d23be7ead18828b",
+      "sourceBundleSha256": "31c7e4fcb292c28bc282078840db38e2e81e88fc5f71d038f0788c5316686754",
+      "boundsLdu": {
+        "center": [
+          -10.25,
+          -20,
+          0
+        ],
+        "size": [
+          39.5,
+          58,
+          180
+        ]
+      }
+    },
+    "2509": {
+      "modelId": "2509",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "symmetric panel centre; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=2509.dat",
+      "sourceRootSha256": "444f574eec1cbd9f733b84b3f36065261b94fa87966600902a683b9c139d1a48",
+      "sourceBundleSha256": "14caba9bd5f2cd7ea42e43a1f71d80ae0a1f5363df87ad5f89f98867e453cc86",
+      "boundsLdu": {
+        "center": [
+          -10.35,
+          -40.0001153965,
+          0
+        ],
+        "size": [
+          39.3,
+          98.000230793,
+          220
+        ]
+      }
+    },
+    "42545": {
+      "modelId": "42545",
+      "matrix": [
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "symmetric panel centre; local X=CAD Z, Y=-CAD Y, Z=CAD X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=42545.dat",
+      "sourceRootSha256": "3dc58ad01be0c2e95efdb379b6913259e3b800be93d06a133f949d2394fe3377",
+      "sourceBundleSha256": "6b79a3fa60f6148faeb641892901d48ff715f910bd36c0dfbe2e385f6aec8901",
+      "boundsLdu": {
+        "center": [
+          -10.25,
+          -40,
+          0
+        ],
+        "size": [
+          39.5,
+          98,
+          260
+        ]
+      }
     }
   }
 };if(typeof module==='object'&&module.exports)module.exports=data;else root.TechnicCadNativeParts=data;})(typeof globalThis!=='undefined'?globalThis:this);

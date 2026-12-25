@@ -102,6 +102,9 @@
     }
   }else if(def.kind==='beam'){
     for(let i=0;i<def.holes;i++)port([i,0,0],Z,def.portTypes[i]);
+  }else if(def.cadSkin){
+    for(const p of def.ports)port(p.center,p.axis,p.type,p.depth);
+    for(const b of def.bodyBoxes)body(b.center,b.half);
   }else if(def.kind==='panel'||def.kind==='curved-panel'){
     const curved=def.kind==='curved-panel';
     for(let x=-(def.length-1)/2;x<=(def.length-1)/2;x++)for(let y=curved?0:-(def.width-1)/2;y<=(curved?2:(def.width-1)/2);y++)for(let z=curved?-1:0;z<=0;z++){

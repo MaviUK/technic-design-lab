@@ -58,6 +58,12 @@ function run(file,width,height,mode,bundleDir,out,search=false){
    paletteBest=paletteRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
   report.search.palette={parentId:paletteParent.id,stats:palette.stats,results:paletteRows,diagnosticId:paletteBest?.design.id??null,physicalFitCertified:false};
   finalScore=paletteBest?.sourceIoUPercent??finalScore;finalParts=paletteBest?.design.placements.length??finalParts;
+  const skinParent=paletteBest?.design??paletteParent,skinGuide=Source.guide(reference,skinParent,meshes,features),skinBefore=arch.assess(skinGuide.assess(skinParent.placements)),
+   skin=ME.cadPortfolioShapedSkin(mechanical,family,skinParent,skinGuide,mapped),skinRows=diagnose(skinParent,skin.designs,skinGuide,(d,v)=>Arch.preserve(skinBefore,arch.assess(v))),
+   skinBest=skinRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
+  report.search.skin={parentId:skinParent.id,stats:skin.stats,results:skinRows,diagnosticId:skinBest?.design.id??null,physicalFitCertified:false};
+  finalScore=skinBest?.sourceIoUPercent??finalScore;finalParts=skinBest?.design.placements.length??finalParts;
+
  }
  fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'portfolio.json'),JSON.stringify(report,null,2),{flag:'wx'});
  console.log(JSON.stringify({basis:report.basis,families:portfolio.families.length,checkpoints:rows.reduce((n,r)=>n+r.results.length,0),bestSourceIoUPercent:best?.actual.weightedIoUPercent??null,parts:best?.parts??null,measuredArchSectors:arch.manifest.filter(s=>s.status==='measured-arch-sector').length,...(search?{finalDiagnosticSourceIoUPercent:finalScore,finalDiagnosticParts:finalParts}:{}),physicalFitCertified:false}));

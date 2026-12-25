@@ -53,7 +53,7 @@ function verify(folder){
   assert.deepEqual({center:g.center,size:g.size},r.boundsLdu);
   const ports=sourcePorts(b,r);
   for(const p of part.ports)assert(ports.some(q=>q.type===p.type&&Math.abs(dot(q.axis,p.axis))>1-1e-6&&q.center.every((v,i)=>Math.abs(v-p.center[i])<1e-5)),id+' unmatched nominal port '+JSON.stringify(p));
-  if(part.def.cadPalette)for(const p of part.ports.filter(p=>p.type==='round'))assert(boreClear(g,r,p),id+' obstructed round bore '+JSON.stringify(p));
+  if(part.def.cadPalette||part.def.cadSkin)for(const p of part.ports.filter(p=>p.type==='round'))assert(boreClear(g,r,p),id+' obstructed round bore '+JSON.stringify(p));
   // Sample each triangle on a barycentric lattice; this is evidence of
   // containment, NOT mathematically exhaustive mesh collision validation.
   let samples=0;

@@ -221,6 +221,9 @@
        const inner=t=>circle(t,def.portTypes[i]==='cross'?crossRadius(t,.30):.30);
        ring(i,outer,inner,.45);
      }
+   }else if(def.cadSkin){
+     for(const p of def.ports)ring(p.center[0],square,round,.5,{cy:p.center[1],cz:p.center[2],direction:p.axis});
+     for(const b of def.bodyBoxes)box(b.center,b.half);
    }else if(def.kind==='panel'||def.kind==='curved-panel'){
      const curved=def.kind==='curved-panel';
      // Original simplified geometry; flat faces are continuous, edge
