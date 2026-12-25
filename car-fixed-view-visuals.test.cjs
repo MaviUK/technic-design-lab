@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict'),N=require('./car-nine-view-evaluation'),V=require('./car-fixed-view-visuals');
+const W=N.WIDTH,H=N.HEIGHT,size=W*H,frames=N.poses.map(pose=>({pose,rect:{left:0,top:0,right:W,bottom:H},scale:1,ox:0,oy:0,u:[1,0,0],v:[0,1,0]}));
+const referenceMask=Uint8Array.from({length:size},(_,i)=>i%17===0||i%11===0?1:0),modelMask=Uint8Array.from({length:size},(_,i)=>i%17===0||i%7===0?1:0),sourceMask=Uint8Array.from({length:size},(_,i)=>i%17===0||i%13===0?1:0);
+const reference={schema:'technic-cad-reference-pack-v1',views:N.poses.map((p,i)=>({id:p.id,rect:frames[i].rect,basis:'synthetic-test',mask:i===1?null:i===2?Buffer.alloc(size).toString('base64'):Buffer.from(referenceMask).toString('base64')}))};
+const nominal=frames.map((f,i)=>({mask:modelMask,clipped:i===3})),source=frames.map((f,i)=>({mask:sourceMask,clipped:i===4})),visuals=V.pack(frames,nominal,source);
+assert.equal(Buffer.from(visuals.nominal[0].bits,'base64').length,size/8);
+assert.deepEqual(V.unpackMask(V.packMask(modelMask)),modelMask);
+const raw=V.gallery(reference,visuals,'nominal'),checked=V.gallery(reference,visuals,'source');
+assert.equal(raw.length,9);assert.deepEqual(raw.map(v=>v.id),N.poses.map(p=>p.id));
+assert.deepEqual(raw[0].metrics,N.compare(referenceMask,modelMask,frames[0].rect).metrics);
+assert.deepEqual(raw[0].overlay.data,N.compare(referenceMask,modelMask,frames[0].rect).overlay.data);
+assert.deepEqual(checked[0].overlay.data,N.compare(referenceMask,sourceMask,frames[0].rect).overlay.data);
+assert.notDeepEqual(raw[0].overlay.data,checked[0].overlay.data);
+for(const i of [1,2,3]){assert.equal(raw[i].metrics,null);assert.equal(raw[i].overlay,null);assert(raw[i].model.data.length===size*4);}
+assert.equal(checked[4].metrics,null);assert(checked[4].clipped);
+const corrupt=structuredClone(visuals);corrupt.nominal[0].bits+='A';assert.throws(()=>V.gallery(reference,corrupt,'nominal'),/encoding/);
+const reordered=structuredClone(visuals);[reordered.nominal[0],reordered.nominal[1]]=[reordered.nominal[1],reordered.nominal[0]];assert.throws(()=>V.gallery(reference,reordered,'nominal'),/reordered/);
+const maskBad=modelMask.slice();maskBad[0]=2;assert.throws(()=>V.packMask(maskBad),/binary/);
+assert.throws(()=>V.gallery(reference,V.pack(frames,nominal),'source'),/unavailable/);
+assert.throws(()=>V.packViews(frames,nominal.slice(0,8)),/nine/);
+console.log('PASS nine-view lossless masks, exact raw comparison parity, separate source/nominal images, clipping and missing/empty-reference withholding, malformed and reordered evidence rejection.');

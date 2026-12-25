@@ -33,6 +33,15 @@ F.unpack(r.reference);
 assert(r.candidates.every(c=>c.design.placements.every(p=>Native.parts[p.part])));
 assert(r.candidates.every(c=>B.verifyRoundTrip(c.design.placements).unchanged));
 assert(r.candidates.every(c=>c.score.views.length===9));
+const visualAPI=require('./car-fixed-view-visuals');
+for(const c of r.candidates){
+ for(const basis of ['source','nominal']){
+  const views=visualAPI.gallery(r.reference,c.visuals,basis),score=basis==='source'?c.sourceScore:c.score;
+  assert.equal(views.length,9);
+  for(const v of views){const raw=score.views.find(x=>x.id===v.id);if(v.metrics&&raw.rawIoUPercent!==null)assert(Math.abs(v.metrics.iouPercent-raw.rawIoUPercent)<=.0051);}
+ }
+}
+
 assert(r.referenceEvidence.some(v=>v.weight===1));
 assert.equal(fetched.length,9);assert.equal(r.sourceBasis,'checked-ldraw-source-not-leocad');
 assert(r.candidates.every(c=>c.sourceScore?.views.length===9));
@@ -58,7 +67,18 @@ for(const c of improved){
 }
 console.log('Browser optimisation lanes:',r.optimisation.lanes, 'accepted:',improved.map(c=>[c.design.id,c.comparison.sourceGain,c.comparison.nominalGain]));
 
+const visualStage=messages.find(m=>m.type==='visual-result')?.result,accessCompetition=r.accessCompetition,accessAPI=require('./car-portfolio-access'),rigid=require('./scripts/cad-rigid-sequence.cjs');
+assert(visualStage);assert(!visualStage.accessCompetition);assert.deepEqual(r.candidates,visualStage.candidates);
+assert.equal(accessCompetition.schema,accessAPI.schema);assert.equal(accessCompetition.independentCADAccepted,false);assert.equal(accessCompetition.physicalFitCertified,false);
+assert.equal(accessCompetition.status,'completed',accessCompetition.reason);
+assert(accessCompetition.candidates.length>=2&&accessCompetition.candidates.length<=accessAPI.policy.maxCandidates);
+assert.equal(accessCompetition.visualLeaderId,r.preferredSourceId);assert.deepEqual(accessCompetition.lanes,accessAPI.shortlist(r));
+for(const row of accessCompetition.candidates){const d=r.candidates.find(c=>c.design.id===row.id).design,expected=rigid.analyse(d.placements);assert.equal(row.residualParts,expected.stats.residualParts);assert.equal(row.placementHash,expected.designHash);}
+assert.equal(accessCompetition.preferredAccessId,accessAPI.choose(r.preferredSourceId,accessCompetition.candidates));
 const assets=require('./car-browser-native-assets');
+const shadedCandidate=r.candidates.find(c=>c.design.id===r.preferredSourceId),surface=require('./car-candidate-surface'),sourceMeshes=await assets.load(async url=>new Response(fs.readFileSync(url)));
+const shaded=surface.render({design:shadedCandidate.design,reference:r.reference,visuals:shadedCandidate.visuals},sourceMeshes);
+assert.equal(shaded.views.length,9);assert.equal(shaded.independentCADAccepted,false);assert.equal(shaded.physicalFitCertified,false);
 await assert.rejects(assets.load(async url=>{if(url.endsWith('source-00.json.gz')){const b=fs.readFileSync(url);b[10]^=1;return new Response(b);}return new Response(fs.readFileSync(url));}),/Compressed source asset hash changed/);
 
 assert(messages.some(m=>m.type==='progress'&&m.message.includes('fixed-view candidate')));

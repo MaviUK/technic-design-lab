@@ -9,22 +9,153 @@
  let cadSelection=null;
  let portfolioJob=null,portfolioWorker=null,portfolioResult=null,portfolioUserSelected=false;
  const portfolioStart=q('car-portfolio-start'),portfolioCancel=q('car-portfolio-cancel'),portfolioStatus=q('car-portfolio-status'),portfolioResults=q('car-portfolio-results'),portfolioChoice=q('car-portfolio-choice'),portfolioReview=q('car-portfolio-review'),portfolioPreview=q('car-portfolio-preview'),portfolioLdr=q('car-portfolio-ldr'),portfolioHandoff=q('car-portfolio-handoff');
+ const portfolioVisuals=q('car-portfolio-visuals'),portfolioVisualBasis=q('car-portfolio-visual-basis'),portfolioGallery=q('car-portfolio-gallery');
+ const surfaceButton=q('car-portfolio-surface'),surfaceStatus=q('car-portfolio-surface-status'),surfaceGallery=q('car-portfolio-surface-gallery');
+ let surfaceWorker=null,surfaceCandidate=null;
+ function clearSurface(){
+   surfaceWorker?.terminate();surfaceWorker=null;surfaceCandidate=null;
+   if(surfaceGallery)surfaceGallery.replaceChildren();if(surfaceStatus)surfaceStatus.textContent='';
+ }
+ function surfaceControls(){if(surfaceButton)surfaceButton.disabled=!!surfaceWorker||!selectedPortfolio()?.visuals?.source||blocked()||typeof root.Worker!=='function';}
+ function startSurface(){
+   const c=selectedPortfolio();if(!c||surfaceButton.disabled)return;
+   clearSurface();surfaceCandidate=c.design.id;let worker;
+   try{worker=new root.Worker('car-candidate-surface-worker.js');surfaceWorker=worker;}
+   catch(e){surfaceStatus.textContent='Local shaded render unavailable: '+e.message;surfaceControls();return;}
+   const finish=()=>{worker.terminate();if(surfaceWorker===worker)surfaceWorker=null;surfaceControls();};
+   const failure=message=>{surfaceGallery.replaceChildren();surfaceStatus.textContent='Local shaded render withheld: '+message;finish();};
+   worker.onmessage=({data})=>{
+     if(surfaceWorker!==worker||selectedPortfolio()?.design.id!==surfaceCandidate)return;
+     if(data.type==='progress'){surfaceStatus.textContent=data.message;return;}
+     if(data.type!=='result')return failure(data.message||'Unexpected render response.');
+     const r=data.result;
+     if(r?.schema!=='neutral-shaded-checked-ldraw-source-v1'||r.candidateId!==surfaceCandidate||r.independentCADAccepted!==false||r.physicalFitCertified!==false||r.views?.length!==Nine.poses.length||r.views.some((v,i)=>v.id!==Nine.poses[i].id||v.image?.width!==Nine.WIDTH||v.image?.height!==Nine.HEIGHT||v.image?.data?.length!==Nine.WIDTH*Nine.HEIGHT*4))return failure('Render identity or fixed camera evidence changed.');
+     try{
+       surfaceGallery.replaceChildren(...r.views.map((v,i)=>{
+         const tile=el('div',null,'car-nine-view-tile'),canvas=el('canvas');canvas.setAttribute('aria-label',Nine.poses[i].label+' neutral shaded checked part surfaces');paintPixels(canvas,v.image);tile.append(el('strong',Nine.poses[i].label),canvas);
+         if(v.clipped)tile.append(el('small','Candidate clipped by fixed frame; comparison withheld.'));
+         return tile;
+       }));
+       surfaceStatus.textContent='Nine neutral shaded views match the measured source masks exactly. Illustrative grey materials; no confirmed available part colours, LeoCAD acceptance or physical validation.';
+       finish();
+     }catch(e){failure(e.message);}
+   };
+   worker.onerror=e=>{if(surfaceWorker===worker)failure(e.message||'Worker error.');};
+   worker.onmessageerror=()=>{if(surfaceWorker===worker)failure('Worker response could not be decoded.');};
+   surfaceStatus.textContent='Rendering checked source geometry locally…';surfaceControls();
+   try{worker.postMessage({design:c.design,reference:portfolioResult.reference,visuals:c.visuals});}catch(e){failure(e.message);}
+ }
+
+ const accessCompetition=q('car-portfolio-access-competition'),accessButton=q('car-portfolio-access'),accessCancel=q('car-portfolio-access-cancel'),accessStatus=q('car-portfolio-access-status'),accessSummary=q('car-portfolio-access-summary'),accessDownload=q('car-portfolio-access-download'),accessChapters=q('car-portfolio-chapters');
+ let accessWorker=null,accessCandidate=null,accessResult=null;
+ const accessComplete='conditional-nominal-rigid-sequence-found';
+ function clearAccess(message="Review the selected candidate's exact mapped placements using bounded nominal translation and rigid-subassembly paths. Not a physical assembly test."){
+   accessWorker?.terminate();accessWorker=null;accessCandidate=null;accessResult=null;
+   if(accessSummary)accessSummary.replaceChildren();if(accessStatus)accessStatus.textContent=message;
+ }
+ function accessControls(){
+   if(!accessButton)return;
+   accessButton.disabled=!!accessWorker||!selectedPortfolio()||blocked()||typeof root.Worker!=='function';
+   accessCancel.disabled=!accessWorker;accessDownload.disabled=!accessResult||blocked();
+   accessChapters.disabled=!accessResult?.chaptersLdr||blocked();
+ }
+ function startAccess(){
+   const c=selectedPortfolio();if(!c||accessButton.disabled)return;
+   clearAccess();accessCandidate=c.design.id;let worker;
+   try{worker=new root.Worker('car-candidate-access-worker.js');accessWorker=worker;}
+   catch(e){accessStatus.textContent='Local assembly review unavailable: '+e.message;accessControls();return;}
+   const finish=()=>{worker.terminate();if(accessWorker===worker)accessWorker=null;accessControls();};
+   const fail=message=>{accessResult=null;accessSummary.replaceChildren();accessStatus.textContent='Assembly review withheld: '+message;finish();};
+   worker.onmessage=({data})=>{
+     if(accessWorker!==worker||selectedPortfolio()?.design.id!==accessCandidate)return;
+     if(data.type==='progress'){accessStatus.textContent=data.message;return;}
+     if(data.type!=='result')return fail(data.message||'Unexpected review response.');
+     const r=data.result,p=r?.report,complete=p?.status===accessComplete;
+     try{
+       if(r?.schema!=='technic-local-candidate-access-v1'||r.candidateId!==accessCandidate||r.independentCADAccepted!==false||r.physicalFitCertified!==false||p?.schema!=='technic-cad-rigid-sequence-v1'||p.physicalFitCertified!==false||!/^[a-f0-9]{64}$/.test(r.placementHash)||p.designHash!==r.placementHash||JSON.stringify(r.placements)!==JSON.stringify(c.design.placements)||p.partCount!==c.design.placements.length||!['static-or-native-rejected','nominal-rigid-sequence-incomplete',accessComplete].includes(p.status))throw Error('Review identity or status changed.');
+       if(complete){
+         if(!p.staticValid||!p.nativeMapped||p.stats?.residualParts!==0||!p.chapters?.length||!p.steps?.length||p.blockedCore?.length||r.chaptersLdr!==root.TechnicCadBridge.exportModel(c.design.placements,{steps:p.chapters}).ldr)throw Error('Provisional chapter identity or complete replay changed.');
+       }else if(r.chaptersLdr!==null||p.chapters?.length||p.steps?.length)throw Error('Incomplete review exposed construction chapters.');
+       if(p.status==='nominal-rigid-sequence-incomplete'){
+         const ids=p.blockedCore.flatMap(g=>g.partIds);
+         if(!p.staticValid||!p.nativeMapped||!ids.length||new Set(ids).size!==ids.length||p.stats?.residualParts!==ids.length||ids.some(id=>!c.design.placements.some(x=>x.id===id)))throw Error('Unresolved placement evidence changed.');
+       }
+       accessResult=r;accessSummary.replaceChildren();
+       if(complete){
+         accessStatus.textContent='Complete provisional nominal sequence found and replayed. Physical buildability remains unverified.';
+         accessSummary.append(el('p',p.partCount+' mapped parts · '+p.steps.length+' ordered operations · '+p.chapters.length+' provisional CAD chapters.','note'));
+       }else if(p.status==='nominal-rigid-sequence-incomplete'){
+         accessStatus.textContent='Assembly sequence incomplete. Overall construction chapters are withheld.';
+         accessSummary.append(el('p',p.stats.removedParts+' of '+p.partCount+' placements resolved · '+p.stats.residualParts+' unresolved · '+(p.subassemblyWitnesses?.length??0)+' separately witnessed subassemblies. This bounded result is not proof of physical impossibility.','note'));
+         const ids=p.blockedCore.flatMap(g=>g.partIds);accessSummary.append(el('p','Unresolved placements: '+ids.slice(0,12).join(', ')+(ids.length>12?' … (full evidence in report).':'.'),'note'));
+       }else accessStatus.textContent='Static or native mapping review rejected this candidate. No sequence is issued.';
+       accessSummary.append(el('p','Inventory: '+(p.nativeInventory?.length??0)+' distinct native model/colour entries; colour availability unverified.','note'));
+       finish();
+     }catch(e){fail(e.message);}
+   };
+   worker.onerror=e=>{if(accessWorker===worker)fail(e.message||'Worker error.');};
+   worker.onmessageerror=()=>{if(accessWorker===worker)fail('Worker response could not be decoded.');};
+   accessStatus.textContent='Starting local assembly review…';accessControls();
+   try{worker.postMessage({id:c.design.id,placements:c.design.placements});}catch(e){fail(e.message);}
+ }
+ function renderAccessCompetition(){
+   if(!accessCompetition)return;
+   accessCompetition.replaceChildren();
+   const a=portfolioResult?.accessCompetition;
+   if(!a)return;
+   if(!a.candidates.length){accessCompetition.append(el('p','Automatic access comparison withheld: '+(a.reason??'insufficient evidence.'),'note'));return;}
+   accessCompetition.append(el('p','Automatic bounded comparison: '+a.candidates.filter(r=>r.measured).length+' of '+a.candidates.length+' shortlisted designs reviewed. Source and nominal view losses are separately limited; redesigns must not introduce unresolved pieces or trap retained pieces.','note'));
+   if(a.preferredAccessId){
+     const winner=a.candidates.find(r=>r.id===a.preferredAccessId);
+     accessCompetition.append(el('p','Local access preference: '+winner.id+' · '+winner.residualParts+' unresolved of '+winner.parts+' placements. This is not independent CAD acceptance or physical buildability.','note'));
+   }else accessCompetition.append(el('p','No access preference issued: '+(a.reason??'insufficient evidence.'),'note'));
+   for(const r of a.candidates){
+     const text=r.measured?r.id+' · '+r.residualParts+' unresolved of '+r.parts+' · '+r.sourceScore.toFixed(2)+'% checked source comparison'+(r.visual.ok?'':' · outside visual loss limits')+(r.parentGate.ok?'':' · '+r.parentGate.reason):r.id+' · review unavailable: '+r.reason;
+     accessCompetition.append(el('p',text,'note'));
+   }
+ }
+ function renderPortfolioGallery(){
+   if(!portfolioVisuals||!portfolioVisualBasis||!portfolioGallery)return;
+   const c=selectedPortfolio();
+   if(!c?.visuals||!root.TechnicFixedViewVisuals){portfolioVisuals.classList.add('hidden');portfolioGallery.replaceChildren();return;}
+   const old=portfolioVisualBasis.value,available=c.visuals.source?['source','nominal']:['nominal'];
+   portfolioVisualBasis.replaceChildren(...available.map(id=>shapeOption(id,id==='source'?'Checked LDraw source triangles':'Conservative nominal envelopes')));
+   portfolioVisualBasis.value=available.includes(old)?old:available[0];
+   portfolioVisuals.classList.remove('hidden');
+   try{
+     const basis=portfolioVisualBasis.value,views=root.TechnicFixedViewVisuals.gallery(portfolioResult.reference,c.visuals,basis),review=basis==='source'?c.sourceScore:c.score;
+     portfolioGallery.replaceChildren(...views.map(v=>{
+       const tile=el('div',null,'car-nine-view-tile'),measured=review?.views.find(x=>x.id===v.id);
+       tile.append(el('strong',v.label),el('p',v.metrics?'Raw silhouette overlap '+v.metrics.iouPercent.toFixed(2)+'% · coverage '+(v.metrics.coveragePercent??0).toFixed(2)+'%':v.reason,'note'));
+       const images=el('div',null,'car-nine-view-pair');
+       for(const [label,pic] of [['Candidate silhouette',v.model],['Raw error overlay',v.overlay]]){
+         const cell=el('div');cell.append(el('small',label));
+         if(pic){const canvas=el('canvas');canvas.setAttribute('aria-label',v.label+' '+label);paintPixels(canvas,pic);cell.append(canvas);}
+         else cell.append(el('p','Unavailable','note'));
+         images.append(cell);
+       }
+       tile.append(images);
+       if(measured?.iouPercent!=null)tile.append(el('small','Reviewed score '+measured.iouPercent.toFixed(2)+'% · view weight '+measured.weight+(v.sourceBasis?' · reference: '+v.sourceBasis:'')));
+       return tile;
+     }));
+   }catch(e){portfolioGallery.replaceChildren(el('p','Comparison evidence unavailable: '+e.message,'note'));}
+ }
  const selectedPortfolio=()=>portfolioResult?.candidates.find(c=>c.design.id===portfolioChoice.value),previewedPortfolio=()=>portfolioResult?.candidates.find(c=>'portfolio:'+c.design.id===shapeSelect.value);
  function portfolioControls(){
    if(!portfolioStart)return;
    portfolioStart.disabled=!portfolioJob||!concept||!!portfolioWorker||blocked()||typeof root.Worker!=='function'||!root.TechnicBrowserPortfolio;
    portfolioCancel.disabled=!portfolioWorker;
    const available=!!selectedPortfolio()&&!blocked();
-   portfolioPreview.disabled=!available||!renderer;portfolioLdr.disabled=portfolioHandoff.disabled=!available;
+   portfolioPreview.disabled=!available||!renderer;portfolioLdr.disabled=portfolioHandoff.disabled=!available;surfaceControls();accessControls();
  }
  function resetPortfolio(){
-   portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;portfolioUserSelected=false;
+   if(accessCompetition)accessCompetition.replaceChildren();clearAccess();clearSurface();portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;portfolioUserSelected=false;
    if(!portfolioStart)return;
-   portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');
+   portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');if(portfolioGallery)portfolioGallery.replaceChildren();if(portfolioVisuals)portfolioVisuals.classList.add('hidden');if(portfolioVisualBasis)portfolioVisualBasis.value='';
    portfolioStatus.textContent='Generate a scale model with reviewed side, end and overhead views first.';portfolioControls();
  }
  function portfolioReviewSelection(){
-   const c=selectedPortfolio();portfolioReview.replaceChildren();
+   const c=selectedPortfolio();if(surfaceCandidate!==c?.design.id)clearSurface();if(accessCandidate!==c?.design.id)clearAccess();portfolioReview.replaceChildren();
    if(c){
      const score=c.score;
      portfolioReview.append(el('p',c.design.placements.length+' mapped parts · '+c.family.mechanical.bearingContacts+' nominal bearing contacts · '+c.design.moduleCount+' body modules.','note'),
@@ -36,13 +167,20 @@
      }
      for(const v of score.views){const source=c.sourceScore?.views.find(x=>x.id===v.id);portfolioReview.append(el('p',v.id+': '+(v.iouPercent===null?'unavailable':v.iouPercent.toFixed(2)+'% nominal')+(source?' · '+(source.iouPercent===null?'source unavailable':source.iouPercent.toFixed(2)+'% checked source'):'')+(v.weight===0?' (unweighted)':''),'note'));}
    }
-   portfolioControls();
+   renderPortfolioGallery();renderAccessCompetition();portfolioControls();
  }
  if(portfolioStart){
+   if(portfolioVisualBasis)portfolioVisualBasis.onchange=renderPortfolioGallery;if(surfaceButton)surfaceButton.onclick=startSurface;
+   if(accessButton){
+     accessButton.onclick=startAccess;
+     accessCancel.onclick=()=>{if(!accessWorker)return;clearAccess('Assembly review cancelled. Candidate retained.');accessControls();};
+     accessDownload.onclick=()=>{if(accessDownload.disabled||!accessResult)return;const {chaptersLdr,...report}=accessResult;root.download('private-access-'+report.candidateId+'.json',JSON.stringify(report,null,2),'application/json');};
+     accessChapters.onclick=()=>{if(accessChapters.disabled||!accessResult?.chaptersLdr)return;root.download('provisional-chapters-'+accessResult.candidateId+'.ldr',accessResult.chaptersLdr,'text/plain');};
+   }
    portfolioChoice.onchange=()=>{portfolioUserSelected=true;portfolioReviewSelection();};
    portfolioStart.onclick=()=>{
      if(portfolioStart.disabled)return;portfolioUserSelected=false;
-     if(portfolioResult){portfolioResult=null;portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');showShapeChoice();shapeSelect.onchange();}
+     if(portfolioResult){if(accessCompetition)accessCompetition.replaceChildren();clearAccess();clearSurface();portfolioResult=null;portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');showShapeChoice();shapeSelect.onchange();}
      let worker;
      try{worker=new root.Worker('car-browser-portfolio-worker.js');portfolioWorker=worker;}
      catch(e){portfolioStatus.textContent='Local search could not start: '+e.message;portfolioControls();return;}
@@ -50,19 +188,21 @@
      worker.onmessage=({data})=>{
        if(portfolioWorker!==worker)return;
        if(data.type==='progress'){portfolioStatus.textContent=data.message;return;}
-       if(data.type==='baseline'||data.type==='result'){
+       if(['baseline','visual-result','result'].includes(data.type)){
          const previousIds=new Set(portfolioResult?.candidates.map(c=>c.design.id)||[]),oldChoice=portfolioChoice.value;
          portfolioResult=data.result;const rows=portfolioResult.candidates;portfolioChoice.replaceChildren();
          portfolioStatus.textContent=rows.length?rows.length+' nominal candidates from '+new Set(rows.map(c=>c.family.id)).size+' complete package families. '+(portfolioResult.preferredSourceId?'Ranked by fixed-view checked LDraw source triangle overlap; independent LeoCAD review still required.':portfolioResult.preferredNominalId?'Nominal-only ranking; full checked source comparison unavailable or insufficient.':'No trusted visual ranking; select a study to inspect.'):'No complete mapped package passed the nominal gates. Review the reference geometry; existing model retained.';
          const optimisation=portfolioResult.optimisation;
          if(rows.length&&optimisation)portfolioStatus.textContent+=' '+(optimisation.accepted?optimisation.accepted+' local body redesign'+(optimisation.accepted===1?'':'s')+' cleared both geometry comparison gates.':optimisation.status==='completed'?'No body redesign cleared every checked-source and nominal gate; original checkpoints retained.':'Body redesign withheld: '+(optimisation.reason??'insufficient reviewed evidence.'));
          for(const c of rows){
-           const label=c.label+' · '+c.design.placements.length+' parts'+(c.design.id===portfolioResult.preferredSourceId?' · highest checked source overlap':!portfolioResult.preferredSourceId&&c.design.id===portfolioResult.preferredNominalId?' · highest nominal overlap':'');
+           const label=c.label+' · '+c.design.placements.length+' parts'+(c.design.id===portfolioResult.accessCompetition?.preferredAccessId?' · local access preference':'')+(c.design.id===portfolioResult.preferredSourceId?' · highest checked source overlap':!portfolioResult.preferredSourceId&&c.design.id===portfolioResult.preferredNominalId?' · highest nominal overlap':'');
            portfolioChoice.append(shapeOption(c.design.id,label));if(!previousIds.has(c.design.id))shapeSelect.append(shapeOption('portfolio:'+c.design.id,'Portfolio · '+c.label+' · '+c.design.placements.length+' parts'));
          }
-         if(rows.length){portfolioChoice.value=portfolioUserSelected&&rows.some(c=>c.design.id===oldChoice)?oldChoice:portfolioResult.preferredSourceId??portfolioResult.preferredNominalId??rows[0].design.id;portfolioResults.classList.remove('hidden');portfolioReviewSelection();}
+         if(rows.length){portfolioChoice.value=portfolioUserSelected&&rows.some(c=>c.design.id===oldChoice)?oldChoice:portfolioResult.accessCompetition?.preferredAccessId??portfolioResult.preferredSourceId??portfolioResult.preferredNominalId??rows[0].design.id;portfolioResults.classList.remove('hidden');portfolioReviewSelection();}
          else for(const d of portfolioResult.diagnostics)portfolioStatus.textContent+=' '+(d.packageId??d.candidateId??'Package')+': '+(d.reason??d.originalReason??'no accepted family');
          if(data.type==='baseline'){portfolioStatus.textContent+=' Initial checkpoints ready; body redesign continues if sufficient source evidence exists.';portfolioControls();return;}
+         if(data.type==='visual-result'){portfolioStatus.textContent+=' Measured visual candidates ready; bounded assembly access comparison continues.';portfolioControls();return;}
+         if(portfolioResult.accessCompetition?.preferredAccessId)portfolioStatus.textContent+=' Separate local access preference available.';
        }else portfolioStatus.textContent='Local search failed: '+(data.message||'Unexpected worker response')+(portfolioResult?.candidates.length?'. Measured initial candidates retained.':'. Existing model retained.');
        finish();
      };

@@ -2,9 +2,9 @@
  * local worker; these results are nominal candidates, never CAD acceptance. */
 (function(root,factory){
  const local=typeof module==='object'&&module.exports,
- api=factory(local?require('./car-vehicle-target'):root.TechnicVehicleTarget,local?require('./car-packaging'):root.TechnicCarPackaging,local?require('./car-mechanical-integration'):root.TechnicMechanicalIntegration,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation,local?require('./car-visual-feedback'):root.TechnicVisualFeedback,local?require('./cad-bridge'):root.TechnicCadBridge,local?require('./cad-native-parts'):root.TechnicCadNativeParts,local?require('./cad-native-raster'):root.TechnicCADNativeRaster,local?require('./cad-feature-feedback'):root.TechnicCADFeatures,local?require('./cad-source-advisor'):root.TechnicCADSourceAdvisor,local?require('./car-coordinated-body'):root.TechnicCoordinatedBody);
+ api=factory(local?require('./car-vehicle-target'):root.TechnicVehicleTarget,local?require('./car-packaging'):root.TechnicCarPackaging,local?require('./car-mechanical-integration'):root.TechnicMechanicalIntegration,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation,local?require('./car-visual-feedback'):root.TechnicVisualFeedback,local?require('./cad-bridge'):root.TechnicCadBridge,local?require('./cad-native-parts'):root.TechnicCadNativeParts,local?require('./cad-native-raster'):root.TechnicCADNativeRaster,local?require('./cad-feature-feedback'):root.TechnicCADFeatures,local?require('./cad-source-advisor'):root.TechnicCADSourceAdvisor,local?require('./car-coordinated-body'):root.TechnicCoordinatedBody,local?require('./car-fixed-view-visuals'):root.TechnicFixedViewVisuals);
  if(local)module.exports=api;else root.TechnicBrowserPortfolio=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(T,P,M,N,V,B,Native,R,X,A,Body){
+})(typeof globalThis!=='undefined'?globalThis:this,function(T,P,M,N,V,B,Native,R,X,A,Body,Visuals){
  'use strict';
  const optimisationPolicy=Object.freeze({maxPackageLanes:2,minimumGlobalGain:.15,minimumFocusedGain:.25});
  const scope='Local original package candidates with bounded source-guided body redesign; nominal stationary wheel and body envelope checks, with separately labelled hash-checked source triangles when available. No independent LeoCAD, motion, assembly-access, load, colour or physical buildability evidence.';
@@ -24,9 +24,9 @@
      try{
        if(!B.verifyRoundTrip(design.placements).unchanged)throw Error('Neutral CAD round trip changed placements.');
        const solid=N.geometry(design),models=prepared.frames.map(f=>N.raster(solid,f,true)),score=advisor.assessRasters(models).summary;
-       let sourceScore=null;
-       if(native)try{sourceScore=advisor.assessRasters(native.raster(design.placements)).summary;}catch(e){diagnostics.push({candidateId:design.id,reason:'Native source diagnostic unavailable: '+e.message});}
-       candidates.push({design,sourceScore,label:family.packageId+' / '+family.kind+' / '+design.moduleCount+' body modules',family:{id:family.id,kind:family.kind,packageId:family.packageId,architecture:family.architecture,changes:family.changes,mechanical:family.mechanical},score,physicalFitCertified:false});
+       let sourceScore=null,sourceRasters=null;
+       if(native)try{sourceRasters=native.raster(design.placements);sourceScore=advisor.assessRasters(sourceRasters).summary;}catch(e){sourceRasters=null;diagnostics.push({candidateId:design.id,reason:'Native source diagnostic unavailable: '+e.message});}
+       candidates.push({design,sourceScore,visuals:Visuals.pack(prepared.frames,models,sourceRasters),label:family.packageId+' / '+family.kind+' / '+design.moduleCount+' body modules',family:{id:family.id,kind:family.kind,packageId:family.packageId,architecture:family.architecture,changes:family.changes,mechanical:family.mechanical},score,physicalFitCertified:false});
      }catch(e){diagnostics.push({candidateId:design.id,reason:e.message});}
    }
    // A provisional comparison cannot name a preferred result. Even a ranked
@@ -41,7 +41,7 @@
  // Independently recompute each proposed finalist, rather than trusting the
  // search's predicted gain or mixing geometry bases. The external LeoCAD
  // acceptance gate is still outside this browser.
- function reviewImprovement(parent,design,guide,familyContext){
+ function reviewImprovement(parent,design,guide,familyContext,frames){
    if(design.parentId!==parent.design.id||design.familyId!==parent.design.familyId||design.frontEnd!==parent.design.frontEnd||design.ground!==parent.design.ground||design.physicalFitCertified!==false||!design.sourceGateReady||!Number.isFinite(design.hullScore)||design.hullScore+1e-7<parent.design.hullScore||design.moduleCount!==design.bodyModules?.length)return {ok:false,reason:'Finalist changed the parent identity, hull or source gate.'};
    const audited=Body.verifyMounted(familyContext.target,familyContext.base,{placements:design.placements,modules:design.bodyModules},familyContext.verify);
    if(audited.review.outsideHullVoxels!==0||Math.abs(Body.hullScore(audited.review)-design.hullScore)>1e-7)return {ok:false,reason:'Finalist exact package or hull re-audit differs.'};
@@ -56,7 +56,7 @@
    if(!repeatedGate.valid||!repeatedGate.gateReady)return {ok:false,reason:'Repeated dual source, nominal, trusted raw view or feature gate failed.'};
    if(decisions.some(d=>!d.ok))return {ok:false,reason:decisions.find(d=>!d.ok).reason};
    if(!Number.isFinite(design.predictedIoUPercent)||!Number.isFinite(design.predictedFeatureIoUPercent)||Math.abs(design.predictedIoUPercent-measured.summary.weightedIoUPercent)>1e-7||Math.abs(design.predictedFeatureIoUPercent-guide.featureScore(measured))>1e-7)return {ok:false,reason:'Finalist source prediction differs from the repeated exact measurement.'};
-   return {ok:true,score:measured.nominalSummary,sourceScore:measured.summary,comparison:{status:'local-source-improvement',parentId:parent.design.id,focus,featureSpecHash:guide.featureSummary.specHash,sourceGain:decisions[0].gain,nominalGain:decisions[1].gain,sourceFeatureGain:decisions[2].gain,nominalFeatureGain:decisions[3].gain,hullBefore:parent.design.hullScore,hullAfter:design.hullScore,independentCADAccepted:false,physicalFitCertified:false}};
+   return {ok:true,score:measured.nominalSummary,sourceScore:measured.summary,visuals:Visuals.pack(frames,measured.nominalMasks,measured.sourceMasks),comparison:{status:'local-source-improvement',parentId:parent.design.id,focus,featureSpecHash:guide.featureSummary.specHash,sourceGain:decisions[0].gain,nominalGain:decisions[1].gain,sourceFeatureGain:decisions[2].gain,nominalFeatureGain:decisions[3].gain,hullBefore:parent.design.hullScore,hullAfter:design.hullScore,independentCADAccepted:false,physicalFitCertified:false}};
  }
  async function optimise(context,plan,meshes,progress=()=>{}){
    const {prepared,portfolio,mechanical,result}=context;
@@ -81,9 +81,9 @@
        const mapped=id=>Object.hasOwn(Native.parts,id),revised=M.cadPortfolioOptimise(mechanical,family,parent.design,guide,mapped),familyContext=M.cadPortfolioContext(mechanical,family,mapped);
        lane.search={proposals:revised.stats.proposals,sourceTrials:revised.stats.sourceTrials,fullAudits:revised.stats.fullAudits,gateReady:revised.stats.gateReady,viable:revised.stats.viable,finalists:revised.designs.length};
        for(const design of revised.designs){
-         let check;try{check=reviewImprovement(parent,design,guide,familyContext);}catch(e){lane.rejected.push({id:design.id,reason:e.message});continue;}
+         let check;try{check=reviewImprovement(parent,design,guide,familyContext,prepared.frames);}catch(e){lane.rejected.push({id:design.id,reason:e.message});continue;}
          if(!check.ok){lane.rejected.push({id:design.id,reason:check.reason});continue;}
-         result.candidates.push({design,score:check.score,sourceScore:check.sourceScore,comparison:check.comparison,label:parent.family.packageId+' / '+parent.family.kind+' / optimised body',family:parent.family,physicalFitCertified:false});
+         result.candidates.push({design,score:check.score,sourceScore:check.sourceScore,visuals:check.visuals,comparison:check.comparison,label:parent.family.packageId+' / '+parent.family.kind+' / optimised body',family:parent.family,physicalFitCertified:false});
          lane.accepted.push(design.id);summary.accepted++;
        }
      }catch(e){lane.reason=e.message;result.diagnostics.push({candidateId:parent.design.id,reason:'Local source optimisation withheld: '+e.message});}
