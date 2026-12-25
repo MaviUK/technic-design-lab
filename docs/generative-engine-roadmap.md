@@ -616,3 +616,10 @@ Pinned LDraw neutral source poses replace the provisional central box in a separ
 - Evaluate every vertex of the exact coupled shaft/case hard-stop polytope (eight vertices). Minimum source-sampled key engagement is 4.5/5 LDU; minimum sampled blind-stop/freedom margin is 0.5 LDU. Preserve both existing rigid motion ranges, 22 axle-seat coverage checks, and all nominal graph mates at both wheel sizes.
 - Independently recover the official pinned source evidence and render both original and retained diagnostics at all nine angles; retain the old alternative and keep the new stack outside vehicle inventory.
 - The provisional 0.2 mm nominal margins require actual tolerance/loaded assembly calibration. Full mechanism running fit, physical buildability and input pinion remain withheld. Next: establish the real perpendicular gear interface and a supported input shaft without losing the output retention domain.
+
+#### v1.64 — real perpendicular crown/pinion mesh evidence
+
+- The pinned 65413 and 32270 source meshes, coplanar-aware triangle SAT and positive proximity witnesses screen 128 opposing crown-face position/phase settings across 2,304 finite poses.
+- Twenty-five neutral candidates survive; none survives the sampled complete retained output hard-stop range. Best neutral (40 LDU, 0 LDU lateral station, 15° phase) survives a separate 168 sampled positions through one crown revolution; all six negative hard-stop samples intersect. The densified 396-pose axial study still rejects all full pinion-shift windows.
+- Two-genuine-part unsupported source coupon only; independent nine-camera/CSV/OBJ evidence is deliberately not installed vehicle acceptance. Preserve the preceding coupled keyed-output proof and do not claim physical mesh or running fit.
+- Next: constrain casing axial travel independently of the output shafts, and co-design real longitudinal shaft support/axial stops around a bounded mesh window. Source geometry and actual mechanism motion must be checked together. Continue withholding purchasing and physical certification.
