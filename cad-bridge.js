@@ -97,7 +97,7 @@
  // follows actual vehicle orientation, 45 degree yaw / 15 degree oblique pitch.
  function cameras(raw,frontEnd='left'){
    const a=audit(raw);if(!a.complete)throw Error('Use a completely mapped model.');
-   const placed=raw.map(p=>C.place(p)),bounds=placed.flatMap(p=>(p.rod?[p.rod.box]:p.cells.map(c=>c.box)));
+   const placed=raw.map(p=>C.place(p)),bounds=placed.flatMap(p=>(p.rod?[p.rod.box,...p.cells.map(c=>c.box)]:p.cells.map(c=>c.box)));
    const lo=[0,1,2].map(i=>bounds.reduce((v,b)=>Math.min(v,b.min[i]),Infinity)),hi=[0,1,2].map(i=>bounds.reduce((v,b)=>Math.max(v,b.max[i]),-Infinity));
    const target=scale(add(lo,hi),10),d=Math.max(100,Math.hypot(...sub(hi,lo))*20*2.5),f=frontEnd==='right'?1:-1;
    const poses=[['front',0,1],['front-left',1,1],['left',1,0],['rear-left',1,-1],['rear',0,-1],['rear-right',-1,-1],['right',-1,0],['front-right',-1,1],['overhead',0,0]];

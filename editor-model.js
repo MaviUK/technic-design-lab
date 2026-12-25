@@ -95,6 +95,7 @@
      if(a.rod.kind==='pin'&&(hole.type!=='round'||hole.depth!==1))throw Error('Pins require round holes of one-stud depth; use an axle for a cross hole.');
      axis=hole.axis;
      position=add(hole.center,mul(axis,a.rod.kind==='pin'?side*.5:axialOffset));
+     if(a.def.kind==='stopped-axle')position=sub(position,mul(axis,a.def.rodCentre));
      if(a.rod.kind==='axle'&&Math.abs(axialOffset)+hole.depth/2>a.rod.length/2+1e-8)throw Error('Axle offset leaves the bore unseated.');
      along=defaultAlong(axis);
    }else{
@@ -106,7 +107,7 @@
      const depth=targetPort?Math.ceil((hole.depth+targetPort.depth)-1e-8)/2:0;
      const offset=b.rod?(b.rod.kind==='pin'?side*.5:axialOffset):side*depth;
      if(b.rod?.kind==='axle'&&Math.abs(offset)+hole.depth/2>b.rod.length/2+1e-8)throw Error('Axle offset leaves the bore unseated.');
-     const center=add(b.rod?b.position:targetPort.center,mul(desired,offset));
+     const center=add(b.rod?b.rod.center:targetPort.center,mul(desired,offset));
      position=sub(center,transform(hole.localCenter,along,axis));
    }
    return clean({...selected,position,axis,along});
@@ -145,7 +146,7 @@
    throw Error('Unknown example.');
  }
  function bounds(raw){
-   const boxes=raw.map(C.place).flatMap(p=>p.rod?[p.rod.box]:p.cells.map(c=>c.box));
+   const boxes=raw.map(C.place).flatMap(p=>p.rod?[p.rod.box,...p.cells.map(c=>c.box)]:p.cells.map(c=>c.box));
    if(!boxes.length)return {center:[0,0,0],size:[7,7,7],floor:-.5};
    const lo=AXES.map((_,i)=>Math.min(...boxes.map(b=>b.min[i]))),hi=AXES.map((_,i)=>Math.max(...boxes.map(b=>b.max[i])));
    return {center:lo.map((v,i)=>(v+hi[i])/2),size:sub(hi,lo),floor:lo[1]};
@@ -304,6 +305,7 @@
    else if(def.kind==='pin'){shaft(1.94,t=>circle(t,.25));shaft(.15,t=>circle(t,.36));shaft(.12,t=>circle(t,.29),.83);shaft(.12,t=>circle(t,.29),-.83);}
    else if(def.kind==='stud-pin'){shaft(.94,t=>circle(t,.25));shaft(.10,t=>circle(t,.36),.45);shaft(.2,t=>circle(t,.30),.60);}
    else if(def.kind==='axle'){shaft(def.length-.05,t=>circle(t,crossRadius(t,.29)));}
+   else if(def.kind==='stopped-axle'){shaft(def.rodLength,t=>circle(t,crossRadius(t,.29)),def.rodCentre);shaft(def.flangeDepth,t=>circle(t,def.flangeRadius),def.flangeCentre);}
    else throw Error('No nominal mesh for '+def.id);
    return {positions:new Float32Array(vs),normals:new Float32Array(ns)};
  }

@@ -19,7 +19,7 @@
      const {min,max}=cell.box,center=min.map((n,i)=>(n+max[i])/2),hx=(max[0]-min[0])/2,hy=(max[1]-min[1])/2,radial=cell.radial, disk=radial&&Math.abs(radial.axis[2])===1?radial.radius:cell.bushRadius&&Math.abs(cell.port.axis[2])===1?cell.bushRadius:null,pivot=kin.pivots[g],speed=!pivot?0:disk?Math.hypot(center[0]-pivot[0],center[1]-pivot[1]):Math.hypot(Math.abs(center[0]-pivot[0])+hx,Math.abs(center[1]-pivot[1])+hy);
      return {id,g,center,hx,hy,disk,z0:min[2],z1:max[2],speed,rod,port:cell.port?.index??null};
    }
-   return [...raw.flatMap(p=>{const q=C.place(p);return q.rod?[shape(p.id,kin.groups[p.id],{box:q.rod.box},true)]:q.cells.map(c=>shape(p.id,kin.groups[p.id],c));}),...zones.map(z=>shape('reserved:'+z.id,undefined,{box:z.box}))];
+   return [...raw.flatMap(p=>{const q=C.place(p);return q.rod?[shape(p.id,kin.groups[p.id],{box:q.rod.box},true),...q.cells.map(c=>shape(p.id,kin.groups[p.id],c))]:q.cells.map(c=>shape(p.id,kin.groups[p.id],c));}),...zones.map(z=>shape('reserved:'+z.id,undefined,{box:z.box}))];
  }
  function at(s,kin,a){
    const theta=s.g?a:0,p=s.g?point(s.center,kin.pivots[s.g],theta):s.center;

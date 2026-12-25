@@ -56,14 +56,15 @@
   if(!def||!['nominal','preview'].includes(def.geometryStatus))throw Error('Unsupported connection geometry for part '+raw.part);
   // Source-geometry centres are often offset from whole studs after bounding-box
   // centring. Ordinary beam/axle grids remain unchanged. Bushes are
-  // axially slidable: permit a half-LDU axial setting, retaining the existing
+  // axially slidable: permit a quarter-LDU axial setting, retaining the existing
   // whole-LDU transverse grid (no arbitrary new coaxial port locations).
   const visualPosition=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<10000);
   const studdedPosition=p=>visualPosition(p)&&p.every(n=>near(n*10,Math.round(n*10)));
-  const bushPosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>{const grid=Math.abs((raw.axis??Z)[i])?40:20;return near(n*grid,Math.round(n*grid));});
+  const bushPosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>{const grid=Math.abs((raw.axis??Z)[i])?80:20;return near(n*grid,Math.round(n*grid));});
   // An ordinary axle can translate along its own existing bore axis.
   // Do not admit arbitrary transverse hole centres or shifted structural beams.
   const axlePosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>{const grid=Math.abs((raw.axis??Z)[i])?40:2;return near(n*grid,Math.round(n*grid));});
+  const fineGearPosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>{const grid=Math.abs((raw.axis??Z)[i])?80:2;return near(n*grid,Math.round(n*grid));});
   const thinPosition=p=>visualPosition(p)&&p.every(n=>near(n*4,Math.round(n*4)));
   const wheelPosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>near(n*(Math.abs((raw.axis??Z)[i])?4:2),Math.round(n*(Math.abs((raw.axis??Z)[i])?4:2))));
   // Only the source-checked 73129/76537 telescoping shock study
@@ -71,7 +72,7 @@
   // All other part coordinates and legacy uncompressed shocks are unchanged.
   const variable=raw.shockSpanStuds!==undefined;
   if(variable&&(!['73129','76537'].includes(def.id)||!Number.isFinite(raw.shockSpanStuds)||raw.shockSpanStuds<4.5-EPS||raw.shockSpanStuds>5.5+EPS))throw Error('Unsupported nominal shock eye span');
-  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud transverse and fortieth-stud axial for bushes and axles)',variable?thinPosition:def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:def.kind==='axle'?axlePosition:def.thinArm?thinPosition:['wheel','tyre'].includes(def.kind)?wheelPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
+  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud transverse and fine axial grids for bushes, axles and source input gear)',variable?thinPosition:def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:def.kind==='axle'?axlePosition:(def.kind==='stopped-axle'||def.id==='32270')?fineGearPosition:def.thinArm?thinPosition:['wheel','tyre'].includes(def.kind)?wheelPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
   const axis=check(raw.axis??Z,'axis (signed cardinal vector)',cardinal);
   const along=check(raw.along??(def.kind==='beam'?X:defaultAlong(axis)),'part direction',variable?v=>visualPosition(v)&&near(dot(v,v),1):cardinal);
   if(!near(dot(along,axis),0))throw Error('Part direction and primary axis must be perpendicular');
@@ -178,6 +179,12 @@
     const half=[.375,.375,.375];half[axisIndex(axis)]=.5;
     out.rod={kind:def.kind,center:pos,axis,length:1,box:makeBox(pos,half)};
     out.studs.push({id:raw.id+':stud:0',center:add(pos,mul(axis,.5)),normal:axis.slice()});
+  }else if(def.kind==='stopped-axle'){
+    // Exact nominal usable shaft span; integral flange is NOT a bore.
+    // Keep distinct catalogue kind so generic axle searches cannot silently substitute it.
+    const centre=world([0,0,def.rodCentre]),half=[.375,.375,.375];half[axisIndex(axis)]=def.rodLength/2;
+    out.rod={kind:'axle',center:centre,axis,length:def.rodLength,box:makeBox(centre,half)};
+    body([0,0,def.flangeCentre],[def.flangeRadius,def.flangeRadius,def.flangeDepth/2],{radius:def.flangeRadius,innerRadius:0});
   }else if(def.kind==='pin'||def.kind==='axle'){
     const half=[.375,.375,.375];half[axisIndex(axis)]=def.length/2;
     out.rod={kind:def.kind,center:pos,axis,length:def.length,box:makeBox(pos,half)};

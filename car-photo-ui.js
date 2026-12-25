@@ -876,6 +876,15 @@
        }else d.append(el('p','Withheld: '+a.reason,'note'));
        report.append(d);
      }
+     if(root.TechnicDifferentialInput&&[56,81.6].includes(concept.wheelProposal?.diameterMm)){
+       const d=el('details'),a=root.TechnicDifferentialInput.generate({wheelDiameterMm:concept.wheelProposal.diameterMm});d.append(el('summary','Source-supported perpendicular pinion · v1.66'));
+       if(a.status==='nominal-supported-source-pinion-diagnostic'){
+         const s=a.summary;d.append(el('p',s.parts+' mapped components and seven source differential parts; '+a.attempts.filter(q=>q.ok).length+'/'+a.attempts.length+' pinned support arrangements survived. Actual 8L stopped shaft seats in two independently pinned bearing positions, with a keyed 12T input and three retaining bushes.'));
+         d.append(el('p','Exact nominal shaft and pinion-relative hard stops each '+s.shaftTravelLdu.join(' to ')+' LDU; combined pinion centres '+s.absolutePinionCentreRangeLdu.join('–')+' LDU within the previous finite source window. Fixed support and prior carrier geometry pass the nominal checks. Tight 0.1 mm individual gaps are not measured tolerances; continuous tooth mesh, differential internal spin, mechanical performance, instruction sequence and physical fit remain unverified.','note'));
+         const btn=el('button','Download supported neutral pinion diagnostic (LDraw)');btn.type='button';btn.onclick=()=>root.download('supported-source-pinion-diagnostic.ldr',a.ldr,'text/plain');d.append(btn);
+       }else d.append(el('p','Withheld: '+a.reason,'note'));
+       report.append(d);
+     }
      const detail=el('details');detail.append(el('summary','Generative design engine · nine-angle visual review (v0.93)'),el('p','Each actual assembly is rendered in nine shared, fixed cameras. Compare nominal part envelopes and source silhouettes — not photorealistic LEGO renders. The original v0.92/v0.94 exploratory bodies do not contain mounted wheels. The separate v0.95 mounted studies contain actual stationary wheels; The v0.96 and v0.97 studies add nominal parallel steering, viewed here in neutral. The v0.98 rear-arm and v0.99 combined candidates demonstrate nominal unsprung articulation; separate shock fit candidates are withheld unless both real mounts and continuous motion pass. No drivetrain motion is established. These are the original unrecovered reference-mask scores; the optimisation report uses separately weighted recovered silhouettes.','note'));
      for(const c of study.summary.candidates)detail.append(el('p',c.label+' — '+c.parts+' parts; '+c.scoredViews+' / 9 scored views; mean silhouette IoU '+(c.meanIoUPercent==null?'unavailable':c.meanIoUPercent+'%')+'; common-view mean '+(c.commonMeanIoUPercent==null?'unavailable':c.commonMeanIoUPercent+'%')+'.','note'));
      const label=el('label','Compare assembly'),select=el('select'),gallery=el('div',null,'car-nine-view-grid'),feedback=el('p',null,'note');
