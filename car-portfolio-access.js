@@ -5,7 +5,7 @@
  if(local)module.exports=api;else root.TechnicPortfolioAccess=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(A,V,N){
  'use strict';
- const schema='technic-portfolio-access-comparison-v1',policy=Object.freeze({maxPackageLanes:2,maxCandidates:5,maxWeightedLoss:.30,maxOrthogonalLoss:.30,maxTrustedViewLoss:V.policy.maxTrustedViewLoss,maxObliqueLoss:V.policy.maxObliqueLoss});
+ const schema='technic-portfolio-access-comparison-v1',policy=Object.freeze({maxPackageLanes:2,maxCandidates:6,maxWeightedLoss:.30,maxOrthogonalLoss:.30,maxTrustedViewLoss:V.policy.maxTrustedViewLoss,maxObliqueLoss:V.policy.maxObliqueLoss});
  const scope='Bounded comparison of the strongest checked-source candidate in up to two independent package lanes and their exact redesign parents. The access preference is separate from visual ranking, based on nominal bounded assembly replay and fixed-view loss limits, not independent LeoCAD, actual motion or physical buildability.';
  const validScore=s=>s?.valid===true&&Number.isFinite(s.weightedIoUPercent)&&Number.isFinite(s.orthogonalMeanIoUPercent)&&s.views?.length===N.poses.length&&s.views.every((v,i)=>v.id===N.poses[i].id&&Number.isFinite(v.weight)&&v.weight>=0&&(!v.weight||(!v.clipped&&Number.isFinite(v.iouPercent)&&Number.isFinite(v.rawIoUPercent))));
  const valid=c=>c?.design?.physicalFitCertified===false&&validScore(c.score)&&validScore(c.sourceScore)&&typeof c.family?.packageId==='string'&&typeof c.family?.id==='string';
@@ -40,7 +40,7 @@
    const repair=result.accessRepair,extra=ranked.filter(c=>repair?.accepted?.includes(c.design.id)&&c.comparison?.status==='local-access-improvement'&&c.design.parentId===repair.parentId&&c.comparison.parentId===repair.parentId&&c.comparison.accessGate?.ok&&c.comparison.accessGate.residualChange<0).sort((a,b)=>a.comparison.accessGate.residualChange-b.comparison.accessGate.residualChange||b.sourceScore.weightedIoUPercent-a.sourceScore.weightedIoUPercent)[0];
    if(extra&&!lanes.some(l=>l.candidateId===extra.design.id)){
      const parent=ranked.find(c=>c.design.id===repair.parentId);
-     if(!parent||parent.family.id!==extra.family.id||!lanes.some(l=>[l.candidateId,l.parentId].includes(parent.design.id)))throw Error('Access repair incumbent not in exact shortlist.');
+     if(!parent||parent.family.id!==extra.family.id||parent.family.packageId!==extra.family.packageId)throw Error('Access repair incumbent not in exact shortlist.');
      lanes.push({packageId:extra.family.packageId,candidateId:extra.design.id,parentId:parent.design.id,repair:true});
    }
    return lanes;
