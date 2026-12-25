@@ -96,6 +96,7 @@ jobs:
           node car-browser-portfolio.test.cjs
           node cad-private-request.test.cjs
           node car-motion-body.test.cjs "$RUNNER_TEMP/motion-body-inputs"
+          node car-motion-reframe.test.cjs "$RUNNER_TEMP/motion-reframe-inputs"
       - name: Prepare original synthetic vehicle package shard
         if: startsWith(matrix.suite, 'portfolio')
         run: node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs" "${{ matrix.vehicle }}"
@@ -159,7 +160,9 @@ jobs:
         run: node scripts/cad-feedback-benchmark.cjs run "$RUNNER_TEMP/cad-feedback-inputs" "$RUNNER_TEMP/cad-evidence/feedback" "$RUNNER_TEMP/cad-native-source"
       - name: Verify original neutral moving-body assemblies from all nine fixed angles
         if: matrix.suite == 'portfolio'
-        run: node scripts/cad-motion-body.cjs "$RUNNER_TEMP/motion-body-inputs" "$RUNNER_TEMP/cad-evidence/motion-body"
+        run: |
+          node scripts/cad-motion-body.cjs "$RUNNER_TEMP/motion-body-inputs" "$RUNNER_TEMP/cad-evidence/motion-body"
+          node scripts/cad-motion-body.cjs "$RUNNER_TEMP/motion-reframe-inputs" "$RUNNER_TEMP/cad-evidence/motion-reframe"
       - name: Regenerate and independently render complete package alternatives
         if: startsWith(matrix.suite, 'portfolio')
         run: node scripts/cad-package-portfolio.cjs run "$RUNNER_TEMP/cad-portfolio-inputs" "$RUNNER_TEMP/cad-evidence/portfolio" "$RUNNER_TEMP/cad-native-source" "${{ matrix.vehicle }}"
