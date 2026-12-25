@@ -35,16 +35,24 @@ jobs:
           node cad-feature-feedback.test.cjs
           node cad-topology.test.cjs
           node cad-support-skeleton.test.cjs
+          node cad-panel-frontier.test.cjs
           /usr/bin/python3 scripts/test-verify-cad-artifacts.py
           node scripts/cad-worker-fixtures.cjs "$RUNNER_TEMP/cad-inputs"
           node scripts/cad-feedback-benchmark.cjs prepare "$RUNNER_TEMP/cad-feedback-inputs"
       - name: Prepare official LeoCAD v26.09 and exact LDraw archive
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/leocad"
           cd "$RUNNER_TEMP/leocad"
-          curl --fail --location --retry 2 --silent --show-error 'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          # Authenticate only to the public GitHub metadata endpoint to avoid
+          # shared anonymous-runner rate limits. Never send the token to the
+          # release asset host or LDraw. Keep the official digest check.
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
           # Only the official x86 Linux release asset; require its GitHub SHA-256.
           jq -e '
             [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
@@ -80,7 +88,7 @@ jobs:
           for id in coupe van supported-axle body-coupons topology-coupons; do
             node scripts/leocad-worker.cjs "$RUNNER_TEMP/cad-inputs/$id.json" "$RUNNER_TEMP/cad-evidence/$id"
           done
-      - name: Compare fixed-frame checkpoints, CAD-guided revision, feature, topology and support-skeleton rounds
+      - name: Compare fixed-frame checkpoints, CAD-guided revision, feature, topology, support-skeleton and panel-frontier rounds
         run: node scripts/cad-feedback-benchmark.cjs run "$RUNNER_TEMP/cad-feedback-inputs" "$RUNNER_TEMP/cad-evidence/feedback"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()

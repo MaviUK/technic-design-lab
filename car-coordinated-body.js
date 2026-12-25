@@ -759,6 +759,92 @@
    }
    return {candidates,stats,policy:skeletonPolicy,physicalFitCertified:false};
  }
+ // Competing skin designs: hard acceptance remains in the independent CAD
+ // verifier. These deficits only rank bounded nominal-delta search states.
+ const panelSearchPolicy=Object.freeze({width:3,steps:6,repairBranches:2,repairSteps:2,proposalsPerStep:300,shortlist:12,auditLimit:5,maxModules:12,maxExtraParts:28,maxDesigns:3,trustedLoss:.35,obliqueLoss:.75,focusLoss:1.5,otherLoss:2.5});
+ function panelDeficits(parent,visual){
+   const p=panelSearchPolicy,a=parent.summary,b=visual.summary,f=parent.featureSummary,g=visual.features,ids=(parent.focus||[]).map(x=>x.id),losses=[];
+   const known=n=>Number.isFinite(n)&&n>=0&&n<=100;
+   if(!a?.valid||!b?.valid||!f||!g||f.specHash!==g.specHash||!ids.length||!known(a.weightedIoUPercent)||!known(b.weightedIoUPercent))return {valid:false};
+   function measure(id,old,next,limit){if(!known(old)||!known(next))return false;losses.push({id,excess:round(Math.max(0,old-next-limit))});return true;}
+   for(const v of a.views.filter(x=>x.weight)){
+     const w=b.views.find(x=>x.id===v.id);
+     if(!w||w.weight!==v.weight||!measure('view:'+v.id,v.iouPercent,w.iouPercent,v.weight===1?p.trustedLoss:p.obliqueLoss)||(v.weight===1&&!measure('raw:'+v.id,v.rawIoUPercent,w.rawIoUPercent,p.trustedLoss)))return {valid:false};
+   }
+   const focusGain=[];
+   for(const r of f.regions.filter(x=>x.status==='measured-outline-region')){
+     const s=g.regions.find(x=>x.id===r.id),focused=ids.includes(r.id);
+     if(s?.status!=='measured-outline-region'||!measure('feature:'+r.id,r.iouPercent,s.iouPercent,focused?p.focusLoss:p.otherLoss))return {valid:false};
+     if(focused)focusGain.push(s.iouPercent-r.iouPercent);
+   }
+   if(focusGain.length!==ids.length||!losses.length)return {valid:false};
+   return {valid:true,worst:round(Math.max(...losses.map(x=>x.excess))),total:round(losses.reduce((n,x)=>n+x.excess,0)),violations:losses.filter(x=>x.excess>0),globalGain:round(b.weightedIoUPercent-a.weightedIoUPercent),focusGain:round(focusGain.reduce((n,x)=>n+x,0)/focusGain.length)};
+ }
+ function selectPanelFrontier(rows,width=panelSearchPolicy.width){
+   const d=r=>r.deficit,stable=(a,b)=>a.key.localeCompare(b.key),safe=(a,b)=>d(a).worst-d(b).worst||d(a).total-d(b).total||d(b).focusGain-d(a).focusGain||d(b).globalGain-d(a).globalGain||stable(a,b),
+     global=(a,b)=>d(b).globalGain-d(a).globalGain||safe(a,b),local=(a,b)=>d(b).focusGain-d(a).focusGain||safe(a,b),valid=rows.filter(r=>r.deficit?.valid),chosen=[],seen=new Set();
+   for(const rank of [safe,global,local])for(const row of valid.slice().sort(rank)){if(seen.has(row.key))continue;seen.add(row.key);chosen.push(row);break;}
+   for(const row of valid.slice().sort(safe)){if(chosen.length>=width)break;if(!seen.has(row.key)){seen.add(row.key);chosen.push(row);}}
+   return chosen.slice(0,width);
+ }
+ function searchMountedPanels(target,pkg,base,verify,source,seed,prefixIds,parentAdvisor,seedAdvisor,canUse){
+   const p=panelSearchPolicy,stats={schema:'technic-panel-frontier-v1',prefixIds,proposals:0,screenRejected:0,fullAudits:0,proxyTrials:0,frontiers:[],repairs:[],physicalFitCertified:false},candidates=[];
+   for(const d of [source,seed])if(verifyMounted(target,base,d,verify).review.outsideHullVoxels!==0||!d.placements.every(q=>canUse(q.part)))throw Error('Unmapped or outside-hull panel search input.');
+   cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
+   const panels=panelTemplates(new Map([...cachedCadTemplates,...cachedOffsetTemplates]),canUse),panelIds=new Set([...panels.values()].flat().map(t=>t.part)),skin=m=>m.added.some(q=>panelIds.has(q.part))&&m.added.every(q=>q.part==='2780'||panelIds.has(q.part)),
+     prefix=seed.modules.slice(0,prefixIds.length),suffix=seed.modules.slice(prefixIds.length);
+   if(!prefix.length||!suffix.length||JSON.stringify(prefix.map(m=>m.id))!==JSON.stringify(prefixIds)||prefix.some(m=>m.added.some(q=>panelIds.has(q.part)))||!suffix.every(skin))throw Error('Invalid frozen support and mapped skin split.');
+   const sample=sampler(target,pkg),clear=screening(target,pkg),legal=id=>canUse(id)&&(id==='2780'||panelIds.has(id)),partsLimit=source.placements.length+p.maxExtraParts,
+     pool=proposer(target,sample,clear,stats,{prefix:'body-panel-frontier-',maxProposals:p.proposalsPerStep,canUse:legal,templates:panels,mixedTopology:true,panelOnly:true}),fingerprint=placements=>placements.map(signature).sort().join(';');
+   function state(modules,kind){
+     const placements=[...base.placements,...modules.flatMap(m=>m.added)],audit=verify(placements),placed=placements.map(C.place);
+     if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))throw Error('Panel frontier state failed exact audit.');
+     const visual=seedAdvisor.assess(placements);
+     return {modules,placements,audit,placed,coverage:sample.samples(placed),visual,deficit:panelDeficits(parentAdvisor,visual),key:fingerprint(placements),kind};
+   }
+   const seedState=state(seed.modules,'panel-branch-repair'),originalKey=fingerprint(source.placements),found=[];
+   function advance(initial,steps,kind,avoid=new Set()){
+     let beam=initial;
+     for(let depth=0;depth<steps&&beam.length;depth++){
+       const children=[];
+       for(const current of beam){
+         if(current.modules.length>=p.maxModules)continue;
+         const quick=pool(current,modes[depth%2],avoid,parentAdvisor.guidance).filter(q=>current.placements.length+q.m.added.length<=partsLimit&&skin(q.m)),chosen=new Set(quick.slice(0,6));
+         for(let r=0;r<3;r++)for(const q of quick.filter(q=>q.region===r).slice(0,2))chosen.add(q);
+         const trial=[...chosen].slice(0,p.shortlist).map(q=>{stats.proxyTrials++;const visual=seedAdvisor.addition(current.visual,q.m.added);return {q,visual,deficit:panelDeficits(parentAdvisor,visual),key:fingerprint([...current.placements,...q.m.added])};});
+         for(const t of selectPanelFrontier(trial,p.auditLimit)){
+           stats.fullAudits++;const placements=[...current.placements,...t.q.m.added],modules=[...current.modules,t.q.m],audit=verify(placements);
+           if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))continue;
+           const next=state(modules,kind);
+           if(JSON.stringify(next.visual.summary)!==JSON.stringify(t.visual.summary)||JSON.stringify(next.visual.features)!==JSON.stringify(t.visual.features))continue;
+           if(metric(target,placements.filter(q=>!q.id.startsWith('wheel-stack-'))).outsideHullVoxels===0)children.push(next);
+         }
+       }
+       beam=selectPanelFrontier(children,p.width);
+       stats.frontiers.push({kind,depth:depth+1,generated:children.length,survivors:beam.map(x=>({modules:x.modules.map(m=>m.id),parts:x.placements.length,deficit:x.deficit}))});
+       found.push(...beam.filter(x=>x.modules.length>=prefix.length+Math.max(1,suffix.length-2)));
+     }
+   }
+   advance([state(prefix,'panel-beam')],Math.min(p.steps,p.maxModules-prefix.length),'panel-beam');
+   const graph=dependencies(seed.modules,base.placements),branches=[];
+   for(const m of suffix){
+     const remove=new Set([m.id]);for(const d of graph)if(d.dependsOn.some(x=>remove.has(x)))remove.add(d.id);
+     if(remove.size>2||prefix.some(x=>remove.has(x.id)))continue;
+     const retained=state(seed.modules.filter(q=>!remove.has(q.id)),'panel-branch-repair');
+     branches.push({...retained,remove});
+   }
+   for(const branch of selectPanelFrontier(branches,p.repairBranches)){
+     stats.repairs.push({removed:[...branch.remove],start:branch.deficit});
+     advance([branch],p.repairSteps,'panel-branch-repair',new Set(seed.modules.filter(m=>branch.remove.has(m.id)).map(m=>m.added.map(signature).sort().join(';'))));
+   }
+   const viable=found.filter(x=>x.key!==originalKey&&x.key!==seedState.key&&x.modules.some(m=>m.id.startsWith('body-panel-frontier-')));
+   for(const x of selectPanelFrontier(viable,p.maxDesigns)){
+     const checked=verifyMounted(target,base,x,verify);
+     if(JSON.stringify(x.modules.slice(0,prefix.length))!==JSON.stringify(prefix)||checked.review.outsideHullVoxels!==0)throw Error('Frozen support changed.');
+     candidates.push({kind:x.kind,removedModules:source.modules.filter(m=>!x.modules.some(n=>n.id===m.id)).map(m=>m.id),replacementModules:x.modules.filter(m=>!source.modules.some(n=>n.id===m.id)).map(m=>m.id),placements:checked.placements,modules:x.modules,hullScore:score(checked.review),predictedIoUPercent:x.visual.summary.weightedIoUPercent,predictedFeatureIoUPercent:seedAdvisor.featureScore(x.visual),deficit:x.deficit,physicalFitCertified:false});
+   }
+   return {candidates,stats,policy:p,physicalFitCertified:false};
+ }
  function verifyMounted(target,base,c,verify){
    const {all,modules,graph,expected}=verifyModules(base,c),a=verify(all);
    if(!a.ok||!exact(a.validation,expected))throw Error('Mounted body failed its exact attachment and clearance audit.');
@@ -794,5 +880,5 @@
    }
    return out;
  }
- return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,selectPanelFrontier,searchMountedPanels,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });

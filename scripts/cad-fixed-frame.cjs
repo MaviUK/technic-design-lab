@@ -74,13 +74,15 @@ function evaluate(p,design,mesh,features=null){
 // Use the actual parent silhouette as a residual map. Nominal geometry
 // changes predict where material would be added/removed; unchanged pixels
 // keep the measured CAD mask. This is a search hint, never acceptance evidence.
-function proxyGuide(p,design,mesh,features=null){
+function proxyGuide(p,design,mesh,features=null,focusOverride=null){
  const prepared=unpack(p),advisor=F.prepare(prepared),ground=design.ground??0;
  if(design.frontEnd!==p.frontEnd||!Number.isFinite(ground))throw Error('Invalid parent orientation.');
  const raster=placements=>{const solids=N.geometry({placements,ground});return prepared.frames.map(f=>N.raster(solids,f,true));};
  const actual=prepared.frames.map(f=>project(mesh,f)),parentNominal=raster(design.placements),summary=advisor.assessRasters(actual).summary;
  if(!summary.valid)throw Error('Parent CAD silhouettes cannot guide repair.');
- const guidance=summary.regions.map(r=>r.target?Math.min(2,(r.missing+r.excess)/r.target):0),featureSummary=features?features.assess(actual):null,focus=featureSummary?Features.focus(featureSummary):[],focusIds=focus.map(q=>q.id);
+ if(focusOverride!==null&&!Array.isArray(focusOverride))throw Error('Invalid fixed panel-search focus.');
+ const guidance=summary.regions.map(r=>r.target?Math.min(2,(r.missing+r.excess)/r.target):0),featureSummary=features?features.assess(actual):null,focus=featureSummary?(focusOverride??Features.focus(featureSummary)):[],focusIds=focus.map(q=>q.id);
+ if(focusOverride!==null&&(!featureSummary||!Array.isArray(focusOverride)||!focusIds.length||focusIds.length>Features.policy.focusLimit||new Set(focusIds).size!==focusIds.length||focusIds.some(id=>!featureSummary.regions.some(r=>r.id===id&&r.status==='measured-outline-region'))))throw Error('Invalid fixed panel-search focus.');
  function assess(nominal){
   const proxy=nominal.map((r,i)=>{
    const a=actual[i],b=parentNominal[i],mask=new Uint8Array(r.mask.length);
@@ -93,7 +95,7 @@ function proxyGuide(p,design,mesh,features=null){
   assess:placements=>assess(raster(placements)),
   addition:(state,placements)=>assess(raster(placements).map((r,i)=>{const a=state.nominal[i],mask=new Uint8Array(r.mask.length);for(let j=0;j<mask.length;j++)mask[j]=a.mask[j]|r.mask[j];return {mask,clipped:a.clipped||r.clipped};}))};
 }
-function verifiedGuide(p,design,folder,features=null){return proxyGuide(p,design,loadVerified(design,folder),features);}
+function verifiedGuide(p,design,folder,features=null,focusOverride=null){return proxyGuide(p,design,loadVerified(design,folder),features,focusOverride);}
 function evidence(p,d,r){
  if(!r||r.id!==d.id||r.referenceHash!==hash(JSON.stringify(p))||r.designHash!==hash(JSON.stringify(d))||r.geometryBasis!=='leocad-worker-verified'||!r.objHash||d.frontEnd!==p.frontEnd||d.placements.length!==r.parts)throw Error('Mismatched revision evidence.');
 }

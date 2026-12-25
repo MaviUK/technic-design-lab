@@ -132,6 +132,24 @@ function run(input,out){
   assert(supportReport.finalIoUPercent>=supportReport.initialIoUPercent);
   fs.writeFileSync(path.join(dest,'support-skeleton.json'),JSON.stringify(supportReport,null,2)+'\n');
   console.log(JSON.stringify({type,phase:'support-skeleton',preferredId:supportChoice.preferredId,improved:supportChoice.improved,bare:planned.stats.bare,incumbent:planned.stats.incumbent,attempts:planned.stats.attempts.map(a=>({variant:a.variant,start:a.start.score,skeleton:a.skeleton.score,near:a.skeleton.near,supportSteps:a.supportSteps.length,panelSteps:a.panelSteps.length,predicted:a.predictedIoUPercent,reason:a.reason})),initialIoUPercent:supportReport.initialIoUPercent,finalIoUPercent:supportReport.finalIoUPercent,candidates:supportChoice.candidates.map(c=>({id:c.id,parts:c.parts,actual:c.actual.weightedIoUPercent,featureGain:c.featureGain,status:c.status,reason:c.reason}))}));
+  // A rendered diagnostic seed can guide search without becoming the
+  // incumbent. All independent acceptance gates still use the incumbent.
+  if(supportChoice.improved)parent=planned.designs.find(d=>d.id===supportChoice.preferredId);
+  const eligible=planned.designs.filter(d=>supportResults.some(r=>r.id===d.id&&r.actual.valid&&r.nominal.valid)).sort((a,b)=>supportResults.find(r=>r.id===b.id).actual.weightedIoUPercent-supportResults.find(r=>r.id===a.id).actual.weightedIoUPercent||a.id.localeCompare(b.id));
+  const seed=eligible[0];
+  let panelReport={schema:'technic-cad-panel-frontier-v1',parentId:parent.id,seedId:seed?.id??null,initialIoUPercent:supportWinner.actual.weightedIoUPercent,finalIoUPercent:supportWinner.actual.weightedIoUPercent,physicalFitCertified:false};
+  if(seed){
+   const parentGuide=F.verifiedGuide(ref,parent,path.join(dest,parent.id),features),seedGuide=F.verifiedGuide(ref,seed,path.join(dest,seed.id),features,parentGuide.focus),prefix=planned.stats.attempts.find(a=>'support-first-'+a.variant===seed.revisionKind).skeletonModules;
+   const trial=ME.cadPanelSearch(study,id,parent,seed,prefix,parentGuide,seedGuide,part=>!!require('../cad-native-parts').parts[part]);
+   assert(trial.designs.length<=trial.policy.maxDesigns&&trial.designs.every(d=>B.audit(d.placements).complete&&d.parentId===parent.id&&d.seedId===seed.id&&d.bodyModules.slice(prefix.length).every(m=>m.added.every(p=>p.part==='2780'||isSkin(p.part)))));
+   for(const d of trial.designs)assert.deepEqual(d.bodyModules.slice(0,prefix.length),seed.bodyModules.slice(0,prefix.length));
+   const results=trial.designs.map(d=>render(d,features)),choice=F.chooseFeatureRevision(ref,designs[0],parent,supportWinner,trial.designs,results,features),best=choice.improved?results.find(r=>r.id===choice.preferredId):supportWinner;
+   panelReport={...panelReport,search:trial.stats,comparison:choice,finalIoUPercent:best.actual.weightedIoUPercent};
+   assert(panelReport.finalIoUPercent>=panelReport.initialIoUPercent);
+  }else panelReport.reason='No valid independently rendered support skeleton seed.';
+  fs.writeFileSync(path.join(dest,'panel-frontier.json'),JSON.stringify(panelReport,null,2)+'\n');
+  console.log(JSON.stringify({type,phase:'panel-frontier',seedId:panelReport.seedId,preferredId:panelReport.comparison?.preferredId??parent.id,improved:panelReport.comparison?.improved??false,proposals:panelReport.search?.proposals??0,frontiers:panelReport.search?.frontiers.map(f=>({kind:f.kind,depth:f.depth,generated:f.generated,survivors:f.survivors.map(s=>({parts:s.parts,worst:s.deficit.worst,globalGain:s.deficit.globalGain,focusGain:s.deficit.focusGain}))})),initialIoUPercent:panelReport.initialIoUPercent,finalIoUPercent:panelReport.finalIoUPercent,candidates:panelReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,featureGain:c.featureGain,status:c.status,reason:c.reason})),reason:panelReport.reason}));
+
  }
 }
 if(require.main===module){const [mode,input,out]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out);else throw Error('Usage: cad-feedback-benchmark.cjs prepare <inputs> | run <inputs> <evidence>');}

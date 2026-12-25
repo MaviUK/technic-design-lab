@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),B=require('./car-coordinated-body'),V=require('./car-visual-feedback'),X=require('./scripts/cad-feature-feedback.cjs');
+const policy=B.panelSearchPolicy;
+assert.equal(policy.trustedLoss,V.policy.maxTrustedViewLoss);assert.equal(policy.obliqueLoss,V.policy.maxObliqueLoss);assert.equal(policy.focusLoss,X.policy.maxFocusLoss);assert.equal(policy.otherLoss,X.policy.maxOtherLoss);
+const views=[{id:'left',weight:1,iouPercent:60,rawIoUPercent:59},{id:'overhead',weight:1,iouPercent:50,rawIoUPercent:50},{id:'front-left',weight:.5,iouPercent:40,rawIoUPercent:39},{id:'unavailable',weight:0,iouPercent:null}];
+const regions=[{id:'roof',status:'measured-outline-region',iouPercent:30},{id:'bonnet',status:'measured-outline-region',iouPercent:50},{id:'window',status:'withheld',iouPercent:null}];
+const parent={summary:{valid:true,weightedIoUPercent:50,views},featureSummary:{specHash:'ref',regions},focus:[{id:'bonnet'}]};
+const visual={summary:structuredClone(parent.summary),features:structuredClone(parent.featureSummary)};
+assert.deepEqual(B.panelDeficits(parent,visual),{valid:true,worst:0,total:0,violations:[],globalGain:0,focusGain:0});
+visual.summary.views[0].rawIoUPercent=57;visual.summary.views[1].iouPercent=49;visual.summary.views[2].iouPercent=39;
+visual.features.regions[0].iouPercent=25;visual.features.regions[1].iouPercent=47;
+const def=B.panelDeficits(parent,visual);
+assert.equal(def.worst,2.5);assert.equal(def.total,6.55);assert.equal(def.violations.length,5);assert.equal(def.focusGain,-3);
+const missing=structuredClone(visual);missing.features.regions[0].status='withheld';assert.equal(B.panelDeficits(parent,missing).valid,false);
+missing.features=visual.features;missing.summary.views.pop();missing.summary.views.pop();assert.equal(B.panelDeficits(parent,missing).valid,false);
+const rows=[{key:'safe',deficit:{valid:true,worst:0,total:0,globalGain:2,focusGain:2}},{key:'global',deficit:{valid:true,worst:1,total:1,globalGain:10,focusGain:3}},{key:'local',deficit:{valid:true,worst:2,total:3,globalGain:3,focusGain:12}},{key:'bad',deficit:{valid:false}},{key:'safe',deficit:{valid:true,worst:0,total:0,globalGain:2,focusGain:2}}];
+assert.deepEqual(B.selectPanelFrontier(rows).map(x=>x.key),['safe','global','local']);assert.deepEqual(B.selectPanelFrontier(rows.slice().reverse()).map(x=>x.key),['safe','global','local']);assert.equal(B.selectPanelFrontier(rows,1)[0].key,'safe');
+console.log('PASS panel preservation deficits, trusted raw masks, missing evidence withholding and deterministic competing frontier lanes.');
