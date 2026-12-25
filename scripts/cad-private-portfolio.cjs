@@ -89,6 +89,12 @@ function run(file,width,height,mode,bundleDir,out,search=false){
    continuityBest=continuityRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
   report.search.continuity={parentId:continuityParent.id,stats:continuity.stats,results:continuityRows,diagnosticId:continuityBest?.design.id??null,physicalFitCertified:false};
   finalScore=continuityBest?.sourceIoUPercent??finalScore;finalParts=continuityBest?.design.placements.length??finalParts;
+  const Access=require('./cad-assembly-sequence.cjs'),accessBefore=Access.analyse(continuityParent.placements),accessRows=continuityRows.map(r=>({id:r.design.id,score:r.sourceIoUPercent,visualAccepted:r.predictedGateReady,access:Access.compare(continuityParent.placements,r.design.placements),report:Access.analyse(r.design.placements)})),
+   accessBest=accessRows.filter(r=>r.visualAccepted&&r.access.ok).sort((a,b)=>a.access.afterResidualParts-b.access.afterResidualParts||b.score-a.score||a.id.localeCompare(b.id))[0],accessDesign=accessBest?continuity.designs.find(d=>d.id===accessBest.id):continuityParent;
+  Access.verify(accessDesign.placements,accessBest?.report??accessBefore);
+  report.search.access={basis:Source.BASIS,parentId:continuityParent.id,visualDiagnosticId:continuityBest?.design.id??continuityParent.id,diagnosticId:accessDesign.id,before:accessBefore,results:accessRows,selectedReport:accessBest?.report??accessBefore,physicalFitCertified:false};
+  finalScore=accessBest?.score??continuityGuide.summary.weightedIoUPercent;finalParts=accessDesign.placements.length;
+
 
 
  }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Synthetic-only multi-package comparison. Every family is regenerated and
 // audited against its own complete package before any external CAD scoring.
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ME=require('../car-mechanical-integration'),F=require('./cad-fixed-frame.cjs'),Features=require('./cad-feature-feedback.cjs'),V=require('../car-visual-feedback'),B=require('../cad-bridge'),N=require('../car-nine-view-evaluation'),W=require('./leocad-worker.cjs'),Source=require('./cad-source-guide.cjs'),Arch=require('./cad-wheel-arch.cjs'),Continuity=require('./cad-continuity.cjs'),fixture=require('./cad-portfolio-fixture.cjs'),{syntheticPrepared}=require('./cad-feedback-benchmark.cjs');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ME=require('../car-mechanical-integration'),F=require('./cad-fixed-frame.cjs'),Features=require('./cad-feature-feedback.cjs'),V=require('../car-visual-feedback'),B=require('../cad-bridge'),N=require('../car-nine-view-evaluation'),W=require('./leocad-worker.cjs'),Source=require('./cad-source-guide.cjs'),Arch=require('./cad-wheel-arch.cjs'),Continuity=require('./cad-continuity.cjs'),Access=require('./cad-assembly-sequence.cjs'),fixture=require('./cad-portfolio-fixture.cjs'),{syntheticPrepared}=require('./cad-feedback-benchmark.cjs');
 const types=['coupe','pickup','estate'],mapped=id=>!!require('../cad-native-parts').parts[id],signature=(p)=>F.hash(JSON.stringify(p));
 function context(type){
  if(!types.includes(type))throw Error('Unknown synthetic portfolio family.');
@@ -365,6 +365,21 @@ function run(input,out,sourceDir=null){
     assert(continuityScore>=continuityEvidence.actual.weightedIoUPercent);
     fs.writeFileSync(path.join(dir,'continuity.json'),JSON.stringify({before:continuityBefore,after:continuityAfter,choice:continuityChoice,search:continuity.stats,initialIoUPercent:continuityEvidence.actual.weightedIoUPercent,finalIoUPercent:continuityScore,physicalFitCertified:false},null,2)+'\n');
     console.log(JSON.stringify({type,phase:'continuity',parentId:continuityParent.id,preferredId:continuityChoice.preferredId,initialIoUPercent:continuityEvidence.actual.weightedIoUPercent,finalIoUPercent:continuityScore,composed:continuity.stats.composed,candidates:continuityChoice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))}));
+    // Independent visual acceptance is necessary, never sufficient for an
+    // access-aware recommendation. Keep the earlier visual report separate.
+    const access=Access.select(reference,continuityParent,continuityEvidence,continuity.designs,continuityChoice),accessDesign=access.improved?continuity.designs.find(d=>d.id===access.preferredId):continuityParent,
+     sequence=Access.verify(accessDesign.placements,access.selectedReport);
+    let illustration={status:'withheld-no-complete-nominal-sequence',physicalFitCertified:false};
+    if(sequence.status==='conditional-nominal-cardinal-sequence-found'){
+     const sequenceInput=path.join(dir,'sequence-chapters.json'),sequenceDir=path.join(dir,'sequence-illustrations');
+     fs.writeFileSync(sequenceInput,JSON.stringify({...accessDesign,cadStepGroups:sequence.chapters}));
+     const verified=W.run(sequenceInput,sequenceDir);
+     assert.equal(verified.status,'external-cad-evidence-verified');assert.equal(verified.partCount,accessDesign.placements.length);assert.equal(verified.artifactEvidence.images.filter(i=>i.file.startsWith('step-')).length,sequence.chapters.length);
+     illustration={status:'verified-provisional-chapter-renders',chapterCount:sequence.chapters.length,artifactHashes:verified.artifactHashes,physicalFitCertified:false};
+    }
+    fs.writeFileSync(path.join(dir,'sequence-access.json'),JSON.stringify({...access,illustration},null,2)+'\n');
+    console.log(JSON.stringify({type,phase:'sequence-access',visualPreferredId:access.visualPreferredId,preferredId:access.preferredId,score:access.score,residualBefore:access.before.stats.residualParts,residualAfter:sequence.stats.residualParts,status:sequence.status,candidates:access.candidates.map(c=>({id:c.id,score:c.score,access:c.access,eligible:c.eligible})),illustration:illustration.status,physicalFitCertified:false}));
+
 
    }
   }else fs.writeFileSync(path.join(dir,'optimisation.json'),JSON.stringify({reason:'Pinned source triangles not supplied.',physicalFitCertified:false},null,2)+'\n');
