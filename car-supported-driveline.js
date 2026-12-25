@@ -83,12 +83,12 @@
  // whole candidate budget. Preserve the immutable sprung/body placements.
  const sourcePolicy=Object.freeze({maxGeometries:12000,maxOptionsPerStation:12,maxStationPairs:48,maxTrials:384,shapeIds:['32523','32316','32524','40490','32526','64179','39794','71708','32140','32009']});
  const complexity=p=>P.byId[p.part].holes??P.byId[p.part].ports.length;
- function shapedSupports(ctx){
-   const {c,bay,v}=ctx,raw=c.placements,ports=raw.filter(p=>fixed(c,p.id)).flatMap(p=>C.place(p).ports).filter(q=>q.type==='round'&&Math.abs(q.axis[0])===1&&q.depth===1&&q.center[0]>=bay.box.min[0]-policy.bearingMarginStuds&&q.center[0]<=bay.box.max[0]+policy.bearingMarginStuds&&!v.mates.some(m=>m.host===q.owner&&m.port===q.index));
+ function shapedSupports(ctx,window=null){
+   const {c,bay,v}=ctx,raw=c.placements,ports=raw.filter(p=>fixed(c,p.id)).flatMap(p=>C.place(p).ports).filter(q=>q.type==='round'&&Math.abs(q.axis[0])===1&&q.depth===1&&q.center[0]>=(window?.minX??bay.box.min[0])-policy.bearingMarginStuds&&q.center[0]<=(window?.maxX??bay.box.max[0])+policy.bearingMarginStuds&&!v.mates.some(m=>m.host===q.owner&&m.port===q.index));
    const definitions=sourcePolicy.shapeIds.flatMap(id=>[Z,Y,[0,0,-1],[0,-1,0]].map(along=>({id,along,ports:C.place(mk('drive-shape-probe',id,[0,0,0],X,along)).ports.filter(q=>q.type==='round'&&Math.abs(q.axis[0])===1&&q.depth===1)}))),seen=new Set(),stations=new Map(),z0=(bay.box.min[2]+bay.box.max[2])/2;
    search:for(const h of ports)for(const dir of [-1,1])for(const d of definitions)for(const port of d.ports){
      const pos=h.center.map((n,i)=>n+dir*X[i]-port.center[i]),key=JSON.stringify([d.id,pos,d.along,dir]);if(seen.has(key))continue;if(seen.size>=sourcePolicy.maxGeometries)break search;seen.add(key);
-     const beam=mk('drive-bearing-probe',d.id,pos,X,d.along),p=C.place(beam),choices=p.ports.filter(q=>q.type==='round'&&q.depth===1&&Math.abs(q.axis[0])===1&&Math.abs(q.center[2]-z0)<=.5+E&&q.center[1]>=bay.box.min[1]+.3-E&&q.center[1]<=bay.box.max[1]-.3+E&&(q.center[0]<=bay.box.min[0]+E||q.center[0]>=bay.box.max[0]-E));
+     const beam=mk('drive-bearing-probe',d.id,pos,X,d.along),p=C.place(beam),choices=p.ports.filter(q=>q.type==='round'&&q.depth===1&&Math.abs(q.axis[0])===1&&(window?q.center[0]>=window.minX-E&&q.center[0]<=window.maxX+E&&window.axes.some(a=>near(a[0],q.center[1])&&near(a[1],q.center[2])):Math.abs(q.center[2]-z0)<=.5+E&&q.center[1]>=bay.box.min[1]+.3-E&&q.center[1]<=bay.box.max[1]-.3+E&&(q.center[0]<=bay.box.min[0]+E||q.center[0]>=bay.box.max[0]-E)));
      if(!choices.length||!ctx.clear(envelope(beam)))continue;
      const attachments=p.ports.filter(q=>q.type==='round'&&q.depth===1&&Math.abs(q.axis[0])===1).flatMap(q=>ports.filter(a=>near(a.center[0]+dir,q.center[0])&&near(a.center[1],q.center[1])&&near(a.center[2],q.center[2])).map(a=>({q,a})));
      for(const bore of choices){
@@ -101,7 +101,7 @@
          if(!ctx.clear(pins.flatMap(envelope)))continue;
          const audit=C.validateAssembly([...raw,beam,...pins]);if(!audit.ok||pins.some(pin=>audit.mates.filter(m=>m.shaft===pin.id&&m.type==='pin-joint'&&m.friction).length!==2)||!v.mates.every(m=>has(audit,m)))continue;
          const option={beam,pins,centre:bore.center,port:bore.index,anchors:pair.map(({a})=>({host:a.owner,port:a.index}))};
-         if(!prior.some(q=>same(q,option)))prior.push(option);prior.sort((a,b)=>complexity(a.beam)-complexity(b.beam)||JSON.stringify(a).localeCompare(JSON.stringify(b)));stations.set(key,prior.slice(0,sourcePolicy.maxOptionsPerStation));break;
+         if(!prior.some(q=>same(q,option)))prior.push(option);prior.sort((a,b)=>complexity(a.beam)-complexity(b.beam)||JSON.stringify(a).localeCompare(JSON.stringify(b)));stations.set(key,prior.slice(0,sourcePolicy.maxOptionsPerStation));if(!window)break;
        }
      }
    }
@@ -233,5 +233,5 @@
    const parent=SS.exportStudy(study.parent,p.id),fresh=generate({...study.parent,candidates:[p]}).candidates[0];if(!fresh.placements.length||!same(fresh.placements,c.placements)||!same(fresh.summary,c.summary)||!same(fresh.kinematics,c.kinematics)||!same(fresh.pairs,c.pairs))throw Error('Supported driveline placement or evidence changed.');
    return {schema:'technic-supported-driveline-study-v1',candidateId:id,parentId:p.id,placements:fresh.placements,bom:M.bom(fresh.placements),validation:C.validateAssembly(fresh.placements),kinematics:fresh.kinematics,mounts:parent.mounts,shockMounts:parent.shockMounts,motion:fresh.summary.motion,review:fresh.summary,scope,physicalFitCertified:false,completedVehicle:false,buildabilityPromoted:false};
  }
- return Object.freeze({generate,exportStudy,pose:SS.pose,solve,solveSource,sourcePolicy,policy,scope});
+ return Object.freeze({generate,exportStudy,pose:SS.pose,solve,solveSource,sourcePolicy,policy,scope,context,shapedSupports});
 });

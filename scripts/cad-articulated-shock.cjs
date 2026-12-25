@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const out=process.argv[2],lib=process.env.LEOCAD_LIB,binary=process.env.LEOCAD_BIN||'leocad',python=process.env.CAD_PYTHON||'python3';
 if(!out||!lib||fs.existsSync(out)||!fs.existsSync(path.join(lib,'parts')))throw Error('Supply fresh output and verified LDraw library.');
 const input=process.argv[3]?JSON.parse(fs.readFileSync(process.argv[3],'utf8')):null,placements=input?.placements??fixture;
-if(input){const e=input.sourceDriveEvidence??input.bodyEvidence;if(!e||!['nominal-source-sprung-motion-body','nominal-source-body-supported-driveline'].includes(e.status)||e.physicalFitCertified!==false||e.independentCADAccepted!==false||e.parts!==input.placements.length)throw Error('Only generated original public protected-body or source-drive diagnostics are accepted.');}
+if(input){const e=input.sourceGearEvidence??input.sourceDriveEvidence??input.bodyEvidence;if(!e||!['nominal-source-sprung-motion-body','nominal-source-body-supported-driveline','nominal-source-body-retained-gear-stage'].includes(e.status)||e.physicalFitCertified!==false||e.independentCADAccepted!==false||e.parts!==input.placements.length)throw Error('Only generated original public protected-body, source-drive or source-gear diagnostics are accepted.');}
 const diag=D.exportDiagnostic(placements),byId=new Map(placements.map(p=>[p.id,p])),meshCache=new Map();
 function geometry(r){
  const placement=byId.get(r.ownerId),root=N.parts[placement.part].modelId,key=root+'|'+r.modelId;if(!meshCache.has(key)){const b=bundle(root);meshCache.set(key,L.parse({...b,root:r.role==='unchanged-native-part'?b.root:'parts/'+r.modelId+'.dat'}));}

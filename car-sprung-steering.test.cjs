@@ -109,12 +109,29 @@ assert.throws(()=>SD.exportStudy(bodyParents,bodies,driveBodies,'invalid'),/Choo
 const tamperedDrive=structuredClone(sourceDrive);tamperedDrive.placements[0].position[0]+=.5;assert.throws(()=>SD.check(bodyParents,bodyChosen,{ok:true,placements:tamperedDrive.placements,summary:driveEvidence.shaft}),/immutable/);
 assert.throws(()=>require('./cad-bridge').exportModel(sourceDrive.placements),/Compressed shock geometry/);
 console.log('PASS v1.57 source-checked supported axle',bodyChosen.placements.length,'→',sourceDrive.placements.length,'placements; 7L bearing span, full motion retained, no torque claim');
+// v1.58: a source-aware input gear stage uses actual stationary support
+// ports rather than imposing the legacy gear-frame layout.
+const SG=require('./car-source-gear'),sourceGears=SG.generate(bodyParents,bodies,driveBodies,console.log);assert.equal(sourceGears.status,'nominal-source-body-gearing-candidates',JSON.stringify(sourceGears.diagnostics));
+assert.equal(sourceGears.candidates.length,1);const sourceGear=sourceGears.candidates[0],ge=sourceGear.sourceGearEvidence,gs=ge.gear;
+assert.equal(ge.baseParts,166);assert.equal(ge.parts,181);assert.equal(gs.gearPart,'4019');assert.equal(gs.ratio,-1);assert.equal(gs.centreDistanceStuds,2);assert.equal(gs.mainShaftPart,'50451');assert.equal(gs.inputShaftPart,'3737');assert.equal(gs.mainBearingSpanStuds,7);assert.equal(gs.inputBearingSpanStuds,6);assert(gs.gearBetweenBearings&&gs.phase.trial.overlapFrames===0&&gs.minimumAxialFaceOverlapStuds===.8);
+assert.equal(gs.inputFrameAnchorPins.length,4);assert.equal(new Set(gs.inputFrameAnchorPins.map(q=>q.host+':'+q.port)).size,4);
+assert.deepEqual(sourceGear.placements.slice(0,157),bodyChosen.placements);assert(sourceDrive.placements.every((p,i)=>p.id==='drive-shaft'||JSON.stringify(p)===JSON.stringify(sourceGear.placements[i])));
+const gearAudit=C.validateAssembly(sourceGear.placements);assert(gearAudit.ok&&gearAudit.components.length===1);assert.equal(gearAudit.mates.filter(q=>q.type==='gear-pitch').length,1);
+for(const id of ['drive-shaft','train-input-shaft']){const mates=gearAudit.mates.filter(q=>q.shaft===id);assert.equal(mates.filter(q=>q.type==='free-rotation').length,2);assert.equal(mates.filter(q=>q.type==='keyed').length,5);}
+for(const side of ['left','right']){assert(ge.sourceShockDiagnostic[side].rangeRetained);for(const k of ['minDegrees','maxDegrees','bumpStuds','droopStuds'])assert.equal(ge.motion.rear.sides[side][k],driveEvidence.motion.rear.sides[side][k]);}
+assert.deepEqual([ge.motion.front.minDegrees,ge.motion.front.maxDegrees],[driveEvidence.motion.front.minDegrees,driveEvidence.motion.front.maxDegrees]);
+assert(!ge.independentCADAccepted&&!ge.actualCompressedWireVerified&&!ge.driveToWheelsVerified&&!ge.physicalFitCertified&&!gs.engineCoupled);
+assert.deepEqual(SG.pose(sourceGear,{front:0,left:0,right:0}),sourceGear.placements);assert.throws(()=>SG.pose(sourceGear,{input:361}),/outside/);
+assert(!SG.generate(bodyParents,bodies,{candidates:[]}).candidates.length);assert.throws(()=>SG.exportStudy(bodyParents,bodies,driveBodies,sourceGears,'invalid'),/Choose/);
+assert.throws(()=>require('./cad-bridge').exportModel(sourceGear.placements),/Compressed shock geometry/);
+console.log('PASS v1.58 source-checked 16T retained gear stage',ge.baseParts,'→',ge.parts,'placements; independently supported input and main, nominal 1:1 ratio, full motion retained');
 const broken=structuredClone(bodyParents.sourceAlternatives[0]);broken.summary.motion.rear.sides.left.minDegrees+=1;
 assert.throws(()=>SS.extensionVerifier({...bodyParents,sourceAlternatives:[broken]},broken.id),/diagnostic does not match/);
 if(process.argv[2]==='--emit-sprung-bodies'){
  const fs=require('node:fs'),path=require('node:path'),out=process.argv[3];if(!out)throw Error('Supply independent diagnostic fixture directory.');fs.mkdirSync(out,{recursive:true});
  for(const d of bodies.candidates)fs.writeFileSync(path.join(out,d.id+'.json'),JSON.stringify({placements:d.placements,bodyEvidence:d.bodyEvidence}));
  fs.writeFileSync(path.join(out,sourceDrive.id+'.json'),JSON.stringify({placements:sourceDrive.placements,sourceDriveEvidence:sourceDrive.sourceDriveEvidence}));
+ fs.writeFileSync(path.join(out,sourceGear.id+'.json'),JSON.stringify({placements:sourceGear.placements,sourceGearEvidence:ge}));
  return;
 }
 const v=C.validateAssembly(result.placements),k=result.kinematics,m=result.summary.motion;assert(v.ok&&v.components.length===1);assert(result.summary.separation.ok&&result.summary.separation.includesShockCapsules);assert(!result.summary.physicalFitCertified);
