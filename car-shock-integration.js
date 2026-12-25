@@ -60,10 +60,12 @@
  // segment joining a rotating lower eye and a stationary upper eye. Every
  // point on that segment moves no faster than its moving endpoint.
  function screen(raw,kin,side,pair,zones,minDegrees,maxDegrees,options={}){
-   const radius=options.radialEnvelopeStuds??.5,halfWidth=options.halfWidthStuds??.5;
+   const radius=options.radialEnvelopeStuds??.5,halfWidth=options.halfWidthStuds??.5,depthLimit=options.relativeFrame?8:3,bushRadius=options.halfBushSourceRadiusStuds,axleRadius=options.fiveAxleSourceRadiusStuds;
    if(!Number.isFinite(radius)||radius<.5||!Number.isFinite(halfWidth)||halfWidth<.5)throw Error('Invalid conservative shock envelope');
+   if(bushRadius!==undefined&&(!Number.isFinite(bushRadius)||bushRadius<.45))throw Error('Invalid source half-bush envelope');
+   if(axleRadius!==undefined&&(!Number.isFinite(axleRadius)||axleRadius<.3))throw Error('Invalid source 5L axle envelope');
    const pivot=kin.pivots[side],a=pair.lower.centre,b=pair.upper.centre,z=a[2],speed=Math.hypot(a[0]-pivot[0],a[1]-pivot[1]),
-     shapes=[...raw.flatMap(p=>cells(C.place(p)).map(c=>({id:p.id,box:c.box,g:kin.groups[p.id]}))),...zones.map(q=>({id:'reserved:'+q.id,box:q.box}))].filter(s=>Math.min(s.box.max[2],z+halfWidth)-Math.max(s.box.min[2],z-halfWidth)>E&&!([pair.lowerStack.shaft,pair.upperStack.shaft].includes(s.id)));
+     shapes=[...raw.flatMap(p=>cells(C.place(p)).map(c=>{const disk=bushRadius!==undefined&&p.part==='4265c'&&c.bushRadius&&Math.abs(c.port.axis[2])===1?{centre:c.port.center,radius:bushRadius}:axleRadius!==undefined&&p.part==='32073'&&Math.abs(p.axis[2])===1?{centre:p.position,radius:axleRadius}:null;return {id:p.id,box:disk?{min:[disk.centre[0]-disk.radius,disk.centre[1]-disk.radius,c.box.min[2]],max:[disk.centre[0]+disk.radius,disk.centre[1]+disk.radius,c.box.max[2]]}:c.box,g:kin.groups[p.id],disk};})),...zones.map(q=>({id:'reserved:'+q.id,box:q.box}))].filter(s=>Math.min(s.box.max[2],z+halfWidth)-Math.max(s.box.min[2],z-halfWidth)>E&&!([pair.lowerStack.shaft,pair.upperStack.shaft].includes(s.id)));
    // Other-side moving geometry may not be treated as fixed unless its
    // entire invariant Z interval is disjoint from this shock.
    if(shapes.some(s=>s.g&&s.g!==side))return {ok:false,reason:'Opposite moving group not laterally separated from shock'};
@@ -72,13 +74,14 @@
    // Exact extrema of the rotating lower eye along a fixed axis. A
    // separating plane for both endpoints also bounds the whole capsule,
    // including tangency; do not use this shortcut for moving obstacles.
-   function axisRange(i,lo,hi){
-     const dx=a[0]-pivot[0],dy=a[1]-pivot[1],base=Math.atan2(i===0?-dy:dx,i===0?dx:dy)/R,ts=[lo,hi];
+   function axisRange(i,lo,hi,relative=false){
+     const rotating=relative?b:a,fixed=relative?a:b;if(relative)[lo,hi]=[-hi,-lo];
+     const dx=rotating[0]-pivot[0],dy=rotating[1]-pivot[1],base=Math.atan2(i===0?-dy:dx,i===0?dx:dy)/R,ts=[lo,hi];
      for(let k=-2;k<=2;k++){const t=base+k*180;if(t>Math.min(lo,hi)&&t<Math.max(lo,hi))ts.push(t);}
-     const v=ts.map(t=>Rear.point(a,pivot,t*R)[i]);v.push(b[i]);return [Math.min(...v),Math.max(...v)];
+     const v=ts.map(t=>Rear.point(rotating,pivot,t*R)[i]);v.push(fixed[i]);return [Math.min(...v),Math.max(...v)];
    }
-   function separatingPlane(box,lo,hi){
-     for(let i=0;i<2;i++){const [min,max]=axisRange(i,lo,hi),gap=Math.max(box.min[i]-max-radius,min-box.max[i]-radius);
+   function separatingPlane(box,lo,hi,relative=false){
+     for(let i=0;i<2;i++){const [min,max]=axisRange(i,lo,hi,relative),gap=Math.max(box.min[i]-max-radius,min-box.max[i]-radius);
        if(gap>=-E){planeBounds++;if(gap<=E)nominalTangency=true;return true;}
      }return false;
    }
@@ -86,29 +89,48 @@
      const lengths=spanRange(a,b,pivot,Math.min(lo,hi),Math.max(lo,hi));
      const mid=(lo+hi)/2,half=Math.abs(hi-lo)*R/2,q=Rear.point(a,pivot,mid*R);
      let blocker=!fitRange(lengths.min)||!fitRange(lengths.max)?{reason:'Reported stroke end margin',minSpanStuds:round(lengths.min),maxSpanStuds:round(lengths.max)}:null;
-     if(!blocker)for(const s of shapes){checks++;if(options.analyticPlane&&!s.g&&separatingPlane(s.box,lo,hi))continue;
+     if(!blocker)for(const s of shapes){checks++;
+       const relative=!!s.g&&!!options.relativeFrame;
+       if(options.analyticPlane&&(!s.g||relative)&&separatingPlane(s.box,lo,hi,relative))continue;
+       // For an obstacle moving with the lower eye, transform the whole
+       // capsule into that obstacle's original frame. This preserves distances
+       // exactly; the lower eye and obstacle are stationary and only the
+       // upper endpoint moves. No rotated obstacle AABB inflation is needed.
+       if(relative){
+         const upper=Rear.point(b,pivot,-mid*R),gap=(s.disk?pointSegment(s.disk.centre,a,upper)-s.disk.radius:segmentBox(a,upper,s.box))-radius,relativeSpeed=Math.hypot(b[0]-pivot[0],b[1]-pivot[1]);
+         if(gap+E<relativeSpeed*half){blocker={reason:gap<-E?'Nominal shock envelope overlap':'Unresolved relative shock clearance bound',part:s.id,gapStuds:round(gap)};break;}
+         continue;
+       }
        const box=s.g?(()=>{const pts=s.corners.map(p=>Rear.point(p,pivot,mid*R));return {min:[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1]))],max:[Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))]};})():s.box;
-       const gap=segmentBox(q,b,box)-radius;
+       const gap=(s.disk&&!s.g?pointSegment(s.disk.centre,q,b)-s.disk.radius:segmentBox(q,b,box))-radius;
        if(gap+E<(speed+s.speed)*half){blocker={reason:gap<-E?'Nominal shock envelope overlap':'Unresolved shock clearance bound',part:s.id,gapStuds:round(gap)};break;}
      }
      if(!blocker){intervals++;return {ok:true,end:hi};}
-     if(depth<3&&Math.abs(hi-lo)>.001){const f=interval(lo,mid,depth+1);return f.ok?interval(mid,hi,depth+1):f;}
+     if(depth<depthLimit&&Math.abs(hi-lo)>.001){const f=interval(lo,mid,depth+1);return f.ok?interval(mid,hi,depth+1):f;}
      return {ok:false,end:lo,blocker};
    }
    function direction(limit){let end=0;const start=interval(0,0);if(!start.ok)return {end,blocker:start.blocker};while(Math.abs(end)<Math.abs(limit)-E){const v=interval(end,Math.sign(limit)*Math.min(Math.abs(limit),Math.abs(end)+1));end=v.end;if(!v.ok)return v;}return {end,blocker:null};}
    const neg=direction(minDegrees),pos=direction(maxDegrees),w=kin.wheelCentres[side],travel=t=>Rear.point(w,pivot,t*R)[1]-w[1],ds=[travel(neg.end),travel(pos.end)],lengths=spanRange(a,b,pivot,neg.end,pos.end);
-   return {ok:Math.min(...ds)<=-policy.minimumDroopStuds+E&&Math.max(...ds)>=policy.minimumBumpStuds-E,minDegrees:neg.end,maxDegrees:pos.end,droopStuds:round(Math.min(0,...ds)),bumpStuds:round(Math.max(0,...ds)),minSpanStuds:round(lengths.min),maxSpanStuds:round(lengths.max),negativeBlocker:neg.blocker,positiveBlocker:pos.blocker,checkedPairs:checks,intervals,...(options.analyticPlane?{analyticPlaneBounds:planeBounds,nominalTangency}:{}),physicalFitCertified:false};
+   return {ok:Math.min(...ds)<=-policy.minimumDroopStuds+E&&Math.max(...ds)>=policy.minimumBumpStuds-E,minDegrees:neg.end,maxDegrees:pos.end,droopStuds:round(Math.min(0,...ds)),bumpStuds:round(Math.max(0,...ds)),minSpanStuds:round(lengths.min),maxSpanStuds:round(lengths.max),negativeBlocker:neg.blocker,positiveBlocker:pos.blocker,checkedPairs:checks,intervals,...(options.analyticPlane?{analyticPlaneBounds:planeBounds,nominalTangency}:{}),...(options.relativeFrame?{relativeFrame:true,maximumSubdivisionDepth:depthLimit}:{}),...(bushRadius!==undefined?{halfBushSourceRadiusStuds:bushRadius}:{}),...(axleRadius!==undefined?{fiveAxleSourceRadiusStuds:axleRadius}:{}),physicalFitCertified:false};
  }
+ const retains=(motion,range)=>!!motion?.ok&&motion.minDegrees<=range.minDegrees+E&&motion.maxDegrees>=range.maxDegrees-E;
  function auditPair(raw,kin,side,pair,zones,range,dimensions,options={}){
    const hardware=[...pair.moving,...pair.fixed],without=[...raw,...hardware],all=[...without,pair.shock],k={...kin,groups:{...kin.groups,...Object.fromEntries(pair.moving.map(p=>[p.id,side]))}},base=C.validateAssembly(raw),v=C.validateAssembly(all);
    if(!v.ok||v.components.length!==1||!base.mates.every(m=>has(v,m))||!pair.expected.every(m=>has(v,m))||[pair.lowerStack.shaft,pair.upperStack.shaft].some(id=>v.mates.filter(m=>m.shaft===id).length!==pair.expected.filter(m=>m.shaft===id).length))return {ok:false,reason:v.issues[0]?.message??'Exact retained shock-link contacts not established'};
    const map=p=>k.groups[p]||'fixed';
    for(const m of v.mates){if(m.host===pair.id||m.shaft===pair.id)continue;if(map(m.host)!==map(m.shaft)&&!k.joints.some(q=>has({mates:[m]},q)))return {ok:false,reason:'New hardware creates undeclared moving dependency'};}
    if(dimensions&&[...hardware,pair.shock].map(C.place).some(p=>cells(p).some(c=>c.box.min[0]<-.5-E||c.box.max[0]>dimensions.lengthStuds+.5+E||c.box.min[1]<-.25-E||c.box.max[1]>dimensions.heightStuds+.5+E||c.box.min[2]<-dimensions.widthStuds/2-.5-E||c.box.max[2]>dimensions.widthStuds/2+.5+E||zones.some(z=>C.cellOverlap(c,{box:z.box})))))return {ok:false,reason:'Shock or hardware exceeds target or protected bay'};
+   // Strict searches discard a source-blocked layout before the expensive
+   // complete rear mechanism re-sweep; this is a rejection-only prefilter.
+   if(options.requireFullRange){
+     const pre=screen(without,k,side,pair,zones,range.minDegrees,range.maxDegrees,options);
+     if(!retains(pre,range))return {ok:false,reason:'Source envelope does not preserve full input travel',motion:pre};
+   }
    // Hardware must remain independently compatible through travel.
    const sweep=Rear.sweep(without,k,zones,policy.maximumAngleDegrees);if(!sweep.ok)return {ok:false,reason:sweep.reason};
    const rr=sweep.sides[side],min=Math.max(rr.minDegrees,range.minDegrees),max=Math.min(rr.maxDegrees,range.maxDegrees),motion=screen(without,k,side,pair,zones,min,max,options);
    if(!motion.ok)return {ok:false,reason:motion.reason??'Insufficient bidirectional shock motion',motion};
+   if(options.requireFullRange&&!retains(motion,range))return {ok:false,reason:'Source envelope does not preserve full input travel',motion};
    return {ok:true,placement:pair,kin:k,motion,validation:v};
  }
  function candidatesFor(c,side,validated,options={}){
@@ -150,7 +172,7 @@
    // Each shock and its hardware stays in an invariant Z band; verify
    // separation from the other shock as well as all other moving parts.
    if(Math.abs(pairs[0].lower.centre[2]-pairs[1].lower.centre[2])<1-E)return {ok:false,reason:'Shock swept lateral envelopes overlap.',results};
-   for(const [i,side] of ['left','right'].entries()){const prior=accepted[i].motion,range=sweep.sides[side],next=screen(without,k,side,pairs[i],zones,Math.max(prior.minDegrees,range.minDegrees),Math.min(prior.maxDegrees,range.maxDegrees),options);if(!next.ok||options.requireResponse&&!response(pairs[i],k,side,next).ok)return {ok:false,reason:'Combined shock motion fell below travel threshold.',results};sides[side]=next;}
+   for(const [i,side] of ['left','right'].entries()){const prior=accepted[i].motion,range=sweep.sides[side],next=screen(without,k,side,pairs[i],zones,Math.max(prior.minDegrees,range.minDegrees),Math.min(prior.maxDegrees,range.maxDegrees),options);if(!next.ok||options.requireFullRange&&!retains(next,c.summary.motion.sides[side])||options.requireResponse&&!response(pairs[i],k,side,next).ok)return {ok:false,reason:'Combined shock motion fell below travel threshold.',results};sides[side]=next;}
    return {ok:true,results,placements,validation:v,kinematics:k,pairs,motion:{sides,physicalFitCertified:false}};
    }
    if(!options.jointSearch)return join(accepted);
@@ -165,6 +187,33 @@
    }
    if(!best)return {ok:false,reason:'No jointly compatible pair of independently screened shock mounts.',results,jointTrials,jointFailures};
    return {...best,results:results.map((r,i)=>({...r,acceptedMount:{lower:best.pairs[i].lower,upper:best.pairs[i].upper,motion:best.motion.sides[r.side]}})),jointTrials,jointFailures};
+ }
+ // Reuse the stationary tower and moving rocker holes; replace only the
+ // two audited mounts. No repair may discard any unrelated part or mate.
+ function stripMounts(c){
+   const pairs=c?.pairs??[],removed=new Set(),map=new Map((c?.placements??[]).map(p=>[p.id,p]));
+   if(pairs.length!==2||map.size!==c?.placements?.length )return {ok:false,reason:'Two exact original mounts required'};
+   for(const pair of pairs){
+     const parts=[...pair.moving,...pair.fixed,pair.shock];
+     if(parts.some(p=>removed.has(p.id)||!same(map.get(p.id),p)))return {ok:false,reason:'Original shock mount hardware changed'};
+     parts.forEach(p=>removed.add(p.id));
+   }
+   const before=C.validateAssembly(c.placements),base=c.placements.filter(p=>!removed.has(p.id)),kin=copy(c.kinematics);
+   if(!before.ok||before.components.length!==1||kin.joints.some(j=>removed.has(j.host)||removed.has(j.shaft)))return {ok:false,reason:'Original mount depends on non-shock kinematic joint'};
+   const allowed=pairs.flatMap(p=>p.expected);
+   if(before.mates.some(m=>(removed.has(m.host)||removed.has(m.shaft))&&!allowed.some(q=>has({mates:[m]},q))))return {ok:false,reason:'Original shock hardware carries another structural dependency'};
+   for(const id of removed)delete kin.groups[id];
+   const baseAudit=C.validateAssembly(base),retained=before.mates.filter(m=>!removed.has(m.host)&&!removed.has(m.shaft));
+   if(!baseAudit.ok||baseAudit.components.length!==1||retained.length!==baseAudit.mates.length||retained.some(m=>!has(baseAudit,m)))return {ok:false,reason:'Mount removal changes the retained stationary or moving graph'};
+   return {ok:true,base,kin,retained,removed};
+ }
+ function remount(c,source,target,required,options={}){
+   if(!required?.left||!required?.right)return {ok:false,reason:'Complete retained motion required'};
+   const stripped=stripMounts(c);if(!stripped.ok)return stripped;const {base,kin,retained,removed}=stripped,pairs=c.pairs;
+   const r=build({placements:base,kinematics:kin,summary:{motion:{sides:copy(required)}}},source,target,{...options,requireFullRange:true,requireResponse:true,jointSearch:true,outwardAxle:true});
+   if(!r.ok)return r;
+   if(base.some(p=>!same(p,r.placements.find(q=>q.id===p.id)))||retained.some(m=>!has(r.validation,m))||!['left','right'].every(side=>retains(r.motion.sides[side],required[side])))return {ok:false,reason:'Source remount non-regression audit failed'};
+   return {...r,remount:{originalParts:c.placements.length,retainedParts:base.length,retainedMates:retained.length,removedPartIds:[...removed].sort(),originalEyeCentres:pairs.map(p=>[p.lower.centre,p.upper.centre]),newEyeCentres:r.pairs.map(p=>[p.lower.centre,p.upper.centre]),requiredRange:copy(required),physicalFitCertified:false}};
  }
  function generate(suspension){
    const candidates=[],target=suspension.mechanical.study.target;
@@ -189,5 +238,5 @@
    const motions=Rear.pose(c.placements,c.kinematics,angles);
    return motions.map(p=>{const i=c.pairs.findIndex(q=>q.id===p.id);if(i<0)return p;const side=i===0?'left':'right',pair=c.pairs[i],q=Rear.point(pair.lower.centre,c.kinematics.pivots[side],(angles[side]??0)*R);return shockPose(pair.id,q,pair.upper.centre);});
  }
- return Object.freeze({generate,exportStudy,pose,mountPair,screen,spanRange,segmentBox,build,candidatesFor,auditPair,response,policy,evidence,scope});
+ return Object.freeze({generate,exportStudy,pose,mountPair,screen,spanRange,segmentBox,build,candidatesFor,auditPair,response,stripMounts,remount,retains,policy,evidence,scope});
 });

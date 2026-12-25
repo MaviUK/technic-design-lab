@@ -30,5 +30,12 @@ for(const [id,p] of Object.entries(profiles)){
  assert.throws(()=>B.exportModel([raw]),/Compressed shock geometry/);
  assert(B.verifyRoundTrip([{...raw,shockSpanStuds:5.5}]).unchanged);
 }
+// Source-verified axial hardware disks: every native triangle vertex
+// fits the rotationally invariant radial projection and retained axial width.
+for(const [profile,axis,halfLength] of [[S.halfBush,2,.25],[S.fiveAxle,0,2.5]]){
+ const chunk=manifest.chunks.find(c=>c.models.includes(profile.modelId)),bytes=fs.readFileSync('cad-native-bundles/'+chunk.file);assert.equal(hash(bytes),chunk.sha256);
+ const b=JSON.parse(z.gunzipSync(bytes))[profile.modelId],n=N.parts[profile.part];assert.equal(hash(b.files[b.root]),n.sourceRootSha256);assert.equal(hash(JSON.stringify([b.root,Object.entries(b.files).sort(([a],[b])=>a.localeCompare(b))])),n.sourceBundleSha256);
+ const m=L.parse(b);for(let i=0;i<m.faces.length;i+=12)for(let j=0;j<9;j+=3){const a=Array.from(m.faces.slice(i+j,i+j+3));assert(Math.abs(a[axis])/20<=halfLength+1e-7);assert(Math.hypot(...a.filter((_,i)=>i!==axis))/20<=profile.radiusStuds+1e-7);}
+}
 assert.throws(()=>Shocks.screen([],{},'left',{},[],0,1,{radialEnvelopeStuds:.49}),/Invalid conservative/);
 console.log('PASS both pinned shock shortcuts, exact component geometry, continuous rigid capsule, truthful compressed export gate and complete-range rejection.');

@@ -27,7 +27,8 @@ assert.equal(plan.status,'conditional-nominal-rigid-sequence-found');assert.equa
 assert(plan.steps.some(s=>s.incompleteShaftSeats.some(m=>m.seated===1&&m.finalSeats===2)));
 assert.equal(W.plan(beams,'/tmp/rigid-unit-test',{steps:plan.chapters}).exported.total,beams.length);
 const wheels=[raw('rim','41896',[0,4,0]),raw('tyre','41897',[0,4,0])],wp=R.analyse(wheels);assert.equal(wp.steps.length,1);assert.deepEqual(wp.steps[0].placementIds,['rim','tyre']);assert.equal(wp.steps[0].conditional,'preassembled-rim-tyre');R.verify(wheels,wp);
-assert.equal(R.analyse(C.axleCoupon({}).placements).status,'static-or-native-rejected');
+const mixed=C.axleCoupon({}).placements,mixedPlan=R.analyse(mixed);assert.equal(mixedPlan.status,'conditional-nominal-rigid-sequence-found');assert.deepEqual(R.verify(mixed,mixedPlan),mixedPlan);
+assert.equal(R.analyse([raw('nominal-only','3700',[0,0,0])]).status,'static-or-native-rejected');
 const ref={frontEnd:'left'},parent={id:'parent',familyId:'f',placements:locked.slice(0,1),physicalFitCertified:false},trial={...parent,id:'trial',parentId:parent.id,revisionKind:'portfolio-continuity',placements:locked},
  views=['front','front-left','left','rear-left','rear','rear-right','right','front-right','overhead'],
  sum=score=>({valid:true,scoredViews:9,weightedIoUPercent:score,orthogonalMeanIoUPercent:score,views:views.map(id=>({id,weight:1,iouPercent:score,rawIoUPercent:score}))}),
