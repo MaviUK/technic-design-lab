@@ -69,6 +69,19 @@
    }
    return {parts,maps};
  }
+ // Add-only depth delta for bounded candidate screening. The finalist
+ // is always reprojected independently from all exact source triangles.
+ function extendOwners(state,prepared,added,meshes,ground=0){
+   if(!Array.isArray(state?.parts)||!(state.maps instanceof Map)||!Array.isArray(added)||!added.length||added.length>24||new Set([...state.parts.map(p=>p.id),...added.map(p=>p.id)]).size!==state.parts.length+added.length||!B.verifyRoundTrip(added).unchanged)throw Error('Invalid distinct added mapped placements.');
+   const records=B.exportModel(added).records,extra=records.map(r=>({id:r.id,part:r.part,body:partKinds.has(Parts.byId[r.part]?.kind),mesh:R.recordMesh(r,meshes.get(r.modelId),ground)})),parts=[...state.parts,...extra],maps=new Map();
+   for(const [i,old] of state.maps){
+     const depth=new Float64Array(old.depth),owner=new Int32Array(old.owner),ambiguous=new Uint8Array(old.ambiguous),data=new Uint8ClampedArray(SIZE*4),f=prepared.frames[i];
+     for(const [j,p] of extra.entries())if(Projection.project(p.mesh,f,{depth,owner,ambiguous,ownerId:state.parts.length+j,data,colour:[160,170,180]}).clipped)throw Error('Added part clips fixed reference.');
+     const counts=new Uint32Array(parts.length);for(const j of owner)if(j>=0)counts[j]++;
+     maps.set(i,{depth,owner,ambiguous,counts});
+   }
+   return {parts,maps};
+ }
  function assess(study,parts,maps){
    const results=[],covered=new Map(),visibleByView=new Map();
    for(const r of study.regions){
@@ -103,5 +116,5 @@
    const {parts,maps}=depthOwners(candidate.design,prepared,candidate.visuals,meshes,[...new Set(study.regions.map(r=>r.index))]);
    return {candidateId:candidate.design.id,status:'measured-estimated-demand',...assess(study,parts,maps),independentCADAccepted:false,physicalFitCertified:false};
  }
- return Object.freeze({schema,policy,scope,prepare,review,hullSample,assess,depthOwners});
+ return Object.freeze({schema,policy,scope,prepare,review,hullSample,assess,depthOwners,extendOwners});
 });

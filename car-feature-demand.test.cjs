@@ -33,6 +33,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),N=require('./ca
  const meshes=await Assets.load(async url=>new Response(fs.readFileSync(url))),native=Native.createRasters(prepared,meshes).raster(placements),visuals=Visuals.pack(prepared.frames,native,native),candidate={design,visuals},before=JSON.stringify(candidate),review=F.review(study,prepared,candidate,meshes);
  assert.equal(JSON.stringify(candidate),before);assert.equal(review.physicalFitCertified,false);assert.equal(review.independentCADAccepted,false);
  assert(review.regions[0].tally.supported>0&&review.regions[0].tally.missing>0);assert(review.regions[0].visibleBodyParts.some(p=>p.placementId==='a'));assert(!review.regions[0].visibleBodyParts.some(p=>p.placementId==='b'||p.placementId==='base'));
+ // Exact additive owner-map delta is identical to a fresh all-part replay.
+ const parentPlacements=[placements[0],placements[2]],parentDesign={...design,id:'parent-feature-depth',placements:parentPlacements,bodyModules:[design.bodyModules[0]]},parentNative=Native.createRasters(prepared,meshes).raster(parentPlacements),parentVisuals=Visuals.pack(prepared.frames,parentNative,parentNative);
+ const parentState=F.depthOwners(parentDesign,prepared,parentVisuals,meshes,[2]),snapshot=Array.from(parentState.maps.get(2).owner),delta=F.extendOwners(parentState,prepared,[placements[1]],meshes),deltaReview=F.assess(study,delta.parts,delta.maps);
+ const completeDesign={...design,placements:[...parentPlacements,placements[1]]},completeNative=Native.createRasters(prepared,meshes).raster(completeDesign.placements),completeVisuals=Visuals.pack(prepared.frames,completeNative,completeNative),completeReview=F.review(study,prepared,{design:completeDesign,visuals:completeVisuals},meshes);
+ for(const k of ['regions','hints','conflicts'])assert.deepEqual(deltaReview[k],completeReview[k]);assert.deepEqual(Array.from(parentState.maps.get(2).owner),snapshot);
+ assert.throws(()=>F.extendOwners(parentState,prepared,[placements[0]],meshes),/distinct added/);
  const wrong=structuredClone(candidate);wrong.visuals.source[2].bits=Visuals.packMask(new Uint8Array(W*H));assert.throws(()=>F.review(study,prepared,wrong,meshes),/does not reproduce/);
  console.log('PASS fixed raw orthogonal feature mapping, exact estimated face points, side reversal, source-depth ownership and occlusion, per-cause unresolved demand, conflicting roles, exact real-mapped source mask parity, and no colour/physical certification:',review.regions[0].tally);
 })().catch(e=>{console.error(e);process.exitCode=1});
