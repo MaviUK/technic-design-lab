@@ -8,6 +8,14 @@ const placed=C.place(p.shock);eq(placed.ports.map(q=>q.center),[p.lower.centre,p
 const diagonal={...p.shock,along:[1/Math.sqrt(26),5/Math.sqrt(26),0],shockSpanStuds:Math.sqrt(26)};assert(near(C.place(diagonal).ports[1].center,[2,5,4]));assert.throws(()=>C.place({...p.shock,shockSpanStuds:4.25}),/span/);assert.throws(()=>C.place({...p.shock,along:[.5,.5,0]}),/direction/);assert.throws(()=>C.place({...low,shockSpanStuds:5}),/span/);assert.throws(()=>C.place({...p.shock,shockSpanStuds:5.01}),/anchor/);
 const kin={groups:{arm:'left',...Object.fromEntries(p.moving.map(q=>[q.id,'left']))},pivots:{left:[0,0,3.25]},wheelCentres:{left:[2,0,3.25]}},without=raw.filter(q=>q.id!==p.id),s=S.screen(without,kin,'left',p,[],-20,20);
 assert(s.ok);assert.equal(s.minDegrees,-20);assert.equal(s.maxDegrees,20);assert(s.minSpanStuds>=4.625&&s.maxSpanStuds<=5.375);assert(s.bumpStuds>=.25&&s.droopStuds<=-.25);
+const sourceProfile=require('./car-shock-source-profiles')['73129'],sourceOptions={radialEnvelopeStuds:sourceProfile.rigidRadiusStuds,halfWidthStuds:sourceProfile.rigidHalfWidthStuds,analyticPlane:true};
+const sourceSweep=S.screen(without,kin,'left',p,[],-20,20,sourceOptions);
+assert(require('./car-shock-source').audit(sourceProfile,s,sourceSweep,p.shock.shockSpanStuds).rangeRetained);
+// This obstacle is exactly tangent to the nominal eye capsule at neutral.
+// The slightly larger verified rigid source envelope cannot accept it.
+const tangent={id:'source-tangency',box:{min:[1.5,2,3.75],max:[2,3,4.25]}};
+const nominalTangent=S.screen(without,kin,'left',p,[tangent],0,0,{analyticPlane:true}),sourceTangent=S.screen(without,kin,'left',p,[tangent],0,0,sourceOptions);
+assert(!nominalTangent.positiveBlocker);assert.equal(sourceTangent.positiveBlocker?.part,'reserved:source-tangency');
 const obstruction={id:'shock-obstacle',box:{min:[.3,-.1,3.5],max:[.48,.15,4.5]}},blocked=S.screen(without,kin,'left',p,[obstruction],-20,20);assert(blocked.maxDegrees<20||blocked.minDegrees>-20);assert([blocked.positiveBlocker,blocked.negativeBlocker].some(q=>q?.part==='reserved:shock-obstacle'));
 const longArm={...kin,pivots:{left:[-1,0,3.25]},wheelCentres:{left:[3,0,3.25]}},limited=S.screen(without,longArm,'left',p,[],-20,20);assert(limited.maxDegrees<20&&limited.minDegrees>-20);assert([limited.positiveBlocker,limited.negativeBlocker].some(q=>q?.reason==='Reported stroke end margin'));
 // The visible telescoping orientation follows both actual eyes, while

@@ -95,6 +95,7 @@ jobs:
           node car-instruction-illustrator.test.cjs
           node car-browser-portfolio.test.cjs
           node cad-private-request.test.cjs
+          node car-shock-source.test.cjs
           node car-motion-body.test.cjs "$RUNNER_TEMP/motion-body-inputs"
           node car-motion-reframe.test.cjs "$RUNNER_TEMP/motion-reframe-inputs"
       - name: Prepare original synthetic vehicle package shard

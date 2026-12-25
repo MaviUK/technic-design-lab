@@ -2,9 +2,9 @@
  * Conservative continuous occupied envelopes reserve only a screened shaft
  * corridor; no installed drivetrain or physical fit claim. */
 (function(root,factory){
- const local=typeof module==='object'&&module.exports,api=factory(local?require('./connections'):root.TechnicConnections,local?require('./editor-model'):root.TechnicEditorModel,local?require('./car-steering-motion'):root.TechnicSteeringMotion,local?require('./car-suspension-motion'):root.TechnicSuspensionMotion,local?require('./car-combined-motion'):root.TechnicCombinedMotion,local?require('./car-shock-integration'):root.TechnicShockIntegration,local?require('./car-sprung-chassis'):root.TechnicSprungChassis,local?require('./car-steering-integration'):root.TechnicSteeringIntegration);
+ const local=typeof module==='object'&&module.exports,api=factory(local?require('./connections'):root.TechnicConnections,local?require('./editor-model'):root.TechnicEditorModel,local?require('./car-steering-motion'):root.TechnicSteeringMotion,local?require('./car-suspension-motion'):root.TechnicSuspensionMotion,local?require('./car-combined-motion'):root.TechnicCombinedMotion,local?require('./car-shock-integration'):root.TechnicShockIntegration,local?require('./car-sprung-chassis'):root.TechnicSprungChassis,local?require('./car-steering-integration'):root.TechnicSteeringIntegration,local?require('./car-shock-source'):root.TechnicShockSource,local?require('./car-shock-source-profiles'):root.TechnicShockSourceProfiles);
  if(local)module.exports=api;else root.TechnicSprungSteering=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(C,M,Front,Rear,Combined,Shocks,Sprung,Steering){
+})(typeof globalThis!=='undefined'?globalThis:this,function(C,M,Front,Rear,Combined,Shocks,Sprung,Steering,ShockSource,ShockProfiles){
  'use strict';
  const E=1e-7,copy=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),
    round=n=>Math.round(n*1e6)/1e6||0,down=n=>Math.floor(n*1e6)/1e6,up=n=>Math.ceil(n*1e6)/1e6,
@@ -95,8 +95,16 @@
    }
    const motion={front,rear:{sides,physicalFitCertified:false}},bounds=envelopes(raw,kin,pairs,motion),split=separation(bounds);
    if(!split.ok)return {ok:false,reason:'Front and sprung rear swept longitudinal envelopes cannot be separated',separation:split};
-   const driveCorridor=corridor(zones,bounds);
-   return {ok:true,placements:raw,kinematics:kin,pairs,motion,response,separation:split,driveCorridor,validation:v,requiredMates:required.length,remainingZones:zones.map(z=>({...z,status:frontZone(z)?'reserved-for-steering-motion':rearZone(z)?'reserved-for-rear-motion':z.status}))};
+   const driveCorridor=corridor(zones,bounds),sourceShockDiagnostic={};
+   // Re-run the nominal shock sweep with a source-derived enclosing radius.
+   // A failed enlarged sweep does not invalidate or silently promote the
+   // earlier nominal study. The compressed coil is still not source-verified.
+   for(const [i,side] of ['left','right'].entries()){
+     const pair=pairs[i],p=ShockProfiles[pair.shock.part],range=sides[side];
+     const sweep=Shocks.screen(without,kin.rear,side,pair,zones.filter(z=>z.status==='reserved'&&!rearZone(z)),range.minDegrees,range.maxDegrees,{analyticPlane:true,radialEnvelopeStuds:p.rigidRadiusStuds,halfWidthStuds:p.rigidHalfWidthStuds});
+     sourceShockDiagnostic[side]=ShockSource.audit(p,range,sweep,pair.shock.shockSpanStuds);
+   }
+   return {ok:true,placements:raw,kinematics:kin,pairs,motion,response,sourceShockDiagnostic,separation:split,driveCorridor,validation:v,requiredMates:required.length,remainingZones:zones.map(z=>({...z,status:frontZone(z)?'reserved-for-steering-motion':rearZone(z)?'reserved-for-rear-motion':z.status}))};
  }
  const quality=c=>Math.min(-c.motion.front.minDegrees,c.motion.front.maxDegrees);
  function generate(mechanical,steering,reinforced,sprung){
@@ -104,7 +112,7 @@
    for(const s of mechanical.candidates){
      const packageId=s.summary.packageId,id='sprung-steering-'+packageId,label=(s.pkg.enginePosition==='front'?'Front':'Rear')+' engine bay · steering and springs',r=sprung?.candidates.find(c=>c.summary.packageId===packageId&&c.placements.length),parents=[...reinforced?.candidates||[],...steering?.candidates||[]].filter(c=>c.summary.packageId===packageId&&c.placements.length);let best=null,config=null,attempts=0;const failures={};
      if(r)for(const f of parents.slice(0,policy.maximumParentPairs)){attempts++;let q;try{q=build(s,f,r);}catch(e){q={ok:false,reason:e.message};}if(!q.ok){failures[q.reason]=(failures[q.reason]||0)+1;continue;}const dual=f.id.startsWith('reinforced-');if(!best||quality(q)>quality(best)+E||quality(q)===quality(best)&&dual&&!config.dual){best=q;config={frontId:f.id,sprungId:r.id,dual};}}
-     if(best){const summary={id,label,packageId,sourceCandidateId:s.id,status:'nominal-sprung-steering-study',config,attempts,failures,parts:best.placements.length,installedWheels:4,installedShocks:2,motion:best.motion,response:best.response,separation:best.separation,driveCorridor:best.driveCorridor,remainingZones:best.remainingZones,requiredMates:best.requiredMates,retainedBodyModules:0,physicalFitCertified:false};candidates.push({id,label,config,placements:best.placements,kinematics:best.kinematics,pairs:best.pairs,summary});}
+     if(best){const summary={id,label,packageId,sourceCandidateId:s.id,status:'nominal-sprung-steering-study',config,attempts,failures,parts:best.placements.length,installedWheels:4,installedShocks:2,motion:best.motion,response:best.response,sourceShockDiagnostic:best.sourceShockDiagnostic,separation:best.separation,driveCorridor:best.driveCorridor,remainingZones:best.remainingZones,requiredMates:best.requiredMates,retainedBodyModules:0,physicalFitCertified:false};candidates.push({id,label,config,placements:best.placements,kinematics:best.kinematics,pairs:best.pairs,summary});}
      else candidates.push({id,label,placements:[],summary:{id,label,packageId,status:'withheld',attempts,failures,parts:0,installedShocks:0,reason:!r?'No accepted spring-aware chassis parent.':!parents.length?'No accepted steering parent.':'No same-chassis assembly passed the exact joint and continuous independent motion audit.',physicalFitCertified:false}});
    }
    return {mechanical,steering,reinforced,sprung,candidates,summary:{schema:'technic-sprung-steering-integration-v1',status:candidates.some(c=>c.placements.length)?'nominal-sprung-steering-candidates':'withheld',candidates:candidates.map(c=>c.summary),policy,scope,physicalFitCertified:false,completedVehicle:false}};
@@ -113,8 +121,8 @@
    const c=study.candidates.find(q=>q.id===id),s=study.mechanical.candidates.find(q=>q.id===c?.summary.sourceCandidateId),fs=c?.config?.dual?study.reinforced:study.steering,f=fs?.candidates.find(q=>q.id===c?.config?.frontId),r=study.sprung?.candidates.find(q=>q.id===c?.config?.sprungId);
    if(!c?.placements.length||!s||!f||!r||f.summary.packageId!==s.summary.packageId||r.summary.packageId!==s.summary.packageId)throw Error('Choose a generated sprung steering candidate.');
    const front=c.config.dual?Steering.exportReinforced(fs,f.id):Steering.exportStudy(fs,f.id),rear=Sprung.exportStudy(study.sprung,r.id),b=build(s,f,r);
-   if(!b.ok||!same(c.config,c.summary.config)||['placements','kinematics','pairs'].some(k=>!same(c[k],b[k]))||['motion','response','separation','driveCorridor','remainingZones','requiredMates'].some(k=>!same(c.summary[k],b[k]))||c.summary.parts!==b.placements.length||c.summary.installedShocks!==2||c.summary.installedWheels!==4||c.summary.retainedBodyModules!==0)throw Error('Sprung steering layout or evidence changed.');
-   return {schema:'technic-sprung-steering-study-v1',candidateId:id,sourceCandidateId:s.id,parentIds:c.config,placements:b.placements,bom:M.bom(b.placements),validation:b.validation,kinematics:b.kinematics,motion:b.motion,response:b.response,separation:b.separation,driveCorridor:b.driveCorridor,remainingZones:b.remainingZones,mounts:[...front.mounts.filter(m=>m.role==='front'),...rear.wheelMounts.filter(m=>m.role==='rear')],shockMounts:b.pairs,frontKingpinSupports:front.kingpinSupports??[],rockers:rear.rockers,review:copy(c.summary),scope,physicalFitCertified:false,completedVehicle:false,buildabilityPromoted:false};
+   if(!b.ok||!same(c.config,c.summary.config)||['placements','kinematics','pairs'].some(k=>!same(c[k],b[k]))||['motion','response','sourceShockDiagnostic','separation','driveCorridor','remainingZones','requiredMates'].some(k=>!same(c.summary[k],b[k]))||c.summary.parts!==b.placements.length||c.summary.installedShocks!==2||c.summary.installedWheels!==4||c.summary.retainedBodyModules!==0)throw Error('Sprung steering layout or evidence changed.');
+   return {schema:'technic-sprung-steering-study-v1',candidateId:id,sourceCandidateId:s.id,parentIds:c.config,placements:b.placements,bom:M.bom(b.placements),validation:b.validation,kinematics:b.kinematics,motion:b.motion,response:b.response,sourceShockDiagnostic:b.sourceShockDiagnostic,separation:b.separation,driveCorridor:b.driveCorridor,remainingZones:b.remainingZones,mounts:[...front.mounts.filter(m=>m.role==='front'),...rear.wheelMounts.filter(m=>m.role==='rear')],shockMounts:b.pairs,frontKingpinSupports:front.kingpinSupports??[],rockers:rear.rockers,review:copy(c.summary),scope,physicalFitCertified:false,completedVehicle:false,buildabilityPromoted:false};
  }
  function pose(c,angles){
    if(!c.placements.length||!angles||Object.keys(angles).some(k=>!['front','left','right'].includes(k)))throw Error('Invalid sprung steering pose');

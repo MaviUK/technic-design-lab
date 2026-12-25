@@ -60,8 +60,10 @@
  // segment joining a rotating lower eye and a stationary upper eye. Every
  // point on that segment moves no faster than its moving endpoint.
  function screen(raw,kin,side,pair,zones,minDegrees,maxDegrees,options={}){
+   const radius=options.radialEnvelopeStuds??.5,halfWidth=options.halfWidthStuds??.5;
+   if(!Number.isFinite(radius)||radius<.5||!Number.isFinite(halfWidth)||halfWidth<.5)throw Error('Invalid conservative shock envelope');
    const pivot=kin.pivots[side],a=pair.lower.centre,b=pair.upper.centre,z=a[2],speed=Math.hypot(a[0]-pivot[0],a[1]-pivot[1]),
-     shapes=[...raw.flatMap(p=>cells(C.place(p)).map(c=>({id:p.id,box:c.box,g:kin.groups[p.id]}))),...zones.map(q=>({id:'reserved:'+q.id,box:q.box}))].filter(s=>Math.min(s.box.max[2],z+.5)-Math.max(s.box.min[2],z-.5)>E&&!([pair.lowerStack.shaft,pair.upperStack.shaft].includes(s.id)));
+     shapes=[...raw.flatMap(p=>cells(C.place(p)).map(c=>({id:p.id,box:c.box,g:kin.groups[p.id]}))),...zones.map(q=>({id:'reserved:'+q.id,box:q.box}))].filter(s=>Math.min(s.box.max[2],z+halfWidth)-Math.max(s.box.min[2],z-halfWidth)>E&&!([pair.lowerStack.shaft,pair.upperStack.shaft].includes(s.id)));
    // Other-side moving geometry may not be treated as fixed unless its
    // entire invariant Z interval is disjoint from this shock.
    if(shapes.some(s=>s.g&&s.g!==side))return {ok:false,reason:'Opposite moving group not laterally separated from shock'};
@@ -76,7 +78,7 @@
      const v=ts.map(t=>Rear.point(a,pivot,t*R)[i]);v.push(b[i]);return [Math.min(...v),Math.max(...v)];
    }
    function separatingPlane(box,lo,hi){
-     for(let i=0;i<2;i++){const [min,max]=axisRange(i,lo,hi),gap=Math.max(box.min[i]-max-.5,min-box.max[i]-.5);
+     for(let i=0;i<2;i++){const [min,max]=axisRange(i,lo,hi),gap=Math.max(box.min[i]-max-radius,min-box.max[i]-radius);
        if(gap>=-E){planeBounds++;if(gap<=E)nominalTangency=true;return true;}
      }return false;
    }
@@ -86,7 +88,7 @@
      let blocker=!fitRange(lengths.min)||!fitRange(lengths.max)?{reason:'Reported stroke end margin',minSpanStuds:round(lengths.min),maxSpanStuds:round(lengths.max)}:null;
      if(!blocker)for(const s of shapes){checks++;if(options.analyticPlane&&!s.g&&separatingPlane(s.box,lo,hi))continue;
        const box=s.g?(()=>{const pts=s.corners.map(p=>Rear.point(p,pivot,mid*R));return {min:[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1]))],max:[Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))]};})():s.box;
-       const gap=segmentBox(q,b,box)-.5;
+       const gap=segmentBox(q,b,box)-radius;
        if(gap+E<(speed+s.speed)*half){blocker={reason:gap<-E?'Nominal shock envelope overlap':'Unresolved shock clearance bound',part:s.id,gapStuds:round(gap)};break;}
      }
      if(!blocker){intervals++;return {ok:true,end:hi};}
