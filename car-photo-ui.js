@@ -7,18 +7,18 @@
  let pixels=null,profile=null,concept=null,revision=0,renderer=null,manual=false,mark=null,sideBasis='uploaded-photo',referenceReview=null,referenceTiles=null,referencePaint=null,featureEnds=null,vehicleTarget=null,targetError=null,shapeStudy=null,shapeError=null,packageStudy=null,packageError=null,partStudy=null,partError=null,wholeBodyStudy=null,wholeBodyError=null,optimisationStudy=null,mechanicalStudy=null,mechanicalError=null,steeringStudy=null,steeringError=null,reinforcedStudy=null,reinforcedError=null,suspensionStudy=null,suspensionError=null,combinedStudy=null,combinedError=null,shockStudy=null,shockError=null,sprungStudy=null,sprungError=null,sprungSteeringStudy=null,sprungSteeringError=null,drivelineStudy=null,drivelineError=null,gearStudy=null,gearError=null,rearDriveStudy=null,rearDriveError=null,steeringControls=[];
  const scaleMode=q('car-scale-mode'),actualLength=q('car-actual-length'),actualWidth=q('car-actual-width'),guideToggle=q('car-guide-toggle'),mountStyle=q('car-mount-style'),scaleBodyStyle=q('car-scale-bodywork-style'),hullToggle=q('car-hull-toggle'),shapeSelect=q('car-shape-choice'),frameSave=q('car-frame-save'),cadSave=q('car-cad-save');
  let cadSelection=null;
- let portfolioJob=null,portfolioWorker=null,portfolioResult=null;
+ let portfolioJob=null,portfolioWorker=null,portfolioResult=null,portfolioUserSelected=false;
  const portfolioStart=q('car-portfolio-start'),portfolioCancel=q('car-portfolio-cancel'),portfolioStatus=q('car-portfolio-status'),portfolioResults=q('car-portfolio-results'),portfolioChoice=q('car-portfolio-choice'),portfolioReview=q('car-portfolio-review'),portfolioPreview=q('car-portfolio-preview'),portfolioLdr=q('car-portfolio-ldr'),portfolioHandoff=q('car-portfolio-handoff');
  const selectedPortfolio=()=>portfolioResult?.candidates.find(c=>c.design.id===portfolioChoice.value),previewedPortfolio=()=>portfolioResult?.candidates.find(c=>'portfolio:'+c.design.id===shapeSelect.value);
  function portfolioControls(){
    if(!portfolioStart)return;
    portfolioStart.disabled=!portfolioJob||!concept||!!portfolioWorker||blocked()||typeof root.Worker!=='function'||!root.TechnicBrowserPortfolio;
    portfolioCancel.disabled=!portfolioWorker;
-   const available=!!selectedPortfolio()&&!blocked()&&!portfolioWorker;
+   const available=!!selectedPortfolio()&&!blocked();
    portfolioPreview.disabled=!available||!renderer;portfolioLdr.disabled=portfolioHandoff.disabled=!available;
  }
  function resetPortfolio(){
-   portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;
+   portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;portfolioUserSelected=false;
    if(!portfolioStart)return;
    portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');
    portfolioStatus.textContent='Generate a scale model with reviewed side, end and overhead views first.';portfolioControls();
@@ -30,14 +30,18 @@
      portfolioReview.append(el('p',c.design.placements.length+' mapped parts · '+c.family.mechanical.bearingContacts+' nominal bearing contacts · '+c.design.moduleCount+' body modules.','note'),
        el('p',score.valid?'Weighted nominal silhouette overlap: '+score.weightedIoUPercent.toFixed(2)+'% across '+score.scoredViews+' scored views. This is not photographic likeness.':'Reference evidence or framing is insufficient for a ranked comparison. Diagnostic view scores only.','note'));
      if(c.sourceScore)portfolioReview.append(el('p',c.sourceScore.valid?'Checked LDraw source triangle overlap: '+c.sourceScore.weightedIoUPercent.toFixed(2)+'%. Independent LeoCAD review is still required.':'Checked source geometry available, but the reference comparison is not rankable.','note'));
+     if(c.comparison?.status==='local-source-improvement'){
+       const gain=c.comparison;
+       portfolioReview.append(el('p','Redesigned from '+gain.parentId+': +'+gain.sourceGain.toFixed(2)+' percentage points checked source, +'+gain.nominalGain.toFixed(2)+' nominal; focused region gains +'+gain.sourceFeatureGain.toFixed(2)+' and +'+gain.nominalFeatureGain.toFixed(2)+'. Required chassis, connections and target hull retained. Independent CAD not yet reviewed.','note'));
+     }
      for(const v of score.views){const source=c.sourceScore?.views.find(x=>x.id===v.id);portfolioReview.append(el('p',v.id+': '+(v.iouPercent===null?'unavailable':v.iouPercent.toFixed(2)+'% nominal')+(source?' · '+(source.iouPercent===null?'source unavailable':source.iouPercent.toFixed(2)+'% checked source'):'')+(v.weight===0?' (unweighted)':''),'note'));}
    }
    portfolioControls();
  }
  if(portfolioStart){
-   portfolioChoice.onchange=portfolioReviewSelection;
+   portfolioChoice.onchange=()=>{portfolioUserSelected=true;portfolioReviewSelection();};
    portfolioStart.onclick=()=>{
-     if(portfolioStart.disabled)return;
+     if(portfolioStart.disabled)return;portfolioUserSelected=false;
      if(portfolioResult){portfolioResult=null;portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');showShapeChoice();shapeSelect.onchange();}
      let worker;
      try{worker=new root.Worker('car-browser-portfolio-worker.js');portfolioWorker=worker;}
@@ -46,27 +50,31 @@
      worker.onmessage=({data})=>{
        if(portfolioWorker!==worker)return;
        if(data.type==='progress'){portfolioStatus.textContent=data.message;return;}
-       if(data.type==='result'){
-         portfolioResult=data.result;const rows=portfolioResult.candidates;
+       if(data.type==='baseline'||data.type==='result'){
+         const previousIds=new Set(portfolioResult?.candidates.map(c=>c.design.id)||[]),oldChoice=portfolioChoice.value;
+         portfolioResult=data.result;const rows=portfolioResult.candidates;portfolioChoice.replaceChildren();
          portfolioStatus.textContent=rows.length?rows.length+' nominal candidates from '+new Set(rows.map(c=>c.family.id)).size+' complete package families. '+(portfolioResult.preferredSourceId?'Ranked by fixed-view checked LDraw source triangle overlap; independent LeoCAD review still required.':portfolioResult.preferredNominalId?'Nominal-only ranking; full checked source comparison unavailable or insufficient.':'No trusted visual ranking; select a study to inspect.'):'No complete mapped package passed the nominal gates. Review the reference geometry; existing model retained.';
+         const optimisation=portfolioResult.optimisation;
+         if(rows.length&&optimisation)portfolioStatus.textContent+=' '+(optimisation.accepted?optimisation.accepted+' local body redesign'+(optimisation.accepted===1?'':'s')+' cleared both geometry comparison gates.':optimisation.status==='completed'?'No body redesign cleared every checked-source and nominal gate; original checkpoints retained.':'Body redesign withheld: '+(optimisation.reason??'insufficient reviewed evidence.'));
          for(const c of rows){
            const label=c.label+' · '+c.design.placements.length+' parts'+(c.design.id===portfolioResult.preferredSourceId?' · highest checked source overlap':!portfolioResult.preferredSourceId&&c.design.id===portfolioResult.preferredNominalId?' · highest nominal overlap':'');
-           portfolioChoice.append(shapeOption(c.design.id,label));shapeSelect.append(shapeOption('portfolio:'+c.design.id,'Portfolio · '+label));
+           portfolioChoice.append(shapeOption(c.design.id,label));if(!previousIds.has(c.design.id))shapeSelect.append(shapeOption('portfolio:'+c.design.id,'Portfolio · '+c.label+' · '+c.design.placements.length+' parts'));
          }
-         if(rows.length){portfolioChoice.value=portfolioResult.preferredSourceId??portfolioResult.preferredNominalId??rows[0].design.id;portfolioResults.classList.remove('hidden');portfolioReviewSelection();}
+         if(rows.length){portfolioChoice.value=portfolioUserSelected&&rows.some(c=>c.design.id===oldChoice)?oldChoice:portfolioResult.preferredSourceId??portfolioResult.preferredNominalId??rows[0].design.id;portfolioResults.classList.remove('hidden');portfolioReviewSelection();}
          else for(const d of portfolioResult.diagnostics)portfolioStatus.textContent+=' '+(d.packageId??d.candidateId??'Package')+': '+(d.reason??d.originalReason??'no accepted family');
-       }else portfolioStatus.textContent='Local search failed: '+(data.message||'Unexpected worker response')+'. Existing model retained.';
+         if(data.type==='baseline'){portfolioStatus.textContent+=' Initial checkpoints ready; body redesign continues if sufficient source evidence exists.';portfolioControls();return;}
+       }else portfolioStatus.textContent='Local search failed: '+(data.message||'Unexpected worker response')+(portfolioResult?.candidates.length?'. Measured initial candidates retained.':'. Existing model retained.');
        finish();
      };
-     worker.onerror=e=>{if(portfolioWorker!==worker)return;portfolioStatus.textContent='Local search failed: '+(e.message||'worker error')+'. Existing model retained.';finish();};
+     worker.onerror=e=>{if(portfolioWorker!==worker)return;portfolioStatus.textContent='Local search failed: '+(e.message||'worker error')+(portfolioResult?.candidates.length?'. Measured initial candidates retained.':'. Existing model retained.');finish();};
      worker.onmessageerror=()=>{if(portfolioWorker!==worker)return;portfolioStatus.textContent='Local worker response could not be decoded. Existing model retained.';finish();};
      portfolioStatus.textContent='Starting local package search…';portfolioControls();
      try{worker.postMessage(portfolioJob);}catch(e){portfolioStatus.textContent='Local search could not receive the reviewed inputs: '+e.message;finish();}
    };
-   portfolioCancel.onclick=()=>{if(!portfolioWorker)return;portfolioWorker.terminate();portfolioWorker=null;portfolioStatus.textContent='Search cancelled. Existing design retained.';portfolioControls();};
-   portfolioPreview.onclick=()=>{const c=selectedPortfolio();if(!c||portfolioPreview.disabled)return;shapeSelect.value='portfolio:'+c.design.id;shapeSelect.onchange();};
-   portfolioLdr.onclick=()=>{const c=selectedPortfolio();if(!c||portfolioLdr.disabled)return;try{const B=root.TechnicCadBridge;if(!B.verifyRoundTrip(c.design.placements).unchanged)throw Error('CAD placement round trip changed.');root.download('technic-portfolio-'+c.design.id+'.ldr',B.exportModel(c.design.placements).ldr,'text/plain');}catch(e){portfolioStatus.textContent=e.message;}};
-   portfolioHandoff.onclick=()=>{const c=selectedPortfolio();if(!c||portfolioHandoff.disabled)return;try{root.download('private-cad-request-'+c.design.id+'.json',JSON.stringify(root.TechnicBrowserPortfolio.handoff(portfolioResult,c.design.id),null,2),'application/json');}catch(e){portfolioStatus.textContent=e.message;}};
+   portfolioCancel.onclick=()=>{if(!portfolioWorker)return;portfolioWorker.terminate();portfolioWorker=null;portfolioStatus.textContent=portfolioResult?.candidates.length?'Optimisation cancelled. Measured initial candidates retained.':'Search cancelled. Existing design retained.';portfolioControls();};
+   portfolioPreview.onclick=()=>{const c=selectedPortfolio();if(!c||portfolioPreview.disabled)return;portfolioUserSelected=true;shapeSelect.value='portfolio:'+c.design.id;shapeSelect.onchange();};
+   portfolioLdr.onclick=()=>{const c=selectedPortfolio();if(!c||portfolioLdr.disabled)return;portfolioUserSelected=true;try{const B=root.TechnicCadBridge;if(!B.verifyRoundTrip(c.design.placements).unchanged)throw Error('CAD placement round trip changed.');root.download('technic-portfolio-'+c.design.id+'.ldr',B.exportModel(c.design.placements).ldr,'text/plain');}catch(e){portfolioStatus.textContent=e.message;}};
+   portfolioHandoff.onclick=()=>{const c=selectedPortfolio();if(!c||portfolioHandoff.disabled)return;portfolioUserSelected=true;try{root.download('private-cad-request-'+c.design.id+'.json',JSON.stringify(root.TechnicBrowserPortfolio.handoff(portfolioResult,c.design.id),null,2),'application/json');}catch(e){portfolioStatus.textContent=e.message;}};
  }
 
  const large=()=>!!Scale&&scaleMode.value!==''&&scaleMode.value!=='compact',scaleConcept=()=>concept?.schema==='technic-car-scale-layout-v1';
