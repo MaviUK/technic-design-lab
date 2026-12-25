@@ -1,6 +1,6 @@
 /* Dedicated same-origin worker; no photo network access or external renderer. */
 'use strict';
-importScripts('parts.js','connections.js','ldraw-interfaces.js','gear-profile.js','editor-model.js','cad-native-parts.js','cad-bridge.js','car-photo-model.js','car-reference-sheet.js','car-vehicle-target.js','car-shape-hypotheses.js','car-packaging.js','car-part-portfolio.js','car-wheel-mount.js','car-coordinated-body.js','car-nine-view-evaluation.js','car-visual-feedback.js','car-mechanical-integration.js','cad-fixed-projection.js','cad-native-raster.js','cad-feature-feedback.js','cad-source-advisor.js','ldraw-preview.js','car-browser-native-assets.js','car-browser-portfolio.js');
+importScripts('parts.js','connections.js','ldraw-interfaces.js','gear-profile.js','editor-model.js','cad-native-parts.js','cad-bridge.js','car-photo-model.js','car-reference-sheet.js','car-vehicle-target.js','car-shape-hypotheses.js','car-packaging.js','car-part-portfolio.js','car-wheel-mount.js','car-coordinated-body.js','car-nine-view-evaluation.js','car-visual-feedback.js','car-mechanical-integration.js','cad-fixed-projection.js','cad-native-raster.js','cad-feature-feedback.js','cad-source-advisor.js','car-fixed-view-visuals.js','ldraw-preview.js','car-browser-native-assets.js','car-browser-portfolio.js');
 self.onmessage=async({data})=>{
  try{
    let meshes=null;

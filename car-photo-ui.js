@@ -9,6 +9,33 @@
  let cadSelection=null;
  let portfolioJob=null,portfolioWorker=null,portfolioResult=null,portfolioUserSelected=false;
  const portfolioStart=q('car-portfolio-start'),portfolioCancel=q('car-portfolio-cancel'),portfolioStatus=q('car-portfolio-status'),portfolioResults=q('car-portfolio-results'),portfolioChoice=q('car-portfolio-choice'),portfolioReview=q('car-portfolio-review'),portfolioPreview=q('car-portfolio-preview'),portfolioLdr=q('car-portfolio-ldr'),portfolioHandoff=q('car-portfolio-handoff');
+ const portfolioVisuals=q('car-portfolio-visuals'),portfolioVisualBasis=q('car-portfolio-visual-basis'),portfolioGallery=q('car-portfolio-gallery');
+ function renderPortfolioGallery(){
+   if(!portfolioVisuals||!portfolioVisualBasis||!portfolioGallery)return;
+   const c=selectedPortfolio();
+   if(!c?.visuals||!root.TechnicFixedViewVisuals){portfolioVisuals.classList.add('hidden');portfolioGallery.replaceChildren();return;}
+   const old=portfolioVisualBasis.value,available=c.visuals.source?['source','nominal']:['nominal'];
+   portfolioVisualBasis.replaceChildren(...available.map(id=>shapeOption(id,id==='source'?'Checked LDraw source triangles':'Conservative nominal envelopes')));
+   portfolioVisualBasis.value=available.includes(old)?old:available[0];
+   portfolioVisuals.classList.remove('hidden');
+   try{
+     const basis=portfolioVisualBasis.value,views=root.TechnicFixedViewVisuals.gallery(portfolioResult.reference,c.visuals,basis),review=basis==='source'?c.sourceScore:c.score;
+     portfolioGallery.replaceChildren(...views.map(v=>{
+       const tile=el('div',null,'car-nine-view-tile'),measured=review?.views.find(x=>x.id===v.id);
+       tile.append(el('strong',v.label),el('p',v.metrics?'Raw silhouette overlap '+v.metrics.iouPercent.toFixed(2)+'% · coverage '+(v.metrics.coveragePercent??0).toFixed(2)+'%':v.reason,'note'));
+       const images=el('div',null,'car-nine-view-pair');
+       for(const [label,pic] of [['Candidate silhouette',v.model],['Raw error overlay',v.overlay]]){
+         const cell=el('div');cell.append(el('small',label));
+         if(pic){const canvas=el('canvas');canvas.setAttribute('aria-label',v.label+' '+label);paintPixels(canvas,pic);cell.append(canvas);}
+         else cell.append(el('p','Unavailable','note'));
+         images.append(cell);
+       }
+       tile.append(images);
+       if(measured?.iouPercent!=null)tile.append(el('small','Reviewed score '+measured.iouPercent.toFixed(2)+'% · view weight '+measured.weight+(v.sourceBasis?' · reference: '+v.sourceBasis:'')));
+       return tile;
+     }));
+   }catch(e){portfolioGallery.replaceChildren(el('p','Comparison evidence unavailable: '+e.message,'note'));}
+ }
  const selectedPortfolio=()=>portfolioResult?.candidates.find(c=>c.design.id===portfolioChoice.value),previewedPortfolio=()=>portfolioResult?.candidates.find(c=>'portfolio:'+c.design.id===shapeSelect.value);
  function portfolioControls(){
    if(!portfolioStart)return;
@@ -20,7 +47,7 @@
  function resetPortfolio(){
    portfolioWorker?.terminate();portfolioWorker=null;portfolioJob=null;portfolioResult=null;portfolioUserSelected=false;
    if(!portfolioStart)return;
-   portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');
+   portfolioChoice.replaceChildren();portfolioReview.replaceChildren();portfolioResults.classList.add('hidden');if(portfolioGallery)portfolioGallery.replaceChildren();if(portfolioVisuals)portfolioVisuals.classList.add('hidden');if(portfolioVisualBasis)portfolioVisualBasis.value='';
    portfolioStatus.textContent='Generate a scale model with reviewed side, end and overhead views first.';portfolioControls();
  }
  function portfolioReviewSelection(){
@@ -36,9 +63,10 @@
      }
      for(const v of score.views){const source=c.sourceScore?.views.find(x=>x.id===v.id);portfolioReview.append(el('p',v.id+': '+(v.iouPercent===null?'unavailable':v.iouPercent.toFixed(2)+'% nominal')+(source?' · '+(source.iouPercent===null?'source unavailable':source.iouPercent.toFixed(2)+'% checked source'):'')+(v.weight===0?' (unweighted)':''),'note'));}
    }
-   portfolioControls();
+   renderPortfolioGallery();portfolioControls();
  }
  if(portfolioStart){
+   if(portfolioVisualBasis)portfolioVisualBasis.onchange=renderPortfolioGallery;
    portfolioChoice.onchange=()=>{portfolioUserSelected=true;portfolioReviewSelection();};
    portfolioStart.onclick=()=>{
      if(portfolioStart.disabled)return;portfolioUserSelected=false;

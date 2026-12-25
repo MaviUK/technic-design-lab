@@ -33,6 +33,15 @@ F.unpack(r.reference);
 assert(r.candidates.every(c=>c.design.placements.every(p=>Native.parts[p.part])));
 assert(r.candidates.every(c=>B.verifyRoundTrip(c.design.placements).unchanged));
 assert(r.candidates.every(c=>c.score.views.length===9));
+const visualAPI=require('./car-fixed-view-visuals');
+for(const c of r.candidates){
+ for(const basis of ['source','nominal']){
+  const views=visualAPI.gallery(r.reference,c.visuals,basis),score=basis==='source'?c.sourceScore:c.score;
+  assert.equal(views.length,9);
+  for(const v of views){const raw=score.views.find(x=>x.id===v.id);if(v.metrics&&raw.rawIoUPercent!==null)assert(Math.abs(v.metrics.iouPercent-raw.rawIoUPercent)<=.0051);}
+ }
+}
+
 assert(r.referenceEvidence.some(v=>v.weight===1));
 assert.equal(fetched.length,9);assert.equal(r.sourceBasis,'checked-ldraw-source-not-leocad');
 assert(r.candidates.every(c=>c.sourceScore?.views.length===9));
