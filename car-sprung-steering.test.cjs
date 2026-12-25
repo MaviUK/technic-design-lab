@@ -125,6 +125,31 @@ assert.deepEqual(SG.pose(sourceGear,{front:0,left:0,right:0}),sourceGear.placeme
 assert(!SG.generate(bodyParents,bodies,{candidates:[]}).candidates.length);assert.throws(()=>SG.exportStudy(bodyParents,bodies,driveBodies,sourceGears,'invalid'),/Choose/);
 assert.throws(()=>require('./cad-bridge').exportModel(sourceGear.placements),/Compressed shock geometry/);
 console.log('PASS v1.58 source-checked 16T retained gear stage',ge.baseParts,'→',ge.parts,'placements; independently supported input and main, nominal 1:1 ratio, full motion retained');
+// v1.59: co-design the upstream gears for a real retained rear pinion.
+const SR=require('./car-source-rear'),sourceRears=SR.generate(bodyParents,bodies,driveBodies,sourceGears,console.log);assert.equal(sourceRears.status,'nominal-source-body-rear-pinion-candidates',JSON.stringify(sourceRears.diagnostics));
+assert.equal(sourceRears.candidates.length,1);const sourceRear=sourceRears.candidates[0],re=sourceRear.sourceRearEvidence,rs=re.rear,rr=rs.gearOutputReplan;
+assert.equal(re.baseParts,181);assert.equal(re.parts,184);assert.equal(rs.pinionPart,'32270');assert.deepEqual(rs.pinionCentre,[36,7,0]);assert.equal(rr.beforeGearCentreX,22.5);assert.equal(rr.afterGearCentreX,23);assert.equal(rr.gearShiftStuds,.5);assert.deepEqual(rr.beforeMainShaft.position,[27.5,7,0]);assert.deepEqual(rr.afterMainShaft.position,[29.5,7,0]);assert(rr.allPriorMatesRetained&&rr.changedPartIds.length===7);
+assert.deepEqual(sourceRear.placements.slice(0,157),bodyChosen.placements);assert(sourceGear.placements.every((p,i)=>rr.changedPartIds.includes(p.id)||JSON.stringify(p)===JSON.stringify(sourceRear.placements[i])));
+const rearAudit=C.validateAssembly(sourceRear.placements);assert(rearAudit.ok&&rearAudit.components.length===1);assert(gearAudit.mates.every(m=>rearAudit.mates.some(q=>JSON.stringify(q)===JSON.stringify(m))));assert.equal(rearAudit.mates.length,gearAudit.mates.length+3);
+assert.equal(rearAudit.mates.filter(q=>q.shaft==='drive-shaft'&&q.host.startsWith('rear-pinion')&&q.type==='keyed').length,3);
+assert.equal(rs.differential.stationTrials,12);assert.equal(rs.differential.clearFootprints,0);assert.equal(rs.differential.nominalDualRouteOptions,0);assert(rs.differential.wheelInterfaces.every(w=>w.status==='withheld'));assert(!rs.differential.installedDifferential&&!rs.differential.installedHalfShafts&&!re.driveToWheelsVerified&&!re.physicalFitCertified&&!re.independentCADAccepted&&!re.actualCompressedWireVerified);
+assert(!sourceRear.placements.some(p=>['65414','65413','6589','61903','62520c01'].includes(p.part)));
+for(const side of ['left','right']){assert(re.sourceShockDiagnostic[side].rangeRetained);for(const k of ['minDegrees','maxDegrees','bumpStuds','droopStuds'])assert.equal(re.motion.rear.sides[side][k],ge.motion.rear.sides[side][k]);}
+assert.deepEqual([re.motion.front.minDegrees,re.motion.front.maxDegrees],[ge.motion.front.minDegrees,ge.motion.front.maxDegrees]);
+assert.deepEqual(SR.pose(sourceRear,{front:0,left:0,right:0}),sourceRear.placements);assert.deepEqual(SR.pose(sourceRear,{input:90}).find(p=>p.id==='rear-pinion').along,SR.pose(sourceRear,{input:90}).find(p=>p.id==='train-main-gear').along);
+assert(!SR.generate(bodyParents,bodies,driveBodies,{candidates:[]}).candidates.length);assert.throws(()=>SR.exportStudy(bodyParents,bodies,driveBodies,sourceGears,sourceRears,'invalid'),/Choose/);
+assert.throws(()=>require('./cad-bridge').exportModel(sourceRear.placements),/Compressed shock geometry/);
+// Check every generated whole-model diagnostic against the exact pinned
+// source bundles before independent CAD rendering. Catch aliases and any
+// missing meshes locally rather than fail only on the remote renderer.
+const Art=require('./scripts/cad-articulated-geometry.cjs');
+for(const candidate of [...bodies.candidates,sourceDrive,sourceGear,sourceRear]){
+ const geometry=Art.expectedGeometry(candidate.placements),diagnostic=Dg.exportDiagnostic(candidate.placements);
+ assert.equal(geometry.length,diagnostic.renderComponentCount);assert.equal(geometry.length,candidate.placements.length+4);
+ assert(geometry.every(q=>q.box.every(Number.isFinite)));assert(geometry.some(q=>q.modelId==='32123a'));
+}
+console.log('PASS source-body, shaft, gear and rear pinion pinned catalogue/native geometry preflight');
+console.log('PASS v1.59 source-checked rear bevel pinion',re.baseParts,'→',re.parts,'placements; gear stage replanned, all source ranges retained and all 12 differential packaging stations withheld');
 const broken=structuredClone(bodyParents.sourceAlternatives[0]);broken.summary.motion.rear.sides.left.minDegrees+=1;
 assert.throws(()=>SS.extensionVerifier({...bodyParents,sourceAlternatives:[broken]},broken.id),/diagnostic does not match/);
 if(process.argv[2]==='--emit-sprung-bodies'){
@@ -132,6 +157,7 @@ if(process.argv[2]==='--emit-sprung-bodies'){
  for(const d of bodies.candidates)fs.writeFileSync(path.join(out,d.id+'.json'),JSON.stringify({placements:d.placements,bodyEvidence:d.bodyEvidence}));
  fs.writeFileSync(path.join(out,sourceDrive.id+'.json'),JSON.stringify({placements:sourceDrive.placements,sourceDriveEvidence:sourceDrive.sourceDriveEvidence}));
  fs.writeFileSync(path.join(out,sourceGear.id+'.json'),JSON.stringify({placements:sourceGear.placements,sourceGearEvidence:ge}));
+ fs.writeFileSync(path.join(out,sourceRear.id+'.json'),JSON.stringify({placements:sourceRear.placements,sourceRearEvidence:re}));
  return;
 }
 const v=C.validateAssembly(result.placements),k=result.kinematics,m=result.summary.motion;assert(v.ok&&v.components.length===1);assert(result.summary.separation.ok&&result.summary.separation.includesShockCapsules);assert(!result.summary.physicalFitCertified);

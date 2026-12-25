@@ -150,6 +150,11 @@ jobs:
           node scripts/cad-handed-source.cjs "$RUNNER_TEMP/cad-body-source" --verify
       - name: Package pinned native source triangles for search
         run: python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-source.json --output "$RUNNER_TEMP/cad-native-source"
+      - name: Package licensed rear-drive source research candidates
+        if: matrix.suite == 'portfolio'
+        run: |
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/cad-evidence/rear-joint-source"
+          node -e 'const fs=require("node:fs"),want=require("./scripts/ldraw-rear-joint-source.json").models,got=JSON.parse(fs.readFileSync(process.argv[1])).models;if(want.some(id=>!got.includes(id)))throw Error("Missing pinned rear drive source candidate")' "$RUNNER_TEMP/cad-evidence/rear-joint-source/available.json"
       - name: Render nine angles, four nominal steps, CSV and OBJ
         if: matrix.suite == 'feedback'
         shell: bash

@@ -19,8 +19,8 @@
  box=(centre,half)=>({min:centre.map((v,i)=>v-half[i]),max:centre.map((v,i)=>v+half[i])}),expandX=(b,f)=>({min:[b.min[0]-f,...b.min.slice(1)],max:[b.max[0]+f,...b.max.slice(1)]}),
  axleDefs=P.catalog.filter(p=>p.kind==='axle').sort((a,b)=>a.length-b.length),
  finiteVec=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite),down=n=>Math.floor(n*1e6)/1e6,up=n=>Math.ceil(n*1e6)/1e6;
- function context(c,target){
-   const validation=C.validateAssembly(c.placements),by=new Map(c.placements.map(p=>[p.id,C.place(p)])),bounds=SS.envelopes(c.placements,c.kinematics,c.pairs,c.summary.motion),d=target.dimensions,limits={min:[0,0,-d.widthStuds/2],max:[d.lengthStuds,d.heightStuds,d.widthStuds/2]},zones=c.summary.remainingZones.filter(z=>z.id!=='rear-drive'&&z.status!=='withheld');
+ function context(c,target,sourceAware=false){
+   const validation=C.validateAssembly(c.placements),by=new Map(c.placements.map(p=>[p.id,C.place(p)])),bounds=SS.envelopes(c.placements,c.kinematics,c.pairs,c.summary.motion,sourceAware),d=target.dimensions,limits={min:[0,0,-d.widthStuds/2],max:[d.lengthStuds,d.heightStuds,d.widthStuds/2]},zones=c.summary.remainingZones.filter(z=>z.id!=='rear-drive'&&z.status!=='withheld');
    const inTarget=b=>b.min.every((n,i)=>n>=limits.min[i]-E&&b.max[i]<=limits.max[i]+E)&&(!target.grid||Pack.hullBox(target,b).inside);
    const protectedHits=b=>zones.filter(z=>hit(b,z.box)).map(z=>'reserved:'+z.id);
    return {c,target,validation,by,bounds,zones,inTarget,protectedHits,swept:bounds.filter(q=>q.group!=='fixed')};
@@ -177,6 +177,25 @@
    const next={...c,placements:p.placements},review=differentialReview(context(next,target),p.summary);
    return {...p,summary:{...p.summary,shaftReplan:replan,shaftVariantTrials:variantTrials,differential:review,remainingZones:copy(c.summary.remainingZones),gearStagePreserved:true,engineCoupled:false,driveToWheelsVerified:false,physicalFitCertified:false,targetEvidence:target.grid?'sampled-envelope':'dimensional-bench-envelope'}};
  }
+ // Source-aware rear pinion integration with a coordinated upstream
+ // gear/shaft search if the retained output tip is too short.
+ function solveSource(drive,gear,target){
+   if(!drive?.sourceDriveEvidence||!gear?.sourceGearEvidence?.gear||!gear.placements?.length)return {ok:false,reason:'No accepted source-body gear stage',attempts:0,physicalFitCertified:false};
+   const c={...gear,summary:{...gear.summary,...gear.sourceGearEvidence.gear}},ctx=context(c,target,true),stop=ctx.by.get('drive-high-stop');
+   if(!ctx.validation.ok||ctx.validation.components.length!==1||!stop)return {ok:false,reason:'Invalid retained source gear parent',attempts:0,physicalFitCertified:false};
+   let p=pinion(ctx),replanned=null,gearReplan=null,variantTrials=0,rejected=[...p.rejected??[]];
+   if(!p.ok){
+     const minTip=Math.ceil((stop.position[0]+stop.def.length/2+1.05-E)*2)/2+1.05;
+     for(const option of G.sourceOutputAlternatives(drive,gear,target,minTip)){
+       variantTrials++;const candidate={...c,placements:option.placements,summary:{...c.summary,...option.summary}},trial=pinion(context(candidate,target,true));
+       if(trial.ok){p=trial;replanned=option;gearReplan=option.outputReplan;break;}
+       rejected.push(...trial.rejected??[]);
+     }
+   }
+   if(!p.ok)return {...p,variantTrials,rejected,physicalFitCertified:false};
+   const next={...c,placements:p.placements,summary:{...c.summary,...replanned?.summary}},review=differentialReview(context(next,target,true),p.summary);
+   return {...p,summary:{...p.summary,gearStage:copy(replanned?.summary??gear.sourceGearEvidence.gear),gearOutputReplan:gearReplan,gearVariantTrials:variantTrials,differential:review,remainingZones:copy(c.summary.remainingZones),gearStagePreserved:true,engineCoupled:false,driveToWheelsVerified:false,physicalFitCertified:false,targetEvidence:target.grid?'sampled-envelope':'dimensional-bench-envelope'}};
+ }
  function generate(parent){
    const target=parent.parent.parent.mechanical.study.target,candidates=parent.candidates.map(p=>{
      const id='rear-drive-'+p.summary.packageId,label=p.label+' · retained rear bevel pinion';let r;try{r=solve(p,target);}catch(e){r={ok:false,reason:'Rear-drive study failed: '+e.message,attempts:0};}
@@ -190,5 +209,5 @@
    return {schema:'technic-rear-drive-study-v1',candidateId:id,parentId:p.id,placements:fresh.placements,bom:M.bom(fresh.placements),validation:C.validateAssembly(fresh.placements),kinematics:fresh.kinematics,mounts:parent.mounts,shockMounts:parent.shockMounts,motion:fresh.summary.motion,review:fresh.summary,scope,physicalFitCertified:false,completedVehicle:false,buildabilityPromoted:false};
  }
  function pose(c,angles){const raw=G.pose(c,angles);if(angles.input===undefined)return raw;const a=(c.summary.phase.outputPhaseDegrees-angles.input)*R;return raw.map(p=>p.id.startsWith('rear-pinion')?{...p,along:[0,-Math.sin(a),Math.cos(a)]}:p);}
- return Object.freeze({generate,exportStudy,solve,pose,route,differentialSpeeds,policy,evidence,scope});
+ return Object.freeze({generate,exportStudy,solve,solveSource,pose,route,differentialSpeeds,policy,evidence,scope});
 });

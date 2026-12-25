@@ -174,6 +174,31 @@
    }
    return fail('No source-aware independently pinned 16T gear stage survived complete axial and motion checks');
  }
+ // Re-plan only the shaft and two retained gear/collar units to expose
+ // the rear end for a new downstream mechanism. The independently pinned
+ // input bearings, input shaft, main bearings and all original body joints
+ // are immutable. Do not demand that unused axle material be preserved.
+ const outputPolicy=Object.freeze({maximumTrials:96,maximumShiftStuds:1.5});
+ function* sourceOutputAlternatives(drive,gear,target,minimumTip){
+   if(!drive?.sourceDriveEvidence?.shaft||!gear?.sourceGearEvidence?.gear||!Number.isFinite(minimumTip))return;
+   const c={...drive,summary:{...drive.summary,...drive.sourceDriveEvidence.shaft}},ctx=context(c,target,true),prior=gear.sourceGearEvidence.gear,main=gear.placements.find(p=>p.id==='drive-shaft');
+   if(!main||!prior.inputBearings||prior.inputBearings.length!==2)return;
+   const [,,z]=main.position,y=main.position[1],iy=prior.inputAxisCentre[1],lo=prior.inputBearings[0].centre[0],hi=prior.inputBearings[1].centre[0],bearing=c.summary.bearings[0].centre[0],before=C.validateAssembly(gear.placements),keys=new Set(before.mates.map(key)),gearIds=new Set(['train-main-gear','train-main-gear-low','train-main-gear-high','train-input-gear','train-input-gear-low','train-input-gear-high']);
+   if(!before.ok||before.components.length!==1||!phase(iy-y)||!same(phase(iy-y),prior.phase))return;
+   let attempts=0;
+   for(const shift of [0,.5,-.5,1,-1,1.5,-1.5]){
+     if(Math.abs(shift)>outputPolicy.maximumShiftStuds)continue;const gx=prior.gearCentreX+shift;
+     if(gx>bearing-2.5+E||gx<bearing-sourcePolicy.gearReachStuds-E||Math.min(Math.abs(gx-lo),Math.abs(gx-hi))<2.5-E||Math.max(lo-gx,gx-hi,0)>policy.maximumGearOverhangStuds)continue;
+     for(const opt of axleOptions('drive-shaft',y,z,gx-1.05,minimumTip-g,main.position[0])){
+       if(++attempts>outputPolicy.maximumTrials)return;
+       if(opt.position[0]+P.byId[opt.part].length/2<minimumTip-E||!boxes(opt).map(b=>expand(b,g)).every(ctx.clear))continue;
+       const raw=gear.placements.map(p=>p.id===main.id?opt:gearIds.has(p.id)?{...p,position:[round(p.position[0]+shift),...p.position.slice(1)]}:p),r=audit(ctx,raw,null,gx,iy,prior.phase,prior.inputBearings);
+       if(!r||r.validation.mates.length!==before.mates.length||r.validation.mates.some(m=>!keys.has(key(m)))||r.summary.transmissionReallocated!==null)continue;
+       const changedPartIds=raw.filter((p,i)=>!same(p,gear.placements[i])).map(p=>p.id);
+       yield {...r,outputReplan:{beforeGearCentreX:prior.gearCentreX,afterGearCentreX:gx,gearShiftStuds:shift,beforeMainShaft:{part:main.part,position:main.position},afterMainShaft:{part:opt.part,position:opt.position},changedPartIds,allPriorMatesRetained:true,attempts}};
+     }
+   }
+ }
  function generate(parent){
    const target=parent.parent.mechanical.study.target,candidates=parent.candidates.map(p=>{
      const id='gear-transmission-'+p.summary.packageId,label=p.label+' · retained 1:1 gear stage';let r;try{r=solve(p,target);}catch(e){r={ok:false,reason:'Gear-stage audit failed: '+e.message,attempts:0,frames:0};}
@@ -193,5 +218,5 @@
    const first=new Set(['train-input-shaft','train-input-low','train-input-high','train-input-gear','train-input-gear-low','train-input-gear-high']),second=new Set(['drive-shaft','drive-low-stop','drive-high-stop','train-main-gear','train-main-gear-low','train-main-gear-high']);
    return raw.map(p=>{if(!first.has(p.id)&&!second.has(p.id))return p;const a=(first.has(p.id)?input:c.summary.phase.outputPhaseDegrees-input)*Math.PI/180;return {...p,along:[0,-Math.sin(a),Math.cos(a)]};});
  }
- return Object.freeze({generate,exportStudy,solve,solveSource,pose,policy,sourcePolicy,scope});
+ return Object.freeze({generate,exportStudy,solve,solveSource,sourceOutputAlternatives,pose,policy,sourcePolicy,outputPolicy,scope});
 });
