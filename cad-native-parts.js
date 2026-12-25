@@ -1,0 +1,1371 @@
+/* Original native placement mapping. Source: official LDraw library 2026-11; source geometry is not embedded. */
+(function(root){const data={
+  "release": "2026-11",
+  "parts": {
+    "2780": {
+      "modelId": "2780",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=2780.dat",
+      "sourceRootSha256": "2628d30bcfa42b3a616da38b8020cbc2b1edb98b055329cfac56425cdc9a8277",
+      "sourceBundleSha256": "e3985bce71a017f54241ffd2153e6f01de6864e7fd36baae3dfd7d9fff30e2b9",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          40,
+          15.602,
+          16.00106
+        ]
+      }
+    },
+    "2997": {
+      "modelId": "2997",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred Z axis",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=2997.dat",
+      "sourceRootSha256": "ba2101241828d0e70f4e34283150fad738325c310ee6bd72e0b7a71e911bbff9",
+      "sourceBundleSha256": "4191973565518f609170035eaf8297d07486e911d4ca0ace0e02ff8b4b6eaafa",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          202.77074,
+          202.77074,
+          84
+        ]
+      }
+    },
+    "3673": {
+      "modelId": "3673",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=3673.dat",
+      "sourceRootSha256": "d846c8c80ecd254b61378e7a40b5b75b243be75de63b2458ac834de988c05b7b",
+      "sourceBundleSha256": "8e49008bcfb8906a56c3e7f9efc904a6df186cb6977187dd49bed3ed7fc6ee3a",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          40,
+          16,
+          16
+        ]
+      }
+    },
+    "3705": {
+      "modelId": "3705",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=3705.dat",
+      "sourceRootSha256": "ed90738971675e2dbd05b5a0aecaccf2da32e62b4e9085b886f084de890a853a",
+      "sourceBundleSha256": "7a7fbd7170da18eaead0dd5ce68cdeae34d983e12d6f3423220c2cd3c8178700",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          79,
+          12,
+          12
+        ]
+      }
+    },
+    "3706": {
+      "modelId": "3706",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=3706.dat",
+      "sourceRootSha256": "a45710ed426e853ec856c7a13339ff0e1821d67ffc792b2d931ff57dafb01443",
+      "sourceBundleSha256": "306548557e7f43dd7f788fc5899f39fb51c721ee8c94b10dad28e4d46655ac3e",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          119,
+          12,
+          12
+        ]
+      }
+    },
+    "3707": {
+      "modelId": "3707",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=3707.dat",
+      "sourceRootSha256": "e7843fe0f96ce7c6c99cd79bff5ee5d5493e438bfb822f00a739f900bf3374ae",
+      "sourceBundleSha256": "e5dae4188bca7c8fb30aaf3b62249697f52c4d9a5dc07705daf068df47548170",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          159,
+          12,
+          12
+        ]
+      }
+    },
+    "3708": {
+      "modelId": "3708",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=3708.dat",
+      "sourceRootSha256": "005c1a60fa620efe3ddadb388481ed06a4cee73d4dec7aad5509492c26941dbc",
+      "sourceBundleSha256": "58974183b7bde0007bd4a89d677b3656ff23f0aa613f8b084ca2e09e18fba5ba",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          239,
+          12,
+          12
+        ]
+      }
+    },
+    "3713": {
+      "modelId": "3713",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred Z axis",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=3713.dat",
+      "sourceRootSha256": "2b813f30e7a6843cbd330035763f6ef904eafc8e7b5395c98332d07e8dfa1c43",
+      "sourceBundleSha256": "1b58d0cb16c22444b5ffa614534be646b49b7f8ff1c71442b923bfa230fa1751",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          18,
+          18,
+          20
+        ]
+      }
+    },
+    "3737": {
+      "modelId": "3737",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=3737.dat",
+      "sourceRootSha256": "5e6f357403123b6ec87f1252be6142d7dc093454399cabfc865f02a8d11d52a1",
+      "sourceBundleSha256": "842d65c75ab2d0c647642f3d5f7915dbda2db50a08ceabf175436720efa588ac",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          199,
+          12,
+          12
+        ]
+      }
+    },
+    "4019": {
+      "modelId": "4019",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred Z axis",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=4019.dat",
+      "sourceRootSha256": "a0904e6e6c1b6abdf44705659a859f901238bebfb942eabed7714bbd1b8df75c",
+      "sourceBundleSha256": "d8096fb0d6dc91d08bd65ea7f266223ee35f5c0e973d542007e9ba51f735e2f5",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          43.28,
+          43.28,
+          20
+        ]
+      }
+    },
+    "4519": {
+      "modelId": "4519",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=4519.dat",
+      "sourceRootSha256": "ecec609013e9d7af63c352cb61d990077c005c4c5453e121b3d192914ab55ff0",
+      "sourceBundleSha256": "e65119f85292916dd5fb3e0accd702a55e99a0c208d41f1ca6bffae8215126e0",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          59,
+          12,
+          12
+        ]
+      }
+    },
+    "6536": {
+      "modelId": "6536",
+      "matrix": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native cross bore X at origin, round bore Z at +20Y",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=6536.dat",
+      "sourceRootSha256": "a6d8a8a512ebf4b109a98e6cbbbc1868cec2058c771c3e7b27c7813d5676a743",
+      "sourceBundleSha256": "9021aef9d91129717d635946029c1c58bb3f38fcc3dd82ee1e5b5e76b6be0cd6",
+      "boundsLdu": {
+        "center": [
+          0,
+          10,
+          0
+        ],
+        "size": [
+          20,
+          38,
+          20
+        ]
+      }
+    },
+    "6632": {
+      "modelId": "6632",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native first keyed end at z=0; middle round at z=20; other keyed end z=40",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=6632.dat",
+      "sourceRootSha256": "a79de214f796e2cfcae6e2327e69ae0674f3a9727b64ab3d644203d18fde394a",
+      "sourceBundleSha256": "5532de6d5667301825d098591e7703ab67e5b83d4298a8587afe0039bc25d660",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          20
+        ],
+        "size": [
+          18,
+          10,
+          58
+        ]
+      }
+    },
+    "11478": {
+      "modelId": "11478",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        40,
+        0,
+        0
+      ],
+      "anchor": "native centred Z length; keyed ends at +/-40",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=11478.dat",
+      "sourceRootSha256": "61b24c21ff9f94a34efe16c178efc2c28b2d16b3d83c3e40c8010f1b987bd61e",
+      "sourceBundleSha256": "5ccae04de5fc99c35ec4e5fe54344a7b34b123d3ba27b3b0a1cb75267ea2487b",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          18,
+          10,
+          98
+        ]
+      }
+    },
+    "23948": {
+      "modelId": "23948",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=23948.dat",
+      "sourceRootSha256": "7c8833a4a283f1eeab15ccb16c1f03f33f98bfc5578240a66aac3850329dee28",
+      "sourceBundleSha256": "f6a3f6a1e1d3bd8e4d0933e46135669855e823f6de206e31e43b1e8a56b32e63",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          219,
+          12,
+          12
+        ]
+      }
+    },
+    "32062": {
+      "modelId": "32062",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32062.dat",
+      "sourceRootSha256": "5d5a970dccccabbd0a0e89e9519c69a51e6a8c75a35af1cfbf61f4fb46231da7",
+      "sourceBundleSha256": "75fdde46e87b6da1dcd4cb742efbcca5d367658c89906d7d716b43e677271c43",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          39,
+          12,
+          12
+        ]
+      }
+    },
+    "32073": {
+      "modelId": "32073",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32073.dat",
+      "sourceRootSha256": "2d4c66bf2cbfcb3aca89ddb2fd8ecc50631093f6e3d693ffd6d9ccbd63beadbf",
+      "sourceBundleSha256": "26a9e76e817c38abfb9ee88687284ca4774638a7a89291baa50d89b6dd951e67",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          99,
+          12,
+          12
+        ]
+      }
+    },
+    "32270": {
+      "modelId": "32270",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred Z axis",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32270.dat",
+      "sourceRootSha256": "61e8f2844749dcbe2d0f7be8e1c04b43c3a8e48bdc13d1a1e40d52cba8c1ca84",
+      "sourceBundleSha256": "282fceef47723b7e4a29c7298e704af378b198bdb68ab06944d5f8d2d1b91d3f",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          34,
+          34,
+          20
+        ]
+      }
+    },
+    "32278": {
+      "modelId": "32278",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        140,
+        0,
+        0
+      ],
+      "anchor": "native centred Z length, Y bores; first nominal hole at native -Z end",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32278.dat",
+      "sourceRootSha256": "c655b689837e76d5bd9dcce36c5b1732384fc76993ad68c8fe7221218397843d",
+      "sourceBundleSha256": "6699dd24a84c573273f6a482f646ac4c1e457847b9d3d8ac174e39ea82c8e6b3",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          18,
+          20,
+          298
+        ]
+      }
+    },
+    "32316": {
+      "modelId": "32316",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        40,
+        0,
+        0
+      ],
+      "anchor": "native centred Z length, Y bores; first nominal hole at native -Z end",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32316.dat",
+      "sourceRootSha256": "321a837bbef296bdff22a2619dc2832eb8f241e9444c753e3a32b466706f42e1",
+      "sourceBundleSha256": "f005fadf0719401108e48e7d41633b8d6ced4dba5475d22e4af4267a246a1bd9",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          18,
+          20,
+          98
+        ]
+      }
+    },
+    "32523": {
+      "modelId": "32523",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        20,
+        0,
+        0
+      ],
+      "anchor": "native centred Z length, Y bores; first nominal hole at native -Z end",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32523.dat",
+      "sourceRootSha256": "37d90eaee5ba21c0c20b25af1b299ae9a17ff945fdbcd3c3fe1d02039c22f3f7",
+      "sourceBundleSha256": "5cbb5c40ef14aebacd4f6159e2952df3788c9cea345f791c6ab6416f0db11e62",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          18,
+          20,
+          58
+        ]
+      }
+    },
+    "32524": {
+      "modelId": "32524",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        60,
+        0,
+        0
+      ],
+      "anchor": "native centred Z length, Y bores; first nominal hole at native -Z end",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32524.dat",
+      "sourceRootSha256": "2c2c55243d404a65b013ea96aeaffc398cb65ae4a0be1fc7246c8a44e0f22947",
+      "sourceBundleSha256": "016882fcf9fcc879e1cf7689c2c86874e169a2157cfec0068a54fe2f3d9714fb",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          18,
+          20,
+          138
+        ]
+      }
+    },
+    "32525": {
+      "modelId": "32525",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        100,
+        0,
+        0
+      ],
+      "anchor": "native centred Z length, Y bores; first nominal hole at native -Z end",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32525.dat",
+      "sourceRootSha256": "96eba31f9a5e2b7df6305fc73ce60881b7dcee02685ae17264d916725c8039c9",
+      "sourceBundleSha256": "028e7d8309f9153d03cfc5d6d4bd8430ea914bd40c8e964649cf5d32b73721db",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          18,
+          20,
+          218
+        ]
+      }
+    },
+    "32526": {
+      "modelId": "32526",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        0,
+        80,
+        0
+      ],
+      "anchor": "native elbow at (0,0,80), short +X, long -Z; bore axis Y",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32526.dat",
+      "sourceRootSha256": "46d0ec20762972e43e30e06cb724159f59906baac70aea4adbaab46dc0ba692d",
+      "sourceBundleSha256": "d4e81808474d050aa9b50d8407eb69da35479637dbf697c48067456f02a31eed",
+      "boundsLdu": {
+        "center": [
+          20,
+          0,
+          40
+        ],
+        "size": [
+          58,
+          20,
+          98
+        ]
+      }
+    },
+    "39794": {
+      "modelId": "39794",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred Z length, X width, Y broad-face bores",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=39794.dat",
+      "sourceRootSha256": "0a52455cac815a42f2674d7be7039ed4bb3f36f8a5d5f0dde181226decdf7c80",
+      "sourceBundleSha256": "983105d8d6669bbd38c14a27fb71a8a5f788056d0f51a0aa262771b0e8ae6c30",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          140,
+          20,
+          220
+        ]
+      }
+    },
+    "40490": {
+      "modelId": "40490",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        80,
+        0,
+        0
+      ],
+      "anchor": "native centred Z length, Y bores; first nominal hole at native -Z end",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=40490.dat",
+      "sourceRootSha256": "5cc58209caa93e0662d8920293cf62eb23640e5314397c20a80fea2f036bdfca",
+      "sourceBundleSha256": "ce15874156ea1aa75c6a02ac467a933cbe0f7655f9d7f7f82f34731acbeaeb0f",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          18,
+          20,
+          178
+        ]
+      }
+    },
+    "41239": {
+      "modelId": "41239",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        120,
+        0,
+        0
+      ],
+      "anchor": "native centred Z length, Y bores; first nominal hole at native -Z end",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=41239.dat",
+      "sourceRootSha256": "bbcef25c514c9939f5ce641e0015606ae514d715e3a89d2fef0e4bfef1c73fa5",
+      "sourceBundleSha256": "f851562b3323fb774b33055b3e28b07b8ddca0d153b538a4949152a69a640939",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          18,
+          20,
+          258
+        ]
+      }
+    },
+    "41896": {
+      "modelId": "41896",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred Z axis, central axle bore",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=41896.dat",
+      "sourceRootSha256": "f2eaf0a273483607278afaa5b2a35d519e75248ea659c5852a0f8ee589282c86",
+      "sourceBundleSha256": "6240b02c6e0454f6af266a3afc45df07236f930da56752060ad73a2ba979fd8e",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          108,
+          108,
+          66
+        ]
+      }
+    },
+    "41897": {
+      "modelId": "41897",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred Z axis",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=41897.dat",
+      "sourceRootSha256": "e57786e94ce00de265572fae3b2ec07545a2960003697ebc5223db103f2a768b",
+      "sourceBundleSha256": "712f391c1eec0a930a60012c668ee6e878cfab03963b6a4b2c14f45e231a5c2d",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          140.0003,
+          140.0003,
+          70
+        ]
+      }
+    },
+    "43857": {
+      "modelId": "43857",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        10,
+        0,
+        0
+      ],
+      "anchor": "native centred Z length, Y bores; first nominal hole at native -Z end",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=43857.dat",
+      "sourceRootSha256": "b0612fbdd2280e8913fd1c7f18b20e4d32f133fbbbdd3a0809a67d4e37eb45c6",
+      "sourceBundleSha256": "b11f63ad1bc50f9290603fb05c026dccf077c41c01666a0a621c882e9aa3c6e5",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          18,
+          20,
+          38
+        ]
+      }
+    },
+    "44294": {
+      "modelId": "44294",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=44294.dat",
+      "sourceRootSha256": "d8e1baae9fcc771ff6103f75cac7e2bd859fdbad4c598bda796265a4b61a3420",
+      "sourceBundleSha256": "76645c295b8f5eecfabe9481fc61e83771401432e94d6b45f6a7ec3701a58c91",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          139,
+          12,
+          12
+        ]
+      }
+    },
+    "44772": {
+      "modelId": "44772",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        3
+      ],
+      "anchor": "native envelope centre z=-3; source bore midpoint z=0 maps to nominal +3 LDU",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=44772.dat",
+      "sourceRootSha256": "97cf0b8800d3b2192a35b6f3aaa5ea7bb85547ebdcbb3d826bc7112f7116fffb",
+      "sourceBundleSha256": "bea490dbe27b88695afb040a1b7183b2e333403832a7c256124a3d847712a1a1",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          -3
+        ],
+        "size": [
+          140,
+          140,
+          84
+        ]
+      }
+    },
+    "50451": {
+      "modelId": "50451",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=50451.dat",
+      "sourceRootSha256": "e2c38a465d95a8c0a999f92538422fc377d7598a9b8970cc1b7a38cd277674be",
+      "sourceBundleSha256": "7dce476db60a5cde45a3ac227ee57c256d2fdeef288f014560845576248019aa",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          319,
+          12,
+          12
+        ]
+      }
+    },
+    "60485": {
+      "modelId": "60485",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred X shaft",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=60485.dat",
+      "sourceRootSha256": "e649e13795fc8b715e86c46f33d9db857e42d6f8be50ec749e1edf9c23027746",
+      "sourceBundleSha256": "0286007d795a78139e30f1f1853217e1bde874bd41719c456dc7deca90ea10d8",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          179,
+          12,
+          12
+        ]
+      }
+    },
+    "64179": {
+      "modelId": "64179",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred Z length, X width, Y broad-face bores",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=64179.dat",
+      "sourceRootSha256": "7e8e131d8c7ca9387ba9f3b79d1fbd2f089c6d28b3f3b415bcbd1224e1629834",
+      "sourceBundleSha256": "63841ebaad45f1d7bace2acd7a4d612e4bdedeef6f1db7e86f2d1bf218c1ffee",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          100,
+          20,
+          140
+        ]
+      }
+    },
+    "71708": {
+      "modelId": "71708",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "cross at native origin; two round bores +Z and one +X",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=71708.dat",
+      "sourceRootSha256": "cb3588c9571b532eebe2902a3d36aff69ecaad2667af6ffcbabb279dffdc7752",
+      "sourceBundleSha256": "f3c68c60099d895de37545172e9b8f8edc9dc464c086afcf153d1f337d4dab7c",
+      "boundsLdu": {
+        "center": [
+          10,
+          0,
+          20
+        ],
+        "size": [
+          38,
+          20,
+          58
+        ]
+      }
+    },
+    "73129": {
+      "modelId": "73129",
+      "matrix": [
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "uncompressed only: native piston/cylinder eye centres y=0 and y=110, Z bores",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=73129.dat",
+      "sourceRootSha256": "f48782d775e4526ec0941f32057955b5faef87de244af20c5a5153ac4d73ff19",
+      "sourceBundleSha256": "0c4d26e997c832ad90d753f373495814bda37b3ff26ae8f7a3a6eff68c2d44c5",
+      "boundsLdu": {
+        "center": [
+          0,
+          55,
+          0
+        ],
+        "size": [
+          20,
+          130,
+          20
+        ]
+      }
+    },
+    "76537": {
+      "modelId": "76537",
+      "matrix": [
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "uncompressed only: native eyes y=0 and y=110, Z bores",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=76537.dat",
+      "sourceRootSha256": "73f5f8cb2ea6322bad0eed617d4fd187161a05b9a7e8c0a2c5d974c05278308c",
+      "sourceBundleSha256": "764fb7aa980bfcedd5a7847f09df2686c9c388b098e7d5a2f7d5abce5ad9f2bd",
+      "boundsLdu": {
+        "center": [
+          0,
+          55,
+          0
+        ],
+        "size": [
+          20,
+          130,
+          20
+        ]
+      }
+    },
+    "4265c": {
+      "modelId": "32123a",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "official alias: BrickLink 4265c -> 32123a; source centred Z bore",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32123a.dat",
+      "sourceRootSha256": "a7e874500e3dcda9f4041acc9f620bffded7ade9745d8fa2f45695fbb063e1c7",
+      "sourceBundleSha256": "37e6c921acbf2d3a6a6a199724e9a5c64f8ec7ab4dd1647e2bc2925c6a7922cf",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          18,
+          18,
+          10
+        ]
+      }
+    }
+  }
+};if(typeof module==='object'&&module.exports)module.exports=data;else root.TechnicCadNativeParts=data;})(typeof globalThis!=='undefined'?globalThis:this);

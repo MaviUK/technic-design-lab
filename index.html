@@ -72,7 +72,7 @@
       <article class="panel"><div class="diagram-header"><h2 id="car-preview-title">4. Brick-built concept</h2><span class="badge warn">Concept only</span></div>
         <div class="car-model-stage"><canvas id="car-photo-model" aria-label="3D brick vehicle concept"></canvas><div id="car-model-empty" class="editor-empty">Your generated 3D concept will appear here.</div></div>
         <div id="car-guide-key" class="hidden car-guide-key"><span><i class="guide-teal"></i> Photo envelope</span><span><i class="guide-amber"></i> <span id="car-guide-wheel-text">Proposed, unmounted wheels</span></span><span id="car-guide-windscreen" class="hidden"><i class="guide-windscreen"></i> Estimated window slope guides</span><span><i class="guide-grey"></i> <span id="car-guide-parts-text">Actual liftarm placements</span></span><label><input type="checkbox" id="car-guide-toggle" checked> Show guides</label><label id="car-hull-key" class="hidden"><input type="checkbox" id="car-hull-toggle"> Purple 3D target cross-sections</label><label id="car-shape-key" class="hidden">3D view <select id="car-shape-choice"><option value="parts">LEGO parts</option></select></label><button type="button" id="car-frame-save" class="ghost hidden" disabled>Download frame study</button></div><div class="car-camera actions"><button class="ghost" id="car-view-iso">3D</button><button class="ghost" id="car-view-profile">Side</button><button class="ghost" id="car-view-front">End</button><button class="ghost" id="car-view-top">Top</button><button class="ghost" id="car-view-fit">Fit</button></div>
-        <div class="car-camera actions"><button class="button" id="car-photo-open" type="button" disabled>Open in 3D builder</button><button class="ghost" id="car-photo-save" type="button" disabled>Download design JSON</button></div>
+        <div class="car-camera actions"><button class="button" id="car-photo-open" type="button" disabled>Open in 3D builder</button><button class="ghost" id="car-photo-save" type="button" disabled>Download design JSON</button><button class="ghost" id="car-cad-save" type="button" disabled>Export selected model to LeoCAD (.ldr)</button></div>
       </article>
       <div id="car-photo-metrics" class="metrics"></div>
       <article class="panel pad"><h2>5. Shape and connection review</h2><div id="car-photo-review"><p class="note">Use a side photo, with optional front and overhead photos of the same car. Unseen surfaces, steering, suspension and detailed body panels are not reconstructed yet.</p></div></article>
@@ -85,7 +85,7 @@
     <div class="editor-actions">
       <button class="ghost" id="editor-new">New</button><select id="editor-example-mode" aria-label="Example model"><option value="pin">Pin joint</option><option value="gear">Gear reduction</option><option value="rolling">Rolling frame</option></select><button class="ghost" id="editor-example">Example</button>
       <button class="ghost" id="editor-undo" disabled>Undo</button><button class="ghost" id="editor-redo" disabled>Redo</button>
-      <button class="ghost" id="editor-export">JSON</button><button class="button" data-save-design="editor" id="editor-save">Save design</button>
+      <button class="ghost" id="editor-export">JSON</button><button class="ghost" id="editor-cad-export" type="button">LDraw (.ldr)</button><label class="field">Import LDraw <input id="editor-cad-import" type="file" accept=".ldr"></label><button class="button" data-save-design="editor" id="editor-save">Save design</button>
     </div>
   </div>
   <div class="editor-layout">
@@ -655,7 +655,7 @@
 <dialog id="save-dialog"><div class="modal-title"><h2>Save design</h2><button type="button" class="ghost" data-close="save-dialog" aria-label="Close">×</button></div><form id="save-design-form"><label class="field">Design name<input name="name" required maxlength="120" placeholder="e.g. 1:8 sports car transmission"></label><p class="note" style="margin-bottom:14px">Saves a new private design and its current parts list. Concept checks are not physical certification.</p><button class="button" type="submit" id="save-design-button">Save design</button></form><p id="save-dialog-message" role="status" class="cloud-message"></p></dialog>
 <script src="parts.js"></script>
 <script src="engine.js"></script>
-<script src="connections.js"></script>
+<script src="connections.js"></script><script src="cad-native-parts.js"></script><script src="cad-bridge.js"></script>
 <script>
 const E=TechnicEngine,$=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 let plans=[],chosen=0,chassisPlan=null,current='car-photo',gearParameters=null,chassisParameters=null;

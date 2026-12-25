@@ -157,7 +157,7 @@
    }
    if(!parts.length){const tr=n('tr'),td=n('td','No parts yet.');td.colSpan=4;tr.append(td);table.append(tr);}
    q('#editor-bom-note').textContent=signed?'Owned quantities are compared by exact recorded part and colour.':'Sign in to compare with your inventory.';
-   q('#editor-bom-export').disabled=!parts.length;q('#editor-export').disabled=!parts.length;q('#editor-save').disabled=!parts.length;
+   q('#editor-cad-export').disabled=!parts.length||!window.TechnicCadBridge;q('#editor-bom-export').disabled=!parts.length;q('#editor-export').disabled=!parts.length;q('#editor-save').disabled=!parts.length;
  }
  function refresh(){
    q('#editor-undo').disabled=!undo.length;q('#editor-redo').disabled=!redo.length;q('#editor-add').disabled=!palettePart||parts.length>=M.MAX;
@@ -215,6 +215,9 @@
  q('#editor-target').onchange=snapFields;
  q('#editor-snap').onclick=guarded(()=>{const p=get(),t=parts.find(x=>x.id===q('#editor-target').value);if(!p||!t)throw Error('Choose a target part.');update(M.snap(p,t,{selectedHole:Number(q('#editor-own-hole').value||0),targetHole:Number(q('#editor-target-hole').value||0),side:Number(q('#editor-side').value),axialOffset:Number(q('#editor-offset').value||0)}));});
  q('#editor-export').onclick=()=>{const s=snapshot();if(s)download('technic-assembly.json',JSON.stringify(s,null,2),'application/json');};
+ q('#editor-cad-export').onclick=()=>{try{const B=window.TechnicCadBridge,p=B.exportModel(parts);if(!B.verifyRoundTrip(parts).unchanged)throw Error('CAD round-trip changed the nominal assembly.');download('technic-assembly.ldr',p.ldr,'text/plain');status('LDraw file exported. Colours unspecified; no assembly sequence certified.');}catch(e){status(e.message,true);}};
+ let cadImportRevision=0;
+ q('#editor-cad-import').onchange=async()=>{const ticket=++cadImportRevision;const input=q('#editor-cad-import'),file=input.files?.[0];input.value='';if(!file)return;try{if(!/\.ldr$/i.test(file.name)||file.size>4e6)throw Error('Choose a flat LDraw .ldr file up to 4 MB.');const before=JSON.stringify(historyState()),parsed=window.TechnicCadBridge.importModel(await file.text()),clean=M.validate(parsed.placements);if(ticket!==cadImportRevision)return;if(before!==JSON.stringify(historyState()))throw Error('Assembly changed while reading the file. Please import again.');if(!window.confirm('Replace the editor assembly with '+clean.length+' imported placements? Undo restores the previous model.'))return;loadTechnique(clean);status('Imported '+clean.length+' LDraw placements. Nominal checks rerun; no physical fit or sequence certification.');}catch(e){status(e.message,true);}};
  q('#editor-bom-export').onclick=()=>{const rows=M.bom(parts);const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';download('technic-assembly-parts.csv','Part ID,Part,Colour,Colour key,Quantity\n'+rows.map(i=>[i.id,i.name,colourName(i.colour_key),i.colour_key,i.quantity].map(cell).join(',')).join('\n'),'text/csv');};
  for(const b of document.querySelectorAll('[data-editor-view]'))b.onclick=()=>{activeView=b.dataset.editorView;for(const item of document.querySelectorAll('[data-editor-view]'))item.setAttribute('aria-pressed',String(item===b));renderer?.view(activeView);};
  q('#editor-fit').onclick=()=>renderer?.fit();q('#editor-zoom-in').onclick=()=>renderer?.zoom(1.25);q('#editor-zoom-out').onclick=()=>renderer?.zoom(.8);

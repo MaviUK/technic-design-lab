@@ -14,12 +14,12 @@ const nodes=new Map(),selectors={};
 const q=s=>{if(!nodes.has(s))nodes.set(s,new Element(s.includes('colour')||s.includes('hole')||s==='#editor-category'||s==='#editor-target'||s==='#editor-side'?'select':'div'));return nodes.get(s);};
 q('#editor-side').value='1';q('#editor-offset').value='0';
 for(const [key,attr,values] of [['[data-nudge]','nudge',['0,.5','1,.5']],['[data-rotate]','rotate',['0','1','2']],['[data-editor-view]','editorView',['iso','top']]])selectors[key]=values.map(v=>{const e=new Element('button');e.dataset[attr]=v;return e;});
-let lastScene;
+let lastScene,lastDownload;
 const context={
  document:{querySelector:q,querySelectorAll:s=>selectors[s]||[],createElement:t=>new Element(t),createTextNode:t=>{const n=new Element('text');n.textContent=t;return n;}},
- TechnicEditorModel:M,TechnicParts:P,TechnicConnections:C,LDrawClearance:require('./ldraw-clearance.js'),LDrawInterfaces:require('./ldraw-interfaces.js'),TechnicRenderer:{makeRenderer(){return {setScene(p,id,colour){lastScene={p,id,paint:p.map(colour)};},fit(){},schedule(){},view(){},zoom(){}}}},
+ TechnicCadBridge:require('./cad-bridge'),TechnicEditorModel:M,TechnicParts:P,TechnicConnections:C,LDrawClearance:require('./ldraw-clearance.js'),LDrawInterfaces:require('./ldraw-interfaces.js'),TechnicRenderer:{makeRenderer(){return {setScene(p,id,colour){lastScene={p,id,paint:p.map(colour)};},fit(){},schedule(){},view(){},zoom(){}}}},
  TechCloud:{editorColours:()=>[{colour_id:0,name:'Black',rgb:'05131D'}],editorColour:key=>key==='rb:0'?{name:'Black',rgb:'05131D'}:{name:'Unspecified'},editorSignedIn:()=>true,editorQuantity:()=>2},
- addEventListener(){},download(){}
+ addEventListener(){},confirm:()=>true,download(...a){lastDownload=a;}
 };context.window=context;vm.createContext(context);vm.runInContext(fs.readFileSync('editor-ui.js','utf8'),context);
 context.TechnicEditor.show();assert.equal(context.TechnicEditor.snapshot().result.placements.length,4);assert(context.TechnicEditor.snapshot().result.validation.ok);
 q('#editor-example-mode').value='gear';q('#editor-example').click();assert.equal(context.TechnicEditor.snapshot().result.placements.length,5);assert(context.TechnicEditor.snapshot().result.validation.ok);
@@ -54,4 +54,6 @@ context.TechnicEditor.addFromLDrawCatalogue({part_id:'99002v',ldraw_model_id:'99
  await context.TechnicEditor.hydrate(design);
  assert(context.TechnicEditor.restore(design));
  console.log('PASS catalogue-to-editor visual model integration, save, and reopen.');
+ context.TechnicEditor.loadTechnique(M.example('pin'));const beforeCAD=context.TechnicEditor.snapshot();q('#editor-cad-export').click();assert.equal(lastDownload[0],'technic-assembly.ldr');const input=q('#editor-cad-import');input.files=[{name:'saved.ldr',size:lastDownload[1].length,text:async()=>lastDownload[1]}];await input.onchange();assert.equal(context.TechnicEditor.snapshot().result.placements.length,beforeCAD.result.placements.length);assert(q('#editor-message').textContent.includes('Imported'));q('#editor-undo').click();assert.deepEqual(context.TechnicEditor.snapshot(),beforeCAD);
+ input.files=[{name:'bad.ldr',size:21,text:async()=> '0 FILE submodel.ldr'}];await input.onchange();assert(q('#editor-message').classes.has('error'));assert.deepEqual(context.TechnicEditor.snapshot(),beforeCAD);console.log('PASS native LDraw export/import UI, undo and invalid-file preservation.');
 }).catch(error=>{console.error(error);process.exitCode=1;});

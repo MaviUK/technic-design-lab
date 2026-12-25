@@ -1,4 +1,4 @@
-# Technic Design Lab — v1.04 preview (rear bevel pinion and differential packaging)
+# Technic Design Lab — v1.05 preview (native LDraw and LeoCAD interoperability)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
 ## Run
@@ -1072,3 +1072,27 @@ The user prioritised converting an uploaded car photograph into an original LEGO
 - Model a pair of source-identified [3L universal joints](https://library.ldraw.org/parts/11177) (Philippe Hurbain, CC BY 4.0) per proposed route: analytic trigonometric extrema of centre distance and bend over the full accepted suspension angle interval, discrete axle length / assumed insertion checks, eight outward-rounded continuous conservative segment envelopes, equal joint angle for parallel external axes, and rigid non-plunging length invariance. A variable-length route is withheld rather than allowing axle slip; assumed 30° design limit and socket insertion are not calibrated. The ideal symmetric open differential speed identity uses 12:28 magnitude and a specified common-axis sign convention; real tooth phase, directional sign and torque are not established.
 - Accepted pinion-only candidates retain four pose controls and nine neutral views, with the new pinion following the longitudinal axle rotation. Exact reconstructed neutral BOM includes only installed parts. Differential, internal gears and proposed universal joints/half-shafts remain explicitly uninstalled and **excluded** from the vehicle BOM; no driven wheels or physical certification.
 - Source-independent 53-part bench coupon passes catalogue shaft co-design; two original axle-interface coupons reject unintended fixed bores; analytic constant-length and variable-length routes, obstruction, seating and ideal differential law tested. Direct large olive Mustang recovery accepts 176 real parts / 214 nominal mates but no differential footprint of twelve is clear, and both original 6L wheel stubs expose zero inboard key. Longer axles cause new fixed-frame contacts. Run `node car-rear-drive.test.cjs`; [engineering roadmap](docs/generative-engine-roadmap.md#v104--retained-rear-pinion-and-differential-packaging-implemented).
+
+
+### v1.05 — CAD interoperability (development preview)
+
+The original parametric vehicle, optimisation and mechanical engine remains authoritative. LeoCAD is an external CAD application (not bundled, linked or forked); the native interchange format is LDraw. See the [LeoCAD CLI documentation](https://www.leocad.org/docs/cli.html), [LeoCAD project](https://github.com/leozide/leocad), and [LDraw source library](https://library.ldraw.org/). Netlify continues to host the existing browser application; no CAD binary or arbitrary command execution on the site.
+
+- **Export selected model to LeoCAD (.ldr)** in the photo designer exports the selected actual neutral assembly, not reference guides or the animated pose. The editor can also export a flat LDraw file and import it after review/confirmation; Undo restores the previous model.
+- A source-checked registry of 39 nominal part identities from LDraw 2026-11 records the native origin, proper rotation, source hashes and bounds. Converts 20 LDU per stud with a right-handed basis; first-hole liftarms, centred axles/frames, asymmetric connectors and offset hubs are explicitly mapped. Representative alias 4265c → 32123a is backed by the LDraw source header. Geometry stays in the external library. Unknown IDs, unmapped colours, compressed shocks, mirrored/scaled transforms, submodels and unsupported editing poses are withheld; no missing-part substitutions.
+- Neutral flat LDraw round trip checks component IDs, rigid transforms, inventory, identical nominal mates and warnings. Colours remain code 16 (unspecified), not a fabricated available colour. Import is limited to these known nominal parts, uncoloured rigid grid positions and the editor's 500-piece limit, not general MPD/project import.
+- Optional read-only offline worker preparation (use a JSON export containing root `placements`):
+
+  ```sh
+  node scripts/leocad-check.cjs design.json /tmp/cad-job
+  # after installing a compatible LeoCAD version and the LDraw library:
+  LEOCAD_BIN=leocad LEOCAD_LIB=/path/to/ldraw node scripts/leocad-check.cjs design.json /tmp/cad-job --execute
+  ```
+
+  The prepare mode writes a native model and manifest with nine orthographic camera jobs plus an inventory CSV job. The execute mode checks installed CLI flags, exit status, fresh PNG dimensions and inventory identities/quantities; it does not certify physical fit or automatically compare rendered pixel colours. Use `--nominal-sequence` only for the existing supported straight-line assembly study, or provide explicit `cadStepGroups` in the input JSON. The worker refuses incomplete/failed sequences; a full vehicle remains unsequenced. CLI installation, actual image/CSV execution and LeoCAD-open/save/reimport remain outstanding on a compatible CAD host.
+
+- Optional independent offline geometry diagnostic: `node scripts/compare-cad-geometry.cjs design.json /path/to/pinned-bundles`. Input is the project's existing dependency-complete gzip JSON bundles, named by native model ID; source and dependency hashes checked. Applies the native transforms to original LDraw triangles and compares nine same-frame silhouettes against the nominal browser-envelope raster. This is not the LeoCAD renderer and does not prove fit; solid simplified envelopes naturally differ from apertures and mould contours.
+
+Re-run the private source-sheet regression with `node scripts/benchmark-cad.cjs sheet.rgba 1536 1024 wheel-56 /path/to/pinned-bundles` (omit the bundle argument for the native round trip alone).
+
+Private mounted-chassis regression: olive 56 mm 73/73 transferred, white Shelby 56 mm 89/89, olive 81.6 mm 111/111, all geometries/mates/warnings round-trip identical; native triangle vs nominal nine-view silhouette IoU 96.85%, 96.35%, 94.35% respectively. All 12 prior frame alternatives round-tripped. The 176-part v1.04 rear-drive probe maps 174/176; two compressed shocks are withheld rather than misleadingly replaced by extended models. Source photographs and private CAD exports are not committed. Four-step nominal supported-axle coupon prepares step-illustration jobs but actual LeoCAD rendering is pending.
