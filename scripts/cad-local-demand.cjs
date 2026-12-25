@@ -74,4 +74,18 @@ function selectLocal(choice,measurements,minimum=.05){
  const winner=candidates.filter(c=>c.status==='external-cad-local-improved-revision').sort((a,b)=>b.featureGain-a.featureGain||b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
  return {...choice,schema:'technic-cad-local-repair-choice-v1',candidates,preferredId:winner?.id??choice.parentId,improved:!!winner,physicalFitCertified:false};
 }
-module.exports={demand,selectLocal,policy};
+// Every distinct fixed window must improve; a strong region cannot hide
+// failure of another through a mean or a union-only score.
+function selectCoordinated(choice,designs,measurements,minimum=.05){
+ if(designs.length!==choice.candidates.length||measurements.length!==designs.length||new Set(measurements.map(m=>m.id)).size!==measurements.length||!Number.isFinite(minimum)||minimum<0)throw Error('Invalid coordinated evidence family.');
+ const candidates=choice.candidates.map(c=>{
+   const d=designs.find(x=>x.id===c.id),m=measurements.find(x=>x.id===c.id),repairs=d?.coordinatedRepairs;
+   if(!Array.isArray(repairs)||repairs.length<2||repairs.length>3||!m||!Array.isArray(m.windows)||m.windows.length!==repairs.length||new Set(repairs.map(r=>r.region)).size!==repairs.length||new Set(m.windows.map(w=>w.patchId)).size!==repairs.length)throw Error('Missing coordinated window evidence.');
+   for(const r of repairs){const w=m.windows.find(w=>w.patchId===r.patchId);if(!w||w.region!==r.region||JSON.stringify(w.stations)!==JSON.stringify(r.stations))throw Error('Coordinated window evidence changed.');}
+   const valid=m.windows.every(w=>Number.isFinite(w.sourceGain)&&Number.isFinite(w.nominalGain)&&w.sourceGain>=minimum&&w.nominalGain>=minimum),ok=c.status==='external-cad-feature-improved-revision'&&valid;
+   return {...c,coordinatedEvidence:m,status:ok?'external-cad-coordinated-improved-revision':'withheld',reason:ok?null:c.reason||'At least one independently rendered region lost its local gain.'};
+ });
+ const winner=candidates.filter(c=>c.status==='external-cad-coordinated-improved-revision').sort((a,b)=>b.featureGain-a.featureGain||b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {...choice,schema:'technic-cad-coordinated-repair-choice-v1',candidates,preferredId:winner?.id??choice.parentId,improved:!!winner,physicalFitCertified:false};
+}
+module.exports={demand,selectLocal,selectCoordinated,policy};

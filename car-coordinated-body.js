@@ -961,6 +961,69 @@
    stats.sourceRasterCache=seedAdvisor.cacheStats();stats.minimumHullScore=minimumHull;
    return {candidates,stats,policy:p,physicalFitCertified:false};
  }
+ // Compose only disjoint, seed-relative patches; ordering is deterministic,
+ // and no region may reuse a host removed by another region.
+ const coordinatedRepairPolicy=Object.freeze({maxBranches:3,maxRegions:3,maxModules:15,maxExtraParts:28,maxDesigns:3,minimumLocalGain:.05});
+ function composeLocalPatches(base,seed,patches){
+   const fail=reason=>({ok:false,reason}),eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+   if(patches.length<2||patches.length>coordinatedRepairPolicy.maxRegions)return fail('Invalid patch count.');
+   const graph=dependencies(seed,base),seedIds=new Set(seed.map(m=>m.id)),removed=new Set(),regions=new Set(),added=[];
+   for(const patch of patches.slice().sort((a,b)=>a.repair.region-b.repair.region||a.id.localeCompare(b.id))){
+     const r=patch.repair;
+     if(![0,1,2].includes(r.region)||regions.has(r.region)||!Array.isArray(r.stations)||!r.stations.length||new Set(r.stations).size!==r.stations.length)return fail('Duplicate or invalid repair region.');
+     regions.add(r.region);
+     if(!Array.isArray(r.removed)||new Set(r.removed).size!==r.removed.length||r.removed.some(id=>!seedIds.has(id)||removed.has(id)))return fail('Overlapping or unknown removal.');
+     const cut=new Set(r.removed),retained=seed.filter(m=>!cut.has(m.id));
+     if(r.removed.some(id=>descendantClosure(graph,id).some(x=>!cut.has(x)))||!eq(retained.map(m=>m.id),r.retained)||!eq(patch.modules.slice(0,retained.length),retained))return fail('Incomplete dependency closure or changed retained module.');
+     const fresh=patch.modules.slice(retained.length);
+     if(!fresh.length||fresh.some(m=>seedIds.has(m.id))||!Array.isArray(r.newSupport)||!r.newSupport.length||!Array.isArray(r.newSkin)||!r.newSkin.length||!eq(fresh.map(m=>m.id),[...r.newSupport,...r.newSkin]))return fail('Invalid new module membership.');
+     for(const id of cut)removed.add(id);added.push(...fresh);
+   }
+   const modules=[...seed.filter(m=>!removed.has(m.id)),...added];
+   try{dependencies(modules,base);}catch(e){return fail('Combined module dependency conflict: '+e.message);}
+   return {ok:true,modules,removed:[...removed],added:added.map(m=>m.id)};
+ }
+ function combineMountedRepairs(target,base,verify,source,seed,patches,parentAdvisor,seedAdvisor,demand,canUse){
+   const p=coordinatedRepairPolicy,stats={schema:'technic-coordinated-repair-search-v1',attempts:[],physicalFitCertified:false},rows=[];
+   if(parentAdvisor.geometryMode!=='source-triangle-union-v1'||seedAdvisor.geometryMode!==parentAdvisor.geometryMode||seedAdvisor.referenceHash!==parentAdvisor.referenceHash||JSON.stringify(seedAdvisor.focus)!==JSON.stringify(parentAdvisor.focus))throw Error('Coordinated repair requires common reference guidance.');
+   if(patches.length>p.maxBranches||new Set(patches.map(x=>x.id)).size!==patches.length)throw Error('Invalid coordinated repair family.');
+   for(const d of [source,seed,...patches])if(verifyMounted(target,base,d,verify).review.outsideHullVoxels!==0||!d.placements.every(q=>canUse(q.part)))throw Error('Unmapped or outside-hull coordinated repair input.');
+   const baseline=seedAdvisor.assess(seed.placements),minimumHull=score(metric(target,source.placements.filter(q=>!q.id.startsWith('wheel-stack-')))),seen=new Set();
+   const subsets=[];for(let mask=1;mask<(1<<patches.length);mask++){const group=patches.filter((_,i)=>mask&(1<<i));if(group.length>=2)subsets.push(group);}
+   for(const group of subsets){
+     const record={ids:group.map(x=>x.id),regions:group.map(x=>x.repair.region),status:'withheld'};stats.attempts.push(record);
+     if(group.some(x=>x.repair.stations.some(id=>!demand.report.stations.some(s=>s.id===id&&s.region===x.repair.region)))){record.reason='Repair station does not belong to its declared region.';continue;}
+     const merged=composeLocalPatches(base.placements,seed.modules,group);
+     if(!merged.ok){record.reason=merged.reason;continue;}
+     const modules=merged.modules,placements=[...base.placements,...modules.flatMap(m=>m.added)];
+     if(modules.length>p.maxModules||placements.length>source.placements.length+p.maxExtraParts){record.reason='Combined module or piece budget exceeded.';continue;}
+     // Record actual conflict evidence for the next support-routing stage.
+     // Verification is still the same full mounted audit, not a permissive
+     // pairwise collision heuristic.
+     let verified,combinedAudit;
+     try{verified=verifyMounted(target,base,{modules,placements},raw=>(combinedAudit=verify(raw)));}catch(e){
+       record.reason='Combined exact joint/clearance audit failed: '+e.message;
+       if(combinedAudit)record.conflictEvidence={issues:combinedAudit.validation.issues,conflicts:combinedAudit.conflicts??[],componentCount:combinedAudit.validation.components.length};
+       continue;
+     }
+     const hullScore=score(verified.review);
+     if(verified.review.outsideHullVoxels!==0||hullScore+1e-7<minimumHull){record.reason='Combined hull threshold failed.';continue;}
+     const key=placements.map(signature).sort().join(';');if(seen.has(key)){record.reason='Duplicate combined geometry.';continue;}seen.add(key);
+     const visual=seedAdvisor.assess(placements),deficit=dualPanelDeficits(parentAdvisor,visual),windows=group.map(x=>{
+       const measure=demand.window(x.repair.stations),a=measure(baseline),b=measure(visual),gain=(u,v)=>Number.isFinite(u)&&Number.isFinite(v)?round(v-u):null;
+       return {patchId:x.id,region:x.repair.region,stations:x.repair.stations,before:a,after:b,sourceGain:gain(a.source,b.source),nominalGain:gain(a.nominal,b.nominal)};
+     });
+     record.windows=windows;record.deficit=deficit;record.hullScore=hullScore;record.parts=placements.length;
+     if(!deficit.valid||windows.some(w=>!Number.isFinite(w.sourceGain)||!Number.isFinite(w.nominalGain)||w.sourceGain<p.minimumLocalGain||w.nominalGain<p.minimumLocalGain)){record.reason='At least one fixed repair region lost its dual local gain.';continue;}
+     record.status='audited-candidate';
+     rows.push({key,modules,placements:verified.placements,hullScore,visual,deficit,windows,group,record});
+   }
+   const candidates=selectPanelFrontier(rows,p.maxDesigns).map(x=>{
+     x.record.status='render-finalist';
+     return {kind:'coordinated-local-repair',placements:x.placements,modules:x.modules,removedModules:source.modules.filter(m=>!x.modules.some(n=>n.id===m.id)).map(m=>m.id),replacementModules:x.modules.filter(m=>!source.modules.some(n=>n.id===m.id)).map(m=>m.id),hullScore:x.hullScore,predictedIoUPercent:x.visual.summary.weightedIoUPercent,predictedFeatureIoUPercent:seedAdvisor.featureScore(x.visual),deficit:x.deficit,repairs:x.group.map(q=>({patchId:q.id,...q.repair})),windows:x.windows,physicalFitCertified:false};
+   });
+   return {candidates,stats,policy:p,physicalFitCertified:false};
+ }
  function verifyMounted(target,base,c,verify){
    const {all,modules,graph,expected}=verifyModules(base,c),a=verify(all);
    if(!a.ok||!exact(a.validation,expected))throw Error('Mounted body failed its exact attachment and clearance audit.');
@@ -996,5 +1059,5 @@
    }
    return out;
  }
- return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });

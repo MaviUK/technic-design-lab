@@ -191,6 +191,7 @@ function run(input,out,sourceDir=null){
   if(sourceReport.comparison?.improved){parent=sourceDesigns.find(d=>d.id===sourceReport.comparison.preferredId);incumbent=sourceResults.find(r=>r.id===parent.id);}
   const localRows=[...planned.designs,...panelDesigns,...sourceDesigns].map(d=>({d,r:[...supportResults,...panelResults,...sourceResults].find(r=>r.id===d.id)})).filter(x=>x.r?.actual.valid&&x.r?.nominal.valid).sort((a,b)=>b.r.actual.weightedIoUPercent-a.r.actual.weightedIoUPercent||a.d.id.localeCompare(b.d.id)),
    seedRow=localRows[0],localReport={schema:'technic-cad-local-support-correction-v1',parentId:parent.id,seedId:seedRow?.d.id??null,initialIoUPercent:incumbent.actual.weightedIoUPercent,finalIoUPercent:incumbent.actual.weightedIoUPercent,physicalFitCertified:false};
+  let coordinatedReport={schema:'technic-cad-coordinated-local-repair-v1',parentId:parent.id,seedId:seedRow?.d.id??null,initialIoUPercent:incumbent.actual.weightedIoUPercent,finalIoUPercent:incumbent.actual.weightedIoUPercent,physicalFitCertified:false};
   if(meshes&&seedRow){
    const LD=require('./cad-local-demand.cjs'),fixedFocus=Features.focus(incumbent.features.actual),pg=Source.guide(ref,parent,meshes,features,fixedFocus),sg=Source.guide(ref,seedRow.d,meshes,features,fixedFocus),
     trial=ME.cadLocalRepair(study,id,parent,seedRow.d,pg,sg,part=>!!require('../cad-native-parts').parts[part]),prepared=F.unpack(ref),demand=sg.localDemand(target,pg.assess(parent.placements),sg.assess(seedRow.d.placements));
@@ -211,9 +212,38 @@ function run(input,out,sourceDir=null){
      return {id:d.id,stations:d.localRepair.stations,before:a,after:b,sourceGain:gain(a.source,b.source),nominalGain:gain(a.nominal,b.nominal),basis:'verified-leocad-local-mask-and-nominal'};
    }),choice=LD.selectLocal(globalChoice,measurements,trial.policy.minimumLocalGain),best=choice.improved?verified.find(r=>r.id===choice.preferredId):incumbent;
    localReport.search=trial.stats;localReport.comparison=choice;localReport.finalIoUPercent=best.actual.weightedIoUPercent;assert(localReport.finalIoUPercent>=localReport.initialIoUPercent);
+   // Compose independently rendered, valid local patches from the SAME
+   // diagnostic seed. Even if a single repair won, keep the original windows
+   // and test the combined assembly against the newly accepted incumbent.
+   const coordParent=choice.improved?trial.designs.find(d=>d.id===choice.preferredId):parent,coordIncumbent=best,
+    coordFocus=Features.focus(coordIncumbent.features.actual),cp=Source.guide(ref,coordParent,meshes,features,coordFocus),cs=Source.guide(ref,seedRow.d,meshes,features,coordFocus),
+    patches=trial.designs.filter((d,i)=>verified[i].actual.valid&&verified[i].nominal.valid),
+    coordinated=ME.cadCoordinatedRepair(study,id,coordParent,seedRow.d,patches,cp,cs,demand,part=>!!require('../cad-native-parts').parts[part]);
+   assert(coordinated.designs.length<=coordinated.policy.maxDesigns);
+   for(const d of coordinated.designs){
+    assert(B.audit(d.placements).complete&&d.hullScore+1e-7>=coordParent.hullScore&&d.coordinatedRepairs.length>=2);
+    const removed=new Set(d.coordinatedRepairs.flatMap(r=>r.removed)),retained=seedRow.d.bodyModules.filter(m=>!removed.has(m.id));
+    assert.deepEqual(d.bodyModules.slice(0,retained.length),retained);
+   }
+   const independent=coordinated.designs.map(d=>render(d,features)),globalCombined=F.chooseFeatureRevision(ref,designs[0],coordParent,coordIncumbent,coordinated.designs,independent,features),
+    combinedMeasurements=coordinated.designs.map(d=>{
+      const v=actualVisual(d),windows=d.coordinatedRepairs.map(r=>{
+        const measure=demand.window(r.stations),a=measure(baseline),b=measure(v),gain=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)?Math.round((y-x)*1e4)/1e4:null;
+        return {patchId:r.patchId,region:r.region,stations:r.stations,before:a,after:b,sourceGain:gain(a.source,b.source),nominalGain:gain(a.nominal,b.nominal)};
+      });
+      return {id:d.id,windows,basis:'verified-leocad-local-mask-and-nominal'};
+    }),combinedChoice=LD.selectCoordinated(globalCombined,coordinated.designs,combinedMeasurements,coordinated.policy.minimumLocalGain),combinedBest=combinedChoice.improved?independent.find(r=>r.id===combinedChoice.preferredId):coordIncumbent;
+   coordinatedReport={...coordinatedReport,parentId:coordParent.id,initialIoUPercent:coordIncumbent.actual.weightedIoUPercent,finalIoUPercent:combinedBest.actual.weightedIoUPercent,search:coordinated.stats,comparison:combinedChoice};
+   if(patches.length<2)coordinatedReport.reason='Fewer than two independently rendered valid seed-relative patches.';
+   assert(coordinatedReport.finalIoUPercent>=coordinatedReport.initialIoUPercent);
+
   }else localReport.reason=meshes?'No independently rendered local seed.':'Pinned source bundles not supplied.';
   fs.writeFileSync(path.join(dest,'local-correction.json'),JSON.stringify(localReport,null,2)+'\n');
   console.log(JSON.stringify({type,phase:'local-correction',seedId:localReport.seedId,preferredId:localReport.comparison?.preferredId??parent.id,improved:localReport.comparison?.improved??false,initialIoUPercent:localReport.initialIoUPercent,finalIoUPercent:localReport.finalIoUPercent,proposals:localReport.search?.proposals??0,branches:localReport.search?.branches.map(b=>({region:b.region,root:b.root,removed:b.removed,supportSteps:b.supportSteps.length,panelSteps:b.panelSteps.length,reason:b.reason})),candidates:localReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,localGain:c.localEvidence,status:c.status,reason:c.reason})),reason:localReport.reason}));
+
+  if(!coordinatedReport.search)coordinatedReport.reason=localReport.reason;
+  fs.writeFileSync(path.join(dest,'coordinated-repair.json'),JSON.stringify(coordinatedReport,null,2)+'\n');
+  console.log(JSON.stringify({type,phase:'coordinated-repair',parentId:coordinatedReport.parentId,seedId:coordinatedReport.seedId,preferredId:coordinatedReport.comparison?.preferredId??coordinatedReport.parentId,improved:coordinatedReport.comparison?.improved??false,initialIoUPercent:coordinatedReport.initialIoUPercent,finalIoUPercent:coordinatedReport.finalIoUPercent,attempts:coordinatedReport.search?.attempts,candidates:coordinatedReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,regions:c.coordinatedEvidence,status:c.status,reason:c.reason})),reason:coordinatedReport.reason}));
 
  }
 }
