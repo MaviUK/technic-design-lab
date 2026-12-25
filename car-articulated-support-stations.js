@@ -41,20 +41,25 @@
  }
  function constraints(config){return {family:'universal-3l',inner:q=>inner(q,config),outer:q=>outer(q,config),middle};}
  const configs=[];for(const innerBearing of ['6632','32523'])for(const outerBearing of ['6632','32523'])for(const innerPhaseLdu of policy.independentGridPhasesLdu)for(const outerPhaseLdu of policy.independentGridPhasesLdu)for(const innerCollars of [true,false])configs.push({id:[innerBearing,outerBearing,innerPhaseLdu,outerPhaseLdu,innerCollars?'two-inner-collars':'bearings-only-inboard'].join('/'),innerBearing,outerBearing,innerPhaseLdu,outerPhaseLdu,innerCollars});
+ function evaluateLayout(options,config){
+   if(!config||!bearing(config.innerBearing)||!bearing(config.outerBearing)||!policy.independentGridPhasesLdu.includes(config.innerPhaseLdu)||!policy.independentGridPhasesLdu.includes(config.outerPhaseLdu)||typeof config.innerCollars!=='boolean')throw Error('Unsupported station layout.');
+   const report=A.assess(options,constraints(config)),f=report.families[0];if(!f)return {config,pairedPartCombinations:0,selected:null};
+   return {config,pairedPartCombinations:f.pairedPartCombinations,negative:f.negative,positive:f.positive,selected:f.selected};
+ }
  const cache=new Map(),copy=x=>JSON.parse(JSON.stringify(x));
  function assess(options={}){
    const k=[options.wheelDiameterMm,options.trackStuds,options.verticalTravelEachWayStuds??A.policy.defaultVerticalTravelEachWayStuds].join(':');if(cache.has(k))return copy(cache.get(k));
    const base=A.assess(options),rows=[];
    if(base.families.find(q=>q.family==='universal-3l')?.selected)for(const c of configs){
-     const report=A.assess(options,constraints(c)),f=report.families[0];rows.push({config:c,pairedPartCombinations:f.pairedPartCombinations,negative:f.negative,positive:f.positive,selected:f.selected});
+     rows.push(evaluateLayout(options,c));
    }
    const feasible=rows.filter(q=>q.selected).sort((a,b)=>Number(b.config.innerCollars)-Number(a.config.innerCollars)||b.selected.marginLdu-a.selected.marginLdu||b.selected.maximumBendDeg-a.selected.maximumBendDeg||a.config.id.localeCompare(b.config.id)),
     out={schema,scope,policy,status:feasible.length?'axial-station-options-only':'withheld',wheelDiameterMm:base.wheelDiameterMm,trackStuds:base.trackStuds,verticalTravelEachWayStuds:base.verticalTravelEachWayStuds,configurationsTested:rows.length,configurationsWithRoute:feasible.length,configurationsWithTwoInboardCollars:feasible.filter(q=>q.config.innerCollars).length,selected:feasible[0]??null,alternatives:feasible.slice(0,policy.maximumReportedLayouts),layoutCounts:rows.map(({config,pairedPartCombinations,negative,positive})=>({id:config.id,pairedPartCombinations,negative,positive})),shaftRotationAccepted:false,retentionAccepted:false,structuralMountAccepted:false,physicalFitCertified:false,vehicleInstalled:false};
    cache.set(k,out);return copy(out);
  }
- function diagnostic(options,pose='neutral'){
-   const a=assess(options),q=a.selected;if(!q)throw Error('No paired source axial support station option.');
-   const d=A.routeDiagnostic({...options,familyId:'universal-3l',pose},constraints(q.config)),records=d.records.slice(),h=pose==='bump'?20*a.verticalTravelEachWayStuds:0;
+ function diagnostic(options,pose='neutral',config=null){
+   const a=config?{...options,verticalTravelEachWayStuds:options.verticalTravelEachWayStuds??A.policy.defaultVerticalTravelEachWayStuds,selected:evaluateLayout(options,config)}:assess(options),q=a.selected;if(!q?.selected)throw Error('No paired source axial support station option.');
+   const d=A.routeDiagnostic({...options,familyId:'universal-3l',pose},constraints(q.config)),records=d.records.slice(),h=pose==='bump'?20*a.verticalTravelEachWayStuds:pose==='droop'?-20*a.verticalTravelEachWayStuds:0;
    for(const [name,sign] of [['negative',-1],['positive',1]])for(const [end,shift,s] of [['inner',0,q.selected[name].inner.support],['outer',h,q.selected[name].outer.support]]){
      const b=bearing(s.bearing),n=N.parts[b.id],matrix=n.matrix;
      // Source transform gives beam along longitudinal X with round bore at
@@ -65,5 +70,5 @@
    const ldr=['0 Technic Design Lab - UNMOUNTED ARTICULATED SHAFT BEARING AND COLLAR STATIONS - '+pose.toUpperCase(),'0 NOT FOR ASSEMBLY OR PURCHASE. Source radial gap and axial retention, attachment, differential running motion and suspension remain unverified.','0 '+scope,'0 Individual official LDraw source components, CC BY 4.0.',...records.flatMap(p=>['0 !TECHNIC_DIAGNOSTIC_ID '+p.id,'1 '+[p.colour,...p.position,...p.matrix,p.modelId+'.dat'].join(' ')])].join('\n')+'\n';
    return {schema,records,ldr,pose,family:'universal-3l',report:a,physicalFitCertified:false,shaftRotationAccepted:false,vehicleInstalled:false};
  }
- return Object.freeze({schema,policy,scope,keyInsertion,assess,diagnostic});
+ return Object.freeze({schema,policy,scope,keyInsertion,assess,evaluateLayout,diagnostic});
 });

@@ -90,12 +90,12 @@
    return {records,ldr,which,diagnosticOnly:true,physicalFitCertified:false,sourceMotionAccepted:false};
  }
  function routeDiagnostic({wheelDiameterMm,trackStuds,verticalTravelEachWayStuds=policy.defaultVerticalTravelEachWayStuds,familyId,pose='neutral'}={},constraints=null){
-   if(!['neutral','bump'].includes(pose))throw Error('Choose neutral or bump geometry.');
+   if(!['neutral','bump','droop'].includes(pose))throw Error('Choose neutral, bump or droop geometry.');
    const report=assess({wheelDiameterMm,trackStuds,verticalTravelEachWayStuds},constraints),row=report.families.find(q=>q.family===familyId);
    if(!row?.selected)throw Error('No matching paired geometry route.');
    const f=families.find(q=>q.id===familyId),reach=P.socketProfiles[f.socket].mouthLdu,caseOffset=R.search().selected.proof.nominalCaseOffsetLdu,
      records=D.records.map(({boundsLdu,...p})=>({...copy(p),id:'differential-'+p.id,position:p.position.map((n,i)=>n+(i===2?caseOffset:0)),colour:p.id.includes('side')?'4':p.id.startsWith('planet')?'14':'72'})),
-     h=pose==='bump'?20*verticalTravelEachWayStuds:0,c=10*trackStuds,sourcePhase=P.families[familyId].selectedOffsetDeg,
+     h=pose==='bump'?20*verticalTravelEachWayStuds:pose==='droop'?-20*verticalTravelEachWayStuds:0,c=10*trackStuds,sourcePhase=P.families[familyId].selectedOffsetDeg,
      add=(a,b)=>a.map((v,i)=>v+b[i]),scale=(a,s)=>a.map(v=>s*v),rec=(prefix,r,m,origin)=>({id:prefix+'-'+r.id,modelId:r.modelId,position:add(origin,K.mv(m,r.position)).map(rnd),matrix:K.mm(m,r.matrix).map(rnd),colour:r.id==='cross'?'14':r.id==='female'||r.id.includes('input')?'71':'4'}),
      rnd=x=>Math.round(x*1e8)/1e8||0;
    for(const [name,sign] of [['negative',-1],['positive',1]]){
