@@ -117,7 +117,59 @@ function prepare(prepared,plan){
   });
   return {schema:'technic-support-demand-v1',specHash,regions,stations:regions.flatMap(r=>r.stations),physicalFitCertified:false};
  }
- return {specHash,landmarks:lm,manifest,assess,supportDemand,policy,scope};
+ // Fixed feature-specific compensation measurements. Select repair targets
+ // from independent seed/incumbent masks, not from any proposed new design.
+ function compensation(target,before,seed){
+  if(target.frontEnd!==frontEnd||!['lengthStuds','widthStuds','heightStuds'].every(k=>target.dimensions[k]===prepared.target.dimensions[k]))throw Error('Compensation target changed.');
+  const allowed=['bonnet-outline','deck-outline','roof-outline','windscreen-rise','rear-window-rise','front-plan-taper','rear-plan-taper'];
+  const regions=entries.filter(e=>allowed.includes(e.id)&&e.masks.length).map(e=>({id:e.id,masks:e.masks}));
+  const top=available.get('overhead');if(top)regions.push({id:'overhead',masks:[{i:top.i,view:'overhead',indices:Array.from({length:W*H},(_,i)=>i),reference:top.reg.mask,target:top.reg.mask.reduce((a,b)=>a+b,0)}]});
+  const valid=x=>Array.isArray(x)&&x.length===prepared.frames.length&&x.every(r=>r?.mask instanceof Uint8Array&&r.mask.length===W*H&&typeof r.clipped==='boolean');
+  for(const v of [before,seed])if(!valid(v.sourceMasks)||!valid(v.nominalMasks))throw Error('Invalid compensation camera family.');
+  function one(masks,r){
+   if(!valid(masks)||r.masks.some(m=>masks[m.i].clipped))return null;
+   let t=0,b=0,o=0;for(const m of r.masks)for(const j of m.indices){const a=m.reference[j],v=masks[m.i].mask[j];t+=a;b+=v;o+=a&&v?1:0;}
+   if(t<policy.minimumPixels)return null;
+   return {iou:round(100*o/(t+b-o)),target:t,missing:t-o,excess:b-o};
+  }
+  function measure(id,v){
+   const r=regions.find(q=>q.id===id);if(!r)throw Error('Unknown compensation target.');
+   const a=one(v.sourceMasks,r),b=one(v.nominalMasks,r);return {source:a?.iou??null,nominal:b?.iou??null};
+  }
+  const list=regions.flatMap(r=>{
+   const p=one(before.sourceMasks,r),pn=one(before.nominalMasks,r),s=one(seed.sourceMasks,r),sn=one(seed.nominalMasks,r);
+   if(!p||!pn||!s||!sn||s.missing+s.excess+sn.missing+sn.excess===0)return [];
+   const loss=Math.max(0,p.iou-s.iou,pn.iou-sn.iou),residual=Math.max((s.missing+s.excess)/s.target,(sn.missing+sn.excess)/sn.target);
+   return [{id:r.id,loss:round(loss),residual:round(residual),incumbent:{source:p.iou,nominal:pn.iou},seed:{source:s.iou,nominal:sn.iou},missing:s.missing,excess:s.excess}];
+  });
+  const rank=list.slice().sort((a,b)=>b.loss-a.loss||b.residual-a.residual||a.id.localeCompare(b.id)),weak=list.slice().sort((a,b)=>b.residual-a.residual||b.loss-a.loss||a.id.localeCompare(b.id)),chosen=[...new Set([rank[0],weak[0],...rank].filter(Boolean))].slice(0,2);
+  // Lift missing pixels to the estimated hull; use fixed exact ROIs rather
+  // than a new rectangular proxy. Mirrored side hypotheses only.
+  const g=target.grid;
+  if(!g||!Array.isArray(g.n)||g.n.some(n=>!Number.isInteger(n)||n<1)||!Array.isArray(g.lo)||g.lo.length!==3||!g.lo.every(Number.isInteger)||!(g.cells instanceof Uint8Array)||g.cells.length!==g.n.reduce((a,b)=>a*b,1)||g.cells.length>2000000)throw Error('Invalid compensation hull.');
+  const [nx,ny,nz]=g.n,at=(x,y,z)=>x>=0&&x<nx&&y>=0&&y<ny&&z>=0&&z<nz&&g.cells[(x*ny+y)*nz+z],dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
+  for(const entry of chosen){
+   const r=regions.find(q=>q.id===entry.id),active=r.masks.map(m=>({...m,roi:new Set(m.indices)})),bins=new Map();
+   for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)for(let z=0;z<nz;z++){
+    if(!at(x,y,z)||at(x-1,y,z)&&at(x+1,y,z)&&at(x,y-1,z)&&at(x,y+1,z)&&at(x,y,z-1)&&at(x,y,z+1))continue;
+    const p=[x+g.lo[0]+.5,y+g.lo[1]+.5,z+g.lo[2]+.5].map(v=>v*.5);
+    if(p[2]<=0||p[1]<.5||p[0]<0||p[0]>L)continue;
+    let strength=0;const views=[];
+    for(const m of active){const f=prepared.frames[m.i],px=Math.floor(f.ox+dot(p,f.u)*f.scale),py=Math.floor(f.oy-dot(p,f.v)*f.scale),j=py*W+px;if(px<0||px>=W||py<0||py>=H||!m.roi.has(j)||!m.reference[j])continue;
+     const a=seed.sourceMasks[m.i].mask[j],b=seed.nominalMasks[m.i].mask[j];if(a&&b)continue;
+     strength+=Number(!a)+Number(!b)+2*Number(!a&&before.sourceMasks[m.i].mask[j])+2*Number(!b&&before.nominalMasks[m.i].mask[j]);views.push(m.view);
+    }
+    if(!strength)continue;const key=p.map(v=>Math.floor(v/2)).join(','),old=bins.get(key);
+    if(!old||strength>old.strength||strength===old.strength&&p[2]>old.position[2])bins.set(key,{position:p,strength,views});
+   }
+   const pending=[...bins.values()],stations=[];
+   while(pending.length&&stations.length<5){const value=q=>q.strength+.2*(stations.length?Math.min(...stations.map(s=>Math.hypot(...s.position.map((v,i)=>v-q.position[i])))):0);pending.sort((a,b)=>value(b)-value(a)||b.position[2]-a.position[2]||a.position[0]-b.position[0]||a.position[1]-b.position[1]);stations.push({...pending.shift(),id:entry.id+'-'+stations.length,feature:entry.id});}
+   entry.stations=stations;
+  }
+  const repairHash=hash(JSON.stringify({specHash,targets:chosen}));
+  return {report:{schema:'technic-feature-compensation-v1',specHash,repairHash,targets:chosen,physicalFitCertified:false},measure};
+ }
+ return {specHash,landmarks:lm,manifest,assess,supportDemand,compensation,policy,scope};
 }
 function focus(summary){
  return summary.regions.filter(r=>r.status==='measured-outline-region'&&r.targetPixels>=policy.minimumPixels).map(r=>({id:r.id,priority:round((r.missingPixels+r.excessPixels)/r.targetPixels),iouPercent:r.iouPercent})).sort((a,b)=>b.priority-a.priority||a.iouPercent-b.iouPercent||a.id.localeCompare(b.id)).slice(0,policy.focusLimit);
@@ -136,4 +188,18 @@ function decision(before,after,ids){
  }
  return {ok:true,gain,reason:null};
 }
-module.exports={prepare,landmarks,focus,focusScore,decision,policy,scope};
+// Independently measured fixed target improvement is additional to the
+// unchanged incumbent global, feature, orthogonal, chassis and hull gates.
+function selectCompensation(choice,designs,measurements,minimum=.25){
+ if(!Number.isFinite(minimum)||minimum<0||designs.length!==choice.candidates.length||measurements.length!==designs.length||new Set(measurements.map(x=>x.id)).size!==designs.length)throw Error('Invalid compensation evidence family.');
+ const candidates=choice.candidates.map(c=>{
+  const d=designs.find(x=>x.id===c.id),m=measurements.find(x=>x.id===c.id);
+  if(!d||!m||m.basis!=='verified-leocad-fixed-feature-and-nominal'||d.seedId!==m.seedId||d.compensation.id!==m.targetId||d.compensation.repairHash!==m.repairHash)throw Error('Mismatched fixed compensation evidence.');
+  const gain=(a,b)=>[a,b].every(x=>Number.isFinite(x)&&x>=0&&x<=100)?round(b-a):null,sourceGain=gain(m.before?.source,m.after?.source),nominalGain=gain(m.before?.nominal,m.after?.nominal),
+   ok=c.status==='external-cad-feature-improved-revision'&&Number.isFinite(sourceGain)&&Number.isFinite(nominalGain)&&sourceGain>=minimum&&nominalGain>=minimum;
+  return {...c,compensationEvidence:{...m,sourceGain,nominalGain},status:ok?'external-cad-feature-compensation-improved-revision':'withheld',reason:ok?null:c.reason||'Fixed target did not improve independently on both geometry bases.'};
+ });
+ const winner=candidates.filter(c=>c.status==='external-cad-feature-compensation-improved-revision').sort((a,b)=>b.featureGain-a.featureGain||b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
+ return {...choice,schema:'technic-cad-feature-compensation-choice-v1',candidates,preferredId:winner?.id??choice.parentId,improved:!!winner,physicalFitCertified:false};
+}
+module.exports={prepare,landmarks,focus,focusScore,decision,selectCompensation,policy,scope};

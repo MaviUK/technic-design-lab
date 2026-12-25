@@ -192,6 +192,7 @@ function run(input,out,sourceDir=null){
   const localRows=[...planned.designs,...panelDesigns,...sourceDesigns].map(d=>({d,r:[...supportResults,...panelResults,...sourceResults].find(r=>r.id===d.id)})).filter(x=>x.r?.actual.valid&&x.r?.nominal.valid).sort((a,b)=>b.r.actual.weightedIoUPercent-a.r.actual.weightedIoUPercent||a.d.id.localeCompare(b.d.id)),
    seedRow=localRows[0],localReport={schema:'technic-cad-local-support-correction-v1',parentId:parent.id,seedId:seedRow?.d.id??null,initialIoUPercent:incumbent.actual.weightedIoUPercent,finalIoUPercent:incumbent.actual.weightedIoUPercent,physicalFitCertified:false};
   let coordinatedReport={schema:'technic-cad-coordinated-local-repair-v1',parentId:parent.id,seedId:seedRow?.d.id??null,initialIoUPercent:incumbent.actual.weightedIoUPercent,finalIoUPercent:incumbent.actual.weightedIoUPercent,physicalFitCertified:false};
+  let compensationParent=parent,compensationIncumbent=incumbent,compensationRows=localRows.slice();
   let replanReport={schema:'technic-cad-conflict-replan-v1',parentId:parent.id,seedId:seedRow?.d.id??null,initialIoUPercent:incumbent.actual.weightedIoUPercent,finalIoUPercent:incumbent.actual.weightedIoUPercent,physicalFitCertified:false};
   if(meshes&&seedRow){
    const LD=require('./cad-local-demand.cjs'),fixedFocus=Features.focus(incumbent.features.actual),pg=Source.guide(ref,parent,meshes,features,fixedFocus),sg=Source.guide(ref,seedRow.d,meshes,features,fixedFocus),
@@ -260,6 +261,10 @@ function run(input,out,sourceDir=null){
    replanReport={...replanReport,parentId:repairParent.id,initialIoUPercent:repairIncumbent.actual.weightedIoUPercent,finalIoUPercent:repairBest.actual.weightedIoUPercent,search:replanned.stats,comparison:repairChoice};
    if(patches.length<2)replanReport.reason='Fewer than two independently rendered valid seed-relative patches.';
    assert(replanReport.finalIoUPercent>=replanReport.initialIoUPercent);
+   compensationParent=repairChoice.improved?replanned.designs.find(d=>d.id===repairChoice.preferredId):repairParent;
+   compensationIncumbent=repairBest;
+   compensationRows.push(...trial.designs.map((d,i)=>({d,r:verified[i]})),...coordinated.designs.map((d,i)=>({d,r:independent[i]})),...replanned.designs.map((d,i)=>({d,r:repairedEvidence[i]})));
+
 
 
   }else localReport.reason=meshes?'No independently rendered local seed.':'Pinned source bundles not supplied.';
@@ -273,6 +278,45 @@ function run(input,out,sourceDir=null){
   if(!replanReport.search)replanReport.reason=localReport.reason;
   fs.writeFileSync(path.join(dest,'conflict-replan.json'),JSON.stringify(replanReport,null,2)+'\n');
   console.log(JSON.stringify({type,phase:'conflict-replan',parentId:replanReport.parentId,seedId:replanReport.seedId,preferredId:replanReport.comparison?.preferredId??replanReport.parentId,improved:replanReport.comparison?.improved??false,initialIoUPercent:replanReport.initialIoUPercent,finalIoUPercent:replanReport.finalIoUPercent,search:replanReport.search?{proposals:replanReport.search.proposals,sourceTrials:replanReport.search.sourceTrials,fullAudits:replanReport.search.fullAudits,groups:replanReport.search.groups}:null,candidates:replanReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,regions:c.coordinatedEvidence,status:c.status,reason:c.reason})),reason:replanReport.reason}));
+
+  // Eleventh stage does not require a qualifying local patch or combined
+  // design. Both the independently accepted incumbent and a valid,
+  // stronger diagnostic candidate can seed direct feature repair.
+  const compensationReport={schema:'technic-cad-feature-compensation-report-v1',parentId:compensationParent.id,initialIoUPercent:compensationIncumbent.actual.weightedIoUPercent,finalIoUPercent:compensationIncumbent.actual.weightedIoUPercent,physicalFitCertified:false,seeds:[]};
+  if(meshes){
+   const prepared=F.unpack(ref),actualVisual=d=>{
+    const mesh=F.loadVerified(d,path.join(dest,d.id)),nominal=N.geometry({placements:d.placements,ground:d.ground});
+    return {sourceMasks:prepared.frames.map(f=>F.project(mesh,f)),nominalMasks:prepared.frames.map(f=>N.raster(nominal,f,true))};
+   },key=d=>d.placements.map(p=>[p.part,p.position,p.axis,p.along].join('/')).sort().join(';'),
+    byScore=compensationRows.filter(x=>x.r?.actual.valid&&x.r?.nominal.valid&&x.d.id!==compensationParent.id&&key(x.d)!==key(compensationParent)).sort((a,b)=>b.r.actual.weightedIoUPercent-a.r.actual.weightedIoUPercent||a.d.id.localeCompare(b.d.id)),
+    seeds=[{d:compensationParent,r:compensationIncumbent},...byScore.slice(0,1)],fixedFocus=Features.focus(compensationIncumbent.features.actual),
+    incumbentVisual=actualVisual(compensationParent),pg=Source.guide(ref,compensationParent,meshes,features,fixedFocus),plans=new Map(),lanes=[];
+   for(const [i,row] of seeds.entries()){
+    const sv=actualVisual(row.d),focusPlan=features.compensation(target,incumbentVisual,sv),guide=Source.guide(ref,row.d,meshes,features,fixedFocus);
+    const trial=ME.cadFeatureCompensation(study,id,compensationParent,row.d,pg,guide,focusPlan,i,part=>!!require('../cad-native-parts').parts[part]);
+    assert(trial.designs.length<=trial.policy.maxDesigns);
+    for(const d of trial.designs){
+     assert(B.audit(d.placements).complete&&d.hullScore+1e-7>=compensationParent.hullScore&&d.moduleCount<=trial.policy.maxModules&&d.seedId===row.d.id&&d.compensation.repairHash===focusPlan.report.repairHash);
+     for(const id of d.compensation.retained)assert.deepEqual(d.bodyModules.find(m=>m.id===id),row.d.bodyModules.find(m=>m.id===id));
+    }
+    plans.set(row.d.id,{focusPlan,sv});lanes.push(trial.designs);
+    compensationReport.seeds.push({id:row.d.id,actual:row.r.actual.weightedIoUPercent,plan:focusPlan.report,search:trial.stats,candidateIds:trial.designs.map(d=>d.id)});
+   }
+   const safe=(a,b)=>a.predictedDeficits.worst-b.predictedDeficits.worst||a.predictedDeficits.total-b.predictedDeficits.total||b.predictedIoUPercent-a.predictedIoUPercent||a.id.localeCompare(b.id),
+    short=[],seen=new Set([key(compensationParent)]);
+   // Preserve a render slot for each seed lane, then compete the remaining
+   // candidates against the common incumbent. No duplicate physical pose.
+   for(const list of [...lanes,lanes.flat()])for(const d of list.slice().sort(safe)){if(seen.has(key(d)))continue;short.push(d);seen.add(key(d));break;}
+   const finalists=short.slice(0,3),evidence=finalists.map(d=>render(d,features)),choice=F.chooseFeatureRevision(ref,designs[0],compensationParent,compensationIncumbent,finalists,evidence,features),measurements=finalists.map(d=>{
+    const {focusPlan,sv}=plans.get(d.seedId),targetId=d.compensation.id;
+    return {id:d.id,seedId:d.seedId,targetId,repairHash:focusPlan.report.repairHash,before:focusPlan.measure(targetId,sv),after:focusPlan.measure(targetId,actualVisual(d)),basis:'verified-leocad-fixed-feature-and-nominal'};
+   }),selected=Features.selectCompensation(choice,finalists,measurements),best=selected.improved?evidence.find(r=>r.id===selected.preferredId):compensationIncumbent;
+   compensationReport.comparison=selected;compensationReport.finalIoUPercent=best.actual.weightedIoUPercent;
+   assert(compensationReport.finalIoUPercent>=compensationReport.initialIoUPercent);
+  }else compensationReport.reason='Pinned source bundles not supplied.';
+  fs.writeFileSync(path.join(dest,'feature-compensation.json'),JSON.stringify(compensationReport,null,2)+'\n');
+  console.log(JSON.stringify({type,phase:'feature-compensation',parentId:compensationReport.parentId,seeds:compensationReport.seeds.map(s=>({id:s.id,actual:s.actual,targets:s.plan.targets.map(t=>({id:t.id,loss:t.loss,residual:t.residual,stations:t.stations.length})),search:{proposals:s.search.proposals,fullAudits:s.search.fullAudits,sourceTrials:s.search.sourceTrials,targets:s.search.targets},candidates:s.candidateIds})),preferredId:compensationReport.comparison?.preferredId??compensationReport.parentId,improved:compensationReport.comparison?.improved??false,initialIoUPercent:compensationReport.initialIoUPercent,finalIoUPercent:compensationReport.finalIoUPercent,candidates:compensationReport.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,target:c.compensationEvidence,status:c.status,reason:c.reason})),reason:compensationReport.reason}));
+
 
  }
 }

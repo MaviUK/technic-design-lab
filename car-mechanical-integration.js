@@ -311,10 +311,23 @@
    const planned=Body.replanMountedConflicts(ctx.target,ctx.reserved,ctx.base,ctx.verify,source,diagnostic,patches,parentAdvisor,seedAdvisor,demand,canUse);
    return {designs:planned.candidates.map((q,i)=>({id:'revision-10-'+i,parentId:parent.id,seedId:seed.id,revisionKind:q.kind,removedModules:q.removedModules,replacementModules:q.replacementModules,frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),bodyPartIds:[...new Set(q.modules.map(m=>m.partId))].sort(),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,predictedFeatureIoUPercent:q.predictedFeatureIoUPercent,predictedDeficits:q.deficit,coordinatedRepairs:q.repairs,predictedWindows:q.windows,replan:q.replan,physicalFitCertified:false})),stats:planned.stats,policy:planned.policy};
  }
+ function cadFeatureCompensation(study,id,parent,seed,parentAdvisor,seedAdvisor,focusPlan,seedIndex,canUse){
+   exportStudy(study,id);
+   if(![0,1].includes(seedIndex))throw Error('Invalid feature compensation seed lane.');
+   const c=study.candidates.find(c=>c.id===id),fresh=attempt(study.study,study.plan,c.pkg,c.config),ctx=mountedBodyContext(study.study,c.pkg,fresh.report);
+   const [source,diagnostic]=[parent,seed].map(d=>{
+     if(d.frontEnd!==ctx.target.frontEnd||d.ground!==0||!Array.isArray(d.bodyModules)||d.bodyModules.length!==d.moduleCount||d.physicalFitCertified!==false)throw Error('Invalid feature compensation CAD input.');
+     const v=Body.verifyMounted(ctx.target,ctx.base,{placements:d.placements,modules:d.bodyModules},ctx.verify);
+     if(Body.hullScore(v.review)!==d.hullScore||v.review.outsideHullVoxels!==0)throw Error('Feature compensation CAD hull changed.');
+     return {id:d.id,placements:v.placements,modules:d.bodyModules};
+   });
+   const planned=Body.compensateMountedFeatures(ctx.target,ctx.reserved,ctx.base,ctx.verify,source,diagnostic,parentAdvisor,seedAdvisor,focusPlan,canUse);
+   return {designs:planned.candidates.map((q,i)=>({id:'revision-11-'+seedIndex+'-'+i,parentId:parent.id,seedId:seed.id,revisionKind:q.kind,frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),bodyPartIds:[...new Set(q.modules.map(m=>m.partId))].sort(),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,predictedFeatureIoUPercent:q.predictedFeatureIoUPercent,predictedDeficits:q.deficit,compensation:q.compensation,physicalFitCertified:false})),stats:planned.stats,policy:planned.policy};
+ }
  function alternateMounted(mechanical,source,config){
    if(!source?.mountedPlacements?.length||!matchingPackage(mechanical.study,mechanical.plan,source.pkg)||!mechanical.study.summary.depthEvidenceAdequate||!source.pkg.complete)return null;
    const result=attempt(mechanical.study,mechanical.plan,source.pkg,config);if(!result?.report.ok)return null;
    const r=result.report;return {...source,config:clone(config),mountedPlacements:r.placements,placements:r.placements,body:null,summary:{...source.summary,config:clone(config),mounts:r.mounts,consumedBays:r.consumedBays,reallocatedBays:r.reallocatedBays,parts:r.placements.length}};
  }
- return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,cadPanelSearch,cadLocalRepair,cadCoordinatedRepair,cadConflictReplan,makeWheelStack:wheelStack,alternateMounted,policy,scope});
+ return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,cadPanelSearch,cadLocalRepair,cadCoordinatedRepair,cadConflictReplan,cadFeatureCompensation,makeWheelStack:wheelStack,alternateMounted,policy,scope});
 });

@@ -1180,6 +1180,108 @@
    });
    stats.sourceRasterCache=seedAdvisor.cacheStats();return {candidates,stats,policy:p,physicalFitCertified:false};
  }
+ // Direct feature compensation has no dependency on a qualifying local
+ // patch family; accepted and independently rendered diagnostic seeds compete.
+ const featureCompensationPolicy=Object.freeze({maxTargets:2,maxCuts:5,maxRemoved:3,maxModules:16,maxExtraParts:28,maxDesigns:3,steps:2,width:2,proposalsPerStep:480,shortlist:18,auditLimit:4,radius:8,minimumGain:.25});
+ function featureCompensationQuality(deficit,before,after,minimum=featureCompensationPolicy.minimumGain){
+   const gain=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?round(b-a):null,gains={sourceGain:gain(before?.source,after?.source),nominalGain:gain(before?.nominal,after?.nominal)};
+   return {...replanQuality(deficit,[gains],minimum),...gains};
+ }
+ function compensateMountedFeatures(target,pkg,base,verify,source,seed,parentAdvisor,seedAdvisor,focusPlan,canUse){
+   const p=featureCompensationPolicy,stats={schema:'technic-feature-compensation-search-v1',proposals:0,screenRejected:0,fullAudits:0,sourceTrials:0,targets:[],physicalFitCertified:false},rows=[],seen=new Set();
+   if(parentAdvisor.geometryMode!=='source-triangle-union-v1'||seedAdvisor.geometryMode!==parentAdvisor.geometryMode||parentAdvisor.referenceHash!==seedAdvisor.referenceHash||JSON.stringify(parentAdvisor.focus)!==JSON.stringify(seedAdvisor.focus)||focusPlan.report.targets.length>p.maxTargets)throw Error('Invalid feature compensation guidance.');
+   for(const d of [source,seed])if(verifyMounted(target,base,d,verify).review.outsideHullVoxels!==0||!d.placements.every(q=>canUse(q.part)))throw Error('Unmapped or outside-hull feature compensation input.');
+   cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
+   const templates=new Map([...cachedCadTemplates,...cachedOffsetTemplates]),panels=panelTemplates(templates,canUse),panelIds=new Set([...panels.values()].flat().map(t=>t.part)),supportIds=new Set(I.find('body-support').concat(I.find('cad-body-support')).filter(e=>['beam','frame','connector'].includes(e.kind)).map(e=>e.id)),
+    isSkin=m=>m.added.some(q=>panelIds.has(q.part))&&m.added.every(q=>q.part==='2780'||panelIds.has(q.part)),isSupport=m=>m.added.some(q=>supportIds.has(q.part))&&m.added.every(q=>q.part==='2780'||supportIds.has(q.part)),
+    sample=sampler(target,pkg),clear=screening(target,pkg),legal=ids=>id=>canUse(id)&&(id==='2780'||ids.has(id)),
+    skinPool=proposer(target,sample,clear,stats,{prefix:'body-feature-comp-skin-',maxProposals:p.proposalsPerStep,canUse:legal(panelIds),templates:panels,mixedTopology:true,panelOnly:true}),
+    supportPool=proposer(target,sample,clear,stats,{prefix:'body-feature-comp-support-',maxProposals:p.proposalsPerStep,canUse:legal(supportIds),templates,mixedTopology:true}),
+    seedVisual=seedAdvisor.assess(seed.placements),graph=dependencies(seed.modules,base.placements),partsLimit=Math.min(500,source.placements.length+p.maxExtraParts),
+    minimumHull=score(metric(target,source.placements.filter(q=>!q.id.startsWith('wheel-stack-')))),fingerprint=placements=>placements.map(signature).sort().join(';'),existing=new Set([source,seed].map(d=>fingerprint(d.placements)));
+   function checked(modules){
+     stats.fullAudits++;const placements=[...base.placements,...modules.flatMap(m=>m.added)];
+     if(modules.length>p.maxModules||placements.length>partsLimit)return null;
+     try{const audit=verify(placements);if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))return null;
+       const v=verifyMounted(target,base,{placements,modules},()=>audit);if(v.review.outsideHullVoxels!==0)return null;
+       const placed=v.placements.map(C.place);return {modules,placements:v.placements,audit,placed,coverage:sample.samples(placed),hullScore:score(v.review),key:fingerprint(v.placements)};
+     }catch{return null;}
+   }
+   for(const region of focusPlan.report.targets){
+     const log={id:region.id,loss:region.loss,residual:region.residual,cuts:[],steps:[],finalists:0};stats.targets.push(log);
+     const measure=v=>focusPlan.measure(region.id,v),baseline=measure(seedVisual),stations=supportStations({schema:'technic-support-demand-v1',stations:region.stations},pkg).filter(s=>!s.blocked),dist=point=>stations.length?Math.min(...stations.map(s=>Math.hypot(point[0]-s.position[0],point[1]-s.position[1],Math.abs(point[2])-s.position[2]))):0,
+      bias=point=>stations.length?Math.max(0,1-dist(point)/p.radius):0;
+     log.baseline=baseline;log.stations=stations;
+     function evaluate(visual,key){
+       const deficit=dualPanelDeficits(parentAdvisor,visual),targetScore=measure(visual),quality=featureCompensationQuality(deficit,baseline,targetScore,p.minimumGain);
+       return {visual,deficit,targetScore,quality,key};
+     }
+     function state(c,visual=null,removed=[],retained=null,replacements=[]){
+       if(!c)return null;return {...c,...evaluate(visual??seedAdvisor.assess(c.placements),c.key),removed,retained:retained??c.modules.map(m=>m.id),replacements};
+     }
+     const safe=(a,b)=>compareReplan(a,b)||Math.min(b.quality.sourceGain,b.quality.nominalGain)-Math.min(a.quality.sourceGain,a.quality.nominalGain),
+       local=(a,b)=>Math.min(b.quality.sourceGain,b.quality.nominalGain)-Math.min(a.quality.sourceGain,a.quality.nominalGain)||safe(a,b);
+     function frontier(entries,width){
+       const valid=entries.filter(x=>x.quality.valid),out=[],keys=new Set();
+       for(const order of [safe,local])for(const x of valid.slice().sort(order)){if(keys.has(x.key))continue;keys.add(x.key);out.push(x);break;}
+       for(const x of valid.slice().sort(safe)){if(out.length>=width)break;if(!keys.has(x.key)){out.push(x);keys.add(x.key);}}
+       return out.slice(0,width);
+     }
+     function consider(x){
+       if(!x?.quality.valid||x.quality.sourceGain<p.minimumGain||x.quality.nominalGain<p.minimumGain||x.hullScore+1e-7<minimumHull||existing.has(x.key)||seen.has(x.key))return;
+       const retained=seed.modules.filter(m=>x.retained.includes(m.id));if(retained.some(m=>JSON.stringify(x.modules.find(q=>q.id===m.id))!==JSON.stringify(m)))throw Error('Feature compensation changed retained geometry.');
+       seen.add(x.key);log.finalists++;rows.push({...x,targetId:region.id,region,log});
+     }
+     // Ablate complete closures, favor those that recover measured pixels
+     // or are close to missing projected surface opportunities.
+     const cuts=seed.modules.map(m=>({root:m.id,removed:descendantClosure(graph,m.id),distance:Math.min(...m.added.map(q=>dist(q.position))),skin:isSkin(m)})).filter(c=>c.removed.length<=p.maxRemoved);
+     const near=cuts.slice().sort((a,b)=>a.distance-b.distance||Number(b.skin)-Number(a.skin)||a.removed.length-b.removed.length||a.root.localeCompare(b.root));
+     const initial=[],original=state(checked(seed.modules),seedVisual);if(original)initial.push(original);
+     const nominated=near.slice(0,p.maxCuts);
+     // Also assess a spatially distinct skin cut; abundance of nearby support
+     // roots should not prevent removal of a panel creating target excess.
+     if(stations.length&&!nominated.some(c=>c.skin)){const skin=near.find(c=>c.skin);if(skin)nominated[nominated.length-1]=skin;}
+     for(const cut of nominated){
+       const retained=seed.modules.filter(m=>!cut.removed.includes(m.id)),x=state(checked(retained),null,cut.removed,retained.map(m=>m.id));
+       log.cuts.push({...cut,quality:x?.quality??null});if(x?.quality.valid){initial.push(x);consider(x);}
+     }
+     let beam=frontier(initial,p.width);
+     if(!beam.length){log.reason='No audited feature compensation seed.';continue;}
+     for(let step=0;step<p.steps;step++){
+       const children=[];
+       for(const current of beam){
+         if(current.modules.length>=p.maxModules||current.placements.length>=partsLimit)continue;
+         const avoid=new Set(seed.modules.filter(m=>current.removed.includes(m.id)).map(m=>m.added.map(signature).sort().join(';'))),options=[];
+         function proposal(m,origin){
+           if(current.placements.length+m.added.length>partsLimit||current.modules.some(q=>q.id===m.id))return;
+           const v=seedAdvisor.addition(current.visual,m.added),x=evaluate(v,m.added.map(signature).sort().join(';'));stats.sourceTrials++;
+           if(x.quality.valid)options.push({...x,m,origin});
+         }
+         // Transplant only intact original incumbent modules, and only if
+         // exact host dependencies and clearance survive in the new assembly.
+         const ownerIds=new Set(current.placements.map(q=>q.id)),index=spatial(current.placed.flatMap(I.cells)),currentIds=new Set(current.modules.map(m=>m.id));
+         for(const m of source.modules.filter(m=>!currentIds.has(m.id)&&(!stations.length||m.added.some(q=>bias(q.position)>0)))){
+           const localIds=new Set(m.added.map(q=>q.id));if(m.added.some(q=>ownerIds.has(q.id))||m.expected.some(e=>!ownerIds.has(e.host)&&!localIds.has(e.host))||!candidateGeometry(m,index,clear))continue;
+           proposal(m,'incumbent-module');
+         }
+         if(stations.length)for(const pool of [skinPool,...(step===0?[supportPool]:[])]){
+           for(const q of pool(current,modes[step%2],avoid,seedAdvisor.guidance,bias).filter(q=>q.stationBias>0&&(pool===skinPool?isSkin(q.m):isSupport(q.m))).slice(0,p.shortlist))proposal(q.m,'generated');
+         }
+         for(const x of frontier(options,p.auditLimit)){
+           const next=state(checked([...current.modules,x.m]),null,current.removed,current.retained,[...current.replacements,{id:x.m.id,origin:x.origin}]);if(!next)continue;
+           if(JSON.stringify(next.visual.summary)!==JSON.stringify(x.visual.summary)||JSON.stringify(next.visual.features)!==JSON.stringify(x.visual.features)||JSON.stringify(next.visual.nominalSummary)!==JSON.stringify(x.visual.nominalSummary)||JSON.stringify(next.visual.nominalFeatures)!==JSON.stringify(x.visual.nominalFeatures)||JSON.stringify(next.targetScore)!==JSON.stringify(x.targetScore))throw Error('Feature compensation incremental/full parity failed.');
+           children.push(next);consider(next);
+         }
+       }
+       beam=frontier(children,p.width);log.steps.push({step,children:children.length,frontier:beam.map(x=>({quality:x.quality,parts:x.placements.length,replacements:x.replacements}))});if(!beam.length)break;
+     }
+     if(!log.finalists)log.reason='No audited design improved the fixed feature on both geometry bases while retaining the incumbent hull.';
+   }
+   const shortlist=[],chosen=new Set();for(const region of focusPlan.report.targets){const x=rows.filter(r=>r.targetId===region.id).sort(compareReplan)[0];if(x){shortlist.push(x);chosen.add(x.key);}}
+   for(const x of selectPanelFrontier(rows,p.maxDesigns)){if(!chosen.has(x.key)){shortlist.push(x);chosen.add(x.key);}if(shortlist.length>=p.maxDesigns)break;}
+   const candidates=shortlist.sort(compareReplan).slice(0,p.maxDesigns).map(x=>({kind:'feature-compensation',placements:x.placements,modules:x.modules,hullScore:x.hullScore,predictedIoUPercent:x.visual.summary.weightedIoUPercent,predictedFeatureIoUPercent:seedAdvisor.featureScore(x.visual),deficit:x.deficit,compensation:{id:x.targetId,repairHash:focusPlan.report.repairHash,removed:x.removed,retained:x.retained,replacements:x.replacements,before:focusPlan.measure(x.targetId,seedVisual),after:x.targetScore,sourceGain:x.quality.sourceGain,nominalGain:x.quality.nominalGain},physicalFitCertified:false}));
+   stats.sourceRasterCache=seedAdvisor.cacheStats();return {candidates,stats,policy:p,physicalFitCertified:false};
+ }
  function verifyMounted(target,base,c,verify){
    const {all,modules,graph,expected}=verifyModules(base,c),a=verify(all);
    if(!a.ok||!exact(a.validation,expected))throw Error('Mounted body failed its exact attachment and clearance audit.');
@@ -1215,5 +1317,5 @@
    }
    return out;
  }
- return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });
