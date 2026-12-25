@@ -338,6 +338,23 @@
    const revised=Body.optimiseMountedPortfolio(ctx.target,ctx.reserved,ctx.base,ctx.verify,{placements:v.placements,modules:parent.bodyModules},advisor,canUse);
    return {designs:revised.candidates.map((q,i)=>({id:family.id+'-mixed-'+i,familyId:family.id,parentId:parent.id,revisionKind:q.kind,removedModules:q.removedModules,replacementModules:q.replacementModules,branches:q.branches,frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),bodyPartIds:[...new Set(q.modules.map(m=>m.partId))].sort(),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,predictedFeatureIoUPercent:q.predictedFeatureIoUPercent,predictedDeficits:q.deficit,sourceGateReady:q.gateReady,physicalFitCertified:false})),stats:revised.stats,policy:revised.policy};
  }
+ function cadPortfolioArchCompensation(mechanical,family,parent,advisor,focusPlan,canUse){
+   const ctx=cadPortfolioContext(mechanical,family,canUse);
+   if(parent.familyId!==family.id||parent.frontEnd!==ctx.target.frontEnd||parent.ground!==0||parent.physicalFitCertified!==false||!Array.isArray(parent.bodyModules)||parent.bodyModules.length!==parent.moduleCount||focusPlan.report.schema!=='technic-arch-compensation-v1')throw Error('Invalid portfolio arch input.');
+   const v=Body.verifyMounted(ctx.target,ctx.base,{placements:parent.placements,modules:parent.bodyModules},ctx.verify);
+   if(v.review.outsideHullVoxels!==0||Body.hullScore(v.review)!==parent.hullScore)throw Error('Portfolio arch hull changed.');
+   const source={id:parent.id,placements:v.placements,modules:parent.bodyModules};
+   const single=Body.compensateMountedFeatures(ctx.target,ctx.reserved,ctx.base,ctx.verify,source,source,advisor,advisor,focusPlan,canUse),
+    patches=single.candidates.map((d,i)=>({...d,id:family.id+'-arch-proposal-'+i})),
+    joint=focusPlan.report.targets.length===2?Body.jointMountedFeatures(ctx.target,ctx.reserved,ctx.base,ctx.verify,source,source,patches,advisor,advisor,focusPlan,canUse):null;
+   const proposals=[...(joint?.candidates??[]),...single.candidates],keys=new Set(),rank=(a,b)=>(a.deficit.worst-b.deficit.worst)||(a.deficit.total-b.deficit.total)||(b.predictedIoUPercent-a.predictedIoUPercent),chosen=[];
+   // First try a coordinated pair; preserve a single-sector repair as a
+   // separate option when the complete twin-arch proposal cannot pass.
+   for(const pool of [joint?.candidates??[],single.candidates,proposals])for(const q of pool.slice().sort(rank)){
+     const k=q.placements.map(p=>JSON.stringify([p.part,p.position,p.axis,p.along])).sort().join(';');if(keys.has(k))continue;keys.add(k);chosen.push(q);break;
+   }
+   return {designs:chosen.slice(0,3).map((q,i)=>({id:family.id+'-arch-'+i,familyId:family.id,parentId:parent.id,revisionKind:'portfolio-arch-sector',frontEnd:parent.frontEnd,ground:parent.ground,placements:q.placements,moduleCount:q.modules.length,bodyModules:clone(q.modules),hullScore:q.hullScore,predictedIoUPercent:q.predictedIoUPercent,predictedDeficits:q.deficit,arch:{repairHash:focusPlan.report.repairHash,targetIds:q.joint?.targetIds??[q.compensation.id],kind:q.joint?'coordinated':'single-sector',retained:q.joint?.retained??q.compensation.retained,changes:q.joint??q.compensation},physicalFitCertified:false})),stats:{single:single.stats,joint:joint?.stats??null},physicalFitCertified:false};
+ }
  // Recreate the original wheel package; do not trust a saved parent's
  // claims about its mechanics, module count, bounds or part identities.
  function cadRevisions(study,id,parent,advisor,roundIndex,canUse){
@@ -428,5 +445,5 @@
    const result=attempt(mechanical.study,mechanical.plan,source.pkg,config);if(!result?.report.ok)return null;
    const r=result.report;return {...source,config:clone(config),mountedPlacements:r.placements,placements:r.placements,body:null,summary:{...source.summary,config:clone(config),mounts:r.mounts,consumedBays:r.consumedBays,reallocatedBays:r.reallocatedBays,parts:r.placements.length}};
  }
- return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,cadPanelSearch,cadLocalRepair,cadCoordinatedRepair,cadConflictReplan,cadFeatureCompensation,cadJointFeatureCompensation,cadPackagePortfolio,cadPortfolioOptimise,cadPortfolioContext,portfolioPolicy,makeWheelStack:wheelStack,alternateMounted,policy,scope});
+ return Object.freeze({generate,exportStudy,cadTrials,cadRevisions,cadPanelSearch,cadLocalRepair,cadCoordinatedRepair,cadConflictReplan,cadFeatureCompensation,cadJointFeatureCompensation,cadPackagePortfolio,cadPortfolioOptimise,cadPortfolioArchCompensation,cadPortfolioContext,portfolioPolicy,makeWheelStack:wheelStack,alternateMounted,policy,scope});
 });

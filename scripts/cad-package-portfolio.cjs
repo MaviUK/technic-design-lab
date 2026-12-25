@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Synthetic-only multi-package comparison. Every family is regenerated and
 // audited against its own complete package before any external CAD scoring.
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ME=require('../car-mechanical-integration'),F=require('./cad-fixed-frame.cjs'),Features=require('./cad-feature-feedback.cjs'),V=require('../car-visual-feedback'),B=require('../cad-bridge'),N=require('../car-nine-view-evaluation'),W=require('./leocad-worker.cjs'),Source=require('./cad-source-guide.cjs'),fixture=require('./cad-portfolio-fixture.cjs'),{syntheticPrepared}=require('./cad-feedback-benchmark.cjs');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ME=require('../car-mechanical-integration'),F=require('./cad-fixed-frame.cjs'),Features=require('./cad-feature-feedback.cjs'),V=require('../car-visual-feedback'),B=require('../cad-bridge'),N=require('../car-nine-view-evaluation'),W=require('./leocad-worker.cjs'),Source=require('./cad-source-guide.cjs'),Arch=require('./cad-wheel-arch.cjs'),fixture=require('./cad-portfolio-fixture.cjs'),{syntheticPrepared}=require('./cad-feedback-benchmark.cjs');
 const types=['coupe','pickup','estate'],mapped=id=>!!require('../cad-native-parts').parts[id],signature=(p)=>F.hash(JSON.stringify(p));
 function context(type){
  if(!types.includes(type))throw Error('Unknown synthetic portfolio family.');
@@ -120,6 +120,27 @@ function run(input,out,sourceDir=null){
    const optimised=chooseOptimised(reference,portfolio,result,results,fresh.features,lanes);
    fs.writeFileSync(path.join(dir,'optimisation.json'),JSON.stringify({...optimised,search},null,2)+'\n');
    console.log(JSON.stringify({type,phase:'portfolio-optimisation',parentId:optimised.parentId,preferredId:optimised.preferredId,initialIoUPercent:optimised.initialIoUPercent,finalIoUPercent:optimised.finalIoUPercent,improved:optimised.improved,lanes:optimised.lanes.map(l=>({familyId:l.familyId,parentId:l.parentId,initialIoUPercent:l.initialIoUPercent,finalIoUPercent:l.finalIoUPercent,candidates:l.choice.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,status:c.status,reason:c.reason}))})),comparisons:optimised.comparisons}));
+   // Independently registered, tyre-excluding arch sectors on the latest
+   // verified portfolio incumbent (not the local source prediction).
+   if(optimised.preferredId){
+    const all=[...portfolio.families.flatMap(f=>f.designs),...lanes.flatMap(l=>l.designs)],allResults=[...results,...lanes.flatMap(l=>l.results)],
+     incumbent=all.find(d=>d.id===optimised.preferredId),incumbentEvidence=allResults.find(r=>r.id===incumbent.id),family=portfolio.families.find(f=>f.id===incumbent.familyId),
+     prepared=F.unpack(reference),arch=Arch.prepare(prepared,fresh.mechanical.plan),
+     actualVisual=d=>{const mesh=F.loadVerified(d,path.join(dir,d.id)),nominal=N.geometry({placements:d.placements,ground:d.ground});return {sourceMasks:prepared.frames.map(f=>F.project(mesh,f)),nominalMasks:prepared.frames.map(f=>N.raster(nominal,f,true))};},
+     baseline=actualVisual(incumbent),before=arch.assess(baseline),focusPlan=arch.demand(fresh.mechanical.study.target,baseline);
+    let report={schema:'technic-cad-portfolio-arch-report-v1',parentId:incumbent.id,initialIoUPercent:incumbentEvidence.actual.weightedIoUPercent,finalIoUPercent:incumbentEvidence.actual.weightedIoUPercent,plan:focusPlan.report,before,physicalFitCertified:false};
+    if(focusPlan.report.targets.length){
+     const guide=Source.guide(reference,incumbent,meshes,fresh.features,Features.focus(incumbentEvidence.features.actual)),
+      trial=ME.cadPortfolioArchCompensation(fresh.mechanical,family,incumbent,guide,focusPlan,mapped);
+     for(const d of trial.designs){assert(B.audit(d.placements).complete&&d.hullScore+1e-7>=incumbent.hullScore&&d.placements.length<=incumbent.placements.length+28&&d.moduleCount<=17);assert.equal(d.arch.repairHash,focusPlan.report.repairHash);for(const id of d.arch.retained)assert.deepEqual(d.bodyModules.find(m=>m.id===id),incumbent.bodyModules.find(m=>m.id===id));}
+     const verified=trial.designs.map(render),choice=F.chooseFeatureRevision(reference,family.designs[0],incumbent,incumbentEvidence,trial.designs,verified,fresh.features),measurements=trial.designs.map(d=>({id:d.id,parentId:incumbent.id,repairHash:focusPlan.report.repairHash,targetIds:d.arch.targetIds,basis:'verified-leocad-fixed-arch-sectors-and-nominal',after:arch.assess(actualVisual(d))})),
+      accepted=Arch.select(choice,trial.designs,measurements,focusPlan.report,before);
+     report={...report,search:trial.stats,comparison:accepted,finalIoUPercent:accepted.improved?verified.find(r=>r.id===accepted.preferredId).actual.weightedIoUPercent:report.initialIoUPercent};
+    }else report.reason='No measurable unresolved arch sectors.';
+    assert(report.finalIoUPercent>=report.initialIoUPercent);
+    fs.writeFileSync(path.join(dir,'arch-compensation.json'),JSON.stringify(report,null,2)+'\n');
+    console.log(JSON.stringify({type,phase:'portfolio-arch',parentId:report.parentId,initialIoUPercent:report.initialIoUPercent,finalIoUPercent:report.finalIoUPercent,preferredId:report.comparison?.preferredId??report.parentId,targets:focusPlan.report.targets.map(t=>({id:t.id,stations:t.stations.length})),candidates:report.comparison?.candidates.map(c=>({id:c.id,actual:c.actual.weightedIoUPercent,reason:c.reason,status:c.status,arch:c.archDecision}))}));
+   }
   }else fs.writeFileSync(path.join(dir,'optimisation.json'),JSON.stringify({reason:'Pinned source triangles not supplied.',physicalFitCertified:false},null,2)+'\n');
 
  }

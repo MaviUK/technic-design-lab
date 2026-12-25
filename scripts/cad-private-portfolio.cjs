@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+// Private local-only regression. Never commit or transmit source-derived
+// masks, photos or results. No external CAD or physical certification.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),Sheet=require('../car-reference-sheet'),Review=require('../car-reference-review'),Scale=require('../car-scale-model'),V=require('../car-vehicle-target'),N=require('../car-nine-view-evaluation'),Pack=require('../car-packaging'),ME=require('../car-mechanical-integration'),F=require('./cad-fixed-frame.cjs'),Features=require('./cad-feature-feedback.cjs'),Arch=require('./cad-wheel-arch.cjs'),Source=require('./cad-source-guide.cjs'),VF=require('../car-visual-feedback'),B=require('../cad-bridge');
+function privateOutput(out){
+ if(process.env.GITHUB_ACTIONS==='true'||process.env.CI==='true')throw Error('Private reference portfolio cannot run in CI.');
+ const root=fs.realpathSync(path.join(__dirname,'..')),resolved=path.resolve(out);
+ // Resolve the nearest existing ancestor, preventing a symlink from sending
+ // a nominally external output path back into the checked-out repository.
+ let ancestor=resolved,tail=[];
+ while(!fs.existsSync(ancestor)){tail.unshift(path.basename(ancestor));ancestor=path.dirname(ancestor);}
+ const destination=path.join(fs.realpathSync(ancestor),...tail),relative=path.relative(root,destination);
+ if(relative===''||(!relative.startsWith('..'+path.sep)&&relative!=='..'&&!path.isAbsolute(relative)))throw Error('Private reference evidence must be outside the repository.');
+ return destination;
+}
+function context(file,width,height,mode){
+ const data=new Uint8ClampedArray(fs.readFileSync(file));assert.equal(data.length,width*height*4);
+ const tiles=Sheet.split({width,height,data}),review=Review.inspect(tiles,Review.defaults,55),{side,front,top,otherEnd}=review.profiles;assert(side?.wheels&&front&&top);
+ const fitted=Review.reconcile(review,side,side.wheels,{frontProfile:front,topProfile:top,frontDirection:'left',allowSide:true,allowEnd:true}),paint=Review.paintSuggestion(review,side),
+  plan=Scale.plan(fitted.designProfile||side,side.wheels,{mode,frontEnd:'left',frontView:front,topView:top,colour:paint?.colour||side.colour,endWidthRatio:fitted.endWidthRatio??null}),
+  target=V.reconstruct(plan,{primaryEnd:front,secondaryEnd:otherEnd}),pack=Pack.generate(target,plan),source={side:{profile:side,basis:'generated-reference-sheet'},front:{profile:front,basis:'generated-reference-sheet'},top:{profile:top,basis:'generated-reference-sheet'},review,tiles,frontDirection:'left'},
+  reference=F.pack(N.prepare(target,source)),mechanical=ME.generate(pack,plan),portfolio=ME.cadPackagePortfolio(mechanical,id=>!!require('../cad-native-parts').parts[id]);
+ return {reference,target,plan,mechanical,portfolio};
+}
+function run(file,width,height,mode,bundleDir,out,search=false){
+ const folder=privateOutput(out),{reference,target,plan,mechanical,portfolio}=context(file,width,height,mode),prepared=F.unpack(reference),meshes=Source.load(bundleDir),raster=Source.createRasters(prepared,meshes),advisor=VF.prepare(prepared),features=Features.prepare(prepared,plan),arch=Arch.prepare(prepared,plan),rows=[];
+ for(const f of portfolio.families){
+  const results=f.designs.map(d=>{
+   assert(B.audit(d.placements).complete&&d.physicalFitCertified===false);
+   const sourceMasks=raster.raster(d.placements),nominalMasks=prepared.frames.map(q=>N.raster(N.geometry({placements:d.placements,ground:d.ground}),q,true)),actual=advisor.assessRasters(sourceMasks).summary,nominal=advisor.assessRasters(nominalMasks).summary;
+   return {id:d.id,actual,nominal,features:{actual:features.assess(sourceMasks),nominal:features.assess(nominalMasks)},arch:arch.assess({sourceMasks,nominalMasks}),parts:d.placements.length,physicalFitCertified:false};
+  }),base=results[0],gateReady=results.filter(r=>VF.decision(base.actual,r.actual).ok&&VF.decision(base.nominal,r.nominal).ok&&base.actual.views.filter(v=>v.weight===1).every(v=>r.actual.views.find(x=>x.id===v.id)?.rawIoUPercent+VF.policy.maxTrustedViewLoss+1e-6>=v.rawIoUPercent));
+  rows.push({id:f.id,results,sourceDiagnosticIds:gateReady.map(r=>r.id)});
+ }
+ const report={schema:'technic-private-source-portfolio-v1',basis:Source.BASIS,reference,portfolio,rows,original:mechanical.summary,archManifest:arch.manifest,physicalFitCertified:false,completedVehicle:false},
+  best=rows.flatMap(r=>r.results.filter(x=>r.sourceDiagnosticIds.includes(x.id))).sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent)[0];
+ let finalScore=best?.actual.weightedIoUPercent??null,finalParts=best?.parts??null;
+ if(search&&best){
+  const family=portfolio.families.find(f=>f.designs.some(d=>d.id===best.id)),start=family.designs.find(d=>d.id===best.id),mapped=id=>!!require('../cad-native-parts').parts[id];
+  function diagnose(parent,designs,guide,extra=()=>({ok:true}),minimum=VF.policy.minimumWeightedGain){
+   const ids=guide.focus.map(q=>q.id);
+   return designs.map(d=>{
+    const visual=guide.assess(d.placements),a=VF.decision(guide.summary,visual.summary,minimum),n=VF.decision(guide.nominalSummary,visual.nominalSummary,minimum),f=Features.decision(guide.featureSummary,visual.features,ids),nf=Features.decision(guide.nominalFeatureSummary,visual.nominalFeatures,ids),
+     raw=guide.summary.views.filter(v=>v.weight===1).every(v=>visual.summary.views.find(q=>q.id===v.id)?.rawIoUPercent+VF.policy.maxTrustedViewLoss+1e-6>=v.rawIoUPercent),targeted=extra(d,visual),ok=a.ok&&n.ok&&f.ok&&nf.ok&&raw&&targeted.ok;
+    assert(B.audit(d.placements).complete&&d.hullScore+1e-7>=parent.hullScore);
+    return {design:d,sourceIoUPercent:visual.summary.weightedIoUPercent,nominalIoUPercent:visual.nominalSummary.weightedIoUPercent,predictedGateReady:ok,decisions:{a,n,f,nf,raw,targeted},physicalFitCertified:false};
+   });
+  }
+  const guide=Source.guide(reference,start,meshes,features),mixed=ME.cadPortfolioOptimise(mechanical,family,start,guide,mapped),mixedRows=diagnose(start,mixed.designs,guide),
+   mixedBest=mixedRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0],seed=mixedBest?.design??start,
+   seedGuide=Source.guide(reference,seed,meshes,features),seedVisual=seedGuide.assess(seed.placements),archPlan=arch.demand(target,seedVisual),before=arch.assess(seedVisual);
+  const repairs=archPlan.report.targets.length?ME.cadPortfolioArchCompensation(mechanical,family,seed,seedGuide,archPlan,mapped):{designs:[],stats:null},repairRows=diagnose(seed,repairs.designs,seedGuide,(d,v)=>Arch.decision(before,arch.assess(v),d.arch.targetIds),0),
+   repairBest=repairRows.filter(r=>r.predictedGateReady).sort((a,b)=>b.sourceIoUPercent-a.sourceIoUPercent)[0];
+  report.search={basis:Source.BASIS,familyId:family.id,startId:start.id,mixed:{stats:mixed.stats,results:mixedRows,diagnosticId:mixedBest?.design.id??null},arch:{plan:archPlan.report,before,stats:repairs.stats,results:repairRows,diagnosticId:repairBest?.design.id??null},physicalFitCertified:false};
+  finalScore=repairBest?.sourceIoUPercent??mixedBest?.sourceIoUPercent??finalScore;finalParts=repairBest?.design.placements.length??mixedBest?.design.placements.length??finalParts;
+ }
+ fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'portfolio.json'),JSON.stringify(report,null,2),{flag:'wx'});
+ console.log(JSON.stringify({basis:report.basis,families:portfolio.families.length,checkpoints:rows.reduce((n,r)=>n+r.results.length,0),bestSourceIoUPercent:best?.actual.weightedIoUPercent??null,parts:best?.parts??null,measuredArchSectors:arch.manifest.filter(s=>s.status==='measured-arch-sector').length,...(search?{finalDiagnosticSourceIoUPercent:finalScore,finalDiagnosticParts:finalParts}:{}),physicalFitCertified:false}));
+ return report;
+}
+if(require.main===module){const [file,w,h,mode,bundles,out,search]=process.argv.slice(2);if(!out||search&&search!=='--search')throw Error('Usage: cad-private-portfolio.cjs sheet.rgba width height wheel-mode bundle-dir private-output-dir [--search]');run(file,+w,+h,mode,bundles,out,search==='--search');}
+module.exports={privateOutput,context,run};

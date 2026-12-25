@@ -57,6 +57,7 @@ jobs:
         run: |
           node cad-package-portfolio.test.cjs
           node cad-portfolio-optimisation.test.cjs
+          node cad-wheel-arch.test.cjs
           node scripts/cad-package-portfolio.cjs prepare "$RUNNER_TEMP/cad-portfolio-inputs"
       - name: Prepare official LeoCAD v26.09 and exact LDraw archive
         env:
