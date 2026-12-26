@@ -15,6 +15,7 @@
     "car-panel-bodywork.test.cjs",
     "car-accuracy.test.cjs",
     "car-body-first.test.cjs",
+    "car-panel-led.test.cjs",
     "car-feature.test.cjs",
     "car-cabin-bodywork.test.cjs",
     "car-roof-skin.test.cjs",

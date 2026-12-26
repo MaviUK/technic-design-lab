@@ -210,6 +210,70 @@
    out.physicalFitCertified=false;out.buildabilityPromoted=false;
    return out;
  }
- return Object.freeze({refine,boxFits,reserveFits});
+ // Design the major door/quarter panels BEFORE filling the underlying
+ // silhouette with liftarms. The lower edge of each actual Technic panel
+ // is pinned directly to an independent longitudinal spine; the spine is
+ // pinned to two transverse arms. A dropped compound extension can reach
+ // an otherwise unavailable even-width plane without raising the sill.
+ function refinePanelLed(layout,{maxParts=220,maxGroups=5}={}){
+   if(layout?.schema!=='technic-car-scale-layout-v1'||layout.scaleBodywork||layout.panelLed)throw Error('Start panel-led construction from a mounted scale chassis.');
+   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>6)throw Error('Invalid panel-led body budget.');
+   const out=copy(layout),base=M.validate(layout.placements),r={schema:'technic-panel-led-body-v1',status:'withheld',groups:[],appearance:{},partIds:[],trials:0,physicalFitCertified:false,staticOnly:true,scope:'Mirrored real flat Technic panels, independently pinned lower-edge spines and two seated transverse arms. Dropped extensions use two seated pins each. Nominal silhouette and static tyre checks only; no physical build or moving clearance.'};out.panelLed=r;
+   if(layout.mount?.status!=='nominal-mounted')return out;
+   let parts=base.slice(),review=C.validateAssembly(parts);if(!review.ok)throw Error('Panel-led construction requires a connected mounted base.');
+   const d=layout.dimensions,g=layout.mount.groundPlaneStuds,half=(d.railWidthStuds-1)/2,y=d.railYStuds,L=d.lengthStuds,s=layout.target.stations,axles=d.axlesStuds;
+   const strip=Math.max(2,Math.floor(L*.18)),med=values=>values.slice().sort((a,b)=>a-b)[Math.floor(values.length/2)],belt=Math.max(med(s.slice(1,strip+1).map(t=>t.top)),med(s.slice(-strip-1,-1).map(t=>t.top)))+g;
+   const raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'}),pin=(id,p)=>raw(id,'2780',p),planeSpecs=lengths.filter(n=>n>=3).flatMap(n=>[{n,z:half+n-1,drop:false,spineY:y+2},{n,z:half+n,drop:true,spineY:y+1}]).filter(p=>p.z+.5<=d.overallWidthStuds/2+EPS&&p.z+.5>=d.overallWidthStuds/2-1.5-EPS);
+   for(let step=0;step<maxGroups&&r.trials<90;step++){
+     const used=new Set(review.mates.map(t=>t.host+':'+t.port)),placed=parts.map(C.place),solid=placed.flatMap(p=>p.cells),free=new Set();
+     const hosts=placed.filter(p=>p.id.startsWith('wheelbase-rail-')).flatMap(p=>p.ports).filter(p=>p.type==='round'&&!used.has(p.id)&&Math.abs(p.axis[1])===1);
+     const map=new Set(hosts.map(p=>p.center.join(',')));for(let x=1;x<L;x++)if([-1,1].every(sign=>map.has([x,y,sign*half].join(','))))free.add(x);
+     const fits=(p,visible)=>C.place(p).cells.every(c=>boxFits(layout,c.box,visible)&&reserveFits(layout,c.box)&&!solid.some(q=>C.cellOverlap(c,q)));
+     const opts=[];
+     scan: for(const plane of planeSpecs.sort((a,b)=>b.z-a.z))for(const [part,n,w] of [['64782',11,5],['15458',11,3],['71709',7,3]])for(let cx=(n+1)/2;cx<=L-(n+1)/2;cx++){
+       const lo=cx-(n-1)/2,hi=cx+(n-1)/2,cy=plane.spineY+1+(w-1)/2;
+       if(cy+(w/2)>belt+EPS)continue;
+       const p=raw('probe',part,[cx,cy,plane.z],Z,X);
+       if(!fits(p,true)||!fits({...p,position:[cx,cy,-plane.z]},true))continue;
+       const pp=C.place(p),ports=pp.ports.filter(t=>Math.abs(t.axis[1])===1&&Math.abs(t.center[1]-(plane.spineY+1))<EPS).map(t=>t.center[0]),anchors=[...free].filter(x=>x>=lo&&x<=hi);
+       let choices=0;
+       candidate: for(let a=0;a<anchors.length;a++)for(let b=a+1;b<anchors.length;b++){
+         const u=anchors[a],v=anchors[b];if(v-u<Math.max(3,n-5)||u-lo>2||hi-v>2)continue;
+         const px=ports.filter(x=>x!==u&&x!==v);if(px.length<2||px.at(-1)-px[0]<2)continue;
+         const tag='panel-led-'+step,added=[],skin=[],supportPins=[];
+         for(const sign of [-1,1]){
+           const id=tag+'-'+sign,z=sign*plane.z,dir=[0,0,sign];
+           for(const x of [u,v]){
+             const arm=id+'-arm-'+x;added.push(raw(arm,beamIds[plane.n],[x,y+1,sign*half],Y,dir),pin(arm+'-base-pin',[x,y+.5,sign*half]));
+             if(plane.drop){added.push(raw(arm+'-drop','32523',[x,y,sign*(plane.z-2)],Y,dir));for(const q of [plane.z-2,plane.z-1])added.push(pin(arm+'-drop-pin-'+q,[x,y+.5,sign*q]));}
+             added.push(pin(arm+'-spine-pin',[x,plane.spineY-.5,z]));
+           }
+           added.push(raw(id+'-spine',beamIds[n],[lo,plane.spineY,z]),raw(id+'-skin',part,[cx,cy,z],Z,X));skin.push(id+'-skin');
+           for(const x of [px[0],px.at(-1)]){const pinId=id+'-panel-pin-'+x;added.push(pin(pinId,[x,plane.spineY+.5,z]));supportPins.push(pinId);}
+         }
+         if(parts.length+added.length>maxParts||added.filter(x=>x.part!=='2780'&&!skin.includes(x.id)).some(p=>!fits(p,false)))continue;
+         opts.push({part,n,w,cx,cy,lo,hi,plane,anchors:[u,v],panelXs:[px[0],px.at(-1)],added,skin,supportPins,score:n*w*10+plane.z*3-(u-lo+hi-v)*.3-(plane.drop?1:0)});
+         if(opts.length>=600)break scan;if(++choices>=6)break candidate;
+       }
+     }
+     // Reserve space for a second complete module rather than greedily
+     // centring the first panel in a way that strands both remaining gaps.
+     for(const o of opts){const next=opts.filter(q=>q.hi<o.lo||q.lo>o.hi).reduce((best,q)=>Math.max(best,q.n*q.w),0);o.score+=next*8;}
+     let win=null;
+     for(const o of opts.sort((a,b)=>b.score-a.score||a.cx-b.cx).slice(0,30)){
+       if(r.trials>=90)break;r.trials++;if(!Mount.screenCladding(layout,o.added).ok)continue;
+       const next=parts.concat(o.added),nv=C.validateAssembly(next);if(!nv.ok||o.added.filter(p=>p.part==='2780').some(p=>nv.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length!==2)||o.skin.some(id=>nv.mates.filter(m=>m.host===id&&o.supportPins.includes(m.shaft)).length!==2))continue;
+       win={o,next,nv};break;
+     }
+     if(!win)break;
+     const {o,next,nv}=win;parts=next;review=nv;
+     for(const p of o.added){r.partIds.push(p.id);if(o.skin.includes(p.id))r.appearance[p.id]='body';}
+     r.groups.push({part:o.part,ids:o.skin,partIds:o.added.map(p=>p.id),pinIds:o.supportPins,xStart:o.lo,xEnd:o.hi,y:o.cy,z:o.plane.z,dropExtension:o.plane.drop,armXs:o.anchors,panelXs:o.panelXs,faceAreaStuds:o.n*o.w*2});
+   }
+   if(r.groups.length){r.status='nominal-connected';out.placements=M.validate(parts);out.validation=review;out.bom=M.bom(parts);}
+   else r.reason='No mirrored panel and two independent support arms fit the target without modifying the mounted base.';
+   return out;
+ }
+ return Object.freeze({refine,refinePanelLed,boxFits,reserveFits});
 });
 
