@@ -13,6 +13,9 @@ on:
       - 'scripts/**'
       - '.github/workflows/cad-worker.yml'
   workflow_dispatch:
+concurrency:
+  group: isolated-cad-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -137,6 +140,8 @@ jobs:
           node car-rear-mount-review.test.cjs
           node car-registered-front-steering.test.cjs
           node car-registered-front-steering-review.test.cjs
+          node car-registered-body-research.test.cjs
+          node car-registered-body-review.test.cjs
           node car-compact-swing-input.test.cjs
           node car-compact-input-ground-packaging.test.cjs
           node car-compact-input-route-arbitration.test.cjs
