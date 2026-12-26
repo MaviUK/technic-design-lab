@@ -807,6 +807,41 @@
         ]
       }
     },
+    "26287": {
+      "modelId": "26287",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native centred Z axis; two verified blind cross sockets from each outer face to 10 LDU central stop",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=26287.dat",
+      "sourceRootSha256": "1d4f38c12aedcf552e9b6b5490a083b53172e5bd4bcd8bd6f74bfb5fb6bd857b",
+      "sourceBundleSha256": "e83b2c135d61846041085b3d332e0e8fb4a3fcdc59fe2d646a57ab872b2338f6",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          17.448,
+          17.448,
+          60
+        ]
+      }
+    },
     "32065": {
       "modelId": "32065",
       "matrix": [
