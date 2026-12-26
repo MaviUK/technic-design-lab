@@ -57,7 +57,8 @@
    }
    return {caseEnvelope:e,inputCorridors:p,centralRouteCrosswiseBoundLdu:r(smallRouteRadial),wheelHardwareInnerLdu:r(movingWheelHardwareInnerLdu),innerBearingProfile:fixedInnerBearingSource.id,rows,allBoundScreensPass:rows.every(q=>[q.caseGapLdu,q.inputCorridorGapLdu,q.wheelHardwareGapLdu,...q.smallCentralRouteGapLdu===null?[]:[q.smallCentralRouteGapLdu]].every(n=>n>=policy.minimumEnvelopeGapLdu-E)),fullSourceSweepAccepted:false};
  }
- function construct(layout,direction,diameter,track){
+ function construct(layout,direction,diameter,track,extensions={negative:0,positive:0}){
+   if(!['negative','positive'].every(side=>[0,20].includes(extensions[side])))throw Error('Only source 0L or 1L arm spacers are supported.');
    const q=layout.selected,config=layout.config,caseBox=caseEnvelope(),bearing=sourceBearing(config.innerBearing),mounts=bearing.mounts.filter(m=>m.type==='cross'&&Math.abs(m.offsetLdu)===policy.minimumLongitudinalTieOffsetLdu);
    if(mounts.length!==2||!config.innerCollars)return {reason:'Both mirrored cross-ended bearing plates and two axial collars required.'};
    // An un-offset tie passes through the rotating case cylinder. Do
@@ -67,13 +68,13 @@
    for(const [side,sign] of signs){
      const c=q[side].inner.support.centreLdu,bearingId=side+'-inner-bearing',bp=native(bearingId,config.innerBearing,[0,0,sign*c]);records.push(bp);
      for(const [end,x] of ends){
-       const prefix=side+'-'+end,arm=prefix+'-cradle-arm',tie=prefix+'-cradle-short-tie',inner=prefix+'-inboard-cradle-short-collar',outer=prefix+'-outboard-cradle-short-collar',centre=c+10,
-        seats=[{id:inner,interval:[c-15,c-5]},{id:bearingId,interval:[c-5,c+5]},{id:arm,interval:[c+5,c+15]},{id:outer,interval:[c+15,c+25]}],t=shaftOption(seats,{minimumSignedTip:caseBox.maxAbsAxialLdu+policy.minimumEnvelopeGapLdu,positiveOnly:true,minStuds:2,maxStuds:5});
+       const prefix=side+'-'+end,arm=prefix+'-cradle-arm',tie=prefix+'-cradle-short-tie',inner=prefix+'-inboard-cradle-short-collar',outer=prefix+'-outboard-cradle-short-collar',ext=extensions[side],spacer=prefix+'-cradle-arm-spacer',centre=c+10+ext,
+        seats=[{id:inner,interval:[c-15,c-5]},{id:bearingId,interval:[c-5,c+5]},...ext?[{id:spacer,interval:[c+5,c+5+ext]}]:[],{id:arm,interval:[c+5+ext,c+15+ext]},{id:outer,interval:[c+15+ext,c+25+ext]}],t=shaftOption(seats,{minimumSignedTip:caseBox.maxAbsAxialLdu+policy.minimumEnvelopeGapLdu,positiveOnly:true,minStuds:2,maxStuds:5});
        if(!t)return {reason:'No short shaft with full key seats and conservative case axial separation.'};
        placed(arm,policy.offsetArmId,[x,0,sign*centre],K.sz(90*direction));placed(tie,t.part,[x,0,sign*t.centreLdu]);
-       placed(inner,policy.collarId,[x,0,sign*(c-10)]);placed(outer,policy.collarId,[x,0,sign*(c+20)]);
+       placed(inner,policy.collarId,[x,0,sign*(c-10)]);placed(outer,policy.collarId,[x,0,sign*(c+20+ext)]);if(ext)placed(spacer,'3713',[x,0,sign*(c+5+ext/2)]);
        shortTies.push({id:tie,side,end,...t});for(const m of t.seats)mates.push({shaft:tie,host:m.id,type:'source-full-key-axial-envelope',keyMarginLdu:m.minimumFullKeyCoverageMarginLdu});
-       face(inner,bearingId);face(bearingId,arm);face(arm,outer);arms[prefix]={id:arm,centreLdu:centre};
+       face(inner,bearingId);if(ext){face(bearingId,spacer);face(spacer,arm);}else face(bearingId,arm);face(arm,outer);arms[prefix]={id:arm,centreLdu:centre};
      }
    }
    for(const [end,x] of ends){
@@ -88,7 +89,7 @@
    const sourceBounds=envelopeAudit(records,layout,diameter,track),proof=graph(['negative-inner-bearing','positive-inner-bearing',...newParts],mates);
    if(!sourceBounds.allBoundScreensPass||!proof.connected||!proof.independentCrossRailPaths)return {reason:'Conservative source envelope or paired cross-rail graph rejected.',sourceBounds,proof};
    const margin=r(Math.min(...shortTies.map(t=>t.marginLdu),...longTies.map(t=>t.marginLdu),...sourceBounds.rows.flatMap(q=>[q.caseGapLdu,q.inputCorridorGapLdu,q.wheelHardwareGapLdu,...q.smallCentralRouteGapLdu===null?[]:[q.smallCentralRouteGapLdu]])));
-   return {id:config.id+'/'+(direction<0?'raised':'lowered'),direction,layout,records,newParts,mates,facePairs,shortTies,longTies,sourceBounds,proof,stationaryMarginLdu:margin,routeMarginLdu:layout.selected.marginLdu,marginLdu:r(Math.min(margin,layout.selected.marginLdu)),physicalFitCertified:false,stationaryGraphOnly:true,vehicleInstalled:false};
+   return {id:config.id+'/'+(direction<0?'raised':'lowered')+(extensions.negative||extensions.positive?'/spacers-'+extensions.negative+'-'+extensions.positive:''),direction,layout,records,newParts,mates,facePairs,shortTies,longTies,sourceBounds,proof,stationaryMarginLdu:margin,routeMarginLdu:layout.selected.marginLdu,marginLdu:r(Math.min(margin,layout.selected.marginLdu)),physicalFitCertified:false,stationaryGraphOnly:true,vehicleInstalled:false};
  }
  const cache=new Map();
  function assess(options={}){
@@ -106,10 +107,13 @@
  function diagnostic(options,pose='neutral',candidateId=null){
    if(!['neutral','bump','droop'].includes(pose))throw Error('Choose neutral, bump or droop.');
    const report=assess(options),q=candidateId?report.alternatives.find(c=>c.id===candidateId):report.selected;if(!q)throw Error('No stationary cradle geometry option.');
+   return diagnosticCandidate(options,pose,q,report);
+ }
+ function diagnosticCandidate(options,pose,q,report=null){
    const parent=B.diagnostic(options,pose,q.layout.config),replacement=new Map(q.records.filter(r=>r.id.endsWith('-inner-bearing')).map(r=>[r.id,r])),
     records=parent.records.map(p=>replacement.get(p.id)??p).concat(q.records.filter(r=>q.newParts.includes(r.id))),
     ldr=['0 Technic Design Lab - STATIONARY KEYED CRADLE SOURCE RESEARCH - '+pose.toUpperCase(),'0 NOT FOR ASSEMBLY OR PURCHASE. No pinion installation, suspension linkages, chassis attachment or accepted load/rotation/retention.','0 '+scope,'0 Individual official LDraw source components, CC BY 4.0.',...records.flatMap(p=>['0 !TECHNIC_DIAGNOSTIC_ID '+p.id,'1 '+[p.colour,...p.position,...p.matrix,p.modelId+'.dat'].join(' ')])].join('\n')+'\n';
    return {schema,records,ldr,pose,family:'universal-3l',candidate:q,report,physicalFitCertified:false,vehicleInstalled:false};
  }
- return Object.freeze({schema,scope,policy,assess,diagnostic,shaftOption,cylinderSeparation});
+ return Object.freeze({schema,scope,policy,assess,diagnostic,diagnosticCandidate,construct,shaftOption,cylinderSeparation});
 });
