@@ -1,15 +1,19 @@
-name: Non-release compact stop and collar source geometry study
+name: Non-release compact integral axle stop competition
 on: pull_request
 permissions:
   contents: read
 jobs:
-  catalogue-scan:
+  test-integral-stop:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Build pinned official retention candidates
+      - name: Acquire actual pinned LDraw parts
         run: |
           curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
-          node -e 'const fs=require("fs"),m=require("./scripts/ldraw-cad-source.json");m.models=["24316","87083","8168","99008","15462","32209","59426","6587","32123a","32123b","4265a","6577","584","585","40940","55013"];fs.writeFileSync(process.env.RUNNER_TEMP+"/subset.json",JSON.stringify(m))'
-          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest "$RUNNER_TEMP/subset.json" --output "$RUNNER_TEMP/sources"
-          node scripts/temporary-retention-geometry.cjs "$RUNNER_TEMP/sources"
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/sources"
+      - name: Test prior and new source geometries
+        run: |
+          node car-compact-swing-input.test.cjs
+          node car-compact-input-ground-packaging.test.cjs
+          node car-compact-input-route-arbitration.test.cjs
+          node scripts/temporary-integral-stop.cjs "$RUNNER_TEMP/sources"

@@ -2,6 +2,41 @@
 (function(root){const data={
   "release": "2026-11",
   "parts": {
+    "24316": {
+      "modelId": "24316",
+      "matrix": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native +X stop faces local -Z; source rod local -28 to +29.5 LDU, full key -28 to +27.5 LDU",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=24316.dat",
+      "sourceRootSha256": "9dc8ccbeff15c6a7ef20e9109d8d5eac17a4ef9e9a7ff229cec58a56880062f0",
+      "sourceBundleSha256": "669d023df7711df7c7cdeadf1b27361721c81fe3124e4886e56a90a2471ab10f",
+      "boundsLdu": {
+        "center": [
+          0.25,
+          0,
+          0
+        ],
+        "size": [
+          59.5,
+          16,
+          16
+        ]
+      }
+    },
     "55013": {
       "modelId": "55013",
       "matrix": [
