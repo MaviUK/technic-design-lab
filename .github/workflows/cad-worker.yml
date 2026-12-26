@@ -135,6 +135,8 @@ jobs:
           node car-rear-architecture-portfolio.test.cjs
           node car-rear-mount-registration.test.cjs
           node car-rear-mount-review.test.cjs
+          node car-registered-front-steering.test.cjs
+          node car-registered-front-steering-review.test.cjs
           node car-compact-swing-input.test.cjs
           node car-compact-input-ground-packaging.test.cjs
           node car-compact-input-route-arbitration.test.cjs
