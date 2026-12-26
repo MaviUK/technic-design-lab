@@ -48,6 +48,8 @@
    let selected=0;
    for(let i=1;i<comparisons.length;i++)if(eligible(comparisons[i])&&(comparisons[i].meanOverlap>comparisons[selected].meanOverlap||(comparisons[i].meanOverlap===comparisons[selected].meanOverlap&&gain(comparisons[i])>gain(comparisons[selected]))))selected=i;
    const previous=comparisons[selected];
+   const sameTargets=(a,b)=>a.length===b.length&&a.every((e,i)=>e.view===b[i].view&&e.samples===b[i].samples&&b[i].cladSamples>=e.cladSamples&&b[i].nearSamples>=e.nearSamples);
+   const protectsDecks=(a,b)=>!a.widerDecks?.groups.length||sameTargets(skin.reviewDecks(a),skin.reviewDecks(b));
    // A full panel-led alternative must improve on the actual v2.42
    // incumbent, not merely beat the older, weaker starting candidate.
    const panelLed=Upper.assemblePanelLed(layout);
@@ -63,13 +65,27 @@
      // Trial the wider roof BEFORE gap filling to allow later body panels
      // to use a different, fully connected layout. Compare both FINISHED
      // candidates on identical silhouette, body and roof targets.
-     const early=skin.refineWiderRoof(panelLed,cues);
+     const early=skin.refineWiderRoof(panelLed,cues);let deckSeed=panelLed;
      if(early.widerRoof.groups.length){
        const wider=finishPanel(early),n='panel-led body with early wider roof',t={name:n,...metrics(wider)},floor=comparisons[selected],priorRoof=skin.reviewRoof(designs[selected][1]),afterRoof=skin.reviewRoof(wider);
        const sameRoof=priorRoof&&afterRoof&&priorRoof.samples===afterRoof.samples&&afterRoof.cladSamples>=priorRoof.cladSamples&&afterRoof.nearSamples>=priorRoof.nearSamples;
        comparisons.push(t);designs.push([n,wider]);
        if(eligible(t)&&sameRoof&&t.meanOverlap>floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&t.cladding.every((v,i)=>v.samples===floor.cladding[i].samples&&v.cladSamples>=floor.cladding[i].cladSamples)){
-         selected=designs.length-1;wider.widerRoof.constructionOrder='before exterior gap filling';wider.widerRoof.finishedComparison={before:priorRoof,after:afterRoof};
+         selected=designs.length-1;deckSeed=early;wider.widerRoof.constructionOrder='before exterior gap filling';wider.widerRoof.finishedComparison={before:priorRoof,after:afterRoof};
+       }
+     }
+     // End decks need their own near-height targets: a higher bonnet
+     // score must never hide a lower boot score, or vice versa. Trial
+     // them on the selected early seed then finish the entire body again.
+     const earlyDeck=skin.refineWiderDecks(deckSeed,cues);
+     if(earlyDeck.widerDecks.groups.length){
+       const completed=finishPanel(earlyDeck),n='panel-led body with early wider end decks',t={name:n,...metrics(completed)},floor=comparisons[selected],prior=designs[selected][1],
+         before=skin.reviewDecks(prior),after=skin.reviewDecks(completed),priorRoof=skin.reviewRoof(prior),afterRoof=skin.reviewRoof(completed);
+       const rolesPreserved=before.length===2&&sameTargets(before,after),earlyBefore=earlyDeck.widerDecks.before.filter(v=>['bonnet','boot'].includes(v.view)),earlyAfter=earlyDeck.widerDecks.after.filter(v=>['bonnet','boot'].includes(v.view)),earlyGain=earlyBefore.length===2&&sameTargets(earlyBefore,earlyAfter)&&earlyAfter.some((v,i)=>v.cladSamples>earlyBefore[i].cladSamples),sameRoof=!priorRoof||!!afterRoof&&sameTargets([priorRoof],[afterRoof]);
+       comparisons.push(t);designs.push([n,completed]);
+       if(eligible(t)&&rolesPreserved&&earlyGain&&sameRoof&&t.meanOverlap>floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&t.cladding.every((v,i)=>v.samples===floor.cladding[i].samples&&v.cladSamples>=floor.cladding[i].cladSamples)){
+         selected=designs.length-1;completed.widerDecks.constructionOrder='before exterior gap filling';completed.widerDecks.finishedComparison={before,after};
+         if(completed.widerRoof&&prior.widerRoof?.finishedComparison){completed.widerRoof.constructionOrder=prior.widerRoof.constructionOrder;completed.widerRoof.finishedComparison={before:prior.widerRoof.finishedComparison.before,after:afterRoof};}
        }
      }
    }
@@ -78,20 +94,26 @@
    const incumbent=comparisons[selected],shaped=skin.refineShaped(designs[selected][1],cues);
    const trial={name:'shaped exterior refinement',...metrics(shaped)};
    let out=designs[selected][1];
-   if(shaped.shapedSkin.groups.length&&trial.meanOverlap>=incumbent.meanOverlap&&trial.sideOverlap>=incumbent.sideOverlap&&trial.topOverlap>=incumbent.topOverlap&&trial.cladding.every((v,i)=>v.samples===incumbent.cladding[i].samples&&v.cladSamples>=incumbent.cladding[i].cladSamples)){
+   if(shaped.shapedSkin.groups.length&&protectsDecks(out,shaped)&&trial.meanOverlap>=incumbent.meanOverlap&&trial.sideOverlap>=incumbent.sideOverlap&&trial.topOverlap>=incumbent.topOverlap&&trial.cladding.every((v,i)=>v.samples===incumbent.cladding[i].samples&&v.cladSamples>=incumbent.cladding[i].cladSamples)){
      comparisons.push(trial);selected=comparisons.length-1;out=shaped;
    }else if(!shaped.shapedSkin.groups.length)out=shaped;
    // Direct shaped panels are tried first. A second bounded pass may
    // create a complete, independently supported pair at an axle.
    const archBase=comparisons[selected],supported=skin.refineArchSupports(out,cues),archTrial={name:'supported mudguard refinement',...metrics(supported)};
-   if(supported.supportedArches.groups.length&&archTrial.meanOverlap>=archBase.meanOverlap&&archTrial.sideOverlap>=archBase.sideOverlap&&archTrial.topOverlap>=archBase.topOverlap&&archTrial.cladding.every((v,i)=>v.samples===archBase.cladding[i].samples&&v.cladSamples>=archBase.cladding[i].cladSamples)){
+   if(supported.supportedArches.groups.length&&protectsDecks(out,supported)&&archTrial.meanOverlap>=archBase.meanOverlap&&archTrial.sideOverlap>=archBase.sideOverlap&&archTrial.topOverlap>=archBase.topOverlap&&archTrial.cladding.every((v,i)=>v.samples===archBase.cladding[i].samples&&v.cladSamples>=archBase.cladding[i].cladSamples)){
      comparisons.push(archTrial);selected=comparisons.length-1;out=supported;
    }else if(!supported.supportedArches.groups.length)out=supported;
    const roofBase=comparisons[selected],widerRoof=out.widerRoof?null:skin.refineWiderRoof(out,cues),roofTrial=widerRoof?{name:'wider roof refinement',...metrics(widerRoof)}:null;
-   if(widerRoof?.widerRoof.groups.length&&roofTrial.meanOverlap>=roofBase.meanOverlap&&roofTrial.sideOverlap>=roofBase.sideOverlap&&roofTrial.topOverlap>=roofBase.topOverlap&&roofTrial.cladding.every((v,i)=>v.samples===roofBase.cladding[i].samples&&v.cladSamples>=roofBase.cladding[i].cladSamples)){
+   if(widerRoof?.widerRoof.groups.length&&protectsDecks(out,widerRoof)&&roofTrial.meanOverlap>=roofBase.meanOverlap&&roofTrial.sideOverlap>=roofBase.sideOverlap&&roofTrial.topOverlap>=roofBase.topOverlap&&roofTrial.cladding.every((v,i)=>v.samples===roofBase.cladding[i].samples&&v.cladSamples>=roofBase.cladding[i].cladSamples)){
      comparisons.push(roofTrial);selected=comparisons.length-1;out=widerRoof;
    }else if(widerRoof&&!widerRoof.widerRoof.groups.length)out=widerRoof;
-   out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count. Shaped mudguards, generated support modules or curved deck panels are retained only if they add visible cladding without reducing any accepted projection or cladding count. An early wider-roof alternative must beat the finished incumbent in overall overlap with no projection, body or roof cladding regression. Late roof extensions require a separate improvement on the same estimated roof band, without regressions elsewhere.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
+   if(!out.widerDecks){
+     const late=skin.refineWiderDecks(out,cues),t={name:'wider end-deck refinement',...metrics(late)};
+     if(late.widerDecks.groups.length&&sameTargets(skin.reviewDecks(out),skin.reviewDecks(late))&&t.meanOverlap>=comparisons[selected].meanOverlap&&t.sideOverlap>=comparisons[selected].sideOverlap&&t.topOverlap>=comparisons[selected].topOverlap&&t.cladding.every((v,i)=>v.samples===comparisons[selected].cladding[i].samples&&v.cladSamples>=comparisons[selected].cladding[i].cladSamples)){
+       comparisons.push(t);selected=comparisons.length-1;out=late;
+     }else if(!late.widerDecks.groups.length)out=late;
+   }
+   out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count. Shaped mudguards, generated support modules or curved deck panels are retained only if they add visible cladding without reducing any accepted projection or cladding count. An early wider-roof alternative must beat the finished incumbent in overall overlap with no projection, body or roof cladding regression. Late roof extensions require a separate improvement on the same estimated roof band, without regressions elsewhere. Early bonnet and boot extensions compete against the completed incumbent on fixed independent near-height deck targets and roof scores; they must build more near-height deck skin before gap filling, improve the finished overall overlap, and preserve both finished decks, roof, projections and other cladding targets. Finishing may yield identical deck coverage. Later additions preserve those accepted deck counts.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
  }
  return Object.freeze({assemble,prepare,finish,assembleBodyFirst});
 });
