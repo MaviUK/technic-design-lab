@@ -1,8 +1,8 @@
-name: Isolated parametric mount research
+name: Isolated inboard mount research
 on:
   push:
     branches:
-      - research/compact-parametric-mount
+      - research/compact-inboard-mount
 permissions:
   contents: read
 jobs:
