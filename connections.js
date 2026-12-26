@@ -67,7 +67,8 @@
   const fineGearPosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>{const grid=Math.abs((raw.axis??Z)[i])?80:2;return near(n*grid,Math.round(n*grid));});
   const spurPosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>near(n*(Math.abs((raw.axis??Z)[i])?4:2),Math.round(n*(Math.abs((raw.axis??Z)[i])?4:2))));
   const thinPosition=p=>visualPosition(p)&&p.every(n=>near(n*4,Math.round(n*4)));
-  const wheelPosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>near(n*(Math.abs((raw.axis??Z)[i])?4:2),Math.round(n*(Math.abs((raw.axis??Z)[i])?4:2))));
+  const wheelAxialGrid=raw.sourceAxialWheelResearch===true&&['41896','41897','44772','2997'].includes(def.id)?40:4;
+  const wheelPosition=p=>visualPosition(p)&&cardinal(raw.axis??Z)&&p.every((n,i)=>near(n*(Math.abs((raw.axis??Z)[i])?wheelAxialGrid:2),Math.round(n*(Math.abs((raw.axis??Z)[i])?wheelAxialGrid:2))));
   // Only the source-checked 73129/76537 telescoping shock study
   // may specify a variable neutral bore spacing and a planar angle.
   // All other part coordinates and legacy uncompressed shocks are unchanged.
