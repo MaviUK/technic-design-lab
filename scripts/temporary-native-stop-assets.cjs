@@ -1,0 +1,6 @@
+const fs=require('node:fs'),z=require('node:zlib'),crypto=require('node:crypto'),p=require('node:path'),assert=require('node:assert/strict');
+const dir='cad-native-bundles',mf=p.join(dir,'manifest.json'),m=JSON.parse(fs.readFileSync(mf)),id='24316',last=m.chunks.at(-1);
+assert.equal(m.models,65);assert.equal(m.chunks.length,9);assert.deepEqual(last.models,['41677']);
+const source=JSON.parse(z.gunzipSync(fs.readFileSync(p.join(process.argv[2],id+'.json.gz')))),chunk=p.join(dir,last.file),bundle=JSON.parse(z.gunzipSync(fs.readFileSync(chunk)));assert.deepEqual(Object.keys(bundle),last.models);bundle[id]=source;
+const bytes=z.gzipSync(Buffer.from(JSON.stringify(bundle)),{level:9});m.models++;last.models.push(id);last.compressedBytes=bytes.length;last.sha256=crypto.createHash('sha256').update(bytes).digest('hex');fs.writeFileSync(chunk,bytes);fs.writeFileSync(mf,JSON.stringify(m,null,2)+'\n');
+(async()=>{const meshes=await require('../car-browser-native-assets').load(async url=>new Response(fs.readFileSync(url)));assert.equal(meshes.size,66);assert(meshes.has(id));console.log('NATIVE_MANIFEST '+JSON.stringify(m));const b64=bytes.toString('base64');for(let i=0;i<b64.length;i+=12000)console.log('NATIVE_CHUNK '+(i/12000)+' '+b64.slice(i,i+12000));})().catch(e=>{console.error(e);process.exitCode=1;});

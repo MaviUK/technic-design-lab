@@ -1,19 +1,19 @@
-name: Non-release compact integral axle stop competition
+name: Non-release verify actual stopped axle browser asset and key profile
 on: pull_request
 permissions:
   contents: read
 jobs:
-  test-integral-stop:
+  stopped-asset:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Acquire actual pinned LDraw parts
+      - name: Reproduce official source and all browser native checks
         run: |
           curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
-          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/sources"
-      - name: Test prior and new source geometries
-        run: |
-          node car-compact-swing-input.test.cjs
-          node car-compact-input-ground-packaging.test.cjs
-          node car-compact-input-route-arbitration.test.cjs
-          node scripts/temporary-integral-stop.cjs "$RUNNER_TEMP/sources"
+          node -e 'const fs=require("fs"),m=require("./scripts/ldraw-cad-source.json");m.models=["24316","4519"];fs.writeFileSync(process.env.RUNNER_TEMP+"/subset.json",JSON.stringify(m))'
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest "$RUNNER_TEMP/subset.json" --output "$RUNNER_TEMP/sources"
+          node scripts/temporary-stop-profile.cjs "$RUNNER_TEMP/sources"
+          node scripts/temporary-native-stop-assets.cjs "$RUNNER_TEMP/sources"
+          node cad-source-guide.test.cjs
+          node car-feature-demand.test.cjs
+          node car-candidate-surface.test.cjs
