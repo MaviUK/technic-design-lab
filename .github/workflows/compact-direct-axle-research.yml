@@ -1,0 +1,33 @@
+name: Isolated compact direct axle source research
+on:
+  push:
+    branches:
+      - research/compact-direct-axle-source
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Exact dependency metadata and retained source regressions
+        run: |
+          node scripts/check-package-lock.cjs
+          node car-compact-swing-mount.test.cjs
+          node car-compact-suspension-targeted.test.cjs
+      - name: Verify exact licensed archive and inspect candidate source geometry
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-matched.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-direct-axle-source.json --output "$RUNNER_TEMP/direct-axle-source"
+          node scripts/cad-direct-axle-extra-source.cjs "$RUNNER_TEMP/direct-axle-source" "$RUNNER_TEMP/direct-source.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: compact-direct-axle-source
+          path: ${{ runner.temp }}/direct-source.json
+          if-no-files-found: error
