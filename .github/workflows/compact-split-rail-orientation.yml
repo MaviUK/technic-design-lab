@@ -1,0 +1,33 @@
+name: Narrow axle longitudinal rail orientation research
+on:
+  push:
+    branches: [research/compact-split-rail-orientation]
+permissions:
+  contents: read
+jobs:
+  finite-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test exact research-only connection guards
+        run: |
+          node car-direct-rear-axle.test.cjs
+          node car-direct-axle-review.test.cjs
+          node car-compact-split-rail-research.test.cjs
+          node car-compact-split-rail-orientation.test.cjs
+      - name: Recover pinned official source
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-split-rail-source.json --output "$RUNNER_TEMP/source"
+      - name: Source key rays and ninety-nine combined finite poses
+        run: |
+          node scripts/cad-compact-split-rail-joiner.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/joiner-observations.json"
+          node scripts/cad-compact-split-rail-orientation.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/split-rail" "$RUNNER_TEMP/joiner-observations.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: split-rail-source-research
+          path: |
+            ${{ runner.temp }}/split-rail/
+            ${{ runner.temp }}/joiner-observations.json
