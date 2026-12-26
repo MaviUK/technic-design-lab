@@ -8,4 +8,5 @@ for(const [id,o] of Object.entries(S.fixtures)){
 }
 for(const opts of [{wheelDiameterMm:56,trackStuds:24,verticalTravelEachWayStuds:.75},{wheelDiameterMm:56,trackStuds:23,verticalTravelEachWayStuds:.575},{wheelDiameterMm:81.6,trackStuds:24,verticalTravelEachWayStuds:.7},{wheelDiameterMm:70,trackStuds:24,verticalTravelEachWayStuds:.575}]){assert(!R.assess(opts).researchExportAvailable);assert.throws(()=>R.diagnostic(opts));}
 const D=require('./scripts/cad-articulated-route-diagnostic.cjs'),shards=require('./scripts/cad-articulated-shards.cjs');assert.equal(D.supportKinds.length,10);assert(D.supportKinds.every(k=>!D.kinds.includes(k)));assert.deepEqual([0,1,2,3].flatMap(i=>shards.shard(i)).sort(),D.kinds.slice().sort());
+const Canon=require('./scripts/cad-compact-input-support-source.cjs').canonicalProfile;assert.deepEqual(Canon({position:[-0,3],friction:undefined}),{position:[0,3]});assert.throws(()=>Canon({bad:Infinity}));assert.throws(()=>Canon({bad:NaN}));
 console.log('Exact support topology fixture binding, 134 source alternatives, both bearing seats, 166-record diagnostics, unchanged parent hardware and no physical promotion.');

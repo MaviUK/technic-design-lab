@@ -44,5 +44,8 @@ function run(folder,fixture){
  console.log('SUPPORT_TOPOLOGY '+JSON.stringify({fixture,counters,selected:selected?.id,margin:selectedRow?.marginLdu,ports:selectedRow?.rayPorts.length}));
  return {profile,rows};
 }
-if(require.main===module){const [folder,fixture,mode,artifact]=process.argv.slice(2),r=run(folder,fixture);if(mode==='--verify'){assert.deepEqual(r.profile,require('../car-compact-input-support-source-profile').fixtures[fixture]);if(artifact)fs.writeFileSync(artifact,JSON.stringify(r,null,2));console.log('Reproduced exact source support topology competition and retained both input bearings. No physical fit claim.');}else fs.writeFileSync(mode,JSON.stringify(r,null,2));}
-module.exports={run,rank,sourceContext,portProof,screen};
+// The profile is stored as JSON. Canonicalize signed zero and omitted optional fields
+// exactly as the serialized profile, and explicitly reject non-finite values.
+function canonicalProfile(p){return JSON.parse(JSON.stringify(p,(k,v)=>{if(typeof v==='number'){assert(Number.isFinite(v),'Non-finite profile evidence '+k);return Object.is(v,-0)?0:v;}return v;}));}
+if(require.main===module){const [folder,fixture,mode,artifact]=process.argv.slice(2),r=run(folder,fixture);if(mode==='--verify'){assert.deepEqual(canonicalProfile(r.profile),require('../car-compact-input-support-source-profile').fixtures[fixture]);if(artifact)fs.writeFileSync(artifact,JSON.stringify(r,null,2));console.log('Reproduced exact source support topology competition and retained both input bearings. No physical fit claim.');}else fs.writeFileSync(mode,JSON.stringify(r,null,2));}
+module.exports={run,rank,sourceContext,portProof,screen,canonicalProfile};
