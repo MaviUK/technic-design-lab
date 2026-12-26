@@ -1,6 +1,12 @@
 # Technic Design Lab — v1.05 preview (native LDraw and LeoCAD interoperability)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
+## v2.07 — Generalised local rear chassis source registration
+
+A new same-origin worker can screen previously unseen rigid rear chassis registrations using the exact independently observed direct axle and the pinned public LDraw component geometry. It requires a connected two-route mount and no retained frame reservation conflict. The new source check examines every pair involving the added frame/bridge at all eleven frozen axle configurations, validates observed ground clearance and reports unresolved boundary pairs separately. The site retains the original model, does not upload vehicle/reference material, does not install the candidate, and provides no new local-only assembly or purchasing export. A new design or cancellation discards the pending worker result.
+
+**Independent synthetic estate research:** eight competing two-route registrations at 81.6 mm wheel diameter and 21.25-stud track (four front-engine and four rear-engine) all passed local added-part source checks and independent full-source parity over 88 frozen configurations. Each independently rendered selected source candidate has 99 LeoCAD images (11 × 9), with 110 and 89 source records respectively. The front-engine candidate has no observed protected bay overlap; the rear-engine candidate still has eight. Both have the same 0.07525-stud estimated width penalty. These are source-screened chassis research alternatives only, not a fully fitted car, continuous motion, physical load, assembly or validated drive. Three original registered fastback/pickup cases (33 frozen states) retained exact ground and non-mating source parity. Two private Mustang benchmark combinations remain in the cumulative release gate. The estate evidence is synthetic, not reconstructed vehicle-photo accuracy.
+
 ## Run
 Serve this directory over HTTP, for example `python3 -m http.server 3000` and visit `http://localhost:3000`. The engineering tools also work offline, but the cloud catalogue and private accounts require internet access. The browser SDK is pinned to Supabase JS 2.120.1.
  
