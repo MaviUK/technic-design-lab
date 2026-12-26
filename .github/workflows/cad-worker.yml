@@ -153,6 +153,7 @@ jobs:
           node car-registered-body-local-optimiser.test.cjs
           node car-registered-rear-local-ui.test.cjs
           node car-registered-whole-vehicle-local.test.cjs
+          node car-registered-automatic-vehicle.test.cjs
           node car-registered-whole-vehicle-local-ui.test.cjs
           node car-compact-swing-input.test.cjs
           node car-compact-input-ground-packaging.test.cjs
