@@ -81,6 +81,7 @@
     "car-registered-body-local-source.test.cjs",
     "car-registered-body-local-ui.test.cjs",
     "car-registered-body-local-optimiser.test.cjs",
+    "car-registered-body-local-clash-repair.test.cjs",
     "car-registered-rear-local-ui.test.cjs",
     "car-registered-whole-vehicle-local.test.cjs",
     "car-registered-automatic-vehicle.test.cjs",
