@@ -1,7 +1,7 @@
 /* Only exact source-corresponding, one-to-one nominal rim/tyre pairs can
  * become a fixed neutral withdrawal group. No internal seating, attachment,
  * deformation, torque, tyre mounting or physical assembly is accepted. */
-(function(root,f){const l=typeof module==='object'&&module.exports,p=f(l?require('./cad-bridge'):root.TechnicCadBridge,l?require('./connections'):root.TechnicConnections);if(l)module.exports=p;else root.TechnicSourceWheelGroups=p;})(typeof globalThis!=='undefined'?globalThis:this,function(CAD,C){'use strict';
+(function(root,f){const l=typeof module==='object'&&module.exports,p=f(l?require('./cad-bridge'):root.TechnicCadBridge,l?require('./connections'):root.TechnicConnections,l?require('./car-direct-rear-axle'):root.TechnicDirectRearAxle);if(l)module.exports=p;else root.TechnicSourceWheelGroups=p;})(typeof globalThis!=='undefined'?globalThis:this,function(CAD,C,D){'use strict';
 const policy=Object.freeze({maxGroups:16}),key=r=>JSON.stringify([r.modelId,Number(r.colour),r.position.map(x=>x||0),r.matrix.map(x=>x||0)]);
 function exactGroups(raw,records){
  const a=CAD.audit(raw),v=C.validateAssembly(raw),src=new Map(records.map(r=>[r.id,r])),placed=new Map(raw.map(r=>[r.id,C.place(r)]));
@@ -49,5 +49,21 @@ function exactSteeringLink(raw,records,unresolved){
   const mates=v.mates.filter(m=>m.shaft===pin.id||m.host===pin.id);if(mates.length!==2||!mates.some(m=>m.shaft===pin.id&&m.host===arm.id&&m.port===0&&m.type==='pin-joint'&&m.friction===false)||!mates.some(m=>m.shaft===pin.id&&m.host===tie.id&&m.port===(i===0?0:2*half)&&m.type==='pin-joint'&&m.friction===false))return null;}
  return linkIds.slice();
 }
-return Object.freeze({policy,exactGroups,structuralPolicy,exactStructuralGroups,exactSteeringLink});
+// Exact residual of the existing original supported-input direct axle.
+// The four phase-adjusted records are deliberately unresolved; the other
+// ten must still match nominal. Three original retainers must be absent.
+const inputIds=Object.freeze(['input-root','input-station-a','station-a-pin--2','station-a-pin-2','input-middle','middle-pin--1','middle-pin-3','input-station-b','station-b-pin-2','station-b-pin-4','input-shaft','input-pinion','input-pinion-stop','input-front-stop']),inputAdjusted=Object.freeze(inputIds.slice(10)),inputDeparted=Object.freeze(['root-pin--1','root-pin-1','input-rear-stop']);
+let inputReference=null;
+function exactInputModule(raw,records,unresolved){
+ const src=new Map(records.map(r=>[r.id,r])),excluded=new Set(unresolved),placed=new Map(raw.map(r=>[r.id,r]));
+ if(src.size!==records.length||placed.size!==raw.length||excluded.size!==unresolved.length||unresolved.some(id=>!src.has(id)))throw Error('Exact retained input module identities required.');
+ if(inputIds.some(id=>!src.has(id)||!placed.has(id)||excluded.has(id)!==inputAdjusted.includes(id))||inputDeparted.some(id=>src.has(id)||!placed.has(id)))return null;
+ if(!inputReference){const q=D.assess({wheelDiameterMm:56,trackStuds:14}).alternatives.find(a=>a.id==='direct-frame-4-60485-60485');if(!q)throw Error('Original supported input reference unavailable.');const all=new Set([...inputIds,...inputDeparted]),v=C.validateAssembly(q.raw),a=CAD.audit(q.raw),nom=new Map(a.records.map(r=>[r.id,r])),source=new Map(q.records.map(r=>[r.id,r]));if(!v.ok||!a.complete||[...all].some(id=>!nom.has(id)||!source.has(id)))throw Error('Original supported input reference changed.');inputReference={nom,source,all,mates:v.mates.filter(m=>all.has(m.host)&&all.has(m.shaft))};}
+ const a=CAD.audit(raw),v=C.validateAssembly(raw);if(!a.complete||!v.ok||v.components.length!==1)throw Error('Exact connected nominal input graph required.');
+ const nominal=new Map(a.records.map(r=>[r.id,r])),ref=inputReference;
+ if([...ref.all].some(id=>!nominal.has(id)||key(nominal.get(id))!==key(ref.nom.get(id)))||inputIds.some(id=>key(src.get(id))!==key(ref.source.get(id))||((key(src.get(id))!==key(nominal.get(id)))!==inputAdjusted.includes(id))))return null;
+ const mateKey=m=>JSON.stringify([m.shaft,m.host,m.port,m.type,m.friction??null]),actual=v.mates.filter(m=>ref.all.has(m.host)&&ref.all.has(m.shaft)).map(mateKey).sort(),expected=ref.mates.map(mateKey).sort();if(JSON.stringify(actual)!==JSON.stringify(expected))return null;
+ return {ids:inputIds.slice(),adjusted:inputAdjusted.slice()};
+}
+return Object.freeze({policy,exactGroups,structuralPolicy,exactStructuralGroups,exactSteeringLink,exactInputModule});
 });
