@@ -1,0 +1,22 @@
+name: Local registered body source parity research
+on:
+  push:
+    branches: ['research/local-registered-body-source']
+permissions:
+  contents: read
+jobs:
+  body-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [0,1,2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test local source kernel and reproduce exact checked synthetic fixture observations
+        run: |
+          node car-registered-body-local-source.test.cjs
+          node scripts/cad-registered-body-local-parity.cjs "${{ matrix.fixture }}"
