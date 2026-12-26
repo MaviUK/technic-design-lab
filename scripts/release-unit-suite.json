@@ -83,6 +83,8 @@
     "car-registered-body-local-optimiser.test.cjs",
     "car-registered-body-local-clash-repair.test.cjs",
     "car-registered-structural-support.test.cjs",
+    "car-compact-staggered-rail-research.test.cjs",
+    "car-source-rigid-axle.test.cjs",
     "car-registered-rear-local-ui.test.cjs",
     "car-registered-whole-vehicle-local.test.cjs",
     "car-registered-automatic-vehicle.test.cjs",
