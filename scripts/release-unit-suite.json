@@ -67,6 +67,7 @@
     "car-compact-split-rail-review.test.cjs",
     "car-rear-architecture-portfolio.test.cjs",
     "car-rear-mount-registration.test.cjs",
+    "car-rear-mount-dogleg.test.cjs",
     "car-rear-mount-review.test.cjs",
     "car-registered-front-steering.test.cjs",
     "car-registered-front-steering-review.test.cjs",

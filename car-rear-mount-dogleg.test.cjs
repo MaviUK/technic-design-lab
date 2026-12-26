@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict'),C=require('./connections'),R=require('./car-rear-mount-registration'),CAD=require('./cad-bridge');
+const anchor=(id,position)=>({id,part:'32523',position,axis:[0,1,0],along:[1,0,0]});
+const raw=[anchor('module-anchor',[0,0,0]),anchor('frame-anchor',[6,0,2])],ports=raw.map(p=>C.place(p).ports.map(x=>({...x,id:p.id}))),a=[ports[0].at(-1)],b=[ports[1][0]],r=R.doglegProposals(a,b);
+assert.equal(r.routes.length,6);assert(!r.truncated);assert.equal(R.doglegProposals(a,b,2).routes.length,2);assert(R.doglegProposals(a,b,2).truncated);assert.deepEqual(R.doglegProposals(a,[{...b[0],axis:[1,0,0]}]).routes,[]);assert.deepEqual(R.doglegProposals(a,[{...b[0],center:[6,0,0]}]).routes,[]);assert.deepEqual(R.doglegProposals(a,[{...b[0],center:[4,0,2]}]).routes,[]);
+assert.deepEqual(R.doglegProposals(a,b),r);
+for(const q of r.routes){assert.equal(q.pieces.length,7);assert.equal(q.expected.length,8);assert.equal(new Set(q.pieces.map(x=>x.id)).size,7);assert.equal(q.pieces.filter(x=>x.part==='2780').length,4);const v=C.validateAssembly(raw.concat(q.pieces));assert(v.ok&&v.components.length===1);assert.equal(v.mates.length,8);assert(q.expected.every(m=>v.mates.some(x=>x.shaft===m.shaft&&x.host===m.host&&x.port===m.port&&x.type==='pin-joint')));assert(CAD.audit(raw.concat(q.pieces)).complete);}
+console.log('PASS bounded offset three-beam routes with exact eight round-pin mates; no physical or independent CAD acceptance inferred.');

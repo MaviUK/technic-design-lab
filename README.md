@@ -1,6 +1,12 @@
 # Technic Design Lab — v1.05 preview (native LDraw and LeoCAD interoperability)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
+## v2.14 — Three-layer offset rear mounting and alternative orientation fallback
+
+Original mapped straight and single-beam routes remain the first search stage. If the entire first four prioritized rear architecture rows produce no connected registration, the automatic engine tries up to eight eligible rows across both orientations, preserving exact wheel centres, axle source identity and target reservations. Each failed registration may independently search up to 3,000 further longitudinal/lateral/longitudinal routes from actual free vertical round bores using three thick mapped liftarms and four 2L pins. The intermediate beam is one layer above or below both end beams; all eight nominal joints, source bounds, two disjoint attachment routes, retained exact mates and final connected nominal graph remain mandatory. The deterministic local finite source pipeline still checks all eleven rear hard-stop states before the steering or body engine can use a new mount.
+
+An original synthetic 56 mm / 14-stud axle and crossmember coupon tests three offsets on independent full-source meshes and LeoCAD nine-view, CSV and OBJ exports. This is a research coupon rather than an installed chassis. Existing successful automatic portfolios use their original first-stage registrations; no physical, running, continuous motion, assembly or purchasing acceptance is inferred.
+
 ## v2.13 — Exact narrow rigid axle source-qualified architecture
 
 The source-reviewed rigid dispatcher admits the original 56 mm / 11.5-stud staggered full-key rail architecture with a supported, stopped input pinion without substituting the target track or widening the car. Two shorter staggered axle keys, retained wheel/output geometry, two nominal pinion support routes and two integral-stop 3L axles replace the earlier interference-prone central tie. Four competing source assemblies were independently tested: the 49-record rails-only variant and 87-record integral-stop variant pass all eleven frozen axial configurations; the initial 87-record and rebuilt 89-record pinion variants both have observed interference in all eleven. 44 total sampled configurations and 36 LeoCAD renders, exact source inventory/geometry evidence; 1.000153 LDU minimum source ground margin on the accepted integral-stop variant, not a physical load or running clearance proof.
