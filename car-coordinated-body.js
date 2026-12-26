@@ -643,6 +643,54 @@
     if(!best)break;stats.steps.push({side:best.side,nearSurfaceGain:round(best.gain),scoreGain:round(best.delta),module:best.modules.at(-1).id});current=best;
    }return {base,placements:current.placements,modules:current.modules,graph:dependencies(current.modules,base.placements),review:current.review,baseline,score:score(current.review),baselineScore:score(baseline),extraModules:current.modules.length-seed.length,search:stats};
  }
+ // Refine the complete exterior, rather than restricting skin to end ladders.
+ // All added panels and support members still have exact seated-pin routes, and every
+ // candidate must pass the supplied full graph and registered reservations.
+ const exteriorGrowthPolicy=Object.freeze({maxSteps:4,proposalsPerStep:1000,auditsPerStep:12,perRegion:4,maxAddedRecords:56});
+ function growMountedExterior(target,pkg,base,seed,verify,canUse,maxExtra=exteriorGrowthPolicy.maxSteps,maxAdded=exteriorGrowthPolicy.maxAddedRecords){
+   const p=exteriorGrowthPolicy;if(!Array.isArray(seed)||!seed.length||!Number.isInteger(maxExtra)||maxExtra<1||maxExtra>p.maxSteps||!Number.isInteger(maxAdded)||maxAdded<0||maxAdded>p.maxAddedRecords)throw Error('Invalid complete exterior growth budget.');
+   cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
+   cachedShapeTemplates??=new Map([...templateCatalog(true,false,'skin'),...templateCatalog(true,true,'skin')]);
+   cachedHandedTemplates??=new Map([...templateCatalog(true,false,'handed'),...templateCatalog(true,true,'handed')]);
+   // Do not overwrite compatible straight-/offset-bore alternatives when
+   // different mould families share the same real port delta.
+   const catalog=new Map();
+   for(const atlas of [cachedCadTemplates,cachedOffsetTemplates,cachedShapeTemplates,cachedHandedTemplates])for(const [k,list] of atlas)catalog.set(k,[...(catalog.get(k)??[]),...list]);
+   const templates=catalog,legal=canUse,
+     excluded=new Set(base.metricExcludedIds??[]),sample=sampler(target,pkg),mode=modes[0],measure=rows=>metric(target,rows.filter(x=>!excluded.has(x.id)&&!x.id.startsWith('wheel-stack-'))),
+     stats={proposals:0,screenRejected:0,fullAudits:0,steps:[]},pool=proposer(target,sample,screening(target,pkg),stats,{prefix:(base.idPrefix??'body-')+'exterior-',maxProposals:p.proposalsPerStep,canUse:legal,templates,mixedTopology:true});
+   const original=base.placements.concat(seed.flatMap(m=>m.added)),audit=verify(original),placed=original.map(C.place);
+   if(!audit.ok||!exact(audit.validation,seed.flatMap(m=>m.expected)))throw Error('Whole exterior seed failed exact audit.');
+   const L=target.dimensions.lengthStuds,goals=[0,1,2].map(i=>{const x=L*(i+.5)/3,s=target.sections.filter(s=>Number.isFinite(s.topStuds)&&s.samples>0).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];return [s.x,s.topStuds-1,Math.max(0,s.widthStuds/2-1)];});
+   const distance=(v,g)=>Math.hypot(v[0]-g[0],v[1]-g[1],Math.abs(v[2])-g[2]);
+   function reach(rows,validation){const used=new Set(validation.mates.map(m=>m.host+':'+m.port));const sites=rows.filter(p=>!excluded.has(p.id)).flatMap(p=>p.ports.filter(q=>isRound(q)&&!used.has(q.id)));return goals.map(g=>Math.min(1000,...sites.map(q=>distance(q.center,g))));}
+   const baseline=measure(original);let current={modules:seed,placements:original,audit,placed,review:baseline,reach:reach(placed,audit.validation),coverage:sample.samples(placed.filter(x=>!excluded.has(x.id)))};
+   for(let step=0;step<maxExtra;step++){
+     const prior=current.review,remaining=maxAdded-(current.placements.length-original.length),feedback=prior.zones.map(z=>1-z.nearSurfacePercent/100),before=stats.proposals;
+     if(remaining<3)break;
+     const wanted=[0,1,2].sort((a,b)=>feedback[b]-feedback[a]||a-b)[0],goal=goals[wanted],bias=v=>Math.max(0,1-distance(v,goal)/L);
+     const quick=pool(current,mode,new Set(),feedback,bias).filter(q=>q.m.added.length<=remaining&&q.m.added.every(a=>legal(a.part))),shortlist=[];
+     // Interleave the three longitudinal regions in order of missing exterior
+     // rather than allowing the easiest already-dense region to monopolise
+     // every expensive graph audit.
+     const order=[0,1,2].sort((a,b)=>feedback[b]-feedback[a]||a-b),groups=order.map(r=>quick.filter(q=>q.region===r).slice(0,p.perRegion));
+     for(let i=0;i<p.perRegion;i++)for(const g of groups)if(g[i])shortlist.push(g[i]);
+     for(const q of quick)if(shortlist.length<p.auditsPerStep&&!shortlist.includes(q))shortlist.push(q);
+     let best=null,checked=0;
+     for(const q of shortlist.slice(0,p.auditsPerStep)){
+       stats.fullAudits++;checked++;
+       const next=current.placements.concat(q.m.added),a=verify(next);if(!a.ok||!exact(a.validation,q.m.expected))continue;
+       const review=measure(next),delta=score(review)-score(prior),gains=review.zones.map((z,i)=>z.nearSurfacePercent-prior.zones[i].nearSurfacePercent);
+       if(delta<=.025||gains.some(x=>x<0)||review.outsideHullVoxels>prior.outsideHullVoxels)continue;
+       const nextPlaced=current.placed.concat(q.parts),nextReach=reach(nextPlaced,a.validation),reachGain=current.reach[wanted]-nextReach[wanted];
+       const value=delta+gains.reduce((sum,x,i)=>sum+x*feedback[i],0)/3+Math.max(0,reachGain)*2;
+       if(!best||value>best.value)best={value,modules:current.modules.concat(q.m),placements:next,audit:a,placed:nextPlaced,reach:nextReach,reachGain,review,coverage:merge(current.coverage,q.samples),gains,delta,module:q.m.id,region:q.region};
+     }
+     if(!best)break;
+     stats.steps.push({region:best.region,module:best.module,scoreGain:round(best.delta),targetRegion:wanted,reachGain:round(best.reachGain),regionalSurfaceGain:best.gains.map(round),proposals:stats.proposals-before,audits:checked});current=best;
+   }
+   return {base,placements:current.placements,modules:current.modules,graph:dependencies(current.modules,base.placements),review:current.review,baseline,score:score(current.review),baselineScore:score(baseline),extraModules:current.modules.length-seed.length,search:stats};
+ }
  // v1.09 experimental repair proposals, independently reconstructed from the
  // mounted chassis and exact dependency graph. The supplied silhouette proxy
  // ranks alternatives only; it does not certify or select external CAD.
@@ -2311,5 +2359,5 @@
    }
    return out;
  }
- return Object.freeze({accessReplacementAtlas,continuityPolicy,continuityAtlas,continuityModuleWitness,continuityWitness,continuityRepair,panelCarrierPolicy,carrierSkinWitness,carrierSkinCoupons,mountCarrierSkins,handedMirrorCoupons,topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,optimiseMountedPortfolio,mudguardStation,mudguardMountPolicy,mudguardPoses,mudguardContacts,mudguardModule,mudguardSupportProposals,mudguardMountCoupons,mountMudguards,installedArcs,arcSector,segmentModuleAllowed,segmentWitness,segmentedArchEvidence,segmentMountAtlas,segmentedArches,segmentedArchPolicy,portfolioSearchPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,growMountedRegional,mountedFrontierPolicy,growMountedFrontier,growMountedEndLadders,growMountedEndSkins,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({accessReplacementAtlas,continuityPolicy,continuityAtlas,continuityModuleWitness,continuityWitness,continuityRepair,panelCarrierPolicy,carrierSkinWitness,carrierSkinCoupons,mountCarrierSkins,handedMirrorCoupons,topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,optimiseMountedPortfolio,mudguardStation,mudguardMountPolicy,mudguardPoses,mudguardContacts,mudguardModule,mudguardSupportProposals,mudguardMountCoupons,mountMudguards,installedArcs,arcSector,segmentModuleAllowed,segmentWitness,segmentedArchEvidence,segmentMountAtlas,segmentedArches,segmentedArchPolicy,portfolioSearchPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,growMountedRegional,mountedFrontierPolicy,growMountedFrontier,growMountedEndLadders,growMountedEndSkins,growMountedExterior,exteriorGrowthPolicy,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });
