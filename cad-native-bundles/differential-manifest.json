@@ -1,0 +1,13 @@
+{
+  "schema": "technic-browser-differential-source-v1",
+  "release": "2026-11",
+  "models": [
+    "65413",
+    "65414",
+    "6589"
+  ],
+  "file": "differential-source.json.gz",
+  "compressedBytes": 25465,
+  "sha256": "a7788b6d34dab6413916647c7d15b6a7d204c9fa72dcc455d25b56e71d8a381f",
+  "credit": "The LDraw Parts Library, original DAT author and licence headers retained. See ldraw-licenses/."
+}

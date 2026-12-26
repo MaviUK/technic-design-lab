@@ -78,6 +78,8 @@
     "car-registered-body-end-review.test.cjs",
     "car-registered-body-end-skin.test.cjs",
     "car-registered-body-skin-review.test.cjs",
+    "car-registered-body-local-source.test.cjs",
+    "car-registered-body-local-ui.test.cjs",
     "car-compact-swing-input.test.cjs",
     "car-compact-input-ground-packaging.test.cjs",
     "car-compact-input-route-arbitration.test.cjs",
@@ -227,6 +229,7 @@
     "car-photo-ui.test.cjs",
     "editor-dom.test.cjs",
     "cloud-dom.test.cjs",
+    "car-registered-body-local-ui.test.cjs",
     "scripts/build.cjs"
   ]
 }

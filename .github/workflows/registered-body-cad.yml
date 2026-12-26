@@ -79,6 +79,11 @@ jobs:
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-mount-registration-source.json --output "$RUNNER_TEMP/mount-source"
           node scripts/cad-registered-body-source.cjs "$RUNNER_TEMP/mount-source" "${{ matrix.fixture }}" "$RUNNER_TEMP/cad-evidence/finite" --verify
           node scripts/cad-registered-body-diagnostic.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/nine-view" "${{ matrix.fixture }}"
+      - name: Independently check a newly regenerated shape and missing-reference confidence gate
+        if: matrix.fixture == 0
+        run: |
+          mkdir -p "$RUNNER_TEMP/cad-evidence/novel"
+          node scripts/cad-registered-body-local-novel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/novel"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

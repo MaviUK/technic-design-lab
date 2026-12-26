@@ -148,6 +148,8 @@ jobs:
           node car-registered-body-end-review.test.cjs
           node car-registered-body-end-skin.test.cjs
           node car-registered-body-skin-review.test.cjs
+          node car-registered-body-local-source.test.cjs
+          node car-registered-body-local-ui.test.cjs
           node car-compact-swing-input.test.cjs
           node car-compact-input-ground-packaging.test.cjs
           node car-compact-input-route-arbitration.test.cjs
