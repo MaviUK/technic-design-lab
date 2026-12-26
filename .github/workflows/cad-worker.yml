@@ -1,4 +1,4 @@
-name: Non-release axial-sliced rotating crown clearance bound
+name: Non-release axial-sliced exact collar and rotating crown envelopes
 on: pull_request
 permissions:
   contents: read
@@ -15,4 +15,4 @@ jobs:
         run: |
           node car-compact-swing-input.test.cjs
           node car-compact-input-ground-packaging.test.cjs
-          node scripts/temporary-crown-slice.cjs "$RUNNER_TEMP/sources"
+          node scripts/temporary-precise-collar.cjs "$RUNNER_TEMP/sources"
