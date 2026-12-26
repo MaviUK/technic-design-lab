@@ -19,7 +19,7 @@ function validRefinement(r,nominal){try{
  if(!initial.eligible)return r.selectedIndex===null&&r.candidates.length===1&&r.steps.length===0&&r.support===null;
  if(r.steps.length!==2)return false;
  let selected=0,used=1;for(const [i,s] of r.steps.entries()){if(s.kind!==['ladders','panels'][i]||s.previous!==selected||typeof s.accepted!=='boolean')return false;if(s.candidateIndex===null){if(s.accepted)return false;continue;}
- const before=r.candidates[selected],a=r.candidates[used];if(s.candidateIndex!==used||!a||a.parentIndex!==selected||a.stage!==s.kind||a.mode!==['local-end-ladder-rebuild','local-end-panel-skin'][i]||!int(a.extraModules,1,4)||!int(a.extraParts,i===0?7:3,100)||a.sourceRecords!==before.sourceRecords+a.extraParts||i===0&&a.extraParts!==a.extraModules*7)return false;
+ const before=r.candidates[selected],a=r.candidates[used];if(s.candidateIndex!==used||!a||a.parentIndex!==selected||a.stage!==s.kind||!(i===0?a.mode==='local-end-ladder-rebuild':['local-end-panel-skin','local-whole-exterior'].includes(a.mode))||!int(a.extraModules,1,4)||!int(a.extraParts,i===0?7:3,100)||a.sourceRecords!==before.sourceRecords+a.extraParts||i===0&&a.extraParts!==a.extraModules*7)return false;
  const gate=ordinaryGate(before,a);if(!same(a.refinementDecision,gate)||a.eligible!==gate.ok||s.accepted!==gate.ok)return false;if(gate.ok)selected=used;used++;
  }
  const x=r.support;if(!x||x.schema!=='technic-registered-body-support-topology-v1'||x.previous!==selected||typeof x.accepted!=='boolean'||!['physicalFitCertified','independentCADAccepted','structuralLoadAccepted','stiffnessAccepted'].every(k=>x[k]===false))return false;
