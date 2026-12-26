@@ -151,6 +151,7 @@ jobs:
           node car-registered-body-local-source.test.cjs
           node car-registered-body-local-ui.test.cjs
           node car-registered-body-local-optimiser.test.cjs
+          node car-registered-body-local-clash-repair.test.cjs
           node car-registered-rear-local-ui.test.cjs
           node car-registered-whole-vehicle-local.test.cjs
           node car-registered-automatic-vehicle.test.cjs
