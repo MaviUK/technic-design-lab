@@ -23,5 +23,11 @@ jobs:
           python3 - <<'PY'
           import subprocess,tomllib
           with open('netlify.toml','rb') as f: command=tomllib.load(f)['build']['command']
-          subprocess.run(command,shell=True,check=True,executable='/bin/bash')
+          failed=[]
+          for part in command.split(' && '):
+              print('EXEC '+part,flush=True)
+              result=subprocess.run(part,shell=True,check=False,executable='/bin/bash')
+              if result.returncode: failed.append([part,result.returncode])
+          print('FULL_BUILD_FAILURES '+str(failed),flush=True)
+          if failed: raise SystemExit(1)
           PY
