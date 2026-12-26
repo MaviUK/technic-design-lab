@@ -125,6 +125,8 @@ jobs:
           node car-compact-mount-frontier.test.cjs
           node car-direct-rear-axle.test.cjs
           node car-direct-axle-review.test.cjs
+          node car-dependent-axle-research.test.cjs
+          node car-common-bump-review.test.cjs
           node car-compact-swing-input.test.cjs
           node car-compact-input-ground-packaging.test.cjs
           node car-compact-input-route-arbitration.test.cjs
@@ -380,6 +382,16 @@ jobs:
           while IFS= read -r kind; do
             node scripts/cad-articulated-route-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/articulated-$kind" "$kind"
           done < "$RUNNER_TEMP/direct-kinds.txt"
+      - name: Reproduce coupled common-bump source evidence and nine-view CAD snapshots
+        if: startsWith(matrix.suite, 'direct-axle-') && matrix.direct_track != 11.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/cad-dependent-axle-poses.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "${{ matrix.direct_wheel }}" "${{ matrix.direct_track }}" "$RUNNER_TEMP/cad-evidence/common-bump-source" --verify
+          node -e 'const D=require("./scripts/cad-articulated-route-diagnostic.cjs"),w=process.argv[1],t=process.argv[2],k=D.commonBumpKinds.filter(k=>k.startsWith("common-bump-"+w+"-"+t+"-"));if(k.length!==15)throw Error("Exact coupled common-bump fixture registry mismatch");for(const x of k)console.log(x)' "${{ matrix.direct_wheel }}" "${{ matrix.direct_track }}" > "$RUNNER_TEMP/common-bump-kinds.txt"
+          while IFS= read -r kind; do
+            node scripts/cad-articulated-route-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/articulated-$kind" "$kind"
+          done < "$RUNNER_TEMP/common-bump-kinds.txt"
       - name: Render exhaustive articulated source case shard
         if: startsWith(matrix.suite, 'articulation-')
         shell: bash
