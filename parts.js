@@ -200,6 +200,8 @@
     // LDraw 11478 (Max Martin Richter, CC BY 4.0, 2013-01): half-thick
     // liftarm, cross end bores and three round interior bores, 20 LDU pitch.
     {id:'11478',kind:'connector',name:'5L half-thick liftarm with cross ends',ports:Array.from({length:5},(_,i)=>({center:[i,0,0],axis:[0,0,1],type:i===0||i===4?'cross':'round',depth:.5})),thinArm:true,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/461',referenceRelease:'2013-01'},
+    // Official LDraw 41677 (Orion Pobursky, CC BY 4.0): two actual half-thick cross bores, 20 LDU pitch.
+    {id:'41677',kind:'connector',name:'2L half-thick liftarm with two cross holes',ports:[0,1].map(i=>({center:[i,0,0],axis:[0,0,1],type:'cross',depth:.5})),thinArm:true,roundedThinEnds:true,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch=41677.dat',referenceRelease:'2009-01'},
     // LDraw 6632 (Guy Vivan, CC BY 4.0): 3L thin liftarm, axle ends and round middle; 9 LDU rounded end radius.
     {id:'6632',kind:'connector',name:'3L half-thick liftarm with cross ends',ports:Array.from({length:3},(_,i)=>({center:[i,0,0],axis:[0,0,1],type:i===1?'round':'cross',depth:.5})),thinArm:true,roundedThinEnds:true,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/11881'},
     // LDraw 32526 (Jonathan P. Brown; subpart Philippe Hurbain, 2023-02,
