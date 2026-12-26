@@ -2,8 +2,8 @@
  * transforms are retained until a record leaves; a contact-free straight
  * cardinal translation cannot create a new obstruction for the survivors.
  * This is a surface-only diagnostic, not an instruction or solid-fit proof. */
-(function(root,f){const l=typeof module==='object'&&module.exports,p=f(l?require('./cad-source-translation'):root.TechnicSourceTranslation,l?require('./car-registered-body-local-source'):root.TechnicRegisteredBodyLocalSource);if(l)module.exports=p;else root.TechnicRegisteredSourcePeel=p;})(typeof globalThis!=='undefined'?globalThis:this,function(T,L){'use strict';
-const schema='technic-registered-source-peel-v1',flags=Object.freeze({...T.flags,buildingInstructionsAccepted:false,purchaseInventoryAccepted:false,ordinaryAssemblyAccepted:false}),policy=Object.freeze({maxRecords:300,maxSourceTriangles:800000,maxCachedTriangles:120000,maxTrianglePairs:2000000,maxSweepQueries:1200000,maxPairAudits:8000,maxPathAudits:4500,maxPairTriangleTests:100000}),scope='Restricted single-record source translation investigation: all remaining exact source records stay at their neutral transforms. A record is removed only if a straight cardinal path beyond the remaining assembly has no observed continuous nondegenerate triangle surface contact. No mating exemptions, rigid group or rotating removal, handling clearance, closed-solid containment, force or physical fit established.',dirs=[[-1,0,0],[1,0,0],[0,-1,0],[0,1,0],[0,0,-1],[0,0,1]],margin=1e-6,contact='source-surface-contact',clear='no-continuous-source-surface-contact-observed',withheld='budget-withheld';
+(function(root,f){const l=typeof module==='object'&&module.exports,p=f(l?require('./cad-source-translation'):root.TechnicSourceTranslation,l?require('./car-registered-body-local-source'):root.TechnicRegisteredBodyLocalSource,l?require('./car-source-pin-release'):root.TechnicSourcePinRelease);if(l)module.exports=p;else root.TechnicRegisteredSourcePeel=p;})(typeof globalThis!=='undefined'?globalThis:this,function(T,L,Pin){'use strict';
+const schema='technic-registered-source-peel-v1',flags=Object.freeze({...T.flags,buildingInstructionsAccepted:false,purchaseInventoryAccepted:false,ordinaryAssemblyAccepted:false}),policy=Object.freeze({maxRecords:300,maxSourceTriangles:800000,maxCachedTriangles:120000,maxTrianglePairs:2000000,maxSweepQueries:1200000,maxPairAudits:8000,maxPathAudits:4500,maxPairTriangleTests:100000}),scope='Restricted single-record source translation investigation: all remaining exact source records stay at their neutral transforms. A record is removed only if a straight cardinal path beyond the remaining assembly has no observed continuous nondegenerate triangle surface contact. No mating exemptions, rigid group or rotating removal, handling clearance, closed-solid containment, force or physical fit established.',dirs=[[-1,0,0],[1,0,0],[0,-1,0],[0,1,0],[0,0,-1],[0,0,1]],margin=1e-6,contact='source-surface-contact',clear='no-continuous-source-surface-contact-observed',withheld='budget-withheld',conditional='conditional-source-surface-contact-only',conditionalSchema='technic-registered-pin-aware-source-peel-v1',conditionalScope='Restricted cardinal source removal study using only exact source-corresponding 2780 / round bore outward relative pair paths with fully classified source contacts. Initial boundary departures require exact cardinal triangle bound separation for every observed contact; all other contacts remain strict. Conditional paths are not verified pin deformation, actual insertion, rigid group access, solid containment, load or physical fit.';
 const separate=(a,b)=>a.min.some((x,i)=>x>b.max[i]+margin||b.min[i]>a.max[i]+margin);
 function inventory(records,unresolved,meshes){
  if(!Array.isArray(records)||!records.length||records.length>policy.maxRecords||new Set(records.map(r=>r.id)).size!==records.length||records.some(r=>typeof r.id!=='string'||!r.id)||!Array.isArray(unresolved)||new Set(unresolved).size!==unresolved.length||unresolved.some(id=>!records.some(r=>r.id===id))||typeof meshes?.get!=='function')throw Error('Bounded exact source records, unresolved identities and checked meshes required.');
@@ -12,8 +12,12 @@ function inventory(records,unresolved,meshes){
  if(shapes.reduce((s,q)=>s+q.n,0)>policy.maxSourceTriangles)throw Error('Source peel triangle budget exceeded.');
  return shapes;
 }
-function engine(limits){
- const cache=new Map(),memo=new Map();let cached=0,pairs=0,trianglePairs=0,sweepQueries=0,paths=0,hits=0,broadphase=0;let limited=false;
+// Every allowed initial contact has an exact coordinate separating plane
+// at the initial pose, and the translation increases that gap thereafter.
+// A positive initial overlap or later encounter cannot satisfy this test.
+function separatingBoundary(a,b,d,t){const j=d.findIndex(x=>x!==0);return j>=0&&d.every((v,i)=>i===j||v===0)&&t.entryT===0&&(d[j]>0?b.min[j]>=a.max[j]:b.max[j]<=a.min[j]);}
+function engine(limits,mateContext=null){
+ const cache=new Map(),memo=new Map();let cached=0,pairs=0,trianglePairs=0,sweepQueries=0,paths=0,hits=0,broadphase=0,pinAudits=0,pinCacheHits=0,conditionalContacts=0,boundaryContactPairs=0,boundaryPairAudits=0;const pinMemo=new Map();let limited=false;
  function index(q){if(cache.has(q.r.id)){const v=cache.get(q.r.id);cache.delete(q.r.id);cache.set(q.r.id,v);return v.index;}while(cache.size&&cached+q.n>policy.maxCachedTriangles){const id=cache.keys().next().value;cached-=cache.get(id).n;cache.delete(id);}const idx=T.prepare(L.triangles(q.mesh,q.r).t);cache.set(q.r.id,{index:idx,n:q.n});cached+=q.n;return idx;}
  const limit=()=>{limited=true;return {status:withheld};};
  function pair(m,f,k,triangles){
@@ -22,22 +26,30 @@ function engine(limits){
   if(separate(T.sweptBox(m.b,delta),f.b)){broadphase++;return {status:clear};}
   const remaining=Math.min(limits.maxPairTriangleTests,limits.maxTrianglePairs-trianglePairs);
   const queryRemaining=limits.maxSweepQueries-sweepQueries;if(pairs>=limits.maxPairAudits||remaining<1||queryRemaining<1)return limit();
+  const mate=mateContext?.byPair.get([m.r.id,f.r.id].sort().join('|'));let v=null;
+  if(mate&&mate.length===1){const c=mate[0],relative=m.r.id===c.pin.id?d:d.map(x=>-x),j=c.port.axis.findIndex(x=>Math.abs(x)===1),centre=[20*c.port.center[0],-20*c.port.center[1],-20*c.port.center[2]],side=Math.sign(c.pin.position[j]-centre[j]),pinKey=JSON.stringify([c.pin.id,c.host.id,c.port.index]);
+   if(j===ax&&relative[j]===side){if(pinMemo.has(pinKey)){pinCacheHits++;v=pinMemo.get(pinKey);}else{pairs++;pinAudits++;v=Pin.auditPair(c,mateContext.meshes,{maxPairTests:remaining,maxMovingTriangles:Math.min(queryRemaining,T.policy.maxTriangles)});trianglePairs+=v.testedPairs;sweepQueries+=v.movingTriangles;conditionalContacts+=v.conditionalContacts; if(v.status!==withheld)pinMemo.set(pinKey,v);}
+    if(v.status===withheld)return limit();if(v.status!=='profile-withheld'){const r={status:v.status,conditionalMate:v.status===conditional?f.r.id:null,boundaryDeparture:null};memo.set(key,r);return r;}
+   }
+  }
+  const nonMateRemaining=Math.min(limits.maxPairTriangleTests,limits.maxTrianglePairs-trianglePairs),nonMateQueries=limits.maxSweepQueries-sweepQueries;if(pairs>=limits.maxPairAudits||nonMateRemaining<1||nonMateQueries<1)return limit();
   pairs++;
-  const v=T.examine(index(f),triangles(),delta,{maxPairTests:remaining,maxMovingTriangles:Math.min(queryRemaining,T.policy.maxTriangles)});trianglePairs+=v.testedPairs;sweepQueries+=v.movingTriangles;
+  v=T.examine(index(f),triangles(),delta,{maxPairTests:nonMateRemaining,maxMovingTriangles:Math.min(nonMateQueries,T.policy.maxTriangles),...(mateContext?{classifyContact:separatingBoundary}: {})});trianglePairs+=v.testedPairs;sweepQueries+=v.movingTriangles;
+  if(mateContext){boundaryPairAudits++;boundaryContactPairs+=v.conditionalContacts;}
   if(v.status===withheld)return limit();
-  const r={status:v.status,contact:v.contact};memo.set(key,r);return r;
+  const r={status:v.status,contact:v.contact,...(mateContext?{conditionalMate:null,boundaryDeparture:v.status===conditional?f.r.id:null}:{})};memo.set(key,r);return r;
  }
  function path(m,k,remaining){
   if(paths>=limits.maxPathAudits)return limit();paths++;
-  let t=null;const triangles=()=>t??(t=L.triangles(m.mesh,m.r).t);
-  for(const f of remaining){if(f===m)continue;const r=pair(m,f,k,triangles);if(r.status!==clear)return {status:r.status,blockerId:r.status===contact?f.r.id:null};}
-  return {status:clear,blockerId:null};
+  let t=null;const triangles=()=>t??(t=L.triangles(m.mesh,m.r).t),conditionalMateIds=[],boundaryIds=[];
+  for(const f of remaining){if(f===m)continue;const r=pair(m,f,k,triangles);if(r.status===conditional){if(r.conditionalMate)conditionalMateIds.push(f.r.id);else if(r.boundaryDeparture)boundaryIds.push(f.r.id);else throw Error('Missing conditional source classification.');continue;}if(r.status!==clear)return {status:r.status,blockerId:r.status===contact?f.r.id:null};}
+  return {status:clear,blockerId:null,conditionalMateIds,boundaryIds};
  }
- return {path,stats:()=>({pairAudits:pairs,trianglePairTests:trianglePairs,sweepQueries,pathAudits:paths,pairCacheHits:hits,broadphaseSeparatedPairs:broadphase,searchLimited:limited})};
+ return {path,stats:()=>({pairAudits:pairs,trianglePairTests:trianglePairs,sweepQueries,pathAudits:paths,pairCacheHits:hits,broadphaseSeparatedPairs:broadphase,searchLimited:limited,...(mateContext?{pinAudits,pinCacheHits,conditionalContactPairs:conditionalContacts,boundaryPairAudits,boundaryContactPairs}: {})})};
 }
-function analyse(records,unresolved,meshes,progress=()=>{},overrides={}){
+function run(records,unresolved,meshes,progress=()=>{},overrides={},mateContext=null){
  const limits={...policy};for(const k of ['maxTrianglePairs','maxSweepQueries','maxPairAudits','maxPathAudits','maxPairTriangleTests'])if(Object.hasOwn(overrides,k)){const v=overrides[k];if(!Number.isInteger(v)||v<1||v>policy[k])throw Error('Invalid source peel budget: '+k);limits[k]=v;}
- const shapes=inventory(records,unresolved,meshes),ids=new Set(unresolved),remaining=new Set(shapes),r=engine(limits),witnesses=new Map(),removals=[];let firstPass=true,initiallyRemovable=0,blockedPaths=[];
+ const shapes=inventory(records,unresolved,meshes),ids=new Set(unresolved),remaining=new Set(shapes),r=engine(limits,mateContext),witnesses=new Map(),removals=[];let firstPass=true,initiallyRemovable=0,blockedPaths=[];
  // The first pass measures every source record in the full model. Subsequent
  // passes reuse a positive witness only while its blocker is still present.
  while(remaining.size){
@@ -45,27 +57,41 @@ function analyse(records,unresolved,meshes,progress=()=>{},overrides={}){
   progress('Investigating restricted source access with '+list.length+' records retained…');
   for(const [i,m] of list.entries()){
    if(i&&i%24===0)progress('Restricted source access checked '+i+' of '+list.length+' retained records…');
-   let selected=null;
+   let selected=null,selectedMates=[],selectedBoundaries=[];
    for(let k=0;k<dirs.length;k++){
     const key=JSON.stringify([m.r.id,k]),cached=witnesses.get(key);let q;
     if(cached?.status===contact&&activeIds.has(cached.blockerId))q=cached;
     else if(cached?.status===clear)q=cached; // Removing other records is monotone.
     else {q=r.path(m,k,list);if(q.status!==withheld)witnesses.set(key,q);}
-    if(q.status===clear){selected=k;break;}blockedPaths.push({id:m.r.id,directionIndex:k,status:q.status,blockerId:q.blockerId??null});
+    if(q.status===clear){selected=k;selectedMates=q.conditionalMateIds??[];selectedBoundaries=q.boundaryIds??[];break;}blockedPaths.push({id:m.r.id,directionIndex:k,status:q.status,blockerId:q.blockerId??null});
    }
-   if(selected!==null)ready.push({shape:m,directionIndex:selected});
+   if(selected!==null)ready.push({shape:m,directionIndex:selected,conditionalMateIds:selectedMates,boundaryIds:selectedBoundaries});
   }
   if(firstPass){initiallyRemovable=ready.length;firstPass=false;}
   if(!ready.length)break;
   // Every ready witness was verified against the entire pass-start inventory.
   // These records may be removed serially in deterministic order.
-  for(const x of ready){const id=x.shape.r.id;if(!remaining.delete(x.shape))throw Error('Source peel duplicate removal.');removals.push({id,directionIndex:x.directionIndex,retainedRecords:remaining.size});}
+  for(const x of ready){const id=x.shape.r.id;if(!remaining.delete(x.shape))throw Error('Source peel duplicate removal.');const retainedIds=new Set([...remaining].map(q=>q.r.id));removals.push({id,directionIndex:x.directionIndex,retainedRecords:remaining.size,...(mateContext?{conditionalMateIds:x.conditionalMateIds.filter(id=>retainedIds.has(id)),boundaryIds:x.boundaryIds.filter(id=>retainedIds.has(id))}:{})});}
  }
  const residualIds=[...remaining].map(q=>q.r.id),residualSet=new Set(residualIds),residualPaths=blockedPaths.filter(q=>residualSet.has(q.id)),s=r.stats(),removedUnresolved=unresolved.filter(id=>!residualSet.has(id)),residualUnresolved=unresolved.filter(id=>residualSet.has(id));
  if(removals.length+residualIds.length!==records.length||residualPaths.length!==residualIds.length*6||residualPaths.some(p=>p.status===contact&&!residualSet.has(p.blockerId)))throw Error('Source peel accounting failure.');
  const counts={contact:residualPaths.filter(x=>x.status===contact).length,withheld:residualPaths.filter(x=>x.status===withheld).length};
- return {schema,scope,sourceRecords:records.length,unresolvedRecords:ids.size,initiallyRemovable,removedRecords:removals.length,residualRecords:residualIds.length,removedUnresolvedRecords:removedUnresolved.length,residualUnresolvedRecords:residualUnresolved.length,residualContactPaths:counts.contact,residualWithheldPaths:counts.withheld,status:residualIds.length===0?'surface-peel-complete':counts.withheld?'surface-peel-budget-withheld':'surface-peel-contact-core',stats:s,residualUnresolvedIds:residualUnresolved,residualIds,removals,residualPaths,...flags};
+ return {schema:mateContext?conditionalSchema:schema,scope:mateContext?conditionalScope:scope,sourceRecords:records.length,unresolvedRecords:ids.size,initiallyRemovable,removedRecords:removals.length,residualRecords:residualIds.length,removedUnresolvedRecords:removedUnresolved.length,residualUnresolvedRecords:residualUnresolved.length,residualContactPaths:counts.contact,residualWithheldPaths:counts.withheld,status:residualIds.length===0?'surface-peel-complete':counts.withheld?'surface-peel-budget-withheld':'surface-peel-contact-core',stats:s,residualUnresolvedIds:residualUnresolved,residualIds,removals,residualPaths,...(mateContext?{eligiblePinInterfaces:mateContext.eligible,conditionalRemovalRecords:removals.filter(x=>x.conditionalMateIds.length).length,boundaryOnlyRemovalRecords:removals.filter(x=>!x.conditionalMateIds.length&&x.boundaryIds.length).length,strictRemovalRecords:removals.filter(x=>!x.conditionalMateIds.length&&!x.boundaryIds.length).length,connectorMotionAccepted:false}:{}),...flags};
+}
+function analyse(records,unresolved,meshes,progress=()=>{},overrides={}){return run(records,unresolved,meshes,progress,overrides);}
+function mateContext(raw,records,meshes){const mates=Pin.exactMates(raw,records),byPair=new Map();for(const c of mates){const key=[c.pin.id,c.host.id].sort().join('|');if(!byPair.has(key))byPair.set(key,[]);byPair.get(key).push(c);}return {byPair,meshes,eligible:mates.length};}
+function analyseConditional(raw,records,unresolved,meshes,progress=()=>{},overrides={}){return run(records,unresolved,meshes,progress,overrides,mateContext(raw,records,meshes));}
+function replayConditional(raw,records,unresolved,meshes,report,progress=()=>{}){
+ if(report?.schema!==conditionalSchema||report.sourceRecords!==records.length||report.unresolvedRecords!==unresolved.length||!Array.isArray(report.removals)||!Array.isArray(report.residualIds)||!Array.isArray(report.residualUnresolvedIds)||report.removals.length!==report.removedRecords||Object.keys(flags).some(k=>report[k]!==false)||report.connectorMotionAccepted!==false)throw Error('Exact conditional source research report required.');
+ const shapes=inventory(records,unresolved,meshes),r=engine(policy,mateContext(raw,records,meshes)),remaining=new Set(shapes),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);let conditionalRemovalRecords=0,boundaryOnlyRemovalRecords=0,strictRemovalRecords=0;
+ for(const [i,move] of report.removals.entries()){if(i%12===0)progress('Replaying conditional source removal '+(i+1)+' of '+report.removals.length+'…');const m=[...remaining].find(q=>q.r.id===move.id);if(!m||!Number.isInteger(move.directionIndex)||move.directionIndex<0||move.directionIndex>=6)throw Error('Conditional source removal identity changed.');const q=r.path(m,move.directionIndex,[...remaining]);
+  if(q.status!==clear||!same(q.conditionalMateIds,move.conditionalMateIds)||!same(q.boundaryIds,move.boundaryIds))throw Error('Conditional source removal replay withheld: '+move.id);
+  if(q.conditionalMateIds.length)conditionalRemovalRecords++;else if(q.boundaryIds.length)boundaryOnlyRemovalRecords++;else strictRemovalRecords++;
+  remaining.delete(m);if(move.retainedRecords!==remaining.size)throw Error('Conditional source removal count changed.');
+ }
+ const ids=[...remaining].map(q=>q.r.id),set=new Set(ids);if(!same(ids,report.residualIds)||!same(unresolved.filter(id=>set.has(id)),report.residualUnresolvedIds)||report.residualRecords!==ids.length||report.conditionalRemovalRecords!==conditionalRemovalRecords||report.boundaryOnlyRemovalRecords!==boundaryOnlyRemovalRecords||report.strictRemovalRecords!==strictRemovalRecords)throw Error('Conditional source removal inventory changed.');
+ return {verified:true,removedRecords:report.removals.length,conditionalRemovalRecords,boundaryOnlyRemovalRecords,strictRemovalRecords,...flags,connectorMotionAccepted:false};
 }
 function summary(q){const {residualIds,removals,residualPaths,...s}=q;return s;}
-return Object.freeze({schema,flags,scope,policy,analyse,summary});
+return Object.freeze({schema,conditionalSchema,flags,scope,conditionalScope,policy,analyse,analyseConditional,replayConditional,separatingBoundary,summary});
 });

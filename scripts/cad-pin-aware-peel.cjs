@@ -1,0 +1,18 @@
+// Original mapped beam coupons and axle: exact checked source contact policy,
+// fresh restricted removal replay, and independent neutral LeoCAD coupons.
+// No proprietary set model, force, actual assembly or physical acceptance.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),C=require('../connections'),CAD=require('../cad-bridge'),D=require('../car-direct-rear-axle'),S=require('../car-registered-assembly-scope'),P=require('../car-registered-source-peel'),F=require('./cad-direct-axle-hard-stops.cjs'),Diagnostic=require('./cad-compact-staggered-rail.cjs');
+function run(folder,out,{render=true}={}){
+ const mesh=F.meshLoader(folder),fixtures=[];let images=0;if(out)fs.mkdirSync(out,{recursive:true});
+ for(const secondPin of [false,true]){const raw=C.beamCoupon({beam:'32524',index:2,secondPin}).placements,records=CAD.audit(raw).records,assets=new Map(records.map(r=>[r.modelId,mesh(r)])),strict=P.analyse(records,[],assets),v=P.analyseConditional(raw,records,[],assets),replay=P.replayConditional(raw,records,[],assets,v);
+  assert.equal(strict.removedRecords,0);assert.equal(v.removedRecords,records.length);assert.equal(v.conditionalRemovalRecords,2);assert.equal(v.strictRemovalRecords,records.length-2);assert.equal(v.residualRecords,0);assert(!v.stats.searchLimited);assert(replay.verified);
+  const wrong={...v,removals:v.removals.map((m,i)=>i===0?{...m,directionIndex:(m.directionIndex+1)%6}:m)};assert.throws(()=>P.replayConditional(raw,records,[],assets,wrong),/replay withheld/);
+  const altered=records.map(r=>r.id==='pin-a'?{...r,position:[r.position[0]+.01,...r.position.slice(1)]}:r);if(!secondPin){const n=P.analyseConditional(raw,altered,[],assets);assert.equal(n.eligiblePinInterfaces,0);assert.equal(n.conditionalRemovalRecords,0);assert(!n.sourceAssemblyAccepted);}
+  if(render){const r=Diagnostic.diagnostic(path.join(out,secondPin?'two-pins':'one-pin'),records,mesh,true,{title:'ORIGINAL TWO-BEAM SOURCE ACCESS COUPON - RESEARCH ONLY',status:'external-beam-coupon-nine-view-geometry-verified'});images+=r.images;}
+  fixtures.push({secondPin,strict:P.summary(strict),conditional:P.summary(v),replay});
+ }
+ const q=D.assess({wheelDiameterMm:56,trackStuds:14}).alternatives[0],relation=S.reconcile(q.raw,q.records),ids=[...relation.sourceOnlyIds,...relation.sourceTransformOrColourChangedIds].sort(),assets=new Map(q.records.map(r=>[r.modelId,mesh(r)])),v=P.analyseConditional(q.raw,q.records,ids,assets),replay=P.replayConditional(q.raw,q.records,ids,assets,v);
+ assert.equal(v.initiallyRemovable,2);assert.equal(v.removedRecords,8);assert.equal(v.conditionalRemovalRecords,8);assert.equal(v.residualRecords,40);assert.equal(v.residualUnresolvedRecords,12);assert.equal(v.residualContactPaths,240);assert.equal(v.residualWithheldPaths,0);assert(!v.stats.searchLimited&&replay.verified);
+ const report={schema:'technic-original-pin-aware-source-peel-research-v1',fixtures,axle:P.summary(v),axleReplay:replay,independentCADImages:images,physicalFitCertified:false,ordinaryAssemblyAccepted:false,sourceAssemblyAccepted:false,buildingInstructionsAccepted:false};if(out)fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(report,null,2));console.log('PIN_AWARE_PEEL '+JSON.stringify({coupons:fixtures.map(x=>({records:x.conditional.sourceRecords,removed:x.conditional.removedRecords,strictRemoved:x.strict.removedRecords,replayed:x.replay.verified})),axle:P.summary(v),axleReplay:replay.verified,independentCADImages:images}));return report;
+}
+if(require.main===module){const [folder,out,mode]=process.argv.slice(2);assert(folder&&out);run(folder,out,{render:mode!=='--no-render'});}module.exports={run};
