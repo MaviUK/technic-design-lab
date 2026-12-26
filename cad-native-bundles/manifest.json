@@ -1,7 +1,7 @@
 {
   "schema": "technic-browser-native-assets-v1",
   "release": "2026-11",
-  "models": 64,
+  "models": 65,
   "credit": "The LDraw Parts Library, original DAT author and licence headers retained. See ldraw-licenses/.",
   "chunks": [
     {
@@ -123,6 +123,14 @@
       ],
       "compressedBytes": 88748,
       "sha256": "1b5f583b3369016f9b3e6ea8f94c3d57b5f67c025304ebc1542187ebbf82ba7d"
+    },
+    {
+      "file": "source-08.json.gz",
+      "models": [
+        "41677"
+      ],
+      "compressedBytes": 3454,
+      "sha256": "f90cc21cb3ff37571a67b95ab77085dd1238675572fe9119960e0644b4b4ce60"
     }
   ]
 }
