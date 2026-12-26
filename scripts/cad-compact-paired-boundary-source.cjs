@@ -1,0 +1,20 @@
+// Refine only the exact existing boundary pairs using source-triangle distance.
+// Contact samples are retained for targeted tests, not certified physical fit.
+const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto'),R=require('./cad-compact-paired-motion-source.cjs'),S=require('./cad-compact-input-support-source.cjs'),P=require('../car-compact-suspension-targeted-source-profile'),Q=require('../car-compact-suspension-motion-source-profile');
+const schema='technic-compact-paired-boundary-source-v1',canonical=S.canonicalProfile,digest=x=>crypto.createHash('sha256').update(JSON.stringify(canonical(x))).digest('hex'),flags={physicalFitCertified:false,sourceMotionAccepted:false,pairedSuspensionAccepted:false,groundClearanceAccepted:false,coilDeformationVerified:false,forceMatched:false,vehicleInstalled:false};
+function evaluate(folder,id){
+ const p=P.fixtures[id],q=Q.fixtures[id],lane=p?.lanes.find(x=>x.lane===p.selectedLane);assert(lane?.selected&&q?.numericalScreenCompleted);assert.equal(q.targetedPassingDigest,lane.pairs.passingDigest);
+ const r=R.run(folder,p.fixture,lane.topology,lane.selected,{priorBoundaries:q.boundaryPairs,progress:true}),profile=summarize(id,r);return {profile,details:r};
+}
+function summarize(id,r){
+ const p=P.fixtures[id],q=Q.fixtures[id],lane=p.lanes.find(x=>x.lane===p.selectedLane),{results,...meta}=r;
+ assert.equal(r.considered,q.boundaryPairs.length);assert.equal(r.topology,q.topology);assert.deepEqual(r.fixture,q.fixture);assert.equal(r.exemptVerifiedMates,0);
+ const old=new Map(q.boundaryPairs.map(x=>[x.pair,x.status]));assert.equal(new Set(results.map(x=>x.pair)).size,old.size);assert(results.every(x=>old.has(x.pair)));
+ const near=results.filter(x=>x.status==='observed-near-boundary-sample'),unresolved=results.filter(x=>x.status==='unresolved-boundary-interval'),observed=results.filter(x=>x.status==='observed-source-surface-intersection'),separated=results.filter(x=>x.status==='refined-static-surface-separation'||x.status==='refined-continuous-surface-separation');
+ assert.equal(near.length+unresolved.length+observed.length+separated.length,results.length);
+ assert(near.every(x=>x.witness.distanceWitnessLdu<=r.policy.guardLdu&&x.witness.sourceTriangles.length===2));
+ const witness=x=>({...x,priorBoundaryStatus:old.get(x.pair),relativeMotion:x.motion[0]===x.motion[1]&&x.motion[0]!=='shock/negative'&&x.motion[0]!=='shock/positive'?'relative-static':'relative-motion'});
+ return canonical({schema,sourceRelease:q.sourceRelease,fixture:q.fixture,topology:q.topology,targetedLane:q.targetedLane,targetedPassingDigest:q.targetedPassingDigest,priorMotionResultsDigest:q.resultsDigest,selectedGeometryDigest:q.selectedGeometryDigest,sourceParts:r.sourceParts,verifiedReferenceTransforms:r.verifiedReferenceTransforms,considered:r.considered,policy:r.policy,counts:r.counts,resultsDigest:digest(results),nearBoundarySamples:near.map(witness),unresolvedPairs:unresolved.map(witness),observedIntersectionPairs:observed.map(witness),separatedPairs:separated.length,intervalStats:{nodes:results.reduce((s,x)=>s+x.nodes,0),triangleTests:results.reduce((s,x)=>s+(x.triangleTests||0),0),maximumDepth:Math.max(...results.map(x=>x.maxDepth||0))},...flags,scope:'Refines only the exact v1.91 broad source-boundary pairs. Numerical source-triangle separation or a near-boundary sample, not full solid, positive-clearance, physical fit or motion acceptance. Positive-overlap intersections are separate from boundary contacts.'});
+}
+if(require.main===module){const [folder,id,mode,artifact]=process.argv.slice(2),r=evaluate(folder,id);if(mode==='--verify'){assert.deepEqual(r.profile,require('../car-compact-suspension-boundary-source-profile').fixtures[id]);if(artifact)fs.writeFileSync(artifact,JSON.stringify(r,null,2));console.log('Exact boundary source witnesses reproduced; physical and mechanical clearance acceptance withheld.');}else fs.writeFileSync(mode,JSON.stringify(r,null,2));}
+module.exports={schema,evaluate,summarize};

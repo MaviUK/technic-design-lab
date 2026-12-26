@@ -80,6 +80,7 @@ jobs:
       - name: Test verifier and create synthetic-only inputs
         if: matrix.suite == 'feedback'
         run: |
+          node scripts/check-package-lock.cjs
           node cad-body-parts.test.cjs
           node cad-bridge.test.cjs
           node cad-worker.test.cjs
@@ -116,6 +117,7 @@ jobs:
           node car-compact-suspension-curves.test.cjs
           node car-compact-suspension-targeted.test.cjs
           node car-compact-suspension-motion.test.cjs
+          node car-compact-suspension-boundary.test.cjs
           node scripts/cad-surface-clearance.test.cjs
           node scripts/cad-feedback-sharding.test.cjs
           node cad-fixed-frame.test.cjs
@@ -319,6 +321,12 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/cad-compact-paired-motion-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "${{ matrix.targeted_fixture }}" --verify "$RUNNER_TEMP/cad-evidence/suspension-motion-${{ matrix.targeted_fixture }}.json"
+      - name: Refine exact broad-boundary pairings and reproduce source contact witnesses
+        if: startsWith(matrix.suite, 'suspension-targeted-')
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/cad-compact-paired-boundary-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "${{ matrix.targeted_fixture }}" --verify "$RUNNER_TEMP/cad-evidence/suspension-boundary-${{ matrix.targeted_fixture }}.json"
       - name: Render exhaustive articulated source case shard
         if: startsWith(matrix.suite, 'articulation-')
         shell: bash

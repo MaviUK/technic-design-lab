@@ -26,11 +26,11 @@ function triangleSq(a,b){
  assert(Number.isFinite(min)&&min>=0);return min;
 }
 function boxDistanceSq(a,b){return a.min.reduce((s,v,i)=>s+Math.max(0,v-b.max[i],b.min[i]-a.max[i])**2,0);}
-const distanceBelow=(fixed,moving,{thresholdLdu,guardLdu=.001}={})=>{
+const distanceBelow=(fixed,moving,{thresholdLdu,guardLdu=.001,includeTriangles=false}={})=>{
  assert(Number.isFinite(thresholdLdu)&&thresholdLdu>=0&&Number.isFinite(guardLdu)&&guardLdu>=0);
  const gap=thresholdLdu+guardLdu,gapSq=gap*gap+E;let candidates=0,tested=0,degenerate=0;
  for(const [i,v] of moving.entries()){const b=M.triangle(v);if(!b.valid){degenerate++;continue;}
-   for(const a of fixed.query(b,gap)){if(boxDistanceSq(a,b)>gapSq)continue;candidates++;const d=triangleSq(a,b);tested++;if(d<=gapSq)return {clear:false,witnessLdu:Math.sqrt(d),movingTriangle:i,candidates,tested,degenerate,thresholdLdu,guardLdu,surfaceOnly:true};}}
+   for(const a of fixed.query(b,gap)){if(boxDistanceSq(a,b)>gapSq)continue;candidates++;const d=triangleSq(a,b);tested++;if(d<=gapSq)return {clear:false,witnessLdu:Math.sqrt(d),movingTriangle:i,candidates,tested,degenerate,thresholdLdu,guardLdu,surfaceOnly:true,...(includeTriangles?{fixedTriangle:a.v,movingTriangleVertices:b.v,triangleIntersection:M.intersects(a,b)}:{})};}}
  return {clear:true,witnessLdu:null,candidates,tested,degenerate,thresholdLdu,guardLdu,surfaceOnly:true};
 };
 module.exports={segmentSq,triangleSq,boxDistanceSq,distanceBelow};
