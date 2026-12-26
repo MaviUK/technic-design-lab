@@ -1,0 +1,22 @@
+/* Exact pair-first reserve alternatives. Geometry only, not matched suspension. */
+(function(root,factory){const l=typeof module==='object'&&module.exports,p=factory(l?require('./car-compact-input-support-search'):root.TechnicCompactInputSupportSearch,l?require('./car-compact-suspension-codesign'):root.TechnicCompactSuspensionCodesign,l?require('./car-compact-suspension-reserve-source-profile'):root.TechnicCompactSuspensionReserveSourceProfile);if(l)module.exports=p;else root.TechnicCompactSuspensionReserve=p;})(typeof globalThis!=='undefined'?globalThis:this,function(S,C,P){
+'use strict';
+const schema='technic-compact-suspension-reserve-review-v1',scope='Finite source geometry alternatives with experimental stroke reserve only; no coil, forces, actual mechanical matching, continuous collisions, vehicle installation, assembly or physical fit.',copy=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),sides=['negative','positive'],rankings=['stroke','geometry','reserve'];
+const flags={physicalFitCertified:false,pairedSuspensionAccepted:false,sourceMotionAccepted:false,groundClearanceAccepted:false,coilDeformationVerified:false,vehicleInstalled:false};
+const finite=x=>Number.isFinite(x),digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+function assess(o={}){
+ const prior=C.assess(o),base={schema,scope,request:prior.request,evidence:null,winners:[],researchExportAvailable:false,...flags};
+ const id=Object.keys(S.fixtures).find(k=>same(S.fixtures[k],prior.request));if(!id||!prior.evidence)return {...base,reason:'No exact unchanged wheel/track/travel pair-first source study.'};
+ const p=P?.fixtures?.[id],q=prior.evidence,b=q.lanes.find(x=>x.lane==='compact-rear-bearing'),t=p?.stats;
+ if(!p||!t||P.schema!=='technic-compact-suspension-reserve-source-v1'||p.schema!==P.schema||p.sourceRelease!=='2026-11'||!same(p.fixture,prior.request)||!same(p.topology,b.topology)||p.supportCandidateDigest!==q.supportCandidateDigest||p.supportRowsDigest!==q.supportRowsDigest||p.neutralDigest!==b.neutral.digest||p.verticalDigest!==b.vertical.digest||Object.keys(flags).some(k=>p[k]!==false)||t.policy!=='pair-first-reserve'||t.minimumResearchStrokeReserveLdu!==1||!digest(t.passingDigest)||t.considered!==t.portReject+t.removedReject+t.compatible||t.shortlist!==t.passing+t.sourceReject.side+t.sourceReject.cross||t.shortlist>t.compatible||t.considered!==t.counts.negative.linked*t.counts.positive.linked||!rankings.every(k=>Object.hasOwn(p.labels,k))||p.winners.length>3||new Set(p.winners.map(w=>w.id)).size!==p.winners.length)return {...base,reason:'Pair-first source evidence is absent or inconsistent.'};
+ const valid=p.winners.every(w=>{const x=w.best;return w.rankings.length>0&&w.rankings.every(k=>rankings.includes(k)&&p.labels[k]===w.id)&&finite(x.minimumStrokeReserveLdu)&&x.minimumStrokeReserveLdu>=1&&finite(x.strokeMismatchLdu)&&finite(x.asym)&&x.margin>=5&&sides.every(side=>{const z=x[side];return z.n.side===side&&z.n.span.strokeReserveLdu>=1&&z.f.ok===true&&same(Object.keys(z.f.poses),C.poses)&&C.poses.every(pose=>{const v=z.f.poses[pose];return v.links.length===z.f.links.length&&v.links.every(k=>k.clearRays===9)&&new Set(v.added.map(r=>r.id)).size===v.added.length&&v.added.filter(r=>['4254','4255'].includes(r.modelId)).length===2;});});});
+ if(!valid||rankings.some(k=>p.labels[k]!==null&&!p.winners.some(w=>w.id===p.labels[k]&&w.rankings.includes(k)))||Boolean(t.passing)!==Boolean(p.winners.length))return {...base,reason:'Malformed reserve-qualified source witness.'};
+ return {...base,evidence:copy(p),winners:copy(p.winners),researchExportAvailable:p.winners.length>0,reason:t.passing+' / '+t.shortlist+' shortlisted compatible pairs retain the experimental 1 LDU stroke reserve and five finite source checks; distinct objectives trade off eye asymmetry, stroke difference and reserve.'};
+}
+function diagnostic(o,winner,pose='neutral'){
+ const a=assess(o);const w=a.winners.find(x=>x.id===winner);if(!a.researchExportAvailable||!w||!C.poses.includes(pose))throw Error('Explicit source-qualified reserve alternative and pose required.');
+ const d=C.buildDiagnostic(a.request,a.evidence.topology,w.best,pose);
+ return {...d,reserveAlternative:w.id,rankings:w.rankings,ldr:d.ldr.replace('RESEARCH ONLY','RESEARCH ONLY · RESERVE ALTERNATIVE '+w.id.toUpperCase()),...flags};
+}
+return Object.freeze({schema,scope,assess,diagnostic,poses:C.poses,rankings:Object.freeze(rankings)});
+});
