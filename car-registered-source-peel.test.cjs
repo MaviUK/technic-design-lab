@@ -11,3 +11,7 @@ const sweepLimited=P.analyse(coincident,['b'],assets,()=>{},{maxSweepQueries:1})
 assert.throws(()=>P.analyse(records,['missing'],assets),/exact source/);assert.throws(()=>P.analyse(records,['centre'],new Map()),/source record/);assert.throws(()=>P.analyse(records,['centre'],assets,()=>{},{maxPathAudits:5000}),/budget/);
 assert.throws(()=>P.analyse([record('flat','flat')],[],new Map([['flat',mesh([[[0,0,0],[0,0,0],[0,0,0]]])]])),/nondegenerate/);
 console.log('PASS source peel exposure of initially trapped record, monotone multi-pass accounting, exact residual contact core, withheld budgets and research-only summary.');
+// A numerical initial contact is classifiable only when the exact cardinal
+// triangle extrema move farther apart; positive overlap and later events fail.
+const a={min:[0,0,0],max:[1,1,0]},b={min:[1,0,0],max:[2,1,0]},initial={entryT:0,exitT:1e-9};assert(P.separatingBoundary(a,b,[1,0,0],initial));assert(P.separatingBoundary(b,a,[-1,0,0],initial));assert(!P.separatingBoundary(a,b,[-1,0,0],initial));assert(!P.separatingBoundary(a,{...b,min:[.999999,0,0]},[1,0,0],initial));assert(!P.separatingBoundary(a,b,[1,0,0],{entryT:.1,exitT:.2}));assert(!P.separatingBoundary(a,b,[1,1,0],initial));
+console.log('PASS exact initial separating-plane guard; no positive-overlap, reverse, diagonal or later-contact exemption.');
