@@ -1,20 +1,16 @@
-name: Exact corrected v1.98 browser and build diagnostics
+name: Corrected v1.98 browser regression only
 on:
   push:
     branches: ['diagnostic/v1.98-browser-build']
 permissions:
   contents: read
 jobs:
-  targeted:
+  browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        test: ['car-photo-ui.test.cjs','scripts/check-package-lock.cjs','scripts/build.cjs','cad-source-guide.test.cjs']
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - run: npm ci --ignore-scripts
-      - run: node "${{ matrix.test }}"
+      - run: node car-photo-ui.test.cjs
