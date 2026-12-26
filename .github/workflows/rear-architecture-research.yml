@@ -1,0 +1,20 @@
+name: Coordinated rear architecture target research
+on:
+  push:
+    branches: [research/rear-architecture-portfolio]
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce source-bound enclosure and target packaging comparisons
+        run: node car-rear-architecture-portfolio.test.cjs
+      - name: Reconstruct pinned source bounds and exact CAD overlay inputs
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/source"
+          node scripts/cad-rear-architecture-diagnostic.cjs "$RUNNER_TEMP/source" --verify-source
+          node -e 'const A=require("./scripts/cad-rear-architecture-diagnostic.cjs");for(const kind of ["narrow-coupe","fastback","pickup","estate"]){const p=A.prepare(process.argv[1],"/tmp/architecture-overlay",kind);if(p.jobs.length!==9||p.expected.length!==p.d.records.length)throw Error("Bad source overlay");console.log("ARCH_OVERLAY "+JSON.stringify({kind,row:p.row.id,records:p.expected.length,views:p.jobs.length}));}' "$RUNNER_TEMP/source"
