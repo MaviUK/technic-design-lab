@@ -13,5 +13,24 @@ function exactGroups(raw,records){
  if(groups.length>policy.maxGroups)throw Error('Exact wheel group limit exceeded.');
  return groups.sort((a,b)=>a.rimId.localeCompare(b.rimId));
 }
-return Object.freeze({policy,exactGroups});
+// Maximal fixed-neutral candidate components: exact nominal identities only,
+// joined by nominal friction pin interfaces, never gear, free-rotation or
+// unresolved source-only records. Connectivity is not a physical rigidity test.
+const structuralPolicy=Object.freeze({maxGroupRecords:80});
+function exactStructuralGroups(raw,records,unresolved){
+ const a=CAD.audit(raw),v=C.validateAssembly(raw),src=new Map(records.map(r=>[r.id,r])),excluded=new Set(unresolved);
+ if(!a.complete||!v.ok||v.components.length!==1||src.size!==records.length||excluded.size!==unresolved.length||unresolved.some(id=>!src.has(id)))throw Error('Exact connected nominal/source structural identities required.');
+ const exact=new Set(a.records.filter(r=>src.has(r.id)&&!excluded.has(r.id)&&key(r)===key(src.get(r.id))).map(r=>r.id));
+ if(records.some(r=>!exact.has(r.id)&&!excluded.has(r.id)))throw Error('Unresolved structural source identity omitted.');
+ const edges=new Map([...exact].map(id=>[id,new Set()]));
+ for(const m of v.mates)if(m.type==='pin-joint'&&m.friction===true&&edges.has(m.shaft)&&edges.has(m.host)){edges.get(m.shaft).add(m.host);edges.get(m.host).add(m.shaft);}
+ const assigned=new Set(),groups=[],oversized=[];let isolated=0;
+ for(const r of records){if(!exact.has(r.id)||assigned.has(r.id))continue;const ids=[r.id];assigned.add(r.id);
+  for(const id of ids)for(const next of edges.get(id))if(!assigned.has(next)){assigned.add(next);ids.push(next);}
+  const memberSet=new Set(ids),ordered=records.filter(x=>memberSet.has(x.id)).map(x=>x.id);
+  if(ordered.length===1)isolated++;else if(ordered.length>structuralPolicy.maxGroupRecords)oversized.push(ordered);else groups.push(ordered);
+ }
+ return {groups,oversized,isolated,exactRecords:exact.size};
+}
+return Object.freeze({policy,exactGroups,structuralPolicy,exactStructuralGroups});
 });
