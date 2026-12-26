@@ -109,6 +109,7 @@ jobs:
           node car-compact-input-support-review.test.cjs
           node car-compact-suspension-codesign.test.cjs
           node car-compact-suspension-reserve.test.cjs
+          node car-compact-suspension-curves.test.cjs
           node scripts/cad-feedback-sharding.test.cjs
           node cad-fixed-frame.test.cjs
           node cad-repair-loop.test.cjs
@@ -285,7 +286,7 @@ jobs:
           while IFS= read -r kind; do
             node scripts/cad-articulated-route-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/articulated-$kind" "$kind"
           done < "$RUNNER_TEMP/paired-kinds.txt"
-      - name: Reproduce reserve-qualified pair-first competition and render distinct winners
+      - name: Reproduce reserve-qualified pair-first competition, continuous geometry curves and distinct winners
         if: startsWith(matrix.suite, 'suspension-reserve-')
         shell: bash
         run: |
