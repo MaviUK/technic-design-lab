@@ -52,14 +52,26 @@
    // incumbent, not merely beat the older, weaker starting candidate.
    const panelLed=Upper.assemblePanelLed(layout);
    if(panelLed){
-     const face=Ends.refine(panelLed,{maxParts:360});
-     let exterior=skin.refine(Shell.refine(face,{maxPanels:18}),cues);
-     exterior=skin.refineRelays(exterior,cues);
-     exterior=skin.refineExtensions(exterior,cues);
-     exterior=skin.refineHalfPins(exterior,cues);
-     const name='panel-led outer body',m={name,...metrics(exterior)};
+     const finishPanel=seed=>{
+       const face=Ends.refine(seed,{maxParts:360});
+       let c=skin.refine(Shell.refine(face,{maxPanels:18}),cues);
+       c=skin.refineRelays(c,cues);c=skin.refineExtensions(c,cues);return skin.refineHalfPins(c,cues);
+     };
+     const exterior=finishPanel(panelLed),name='panel-led outer body',m={name,...metrics(exterior)};
      comparisons.push(m);designs.push([name,exterior]);
      if(eligible(m)&&m.meanOverlap>previous.meanOverlap&&m.sideOverlap>=previous.sideOverlap&&m.topOverlap>=previous.topOverlap&&m.cladding.every((v,i)=>v.samples===previous.cladding[i].samples&&v.cladSamples>=previous.cladding[i].cladSamples))selected=designs.length-1;
+     // Trial the wider roof BEFORE gap filling to allow later body panels
+     // to use a different, fully connected layout. Compare both FINISHED
+     // candidates on identical silhouette, body and roof targets.
+     const early=skin.refineWiderRoof(panelLed,cues);
+     if(early.widerRoof.groups.length){
+       const wider=finishPanel(early),n='panel-led body with early wider roof',t={name:n,...metrics(wider)},floor=comparisons[selected],priorRoof=skin.reviewRoof(designs[selected][1]),afterRoof=skin.reviewRoof(wider);
+       const sameRoof=priorRoof&&afterRoof&&priorRoof.samples===afterRoof.samples&&afterRoof.cladSamples>=priorRoof.cladSamples&&afterRoof.nearSamples>=priorRoof.nearSamples;
+       comparisons.push(t);designs.push([n,wider]);
+       if(eligible(t)&&sameRoof&&t.meanOverlap>floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&t.cladding.every((v,i)=>v.samples===floor.cladding[i].samples&&v.cladSamples>=floor.cladding[i].cladSamples)){
+         selected=designs.length-1;wider.widerRoof.constructionOrder='before exterior gap filling';wider.widerRoof.finishedComparison={before:priorRoof,after:afterRoof};
+       }
+     }
    }
    // Apply shaped moulds only after the strongest finished static exterior
    // has been selected. The separate stage cannot remove or displace it.
@@ -69,7 +81,17 @@
    if(shaped.shapedSkin.groups.length&&trial.meanOverlap>=incumbent.meanOverlap&&trial.sideOverlap>=incumbent.sideOverlap&&trial.topOverlap>=incumbent.topOverlap&&trial.cladding.every((v,i)=>v.samples===incumbent.cladding[i].samples&&v.cladSamples>=incumbent.cladding[i].cladSamples)){
      comparisons.push(trial);selected=comparisons.length-1;out=shaped;
    }else if(!shaped.shapedSkin.groups.length)out=shaped;
-   out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count. Shaped mudguards or curved deck panels are retained only if they add visible cladding without reducing any accepted projection or cladding count.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
+   // Direct shaped panels are tried first. A second bounded pass may
+   // create a complete, independently supported pair at an axle.
+   const archBase=comparisons[selected],supported=skin.refineArchSupports(out,cues),archTrial={name:'supported mudguard refinement',...metrics(supported)};
+   if(supported.supportedArches.groups.length&&archTrial.meanOverlap>=archBase.meanOverlap&&archTrial.sideOverlap>=archBase.sideOverlap&&archTrial.topOverlap>=archBase.topOverlap&&archTrial.cladding.every((v,i)=>v.samples===archBase.cladding[i].samples&&v.cladSamples>=archBase.cladding[i].cladSamples)){
+     comparisons.push(archTrial);selected=comparisons.length-1;out=supported;
+   }else if(!supported.supportedArches.groups.length)out=supported;
+   const roofBase=comparisons[selected],widerRoof=out.widerRoof?null:skin.refineWiderRoof(out,cues),roofTrial=widerRoof?{name:'wider roof refinement',...metrics(widerRoof)}:null;
+   if(widerRoof?.widerRoof.groups.length&&roofTrial.meanOverlap>=roofBase.meanOverlap&&roofTrial.sideOverlap>=roofBase.sideOverlap&&roofTrial.topOverlap>=roofBase.topOverlap&&roofTrial.cladding.every((v,i)=>v.samples===roofBase.cladding[i].samples&&v.cladSamples>=roofBase.cladding[i].cladSamples)){
+     comparisons.push(roofTrial);selected=comparisons.length-1;out=widerRoof;
+   }else if(widerRoof&&!widerRoof.widerRoof.groups.length)out=widerRoof;
+   out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count. Shaped mudguards, generated support modules or curved deck panels are retained only if they add visible cladding without reducing any accepted projection or cladding count. An early wider-roof alternative must beat the finished incumbent in overall overlap with no projection, body or roof cladding regression. Late roof extensions require a separate improvement on the same estimated roof band, without regressions elsewhere.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
  }
  return Object.freeze({assemble,prepare,finish,assembleBodyFirst});
 });
