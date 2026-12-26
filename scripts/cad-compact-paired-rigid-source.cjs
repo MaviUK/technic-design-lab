@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('node:assert/strict'),A=require('../car-compact-input-support-search'),Q=require('../car-compact-shock-mount-search'),V=require('../car-compact-swing-input'),N=require('../cad-native-parts'),C=require('../connections'),P=require('../parts'),K=require('../car-articulated-joint-kinematics'),S=require('./cad-differential-source.cjs'),M=require('./cad-bevel-mesh.cjs'),L=require('../ldraw-preview');
 // Finite rigid source qualification of a bounded, diversified two-sided candidate shortlist.
 // Coil/spring forces, physical fit, retention and continuous collisions remain unverified.
-function run(folder,report,variant,policy="baseline"){
+function run(folder,report,variant,policy="baseline",{onPassing=null}={}){
 const o=report.fixture,E=1e-5,fixture=Object.keys(A.fixtures).find(k=>JSON.stringify(A.fixtures[k])===JSON.stringify(o));assert(fixture);assert.equal(report.supportTopology,variant.id);assert(report.verticalScreen);
 const sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b)=>a.map((v,i)=>v+b[i]),scale=(a,s)=>a.map(v=>v*s),tr=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]],norm=a=>scale(a,1/Math.hypot(...a)),cols=(x,y,z)=>[0,1,2].flatMap(i=>[x[i],y[i],z[i]]),near=(a,b)=>Math.hypot(...sub(a,b))<E,round=x=>Math.round(x*1e6)/1e6||0,pair=(a,b)=>[a,b].sort().join('/'),sig=r=>JSON.stringify([r.modelId,r.position,r.matrix]);
 const r0=V.diagnostic(o,'neutral',null,'side-local-stopped'),pars=Object.fromEntries(['negative','positive'].map(s=>[s,Q.parameters(s,r0.candidate.base.parent,o.verticalTravelEachWayStuds)])),poseMap=Object.fromEntries(A.poses.map(pose=>{const d=A.diagnostic(o,variant,pose);return [pose,{base:d.records,angles:Object.fromEntries(Object.keys(pars).map(s=>[s,Math.asin(d.base.heightsLdu[s]/pars[s].lever)]))}];}));
@@ -76,6 +76,7 @@ if(policy==='pair-first-reserve'||policy==='pair-first-curves'){
  passing.push({negative,positive,asym:x.asym,margin:x.margin,parts:x.parts,reserve:x.reserve,mismatch:x.mismatch,lanes:x.lanes,...(x.curve?{curve:x.curve}:{})});
  }
  const compact=x=>({negative:[x.negative.n.lower,x.negative.n.upper],positive:[x.positive.n.lower,x.positive.n.upper],asym:round(x.asym),margin:x.margin,parts:x.parts,minimumStrokeReserveLdu:x.reserve,strokeMismatchLdu:round(x.mismatch),lanes:x.lanes,...(x.curve?{curve:x.curve}:{})});
+ if(onPassing)onPassing(passing);
  const bestByLane=Object.fromEntries(Object.keys(orders).map(label=>{const best=passing.filter(x=>x.lanes.includes(label)).sort((a,b)=>orders[label]({ ...a,neg:a.negative,pos:a.positive},{...b,neg:b.negative,pos:b.positive}))[0];return [label,best||null];}));
  console.log('PAIR_FIRST_RESULT',JSON.stringify({passing:passing.length,sourceReject,finite:fin.size,failures:failure,best:Object.fromEntries(Object.entries(bestByLane).map(([k,v])=>[k,v?compact(v):null]))}));
  return {policy,minimumResearchStrokeReserveLdu:1,counts,considered,portReject,removedReject,...(CV?{curveReject,portConflicts:Object.fromEntries(Object.entries(portConflicts).sort(([a],[b])=>a.localeCompare(b)))}:{}),compatible:all.length,shortlist:shortlist.size,lanes,linkReject,sourceReject,finite:fin.size,failures:failure,passing:passing.length,passingRows:passing.map(compact),bestByLane};

@@ -1,0 +1,43 @@
+name: Isolated contact evidence recovery
+on:
+  push:
+    branches:
+      - research/contact-evidence-v193
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [56, 81]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Retained exact source and boundary regression
+        run: |
+          node car-compact-suspension-targeted.test.cjs
+          node car-compact-suspension-motion.test.cjs
+          node car-compact-suspension-boundary.test.cjs
+      - name: Verify exact licensed LDraw source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-matched.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/rear-joint-source"
+          node -e 'const fs=require("node:fs"),want=require("./scripts/ldraw-rear-joint-source.json").models,got=JSON.parse(fs.readFileSync(process.argv[1])).models;if(want.some(id=>!got.includes(id)))throw Error("Missing pinned rear source candidate")' "$RUNNER_TEMP/rear-joint-source/available.json"
+      - name: Regenerate exact contact-ranked profiles (no production acceptance)
+        run: |
+          mkdir -p "$RUNNER_TEMP/contact-evidence"
+          node scripts/cad-compact-suspension-contact-codesign.cjs "$RUNNER_TEMP/rear-joint-source" "${{ matrix.fixture }}" "$RUNNER_TEMP/contact-evidence/profile.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: contact-evidence-${{ matrix.fixture }}
+          path: ${{ runner.temp }}/contact-evidence/
+          if-no-files-found: warn
+          retention-days: 7
