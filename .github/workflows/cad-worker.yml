@@ -72,6 +72,7 @@ jobs:
           node car-compact-swing-mount.test.cjs
           node car-compact-swing-input.test.cjs
           node car-compact-input-ground-packaging.test.cjs
+          node car-compact-input-route-arbitration.test.cjs
           node cad-fixed-frame.test.cjs
           node cad-repair-loop.test.cjs
           node cad-feature-feedback.test.cjs
@@ -202,6 +203,7 @@ jobs:
           node scripts/cad-compact-swing-mount-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify
           node scripts/cad-compact-swing-input-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify
           node scripts/cad-compact-input-ground-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify
+          node scripts/cad-compact-input-route-study.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" --verify
           node scripts/cad-differential-pinion-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/pinion-coupon"
           node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-interface-56" 56
           node scripts/cad-differential-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/differential-interface-81" 81.6
@@ -298,6 +300,7 @@ jobs:
           node scripts/cad-compact-swing-mount-source.cjs "$RUNNER_TEMP/rear-joint-source" --verify
           node scripts/cad-compact-swing-input-source.cjs "$RUNNER_TEMP/rear-joint-source" --verify
           node scripts/cad-compact-input-ground-source.cjs "$RUNNER_TEMP/rear-joint-source" --verify
+          node scripts/cad-compact-input-route-study.cjs "$RUNNER_TEMP/rear-joint-source" --verify
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pinned-rear-drive-research-source
