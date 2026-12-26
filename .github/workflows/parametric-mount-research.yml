@@ -1,0 +1,41 @@
+name: Isolated parametric mount research
+on:
+  push:
+    branches:
+      - research/compact-parametric-mount
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        wheel: [56, 81.6]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Existing exact route and experimental nominal regressions
+        run: |
+          node car-compact-swing-route.test.cjs
+          node car-compact-swing-mount.test.cjs
+          node car-compact-mount-frontier.test.cjs
+      - name: Verify exact licensed LDraw source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-matched.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/rear-joint-source"
+          node -e 'const fs=require("node:fs"),want=require("./scripts/ldraw-rear-joint-source.json").models,got=JSON.parse(fs.readFileSync(process.argv[1])).models;if(want.some(id=>!got.includes(id)))throw Error("Missing pinned rear source candidate")' "$RUNNER_TEMP/rear-joint-source/available.json"
+      - name: Independent finite source mesh research (no production acceptance)
+        run: node scripts/cad-compact-mount-frontier-source.cjs "$RUNNER_TEMP/rear-joint-source" "${{ matrix.wheel }}" "$RUNNER_TEMP/mount-frontier"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: compact-mount-frontier-${{ matrix.wheel }}
+          path: ${{ runner.temp }}/mount-frontier/
+          if-no-files-found: warn
+          retention-days: 7
