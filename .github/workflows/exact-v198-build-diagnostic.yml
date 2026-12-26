@@ -1,0 +1,22 @@
+name: Exact v1.98 full build diagnostic
+on:
+  push:
+    branches: ['diagnostic/v1.98-full-build']
+permissions:
+  contents: read
+jobs:
+  full-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reproduce every exact Netlify command and retain all errors
+        run: |
+          npm ci --ignore-scripts
+          node - <<'JS'
+          const fs=require('node:fs'),{spawnSync}=require('node:child_process'),line=fs.readFileSync('netlify.toml','utf8').match(/^  command = "(.*)"$/m)[1],commands=line.split(' && '),failed=[];
+          for(const cmd of commands){const r=spawnSync(cmd,{shell:true,stdio:'inherit',timeout:600000});console.log('BUILD_RESULT '+r.status+' '+cmd);if(r.status!==0){failed.push(cmd);console.log('BUILD_FAILED '+cmd);}}
+          console.log('BUILD_SUMMARY '+JSON.stringify({total:commands.length,failed}));process.exitCode=failed.length?1:0;
+          JS
