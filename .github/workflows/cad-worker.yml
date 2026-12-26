@@ -46,6 +46,10 @@ jobs:
             reserve_fixture: 56
           - suite: suspension-reserve-81
             reserve_fixture: 81
+          - suite: suspension-targeted-56
+            targeted_fixture: 56
+          - suite: suspension-targeted-81
+            targeted_fixture: 81
           - suite: travel-source
           - suite: portfolio
             vehicle: coupe
@@ -110,6 +114,7 @@ jobs:
           node car-compact-suspension-codesign.test.cjs
           node car-compact-suspension-reserve.test.cjs
           node car-compact-suspension-curves.test.cjs
+          node car-compact-suspension-targeted.test.cjs
           node scripts/cad-feedback-sharding.test.cjs
           node cad-fixed-frame.test.cjs
           node cad-repair-loop.test.cjs
@@ -214,7 +219,7 @@ jobs:
       - name: Package pinned native source triangles for search
         run: python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-cad-source.json --output "$RUNNER_TEMP/cad-native-source"
       - name: Package licensed rear-drive source research candidates
-        if: matrix.suite == 'portfolio' || matrix.suite == 'feedback' || matrix.suite == 'travel-source' || startsWith(matrix.suite, 'shock-mount-') || startsWith(matrix.suite, 'support-topology-') || startsWith(matrix.suite, 'suspension-codesign-') || startsWith(matrix.suite, 'suspension-reserve-') || startsWith(matrix.suite, 'articulation-')
+        if: matrix.suite == 'portfolio' || matrix.suite == 'feedback' || matrix.suite == 'travel-source' || startsWith(matrix.suite, 'shock-mount-') || startsWith(matrix.suite, 'support-topology-') || startsWith(matrix.suite, 'suspension-codesign-') || startsWith(matrix.suite, 'suspension-reserve-') || startsWith(matrix.suite, 'suspension-targeted-') || startsWith(matrix.suite, 'articulation-')
         run: |
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/cad-evidence/rear-joint-source"
           node -e 'const fs=require("node:fs"),want=require("./scripts/ldraw-rear-joint-source.json").models,got=JSON.parse(fs.readFileSync(process.argv[1])).models;if(want.some(id=>!got.includes(id)))throw Error("Missing pinned rear drive source candidate")' "$RUNNER_TEMP/cad-evidence/rear-joint-source/available.json"
@@ -296,6 +301,16 @@ jobs:
           while IFS= read -r kind; do
             node scripts/cad-articulated-route-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/articulated-$kind" "$kind"
           done < "$RUNNER_TEMP/reserve-kinds.txt"
+      - name: Reproduce opposite-side curve-targeted topology competition and exact research models
+        if: startsWith(matrix.suite, 'suspension-targeted-')
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/cad-compact-suspension-targeted-codesign.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "${{ matrix.targeted_fixture }}" --verify "$RUNNER_TEMP/cad-evidence/suspension-targeted-${{ matrix.targeted_fixture }}.json"
+          node -e 'const D=require("./scripts/cad-articulated-route-diagnostic.cjs"),P=require("./car-compact-suspension-targeted-source-profile"),f=process.argv[1],k=D.targetedKinds.filter(k=>k.startsWith("targeted-pair-"+f+"-"));if(k.length!==(P.fixtures[f].geometryScreenPassed?5:0))throw Error("Targeted rendering registry mismatch");for(const x of k)console.log(x)' "${{ matrix.targeted_fixture }}" > "$RUNNER_TEMP/targeted-kinds.txt"
+          while IFS= read -r kind; do
+            node scripts/cad-articulated-route-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/articulated-$kind" "$kind"
+          done < "$RUNNER_TEMP/targeted-kinds.txt"
       - name: Render exhaustive articulated source case shard
         if: startsWith(matrix.suite, 'articulation-')
         shell: bash

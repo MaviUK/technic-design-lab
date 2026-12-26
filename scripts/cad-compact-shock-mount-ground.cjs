@@ -14,7 +14,7 @@ function groundScreen(folder,report,variant=null){
  const topologyCeiling=variant?Math.max(...variant.records.map(r=>S.bounds(S.triangles(mesh(r.modelId),r)).max[1])):-Infinity;
  const par=Object.fromEntries(['negative','positive'].map(s=>[s,Q.parameters(s,p,o.verticalTravelEachWayStuds)])),poses=A.poses.map(pose=>{const q=model(pose);return {pose,heights:q.base.heightsLdu,ground:G.ground(q,mesh)};});
  const cached=new Map(),bound=(r)=>{const id=JSON.stringify(r);if(!cached.has(id)){const vs=S.triangles(mesh(r.modelId),r).flat();let c;if(r.movingSide){const q=par[r.movingSide];c=Math.max(...vs.map(v=>B.extrema(v[1],-q.sign*(v[2]-q.pivot),-q.theta,q.theta)[1]));}else c=Math.max(...vs.map(v=>v[1]));cached.set(id,c);}return cached.get(id);};
- const sampleCache=new Map(),sample=(r,pose)=>{const id=JSON.stringify([r,pose.pose]);if(!sampleCache.has(id)){let rr=r;if(r.movingSide){const q=par[r.movingSide],theta=Math.asin(pose.heights[r.movingSide]/q.lever),s=Math.sin(theta),c=Math.cos(theta),rot=[1,0,0,0,c,-q.sign*s,0,q.sign*s,c];rr={...r,position:Q.moved(r.position,q,theta),matrix:K.mm(rot,r.matrix)};}sampleCache.set(id,S.bounds(S.triangles(mesh(r.modelId),rr)).max[1]);}return sampleCache.get(id);};
+ const shockSampleCache=new Map(),shockSample=r=>{const k=JSON.stringify(r);if(!shockSampleCache.has(k))shockSampleCache.set(k,S.bounds(S.triangles(mesh(r.modelId),r)).max[1]);return shockSampleCache.get(k);},sampleCache=new Map(),sample=(r,pose)=>{const id=JSON.stringify([r,pose.pose]);if(!sampleCache.has(id)){let rr=r;if(r.movingSide){const q=par[r.movingSide],theta=Math.asin(pose.heights[r.movingSide]/q.lever),s=Math.sin(theta),c=Math.cos(theta),rot=[1,0,0,0,c,-q.sign*s,0,q.sign*s,c];rr={...r,position:Q.moved(r.position,q,theta),matrix:K.mm(rot,r.matrix)};}sampleCache.set(id,S.bounds(S.triangles(mesh(r.modelId),rr)).max[1]);}return sampleCache.get(id);};
  const output=report.search.neutralPasses.map(n=>{
    const hw=[n.lowerPin,n.upperPin,...n.added],para=par[n.side],eyeY=Math.max(n.upperEye[1],B.extrema(n.lowerEye[1],-para.sign*(n.lowerEye[2]-para.pivot),-para.theta,para.theta)[1]),
     // Source profile proves rigid cylinder/piston containment in the
@@ -23,7 +23,7 @@ function groundScreen(folder,report,variant=null){
     maxY=up(hardware[0].max+E),continuous=down(floor-maxY);
    const samples=poses.map(pose=>{const theta=Math.asin(pose.heights[n.side]/para.lever),lower=Q.moved(n.lowerEye,para,theta),upper=n.upperEye,y=unit(lower.map((v,i)=>v-upper[i])),z=[1,0,0],matrix=cols(K.cross(y,z),y,z),
      cylinder={id:'shock-cylinder',modelId:'4255',position:upper,matrix},piston={id:'shock-piston',modelId:'4254',position:lower,matrix},
-     pieces=hw.map(r=>({id:r.id,max:sample(r,pose)})).concat([cylinder,piston].map(r=>({id:r.id,max:S.bounds(S.triangles(mesh(r.modelId),r)).max[1]})),{id:'previous-hardware-conservative',max:pose.ground.lowestNonWheelLdu}).sort((a,b)=>b.max-a.max||a.id.localeCompare(b.id)),
+     pieces=hw.map(r=>({id:r.id,max:sample(r,pose)})).concat([cylinder,piston].map(r=>({id:r.id,max:shockSample(r)})),{id:'previous-hardware-conservative',max:pose.ground.lowestNonWheelLdu}).sort((a,b)=>b.max-a.max||a.id.localeCompare(b.id)),
      margin=round(pose.ground.planeLdu-pieces[0].max);
      return {pose:pose.pose,marginLdu:margin,lowestHardware:pieces[0].id};});
    assert(continuous<=Math.min(...samples.map(x=>x.marginLdu))+E,'Proof bound exceeded sampled margin');
