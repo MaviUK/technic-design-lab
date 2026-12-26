@@ -81,6 +81,7 @@ jobs:
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-mount-registration-source.json --output "$RUNNER_TEMP/mount-source"
           node car-registered-automatic-vehicle.test.cjs
           node scripts/cad-automatic-vehicle-estate.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/estate"
+          node scripts/cad-mounted-frontier.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/branching-fastback"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

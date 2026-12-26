@@ -568,6 +568,38 @@
    if(!next)break;current=next;}
    const review=measure(current.placements),gain=review.zones.map((q,i)=>q.nearSurfacePercent-baseline.zones[i].nearSurfacePercent);return {base,placements:current.placements,modules:current.modules,graph:dependencies(current.modules,base.placements),review,baseline,score:score(review),baselineScore:score(baseline),improvedThirds:gain.filter(x=>x>0).length,regionalGoals:goals.map((g,i)=>({...g,beforeDistanceStuds:round(initial[i]),afterDistanceStuds:round(current.reach[i]),nearSurfaceGainPercent:round(gain[i])})),search:stats};}
 
+ // Bounded diversity-preserving whole-structure frontier. Keep the best
+ // coverage union and a geometrically distinct near-quality state instead of
+ // irrevocably committing to a single first module or local greedy trajectory.
+ const mountedFrontierPolicy=Object.freeze({width:2,maxProposalsPerParent:280,maxAuditsPerParent:4,minimumAlternativeRatio:.9,maxModules:12});
+ function growMountedFrontier(target,pkg,base,verify,maxModules,canUse){
+   const p=mountedFrontierPolicy;if(!Number.isInteger(maxModules)||maxModules<3||maxModules>p.maxModules||typeof verify!=='function'||typeof canUse!=='function')throw Error('Invalid coordinated frontier budget.');
+   cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
+   const sample=sampler(target,pkg),clear=screening(target,pkg),templates=new Map([...cachedCadTemplates,...cachedOffsetTemplates]),excluded=new Set(base.metricExcludedIds??[]),
+     measure=rows=>metric(target,rows.filter(x=>!excluded.has(x.id)&&!x.id.startsWith('wheel-stack-'))),baseline=measure(base.placements),
+     stats={proposals:0,screenRejected:0,fullAudits:0,steps:[],width:p.width},pool=proposer(target,sample,clear,stats,{prefix:(base.idPrefix??'body-')+'frontier-',maxProposals:p.maxProposalsPerParent,canUse,templates,mixedTopology:true}),
+     [nx,ny,nz]=target.grid.n;
+   function quality(coverage){const region=sample.coverage(coverage),projections=[coverage[1].size/(nx*ny),coverage[2].size/(nx*nz),coverage[3].size/(ny*nz)];return .65*projections.reduce((a,b)=>a+b,0)/3+.25*region.reduce((a,b)=>a+b,0)/300+.1*Math.min(...region)/100;}
+   function decorate(state){const keys=new Set(state.modules.flatMap(m=>m.added.map(signature)));return {...state,keys,key:[...keys].sort().join(';'),value:quality(state.coverage)};}
+   function novelty(a,b){const common=[...a.keys].filter(k=>b.keys.has(k)).length;return 1-common/Math.max(1,a.keys.size+b.keys.size-common);}
+   function choose(states){const seen=new Set(),ranked=states.sort((a,b)=>b.value-a.value||a.placements.length-b.placements.length||a.key.localeCompare(b.key)).filter(a=>!seen.has(a.key)&&seen.add(a.key));if(!ranked.length)return [];const best=ranked[0],alternate=ranked.slice(1).filter(x=>x.value>=p.minimumAlternativeRatio*best.value&&novelty(x,best)>0).sort((a,b)=>b.value*novelty(b,best)-a.value*novelty(a,best)||b.value-a.value||a.key.localeCompare(b.key))[0];return alternate?[best,alternate]:[best];}
+   const audit=verify(base.placements),placed=base.placements.map(C.place);if(!audit.ok)throw Error('Original mounted frontier parent failed its exact graph audit.');
+   let frontier=[decorate({modules:[],placements:base.placements,audit,placed,coverage:sample.samples(placed.filter(x=>!excluded.has(x.id)&&!x.id.startsWith('wheel-stack-')))})],finished=[];
+   for(let depth=0;depth<maxModules;depth++){const proposed=[],before=stats.proposals,audits=stats.fullAudits;
+     for(const [i,current] of frontier.entries()){const mode=modes[(depth+i)%modes.length],quick=pool(current,mode),shortlist=new Set(quick.slice(0,2));
+       for(const region of [0,1,2].sort((a,b)=>sample.coverage(current.coverage)[a]-sample.coverage(current.coverage)[b]||a-b)){if(shortlist.size>=p.maxAuditsPerParent)break;const q=quick.find(x=>x.region===region&&!shortlist.has(x));if(q)shortlist.add(q);}
+       let count=0;for(const q of shortlist){stats.fullAudits++;const placements=current.placements.concat(q.m.added),a=verify(placements);if(!a.ok||!exact(a.validation,q.m.expected))continue;const next=decorate({modules:current.modules.concat(q.m),placements,audit:a,placed:current.placed.concat(q.parts),coverage:merge(current.coverage,q.samples)});if(next.value+E<current.value)continue;proposed.push(next);count++;}
+       if(!count&&current.modules.length>=3)finished.push(current);
+     }
+     const next=choose(proposed);stats.steps.push({depth:depth+1,parents:frontier.length,proposals:stats.proposals-before,audits:stats.fullAudits-audits,admitted:proposed.length,retained:next.length,distinctness:next.length===2?round(novelty(next[0],next[1])):0});if(!next.length)break;frontier=next;
+   }
+   const end=choose(frontier.concat(finished).filter(x=>x.modules.length>=3));
+   if(!end.length)return {base,placements:base.placements,modules:[],graph:[],review:baseline,baseline,score:score(baseline),baselineScore:score(baseline),improvedThirds:0,search:stats};
+   // Final global hull metric, not a surrogate incremental rank, chooses the
+   // nominal candidate to send through independent finite-source review.
+   const final=end.map(x=>({...x,review:measure(x.placements)})).sort((a,b)=>score(b.review)-score(a.review)||a.placements.length-b.placements.length||a.key.localeCompare(b.key))[0],gain=final.review.zones.map((q,i)=>q.nearSurfacePercent-baseline.zones[i].nearSurfacePercent);
+   return {base,placements:final.placements,modules:final.modules,graph:dependencies(final.modules,base.placements),review:final.review,baseline,score:score(final.review),baselineScore:score(baseline),improvedThirds:gain.filter(x=>x>0).length,search:stats};
+ }
  // Registered end-overhang ladder: symmetric longitudinal liftarms plus
  // transverse tie and four exact seated pins. Attaches to two free mirrored
  // round holes on an end crossmember; reserves all moving source geometry.
@@ -2279,5 +2311,5 @@
    }
    return out;
  }
- return Object.freeze({accessReplacementAtlas,continuityPolicy,continuityAtlas,continuityModuleWitness,continuityWitness,continuityRepair,panelCarrierPolicy,carrierSkinWitness,carrierSkinCoupons,mountCarrierSkins,handedMirrorCoupons,topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,optimiseMountedPortfolio,mudguardStation,mudguardMountPolicy,mudguardPoses,mudguardContacts,mudguardModule,mudguardSupportProposals,mudguardMountCoupons,mountMudguards,installedArcs,arcSector,segmentModuleAllowed,segmentWitness,segmentedArchEvidence,segmentMountAtlas,segmentedArches,segmentedArchPolicy,portfolioSearchPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,growMountedRegional,growMountedEndLadders,growMountedEndSkins,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
+ return Object.freeze({accessReplacementAtlas,continuityPolicy,continuityAtlas,continuityModuleWitness,continuityWitness,continuityRepair,panelCarrierPolicy,carrierSkinWitness,carrierSkinCoupons,mountCarrierSkins,handedMirrorCoupons,topologyCoupons,verifyTopologyModule,carrierPolicy,skeletonPolicy,panelSearchPolicy,panelDeficits,dualPanelDeficits,selectPanelFrontier,searchMountedPanels,localCorrectionPolicy,descendantClosure,repairMountedLocal,coordinatedRepairPolicy,composeLocalPatches,combineMountedRepairs,replanPolicy,conflictCuts,replanQuality,replanMountedConflicts,featureCompensationPolicy,featureCompensationQuality,compensateMountedFeatures,jointFeaturePolicy,featurePatch,composeFeaturePatches,jointFeatureQuality,jointMountedFeatures,optimiseMountedPortfolio,mudguardStation,mudguardMountPolicy,mudguardPoses,mudguardContacts,mudguardModule,mudguardSupportProposals,mudguardMountCoupons,mountMudguards,installedArcs,arcSector,segmentModuleAllowed,segmentWitness,segmentedArchEvidence,segmentMountAtlas,segmentedArches,segmentedArchPolicy,portfolioSearchPolicy,supportReach,supportStations,nominalPanelSites,planMounted,generate,exportStudy,refine,growMounted,growMountedRegional,mountedFrontierPolicy,growMountedFrontier,growMountedEndLadders,growMountedEndSkins,reviseMounted,cadRevisionPolicy,verifyMounted,optimisationPolicy,optimisationHullGate,hullScore:score,policy,scope});
 });
