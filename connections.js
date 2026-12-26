@@ -53,7 +53,7 @@
  function place(raw){
   if(!raw||typeof raw.id!=='string'||!raw.id.trim())throw Error('Placement needs a unique string id');
   const def=Parts.byId[String(raw.part)];
-  if(!def||!['nominal','preview'].includes(def.geometryStatus))throw Error('Unsupported connection geometry for part '+raw.part);
+  if(!def||(!['nominal','preview'].includes(def.geometryStatus)&&!(def.id==='26287'&&def.geometryStatus==='research'&&raw.sourceBlindKeyResearch===true)))throw Error('Unsupported connection geometry for part '+raw.part);
   // Source-geometry centres are often offset from whole studs after bounding-box
   // centring. Ordinary beam/axle grids remain unchanged. Bushes are
   // axially slidable: permit a quarter-LDU axial setting, retaining the existing
