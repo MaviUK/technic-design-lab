@@ -1,0 +1,23 @@
+// Original real mapped friction-pin group, verified independent CAD geometry,
+// exact replay and blocker/budget controls. No internal assembly or rigidity.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),D=require('../connections'),CAD=require('../cad-bridge'),F=require('./cad-direct-axle-hard-stops.cjs'),P=require('../car-registered-source-peel'),Diagnostic=require('./cad-compact-staggered-rail.cjs');
+function run(folder,out,{render=true}={}){
+ const raw=D.beamCoupon({beam:'32524',index:2,secondPin:true}).placements,records=CAD.audit(raw).records,mesh=F.meshLoader(folder),assets=new Map(records.map(r=>[r.modelId,mesh(r)])),g=P.analyseStructuralGroups(raw,records,[],assets),v=P.replayStructuralGroups(raw,records,[],assets,g);
+ assert.equal(g.eligibleGroups,1);assert.equal(g.eligibleGroupRecords,4);assert.equal(g.removedGroups,1);assert.equal(g.removedRecords,4);assert.equal(g.operations[0].memberPaths.length,4);assert.equal(g.residualRecords,0);assert(v.verified);assert.equal(g.status,'structural-groups-released');
+ const bad={...g,operations:g.operations.map(o=>({...o,ids:o.ids.slice(1)}))};assert.throws(()=>P.replayStructuralGroups(raw,records,[],assets,bad),/evidence changed/);assert.throws(()=>P.replayStructuralGroups(raw,records,[],assets,{...g,structuralGroupRigidityAccepted:true}),/report required/);
+ // A fixed unresolved coincident real source record forbids its inclusion
+ // in the moving group and obstructs the external path in every direction.
+ const fixed={...records[0],id:'fixed-unresolved-beam'},rr=[...records,fixed],blocked=P.analyseStructuralGroups(raw,rr,[fixed.id],assets);
+ assert.equal(blocked.eligibleGroupRecords,4);assert.equal(blocked.removedRecords,0);assert.equal(blocked.blockedGroups,1);assert.equal(blocked.residualRecords,5);assert.deepEqual(blocked.residualUnresolvedIds,[fixed.id]);assert.equal(blocked.terminal[0].paths.length,6);assert(blocked.terminal[0].paths.every(x=>x.blockerId===fixed.id));assert(P.replayStructuralGroups(raw,rr,[fixed.id],assets,blocked).verified);
+ // Deliberately artificial fixed unresolved cage: duplicated external
+ // records retain the obstacles, blocking both axial pin/beam routes; the
+ // original four-part coupon can still depart laterally as a component.
+ // This is a search control, not a proposed or buildable LEGO assembly.
+ const blockers=[30,-50].flatMap((z,i)=>[0,1].map(j=>({...records[0],id:'fixed-cage-'+i+'-'+j,position:[60,0,z]}))),caged=[...records,...blockers],cageIds=blockers.map(r=>r.id),chain=P.analyseVerifiedChain(raw,caged,cageIds,assets,()=>{},{structural:true});
+ assert.equal(chain.mechanicalPeel.removedRecords,0);assert.equal(chain.structuralGroupPeel.baseStage,'mechanical');assert.equal(chain.structuralGroupPeel.baseRemovedRecords,0);assert.equal(chain.structuralGroupPeel.additionalRecords,4);assert.equal(chain.structuralGroupPeel.removedRecords,4);assert.equal(chain.structuralGroupPeel.residualRecords,4);assert.deepEqual(chain.structuralGroupPeel.residualUnresolvedIds,cageIds);assert(chain.structuralGroupPeel.baseReplayVerified&&chain.structuralGroupPeel.removalReplayVerified);assert(!Object.hasOwn(chain.structuralGroupPeel,'operations'));
+ const limited=P.analyseStructuralGroups(raw,records,[],assets,()=>{},{maxPathAudits:1});assert.equal(limited.removedRecords,0);assert.equal(limited.withheldGroups,1);assert.equal(limited.status,'structural-group-search-withheld');assert(P.replayStructuralGroups(raw,records,[],assets,limited).verified);
+ assert(Object.keys(P.structuralFlags).every(k=>g[k]===false&&v[k]===false));const summary=P.structuralSummary(g);assert(!['operations','terminal','residualIds','limits'].some(k=>Object.hasOwn(summary,k)));
+ let images=0;if(out)fs.mkdirSync(out,{recursive:true});if(render){const result=Diagnostic.diagnostic(path.join(out,'neutral-group'),records,mesh,null,{title:'ORIGINAL FIXED STRUCTURAL COMPONENT - RESEARCH ONLY',status:'external-structural-group-nine-view-geometry-verified'});images=result.images;assert.equal(images,9);}
+ const report={schema:'technic-original-fixed-structural-group-research-v1',coupon:summary,replay:v,blocked:P.structuralSummary(blocked),chain,limited:P.structuralSummary(limited),independentCADImages:images,...P.structuralFlags};if(out)fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(report,null,2));console.log('STRUCTURAL_GROUP_PEEL '+JSON.stringify({records:g.removedRecords,blocked:blocked.blockedGroups,withheld:limited.withheldGroups,replayed:v.verified,images}));return report;
+}
+if(require.main===module){const [folder,out,mode]=process.argv.slice(2);assert(folder&&out);run(folder,out,{render:mode!=='--no-render'});}module.exports={run};
