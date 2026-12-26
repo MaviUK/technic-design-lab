@@ -115,6 +115,8 @@ jobs:
           node car-compact-suspension-reserve.test.cjs
           node car-compact-suspension-curves.test.cjs
           node car-compact-suspension-targeted.test.cjs
+          node car-compact-suspension-motion.test.cjs
+          node scripts/cad-surface-clearance.test.cjs
           node scripts/cad-feedback-sharding.test.cjs
           node cad-fixed-frame.test.cjs
           node cad-repair-loop.test.cjs
@@ -311,6 +313,12 @@ jobs:
           while IFS= read -r kind; do
             node scripts/cad-articulated-route-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/articulated-$kind" "$kind"
           done < "$RUNNER_TEMP/targeted-kinds.txt"
+      - name: Reproduce continuous numerical added-hardware source motion screen
+        if: startsWith(matrix.suite, 'suspension-targeted-')
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/cad-compact-paired-motion-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "${{ matrix.targeted_fixture }}" --verify "$RUNNER_TEMP/cad-evidence/suspension-motion-${{ matrix.targeted_fixture }}.json"
       - name: Render exhaustive articulated source case shard
         if: startsWith(matrix.suite, 'articulation-')
         shell: bash

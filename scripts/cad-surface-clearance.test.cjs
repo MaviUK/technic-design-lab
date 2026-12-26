@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),M=require('./cad-bevel-mesh.cjs'),C=require('./cad-surface-clearance.cjs');
+const near=(x,y,t=1e-9)=>assert(Math.abs(x-y)<=t,x+' != '+y);
+near(C.segmentSq([0,0,0],[4,0,0],[2,-2,1],[2,2,1]),1);
+near(C.segmentSq([0,0,0],[4,0,0],[2,0,0],[6,0,0]),0);
+near(C.segmentSq([0,0,0],[0,0,0],[2,-2,0],[2,2,0]),4);
+const a=[[-4,-.1,0],[4,-.1,0],[-4,.1,0]],b=[[-.1,-4,.25],[-.1,4,.25],[.1,-4,.25]],aa=M.triangle(a),bb=M.triangle(b);
+assert(Math.min(...a.map(p=>M.pointTriangleSq(p,bb)),...b.map(p=>M.pointTriangleSq(p,aa)))>.25**2);near(C.triangleSq(aa,bb),.25**2);
+const idx=M.index([a]);assert(C.distanceBelow(idx,[b],{thresholdLdu:.249,guardLdu:.0001}).clear);assert(!C.distanceBelow(idx,[b],{thresholdLdu:.249,guardLdu:.002}).clear);
+const inter=b.map(p=>[p[0],p[1],0]);near(C.triangleSq(aa,M.triangle(inter)),0);assert(!C.distanceBelow(idx,[inter],{thresholdLdu:0}).clear);
+const far=b.map(p=>[p[0],p[1],p[2]+20]);assert(C.distanceBelow(idx,[far],{thresholdLdu:10}).clear);
+console.log('Source triangle closest-distance including edge-edge minimum, degeneracy and indexed numerical guards verified.');
