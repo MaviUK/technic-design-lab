@@ -1,0 +1,27 @@
+name: Registered local body optimisation parity
+on:
+  pull_request:
+    branches: [main]
+    paths: ['car-*.js','car-*.cjs','cad-*.js','cad-native-bundles/**','scripts/cad-registered-body-local-optimisation-parity.cjs','.github/workflows/registered-body-local-optimisation.yml']
+concurrency:
+  group: registered-local-body-optimisation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  refinement:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [0,1,2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reproduce independently checked complete body refinements
+        run: |
+          node car-registered-body-local-optimiser.test.cjs
+          node scripts/cad-registered-body-local-optimisation-parity.cjs "${{ matrix.fixture }}"
