@@ -1999,3 +1999,7 @@ An independently screened, exactly registered rear/front mechanism can now grow 
 The independent registered-body workflow also tests a new symmetric restricted fastback envelope, removing 544 front-region target voxels while retaining the exact registered parent. A new 180-source-record regional candidate must reproduce its local frozen checks and fixed silhouettes independently and render nine separate LeoCAD views. Withheld reference masks must prevent ranking even with the same source geometry.
 
 The local worker batches source silhouette projection into bounded triangle chunks, preserving exact per-pixel union and clipping evidence. The larger pickup revealed that a 400,000 triangle snapshot ceiling was too low; an explicit 800,000 total triangle limit and per-part 100,000 limit are enforced, with no approximation or skipped source faces. Full regression parity remains mandatory.
+
+
+### Release build reliability
+The previous serial Netlify build exceeded the host time limit. All 217 original build checks are preserved in `scripts/release-unit-suite.json`; ten independent GitHub Actions jobs execute the complete list on the exact release head (no exclusions). The Netlify preview and production build repeat the documented 11-check deployment smoke, including static asset build. Release requires every complete unit shard, the existing cumulative independent LeoCAD and Mustang release checks, and the exact ready preview. A failed or incomplete check is not a release pass.
