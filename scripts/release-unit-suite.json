@@ -76,6 +76,8 @@
     "car-registered-body-clash-review.test.cjs",
     "car-registered-body-end-repair.test.cjs",
     "car-registered-body-end-review.test.cjs",
+    "car-registered-body-end-skin.test.cjs",
+    "car-registered-body-skin-review.test.cjs",
     "car-compact-swing-input.test.cjs",
     "car-compact-input-ground-packaging.test.cjs",
     "car-compact-input-route-arbitration.test.cjs",
