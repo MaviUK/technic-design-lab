@@ -7,7 +7,7 @@
  const scope='Half-stud ray samples of outermost occupied nominal cells within 1.5 studs inward (and no more than 0.5 studs outward) of the estimated side width or upper deck height. Broad skin credit requires visible body-preview-painted panel, plate, slope or tile; exposed beams and hidden panels do not count. Exclude static tyre side circles and, when estimated glazing evidence exists, the side-window and sloped glazing bands from the targets rather than model opaque glass. Width and height are silhouette proxies, not a measured 3D surface. New pieces require compatible full pin seating or at least two seated stud sockets per short plate (four distributed sockets for long plates, across two carriers for a new dual-carrier assembly), static tyre/target envelope checks, connected assembly and non-regressing silhouette and accepted fascia scores. Not physical fit, strength, colour availability or a finished car.';
  const broad=p=>['panel','curved-panel','plate','tile','slope'].includes(p.def.kind);
  function bodyPaint(l,p){const id=p.id,d=l.endGlazing?.appearance?.[id]??l.cabinGlazing?.appearance?.[id]??l.fascia?.appearance?.[id]??l.featureBodywork?.appearance?.[id];if(['headlight','rear-lamp','grille','side-window','windscreen','rear-window','front-bumper','rear-bumper','neutral'].includes(d))return false;
-   return d==='body'||l.exteriorSkin?.appearance?.[id]==='body'||l.sideRelaySkin?.appearance?.[id]==='body'||l.surfaceExtension?.appearance?.[id]==='body'||l.halfPinSkin?.appearance?.[id]==='body'||l.flankSkin?.appearance?.[id]==='body'||l.panelLed?.appearance?.[id]==='body'||l.shapedSkin?.appearance?.[id]==='body'||[l.windowSurround,l.borderPlates,l.roofSkin,l.roofCaps,l.cabinBodywork,l.shellBodywork,l.endBodywork].some(r=>r?.appearance?.[id]==='body')||l.panelBodywork?.panelIds?.includes(id)||l.scaleBodywork?.appearance?.[id]==='skin'||['bonnet','boot','cabin'].includes(l.upperBodywork?.appearance?.[id]);}
+   return d==='body'||l.exteriorSkin?.appearance?.[id]==='body'||l.sideRelaySkin?.appearance?.[id]==='body'||l.surfaceExtension?.appearance?.[id]==='body'||l.halfPinSkin?.appearance?.[id]==='body'||l.flankSkin?.appearance?.[id]==='body'||l.panelLed?.appearance?.[id]==='body'||l.shapedSkin?.appearance?.[id]==='body'||l.supportedArches?.appearance?.[id]==='body'||l.widerRoof?.appearance?.[id]==='body'||[l.windowSurround,l.borderPlates,l.roofSkin,l.roofCaps,l.cabinBodywork,l.shellBodywork,l.endBodywork].some(r=>r?.appearance?.[id]==='body')||l.panelBodywork?.panelIds?.includes(id)||l.scaleBodywork?.appearance?.[id]==='skin'||['bonnet','boot','cabin'].includes(l.upperBodywork?.appearance?.[id]);}
  function station(l,x){const s=l.target.stations,a=s[Math.floor(x)],b=s[Math.ceil(x)],t=x-Math.floor(x);return {top:a.top+(b.top-a.top)*t+l.mount.groundPlaneStuds,bottom:a.bottom+(b.bottom-a.bottom)*t+l.mount.groundPlaneStuds,width:a.planWidth+(b.planWidth-a.planWidth)*t};}
  function glass(l){const rs=l.cabinBodywork?.plan?.regions||[],r=rs.filter(r=>r.foot?.length===2&&r.crest?.length===2);if(r.length===2){r.sort((a,b)=>a.foot[0]-b.foot[0]);return {left:r[0],right:r[1],lo:r[0].foot[0],hi:r[1].foot[0],lowY:Math.min(r[0].foot[1],r[1].foot[1]),roofLo:r[0].crest[0],roofHi:r[1].crest[0]};}const ref=l.upperBodywork?.plan?.reference,g=l.mount.groundPlaneStuds;if(ref&&[ref.cabinStart,ref.cabinEnd,ref.leftDeckTopStuds,ref.rightDeckTopStuds,ref.centralPeakStuds].every(Number.isFinite)&&ref.cabinStart<ref.cabinEnd)return {left:{crest:[ref.cabinStart,ref.centralPeakStuds+g]},right:{crest:[ref.cabinEnd,ref.centralPeakStuds+g]},lo:ref.cabinStart,hi:ref.cabinEnd,lowY:Math.min(ref.leftDeckTopStuds,ref.rightDeckTopStuds)+g,roofLo:ref.cabinStart,roofHi:ref.cabinEnd};return null;}
  function glassHit(l,box,q=glass(l)){if(!q)return false;
@@ -30,6 +30,21 @@
      }}return {...v,nx,target,samples};
    });
  }
+ // Separate roof target: the ordinary deck raster intentionally omits
+ // the glazing/cabin band. Never broaden the regular deck score.
+ function roofGrid(l){
+   const band=l.upperBodywork?.plan?.bands?.find(b=>b.role==='cabin'),guide=l.upperBodywork?.plan?.windscreen;
+   if(!l.upperBodywork?.plan?.distinctCabin||!band||!guide||!Number.isFinite(guide.halfWidthStuds)||guide.halfWidthStuds<=0)return null;
+   const q=glass(l);if(!q)return null;
+   const lo=Math.max(band.start,q.roofLo),hi=Math.min(band.end,q.roofHi),width=l.dimensions.overallWidthStuds;
+   if(hi-lo<3)return null;
+   const evidenced=(l.cabinBodywork?.plan?.regions||[]).filter(r=>Number.isFinite(r.cabinWidth?.upperWidthStuds));
+   const half=evidenced.length?Math.min(...evidenced.map(r=>r.cabinWidth.upperWidthStuds/2)):Math.min(width/2,Math.max(guide.halfWidthStuds+.5,width*.25));
+   if(!Number.isFinite(half)||half<1)return null;
+   const t0=Math.floor(-half/pitch),t1=Math.ceil(half/pitch),nx=Math.ceil(l.dimensions.lengthStuds/pitch),target=new Float64Array(nx*(t1-t0));target.fill(NaN);let samples=0;
+   for(let i=0;i<nx;i++){const x=(i+.5)*pitch;if(x<lo||x>hi)continue;const st=station(l,x);for(let j=t0;j<t1;j++){const z=(j+.5)*pitch;if(Math.abs(z)>Math.min(half,st.width/2))continue;target[(j-t0)*nx+i]=st.top;samples++;}}
+   return {name:'roof',axis:1,sign:1,nx,t0,t1,target,samples,lo,hi,half,nearTolerance:.5,widthBasis:evidenced.length?'conservative end silhouette':'half overall width or rail proxy'};
+ }
  function blank(v){const depth=new Float64Array(v.target.length);depth.fill(-Infinity);return {depth,body:new Uint8Array(v.target.length)};}
  function draw(v,r,pp,isBody){
    const k=v.axis===1?2:1;for(const p of pp){const skin=broad(p)&&isBody(p);for(const c of p.rod?[{box:p.rod.box}]:p.cells){
@@ -41,16 +56,20 @@
      }
    }}return r;
  }
- function score(v,r){let near=0,skin=0;for(let i=0;i<v.target.length;i++){const d=v.target[i];if(!Number.isFinite(d)||r.depth[i]<d-1.5||r.depth[i]>d+.5)continue;near++;skin+=r.body[i];}return {samples:v.samples,nearSamples:near,cladSamples:skin,nearPercent:v.samples?round(100*near/v.samples):0,cladPercent:v.samples?round(100*skin/v.samples):0};}
+ function score(v,r){let near=0,skin=0;for(let i=0;i<v.target.length;i++){const d=v.target[i];if(!Number.isFinite(d)||r.depth[i]<d-(v.nearTolerance??1.5)||r.depth[i]>d+.5)continue;near++;skin+=r.body[i];}return {samples:v.samples,nearSamples:near,cladSamples:skin,nearPercent:v.samples?round(100*near/v.samples):0,cladPercent:v.samples?round(100*skin/v.samples):0};}
+ function reviewRoof(l){const t=roofGrid(l);if(!t)return null;return {view:'roof',...score(t,draw(t,blank(t),l.placements.map(C.place),p=>bodyPaint(l,p)))};}
  function review(l){const p=l.placements.map(C.place);return grids(l).map(v=>({view:v.name,...score(v,draw(v,blank(v),p,q=>bodyPaint(l,q)))}));}
- function refine(l,cues,{maxParts=M.MAX,maxGroups=12,relayOnly=false,overlayOnly=false,halfPinOnly=false,flankOnly=false,shapedOnly=false,windowReview=null,roofReview=null}={}){
-   const late=relayOnly||overlayOnly||halfPinOnly||flankOnly||shapedOnly,field=shapedOnly?'shapedSkin':flankOnly?'flankSkin':halfPinOnly?'halfPinSkin':overlayOnly?'surfaceExtension':relayOnly?'sideRelaySkin':'exteriorSkin';
-   if(l?.schema!=='technic-car-scale-layout-v1'||l[field]||late&&!flankOnly&&!shapedOnly&&!l.exteriorSkin||overlayOnly&&!l.sideRelaySkin||halfPinOnly&&!l.surfaceExtension)throw Error('Start with a scale layout before the requested exterior skin stage.');
+ function refine(l,cues,{maxParts=M.MAX,maxGroups=12,relayOnly=false,overlayOnly=false,halfPinOnly=false,flankOnly=false,shapedOnly=false,archSupportOnly=false,roofOnly=false,windowReview=null,roofReview=null}={}){
+   const late=relayOnly||overlayOnly||halfPinOnly||flankOnly||shapedOnly||archSupportOnly||roofOnly,field=roofOnly?'widerRoof':archSupportOnly?'supportedArches':shapedOnly?'shapedSkin':flankOnly?'flankSkin':halfPinOnly?'halfPinSkin':overlayOnly?'surfaceExtension':relayOnly?'sideRelaySkin':'exteriorSkin';
+   if(l?.schema!=='technic-car-scale-layout-v1'||l[field]||late&&!flankOnly&&!shapedOnly&&!archSupportOnly&&!roofOnly&&!l.exteriorSkin||overlayOnly&&!l.sideRelaySkin||halfPinOnly&&!l.surfaceExtension)throw Error('Start with a scale layout before the requested exterior skin stage.');
    if(!Number.isInteger(maxParts)||maxParts<l.placements.length||maxParts>M.MAX||!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>12)throw Error('Invalid exterior budget.');
-   const out=copy(l),r={schema:shapedOnly?'technic-car-shaped-skin-v1':flankOnly?'technic-car-outboard-flank-v1':halfPinOnly?'technic-car-halfpin-skin-v1':overlayOnly?'technic-car-surface-extension-v1':relayOnly?'technic-car-side-relay-skin-v1':'technic-car-exterior-skin-v1',status:'withheld',scope:shapedOnly?'Mirrored nominal arched mudguards and curved deck pieces, matched to independent unused full round bores. Wheel arches must align with both mounted wheel centres; deck pieces stay in their estimated bonnet or boot band. '+scope:flankOnly?'Independent mirrored flank modules use two exact seated pin anchors per carrier and one or two clutch-connected outboard spacers. Broad long side plates seat on four studs across two independent carriers. Static body-first design only, not moving doors or physical fit. '+scope:halfPinOnly?'Low-profile mirrored body plates on independent 4274 half pins seated into unused full round bores, two exact stud joints per short plate or four for long plates, at most two studs of edge overhang. Preserve all previous surface checks. '+scope:overlayOnly?'Side and deck plate extensions on existing free studs; at least two exact supported sockets per plate, four for longer plates, and at most two studs of unseated overhang on any edge, and at most three added plate layers. Preserve accepted window, roof, fascia and silhouette proxies. '+scope:relayOnly?'Mirrored side cladding mounted to longitudinally oriented free bores using paired pins and at most two outward studded-brick spacers. Each spacer and final plate requires two independent seated studs; preserve earlier roof, side-window, fascia, body and silhouette proxies. '+scope:scope,groups:[],partIds:[],appearance:{},addedParts:0,trials:0,physicalFitCertified:false};out[field]=r;
+   const out=copy(l),r={schema:roofOnly?'technic-car-wider-roof-v1':archSupportOnly?'technic-car-arch-support-v1':shapedOnly?'technic-car-shaped-skin-v1':flankOnly?'technic-car-outboard-flank-v1':halfPinOnly?'technic-car-halfpin-skin-v1':overlayOnly?'technic-car-surface-extension-v1':relayOnly?'technic-car-side-relay-skin-v1':'technic-car-exterior-skin-v1',status:'withheld',scope:roofOnly?'Symmetric horizontal roof panels extending from actual free edge bores on existing painted roof panels, with two fully seated separated pins per piece. Cabin band and a conservative width proxy bound the new roof; no measured glass geometry or physical stiffness certification. '+scope:archSupportOnly?'Wheel-centred real mudguards with mirrored two-to-three layer pinned support arms, optionally rooted on two independent two-pin transverse frame towers. Each root, frame and arm uses two seated fasteners. Only retain complete visible arch modules that pass the static wheel reservation, geometry and non-regression checks. '+scope:shapedOnly?'Mirrored nominal arched mudguards and curved deck pieces, matched to independent unused full round bores. Wheel arches must align with both mounted wheel centres; deck pieces stay in their estimated bonnet or boot band. '+scope:flankOnly?'Independent mirrored flank modules use two exact seated pin anchors per carrier and one or two clutch-connected outboard spacers. Broad long side plates seat on four studs across two independent carriers. Static body-first design only, not moving doors or physical fit. '+scope:halfPinOnly?'Low-profile mirrored body plates on independent 4274 half pins seated into unused full round bores, two exact stud joints per short plate or four for long plates, at most two studs of edge overhang. Preserve all previous surface checks. '+scope:overlayOnly?'Side and deck plate extensions on existing free studs; at least two exact supported sockets per plate, four for longer plates, and at most two studs of unseated overhang on any edge, and at most three added plate layers. Preserve accepted window, roof, fascia and silhouette proxies. '+scope:relayOnly?'Mirrored side cladding mounted to longitudinally oriented free bores using paired pins and at most two outward studded-brick spacers. Each spacer and final plate requires two independent seated studs; preserve earlier roof, side-window, fascia, body and silhouette proxies. '+scope:scope,groups:[],partIds:[],appearance:{},addedParts:0,trials:0,physicalFitCertified:false};out[field]=r;
    if(l.mount?.status!=='nominal-mounted'){r.reason='Mounted nominal wheels required.';return out;}
    let parts=M.validate(l.placements),v=C.validateAssembly(parts),shape=Shape.review(l);if(!v.ok)throw Error('Exterior skin requires a connected nominal baseline.');
-   const vs=grids(l),glassReserve=glass(l),source=cues||l.featureCues,fascia=source?Fascia.review(l,source):[],paint=p=>r.appearance[p.id]==='body'||bodyPaint(l,p);
+   const roofTarget=roofOnly?roofGrid(l):null;
+   if(roofOnly&&!roofTarget){r.reason='No supported raised roof band and width proxy.';return out;}
+   if(roofTarget){r.roofWidthProxyStuds=round(roofTarget.half*2);r.widthBasis=roofTarget.widthBasis;}
+   const vs=grids(l).concat(roofTarget?[roofTarget]:[]),glassReserve=glass(l),source=cues||l.featureCues,fascia=source?Fascia.review(l,source):[],paint=p=>r.appearance[p.id]==='body'||bodyPaint(l,p);
    const hasRoof=late&&l.roofSkin?.after?.samples>0,hasWindow=late&&l.cabinGlazing?.after?.some(a=>a.matchedSamples>0);
    if(hasRoof&&typeof roofReview!=='function'||hasWindow&&typeof windowReview!=='function'){r.reason='Original roof and side window review required to protect accepted surfaces.';return out;}
    const roof=hasRoof?roofReview(l):null,windows=hasWindow?windowReview(l,source):[];
@@ -60,10 +79,13 @@
    const pin=(id,p,a)=>raw(id,'2780',p,a,axes.find(x=>idx(x)!==idx(a)));
    function fits(p,sc){return C.place(p).cells.every(c=>Body.boxFits(l,c.box,true)&&Body.reserveFits(l,c.box)&&!glassHit(l,c.box,glassReserve)&&!sc.solid.some(q=>C.cellOverlap(c,q)));}
    function grade(sc,opt){if(parts.length+opt.added.length>maxParts)return null;const p=opt.added.map(C.place),ids=new Set(opt.skinIds),scores=vs.map((a,i)=>score(a,draw(a,{depth:sc.rasters[i].depth.slice(),body:sc.rasters[i].body.slice()},p,q=>ids.has(q.id))));if(scores.some((x,i)=>x.cladSamples<sc.scores[i].cladSamples||x.nearSamples<sc.scores[i].nearSamples))return null;
-     const gain=scores.reduce((s,x,i)=>s+x.cladSamples-sc.scores[i].cladSamples,0);if(gain<4||(relayOnly||flankOnly||opt.mode==='mirrored-mudguard')&&scores.slice(0,2).some((x,i)=>x.cladSamples<=sc.scores[i].cladSamples)||opt.mode==='mirrored-curved-deck'&&scores[2].cladSamples<=sc.scores[2].cladSamples)return null;
+     const gain=scores.reduce((s,x,i)=>s+x.cladSamples-sc.scores[i].cladSamples,0);if(gain<4||(relayOnly||flankOnly||['mirrored-mudguard','supported-mudguard'].includes(opt.mode))&&scores.slice(0,2).some((x,i)=>x.cladSamples<=sc.scores[i].cladSamples)||opt.mode==='mirrored-curved-deck'&&scores[2].cladSamples<=sc.scores[2].cladSamples||opt.mode==='mirrored-roof-wing'&&scores[3].cladSamples<=sc.scores[3].cladSamples)return null;
      return {opt,scores,gain,value:gain-opt.added.length*.75};
    }
    function accept(opt){r.trials++;const next=parts.concat(opt.added);if(!Mount.screenCladding(l,opt.added).ok)return null;const nv=C.validateAssembly(next);if(!nv.ok)return null;
+     if(archSupportOnly||roofOnly){const mateKey=m=>[m.type,m.shaft,m.host,m.port,m.stud].join('|'),keys=new Set(nv.mates.map(mateKey));if(v.mates.some(m=>!keys.has(mateKey(m))))return null;
+       for(const [id,pins] of Object.entries(opt.supportPins||{}))if(pins.length!==2||pins.some(p=>nv.mates.filter(m=>m.type==='pin-joint'&&m.shaft===p&&m.host===id).length!==1))return null;
+     }
      for(const p of opt.added){const d=C.place(p).def;if(d.kind==='stud-pin'){const pinPort=opt.pinPorts?.[p.id];if(!pinPort||nv.mates.filter(m=>m.shaft===p.id&&m.type==='stud-pin-joint'&&m.host+':'+m.port===pinPort).length!==1)return null;}if(d.kind==='pin'&&nv.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length!==2)return null;if(opt.spacerIds?.includes(p.id)){if(nv.mates.filter(m=>m.host===p.id&&m.type==='stud-clutch'&&m.shaft===opt.studParents[p.id]).length!==2)return null;}else if(['panel','curved-panel','technic-brick'].includes(d.kind)&&nv.mates.filter(m=>m.host===p.id&&m.type==='pin-joint').length!==2)return null;if(d.kind==='plate'){const joints=nv.mates.filter(m=>m.host===p.id&&m.type==='stud-clutch');const exact=opt.studContacts?.[p.id];if(exact&&(joints.length!==exact.length||exact.some(id=>!joints.some(m=>m.stud===id))))return null;if(joints.length<(opt.longPlate?4:2)||opt.longPlate&&new Set(joints.map(m=>m.shaft)).size<2||opt.studParents?.[p.id]&&(joints.length!==2||joints.some(m=>m.shaft!==opt.studParents[p.id])))return null;}}
      const nl={...l,placements:next},after=Shape.review(nl);if(after.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||after.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent)return null;
      if(fascia.length){const check=Fascia.review(nl,source);if(check.some((a,i)=>a.matchedSamples<fascia[i].matchedSamples||a.overlapPercent<fascia[i].overlapPercent||a.precisionPercent!==null&&fascia[i].precisionPercent!==null&&a.precisionPercent<fascia[i].precisionPercent))return null;}
@@ -136,6 +158,118 @@
        }
      }
      return pairs;
+   }
+   // Construct an arch's missing attachment line rather than searching
+   // only for pre-existing outer bores. Every layer is attached at two
+   // separated stations; use different holes at the next layer so a
+   // 2L pin is never silently treated as a through-three-layer fastener.
+   function archSupportOptions(sc,tag){
+     const opts=[],beams={5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'},layerLimit=3;
+     const half=(l.dimensions.railWidthStuds-1)/2,railY=l.dimensions.railYStuds;
+     const frames=[];
+     for(const part of ['64179','39794'])for(const along of [Y,Z]){
+       const t=C.place(raw('frame-template',part,[0,0,0],X,along)),vertical=t.ports.filter(q=>idx(q.axis)===1&&q.type==='round'&&q.depth===1),floor=Math.min(...vertical.map(q=>q.center[1]));
+       const bottom=vertical.filter(q=>q.center[1]===floor&&Math.abs(q.center[2])<half).map(q=>q.center[2]).sort((a,b)=>a-b);
+       const roots=bottom.filter(z=>z>0&&bottom.includes(-z));
+       if(!roots.length)continue;
+       const cy=railY+2-floor;
+       for(const h of t.ports.filter(q=>idx(q.axis)===2&&q.type==='round'&&q.depth===1&&q.center[2]>0)){
+         const portY=h.center[1]+cy,portZ=h.center[2];
+         if(t.ports.some(q=>idx(q.axis)===2&&q.type==='round'&&q.depth===1&&q.center[1]===h.center[1]&&q.center[2]===-portZ))frames.push({part,along,cy,portY,portZ,rootZ:roots[roots.length-1]});
+       }
+     }
+     const has=(x,y,z,axis)=>sc.map.has(key([x,y,z],axis));
+     const fitAll=(arr)=>arr.every(p=>fits(p,sc));
+     // For narrow/occupied bodies the towers may not fit. The existing
+     // side ports are independently checked on both sides before trying
+     // a frame rooted onto the exact available rail bores.
+     function scaffold(xs,y,z,id){
+       if(xs.every(x=>[-1,1].every(sign=>has(x,y,sign*z,Z))))return {parts:[],supportPins:{},root:'existing-bores'};
+       const beam=beams[l.dimensions.railWidthStuds];if(!beam||!Number.isFinite(railY)||!xs.every(x=>[-1,1].every(sign=>has(x,railY,sign*half,Y))))return null;
+       for(const f of frames.filter(f=>f.portY===y&&f.portZ===z)){
+         const a=[],supportPins={};
+         for(const x of xs){
+           const root=id+'-root-'+x,frame=id+'-frame-'+x;
+           a.push(raw(root,beam,[x,railY+1,-half],Y,Z),raw(frame,f.part,[x,f.cy,0],X,f.along));
+           supportPins[root]=[];supportPins[frame]=[];
+           for(const sign of [-1,1]){
+             const p=root+'-pin-'+sign,q=frame+'-pin-'+sign;
+             a.push(pin(p,[x,railY+.5,sign*half],Y),pin(q,[x,railY+1.5,sign*f.rootZ],Y));supportPins[root].push(p);supportPins[frame].push(q);
+           }
+         }
+         if(fitAll(a))return {parts:a,supportPins,root:'two-frame-towers'};
+       }
+       return null;
+     }
+     const wheels=l.mount.staticArchReservations.filter(w=>w.centre[2]>0);
+     for(const w of wheels)for(const part of ['42531','2509','42545']){
+       // Two bores on the actual nominal mudguard geometry, not an
+       // invented anchor. Both parts share an exact mirrored pose.
+       for(const dir of [1,-1]){
+         const t=C.place(raw('arch-template',part,[0,0,0],mul(Z,dir),mul(X,dir))),ports=t.ports.filter(q=>idx(q.axis)===2&&q.type==='round'&&q.depth===1).sort((a,b)=>a.center[0]-b.center[0]);
+         if(ports.length!==2||ports[0].center[1]!==ports[1].center[1]||ports[0].center[2]!==ports[1].center[2])continue;
+         const xs=ports.map(p=>p.center[0]+w.centre[0]),span=xs[1]-xs[0],beam=beams[span+1];if(!beam||span<6)continue;
+         const [cx,wy,wz]=w.centre;
+         for(let cy=Math.ceil((wy-.5)*2)/2;cy<=wy+2.5+1e-7;cy+=.5)
+           for(let cz=Math.ceil((wz-1.5)*2)/2;cz<=wz+2+1e-7;cz+=.5){
+             if(cz<=0)continue;
+             const right=raw(tag+'-shape-a',part,[cx,cy,cz],mul(Z,dir),mul(X,dir)),left=raw(tag+'-shape-b',part,[cx,cy,-cz],mul(Z,-dir),mul(X,-dir));
+             if(!fits(right,sc)||!fits(left,sc)||C.place(right).cells.some(c=>C.place(left).cells.some(d=>C.cellOverlap(c,d))))continue;
+             const y=cy+ports[0].center[1],endZ=cz+ports[0].center[2];
+             for(let layers=2;layers<=layerLimit;layers++){
+               const baseZ=endZ-layers-1;if(baseZ<=0)continue;
+               const root=scaffold(xs,y,baseZ,tag+'-base');if(!root)continue;
+               const a=root.parts.slice(),supportPins={...root.supportPins},armIds=[];
+               for(const sign of [-1,1])for(let i=0;i<layers;i++){
+                 const z=sign*(baseZ+i+1),id=tag+'-arm-'+sign+'-'+i;
+                 const start=xs[0]+i,end=xs[1]-i,anchors=[start,end];
+                 // The next layer uses different holes; the final
+                 // panel can recover the outer two holes of the end arm.
+                 a.push(raw(id,beam,[xs[0],y,z],Z,X));armIds.push(id);supportPins[id]=[];
+                 for(const x of anchors){const p=id+'-pin-'+x;a.push(pin(p,[x,y,z-sign*.5],Z));supportPins[id].push(p);}
+               }
+               for(const sign of [-1,1])for(const x of xs)a.push(pin(tag+'-arch-pin-'+sign+'-'+x,[x,y,sign*(endZ-.5)],Z));
+               a.push(right,left);
+               if(parts.length+a.length>maxParts||!fitAll(a))continue;
+               // Early reject nominal solid collisions among new non-pin
+               // parts; the full validator checks all seated pins too.
+               const solids=a.filter(p=>p.part!=='2780').map(C.place);if(solids.some((p,i)=>solids.slice(i+1).some(q=>p.cells.some(c=>q.cells.some(d=>C.cellOverlap(c,d))))))continue;
+               opts.push({added:a,skinIds:[right.id,left.id],mode:'supported-mudguard',supportPins,armIds,root:root.root,layers,axle:cx});
+               if(opts.length>=80)return opts;
+             }
+           }
+       }
+     }
+     return opts;
+   }
+   function roofWingOptions(sc,tag){
+     const result=[],seen=new Set(),t=roofTarget,hosts=new Map(sc.placed.map(p=>[p.id,p]));
+     const fit=p=>C.place(p).cells.every(c=>{
+       const b=c.box;
+       // Keep the whole new skin in the roof band, near the roof height,
+       // and outside the pre-existing body. No window-band infill.
+       return b.min[0]>=t.lo-1e-7&&b.max[0]<=t.hi+1e-7&&Math.max(Math.abs(b.min[2]),Math.abs(b.max[2]))<=t.half+1e-7&&
+         [b.min[0],(b.min[0]+b.max[0])/2,b.max[0]].every(x=>b.max[1]>=station(l,x).top-.5-1e-7)&&
+         Body.boxFits(l,b,true)&&Body.reserveFits(l,b)&&!sc.solid.some(q=>C.cellOverlap(c,q));
+     });
+     const eligible=h=>{const p=hosts.get(h.owner);return p?.def.kind==='panel'&&Math.abs(p.axis[1])===1&&paint(p);};
+     for(const part of ['15458','71709','64782']){
+       const template=C.place(raw('roof-wing-template',part,[0,0,0],Y,X)),edge=template.ports.filter(p=>idx(p.axis)===2&&p.type==='round'&&p.depth===1&&p.center[2]<0);
+       for(const h of sc.free.filter(p=>idx(p.axis)===2&&p.center[2]>0&&eligible(p)))for(const p of edge){
+         const pos=add(add(h.center,Z),p.center,-1),k=part+'|'+pos;if(seen.has(k))continue;seen.add(k);
+         const a=raw(tag+'-roof-a',part,pos,Y,X),b=raw(tag+'-roof-b',part,mirror(pos),Y,X);
+         if(!fit(a)||!fit(b)||C.place(a).cells.some(c=>C.place(b).cells.some(q=>C.cellOverlap(c,q))))continue;
+         const attach=(panel,sign)=>{
+           const matches=C.place(panel).ports.filter(p=>idx(p.axis)===2&&p.type==='round'&&p.depth===1&&Math.sign(p.center[2]-panel.position[2])===-sign).map(p=>({p,h:sc.map.get(key(add(p.center,Z,-sign),Z))})).filter(m=>m.h&&eligible(m.h)).sort((a,b)=>a.p.center[0]-b.p.center[0]);
+           if(matches.length<2||matches.at(-1).p.center[0]-matches[0].p.center[0]<2)return null;
+           return [matches[0],matches.at(-1)];
+         };
+         const aa=attach(a,1),bb=attach(b,-1);if(!aa||!bb||new Set(aa.concat(bb).map(m=>m.h.id)).size!==4)continue;
+         result.push({added:[a,b,...[aa,bb].flatMap((list,i)=>list.map((m,j)=>pin(tag+'-roof-pin-'+i+'-'+j,add(m.p.center,Z,i===0?-.5:.5),Z)))],skinIds:[a.id,b.id],mode:'mirrored-roof-wing'});
+         if(result.length>=120)return result;
+       }
+     }
+     return result;
    }
    // Body panels from System plates, mounted on two fully pinned
    // studded bricks. Side pair or deck pair; short unsupported overhang.
@@ -363,14 +497,14 @@
    }
    const initial=scene();r.before=vs.map((a,i)=>({view:a.name,...initial.scores[i]}));r.envelopeBefore=shape.meanOverlapPercent;
    for(let i=0;i<maxGroups&&parts.length+(overlayOnly?1:3)<=maxParts;i++){
-     const sc=scene(),tag=(shapedOnly?'shaped-skin-':flankOnly?'outboard-flank-':halfPinOnly?'halfpin-skin-':overlayOnly?'surface-extension-':relayOnly?'side-relay-':'ext-')+i,candidates=shapedOnly?shapedOptions(sc,tag):flankOnly?flankOptions(sc,tag):halfPinOnly?halfPinOptions(sc,tag):overlayOnly?extensionOptions(sc,tag):relayOnly?relayOptions(sc,tag):panelOptions(sc,tag).concat(plateOptions(sc,tag));const ranked=candidates.map(o=>grade(sc,o)).filter(Boolean).sort((a,b)=>b.value-a.value);let won=false;
-     for(const item of ranked.slice(0,18)){if(r.trials>=90)break;const audit=accept(item.opt);if(!audit)continue;const o=item.opt;parts=audit.next;v=audit.nv;shape=audit.after;r.partIds.push(...o.added.map(p=>p.id));for(const id of o.skinIds)r.appearance[id]='body';if(o.extensionDepths)r.extensionDepths={...r.extensionDepths,...o.extensionDepths};r.groups.push({mode:o.mode,partIds:o.added.map(p=>p.id),skinIds:o.skinIds,...(o.spacerIds?{spacerIds:o.spacerIds,studParents:o.studParents}:{}),...(o.studContacts?{studContacts:o.studContacts}:{}),...(o.pinPorts?{pinPorts:o.pinPorts}:{}),newCladSamples:item.gain});won=true;break;}
+     const sc=scene(),tag=(roofOnly?'wider-roof-':archSupportOnly?'supported-arch-':shapedOnly?'shaped-skin-':flankOnly?'outboard-flank-':halfPinOnly?'halfpin-skin-':overlayOnly?'surface-extension-':relayOnly?'side-relay-':'ext-')+i,candidates=roofOnly?roofWingOptions(sc,tag):archSupportOnly?archSupportOptions(sc,tag):shapedOnly?shapedOptions(sc,tag):flankOnly?flankOptions(sc,tag):halfPinOnly?halfPinOptions(sc,tag):overlayOnly?extensionOptions(sc,tag):relayOnly?relayOptions(sc,tag):panelOptions(sc,tag).concat(plateOptions(sc,tag));const ranked=candidates.map(o=>grade(sc,o)).filter(Boolean).sort((a,b)=>b.value-a.value);let won=false;
+     for(const item of ranked.slice(0,18)){if(r.trials>=90)break;const audit=accept(item.opt);if(!audit)continue;const o=item.opt;parts=audit.next;v=audit.nv;shape=audit.after;r.partIds.push(...o.added.map(p=>p.id));for(const id of o.skinIds)r.appearance[id]='body';if(o.extensionDepths)r.extensionDepths={...r.extensionDepths,...o.extensionDepths};r.groups.push({mode:o.mode,partIds:o.added.map(p=>p.id),skinIds:o.skinIds,...(o.spacerIds?{spacerIds:o.spacerIds,studParents:o.studParents}:{}),...(o.studContacts?{studContacts:o.studContacts}:{}),...(o.pinPorts?{pinPorts:o.pinPorts}:{}),...(o.supportPins?{supportPins:o.supportPins,armIds:o.armIds,root:o.root,layers:o.layers,axle:o.axle}:{}),newCladSamples:item.gain});won=true;break;}
      if(!won)break;
    }
    const final=scene();r.after=vs.map((a,i)=>({view:a.name,...final.scores[i]}));r.envelopeAfter=shape.meanOverlapPercent;r.addedParts=r.partIds.length;
    if(r.addedParts){r.status='nominal-exterior-skin';out.placements=M.validate(parts);out.validation=v;out.bom=M.bom(parts);}else r.reason='No additional supported skin group improved the sampled outer body target within the part budget.';
    return out;
  }
- return Object.freeze({review,refine,refineShaped:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,shapedOnly:true}),refineRelays:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,relayOnly:true}),refineExtensions:(l,cues,options={})=>refine(l,cues,{maxGroups:12,...options,overlayOnly:true}),refineHalfPins:(l,cues,options={})=>refine(l,cues,{maxGroups:8,...options,halfPinOnly:true}),refineFlanks:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,flankOnly:true}),isBodyPaint:bodyPaint});
+ return Object.freeze({review,reviewRoof,refine,refineWiderRoof:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,roofOnly:true}),refineArchSupports:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,archSupportOnly:true}),refineShaped:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,shapedOnly:true}),refineRelays:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,relayOnly:true}),refineExtensions:(l,cues,options={})=>refine(l,cues,{maxGroups:12,...options,overlayOnly:true}),refineHalfPins:(l,cues,options={})=>refine(l,cues,{maxGroups:8,...options,halfPinOnly:true}),refineFlanks:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,flankOnly:true}),isBodyPaint:bodyPaint});
 });
 

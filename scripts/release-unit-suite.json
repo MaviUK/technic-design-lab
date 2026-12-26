@@ -17,6 +17,8 @@
     "car-body-first.test.cjs",
     "car-panel-led.test.cjs",
     "car-shaped-skin.test.cjs",
+    "car-arch-support.test.cjs",
+    "car-wider-roof.test.cjs",
     "car-feature.test.cjs",
     "car-cabin-bodywork.test.cjs",
     "car-roof-skin.test.cjs",
