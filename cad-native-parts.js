@@ -667,6 +667,41 @@
         ]
       }
     },
+    "41677": {
+      "modelId": "41677",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "native keyed bores z=0 and z=20, Y bore axis",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=41677.dat",
+      "sourceRootSha256": "3f191b47ab7e31b425a4b8bd96e3b2ddb4216d703b5f579d0e9b60202b1ca071",
+      "sourceBundleSha256": "79d61ae839d30d617ac436c918359de3522098ab087dbe2ce763d56c6901ea4f",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          10
+        ],
+        "size": [
+          18,
+          10,
+          38
+        ]
+      }
+    },
     "6632": {
       "modelId": "6632",
       "matrix": [
