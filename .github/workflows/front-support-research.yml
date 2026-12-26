@@ -75,6 +75,7 @@ jobs:
           node car-source-pin-release.test.cjs
           node car-source-axle-release.test.cjs
           node scripts/cad-axle-release.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/plain-axle-release"
+          node scripts/cad-mechanical-peel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/mechanical-peel.json"
           node scripts/cad-pin-aware-peel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/pin-aware-peel"
           node scripts/cad-pin-release.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/pin-release.json"
           node scripts/cad-source-peel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/source-peel.json"
