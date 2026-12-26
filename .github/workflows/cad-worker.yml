@@ -86,6 +86,7 @@ jobs:
       - name: Test verifier and create synthetic-only inputs
         if: matrix.suite == 'feedback'
         run: |
+          node scripts/check-package-lock.cjs
           node cad-body-parts.test.cjs
           node cad-bridge.test.cjs
           node cad-worker.test.cjs
