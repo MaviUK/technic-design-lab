@@ -67,6 +67,11 @@ jobs:
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-mount-registration-source.json --output "$RUNNER_TEMP/mount-source"
           node car-registered-front-support.test.cjs
           node scripts/cad-front-support-source.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/front-support"
+      - name: Investigate exact unresolved direct axle source translation paths
+        run: |
+          node cad-source-translation.test.cjs
+          node car-registered-source-extraction.test.cjs
+          node scripts/cad-source-assembly-translation.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/source-assembly-translation.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

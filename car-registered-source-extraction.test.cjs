@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict'),E=require('./car-registered-source-extraction');
+const I=[1,0,0,0,1,0,0,0,1],record=(id,z,modelId='triangle')=>({id,modelId,colour:16,position:[0,0,z],matrix:I}),a=record('base',0),b=record('missing-internal',10),mesh={faces:new Float64Array([0,0,0,1,0,0,0,1,0,0,0,0])},assets=new Map([['triangle',mesh]]);
+const r=E.inspect([a,b],[b.id],assets);assert.equal(r.paths,6);assert.equal(r.contactPaths,1);assert.equal(r.clearSurfacePaths,5);assert.equal(r.budgetWithheldPaths,0);assert.equal(r.rows.find(x=>x.direction.join(',')==='0,0,-1').blocker,'base');assert.equal(r.testedPairs,r.rows.reduce((n,x)=>n+x.testedPairs,0));assert(r.rows.filter(x=>x.status==='no-continuous-source-surface-contact-observed').every(x=>x.checked===x.broadphaseRecords&&x.contact===null&&x.blocker===null));
+assert.throws(()=>E.inspect([a,b],['fake'],assets),/unresolved source record/);assert.throws(()=>E.inspect([a,b],[b.id],new Map()),/source record/);assert.throws(()=>E.inspect([a,a],[a.id],assets),/unresolved source record/);
+for(const k of Object.keys(E.flags))assert.equal(r[k],false);
+console.log('PASS exact discrete unresolved record IDs; continuous source direction investigation, complete per-path accounting, conservative contact and missing-mesh rejection.');
