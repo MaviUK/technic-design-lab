@@ -24,7 +24,7 @@ const messages=[],fetched=[],ctx=vm.createContext({console,btoa:s=>Buffer.from(s
 ctx.self=ctx;ctx.importScripts=(...names)=>names.forEach(n=>vm.runInContext(fs.readFileSync(path.join(__dirname,n),'utf8'),ctx,{filename:n}));
 vm.runInContext(fs.readFileSync('car-candidate-surface-worker.js','utf8'),ctx);
 ctx.job=JSON.stringify(input);await vm.runInContext('self.onmessage({data:JSON.parse(job)})',ctx);
-const {m,transfer}=messages.at(-1);assert.equal(m.type,'result',m.message);assert.equal(transfer.length,9);assert.equal(fetched.length,9);
+const {m,transfer}=messages.at(-1);assert.equal(m.type,'result',m.message);assert.equal(transfer.length,9);assert.deepEqual(fetched,['cad-native-bundles/manifest.json',...require('./cad-native-bundles/manifest.json').chunks.map(c=>'cad-native-bundles/'+c.file)]);
 for(const [i,v] of m.result.views.entries())assert.deepEqual(Array.from(v.image.data),Array.from(direct.views[i].image.data));
 console.log('PASS neutral source depth compositing, foreground parity, changed placement/camera rejection, hash-checked assets and nine-view dedicated worker transfer.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

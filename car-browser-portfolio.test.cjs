@@ -43,7 +43,7 @@ for(const c of r.candidates){
 }
 
 assert(r.referenceEvidence.some(v=>v.weight===1));
-assert.equal(fetched.length,9);assert.equal(r.sourceBasis,'checked-ldraw-source-not-leocad');
+assert.deepEqual(fetched,['cad-native-bundles/manifest.json',...require('./cad-native-bundles/manifest.json').chunks.map(c=>'cad-native-bundles/'+c.file)]);assert.equal(r.sourceBasis,'checked-ldraw-source-not-leocad');
 assert(r.candidates.every(c=>c.sourceScore?.views.length===9));
 assert(r.candidates.some(c=>c.sourceScore.weightedIoUPercent!==c.score.weightedIoUPercent));
 const ranked=r.candidates.filter(c=>c.score.valid&&c.sourceScore.valid).sort((a,b)=>b.sourceScore.weightedIoUPercent-a.sourceScore.weightedIoUPercent||a.design.id.localeCompare(b.design.id));
