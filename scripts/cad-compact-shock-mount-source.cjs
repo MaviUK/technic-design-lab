@@ -2,9 +2,9 @@
 const assert=require('node:assert/strict'),Q=require('../car-compact-shock-mount-search'),A=require('../car-compact-swing-input'),P=require('../parts'),N=require('../cad-native-parts'),C=require('../connections'),K=require('../car-articulated-joint-kinematics'),B=require('./cad-compact-input-continuous-source.cjs'),S=require('./cad-differential-source.cjs'),L=require('../ldraw-preview'),M=require('./cad-bevel-mesh.cjs'),fs=require('fs'),crypto=require('crypto');
 const E=1e-5,sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b)=>a.map((v,i)=>v+b[i]),scale=(a,s)=>a.map(x=>x*s),tr=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),round=x=>Math.round(x*1e6)/1e6||0,parallelX=a=>Math.abs(a[0])>1-E&&Math.abs(a[1])+Math.abs(a[2])<E,cols=(x,y,z)=>[0,1,2].flatMap(i=>[x[i],y[i],z[i]]),near=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<E),norm=a=>scale(a,1/Math.hypot(...a)),key=a=>a.map(round).join(',');
 const fixtures=Object.freeze({'56':{wheelDiameterMm:56,trackStuds:24,verticalTravelEachWayStuds:.575},'81':{wheelDiameterMm:81.6,trackStuds:24,verticalTravelEachWayStuds:.75}});
-function run(folder,fixture,variant=null){
+function run(folder,fixture,variant=null,options={}){
 assert(Object.hasOwn(fixtures,fixture),'Unknown exact synthetic shock mount fixture');
-const o=fixtures[fixture],route='side-local-stopped',d=variant?require('../car-compact-input-support-search').diagnostic(o,variant,'neutral'):A.diagnostic(o,'neutral',null,route),q=d.candidate,by=new Map(d.records.map(r=>[r.id,r]));
+const o=fixtures[fixture],route='side-local-stopped',d=options.nominalOnly&&options.original&&variant?{...options.original,records:options.original.records.filter(r=>!require('../car-compact-input-support-search').changed.includes(r.id)).concat(variant.records)}:variant?require('../car-compact-input-support-search').diagnostic(o,variant,'neutral'):A.diagnostic(o,'neutral',null,route),q=d.candidate,by=new Map(d.records.map(r=>[r.id,r]));
 function portData(r){const n=N.parts[r.part];if(!n||!P.byId[r.part])return null;let c;try{c=C.place({id:r.id,part:r.part,position:[0,0,0],axis:[0,0,1],along:[1,0,0]});}catch(e){return null;}const R=K.mm(r.matrix,tr(n.matrix)),transform=(v,axis=false)=>(axis?K.mv(R,v):add(r.position,K.mv(R,sub(scale(v,20),n.offset)))).map(round);return {c,n,R,transform};}
 const ports=[],rods=[];
 for(const r of d.records){const t=portData(r);if(!t)continue;const {c,transform}=t;if(c.rod){const p=transform(c.rod.center),a=transform(c.rod.axis,true);rods.push({id:r.id,p,a,length:c.rod.length*20});}if(!['beam','connector','bent-beam','frame'].includes(c.def.kind))continue;for(const p of c.ports){const a=transform(p.localAxis,true);if(!parallelX(a)||p.type!=='round'||p.depth!==1)continue;ports.push({id:r.id+':'+p.index,host:r.id,part:r.part,p:transform(p.localCenter),axis:a,moving:B.motionSide(r),occupied:[]});}}
@@ -23,12 +23,9 @@ function span(lower,upper){const neutral=Math.hypot(lower.eye[1]-upper[1],lower.
  const id=lower.side+':'+key(lower.eye)+':'+key(upper);
  if(!spanCache.has(id)){const p=Q.range(lower.eye,upper,pars[lower.side]);spanCache.set(id,p.ok?p:null);}return spanCache.get(id);
 }
-const cache=new Map(),bundleCache=new Map(),hash=x=>crypto.createHash('sha256').update(x).digest('hex'),bundle=id=>{if(!bundleCache.has(id))bundleCache.set(id,S.bundle(folder,id));return bundleCache.get(id);},shockBundle=bundle('73129'),mesh=id=>{if(!cache.has(id))cache.set(id,L.parse(['4254','4255'].includes(id)?{...shockBundle,root:'parts/'+id+'.dat'}:bundle(id)));return cache.get(id);};
-const pinSource=bundle('6558'),pinMesh=mesh('6558'),pinProfile={id:'6558',rootSha256:hash(pinSource.files[pinSource.root]),bundleSha256:hash(JSON.stringify([pinSource.root,Object.entries(pinSource.files).sort(([a],[b])=>a.localeCompare(b))])),bounds:S.bounds(S.triangles(pinMesh,{position:[0,0,0],matrix:K.I})),triangles:pinMesh.faces.length/12};
-assert.deepEqual(pinProfile.bounds.min[0],-30);assert.deepEqual(pinProfile.bounds.max[0],30);
-assert(pinSource.files[pinSource.root].includes('confric8.dat'),'Three-layer pin middle source missing');
+const cache=new Map(),bundleCache=new Map(),hash=x=>crypto.createHash('sha256').update(x).digest('hex'),bundle=id=>{if(!bundleCache.has(id))bundleCache.set(id,S.bundle(folder,id));return bundleCache.get(id);},mesh=id=>{if(!cache.has(id))cache.set(id,L.parse(['4254','4255'].includes(id)?{...bundle('73129'),root:'parts/'+id+'.dat'}:bundle(id)));return cache.get(id);};
 function geom(r,idx=false){const t=S.triangles(mesh(r.modelId),r),b=S.bounds(t);return {r,t,b,index:idx?M.index(t):null};}
-const base=d.records.map(r=>geom(r,true));
+
 const overlaps=(a,b)=>a.min.every((x,i)=>x<=b.max[i]+E&&b.min[i]<=a.max[i]+E);
 function faceOnly(a,b){return Math.min(a.max[0],b.max[0])-Math.max(a.min[0],b.min[0])<=E;}
 function hit(g,h,{face=false}={}){if(!overlaps(g.b,h.b))return false;if(face&&faceOnly(g.b,h.b))return false;if(!h.index)h.index=M.index(h.t);return M.examine(h.index,g.t,{gap:0,stopAfterFirstIntersection:true}).intersectingPairs>0;}
@@ -51,7 +48,7 @@ function movingGroups(){
    }
  }return {out,brackets};
 }
-const moving=movingGroups(),upperCache=new Map(),lowerCache=new Map(),baseBy=new Map(base.map(g=>[g.r.id,g]));
+const moving=movingGroups(),upperCache=new Map(),lowerCache=new Map();
 function movingState(b){
  const pins=b.matches.map(m=>({m,g:geom(pin(m.host.oldPin,'6558',add(by.get(m.host.oldPin).position,[b.sign*10,0,0]),b.sign,b.side))})),br=geom(b.r),replace=pins.map(p=>p.m.host.oldPin);
  for(const h of base){if(replace.includes(h.r.id))continue;if(hit(br,h,{face:true}))return {failure:'moving-bracket/'+h.r.id};for(const p of pins){if(p.m.host.pair.some(z=>z.host===h.r.id))continue;if(hit(p.g,h))return {failure:'moving-pin/'+h.r.id};}}
@@ -76,6 +73,16 @@ for(const l of [...lower,...moving.out])for(const u of upperByX.get(l.eye[0])||[
  if(l.bracket&&(u.eye[1]>=l.eye[1]||u.bracket&&!compactIds.includes(u.bracket.r.part)))continue;
  const sp=span(l,u.eye);if(sp)eligible.push({l,u,eye:u.eye,sp});
 }
+if(options.nominalOnly){
+ const rows=eligible.filter(c=>c.sp.strokeReserveLdu>=1).map(c=>({side:c.l.side,lower:c.l.id,upper:c.u.id,lowerEye:c.l.eye,upperEye:c.eye,span:c.sp,upperHosts:c.u.bracket?c.u.bracket.matches.map(m=>m.host.id).sort():[c.u.host+':'+key(c.u.eye)],lowerHosts:c.l.hosts.slice().sort(),replacedPinIds:c.l.replaceIds}));
+ return {fixture:o,topology:variant?.id??null,eligible:eligible.length,rows,parameters:pars,ports:free.filter(p=>!p.moving).map(p=>[p.host,p.p]),nominalOnly:true,sourceMotionAccepted:false,physicalFitCertified:false};
+}
+const fullEligible=eligible.length;
+if(options.targetEyes){assert(Array.isArray(options.targetEyes)&&options.targetEyes.length>0);const keys=new Set(options.targetEyes.map(x=>JSON.stringify([x.side,x.lowerEye,x.upperEye])));for(let i=eligible.length-1;i>=0;i--){const c=eligible[i];if(!keys.has(JSON.stringify([c.l.side,c.l.eye,c.eye])))eligible.splice(i,1);}}
+const pinSource=bundle('6558'),pinMesh=mesh('6558'),pinProfile={id:'6558',rootSha256:hash(pinSource.files[pinSource.root]),bundleSha256:hash(JSON.stringify([pinSource.root,Object.entries(pinSource.files).sort(([a],[b])=>a.localeCompare(b))])),bounds:S.bounds(S.triangles(pinMesh,{position:[0,0,0],matrix:K.I})),triangles:pinMesh.faces.length/12};
+assert.deepEqual(pinProfile.bounds.min[0],-30);assert.deepEqual(pinProfile.bounds.max[0],30);
+assert(pinSource.files[pinSource.root].includes('confric8.dat'),'Three-layer pin middle source missing');
+const base=d.records.map(r=>geom(r,true));
 eligible.sort((a,b)=>b.sp.strokeReserveLdu-a.sp.strokeReserveLdu||b.sp.strokeLdu-a.sp.strokeLdu||a.l.id.localeCompare(b.l.id)||a.u.id.localeCompare(b.u.id));
 console.log('SHOCK_MOUNT_SEARCH '+JSON.stringify({fixture,sourceParts:d.records.length,ports:ports.length,free:free.length,directLower:lower.length,upperBrackets:upperBrackets.length,movingBrackets:moving.brackets.length,options:eligible.length,lanes:{direct:eligible.filter(c=>!c.l.bracket).length,compound:eligible.filter(c=>c.l.bracket).length}}));
 const counters={direct:{eligible:0,stationaryRejected:0,movingRejected:0,rigidRejected:0,neutralPass:0},compound:{eligible:0,stationaryRejected:0,movingRejected:0,rigidRejected:0,neutralPass:0}},failures={},passed=[],witness={};
@@ -92,7 +99,7 @@ for(const c of eligible){
 }
 const bySide={negative:passed.filter(p=>p.side==='negative').length,positive:passed.filter(p=>p.side==='positive').length};
 const report={schema:'technic-compact-shock-mount-source-v1',sourceRelease:'2026-11',fixture:o,baseCandidate:d.candidate.id,baseSourcePartCount:d.records.length,ports:{roundLongitudinal:ports.length,nominalUnused:free.length,fixedUnused:fixed.length,movingUnused:free.length-fixed.length,frameUnused:free.filter(x=>P.byId[x.part].kind==='frame').length},pinSource:pinProfile,search:{upperBrackets:upperBrackets.length,movingBrackets:moving.brackets.length,directLower:lower.length,movingEyeOptions:moving.out.length,upperEyeOptions:upperOptions.length,counters,stationarySourceBracketsChecked:upperCache.size,movingSourceBracketsChecked:lowerCache.size,observedFirstRejections:Object.entries(failures).sort(([a],[b])=>a.localeCompare(b)).map(([reason,count])=>({reason,count,witness:witness[reason]})),neutralPassBySide:bySide,neutralPasses:passed},physicalFitCertified:false,coilDeformationVerified:false,groundClearanceAccepted:false,sourceMotionAccepted:false,pairedSuspensionAccepted:false,vehicleInstalled:false,scope:Q.scope+' Neutral checks only; a passing single side is not a paired or moving assembly.'};
-if(variant)report.supportTopology=variant.id;
+if(variant)report.supportTopology=variant.id;if(options.targetEyes)report.targetedSearch={fullEligible,targetEyeGeometries:options.targetEyes.length,targetedEligible:eligible.length,nominalTargetOnly:true};
 console.log('SHOCK_MOUNT_RESULT '+JSON.stringify({fixture,counters,bySide,stationarySourceBracketsChecked:upperCache.size,movingSourceBracketsChecked:lowerCache.size,failures}));return report;
 }
 // Browser profile contains bounded evidence and full-array hashes, not the
