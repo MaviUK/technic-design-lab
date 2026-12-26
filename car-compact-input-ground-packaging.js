@@ -1,0 +1,14 @@
+// Packaging gate: retain a previous EXACT source witness, keep untested inputs withheld.
+(function(root,factory){const l=typeof module==='object'&&module.exports,p=factory(l?require('./car-compact-swing-input'):root.TechnicCompactSwingInput,l?require('./car-compact-input-ground-source-profile'):root.TechnicCompactInputGroundSourceProfile);if(l)module.exports=p;else root.TechnicCompactInputGroundPackaging=p;})(typeof globalThis!=='undefined'?globalThis:this,function(A,P){
+ 'use strict';
+ const schema='technic-compact-input-ground-packaging-v1',minimumDesignMarginLdu=5,routes=['downward-offset','upward-offset'],scope='Finite exact-source lower envelope against the higher tyre bottom (positive LDraw Y down); 5 LDU is an experimental reserve, not physical fit or a terrain model. No installation, procurement or continuous motion acceptance.';
+ function assess(o={}){
+  const travel=o.verticalTravelEachWayStuds??.75,searches=routes.map(route=>{const a=A.assess(o,route);return {route,candidates:a.candidates,attempts:a.attempts.length,candidateId:a.selected?.id??null};}),f=P.fixtures.find(f=>f.wheelDiameterMm===o.wheelDiameterMm&&f.trackStuds===o.trackStuds&&f.verticalTravelEachWayStuds===travel),base={schema,scope,searches,minimumDesignMarginLdu,groundClearanceAccepted:false,physicalFitCertified:false,sourceMotionAccepted:false,vehicleInstalled:false};
+  if(!f)return {...base,status:'withheld',reason:'No exact finite source envelope for this wheel, track and travel.',minimumSampledFullMarginLdu:null,evidence:null};
+  const w=searches.find(x=>x.route==='downward-offset'),valid=f.cases.length===A.poses.length&&A.poses.every(p=>f.cases.some(x=>x.pose===p))&&f.cases.every(x=>x.candidate===w.candidateId&&x.nonMatingIntersections===0&&Number.isFinite(x.complete.conservativeFullAssemblyMarginLdu))&&f.searches.every(x=>searches.some(y=>y.route===x.route&&y.candidates===x.candidates&&y.attempts===x.attempts));
+  if(!w.candidateId||!valid)return {...base,status:'withheld',reason:'Source witness no longer matches the selected route.',minimumSampledFullMarginLdu:null,evidence:null};
+  const margin=Math.min(...f.cases.map(x=>x.complete.conservativeFullAssemblyMarginLdu)),evidence={fixtureId:f.id,candidateId:w.candidateId,poses:f.cases.map(x=>({pose:x.pose,marginLdu:x.complete.conservativeFullAssemblyMarginLdu,lowestNonWheel:x.complete.lowestNonWheel})),sampledPairs:f.cases.reduce((n,x)=>n+x.pairs,0)};
+  return {...base,status:margin>=minimumDesignMarginLdu?'finite-envelope-design-screen':'withheld',reason:margin>=minimumDesignMarginLdu?'Exact synthetic finite envelope exceeds experimental reserve; physical clearance unverified.':'Exact finite full-assembly envelope violates experimental reserve.',minimumSampledFullMarginLdu:margin,evidence};
+ }
+ return Object.freeze({schema,scope,minimumDesignMarginLdu,assess});
+});
