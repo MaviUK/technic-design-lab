@@ -71,6 +71,8 @@ jobs:
         run: |
           node cad-source-translation.test.cjs
           node car-registered-source-extraction.test.cjs
+          node car-registered-source-peel.test.cjs
+          node scripts/cad-source-peel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/source-peel.json"
           node scripts/cad-source-assembly-translation.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/source-assembly-translation.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
