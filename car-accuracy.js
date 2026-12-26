@@ -30,5 +30,25 @@
    return out;
  }
  const assemble=(layout,options={})=>finish(prepare(layout),options);
- return Object.freeze({assemble,prepare,finish});
+ // Compare finished static bodywork, not incomplete chassis scores. This
+ // opt-in route deliberately reserves detailed mechanical work for another pass.
+ function assembleBodyFirst(layout,skin,cues={features:[]}){
+   const prepared=prepare(layout),legacy=skin.refine(finish(prepared),cues);
+   const wide=Ends.refine(Panels.refine(Upper.assemble(layout,{preferPanels:true,bodyFirst:true})));
+   const entry={name:'body-first beltline refinement',concept:wide,metrics:Shape.review(wide)},candidates=[...prepared.candidates,entry];
+   const shell=finish({...prepared,candidates,best:entry});
+   const designs=[['standard panel exterior',legacy],['wider beltline exterior',skin.refine(shell,cues)],['wider beltline and supported flank panels',skin.refine(skin.refineFlanks(shell,cues),cues)]];
+   const metrics=c=>{const a=Shape.review(c);return {parts:c.placements.length,meanOverlap:a.meanOverlapPercent,sideOverlap:a.side.intersectionOverUnionPercent,topOverlap:a.top.intersectionOverUnionPercent,cladding:skin.review(c,cues)};};
+   const comparisons=designs.map(([name,c])=>({name,...metrics(c)})),baseline=comparisons[0];
+   // Permit a small side-silhouette tradeoff only in exchange for visibly
+   // more cladding on *both* flanks and a better overall projection score.
+   const eligible=m=>m.meanOverlap>baseline.meanOverlap&&m.sideOverlap>=baseline.sideOverlap-2.5&&m.topOverlap>=baseline.topOverlap&&m.cladding.every((v,i)=>v.samples===baseline.cladding[i].samples&&v.cladSamples>=baseline.cladding[i].cladSamples)&&
+     (m.sideOverlap>=baseline.sideOverlap||m.cladding.slice(0,2).every((v,i)=>v.cladPercent>=baseline.cladding[i].cladPercent+5));
+   const gain=m=>m.cladding.reduce((n,v,i)=>n+v.cladSamples-baseline.cladding[i].cladSamples,0);
+   let selected=0;
+   for(let i=1;i<comparisons.length;i++)if(eligible(comparisons[i])&&(comparisons[i].meanOverlap>comparisons[selected].meanOverlap||(comparisons[i].meanOverlap===comparisons[selected].meanOverlap&&gain(comparisons[i])>gain(comparisons[selected]))))selected=i;
+   const out=designs[selected][1];out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,after:comparisons[selected],comparisons,selectionRule:'Compare whole projected overlap and cladding separately. Retain the incumbent unless mean overlap improves, overhead and all clad sample counts are maintained, and side overlap is maintained or drops no more than 2.5 percentage points with at least five points of additional cladding on both sides.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
+ }
+ return Object.freeze({assemble,prepare,finish,assembleBodyFirst});
 });
+

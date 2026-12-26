@@ -70,7 +70,7 @@
    }
    return pairs.sort((a,b)=>b.score-a.score||a.pair[0]-b.pair[0])[0]?.pair||null;
  }
- function refine(layout,{reserveSide=true,preferPanels=false,preferPeak=false}={}){
+ function refine(layout,{reserveSide=true,preferPanels=false,preferPeak=false,maxParts=BASE_MAX}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||!Array.isArray(layout.placements)||layout.upperBodywork)throw Error('Start with a scale layout without upper bodywork.');
    const out=copy(layout),base=M.validate(layout.placements);
    const withheld=(reason,plan=null)=>({...out,upperBodywork:{status:'withheld',reason,scope,plan,modules:[],addedParts:0,physicalFitCertified:false,staticOnly:true}});
@@ -79,7 +79,8 @@
    if(!Array.isArray(s)||s.length!==L+1||s.some((p,i)=>p.x!==i||![p.top,p.bottom,p.planWidth].every(Number.isFinite)||p.top<p.bottom||p.planWidth<=0)||!beamIds[d.railWidthStuds])throw Error('Invalid scale contour target or rail dimensions.');
    let parts=base.slice(),review=C.validateAssembly(base);
    if(!review.ok)throw Error('The scale chassis has unresolved nominal geometry.');
-   const plan=regions(layout),limit=Math.min(BASE_MAX,base.length+(preferPeak?128:96), reserveSide&&!layout.scaleBodywork?Math.max(base.length,BASE_MAX-(preferPeak?18:30)):BASE_MAX);
+   if(!Number.isInteger(maxParts)||maxParts<base.length||maxParts>M.MAX)throw Error('Invalid upper-body part budget.');
+   const plan=regions(layout),limit=Math.min(maxParts,base.length+(preferPeak||maxParts>BASE_MAX?128:96), reserveSide&&!layout.scaleBodywork?Math.max(base.length,maxParts-(maxParts>BASE_MAX?70:preferPeak?18:30)):maxParts);
    const result=[],appearance={},skips=[],addedIds=new Set();
    const raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'});
    const moduleLimit=3;
@@ -217,17 +218,17 @@
  // Compare two bounded assembly orders, because the side sills and
  // upper modules compete for the same rail holes and 250-piece limit.
  // A connected combined body is preferred to a larger incomplete stage.
- function assemble(layout,{preferPanels=false,preferPeak=false}={}){
-   const upperFirst=Body.refine(refine(layout,{preferPanels,preferPeak}));
+ function assemble(layout,{preferPanels=false,preferPeak=false,bodyFirst=false}={}){
+   const budget=BASE_MAX,upperFirst=Body.refine(refine(layout,{preferPanels,preferPeak,maxParts:budget}),{bodyFirst,maxParts:budget});
    if(layout.mount?.status!=='nominal-mounted'){if(preferPanels)upperFirst.panelBodywork={status:'withheld',panelIds:[],count:0,flatFaceAreaStuds:0,sections:[],physicalFitCertified:false,staticOnly:true,scope:'Mounted wheels and validated upper contours are required before panels can be placed.'};return upperFirst;}
-   const sideBudget=Math.min(BASE_MAX,Math.max(layout.placements.length+14,BASE_MAX-84));
-   const sideFirst=refine(Body.refine(layout,{maxParts:sideBudget}),{reserveSide:false,preferPanels,preferPeak});
+   const sideBudget=Math.min(budget,Math.max(layout.placements.length+14,budget-84));
+   const sideFirst=refine(Body.refine(layout,{maxParts:sideBudget,bodyFirst}),{reserveSide:false,preferPanels,preferPeak,maxParts:budget});
    const rank=c=>{
      const u=c.upperBodywork,b=c.scaleBodywork,upper=u.acceptedModules||0,side=b.status==='nominal-side-structure';
      return (upper&&side?1000:0)+upper*100+(preferPanels?u.modules.reduce((n,m)=>n+(m.panelIds?.length||0),0)*28:0)+(side?60:0)+(b.crownCount||0)*12+(b.coveredStations||0)/c.target.stations.length*10+(u.coveredStations||0)/c.target.stations.length*10-(u.meanTopGapStuds||0)*.25;
    };
    const useSide=rank(sideFirst)>rank(upperFirst),out=useSide?sideFirst:upperFirst;
-   out.bodyStrategy={order:useSide?'sides-first':'upper-first',comparedOrders:2,nominalOnly:true,sideFirstBudget:sideBudget,partBudget:BASE_MAX,alternatives:[upperFirst,sideFirst].map(c=>({upperModules:c.upperBodywork.acceptedModules||0,sideStructure:c.scaleBodywork.status,crowns:c.scaleBodywork.crownCount||0,parts:c.placements.length}))};
+   out.bodyStrategy={order:useSide?'sides-first':'upper-first',comparedOrders:2,nominalOnly:true,sideFirstBudget:sideBudget,partBudget:budget,alternatives:[upperFirst,sideFirst].map(c=>({upperModules:c.upperBodywork.acceptedModules||0,sideStructure:c.scaleBodywork.status,crowns:c.scaleBodywork.crownCount||0,parts:c.placements.length}))};
    if(preferPanels){
      const ids=out.upperBodywork.modules.flatMap(m=>m.panelIds||[]),actual=out.placements.filter(p=>ids.includes(p.id));
      out.panelBodywork={status:ids.length?'nominal-panelled':'withheld',panelIds:ids,count:ids.length,flatFaceAreaStuds:actual.reduce((n,p)=>n+(p.part==='64782'?55:p.part==='15458'?33:21),0),sections:out.upperBodywork.modules.map(m=>({role:m.role,count:m.panelIds?.length||0})),sourceRelease:'LDraw official 2026-11',physicalFitCertified:false,staticOnly:true,scope:'Original nominal panel envelopes and documented mounting-hole positions, not exact moulded meshes or physical fit. Unpanelled regions retain beams or are withheld.'};
@@ -244,3 +245,4 @@
  }
  return Object.freeze({refine,assemble,regions,guides});
 });
+
