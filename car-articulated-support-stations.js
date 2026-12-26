@@ -27,7 +27,7 @@
  function outer(q,config){
    const b=bearing(config.outerBearing),h=b.thicknessLdu/2,tip=q.shaftTipRangeLdu[0],spanLo=q.outerSourceBodyMouthLdu,spanHi=q.hubSpanLdu[0],outerCollar=[q.hubSpanLdu[1]+clear,q.hubSpanLdu[1]+clear+collar.thicknessLdu],key=keyInsertion(q.wheelAxle,q.socketInsertionLdu,'negative');
    if(!key.meetsUninterruptedPolicy||!covered(q.wheelAxle,tip,q.hubSpanLdu)||!covered(q.wheelAxle,tip,outerCollar))return null;
-   const rows=[];for(const c of stations(spanLo+clear+collar.thicknessLdu+clear+h,spanHi-clear-h,config.outerPhaseLdu)){
+   const rows=[];for(const c of stations(spanLo+clear+collar.thicknessLdu+clear+h,Math.min(spanHi-clear-h,config.outerBearingMaximumLdu??Infinity),config.outerPhaseLdu)){
      const bore=[c-h,c+h],before=[bore[0]-clear-collar.thicknessLdu,bore[0]-clear];
      if(!covered(q.wheelAxle,tip,bore)||!covered(q.wheelAxle,tip,before))continue;
      const margin=Math.min(before[0]-spanLo-clear,spanHi-bore[1]-clear,key.longestUninterruptedFullKeyLdu-policy.minimumUninterruptedKeyLdu,q.shaftTipRangeLdu[1]-A.policy.ordinaryAxleTipChamferReserveLdu-outerCollar[1]);
@@ -42,7 +42,7 @@
  function constraints(config){return {family:'universal-3l',inner:q=>inner(q,config),outer:q=>outer(q,config),middle};}
  const configs=[];for(const innerBearing of ['6632','32523'])for(const outerBearing of ['6632','32523'])for(const innerPhaseLdu of policy.independentGridPhasesLdu)for(const outerPhaseLdu of policy.independentGridPhasesLdu)for(const innerCollars of [true,false])configs.push({id:[innerBearing,outerBearing,innerPhaseLdu,outerPhaseLdu,innerCollars?'two-inner-collars':'bearings-only-inboard'].join('/'),innerBearing,outerBearing,innerPhaseLdu,outerPhaseLdu,innerCollars});
  function evaluateLayout(options,config){
-   if(!config||!bearing(config.innerBearing)||!bearing(config.outerBearing)||!policy.independentGridPhasesLdu.includes(config.innerPhaseLdu)||!policy.independentGridPhasesLdu.includes(config.outerPhaseLdu)||typeof config.innerCollars!=='boolean')throw Error('Unsupported station layout.');
+   if(!config||!bearing(config.innerBearing)||!bearing(config.outerBearing)||!policy.independentGridPhasesLdu.includes(config.innerPhaseLdu)||!policy.independentGridPhasesLdu.includes(config.outerPhaseLdu)||typeof config.innerCollars!=='boolean'||config.outerBearingMaximumLdu!==undefined&&(!Number.isFinite(config.outerBearingMaximumLdu)||config.outerBearingMaximumLdu<=0))throw Error('Unsupported station layout.');
    const report=A.assess(options,constraints(config)),f=report.families[0];if(!f)return {config,pairedPartCombinations:0,selected:null};
    return {config,pairedPartCombinations:f.pairedPartCombinations,negative:f.negative,positive:f.positive,selected:f.selected};
  }

@@ -68,8 +68,11 @@
  const cache=new Map();
  function diagnostic(options,pose='neutral',candidateId=null){
    const a=assess(options),q=candidateId?a.alternatives.find(x=>x.id===candidateId):a.selected;if(!q)throw Error('No paired cradle-mounted source pinion research option.');
+   return diagnosticCandidate(options,pose,q,a);
+ }
+ function diagnosticCandidate(options,pose,q,a=null){
    const base=C.diagnosticCandidate(options,pose,q.base),records=base.records.concat(q.extraRecords),ldr=['0 Technic Design Lab - CRADLE-MOUNTED PERPENDICULAR PINION SOURCE RESEARCH - '+pose.toUpperCase(),'0 NOT FOR ASSEMBLY OR PURCHASE. Nominal internal graph; pinion tooth/shaft bore and differential internal motion unverified.','0 '+scope,'0 Individual official LDraw source components, CC BY 4.0.',...records.flatMap(p=>['0 !TECHNIC_DIAGNOSTIC_ID '+p.id,'1 '+[p.colour,...p.position,...p.matrix,p.modelId+'.dat'].join(' ')])].join('\n')+'\n';
    return {schema,pose,family:'universal-3l',records,ldr,candidate:q,base,report:a,physicalFitCertified:false,vehicleInstalled:false};
  }
- return Object.freeze({schema,scope,policy,assess,diagnostic});
+ return Object.freeze({schema,scope,policy,assess,diagnostic,diagnosticCandidate,construct});
 });
