@@ -134,6 +134,9 @@
    push(cells.findIndex(Boolean));
    while(head<tail){const i=queue[head++],x=Math.floor(i/plane),y=Math.floor(i/nz)%ny,z=i%nz;if(x>0)push(i-plane);if(x<nx-1)push(i+plane);if(y>0)push(i-nz);if(y<ny-1)push(i+nz);if(z>0)push(i-1);if(z<nz-1)push(i+1);}
    if(tail!==occupied)throw Error('Refined target is not one connected estimated field.');
+   return materializeSubset(target,g,original,occupied);
+ }
+ function materializeSubset(target,g,original,occupied,registration=null){
    const sections=[];let surface=0;
    for(let x=g.lo[0];x<g.hi[0];x++){
      let count=0,minY=Infinity,maxY=-Infinity,minZ=Infinity,maxZ=-Infinity;
@@ -142,10 +145,30 @@
      }
      sections.push({x:centre(x),samples:count,bottomStuds:count?round(minY*PITCH):null,topStuds:count?round((maxY+1)*PITCH):null,widthStuds:count?round((maxZ-minZ+1)*PITCH):null});
    }
-   const result={...target,grid:g,sections,occupied,surface,physicalFitCertified:false,estimatedHypothesis:'symmetric-restricted-multiview'};
-   const closure=project(result,g),warnings=[...(target.summary.warnings??[]),'Alternative restricted silhouette envelope; no actual surface, calibrated depth or physical fit evidence.'];
-   result.summary={...target.summary,occupiedEnvelopeSamples:occupied,surfaceSamples:surface,closure,warnings,emptyLongitudinalSections:sections.filter(s=>!s.samples).length,estimatedHypothesis:result.estimatedHypothesis,originalEnvelopeSamples:original,removedEnvelopeSamples:original-occupied,physicalFitCertified:false};
+   const result={...target,grid:g,sections,occupied,surface,physicalFitCertified:false,estimatedHypothesis:registration===null?'symmetric-restricted-multiview':'registered-design-search-proxy'};
+   const closure=project(result,g),warnings=[...(target.summary.warnings??[]),registration===null?'Alternative restricted silhouette envelope; no actual surface, calibrated depth or physical fit evidence.':'Conservative search-only registered proxy; original target remains authoritative for actual part containment and visual scoring.'];
+   result.summary={...target.summary,occupiedEnvelopeSamples:occupied,surfaceSamples:surface,closure,warnings,emptyLongitudinalSections:sections.filter(s=>!s.samples).length,estimatedHypothesis:result.estimatedHypothesis,originalEnvelopeSamples:original,removedEnvelopeSamples:original-occupied,...(registration===null?{}:{designSearchOnly:true,verticalRegistrationStuds:registration}),physicalFitCertified:false};
    return result;
+ }
+ // This is coordinate discretisation, not a competing reconstructed hull.
+ // Each full design voxel must be occupied both before and after vertical
+ // registration. The original target is retained for the actual source gate.
+ // Thin/disconnected search regions may disappear; no hull refinement budget
+ // or whole-field connectivity claim is applicable to this search-only mask.
+ function registeredSearchProxy(target,dy){
+   const b=target?.grid;
+   if(target?.schema!=='technic-vehicle-target-v1'||!target.summary||target.summary.designSearchOnly||!b||!Array.isArray(b.n)||b.n.length!==3||!b.n.every(n=>Number.isSafeInteger(n)&&n>0)||!(b.cells instanceof Uint8Array)||b.cells.length!==b.n.reduce((a,n)=>a*n,1)||b.cells.length>MAX_CELLS||!Array.isArray(b.lo)||!Array.isArray(b.hi)||b.lo.length!==3||b.hi.length!==3||!b.lo.every(Number.isInteger)||!b.hi.every((n,i)=>n===b.lo[i]+b.n[i])||b.lo[2]!==-b.hi[2]||!Number.isFinite(dy)||Math.abs(dy)>PITCH/2+EPS)throw Error('Exact bounded fractional design registration required.');
+   if(Math.abs(dy)<EPS)return target;
+   const g={lo:b.lo.slice(),hi:b.hi.slice(),n:b.n.slice(),cells:new Uint8Array(b.cells.length)};let original=0,occupied=0;
+   each(b,(x,y,z,i)=>{
+     const v=b.cells[i];if(v>1||v!==b.cells[index(b,x,y,-z-1)])throw Error('Registered search requires symmetric binary original grid.');
+     original+=v;if(!v)return;
+     const min=Math.floor((y*PITCH+dy+EPS)/PITCH),max=Math.ceil(((y+1)*PITCH+dy-EPS)/PITCH);
+     for(let yy=min;yy<max;yy++)if(!at(b,x,yy,z))return;
+     g.cells[i]=1;occupied++;
+   });
+   if(original!==target.occupied||!occupied)throw Error('Fractional registration left no conservative search cells or original count changed.');
+   return materializeSubset(target,g,original,occupied,dy);
  }
  function evaluate(target,layout){
    if(target?.schema!=='technic-vehicle-target-v1'||layout?.schema!=='technic-car-scale-layout-v1'||layout.dimensions?.lengthStuds!==target.dimensions.lengthStuds||layout.dimensions?.overallWidthStuds!==target.dimensions.widthStuds||layout.dimensions?.heightStuds!==target.dimensions.heightStuds||!Array.isArray(layout.placements)||layout.placements.length>500)throw Error('Candidate must share the target scale and nominal placement limit.');
@@ -194,5 +217,5 @@
    }
    return {colour:[.61,.35,.93],lines};
  }
- return Object.freeze({reconstruct:reconstruction,restrict,evaluate,compareField,guides,PITCH});
+ return Object.freeze({reconstruct:reconstruction,restrict,registeredSearchProxy,evaluate,compareField,guides,PITCH});
 });
