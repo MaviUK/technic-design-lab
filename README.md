@@ -1867,3 +1867,14 @@ The curve-targeted 182-record source assembly is retained for each existing whee
 | 81.6 mm | 3,231 | 169 | 0 | 0 | 30 |
 
 The exact results, source-selection digest, boundary pair IDs and interval accounting are regenerated in the independent targeted fixture CAD jobs before release. The respective searches used 3,538 / 3,410 interval nodes and 16,060 / 3 triangle-distance tests; the bound-driven broad phase rejects most pairs. These are results of a bounded double-precision source-surface experiment, not a formal solid collision proof or physical motion acceptance. The retained base-to-base pairings, coil, spring force, retention, drivetrain running phase, manufacturing variation, real assembly sequence, full vehicle packaging and physical fit remain unverified. Both fixtures still require boundary/tolerance investigation; original research-only exports and all prior vehicle regressions remain unchanged.
+
+### v1.92 — triangle-level source-boundary refinement (research only)
+
+A broad phase that touches at one longitudinal or static bounding plane is not necessarily an actual close source surface. Re-evaluate every exact v1.91 broad-boundary pair using the same continuous displacement bound and a numerical source triangle-distance query, retaining a pair's two actual source triangles and independently specified wheel heights when a sample is within the 0.001 LDU numerical guard. Separate relative-static interfaces from relative-motion witnesses; never treat an unresolved or observed boundary sample as accepted clearance.
+
+| Fixture | Previously broad boundary pairs | Refined numerical separation | Actual near-boundary sample witnesses | Relative-motion / relative-static samples | Unresolved | Observed positive-overlap surface intersection |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 56 mm, ±0.575 studs | 210 | 197 | 13 | 8 / 5 | 0 | 0 |
+| 81.6 mm, ±0.75 studs | 169 | 160 | 9 | 4 / 5 | 0 | 0 |
+
+All retained samples have zero reported numerical source-triangle distance. The independent fixture CAD jobs reconstruct the source mesh, confirm exact earlier selection and motion digests, and regenerate these contact witnesses; the browser presents pair IDs, sample heights and a research-only JSON export. A witness is a source surface contact sample, neither an accepted seating interface nor proof of physical interference/friction. Full solid, coil, tolerance, force, rotating drivetrain, assembly, vehicle installation and physical acceptance remain withheld. The source design and previous research-only LDraw exports are unchanged.
