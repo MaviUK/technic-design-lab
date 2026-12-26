@@ -12,6 +12,7 @@
  const registeredRear=root.TechnicRegisteredRearLocalUI?.controller({create:el});
  const registeredLocal=root.TechnicRegisteredBodyLocalUI?.controller({create:el,paint:paintPixels,download:(...args)=>root.download(...args)});
  const registeredWhole=root.TechnicRegisteredWholeVehicleLocalUI?.controller({create:el,bodyReview:registeredLocal});
+ const registeredAuto=root.TechnicRegisteredAutomaticVehicleUI?.controller({create:el,wholeReview:registeredWhole,beforeStart:()=>{registeredRear?.stop('Automatic vehicle search started.');registeredWhole?.stop('Automatic vehicle search started.');registeredLocal?.stop('Automatic vehicle search started.');}});
  const portfolioStart=q('car-portfolio-start'),portfolioCancel=q('car-portfolio-cancel'),portfolioStatus=q('car-portfolio-status'),portfolioResults=q('car-portfolio-results'),portfolioChoice=q('car-portfolio-choice'),portfolioReview=q('car-portfolio-review'),portfolioPreview=q('car-portfolio-preview'),portfolioLdr=q('car-portfolio-ldr'),portfolioHandoff=q('car-portfolio-handoff');
  const hullStudy=q('car-portfolio-hull-study'),hullExport=q('car-portfolio-hull-export'),featureStudy=q('car-portfolio-feature-study'),featureExport=q('car-portfolio-feature-export');
  const portfolioVisuals=q('car-portfolio-visuals'),portfolioVisualBasis=q('car-portfolio-visual-basis'),portfolioGallery=q('car-portfolio-gallery');
@@ -211,6 +212,7 @@
    portfolioPreview.disabled=!available||!renderer;portfolioLdr.disabled=portfolioHandoff.disabled=!available;surfaceControls();accessControls();
  }
  function resetPortfolio(){
+   registeredAuto?.stop('New vehicle design; prior automatic vehicle evaluation cancelled.');
    registeredWhole?.stop('New vehicle design; prior whole-vehicle evaluation cancelled.');
    registeredRear?.stop('New vehicle design; prior rear source evaluation cancelled.');
    registeredLocal?.stop('New vehicle design; prior local source evaluation cancelled.');
@@ -898,6 +900,7 @@
        for(const key of ['neutral','firstObstruction']){const c=study.coupon(key),btn=el('button',(key==='neutral'?'Download neutral internal coupon':'Download obstructed '+c.relativeRotationDeg+'° research coupon')+' (LDraw)');btn.type='button';btn.onclick=()=>root.download('internal-differential-'+key+'.ldr',c.ldr,'text/plain');d.append(btn);}
        report.append(d);
      }
+     if(registeredAuto&&vehicleTarget&&sourcePlan&&packageStudy){const d=el('details');d.append(el('summary','Automatic coordinated vehicle research'),el('p','The bounded search selects chassis registrations without changing the estimated wheel dimensions, checks mapped source geometry and compares competing body designs using the same reviewed reference views. The current design is retained.','note'));registeredAuto?.mount(d,()=>({target:vehicleTarget,plan:sourcePlan,source:{side:{profile,basis:sideBasis},front:{profile:refs.front.profile,basis:refs.front.basis},top:{profile:refs.top.profile,basis:refs.top.basis},review:referenceReview,tiles:referenceTiles,frontDirection:frontEnd.value,topReversed:reverse.checked,tolerance:Number(tolerance.value)}}));report.append(d);}
      if(root.TechnicRearArchitecturePortfolio&&vehicleTarget&&sourcePlan&&packageStudy){const api=root.TechnicRearArchitecturePortfolio,d=el('details'),result=el('div'),button=el('button','Compare complete rear architectures');button.type='button';d.append(el('summary','Coordinated rear architecture portfolio · v1.98'),el('p','Compare exact-track rigid, common-bump and split-rail research against this reconstructed vehicle, not just an isolated axle. Existing chassis, wheel centres and body target stay unchanged.','note'),button,result);
        button.onclick=()=>{try{const r=api.assess(vehicleTarget,sourcePlan,packageStudy);result.replaceChildren(el('p',r.reason,'note'));if(!r.sourceModels.length)return;result.append(el('p',r.sourceModels.length+' exact source-qualified architectures; '+r.rows.length+' package/frame/orientation comparisons; '+r.frontier.length+' non-dominated research alternatives. Provisional '+r.provisionalStaticGroundReserveStuds+'L static ground reservation; protected mechanism and cabin zones, wheel-arch reservations, source hull and existing frame graph all compared. None are installed or physically approved.'));
        const save=el('button','Download rear architecture comparison (JSON research)');save.type='button';save.onclick=()=>root.download('rear-architecture-portfolio-research.json',JSON.stringify(r,null,2),'application/json');result.append(save);
