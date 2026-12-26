@@ -46,4 +46,16 @@ const predictions=R.rank(found,{imageWidth:width,imageHeight:height,limit:5});
 assert.equal(predictions.length,5);
 assert(predictions.every(x=>P.byId[x.id]?.geometryStatus==='nominal'));
 assert(predictions.every(x=>!Object.hasOwn(x,'certainty')&&!Object.hasOwn(x,'verified')));
+// Internal catalogue growth must not change the externally supplied map cap.
+assert(supported.length>100);
+const last=supported.at(-1),lastTemplate=R.renderTemplate(last,0);
+assert(lastTemplate);
+const enlargedRegion={mask:lastTemplate.mask,maskSize:28,rect:[0,0,.4,.4/lastTemplate.ratio],pixels:100};
+const allTemplates=new Map(supported.map(def=>[def.id,R.views.map((_,i)=>{
+ try{return R.renderTemplate(def,i);}catch{return null;}
+}).filter(Boolean)]));
+const perPart=[...allTemplates].flatMap(([id,templates])=>R.rankExtra(enlargedRegion,new Map([[id,templates]]),{limit:12}));
+perPart.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+assert.deepEqual(R.rank(enlargedRegion,{limit:12}),perPart.slice(0,12));
+assert.throws(()=>R.rankExtra(enlargedRegion,allTemplates,{limit:12}),/bounded/);
 console.log('PASS part-suggestion index: 3D mesh projections, genuine pixel masks, rankings, manual fallback, bad-data guards and no false confidence.');
