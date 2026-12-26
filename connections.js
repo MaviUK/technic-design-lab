@@ -291,7 +291,7 @@
  }
  function billOfMaterials(raw){
   const tally=new Map();
-  for(const item of raw){const p=place(item);const row=tally.get(p.part)||{id:p.part,name:p.def.name,quantity:0};row.quantity++;tally.set(p.part,row);}
+  for(const item of raw){const p=place(item);if(p.def.geometryStatus==='research')throw Error('Research-only source parts cannot enter ordinary assembly inventory.');const row=tally.get(p.part)||{id:p.part,name:p.def.name,quantity:0};row.quantity++;tally.set(p.part,row);}
   return [...tally.values()].sort((a,b)=>a.id.localeCompare(b.id));
  }
  // Original two-beam fastening coupon, not a full chassis.
