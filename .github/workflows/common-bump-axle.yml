@@ -1,8 +1,8 @@
-name: Isolated common-bump axle finite source pose research
+name: Isolated common-bump axle coupled hard-stop research
 on:
   push:
     branches:
-      - research/common-bump-axle
+      - research/common-bump-coupled
 permissions:
   contents: read
 jobs:
@@ -43,6 +43,6 @@ jobs:
           node scripts/cad-dependent-axle-poses.cjs "$RUNNER_TEMP/direct-axle-source" "${{matrix.wheel}}" "${{matrix.track}}" "$RUNNER_TEMP/direct-evidence"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: common-bump-axle-${{matrix.wheel}}-${{matrix.track}}
+          name: common-bump-coupled-${{matrix.wheel}}-${{matrix.track}}
           path: ${{runner.temp}}/direct-evidence
           if-no-files-found: error
