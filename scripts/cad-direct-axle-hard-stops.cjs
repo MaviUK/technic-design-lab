@@ -37,4 +37,4 @@ function run(folder,w,track,out){wheelStopRegression();const fixture={wheelDiame
  const p={schema:'technic-direct-axle-hard-stop-source-research-v1',fixture,nominalCandidates:a.candidates,attempts:a.attempts,cases,scope:'Neutral plus eight exact retained case/shaft hard-stop vertices with inward wheel float; two outward-wheel samples. Frozen spin, surface intersection observations only. Existing prior internal/nominal-mating interfaces separately classified, no closed-solid, force, retention, running, suspension, full vehicle or physical acceptance.',...flags};fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(p,null,2));console.log('DIRECT_AXLE_RESULT '+JSON.stringify({fixture,candidates:a.candidates,attempts:a.attempts.map(x=>({lane:x.lane,stations:x.stations,ok:x.ok,stage:x.stage,reason:x.reason})),tested:cases.length}));return p;
 }
 if(require.main===module){const [folder,w,t,out]=process.argv.slice(2);assert(folder&&w&&t&&out);run(folder,+w,+t,out);}
-module.exports={run,finite,classify,wheelStopProof};
+module.exports={run,finite,classify,wheelStopProof,meshLoader};

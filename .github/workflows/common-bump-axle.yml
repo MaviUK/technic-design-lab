@@ -1,0 +1,48 @@
+name: Isolated common-bump axle finite source pose research
+on:
+  push:
+    branches:
+      - research/common-bump-axle
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - wheel: 56
+            track: 14
+          - wheel: 81.6
+            track: 17.75
+          - wheel: 81.6
+            track: 21.25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run nominal source and exact target regressions
+        run: |
+          node scripts/check-package-lock.cjs
+          node connections.test.cjs
+          node car-direct-rear-axle.test.cjs
+          node car-dependent-axle-research.test.cjs
+          node car-compact-swing-mount.test.cjs
+          node car-compact-suspension-contact.test.cjs
+          node car-compact-mount-frontier.test.cjs
+      - name: Verify pinned source archive and real source geometry
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-matched.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-direct-axle-source.json --output "$RUNNER_TEMP/direct-axle-source"
+          node scripts/cad-direct-axle-extra-source.cjs "$RUNNER_TEMP/direct-axle-source" "$RUNNER_TEMP/direct-source.json"
+          node scripts/cad-dependent-axle-poses.cjs "$RUNNER_TEMP/direct-axle-source" "${{matrix.wheel}}" "${{matrix.track}}" "$RUNNER_TEMP/direct-evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: common-bump-axle-${{matrix.wheel}}-${{matrix.track}}
+          path: ${{runner.temp}}/direct-evidence
+          if-no-files-found: error
