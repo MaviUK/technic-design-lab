@@ -1,0 +1,32 @@
+name: Original registered front steering source research
+on:
+  push:
+    branches: ['research/registered-front-steering']
+permissions:
+  contents: read
+jobs:
+  front-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [0,1,2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Pin source archive and reconstruct actual finite source geometry
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-matched.json)" "$RUNNER_TEMP/complete.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-mount-registration-source.json --output "$RUNNER_TEMP/source"
+          node car-registered-front-steering.test.cjs
+          node scripts/cad-registered-front-steering-source.cjs "$RUNNER_TEMP/source" "${{ matrix.fixture }}" "$RUNNER_TEMP/front-source"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: registered-front-steering-${{ matrix.fixture }}
+          path: ${{ runner.temp }}/front-source
+          retention-days: 7
+          if-no-files-found: warn
