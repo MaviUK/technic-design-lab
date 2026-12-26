@@ -11,7 +11,7 @@
  else root.TechnicPartSuggestions=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(M,P){
  'use strict';
- const N=28,EPS=1e-8,MAX_TRIANGLES=18000;
+ const N=28,EPS=1e-8,MAX_TRIANGLES=18000,MAX_INDEX_BATCH=100;
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  const normal=v=>{const len=Math.hypot(...v)||1;return v.map(x=>x/len);};
  const views=Object.freeze([
@@ -146,7 +146,7 @@
    if(region.pixels<20||region.origin==='manual-point')return [];
    const rect=region.rect,rawRatio=(rect[2]*imageWidth)/(rect[3]*imageHeight);
    if(!Number.isFinite(rawRatio)||rawRatio<.01||rawRatio>100)return [];
-   if(!(records instanceof Map)||records.size>100)
+   if(!(records instanceof Map)||records.size>MAX_INDEX_BATCH)
      throw Error('Invalid bounded part matching index.');
    const ranked=[];
    for(const [part,templates] of records){
@@ -171,7 +171,24 @@
    ranked.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
    return ranked.slice(0,limit);
  }
- function rank(region,options={}){return rankExtra(region,index(),options);}
+ // The trusted built-in catalogue may grow beyond a bounded rankExtra
+ // workload. Evaluate every part in deterministic batches and merge the
+ // per-batch top-k; the global top-k cannot omit a higher-ranked candidate.
+ function rank(region,options={}){
+   const records=index(),limit=options.limit===undefined?6:options.limit;
+   const ranked=[];
+   let batch=new Map();
+   for(const [id,templates] of records){
+     batch.set(id,templates);
+     if(batch.size===MAX_INDEX_BATCH){
+       ranked.push(...rankExtra(region,batch,options));
+       batch=new Map();
+     }
+   }
+   if(batch.size||!records.size)ranked.push(...rankExtra(region,batch,options));
+   ranked.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+   return ranked.slice(0,limit);
+ }
 
  return Object.freeze({rank,rankExtra,renderTemplate,renderLDrawTemplate,views:views.map(x=>x.name),
    scope:'Relative geometric silhouette ranking of simplified nominal CAD only; not an identity probability, OCR, full BrickLink search, calibrated recognition, pose recovery or guaranteed match.'});

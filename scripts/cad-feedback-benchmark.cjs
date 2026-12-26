@@ -23,9 +23,11 @@ function context(type,frontEnd){
  assert(candidate,'No mapped mounted-body candidate for '+type);
  return {target,plan,study,id:candidate.id};
 }
-function prepare(out){
+const feedbackTypes=Object.freeze([Object.freeze(['van','left']),Object.freeze(['hatchback','right'])]);
+function selectedTypes(vehicle=null){if(vehicle==null)return feedbackTypes;const rows=feedbackTypes.filter(x=>x[0]===vehicle);assert.equal(rows.length,1,'Unsupported synthetic feedback shard: '+vehicle);return rows;}
+function prepare(out,vehicle=null){
  fs.mkdirSync(out,{recursive:true});
- for(const [type,frontEnd] of [['van','left'],['hatchback','right']]){
+ for(const [type,frontEnd] of selectedTypes(vehicle)){
   const {target,study,id}=context(type,frontEnd);
   const mapped=id=>!!require('../cad-native-parts').parts[id],newIds=new Set(require('./ldraw-cad-body.json').models);
   const legacy=ME.cadTrials(study,id,id=>mapped(id)&&!newIds.has(id));
@@ -41,10 +43,10 @@ function prepare(out){
   console.log(type,designs.map(d=>[d.id,d.placements.length,d.moduleCount,d.hullScore]));
  }
 }
-function run(input,out,sourceDir=null){
+function run(input,out,sourceDir=null,vehicle=null){
  const Source=require('./cad-source-guide.cjs'),meshes=sourceDir?Source.load(sourceDir):null;
  fs.mkdirSync(out,{recursive:true});
- for(const type of ['van','hatchback']){
+ for(const [type] of selectedTypes(vehicle)){
   const folder=path.join(input,type),ref=JSON.parse(fs.readFileSync(path.join(folder,'reference.json'))),designs=JSON.parse(fs.readFileSync(path.join(folder,'designs.json'))),dest=path.join(out,type);
   fs.mkdirSync(dest,{recursive:true});fs.copyFileSync(path.join(folder,'reference.json'),path.join(dest,'reference.json'));fs.copyFileSync(path.join(folder,'designs.json'),path.join(dest,'designs.json'));
   function render(d,features=null){
@@ -347,5 +349,5 @@ function run(input,out,sourceDir=null){
 
  }
 }
-if(require.main===module){const [mode,input,out,sourceDir]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input);else if(mode==='run'&&input&&out)run(input,out,sourceDir);else throw Error('Usage: cad-feedback-benchmark.cjs prepare <inputs> | run <inputs> <evidence> [pinned-source-dir]');}
-module.exports={syntheticPrepared,context,prepare,run};
+if(require.main===module){const [mode,input,out,sourceDir,vehicle]=process.argv.slice(2);if(mode==='prepare'&&input)prepare(input,out);else if(mode==='run'&&input&&out)run(input,out,sourceDir,vehicle);else throw Error('Usage: cad-feedback-benchmark.cjs prepare <inputs> [van|hatchback] | run <inputs> <evidence> [pinned-source-dir] [van|hatchback]');}
+module.exports={syntheticPrepared,context,prepare,run,selectedTypes};
