@@ -80,6 +80,7 @@
     "car-registered-body-skin-review.test.cjs",
     "car-registered-body-local-source.test.cjs",
     "car-registered-body-local-ui.test.cjs",
+    "car-registered-body-local-optimiser.test.cjs",
     "car-compact-swing-input.test.cjs",
     "car-compact-input-ground-packaging.test.cjs",
     "car-compact-input-route-arbitration.test.cjs",

@@ -9,7 +9,7 @@
  const scaleMode=q('car-scale-mode'),actualLength=q('car-actual-length'),actualWidth=q('car-actual-width'),guideToggle=q('car-guide-toggle'),mountStyle=q('car-mount-style'),scaleBodyStyle=q('car-scale-bodywork-style'),hullToggle=q('car-hull-toggle'),shapeSelect=q('car-shape-choice'),frameSave=q('car-frame-save'),cadSave=q('car-cad-save');
  let cadSelection=null;
  let portfolioJob=null,portfolioWorker=null,portfolioResult=null,portfolioUserSelected=false;
- const registeredLocal=root.TechnicRegisteredBodyLocalUI?.controller({create:el,paint:paintPixels});
+ const registeredLocal=root.TechnicRegisteredBodyLocalUI?.controller({create:el,paint:paintPixels,download:(...args)=>root.download(...args)});
  const portfolioStart=q('car-portfolio-start'),portfolioCancel=q('car-portfolio-cancel'),portfolioStatus=q('car-portfolio-status'),portfolioResults=q('car-portfolio-results'),portfolioChoice=q('car-portfolio-choice'),portfolioReview=q('car-portfolio-review'),portfolioPreview=q('car-portfolio-preview'),portfolioLdr=q('car-portfolio-ldr'),portfolioHandoff=q('car-portfolio-handoff');
  const hullStudy=q('car-portfolio-hull-study'),hullExport=q('car-portfolio-hull-export'),featureStudy=q('car-portfolio-feature-study'),featureExport=q('car-portfolio-feature-export');
  const portfolioVisuals=q('car-portfolio-visuals'),portfolioVisualBasis=q('car-portfolio-visual-basis'),portfolioGallery=q('car-portfolio-gallery');
