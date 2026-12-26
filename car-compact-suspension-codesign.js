@@ -15,10 +15,13 @@ function assess(o={}){
 }
 function diagnostic(o,pose='neutral'){
  const q=assess(o);if(!q.researchExportAvailable||!S.poses.includes(pose))throw Error(q.reason);
- const selected=q.selected,b=selected.pairs.best,base=S.diagnostic(q.request,selected.topology,pose),replaced=new Set(sides.flatMap(s=>b[s].n.replacedPinIds)),records=base.records.filter(x=>!replaced.has(x.id));for(const side of sides)for(const a of b[side].f.poses[pose].added){const r=copy(a);if(!replaced.has(r.id))r.id=side+'-rigid-shock-'+r.id;records.push(r);}
+ return buildDiagnostic(q.request,q.selected.topology,q.selected.pairs.best,pose);
+}
+function buildDiagnostic(request,topology,b,pose){
+ const base=S.diagnostic(request,topology,pose),replaced=new Set(sides.flatMap(s=>b[s].n.replacedPinIds)),records=base.records.filter(x=>!replaced.has(x.id));for(const side of sides)for(const a of b[side].f.poses[pose].added){const r=copy(a);if(!replaced.has(r.id))r.id=side+'-rigid-shock-'+r.id;records.push(r);}
  if(new Set(records.map(x=>x.id)).size!==records.length||records.filter(x=>x.modelId==='4254').length!==2||records.filter(x=>x.modelId==='4255').length!==2)throw Error('Duplicate or incomplete paired rigid source diagnostic.');
  const ldr=['0 Technic Design Lab - PAIRED RIGID SOURCE SUSPENSION RESEARCH ONLY','0 NOT FOR ASSEMBLY OR PURCHASE','0 Frozen wheel spin and five finite poses. Shock piston/cylinder source components only; spring coils omitted. No physical fit/vehicle acceptance.','0 4254/4255 Jeff Boen; 6558 James Jessiman; 32526 Jonathan P. Brown; 32140 Guy Vivan. Official LDraw Parts Library, CC BY 4.0.',...records.flatMap(r=>['0 !TECHNIC_DIAGNOSTIC_ID '+r.id,'1 '+[r.colour,...r.position,...r.matrix,r.modelId+'.dat'].join(' ')])].join('\n')+'\n';
  return {...base,records,ldr,pairedFiniteRigidEvidence:true,pairedSuspensionAccepted:false,physicalFitCertified:false,sourceMotionAccepted:false,groundClearanceAccepted:false,coilDeformationVerified:false,vehicleInstalled:false};
 }
-return Object.freeze({schema,scope,assess,diagnostic,poses:S.poses});
+return Object.freeze({schema,scope,assess,diagnostic,buildDiagnostic,poses:S.poses});
 });

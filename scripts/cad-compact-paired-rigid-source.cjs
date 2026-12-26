@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('node:assert/strict'),A=require('../car-compact-input-support-search'),Q=require('../car-compact-shock-mount-search'),V=require('../car-compact-swing-input'),N=require('../cad-native-parts'),C=require('../connections'),P=require('../parts'),K=require('../car-articulated-joint-kinematics'),S=require('./cad-differential-source.cjs'),M=require('./cad-bevel-mesh.cjs'),L=require('../ldraw-preview');
 // Finite rigid source qualification of a bounded, diversified two-sided candidate shortlist.
 // Coil/spring forces, physical fit, retention and continuous collisions remain unverified.
-function run(folder,report,variant){
+function run(folder,report,variant,policy="baseline"){
 const o=report.fixture,E=1e-5,fixture=Object.keys(A.fixtures).find(k=>JSON.stringify(A.fixtures[k])===JSON.stringify(o));assert(fixture);assert.equal(report.supportTopology,variant.id);assert(report.verticalScreen);
 const sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b)=>a.map((v,i)=>v+b[i]),scale=(a,s)=>a.map(v=>v*s),tr=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]],norm=a=>scale(a,1/Math.hypot(...a)),cols=(x,y,z)=>[0,1,2].flatMap(i=>[x[i],y[i],z[i]]),near=(a,b)=>Math.hypot(...sub(a,b))<E,round=x=>Math.round(x*1e6)/1e6||0,pair=(a,b)=>[a,b].sort().join('/'),sig=r=>JSON.stringify([r.modelId,r.position,r.matrix]);
 const r0=V.diagnostic(o,'neutral',null,'side-local-stopped'),pars=Object.fromEntries(['negative','positive'].map(s=>[s,Q.parameters(s,r0.candidate.base.parent,o.verticalTravelEachWayStuds)])),poseMap=Object.fromEntries(A.poses.map(pose=>{const d=A.diagnostic(o,variant,pose);return [pose,{base:d.records,angles:Object.fromEntries(Object.keys(pars).map(s=>[s,Math.asin(d.base.heightsLdu[s]/pars[s].lever)]))}];}));
@@ -39,6 +39,43 @@ const eligibleCounts=Object.fromEntries(Object.entries(sideRows).map(([k,v])=>[k
 if(!eligibleCounts.negative||!eligibleCounts.positive)return {eligibleCounts,selectedCounts:{negative:0,positive:0},passedCounts:{negative:0,positive:0},pairs:0,portReject:0,collisionReject:0,passing:0,minimumResearchStrokeReserveLdu:1,strokeReservePassCount:0,failures:{},finiteRows:[],passingRows:[],best:null};
 const asym=(n,p)=>Math.hypot(n.lowerEye[0]-p.lowerEye[0],n.lowerEye[1]-p.lowerEye[1],n.lowerEye[2]+p.lowerEye[2])+Math.hypot(n.upperEye[0]-p.upperEye[0],n.upperEye[1]-p.upperEye[1],n.upperEye[2]+p.upperEye[2]);
 const minAsym=(n,s)=>Math.min(...sideRows[s].map(p=>n.side==='negative'?asym(n,p):asym(p,n))),rank=(n,p)=>n.minAsym-p.minAsym||p.margin-n.margin||p.span.strokeReserveLdu-n.span.strokeReserveLdu||n.added.length-p.added.length||n.lower.localeCompare(p.lower)||n.upper.localeCompare(p.upper);
+// Experimental pair-first competition: retain every vertical candidate with
+// reserve >=1, exact nominal pin seats, then reject shared host seats before
+// expensive five-pose source checks. Three bounded deterministic ranking lanes.
+if(policy==='pair-first-reserve'){
+ const sides=['negative','positive'],baseIds=new Set(poseMap.neutral.base.map(r=>r.id)),bySide={},linkReject={};
+ const counts={};
+ for(const side of sides){
+  const eligible=sideRows[side].filter(n=>n.span.strokeReserveLdu>=1);
+  bySide[side]=[];for(const n of eligible){const l=links(n);if(!l.ok){linkReject[l.reason]=(linkReject[l.reason]||0)+1;continue;}
+   const hostRows=l.rows.filter(m=>baseIds.has(m.host)),keys=new Set(hostRows.map(m=>m.host+':'+m.index)),hosts=new Set(hostRows.map(m=>m.host));
+   bySide[side].push({n,keys,hosts,removed:new Set(n.replacedPinIds),eyeKey:JSON.stringify([n.lowerEye,n.upperEye])});
+  }counts[side]={vertical:sideRows[side].length,reserve:eligible.length,linked:bySide[side].length};
+ }
+ const all=[];let considered=0,portReject=0,removedReject=0;
+ for(const neg of bySide.negative)for(const pos of bySide.positive){considered++;
+  if([...pos.keys].some(k=>neg.keys.has(k))){portReject++;continue;}
+  if([...neg.removed].some(k=>pos.removed.has(k)||pos.hosts.has(k))||[...pos.removed].some(k=>neg.hosts.has(k))){removedReject++;continue;}
+  all.push({neg,pos,asym:asym(neg.n,pos.n),margin:Math.min(neg.n.margin,pos.n.margin),reserve:Math.min(neg.n.span.strokeReserveLdu,pos.n.span.strokeReserveLdu),mismatch:Math.abs(neg.n.span.strokeLdu-pos.n.span.strokeLdu),parts:neg.n.added.length+pos.n.added.length});
+ }
+ const tie=(a,b)=>a.parts-b.parts||a.neg.n.lower.localeCompare(b.neg.n.lower)||a.pos.n.lower.localeCompare(b.pos.n.lower)||a.neg.n.upper.localeCompare(b.neg.n.upper)||a.pos.n.upper.localeCompare(b.pos.n.upper);
+ const orders={stroke:(a,b)=>a.mismatch-b.mismatch||b.reserve-a.reserve||a.asym-b.asym||tie(a,b),geometry:(a,b)=>a.asym-b.asym||a.mismatch-b.mismatch||b.reserve-a.reserve||tie(a,b),reserve:(a,b)=>b.reserve-a.reserve||a.mismatch-b.mismatch||a.asym-b.asym||tie(a,b)};
+ const shortlist=new Map(),lanes={};for(const [label,rank] of Object.entries(orders)){const groups=new Map(),ranked=all.slice().sort(rank);let retained=0;for(const x of ranked){const eye=x.neg.eyeKey+'|'+x.pos.eyeKey,c=groups.get(eye)||0;if(c>=6||(!groups.has(eye)&&groups.size>=24))continue;groups.set(eye,c+1);
+  const key=[x.neg.n.lower,x.neg.n.upper,x.pos.n.lower,x.pos.n.upper].join('|');if(!shortlist.has(key))shortlist.set(key,{...x,lanes:[]});shortlist.get(key).lanes.push(label);retained++;
+ }lanes[label]={retained,distinctEyes:groups.size};}
+ console.log('PAIR_FIRST_COUNTS',JSON.stringify({counts,considered,portReject,removedReject,compatible:all.length,shortlist:shortlist.size,lanes,linkReject}));
+ const fin=new Map(),failure={},passing=[],sourceReject={side:0,cross:0};
+ function get(n){const k=n.lower+'|'+n.upper;if(!fin.has(k)){const f=check(n);fin.set(k,{n,f});if(!f.ok)failure[f.reason]=(failure[f.reason]||0)+1;}return fin.get(k);}
+ for(const x of shortlist.values()){const negative=get({...x.neg.n,minAsym:minAsym(x.neg.n,"positive")}),positive=get({...x.pos.n,minAsym:minAsym(x.pos.n,"negative")});if(!negative.f.ok||!positive.f.ok){sourceReject.side++;continue;}
+ let fail=null;for(const pose of A.poses){for(const a of negative.f.poses[pose].added){for(const b of positive.f.poses[pose].added){if(hit(a,b)){fail=pose+'/'+a.id+'/'+b.id;break;}}if(fail)break;}if(fail)break;}
+ if(fail){sourceReject.cross++;failure['pair/'+fail]=(failure['pair/'+fail]||0)+1;continue;}
+ passing.push({negative,positive,asym:x.asym,margin:x.margin,parts:x.parts,reserve:x.reserve,mismatch:x.mismatch,lanes:x.lanes});
+ }
+ const compact=x=>({negative:[x.negative.n.lower,x.negative.n.upper],positive:[x.positive.n.lower,x.positive.n.upper],asym:round(x.asym),margin:x.margin,parts:x.parts,minimumStrokeReserveLdu:x.reserve,strokeMismatchLdu:round(x.mismatch),lanes:x.lanes});
+ const bestByLane=Object.fromEntries(Object.keys(orders).map(label=>{const best=passing.filter(x=>x.lanes.includes(label)).sort((a,b)=>orders[label]({ ...a,neg:a.negative,pos:a.positive},{...b,neg:b.negative,pos:b.positive}))[0];return [label,best||null];}));
+ console.log('PAIR_FIRST_RESULT',JSON.stringify({passing:passing.length,sourceReject,finite:fin.size,failures:failure,best:Object.fromEntries(Object.entries(bestByLane).map(([k,v])=>[k,v?compact(v):null]))}));
+ return {policy,minimumResearchStrokeReserveLdu:1,counts,considered,portReject,removedReject,compatible:all.length,shortlist:shortlist.size,lanes,linkReject,sourceReject,finite:fin.size,failures:failure,passing:passing.length,passingRows:passing.map(compact),bestByLane};
+}
 const selected={};for(const side of ['negative','positive']){const other=side==='negative'?'positive':'negative';let arr=sideRows[side].map(n=>({...n,minAsym:minAsym(n,other)})).sort(rank),count=new Map();selected[side]=[];for(const n of arr){const k=JSON.stringify([n.lowerEye,n.upperEye]),c=count.get(k)||0;if(c>=4||(!count.has(k)&&count.size>=24))continue;count.set(k,c+1);selected[side].push(n);}console.log('SELECT',side,arr.length,selected[side].length,count.size);}
 const passed={},failures={};for(const side of ['negative','positive']){passed[side]=[];for(const n of selected[side]){const f=check(n);if(f.ok)passed[side].push({n,f});else failures[f.reason]=(failures[f.reason]||0)+1;}console.log('FINITE',side,passed[side].length, 'failures',JSON.stringify(failures));}
 let pairs=0,portReject=0,collisionReject=0,ok=[];for(const neg of passed.negative)for(const pos of passed.positive){pairs++;const negativeLinks=new Set(neg.f.links.filter(m=>poseMap.neutral.base.some(r=>r.id===m.host)).map(m=>m.host+':'+m.index)),positiveLinks=pos.f.links.filter(m=>poseMap.neutral.base.some(r=>r.id===m.host)).map(m=>m.host+':'+m.index);if(positiveLinks.some(k=>negativeLinks.has(k))){portReject++;continue;}let fail=null;for(const pose of A.poses){for(const a of neg.f.poses[pose].added){for(const b of pos.f.poses[pose].added){if(hit(a,b)){fail=pose+'/'+a.id+'/'+b.id;break;}}if(fail)break;}if(fail)break;}if(fail){collisionReject++;failures['pair/'+fail]=(failures['pair/'+fail]||0)+1;continue;}ok.push({negative:neg,positive:pos,asym:asym(neg.n,pos.n),margin:Math.min(neg.n.margin,pos.n.margin),parts:neg.n.added.length+pos.n.added.length});}
