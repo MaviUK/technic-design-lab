@@ -1,6 +1,12 @@
 # Technic Design Lab — v1.05 preview (native LDraw and LeoCAD interoperability)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
+## v2.36 — Comparable assembly-proof horizons
+
+Whole-vehicle engineering selection now promotes a near-visual candidate only when both replayed assembly studies reach the same ordered sequence of eligible proof stages and neither study exhausted an earlier or final search stage. Terminal aggregate counts from different motion rules no longer rank against each other; a complete later stage cannot mask an earlier budget-withheld stage. Every explicit continuation predecessor must match the preceding replayed stage, with the original fixed-wheel continuation allowed its existing implicit mechanical predecessor. Individual results still report their verified stage counts; the browser independently recomputes the shared-horizon decision and displays the ordered proof horizon. A mismatch retains the visual winner and explicitly withholds the comparison, rather than reducing the reported assembly residual by comparing unlike evidence.
+
+Original synthetic ranking controls exercise identical multi-stage improvements, different final and intermediate horizons, earlier exhausted stages on either candidate, an invalid or absent continuation predecessor, and tampered proof summaries. No new mechanical release, source identity, physical fit, instruction, global optimum or purchasing acceptance is claimed.
+
 ## v2.35 — Independent refinement of competing whole-body branches
 
 The additional geometrically diverse branch now runs the same bounded end-ladder, mapped end-panel and attachment-route refinement passes as the previously refined incumbent, starting from its own exact freshly screened neutral source geometry. Every trial is regenerated on the same stationary mechanical parent, rechecked across all fifteen existing frozen source configurations and evaluated against the unchanged nine fixed reference views. Failed trials retain the last admitted state, never the failed proposal. The branch is not compared with the previous refined incumbent until its own refinement chain is complete. At most one final branch enters the outer body portfolio, with its exact geometry and native nominal mates captured from the evaluated input, not reconstructed from summaries.
