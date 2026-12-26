@@ -1,0 +1,31 @@
+name: Exact v1.97 full site build diagnosis
+on:
+  push:
+    branches: [research/v197-full-build]
+permissions:
+  contents: read
+jobs:
+  full-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Run every existing Netlify build command independently
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import tomllib,subprocess
+          with open('netlify.toml','rb') as f: config=tomllib.load(f)
+          commands=config['build']['command'].split(' && ')
+          failed=[]
+          for command in commands:
+              print('EXEC '+command,flush=True)
+              r=subprocess.run(command,shell=True)
+              if r.returncode: failed.append((command,r.returncode))
+          print('FULL_BUILD_FAILURES '+str(failed),flush=True)
+          raise SystemExit(1 if failed else 0)
+          PY
