@@ -1,4 +1,4 @@
-name: Non-release interval ground envelope and rail rejection diagnostics
+name: Non-release co-designed direct moving mount and independent rail competition
 on: pull_request
 permissions:
   contents: read
@@ -15,5 +15,4 @@ jobs:
         run: |
           node car-compact-swing-input.test.cjs
           node car-compact-input-ground-packaging.test.cjs
-          node -e 'const A=require("./car-compact-swing-input"),a=A.assess({wheelDiameterMm:56,trackStuds:24},"side-local");for(const r of a.attempts.filter(x=>x.n===-40&&x.nr===-55))console.log("ATTEMPT "+JSON.stringify(r))'
-          node scripts/temporary-continuous-ground.cjs "$RUNNER_TEMP/sources"
+          node scripts/temporary-direct-moving.cjs "$RUNNER_TEMP/sources"
