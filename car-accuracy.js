@@ -47,7 +47,21 @@
    const gain=m=>m.cladding.reduce((n,v,i)=>n+v.cladSamples-baseline.cladding[i].cladSamples,0);
    let selected=0;
    for(let i=1;i<comparisons.length;i++)if(eligible(comparisons[i])&&(comparisons[i].meanOverlap>comparisons[selected].meanOverlap||(comparisons[i].meanOverlap===comparisons[selected].meanOverlap&&gain(comparisons[i])>gain(comparisons[selected]))))selected=i;
-   const out=designs[selected][1];out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,after:comparisons[selected],comparisons,selectionRule:'Compare whole projected overlap and cladding separately. Retain the incumbent unless mean overlap improves, overhead and all clad sample counts are maintained, and side overlap is maintained or drops no more than 2.5 percentage points with at least five points of additional cladding on both sides.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
+   const previous=comparisons[selected];
+   // A full panel-led alternative must improve on the actual v2.42
+   // incumbent, not merely beat the older, weaker starting candidate.
+   const panelLed=Upper.assemblePanelLed(layout);
+   if(panelLed){
+     const face=Ends.refine(panelLed,{maxParts:360});
+     let exterior=skin.refine(Shell.refine(face,{maxPanels:18}),cues);
+     exterior=skin.refineRelays(exterior,cues);
+     exterior=skin.refineExtensions(exterior,cues);
+     exterior=skin.refineHalfPins(exterior,cues);
+     const name='panel-led outer body',m={name,...metrics(exterior)};
+     comparisons.push(m);designs.push([name,exterior]);
+     if(eligible(m)&&m.meanOverlap>previous.meanOverlap&&m.sideOverlap>=previous.sideOverlap&&m.topOverlap>=previous.topOverlap&&m.cladding.every((v,i)=>v.samples===previous.cladding[i].samples&&v.cladSamples>=previous.cladding[i].cladSamples))selected=designs.length-1;
+   }
+   const out=designs[selected][1];out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
  }
  return Object.freeze({assemble,prepare,finish,assembleBodyFirst});
 });

@@ -237,12 +237,24 @@
    out.scope='Nominal fixed-wheel car with whichever original side and upper contour modules passed the bounded connection, silhouette and static reservation gates. '+(preferPanels?out.panelBodywork.scope:scope);
    return out;
  }
+ // A genuinely different assembly order: plan broad side panels and
+ // their support spines first, fill remaining sills, then build the
+ // bonnet / roof / boot. Keep the regular generated route untouched.
+ function assemblePanelLed(layout){
+   if(layout.mount?.status!=='nominal-mounted'||layout.placements.length>220)return null;
+   const led=Body.refinePanelLed(layout,{maxParts:220,maxGroups:5});
+   if(!led.panelLed.groups.length)return null;
+   const out=refine(Body.refine(led,{maxParts:235,bodyFirst:true}),{reserveSide:false,preferPanels:true,maxParts:360});
+   const side=led.panelLed.groups.flatMap(g=>g.ids),upper=out.upperBodywork.modules.flatMap(m=>m.panelIds||[]),ids=side.concat(upper),actual=out.placements.filter(p=>ids.includes(p.id)),area=p=>p.part==='64782'?55:p.part==='15458'?33:21;
+   out.panelBodywork={status:'nominal-panelled',panelIds:ids,count:ids.length,flatFaceAreaStuds:actual.reduce((n,p)=>n+area(p),0),sections:[{role:'doors and quarter panels',count:side.length},...out.upperBodywork.modules.map(m=>({role:m.role,count:m.panelIds?.length||0}))],sourceRelease:'LDraw official 2026-11',physicalFitCertified:false,staticOnly:true,scope:led.panelLed.scope+' Upper nominal panel envelopes are not exact moulds.'};
+   return out;
+ }
  function guides(layout){
    const w=layout.upperBodywork?.plan?.windscreen;
    if(!w)return [];
    const [x,y]=w.lower,[a,b]=w.upper,z=w.halfWidthStuds;
    return [{colour:[.46,.68,1],lines:[[[x,y,-z],[a,b,-z]],[[x,y,z],[a,b,z]],[[x,y,-z],[x,y,z]],[[a,b,-z],[a,b,z]]]}];
  }
- return Object.freeze({refine,assemble,regions,guides});
+ return Object.freeze({refine,assemble,assemblePanelLed,regions,guides});
 });
 
