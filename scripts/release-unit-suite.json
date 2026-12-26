@@ -19,6 +19,7 @@
     "car-shaped-skin.test.cjs",
     "car-arch-support.test.cjs",
     "car-wider-roof.test.cjs",
+    "car-wider-decks.test.cjs",
     "car-feature.test.cjs",
     "car-cabin-bodywork.test.cjs",
     "car-roof-skin.test.cjs",
