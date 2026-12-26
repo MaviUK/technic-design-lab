@@ -19,3 +19,29 @@ const geom=require('./scripts/compare-cad-geometry.cjs');assert.throws(()=>geom.
 const sample={faces:new Float32Array([0,-10,-100,0,-10,100,9,10,100,100,100,100])};
 const result=geom.compare([coupon[0]],new Map([['32525',sample]]));assert.equal(result.views.length,9);assert(result.views.every(v=>Number.isFinite(v.iouPercent)&&v.union>0));assert.equal(result.physicalFitCertified,false);
 console.log('PASS native LDraw source mapping, alias, 24 signed placements per part, exact neutral round trip, inventory, step gating, nine camera job plan, malformed input and executable-failure withholding.');
+// A source-screened fractional wheel position is an explicit research
+// opt-in, not a global relaxation of the native import seating grid.
+const wheelMarker='!TECHNIC_WHEEL_AXIAL_RESEARCH';
+for(const part of ['41896','41897','44772','2997'])for(const axis of dirs)for(const along of dirs)if(dot(axis,along)===0){
+ const position=[2,3,4].map((n,i)=>n+axis[i]*.125),raw={...p('fractional-wheel',part,position,axis,along),sourceAxialWheelResearch:true};
+ const native=B.exportModel([raw]),parsed=B.parseLdr(native.ldr),im=B.importModel(native.ldr);
+ assert(native.ldr.includes('0 '+wheelMarker+' '+raw.id));assert.equal(parsed.records[0].sourceAxialWheelResearch,true);assert.deepEqual(im.placements[0],raw);assert(B.verifyRoundTrip([raw]).unchanged);
+ assert.throws(()=>B.importModel(native.ldr.replace(/^0 !TECHNIC_WHEEL_AXIAL_RESEARCH .*\r?\n/gm,'')),/Invalid position/);
+}
+const exact={...p('research-rim','44772',[0,0,8.875]),sourceAxialWheelResearch:true},native=B.exportModel([exact]).ldr;
+for(const bad of [
+ native.replace('0 '+wheelMarker+' research-rim','0 '+wheelMarker+' other-rim'),
+ native.replace('0 !TECHNIC_ID research-rim\r\n',''),
+ native.replace('0 '+wheelMarker+' research-rim','0 '+wheelMarker+' research-rim\r\n0 '+wheelMarker+' research-rim'),
+ native.replace('0 '+wheelMarker+' research-rim','0 '+wheelMarker+' research-rim\r\n0 STEP'),
+ native.replace('44772.dat','32525.dat'),
+ native.replace(/^1 16 [^ ]+/m,'1 16 2.5')
+])assert.throws(()=>B.importModel(bad));
+assert.throws(()=>B.exportModel([{...p('beam','32525'),sourceAxialWheelResearch:true}]),/Unsupported axial wheel research marker/);
+assert.throws(()=>B.exportModel([{...exact,sourceAxialWheelResearch:false}]),/Unsupported axial wheel research marker/);
+const direct=require('./car-direct-rear-axle');
+for(const trackStuds of [17.75,21.25]){
+ const q=direct.assess({wheelDiameterMm:81.6,trackStuds}).alternatives[0],raw=q.raw,e=B.exportModel(raw);
+ assert(B.verifyRoundTrip(raw).unchanged);assert.equal(B.importModel(e.ldr).placements.filter(x=>x.sourceAxialWheelResearch===true).length,4);assert.equal(e.physicalFitCertified,false);
+}
+console.log('PASS exact signed fractional wheel research round trips, actual large-wheel direct-axle fixtures, strict unmarked import, malformed/foreign marker and transverse-grid rejection.');

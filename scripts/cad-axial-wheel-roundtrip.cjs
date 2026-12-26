@@ -1,0 +1,15 @@
+// Public original large-wheel coupon: exercise the actual interchange LDR
+// including explicit axial-research comments, not a separately regenerated
+// diagnostic. Independent renderer output is geometry evidence only.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{spawnSync}=require('node:child_process'),B=require('../cad-bridge'),D=require('../car-direct-rear-axle'),F=require('./cad-direct-axle-hard-stops.cjs'),G=require('./cad-differential-source.cjs'),Worker=require('./leocad-check.cjs');
+const marker='0 !TECHNIC_WHEEL_AXIAL_RESEARCH ';
+function command(bin,args){const p=spawnSync(bin,args,{encoding:'utf8',timeout:180000,maxBuffer:8*1024*1024});if(p.error||p.status!==0)throw Error((p.error?.message||p.stderr||p.stdout||'command failed').slice(0,1200));return p.stdout;}
+function run(folder,out,{render=true}={}){
+ const q=D.assess({wheelDiameterMm:81.6,trackStuds:17.75}).alternatives[0],raw=q.raw.filter(r=>r.sourceAxialWheelResearch===true),mesh=F.meshLoader(folder),e=B.exportModel(raw),rt=B.verifyRoundTrip(raw),positions=raw.map(r=>r.position);
+ assert.equal(raw.length,4);assert(positions.every(p=>Math.abs(p[2])===8.875));assert(rt.unchanged&&rt.sameMates&&rt.sameIssues);assert.equal(e.ldr.split(/\r?\n/).filter(l=>l.startsWith(marker)).length,4);assert.equal(B.importModel(e.ldr).placements.filter(r=>r.sourceAxialWheelResearch===true).length,4);
+ const expected=e.records.map(r=>{const b=G.bounds(G.triangles(mesh(r),r));return {id:r.id,modelId:r.modelId,box:[b.min[0],b.min[2],-b.max[1],b.max[0],b.max[2],-b.min[1]]};});
+ fs.mkdirSync(out,{recursive:true});const file=path.join(out,'original-coupon.json');fs.writeFileSync(file,JSON.stringify({placements:raw}));const binary=process.env.LEOCAD_BIN||'leocad',lib=process.env.LEOCAD_LIB;const report=Worker.run(file,out,{execute:render,binary,libpath:lib});assert.equal(fs.readFileSync(path.join(out,'model.ldr'),'utf8'),e.ldr);assert.equal(report.jobs.filter(j=>j.id!=='inventory').length,9);fs.writeFileSync(path.join(out,'expected-geometry.json'),JSON.stringify(expected));
+ if(render){assert(lib&&/\b26\.09\b/.test(report.version));command(binary,[path.resolve(out,'model.ldr'),'--libpath',lib,'--export-wavefront',path.resolve(out,'model.obj')]);report.diagnosticEvidence=JSON.parse(command(process.env.CAD_PYTHON||'python3',[path.join(__dirname,'verify-cad-artifacts.py'),out]));assert.equal(report.diagnosticEvidence.geometry.matchedPieces,4);assert(report.csvComparison.matches);report.status='external-axial-wheel-interchange-nine-view-geometry-verified';fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));}
+ console.log('AXIAL_WHEEL_INTERCHANGE '+JSON.stringify({records:raw.length,roundTrip:rt.unchanged,markerCount:4,independentCADImages:render?9:0,physicalFitCertified:false,status:report.status}));return report;
+}
+if(require.main===module){const [folder,out,mode]=process.argv.slice(2);assert(folder&&out);run(folder,out,{render:mode!=='--no-render'});}module.exports={run};
