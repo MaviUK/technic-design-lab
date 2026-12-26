@@ -20,11 +20,13 @@
  const matrixOk=m=>m.length===9&&m.every(Number.isFinite)&&near(mm(tr(m),m),I,1e-5)&&Math.abs(dot(m.slice(0,3),cross(m.slice(3,6),m.slice(6,9)))-1)<1e-5;
  const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9_.:-]{1,100}$/.test(id);
  const partName=id=>typeof id==='string'&&/^[a-z0-9_-]+$/.test(id);
+ const axialWheelParts=new Set(['41896','41897','44772','2997']),axialWheelModels=new Set([...axialWheelParts].map(id=>N.parts[id].modelId)),wheelMarker='!TECHNIC_WHEEL_AXIAL_RESEARCH';
  const colour=p=>p.colour_key===undefined||p.colour_key==='unspecified'||p.colour_key===null?'16':null;
  function toRecord(p){
    if(!validId(p?.id))throw Error('Invalid placement ID.');
    const def=P.byId[p.part],native=N.parts[p.part];
    if(!def||!native)throw Error('No source-checked native origin for '+p.part+'.');
+   if(p.sourceAxialWheelResearch!==undefined&&(p.sourceAxialWheelResearch!==true||!axialWheelParts.has(p.part)))throw Error('Unsupported axial wheel research marker.');
    if(p.shockSpanStuds!==undefined&&Math.abs(p.shockSpanStuds-def.eyeSpan)>EPS)throw Error('Compressed shock geometry cannot be exported as an uncompressed library part.');
    const c=colour(p);if(c===null)throw Error('Catalogue colour '+p.colour_key+' lacks an explicit LDraw colour mapping.');
    const a=C.place(p),B=basis(a.along,cross(a.axis,a.along),a.axis),R=mm(mm(F,B),native.matrix),t=mul(F,add(scale(a.position,20),mul(B,native.offset)));
@@ -47,27 +49,30 @@
    }
    // Do not invent a building order. STEP markers are only emitted for an explicit complete order.
    const header=['0 Technic Design Lab - original neutral CAD interchange','0 Name: technic-design.ldr','0 Author: Technic Design Lab','0 '+scope,'0 LDraw library release '+N.release+'; geometry not embedded.','0 '+(steps?'Explicit supplied step groups; assembly order not certified.':'Single unsequenced assembly; not building instructions.')];
-   const lines=groups.flatMap((g,i)=>[...(i?['0 STEP']:[]),...g.flatMap(r=>['0 !TECHNIC_ID '+r.id,'1 '+[r.colour,...r.position,...r.matrix,r.modelId+'.dat'].join(' ')])]);
+   const researchIds=new Set(raw.filter(p=>p.sourceAxialWheelResearch===true).map(p=>p.id));
+   const lines=groups.flatMap((g,i)=>[...(i?['0 STEP']:[]),...g.flatMap(r=>['0 !TECHNIC_ID '+r.id,...(researchIds.has(r.id)?['0 '+wheelMarker+' '+r.id]:[]),'1 '+[r.colour,...r.position,...r.matrix,r.modelId+'.dat'].join(' ')])]);
    return {...a,ldr:header.concat(lines).join('\r\n')+'\r\n',stepCount:groups.length,explicitSteps:steps!==undefined};
  }
  // Strict, flat LDR reader for neutral assembly interchange; no arbitrary
  // geometry, submodels, reflections, colour meta, or external file access.
  function parseLdr(text){
    if(typeof text!=='string'||text.length>4e6)throw Error('Invalid or oversized LDraw file.');
-   const records=[];let id=null,step=1;const ids=new Set();
+   const records=[];let id=null,step=1,wheelResearch=false;const ids=new Set();
    for(const raw of text.split(/\r?\n/)){
      const l=raw.trim();if(!l)continue;const t=l.split(/\s+/);
      if(t[0]==='0'){
        if(t[1]==='STEP'){if(id!==null)throw Error('Unpaired placement marker.');step++;}
        else if(t[1]==='!TECHNIC_ID'){if(t.length!==3||!validId(t[2])||id!==null||ids.has(t[2]))throw Error('Invalid or duplicate placement marker.');id=t[2];}
+       else if(t[1]===wheelMarker){if(t.length!==3||id===null||t[2]!==id||wheelResearch)throw Error('Invalid or unpaired axial wheel research marker.');wheelResearch=true;}
        else if(['FILE','NOFILE','!COLOUR','BFC','ROTSTEP'].includes(t[1]))throw Error('Unsupported LDraw meta: '+t[1]);
        continue;
      }
      if(t[0]!=='1'||t.length!==15||!/^\d+$/.test(t[1])||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(t[2])||!t.slice(2,14).every(x=>/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(x)))throw Error('Unsupported LDraw record.');
      const n=t.slice(2,14).map(Number),modelId=t[14].toLowerCase().replace(/\.dat$/,'');
      if(!partName(modelId)||!t[14].toLowerCase().endsWith('.dat')||!n.every(Number.isFinite)||n.slice(0,3).some(x=>Math.abs(x)>2e5)||!matrixOk(n.slice(3)))throw Error('Invalid native part transform.');
+     if(wheelResearch&&!axialWheelModels.has(modelId))throw Error('Axial wheel research marker requires a source-mapped rim or tyre.');
      if(id!==null)ids.add(id);
-     records.push({id,modelId,colour:t[1],position:n.slice(0,3),matrix:n.slice(3),step});id=null;
+     records.push({id,modelId,colour:t[1],position:n.slice(0,3),matrix:n.slice(3),step,...(wheelResearch?{sourceAxialWheelResearch:true}:{})});id=null;wheelResearch=false;
      if(records.length>MAX)throw Error('Too many placements.');
    }
    if(id!==null||!records.length)throw Error('Incomplete LDraw assembly.');
@@ -81,7 +86,7 @@
      const entry=byNative.get(r.modelId);if(!entry)throw Error('Unknown native model '+r.modelId+'.');if(r.colour!=='16')throw Error('Imported colour requires explicit catalogue mapping.');
      const [part,native]=entry,B=mm(mm(F,r.matrix),tr(native.matrix));
      const pos=scale(sub(mul(F,r.position),mul(B,native.offset)),1/20).map(round);
-     const p={id:r.id??'cad-import-'+(i+1),part,position:pos,along:[B[0],B[3],B[6]].map(round),axis:[B[2],B[5],B[8]].map(round),colour_key:'unspecified'};
+     const p={id:r.id??'cad-import-'+(i+1),part,position:pos,along:[B[0],B[3],B[6]].map(round),axis:[B[2],B[5],B[8]].map(round),colour_key:'unspecified',...(r.sourceAxialWheelResearch===true?{sourceAxialWheelResearch:true}:{})};
      if(P.byId[part].kind==='shock'&&p.along.some(n=>![-1,0,1].includes(n)))p.shockSpanStuds=P.byId[part].eyeSpan;
      C.place(p);return p;
    });if(new Set(placements.map(p=>p.id)).size!==placements.length)throw Error('Duplicate imported placement ID.');
@@ -89,7 +94,8 @@
  }
  function verifyRoundTrip(raw){
    const ex=exportModel(raw),im=importModel(ex.ldr),again=exportModel(im.placements);
-   const unchanged=ex.records.length===again.records.length&&ex.records.every((r,i)=>r.id===again.records[i].id&&r.modelId===again.records[i].modelId&&r.colour===again.records[i].colour&&near(r.position,again.records[i].position)&&near(r.matrix,again.records[i].matrix));
+   const sameAxialWheelResearch=raw.length===im.placements.length&&raw.every((p,i)=>p.sourceAxialWheelResearch===im.placements[i].sourceAxialWheelResearch);
+   const unchanged=sameAxialWheelResearch&&ex.records.length===again.records.length&&ex.records.every((r,i)=>r.id===again.records[i].id&&r.modelId===again.records[i].modelId&&r.colour===again.records[i].colour&&near(r.position,again.records[i].position)&&near(r.matrix,again.records[i].matrix));
    const before=C.validateAssembly(raw),after=C.validateAssembly(im.placements),sameMates=JSON.stringify(before.mates)===JSON.stringify(after.mates),sameIssues=JSON.stringify(before.issues)===JSON.stringify(after.issues);
    return {unchanged:unchanged&&sameMates&&sameIssues,sameMates,sameIssues,parts:ex.total,inventory:ex.inventory,physicalFitCertified:false};
  }

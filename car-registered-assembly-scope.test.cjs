@@ -19,5 +19,13 @@ await S.attach(whole);assert(!Object.hasOwn(a.diagnostic,'nominalAccessInput')&&
 const missingAssets={preferredIndex:0,diagnostic:make()};await S.attach(missingAssets,()=>{},new Map());assert.equal(missingAssets.nominalAssembly.nominalRemovedParts,41);assert.equal(missingAssets.nominalAssembly.sourceExtraction.status,'withheld');assert.equal(missingAssets.nominalAssembly.sourcePeel.status,'withheld');assert.equal(missingAssets.nominalAssembly.pinMateReview.status,'withheld');assert(!missingAssets.nominalAssembly.sourcePeel.physicalFitCertified);assert(!missingAssets.nominalAssembly.sourceExtraction.sourceAssemblyAccepted&&!Object.hasOwn(missingAssets.diagnostic,'nominalAccessInput'));
 const invalid={preferredIndex:0,diagnostic:{...d,nominalAccessInput:null}};await S.attach(invalid);assert.equal(invalid.nominalAssembly.nominalStatus,'withheld');assert(!Object.hasOwn(invalid.diagnostic,'nominalAccessInput'));assert.equal(invalid.diagnostic.ldr,d.ldr);
 const noSelection={preferred:null,body:[{frontIndex:0,report:{preferredIndex:0,diagnostic:make()}}]};await S.attach(noSelection);assert(!Object.hasOwn(noSelection.body[0].report.diagnostic,'nominalAccessInput'));assert(!noSelection.body[0].report.nominalAssembly);
+// Fractional axial wheel research must survive the strict CAD chapter
+// round trip; source diagnostics must not acquire nominal opt-in markers.
+for(const trackStuds of [17.75,21.25]){
+ const large=D.assess({wheelDiameterMm:81.6,trackStuds}).alternatives[0],d=make(large.records,large.raw),r=await S.review(d);
+ assert.equal(r.nominalStatus,'conditional-nominal-rigid-sequence-found');assert.equal(r.nominalRemovedParts,51);assert.equal(r.nominalResidualParts,0);assert.equal(r.relation.sourceRecords,58);assert.equal(r.unresolvedSourceIds.length,12);assert(!r.relation.completeSourceCorrespondence);
+ assert(Object.keys(S.flags).every(k=>r[k]===false));
+ const marked={...d,ldr:d.ldr.replace('0 !TECHNIC_DIAGNOSTIC_ID left-wheel-rim','0 !TECHNIC_DIAGNOSTIC_ID left-wheel-rim\n0 !TECHNIC_WHEEL_AXIAL_RESEARCH left-wheel-rim')};await assert.rejects(S.review(marked),/source count changed/);
+}
 console.log('PASS restricted nominal path replay, exact 41 nominal / 48 source axle reconciliation, 12 unresolved source records, rejection and selected-only worker sanitisation; no assembly instructions or physical acceptance.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
