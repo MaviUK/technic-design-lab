@@ -807,6 +807,41 @@
         ]
       }
     },
+    "32065": {
+      "modelId": "32065",
+      "matrix": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        60,
+        0,
+        0
+      ],
+      "anchor": "native centred Z length; seven round holes at -60…60; local first end at zero",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=32065.dat",
+      "sourceRootSha256": "0ee828ed2854fb8c4956d0fb330005e3dcf5644916ce43a4b8bd991137fc4e8d",
+      "sourceBundleSha256": "db73d59f28fa43cfde790d36492d388d3218e5418da304307e3f0e0c82dc6da2",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          18,
+          10,
+          138
+        ]
+      }
+    },
     "23948": {
       "modelId": "23948",
       "matrix": [
