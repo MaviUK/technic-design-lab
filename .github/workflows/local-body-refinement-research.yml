@@ -1,0 +1,22 @@
+name: Local source body refinement research
+on:
+  push:
+    branches: ['research/local-body-refinement']
+permissions:
+  contents: read
+jobs:
+  refinement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [0,1,2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reproduce independently checked complete body refinements
+        run: |
+          node car-registered-body-local-optimiser.test.cjs
+          node scripts/cad-registered-body-local-optimisation-parity.cjs "${{ matrix.fixture }}"
