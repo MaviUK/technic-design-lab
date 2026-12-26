@@ -84,6 +84,7 @@ jobs:
           node scripts/cad-axial-wheel-roundtrip.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/axial-wheel-interchange"
           node car-source-differential-output-release.test.cjs
           node scripts/cad-differential-output-release.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/differential-output-release"
+          node scripts/cad-differential-output-peel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/differential-output-peel"
           node scripts/cad-pin-aware-peel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/pin-aware-peel"
           node scripts/cad-pin-release.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/pin-release.json"
           node scripts/cad-source-peel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/source-peel.json"
