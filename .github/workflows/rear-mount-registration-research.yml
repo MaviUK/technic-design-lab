@@ -1,0 +1,30 @@
+name: Re-registered chassis mount finite source research
+on:
+  push:
+    branches: [research/axle-frame-registration]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        candidate: [0,1,2]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify registered nominal source graph
+        if: matrix.candidate == 0
+        run: node car-rear-mount-registration.test.cjs
+      - name: Recover pinned library
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-mount-registration-source.json --output "$RUNNER_TEMP/source"
+      - name: Independent finite full source verification
+        run: node scripts/cad-rear-mount-registration-source.cjs "$RUNNER_TEMP/source" "${{ matrix.candidate }}" "$RUNNER_TEMP/mount"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rear-mount-source-${{ matrix.candidate }}
+          path: ${{ runner.temp }}/mount/
