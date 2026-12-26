@@ -29,4 +29,18 @@ const noGain=compare(study(sharedBase),study([['mechanical',16],['wheel-group',1
 for(const mutate of [r=>r.assemblyComparison.candidates[1].evidence.proofHorizon.pop(),r=>r.assemblyComparison.candidates[1].evidence.proofHorizon[0].replayedRecords++,r=>r.assemblyComparison.candidates[1].evidence.proofHorizon[0].searchLimited=true,r=>r.assemblyComparison.candidates[1].evidence.stage='wheel-group',r=>r.assemblyComparison.physicalFitCertified=true]){
  const r=structuredClone(both);mutate(r);assert(!Rank.verify(r));
 }
-console.log('PASS comparable complete proof horizons, different terminal and intermediate stages, both earlier budgets, final budget, predecessor and count integrity, same-stage promotion and browser replay tamper rejection.');
+// Equal aggregate counts cannot conceal an identity regression. A newly
+// changed nominal source record is not equivalent to an already changed one.
+const switched=study(sharedAlt);switched.relation.sourceTransformOrColourChangedIds[0]='phase-9';switched.relation.sourceTransformOrColourChangedIds.sort();switched.unresolvedSourceIds=[...switched.relation.sourceOnlyIds,...switched.relation.sourceTransformOrColourChangedIds].sort();
+const identityRegression=compare(study(sharedBase),switched);assert.equal(identityRegression.assemblyComparison.status,'visual-preferred-retained');assert.match(identityRegression.assemblyComparison.reason,/introduces an unresolved source identity/);assert.equal(identityRegression.preferred.registrationIndex,0);
+assert.equal(identityRegression.assemblyComparison.candidates[1].evidence.unresolvedRecords,identityRegression.assemblyComparison.candidates[0].evidence.unresolvedRecords);
+assert(identityRegression.assemblyComparison.candidates[1].evidence.unresolvedSourceIds.includes('phase-9'));
+// Even with the same initial identity set and equal residual identity count,
+// do not trade an extracted identity for a different trapped identity.
+const trapped=study(sharedAlt);for(const key of ['mechanicalPeel','wheelGroupPeel','structuralGroupPeel'])trapped[key].residualUnresolvedIds=[...sourceOnlyIds.slice(0,6),'phase-0'];
+const coreRegression=compare(study(sharedBase),trapped);assert.equal(coreRegression.assemblyComparison.status,'visual-preferred-retained');assert.equal(coreRegression.preferred.registrationIndex,0);assert.match(coreRegression.assemblyComparison.reason,/leaves one unextracted/);
+// A strict subset is a meaningful improvement and remains eligible.
+const improved=study(sharedAlt);improved.relation.sourceTransformOrColourChangedIds.pop();improved.relation.exactCorrespondingRecords++;improved.unresolvedSourceIds.pop();for(const key of ['mechanicalPeel','wheelGroupPeel','structuralGroupPeel']){improved[key].unresolvedRecords--;improved[key].removedUnresolvedRecords--;}
+const subsetGain=compare(study(sharedBase),improved);assert.equal(subsetGain.assemblyComparison.status,'engineering-preferred-selected');assert.equal(subsetGain.preferred.registrationIndex,1);
+for(const key of ['unresolvedSourceIds','residualUnresolvedIds']){const r=structuredClone(both);r.assemblyComparison.candidates[1].evidence[key][0]='tampered';assert(!Rank.verify(r));}
+console.log('PASS comparable complete proof horizons, different terminal and intermediate stages, both earlier budgets, final budget, predecessor and count integrity, same-stage promotion, identity-set regressions, strict-subset improvement and browser replay tamper rejection.');
