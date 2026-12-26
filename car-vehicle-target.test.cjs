@@ -55,3 +55,26 @@ assert.throws(()=>V.evaluate(t,{...layout,dimensions:{...layout.dimensions,lengt
 assert.throws(()=>V.evaluate(t,{...layout,placements:[{...layout.placements[0],position:[9000,9000,9000]}]}),/bounded 3D grid/);
 assert.throws(()=>V.reconstruct({...layout,dimensions:{lengthStuds:100,overallWidthStuds:52,heightStuds:100},target:{stations:Array.from({length:101},(_,x)=>({x,top:100,bottom:0,planWidth:52}))}}),/bounded 3D grid/);
 console.log('PASS shared orthographic vehicle hull, symmetric row/column constraints, projection closure, provisional depth, second-end disagreement, deterministic sections, candidate outliers, ground alignment, body-type variation, guide geometry and bounds; no physical certification.');
+// Registration is not a reconstructed hull refinement. Sub-voxel shift may
+// erase entire thin search sections and >15% of working cells while leaving
+// original evidence and actual geometry untouched.
+const thin=V.reconstruct(fixture(),{primaryEnd:end}),g=thin.grid,prior=new Uint8Array(g.cells.length),[nx,ny,nz]=g.n;
+for(let x=0;x<nx;x++)for(let y=0;y<(x<nx/2?1:2);y++)for(let z=0;z<nz;z++)prior[(x*ny+y)*nz+z]=1;
+const target={...thin,grid:{...g,cells:prior},occupied:prior.reduce((a,b)=>a+b,0)};
+for(const dy of [-.1,.1]){
+  const proxy=V.registeredSearchProxy(target,dy);
+  assert(proxy.summary.designSearchOnly&&proxy.summary.verticalRegistrationStuds===dy&&!proxy.physicalFitCertified);
+  assert.equal(proxy.occupied,target.occupied/3);
+  assert.equal(proxy.sections.filter(s=>!s.samples).length,nx/2);
+  assert.throws(()=>V.restrict(target,proxy.grid.cells),/retention budget/);
+  for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)for(let z=0;z<nz;z++){
+    const i=(x*ny+y)*nz+z;if(!proxy.grid.cells[i])continue;
+    assert(prior[i]&&y+(dy>0?1:-1)>=0&&y+(dy>0?1:-1)<ny&&prior[i+(dy>0?nz:-nz)]);
+  }
+  assert.deepEqual(target.grid.cells,prior);
+  assert(!target.summary.designSearchOnly);
+  assert.throws(()=>V.registeredSearchProxy(proxy,dy),/Exact bounded/);
+}
+assert.equal(V.registeredSearchProxy(target,0),target);
+assert.throws(()=>V.registeredSearchProxy(target,.26),/Exact bounded/);
+console.log('PASS fractional search-only registration permits conservative thin-region loss without weakening strict hull refinement or mutating the original target.');
