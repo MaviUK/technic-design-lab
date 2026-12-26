@@ -142,6 +142,8 @@ jobs:
           node car-registered-front-steering-review.test.cjs
           node car-registered-body-research.test.cjs
           node car-registered-body-review.test.cjs
+          node car-body-clash-memory.test.cjs
+          node car-registered-body-clash-review.test.cjs
           node car-compact-swing-input.test.cjs
           node car-compact-input-ground-packaging.test.cjs
           node car-compact-input-route-arbitration.test.cjs
