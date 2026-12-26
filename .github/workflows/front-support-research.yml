@@ -86,6 +86,7 @@ jobs:
           node scripts/cad-differential-output-release.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/differential-output-release"
           node scripts/cad-differential-output-peel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/differential-output-peel"
           node scripts/cad-structural-group-peel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/structural-group-peel"
+          node scripts/cad-steering-link-peel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/steering-link-peel"
           node scripts/cad-pin-aware-peel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/pin-aware-peel"
           node scripts/cad-pin-release.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/pin-release.json"
           node scripts/cad-source-peel.cjs "$RUNNER_TEMP/mount-source" "$RUNNER_TEMP/cad-evidence/source-peel.json"
