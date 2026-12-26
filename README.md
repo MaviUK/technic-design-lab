@@ -1,6 +1,22 @@
 # Technic Design Lab — v1.05 preview (native LDraw and LeoCAD interoperability)
 An independent experimental design engine for custom mechanical brick builds, with an eventual goal of producing original photo-to-Technic models.
 
+## v2.38 — Residual source obstruction targets
+
+After the final independently replayed restricted source stage, the selected vehicle's exact retained source inventory now receives a separate bounded strict contact investigation. Each retained record stays at its neutral transform while all six cardinal single-record directions are probed, without changing or extending the verified removal sequence. Each direction stores a compact witness index for the first observed contact, no observed contact, or budget withholding. The first observed witness is not necessarily the nearest or only obstruction. The investigation has its own 250,000 triangle-pair, 150,000 sweep-query and 1,500 pair-audit budgets, and never changes candidate ranking.
+
+The browser validates the terminal stage, exact selected neutral source IDs and LDraw model mappings, unresolved identities, per-direction indices and recomputed totals, then displays the most recurrent observed obstruction targets by affected retained records. Original synthetic contact controls test coincident records, an empty inventory, withheld paths, exact replayed residual scope and forged identities/counts, including a connected original nominal coupon with deliberately coincident synthetic source-only records. These are digital diagnostic witnesses, not proof of impossible access, new insertion paths, mechanical operation, physical assembly, instructions or purchase inventory.
+
+## v2.37 — Preserve unresolved source identities
+
+Whole-vehicle candidate selection now requires that the near-visual alternative introduce no new unresolved source identities and no previously extracted unresolved identity in its residual core. Aggregate count improvements cannot hide an identity regression. The browser recomputes the comparison and shows the residual unresolved identities for inspection. Regression controls cover swapped unresolved and residual identities, a genuine strict-subset improvement and tampered evidence. No new source or physical assembly acceptance.
+
+## v2.36 — Comparable assembly-proof horizons
+
+Whole-vehicle engineering selection now promotes a near-visual candidate only when both replayed assembly studies reach the same ordered sequence of eligible proof stages and neither study exhausted an earlier or final search stage. Terminal aggregate counts from different motion rules no longer rank against each other; a complete later stage cannot mask an earlier budget-withheld stage. Every explicit continuation predecessor must match the preceding replayed stage, with the original fixed-wheel continuation allowed its existing implicit mechanical predecessor. Individual results still report their verified stage counts; the browser independently recomputes the shared-horizon decision and displays the ordered proof horizon. A mismatch retains the visual winner and explicitly withholds the comparison, rather than reducing the reported assembly residual by comparing unlike evidence.
+
+Original synthetic ranking controls exercise identical multi-stage improvements, different final and intermediate horizons, earlier exhausted stages on either candidate, an invalid or absent continuation predecessor, and tampered proof summaries. No new mechanical release, source identity, physical fit, instruction, global optimum or purchasing acceptance is claimed.
+
 ## v2.35 — Independent refinement of competing whole-body branches
 
 The additional geometrically diverse branch now runs the same bounded end-ladder, mapped end-panel and attachment-route refinement passes as the previously refined incumbent, starting from its own exact freshly screened neutral source geometry. Every trial is regenerated on the same stationary mechanical parent, rechecked across all fifteen existing frozen source configurations and evaluated against the unchanged nine fixed reference views. Failed trials retain the last admitted state, never the failed proposal. The branch is not compared with the previous refined incumbent until its own refinement chain is complete. At most one final branch enters the outer body portfolio, with its exact geometry and native nominal mates captured from the evaluated input, not reconstructed from summaries.
