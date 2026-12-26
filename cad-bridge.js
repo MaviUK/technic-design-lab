@@ -34,12 +34,12 @@
  function inventory(records){const counts=new Map();for(const r of records){const k=r.modelId+'|'+r.colour;counts.set(k,(counts.get(k)||0)+1);}return [...counts].sort(([a],[b])=>a.localeCompare(b)).map(([k,quantity])=>{const [modelId,colour]=k.split('|');return {modelId,colour,quantity};});}
  function audit(raw){
    if(!Array.isArray(raw)||!raw.length||raw.length>MAX)throw Error('Select 1–'+MAX+' actual placements.');
-   const ids=new Set(),records=[],issues=[];
+   const ids=new Set(),records=[],issues=[],researchOnly=raw.some(p=>P.byId[String(p?.part)]?.geometryStatus==='research');
    for(const p of raw){if(ids.has(p?.id))throw Error('Duplicate placement ID.');ids.add(p?.id);try{records.push(toRecord(p));}catch(e){issues.push({id:p?.id,part:p?.part,reason:e.message});}}
-   return {schema:'technic-cad-bridge-v1',release:N.release,total:raw.length,transferable:records.length,complete:!issues.length,issues,records,inventory:inventory(records),physicalFitCertified:false,scope};
+   return {schema:'technic-cad-bridge-v1',release:N.release,total:raw.length,transferable:records.length,complete:!issues.length,issues,records,inventory:inventory(records),...(researchOnly?{researchOnly:true,diagnosticCountsOnly:true,ordinaryInterchangeAccepted:false}:{}),physicalFitCertified:false,scope};
  }
  function exportModel(raw,{steps}={}){
-   const a=audit(raw);if(!a.complete)throw Error('CAD export withheld: '+a.transferable+'/'+a.total+' placements mapped. '+[...new Set(a.issues.map(x=>x.reason))].slice(0,6).join(' '));
+   const a=audit(raw);if(a.researchOnly)throw Error('Research-only source records cannot use ordinary CAD interchange or steps.');if(!a.complete)throw Error('CAD export withheld: '+a.transferable+'/'+a.total+' placements mapped. '+[...new Set(a.issues.map(x=>x.reason))].slice(0,6).join(' '));
    let groups=[a.records];if(steps!==undefined){
      if(!Array.isArray(steps)||steps.some(g=>!Array.isArray(g)||!g.length))throw Error('Use non-empty explicit step groups.');
      const all=steps.flat();if(all.length!==raw.length||new Set(all).size!==all.length)throw Error('Steps must contain each placement exactly once.');
