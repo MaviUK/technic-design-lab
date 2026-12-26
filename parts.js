@@ -202,6 +202,10 @@
     {id:'11478',kind:'connector',name:'5L half-thick liftarm with cross ends',ports:Array.from({length:5},(_,i)=>({center:[i,0,0],axis:[0,0,1],type:i===0||i===4?'cross':'round',depth:.5})),thinArm:true,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/461',referenceRelease:'2013-01'},
     // LDraw 32065, Steve Bliss, CC BY 4.0: true 7L half-thick all-round beam; pinned source through-ray observations.
     {id:'32065',kind:'connector',name:'7L half-thick liftarm with seven round holes',ports:Array.from({length:7},(_,i)=>({center:[i,0,0],axis:[0,0,1],type:'round',depth:.5})),thinArm:true,roundedThinEnds:true,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch=32065.dat',referenceRelease:'2009-01'},
+    // Official 26287 3L axle joiner: two blind 20 LDU source cross cavities.
+    // Full nominal seating is the default. Research-only partial seats are
+    // separately flagged and never count as a normal valid assembly.
+    {id:'26287',kind:'connector',name:'3L axle joiner with two blind cross sockets',ports:[-1,1].map(direction=>({center:[0,0,direction],axis:[0,0,1],type:'cross',depth:1,sourceBlindMouth:direction})),sourceBlindKeySeats:true,bodyBoxes:[{center:[0,0,0],half:[.45,.45,.5]}],geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch=26287.dat',referenceRelease:'2026-11'},
     // Official LDraw 41677 (Orion Pobursky, CC BY 4.0): two actual half-thick cross bores, 20 LDU pitch.
     {id:'41677',kind:'connector',name:'2L half-thick liftarm with two cross holes',ports:[0,1].map(i=>({center:[i,0,0],axis:[0,0,1],type:'cross',depth:.5})),thinArm:true,roundedThinEnds:true,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch=41677.dat',referenceRelease:'2009-01'},
     // LDraw 6632 (Guy Vivan, CC BY 4.0): 3L thin liftarm, axle ends and round middle; 9 LDU rounded end radius.

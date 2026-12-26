@@ -72,6 +72,7 @@
   // Only the source-checked 73129/76537 telescoping shock study
   // may specify a variable neutral bore spacing and a planar angle.
   // All other part coordinates and legacy uncompressed shocks are unchanged.
+  if(raw.sourceBlindKeyResearch!==undefined&&(def.id!=='26287'||raw.sourceBlindKeyResearch!==true))throw Error('Unsupported partial blind-key research request');
   const variable=raw.shockSpanStuds!==undefined;
   if(variable&&(!['73129','76537'].includes(def.id)||!Number.isFinite(raw.shockSpanStuds)||raw.shockSpanStuds<4.5-EPS||raw.shockSpanStuds>5.5+EPS))throw Error('Unsupported nominal shock eye span');
   const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud transverse and axial grids for bushes, axles and source gears)',variable?thinPosition:def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:def.kind==='axle'?axlePosition:(def.kind==='stopped-axle'||def.id==='32270')?fineGearPosition:def.id==='4019'?spurPosition:def.thinArm?thinPosition:['wheel','tyre'].includes(def.kind)?wheelPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
@@ -121,7 +122,8 @@
     }
   }else if(def.kind==='frame'||def.kind==='connector'){
     for(const p of def.ports){
-      if(def.roundedThinEnds&&p.type==='cross'){
+      if(def.sourceBlindKeySeats){port(p.center,p.axis,p.type,p.depth,[.45,.45,.5]);if(raw.sourceBlindKeyResearch===true)out.ports.at(-1).sourceBlindMouth=p.sourceBlindMouth;}
+      else if(def.roundedThinEnds&&p.type==='cross'){
         // The rounded outside end and inward rectangular bridge together
         // conservatively cover the 9 LDU-radius capsule outline. Both
         // reference one physical port, so they cannot produce two mates.
@@ -207,7 +209,17 @@
    if(!sameAxis(r.axis,port.axis))return null;
    const j=axisIndex(r.axis);
    if(r.center.some((v,i)=>i!==j&&!near(v,port.center[i])))return null;
-   if(Math.abs(port.center[j]-r.center[j])+port.depth/2>r.length/2+EPS)return null;
+   if(Math.abs(port.center[j]-r.center[j])+port.depth/2>r.length/2+EPS){
+     // Source-checked blind two-ended coupler: partial keyed contact requires
+     // explicitly requested research mode, correct mouth and one complete
+     // half-stud nominal contact region. This mode is withheld from normal
+     // validation below; independent actual source key intervals are required.
+     if(r.kind==='axle'&&port.type==='cross'&&[-1,1].includes(port.sourceBlindMouth)){
+       const d=dot(delta(r.center,port.center),port.axis)*port.sourceBlindMouth,a=d-r.length/2,b=d+r.length/2;
+       if(a> -port.depth/2+EPS&&a<=EPS&&b>=port.depth/2-EPS)return 'partial-keyed-research';
+     }
+     return null;
+   }
    if(r.kind==='stud-pin')return port.type==='round'&&near(port.depth,1)&&near(port.center[j],r.center[j])?'stud-pin-joint':null;
    if(r.kind==='pin'){
      if(port.type!=='round'||!near(port.depth,1))return null;
@@ -270,7 +282,9 @@
   const components=[],seen=new Set();
   for(const id of ids){if(seen.has(id))continue;const component=[],q=[id];seen.add(id);while(q.length){const cur=q.pop();component.push(cur);for(const next of edges.get(cur))if(!seen.has(next)){q.push(next);seen.add(next);}}components.push(component);}
   if(components.length>1)error('DISCONNECTED','Assembly contains '+components.length+' disconnected groups',components.map(x=>x[0]));
-  return {ok:issues.length===0,issues,mates,components,partCount:parts.length,portCount:hostParts.reduce((s,p)=>s+p.ports.length,0),
+  const partialSourceMates=mates.filter(m=>m.type==='partial-keyed-research'),researchOnlyCompatible=partialSourceMates.length>0&&issues.length===0;
+  if(partialSourceMates.length)error('PARTIAL_SOURCE_KEY_RESEARCH','Blind partial key contact is an explicitly withheld nominal research interface, not a fully seated connection.',[...new Set(partialSourceMates.flatMap(m=>[m.shaft,m.host]))]);
+  return {ok:issues.length===0,issues,mates,components,partCount:parts.length,portCount:hostParts.reduce((s,p)=>s+p.ports.length,0),...(partialSourceMates.length?{researchOnlyCompatible,partialSourceMates}:{}),
     scope:'Nominal seated connections, gear pitch spacing, known rim/tyre pairing, connectivity and conservative envelopes only; no tooth phase, articulation, spring motion, material strength, axial retention, tolerances or physical verification.'};
  }
  function billOfMaterials(raw){
