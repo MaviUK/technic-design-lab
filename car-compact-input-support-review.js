@@ -1,0 +1,16 @@
+/* Bind an explicit source-topology research alternative to an exact retained fixture.
+ * The original generated vehicle has not been changed. */
+(function(root,factory){const l=typeof module==='object'&&module.exports,p=factory(l?require('./car-compact-input-support-search'):root.TechnicCompactInputSupportSearch,l?require('./car-compact-input-support-source-profile'):root.TechnicCompactInputSupportSourceProfile,l?require('./car-compact-swing-input'):root.TechnicCompactSwingInput);if(l)module.exports=p;else root.TechnicCompactInputSupportReview=p;})(typeof globalThis!=='undefined'?globalThis:this,function(S,P,A){
+'use strict';
+const schema='technic-compact-input-support-review-v1',copy=x=>JSON.parse(JSON.stringify(x)),digest=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function assess(o={}){
+ const request={wheelDiameterMm:o.wheelDiameterMm,trackStuds:o.trackStuds,verticalTravelEachWayStuds:o.verticalTravelEachWayStuds??.75},base={schema,request,scope:S.scope,status:'withheld',evidence:null,selected:null,researchExportAvailable:false,physicalFitCertified:false,sourceMotionAccepted:false,groundClearanceAccepted:false,vehicleInstalled:false,pairedSuspensionAccepted:false};
+ const r=Object.values(P.fixtures).find(x=>Object.keys(request).every(k=>x.fixture[k]===request[k]));if(!r)return {...base,reason:'No exact same-wheel, same-track and same-travel support topology study.'};
+ const d=A.diagnostic(request,'neutral',null,S.route),s=r.search,q=r.selected,v=r.selectedRow;
+ if(P.schema!=='technic-compact-input-support-source-v1'||r.baseCandidate!==d.candidate.id||r.basePartCount!==d.records.length||!same(s.fixture,request)||s.baseGroupParts!==d.candidate.g2.partCount||s.baseGroupMates!==d.candidate.g2.mateCount||!digest(r.candidateDigest)||!digest(r.sourceRowsDigest)||r.counters.nominal!==s.frameCounts.completeGraphPass+s.towerCounts.completeGraphPass||r.counters.passed!==r.counters.passedDual+r.counters.passedFrame||r.counters.passed>r.counters.nominal||r.physicalFitCertified!==false||r.sourceMotionAccepted!==false||r.pairedSuspensionAccepted!==false)return {...base,reason:'Support topology evidence does not match the retained source registration.'};
+ if(!q||!v||q.id!==v.id||q.kind!=='dual-tower'||v.passed!==true||v.marginLdu<5||v.groupPartCount!==s.baseGroupParts+3||v.groupMateCount!==s.baseGroupMates+4||v.partCount!==r.basePartCount+3||q.records.length!==9||!q.side.positive.length||!q.side.negative.length||v.rayPorts.length!==13||v.rayPorts.some(p=>p.clearRays!==p.totalRays)||!same(v.poses.map(p=>p.pose),S.poses)||v.poses.some(p=>!p.clear))return {...base,evidence:copy(r),reason:'No validated independent two-tower topology research alternative.'};
+ return {...base,status:'source-topology-research-available',evidence:copy(r),selected:copy(q),researchExportAvailable:true,reason:'Two independent upper-support towers retain both input bearings, the four keyed input seats and the same travel envelope. Spring attachment, load and continuous motion remain unverified; no vehicle assembly or purchasing.'};
+}
+function diagnostic(o,pose='neutral'){const r=assess(o);if(!r.researchExportAvailable||!S.poses.includes(pose))throw Error(r.reason);return S.diagnostic(r.request,r.selected,pose);}
+return Object.freeze({schema,assess,diagnostic,poses:S.poses});
+});
