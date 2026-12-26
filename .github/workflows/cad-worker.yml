@@ -117,6 +117,7 @@ jobs:
           node car-compact-suspension-targeted.test.cjs
           node car-compact-suspension-motion.test.cjs
           node car-compact-suspension-boundary.test.cjs
+          node car-compact-suspension-contact.test.cjs
           node scripts/cad-surface-clearance.test.cjs
           node scripts/cad-feedback-sharding.test.cjs
           node cad-fixed-frame.test.cjs
@@ -326,6 +327,16 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/cad-compact-paired-boundary-source.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "${{ matrix.targeted_fixture }}" --verify "$RUNNER_TEMP/cad-evidence/suspension-boundary-${{ matrix.targeted_fixture }}.json"
+      - name: Reproduce contact-ranked co-design and render changed source candidates
+        if: startsWith(matrix.suite, 'suspension-targeted-')
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/cad-compact-suspension-contact-codesign.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "${{ matrix.targeted_fixture }}" --verify "$RUNNER_TEMP/cad-evidence/suspension-contact-${{ matrix.targeted_fixture }}.json"
+          node -e 'const D=require("./scripts/cad-articulated-route-diagnostic.cjs"),P=require("./car-compact-suspension-contact-source-profile"),f=process.argv[1],k=D.contactKinds.filter(k=>k.startsWith("contact-pair-"+f+"-"));if(k.length!==(P.fixtures[f].changed?5:0))throw Error("Contact rendering registry mismatch");for(const x of k)console.log(x)' "${{ matrix.targeted_fixture }}" > "$RUNNER_TEMP/contact-kinds.txt"
+          while IFS= read -r kind; do
+            if [ -n "$kind" ]; then node scripts/cad-articulated-route-diagnostic.cjs "$RUNNER_TEMP/cad-evidence/rear-joint-source" "$RUNNER_TEMP/cad-evidence/articulated-$kind" "$kind"; fi
+          done < "$RUNNER_TEMP/contact-kinds.txt"
       - name: Render exhaustive articulated source case shard
         if: startsWith(matrix.suite, 'articulation-')
         shell: bash
