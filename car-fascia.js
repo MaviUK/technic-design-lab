@@ -65,43 +65,78 @@
  // At each y/z sample, find the first silhouette station in the
  // front/rear overhang that can contain it. Keep the three lateral
  // regions independent so a prominent centre cannot mask weak corners.
- function endContourTargets(l){
+ function endContourTargets(l,transition=false){
    const g=grid(l),L=l.dimensions.lengthStuds,stations=l.target.stations,ground=l.mount.groundPlaneStuds,W=l.dimensions.overallWidthStuds,front=l.source.frontEnd==='right'?1:-1,targets=[];
    for(const [role,sign] of [['front',front],['rear',-front]]){
      const end=sign<0?0:L,axle=sign<0?l.dimensions.axlesStuds[0]:l.dimensions.axlesStuds[1],span=Math.abs(axle-end)-1;if(span<3)continue;
-     const ref=stations[sign<0?Math.min(2,L):Math.max(0,L-2)],low=ground+ref.bottom,high=Math.min(ground+ref.top,low+Math.max(2,(ref.top-ref.bottom)*.62));
-     const depth=new Float64Array(g.size);depth.fill(NaN);const flags=new Uint8Array(g.size),count=[0,0,0];let varying=false;
+     const ref=stations[sign<0?Math.min(2,L):Math.max(0,L-2)],bottom=ground+ref.bottom,low=transition?bottom+Math.max(0,(ref.top-ref.bottom)*.15):bottom,high=transition?ground+Math.max(...stations.filter(s=>Math.abs(s.x-end)<=span).map(s=>s.top)):Math.min(ground+ref.top,low+Math.max(2,(ref.top-ref.bottom)*.62));
+     const depth=new Float64Array(g.size);depth.fill(NaN);const flags=new Uint8Array(g.size),count=[0,0,0];let varying=false,minDepth=Infinity,maxDepth=-Infinity;
      const sample=x=>{const a=stations[Math.floor(x)],b=stations[Math.ceil(x)],f=x-Math.floor(x);return {top:ground+a.top+(b.top-a.top)*f,bottom:ground+a.bottom+(b.bottom-a.bottom)*f,width:a.planWidth+(b.planWidth-a.planWidth)*f};};
      for(let iy=g.y0;iy<g.y1;iy++){const y=(iy+.5)*pitch;if(y<low||y>high)continue;const row=[];
        for(let iz=g.z0;iz<g.z1;iz++){const z=(iz+.5)*pitch;if(Math.abs(z)>W/2)continue;
          for(let dist=.25;dist<=span;dist+=.5){const x=end-sign*dist,p=sample(x);if(y<p.bottom||y>p.top||Math.abs(z)>p.width/2)continue;
-           const q=(iy-g.y0)*g.cols+iz-g.z0,zone=z<-W*.22?0:z>W*.22?2:1;depth[q]=sign*x;flags[q]=zone+1;count[zone]++;row.push(dist);break;}
+           const q=(iy-g.y0)*g.cols+iz-g.z0,zone=z<-W*.22?0:z>W*.22?2:1;depth[q]=sign*x;flags[q]=zone+1;count[zone]++;row.push(dist);minDepth=Math.min(minDepth,dist);maxDepth=Math.max(maxDepth,dist);break;}
        }
        if(row.length&&Math.max(...row)-Math.min(...row)>=.75)varying=true;
      }
-     if(varying&&count.every(n=>n>0))targets.push({role,sign,end,axle,depth,flags,count});
+     if((varying||transition&&maxDepth-minDepth>=.75)&&count.every(n=>n>0)){const x0=Math.floor(Math.min(end,axle)/pitch),x1=Math.ceil(Math.max(end,axle)/pitch);targets.push({role,sign,end,axle,depth,flags,count,...(transition?{transition:true,x0,x1,cols:g.cols,ground,stations}: {})});}
    }
    return {g,targets};
  }
- function contourScore(t,r,paint){
-   const out=t.count.map((samples,i)=>({view:t.role+'-'+['left','centre','right'][i]+'-lower-end',samples,nearSamples:0,cladSamples:0}));
-   for(let i=0;i<t.depth.length;i++){const f=t.flags[i]-1;if(f<0||r.depth[i]<t.depth[i]-1.5||r.depth[i]>t.depth[i]+.5)continue;out[f].nearSamples++;if(paint.has(r.owner[i]))out[f].cladSamples++;}
+ // Visibility-aware overhead raster limited to the same end overhang.
+ // This measures nominal cells, not an exact outer mould or hinge seam.
+ function topRaster(g,t,placed,r=null){
+   if(!r){const size=(t.x1-t.x0)*g.cols,depth=new Float64Array(size);depth.fill(-Infinity);r={depth,owner:Array(size).fill(null)};}
+   for(const p of placed)for(const c of p.rod?[{box:p.rod.box}]:p.cells){const b=c.box;
+     for(let ix=Math.max(t.x0,Math.floor(b.min[0]/pitch));ix<Math.min(t.x1,Math.ceil(b.max[0]/pitch));ix++)for(let iz=Math.max(g.z0,Math.floor(b.min[2]/pitch));iz<Math.min(g.z1,Math.ceil(b.max[2]/pitch));iz++){
+       const x=(ix+.5)*pitch,z=(iz+.5)*pitch,q=(ix-t.x0)*g.cols+iz-g.z0;if(x<b.min[0]||x>b.max[0]||z<b.min[2]||z>b.max[2])continue;
+       if(c.radial&&Math.abs(c.radial.axis[1])===1&&Math.hypot(x-c.radial.center[0],z-c.radial.center[2])>c.radial.radius)continue;
+       if(b.max[1]>r.depth[q]+1e-8){r.depth[q]=b.max[1];r.owner[q]=p.id;}
+     }
+   }return r;
+ }
+ const nearEnd=(t,r,i)=>t.flags[i]>0&&r.depth[i]>=t.depth[i]-1.5&&r.depth[i]<=t.depth[i]+.5;
+ const visibleEnd=(t,r,paint,i)=>nearEnd(t,r,i)&&paint.has(r.owner[i]);
+ function endLinks(t,g,r,paint,old=null,oldPaint=null,newIds=null){
+   const links=[0,0,0],joins=[0,0,0];
+   for(let i=0;i<t.depth.length-g.cols;i++){
+     const j=i+g.cols,f=t.flags[i]-1;if(f<0||t.flags[j]-1!==f||!visibleEnd(t,r,paint,i)||!visibleEnd(t,r,paint,j)||Math.abs(r.depth[i]-r.depth[j])>.7500001)continue;
+     links[f]++;
+     if(old&&[i,j].some((a,k)=>{const b=k===0?j:i;return visibleEnd(t,old,oldPaint,a)&&old.owner[a]===r.owner[a]&&!visibleEnd(t,old,oldPaint,b)&&newIds.has(r.owner[b]);}))joins[f]++;
+   }return {links,joins};
+ }
+ function contourScore(t,r,paint,g,top=null){
+   const suffix=t.transition?'-end-deck':'-lower-end',out=t.count.map((samples,i)=>({view:t.role+'-'+['left','centre','right'][i]+suffix,samples,nearSamples:0,cladSamples:0}));
+   const decks=top?[new Set(),new Set(),new Set()]:null;
+   for(let i=0;i<t.depth.length;i++){const f=t.flags[i]-1;if(!nearEnd(t,r,i))continue;out[f].nearSamples++;if(!paint.has(r.owner[i]))continue;out[f].cladSamples++;
+     if(top){
+       // Find an overhead ray just inside the same visible end cell,
+       // at the same lateral sample. Credit only the SAME body piece,
+       // near the local side-trace deck height and upper edge.
+       const x=t.sign*r.depth[i]-t.sign*pitch*.5,ix=Math.floor(x/pitch),sx=(ix+.5)*pitch;if(ix<t.x0||ix>=t.x1)continue;
+       const a=t.stations[Math.floor(sx)],b=t.stations[Math.ceil(sx)],u=sx-Math.floor(sx);if(!a||!b)continue;
+       const expected=t.ground+a.top+(b.top-a.top)*u,z=i%g.cols,q=(ix-t.x0)*g.cols+z,y=(Math.floor(i/g.cols)+g.y0+.5)*pitch;
+       if(top.owner[q]===r.owner[i]&&top.depth[q]>=expected-1&&top.depth[q]<=expected+.5&&y>=top.depth[q]-1.5&&y<=top.depth[q]+.01)decks[f].add(q);
+     }
+   }
+   if(top){const edges=endLinks(t,g,r,paint).links;out.forEach((v,i)=>{v.continuousEdges=edges[i];v.deckContacts=decks[i].size;});}
    return out;
  }
- function reviewEndContours(layout,skin){
-   const {g,targets}=endContourTargets(layout),p=layout.placements.map(C.place),paint=new Set(p.filter(q=>['panel','curved-panel','plate','tile','slope'].includes(q.def.kind)&&skin.isBodyPaint(layout,q)).map(q=>q.id));
-   return targets.flatMap(t=>contourScore(t,draw(g,blank(g),p,t.sign),paint));
+ function reviewEndContours(layout,skin,transition=false){
+   const {g,targets}=endContourTargets(layout,transition),p=layout.placements.map(C.place),paint=new Set(p.filter(q=>['panel','curved-panel','plate','tile','slope'].includes(q.def.kind)&&skin.isBodyPaint(layout,q)).map(q=>q.id));
+   return targets.flatMap(t=>contourScore(t,draw(g,blank(g),p,t.sign),paint,g,transition?topRaster(g,t,p):null));
  }
- function refineEndContours(layout,skin,{maxParts=M.MAX,maxGroups=2,protectBody=null,allowSupports=true}={}){
-   if(layout?.schema!=='technic-car-scale-layout-v1'||layout.endContours)throw Error('Start with a scale model without lower end contours.');
-   if(protectBody!==null&&typeof protectBody!=='function'||typeof allowSupports!=='boolean')throw Error('Invalid lower end preservation gate.');
+ function refineEndContours(layout,skin,{maxParts=M.MAX,maxGroups=2,protectBody=null,allowSupports=true,transition=false}={}){
+   const field=transition?'endDeckTransitions':'endContours';
+   if(layout?.schema!=='technic-car-scale-layout-v1'||layout[field])throw Error('Start with a scale model before the requested end contour stage.');
+   if(protectBody!==null&&typeof protectBody!=='function'||typeof allowSupports!=='boolean'||typeof transition!=='boolean')throw Error('Invalid lower end preservation gate.');
    if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>4)throw Error('Invalid lower end contour budget.');
-   const out=copy(layout),r={schema:'technic-car-lower-end-contours-v1',status:'withheld',groups:[],appearance:{},partIds:[],trials:0,addedParts:0,physicalFitCertified:false,scope:'Independent lower front/rear end rays follow the first side-height/overhead-width station capable of containing each sample; only evidenced varying end depths are scored. Mirror real handed corner moulds with two independently seated pins per panel. Optionally generate a transverse pinned support beam on two distinct original bores, with separate free bores for all four corner-panel pin seats. Protect all original joints and end/body scores. Static nominal silhouette proxy only, not measured bumper shape, moving clearance, exact mould or physical fit.'};out.endContours=r;
+   const out=copy(layout),r={schema:transition?'technic-car-end-deck-transition-v1':'technic-car-lower-end-contours-v1',status:'withheld',groups:[],appearance:{},partIds:[],trials:0,addedParts:0,physicalFitCertified:false,scope:transition?'Independent end-to-deck samples from varying side and plan silhouettes. Require a visible old/new vertical seam with a maximum three-quarter-stud nominal depth step on both corners, plus more overhead contacts on the same body pieces near the estimated deck height. Actual handed pinned moulds and optional generated supports; protect original parts and every existing surface score. No exact bumper seam, opening bonnet or boot, measured shape, moving clearance or physical fit.':'Independent lower front/rear end rays follow the first side-height/overhead-width station capable of containing each sample; only evidenced varying end depths are scored. Mirror real handed corner moulds with two independently seated pins per panel. Optionally generate a transverse pinned support beam on two distinct original bores, with separate free bores for all four corner-panel pin seats. Protect all original joints and end/body scores. Static nominal silhouette proxy only, not measured bumper shape, moving clearance, exact mould or physical fit.'};out[field]=r;
    if(layout.mount?.status!=='nominal-mounted'){r.reason='Mounted nominal geometry required.';return out;}
-   const {g,targets}=endContourTargets(layout);if(!targets.length){r.reason='No independently varying lower end depth in the silhouette/width trace.';return out;}
+   const {g,targets}=endContourTargets(layout,transition);if(!targets.length){r.reason=transition?'No varying end profile evidenced by the side and overhead traces.':'No independently varying lower end depth in the silhouette/width trace.';return out;}
    let parts=M.validate(layout.placements),valid=C.validateAssembly(parts),shape=Shape.review(layout);if(!valid.ok)throw Error('Connected nominal end contour baseline required.');
    const pkey=m=>[m.type,m.shaft,m.host,m.port,m.stud].join('|'),pin=(id,pos)=>raw(id,'2780',pos,X,Y);
-   const scene=()=>{const pp=parts.map(C.place),solid=pp.flatMap(p=>p.cells),used=new Set(valid.mates.map(m=>m.host+':'+m.port)),free=pp.flatMap(p=>p.ports).filter(p=>p.type==='round'&&p.depth===1&&Math.abs(p.axis[0])===1&&!used.has(p.id)),map=new Map(free.map(p=>[key(p.center,X),p])),paint=new Set(pp.filter(q=>['panel','curved-panel','plate','tile','slope'].includes(q.def.kind)&&(r.appearance[q.id]==='body'||skin.isBodyPaint(layout,q))).map(p=>p.id)),rasters=targets.map(t=>draw(g,blank(g),pp,t.sign));return {solid,free,map,paint,rasters,scores:targets.flatMap((t,i)=>contourScore(t,rasters[i],paint))};};
+   const scene=()=>{const pp=parts.map(C.place),solid=pp.flatMap(p=>p.cells),used=new Set(valid.mates.map(m=>m.host+':'+m.port)),free=pp.flatMap(p=>p.ports).filter(p=>p.type==='round'&&p.depth===1&&Math.abs(p.axis[0])===1&&!used.has(p.id)),map=new Map(free.map(p=>[key(p.center,X),p])),paint=new Set(pp.filter(q=>['panel','curved-panel','plate','tile','slope'].includes(q.def.kind)&&(r.appearance[q.id]==='body'||skin.isBodyPaint(layout,q))).map(p=>p.id)),rasters=targets.map(t=>draw(g,blank(g),pp,t.sign)),tops=transition?targets.map(t=>topRaster(g,t,pp)):[];return {solid,free,map,paint,rasters,tops,scores:targets.flatMap((t,i)=>contourScore(t,rasters[i],paint,g,tops[i]))};};
    function opts(sc,t,tag,supportId=null){
      const out=[],seen=new Set(),fit=p=>C.place(p).cells.every(c=>Body.boxFits(layout,c.box,true)&&Body.reserveFits(layout,c.box)&&!sc.solid.some(q=>C.cellOverlap(c,q))&&(t.sign<0?c.box.max[0]<t.axle:c.box.min[0]>t.axle));
      function seats(p){const P=C.place(p),all=[];for(const port of P.ports.filter(t=>t.type==='round'&&t.depth===1&&Math.abs(t.axis[0])===1))for(const d of [-1,1]){const h=sc.map.get(key(add(port.center,X,d),X));if(h&&(!supportId||h.owner===supportId))all.push({port,h,at:add(port.center,X,d*.5)});}
@@ -163,30 +198,41 @@
      return result;
    }
    const first=scene();r.before=first.scores;
+   if(transition&&!targets.some((t,i)=>first.scores[i*3].cladSamples>0&&first.scores[i*3+2].cladSamples>0)){r.after=copy(r.before);r.reason='No mirrored existing end skin to join to the deck.';return out;}
+   // The public transition routine is conservative even outside
+   // body-first orchestration; retain all already visible surface
+   // counts, including the previous lower end targets.
+   const surfaceReview=l=>[reviewEndContours(l,skin),...['review','reviewDecks','reviewContours','reviewQuarters','reviewTransitions'].map(k=>skin[k](l)),[skin.reviewRoof(l)].filter(Boolean)];
+   const preserve=(a,b)=>a.length===b.length&&a.every((set,i)=>set.length===b[i].length&&set.every((v,j)=>{const n=b[i][j];return v.view===n.view&&v.samples===n.samples&&n.cladSamples>=v.cladSamples&&n.nearSamples>=v.nearSamples&&(n.continuousEdges??0)>=(v.continuousEdges??0);}));
+   let priorSurfaces=transition?surfaceReview(layout):null;
+
    for(let i=0;i<maxGroups&&parts.length+6<=maxParts;i++){
      const sc=scene();let won=false;
      // Preserve the entire direct search as the first choice. Only
      // generate extra mounting hardware if no direct candidate passes.
      for(const generated of [false,true]){
        if(generated&&(!allowSupports||parts.length+9>maxParts))break;
-       const rank=[];for(const t of targets){const tag='lower-end-'+i+'-'+t.role,options=generated?supportOpts(sc,t,tag):opts(sc,t,tag);for(const o of options){
-       const pp=o.added.map(C.place),paint=new Set([...sc.paint,...o.skinIds]),scores=targets.flatMap((v,j)=>contourScore(v,draw(g,{owner:sc.rasters[j].owner.slice(),depth:sc.rasters[j].depth.slice()},pp,v.sign),paint));
-       if(scores.some((v,j)=>v.cladSamples<sc.scores[j].cladSamples||v.nearSamples<sc.scores[j].nearSamples))continue;
+       const rank=[];for(const t of targets){const zone=targets.indexOf(t)*3;if(transition&&(!sc.scores[zone].cladSamples||!sc.scores[zone+2].cladSamples))continue;const tag=(transition?'end-deck-':'lower-end-')+i+'-'+t.role,options=generated?supportOpts(sc,t,tag):opts(sc,t,tag);for(const o of options){
+       const pp=o.added.map(C.place),paint=new Set([...sc.paint,...o.skinIds]),nextRasters=targets.map((v,j)=>draw(g,{owner:sc.rasters[j].owner.slice(),depth:sc.rasters[j].depth.slice()},pp,v.sign)),tops=transition?targets.map((v,j)=>topRaster(g,v,pp,{owner:sc.tops[j].owner.slice(),depth:sc.tops[j].depth.slice()})):[],scores=targets.flatMap((v,j)=>contourScore(v,nextRasters[j],paint,g,tops[j]));
+       if(scores.some((v,j)=>v.cladSamples<sc.scores[j].cladSamples||v.nearSamples<sc.scores[j].nearSamples||(v.continuousEdges??0)<(sc.scores[j].continuousEdges??0)||(v.deckContacts??0)<(sc.scores[j].deckContacts??0)))continue;
        const k=targets.indexOf(t)*3,d=scores.map((v,j)=>v.cladSamples-sc.scores[j].cladSamples);if(d[k]<=0||d[k+2]<=0)continue;
-       rank.push({o,scores,value:2*(d[k]+d[k+2])+d.reduce((a,b)=>a+b,0)});
+       const joins=transition?endLinks(t,g,nextRasters[k/3],paint,sc.rasters[k/3],sc.paint,new Set(o.skinIds)).joins:null;
+       if(transition&&![k,k+2].every((j,i)=>joins[i*2]>0&&scores[j].continuousEdges>sc.scores[j].continuousEdges&&scores[j].deckContacts>sc.scores[j].deckContacts))continue;
+       rank.push({o,scores,joins,value:2*(d[k]+d[k+2])+d.reduce((a,b)=>a+b,0)+(joins?10*(joins[0]+joins[2])+5*(scores[k].deckContacts-sc.scores[k].deckContacts+scores[k+2].deckContacts-sc.scores[k+2].deckContacts):0)});
      }}
      rank.sort((a,b)=>b.value-a.value||a.o.added.length-b.o.added.length);
      for(const item of rank.slice(0,18)){if(r.trials>=72)break;r.trials++;const o=item.o,next=parts.concat(o.added);if(!Mount.screenCladding(layout,o.added).ok)continue;
        const v=C.validateAssembly(next),keys=new Set(v.mates.map(pkey));if(!v.ok||valid.mates.some(m=>!keys.has(pkey(m))))continue;
        if(Object.values(o.roots).flat().some(root=>{const j=v.mates.filter(m=>m.type==='pin-joint'&&m.shaft===root.pinId);return j.length!==2||!j.some(m=>m.host+':'+m.port===root.hostPort)||!j.some(m=>m.host+':'+m.port===root.panelPort);}))continue;
        if(Object.values(o.supportRoots||{}).flat().some(root=>{const j=v.mates.filter(m=>m.type==='pin-joint'&&m.shaft===root.pinId);return j.length!==2||!j.some(m=>m.host+':'+m.port===root.hostPort)||!j.some(m=>m.host+':'+m.port===root.supportPort);}))continue;
-       const paint={...r.appearance,...Object.fromEntries(o.skinIds.map(id=>[id,'body']))},trial={...layout,placements:next,endContours:{...r,appearance:paint,groups:r.groups.concat([{role:o.role}])}},metric=Shape.review(trial);
-       if(metric.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||metric.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent||protectBody&&!protectBody({...layout,placements:parts,endContours:r},trial))continue;
-       parts=next;valid=v;shape=metric;r.appearance=paint;r.partIds.push(...o.added.map(p=>p.id));r.groups.push({role:o.role,skinIds:o.skinIds,partIds:o.added.map(p=>p.id),roots:o.roots,...(o.supportIds?{supportIds:o.supportIds,supportRoots:o.supportRoots}:{})});won=true;break;
+       const paint={...r.appearance,...Object.fromEntries(o.skinIds.map(id=>[id,'body']))},trial={...layout,placements:next,[field]:{...r,appearance:paint,groups:r.groups.concat([{role:o.role}])}},metric=Shape.review(trial);
+       if(metric.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||metric.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent||protectBody&&!protectBody({...layout,placements:parts,[field]:r},trial))continue;
+       const newSurfaces=transition?surfaceReview(trial):null;if(transition&&!preserve(priorSurfaces,newSurfaces))continue;if(transition)priorSurfaces=newSurfaces;
+       parts=next;valid=v;shape=metric;r.appearance=paint;r.partIds.push(...o.added.map(p=>p.id));r.groups.push({role:o.role,skinIds:o.skinIds,partIds:o.added.map(p=>p.id),roots:o.roots,...(item.joins?{seamContacts:item.joins}:{}),...(o.supportIds?{supportIds:o.supportIds,supportRoots:o.supportRoots}:{})});won=true;break;
      }if(won)break;
      }if(!won)break;
    }
-   r.after=scene().scores;r.addedParts=r.partIds.length;if(r.addedParts){r.status='nominal-selected';out.placements=M.validate(parts);out.validation=valid;out.bom=M.bom(parts);}else r.reason='No connected mirrored corner pair improved both outer lower-end targets without regression.';return out;
+   r.after=scene().scores;r.addedParts=r.partIds.length;if(r.addedParts){r.status='nominal-selected';out.placements=M.validate(parts);out.validation=valid;out.bom=M.bom(parts);}else r.reason=transition?'No mirrored supported join improved both end corners and their deck contacts without regression.':'No connected mirrored corner pair improved both outer lower-end targets without regression.';return out;
  }
  function refine(layout,cues,{maxParts=M.MAX,maxPasses=10,protectBody=null}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout.fascia)throw Error('Start with a scale model without final fascia refinement.');
@@ -435,6 +481,6 @@
    else if(Object.keys(r.appearance).length)r.status='preview-paint-refined';else r.reason='No visible, supported part or paint change improved the extracted target.';
    return out;
  }
- return Object.freeze({reviewEndContours,refineEndContours,refine,review});
+ return Object.freeze({reviewEndContours,refineEndContours,reviewEndTransitions:(l,skin)=>reviewEndContours(l,skin,true),refineEndTransitions:(l,skin,opts={})=>refineEndContours(l,skin,{...opts,transition:true}),refine,review});
 });
 
