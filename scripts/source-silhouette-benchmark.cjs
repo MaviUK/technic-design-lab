@@ -11,17 +11,24 @@ function polygon(points,x,y){let inside=false;for(let i=0,j=points.length-1;i<po
 function image(width,height,pixel){const data=new Uint8ClampedArray(width*height*4);for(let y=0;y<height;y++)for(let x=0;x<width;x++)data.set(pixel(x,y),(y*width+x)*4);return {width,height,data};}
 function halfWidth(w,x){if(x<w[0][0]||x>w.at(-1)[0])return 0;for(let i=1;i<w.length;i++)if(x<=w[i][0]){const [a,b]=w[i-1],[c,d]=w[i];return b+(d-b)*(x-a)/(c-a);}return 0;}
 const paint=[188,33,42,255],white=[255,255,255,255],tyre=[21,21,21,255];
-function benchmark(name,{rankPanels=true,continuityRepair=true}={}){
+function benchmark(name,{rankPanels=true,continuityRepair=true,pairedEnds=false}={}){
  const p=profiles[name];if(!p)throw Error('Unknown profile: '+name);
  const side=Core.analyse(image(320,150,(x,y)=>[75,250].some(cx=>(x-cx)**2+(y-106)**2<=22**2)?tyre:polygon(p.side,x,y)?paint:white));
  const top=Core.analyse(image(320,150,(x,y)=>halfWidth(p.widths,x)>0&&Math.abs(y-75)<=halfWidth(p.widths,x)?paint:white),{view:'top'});
  const plan=Scale.plan(side,side.wheels,{mode:'wheel-56',frontEnd:'left',realLengthMm:4600,realWidthMm:p.widthMm,topView:top});
  const target=Target.reconstruct(plan,{sideBasis:'uploaded-photo',topBasis:'uploaded-photo'}),prepared=Nine.prepare(target,{side:{profile:side,basis:'uploaded-photo'},top:{profile:top,basis:'uploaded-photo'},frontDirection:'left'}),evaluator=Nine.sourceEvaluator(prepared),base=Mount.attach(Scale.build(plan));
+ const endProfiles=pairedEnds?Object.fromEntries(['front','rear'].map((view,i)=>{
+   // Original synthetic end projections; normalized to the scale aspect.
+   const height=110,width=Math.round(height*base.dimensions.overallWidthStuds/base.dimensions.heightStuds),ref=image(width+20,height+20,(x,y)=>{
+     const d=(y-10)/(height-1),fraction=Math.min(1,.62+i*.02+d*.58);return d>=0&&d<=1&&Math.abs(x-(width+20)/2)<=width/2*fraction?paint:white;
+   });return [view,Core.analyse(ref,{view:'front'})];
+ })):null;
  const active=rankPanels?evaluator:{score:evaluator.score,compare:evaluator.compare,scope:evaluator.scope};
- const result=Accuracy.assembleBodyFirst(base,Skin,{features:[]},null,{photoEvaluator:active,regionalRepair:true,continuityRepair:rankPanels&&continuityRepair}),study=result.sourceViewStudy,source=evaluator.compare(base,result);
+ const result=Accuracy.assembleBodyFirst(base,Skin,{features:[]},null,{photoEvaluator:active,regionalRepair:true,continuityRepair:rankPanels&&continuityRepair,endProfiles}),study=result.sourceViewStudy,source=evaluator.compare(base,result);
  assert(C.validateAssembly(result.placements).ok);assert.deepEqual(result.placements.slice(0,base.placements.length),base.placements);assert.deepEqual(result.mount,base.mount);
  const guard=Nine.compareSourceScores(study.initial,study.final);assert(guard.eligible);assert.equal(guard.guardedViews,2);assert.deepEqual(study.final,evaluator.score(result));assert.equal(study.physicalFitCertified,false);
+ if(pairedEnds){const q=result.crossSectionSkin;assert(q&&q.plan);assert.equal(q.physicalFitCertified,false);if(q.groups.length){const a=q.before.filter(v=>v.view.startsWith('section-')),b=Skin.reviewCrossSections(result,q.plan);assert(Skin.sectionPass(a,b));assert(b.some((v,i)=>v.cladSamples>a[i].cladSamples));}}
  const searches=[result.regionalBodywork?.sourceSearch,...(result.regionalBodywork?.earlyTrial?.sourceSearches||[])].filter(Boolean);
- return {profile:name,rankPanels,continuityRepair,source:'original synthetic authored side and overhead shapes',parts:result.placements.length,mount:result.mount.status,selected:result.bodyFirstStudy.selected,views:guard.views,chassisToFinishedViews:source.views,searches:searches.map(({status,evaluated,rejectedBySource,failedComparison,selected})=>({status,evaluated,rejectedBySource,failedComparison,selectedGroups:selected.length})),continuityStudy:result.continuityStudy??null,regionalPortfolio:result.regionalBodywork?.portfolio??null,physicalFitCertified:false};
+ return {profile:name,rankPanels,continuityRepair,pairedEnds,crossSection:result.crossSectionSkin?{status:result.crossSectionSkin.status,addedParts:result.crossSectionSkin.addedParts,reason:result.crossSectionSkin.reason,before:result.crossSectionSkin.before?.filter(v=>v.view.startsWith('section-')),after:result.crossSectionSkin.after?.filter(v=>v.view.startsWith('section-'))}:null,source:'original synthetic authored side and overhead shapes',parts:result.placements.length,mount:result.mount.status,selected:result.bodyFirstStudy.selected,views:guard.views,chassisToFinishedViews:source.views,searches:searches.map(({status,evaluated,rejectedBySource,failedComparison,selected})=>({status,evaluated,rejectedBySource,failedComparison,selectedGroups:selected.length})),continuityStudy:result.continuityStudy??null,regionalPortfolio:result.regionalBodywork?.portfolio??null,physicalFitCertified:false};
 }
-const args=process.argv.slice(2),names=args.filter(a=>!['--without-ranking','--without-continuity'].includes(a));for(const name of names.length?names:Object.keys(profiles)){console.log('Starting '+name);console.log(JSON.stringify(benchmark(name,{rankPanels:!args.includes('--without-ranking'),continuityRepair:!args.includes('--without-continuity')}),null,2));}
+const args=process.argv.slice(2),names=args.filter(a=>!['--without-ranking','--without-continuity','--paired-ends'].includes(a));for(const name of names.length?names:Object.keys(profiles)){console.log('Starting '+name);console.log(JSON.stringify(benchmark(name,{rankPanels:!args.includes('--without-ranking'),continuityRepair:!args.includes('--without-continuity'),pairedEnds:args.includes('--paired-ends')}),null,2));}
