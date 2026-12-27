@@ -17,6 +17,7 @@
     "car-body-first.test.cjs",
     "car-body-first-fascia.test.cjs",
     "car-lamp-rail.test.cjs",
+    "car-wide-lamp-cluster.test.cjs",
     "car-panel-led.test.cjs",
     "car-shaped-skin.test.cjs",
     "car-arch-support.test.cjs",

@@ -5,7 +5,7 @@
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],axes=[X,Y,Z],idx=a=>a.findIndex(v=>v!==0),add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),mul=(a,k)=>a.map(v=>v*k||0),mirror=p=>[p[0],p[1],-p[2]||0],key=(p,a)=>p.join(',')+'|'+idx(a),copy=x=>JSON.parse(JSON.stringify(x)),round=x=>Math.round(x*100)/100;
  const beams={3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'},raw=(id,part,position,axis,along)=>({id,part,position:position.map(v=>Math.round(v*10)/10||0),axis,along,colour_key:'unspecified'}),pitch=.25;
  const roles=['headlight','rear-lamp','grille','front-bumper','rear-bumper'],roleView=r=>r==='rear-lamp'||r==='rear-bumper'?'rear':'front',isLamp=r=>r==='headlight'||r==='rear-lamp';
- const scope='Final end-view ray samples of visible nominal cell envelopes, not rendered-photo similarity. Only the foremost sampled piece receives feature credit; round tile faces use a circular preview mask, other envelopes are conservative filled boxes. Photo boxes and colours are estimated cues; hidden or misaligned features can be shown as neutral supports. New detail pieces require seated pins and actual tile sockets, static wheel/envelope checks, and non-decreasing side/plan overlap. Existing beam recolouring is preview-only. Outboard lamp relays use two-stud-attached plates and optional two-stud spacers, with at most two studs of lateral overhang and one of height offset. Only a wholly mislocated old opaque lamp tile may be replaced; its pinned carrier remains. Body-first search can add two mirrored liftarm rails with independently checked two-pin roots and two separate lamp-carrier joints per rail. No actual colour availability, optical transparency, vehicle segmentation, exact moulds or physical fit certification.';
+ const scope='Final end-view ray samples of visible nominal cell envelopes, not rendered-photo similarity. Only the foremost sampled piece receives feature credit; round tile faces use a circular preview mask, other envelopes are conservative filled boxes. Photo boxes and colours are estimated cues; hidden or misaligned features can be shown as neutral supports. New detail pieces require seated pins and actual tile sockets, static wheel/envelope checks, and non-decreasing side/plan overlap. Existing beam recolouring is preview-only. Outboard lamp relays use two-stud-attached plates and optional two-stud spacers, with at most two studs of lateral overhang and one of height offset. Only a wholly mislocated old opaque lamp tile may be replaced; its pinned carrier remains. Body-first search can add two mirrored liftarm rails with independently checked two-pin roots and two separate lamp-carrier joints per rail. Protected body-first mode can extend a visible paired lamp cluster with additional mirrored tiles on unused studs of its existing connected carriers; both target boxes must gain visible samples while every previous tile and mate is retained. No actual colour availability, optical transparency, vehicle segmentation, exact moulds or physical fit certification.';
  function targets(layout,cues){
    const W=layout.dimensions.overallWidthStuds,H=layout.dimensions.heightStuds,g=layout.mount.groundPlaneStuds;
    if(!Number.isFinite(W)||!Number.isFinite(H)||W<1||W>60||H<1||H>100)throw Error('Invalid fascia dimensions.');
@@ -87,7 +87,7 @@
      const after=Shape.review({...layout,placements:next});if(after.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||after.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent)return null;
      return {next,nv,after};
    }
-   function apply(o,ok,t){parts=ok.next;v=ok.nv;shape=ok.after;for(const [id,role] of Object.entries(o.patch)){paint[id]=role;r.appearance[id]=role;}r.partIds.push(...o.added.map(p=>p.id));r.removedPartIds.push(...(o.removed||[]));r.groups.push({role:t.role,mode:o.mode,visibleIds:o.ids,partIds:o.added.map(p=>p.id),removedPartIds:o.removed||[],...(o.railRoots?{railRoots:o.railRoots}:{})});}
+   function apply(o,ok,t){parts=ok.next;v=ok.nv;shape=ok.after;for(const [id,role] of Object.entries(o.patch)){paint[id]=role;r.appearance[id]=role;}r.partIds.push(...o.added.map(p=>p.id));r.removedPartIds.push(...(o.removed||[]));r.groups.push({role:t.role,mode:o.mode,visibleIds:o.ids,partIds:o.added.map(p=>p.id),removedPartIds:o.removed||[],...(o.railRoots?{railRoots:o.railRoots}:{}),...(o.extensionRoots?{extensionRoots:o.extensionRoots}:{})});}
    function candidateScore(t,sc,o,baseline){
      const removed=o.removed||[];if(parts.length+o.added.length-removed.length>maxParts)return null;
      const newPaint={...paint,...o.patch},added=o.added.map(C.place),kept=removed.length?sc.placed.filter(p=>!removed.includes(p.id)):null;
@@ -95,8 +95,9 @@
      const rr=raster(t.view,t.sign);
      const now=score(t,rr,newPaint);
      if(now.overlapPercent<=baseline.overlapPercent||now.matchedSamples<=baseline.matchedSamples||now.precisionPercent<55)return null;
-     if(isLamp(t.role)&&now.boxHits.some((n,i)=>n===0||protectBody&&n<baseline.boxHits[i]))return null;
+     if(isLamp(t.role)&&now.boxHits.some((n,i)=>n===0||protectBody&&n<baseline.boxHits[i]||o.extensionRoots&&n<=baseline.boxHits[i]))return null;
      if(protectBody&&baseline.precisionPercent!==null&&now.precisionPercent<baseline.precisionPercent)return null;
+     if(o.extensionRoots&&(!baseline.visibleIds.every(id=>now.visibleIds.includes(id))||!o.ids.every(id=>now.visibleIds.includes(id))))return null;
      // Don't hide, recolour or diminish another accepted end detail.
      for(const other of ts.filter(x=>x!==t)){
        const old=score(other,sc.views[other.view],paint);
@@ -206,6 +207,30 @@
      }
      return opts.slice(0,100);
    }
+   // A wider or taller lamp cue can use remaining real sockets on its
+   // already connected carriers. Keep the existing visible lamp tiles,
+   // require a mirrored pair on independently retained carriers, and
+   // leave unused body/stud surfaces neutral. No support is invented.
+   function lampExtensionOptions(t,sc,tag,baseline){
+     if(!protectBody||!isLamp(t.role)||baseline.coveragePercent>=100||baseline.boxHits.some(n=>n===0))return [];
+     const visible=new Set(baseline.visibleIds),lampHosts=new Set(v.mates.filter(m=>m.type==='stud-clutch'&&visible.has(m.host)).map(m=>m.shaft));
+     const used=new Set(v.mates.filter(m=>m.type==='stud-clutch').map(m=>m.stud)),sign=t.sign,along=mul(Z,sign);
+     const studs=sc.placed.filter(p=>lampHosts.has(p.id)&&['plate','technic-brick'].includes(p.def.kind)).flatMap(p=>p.studs.filter(s=>s.normal[0]===sign&&!used.has(s.id)&&nearEnd(t,s.center[0])).map(s=>({s,host:p.id})));
+     const k=p=>p.map(v=>Math.round(v*10)).join(','),map=new Map(studs.map(e=>[k(e.s.center),e])),opts=[],target=t.boxes.at(-1),ty=(target.y0+target.y1)/2,tz=(target.z0+target.z1)/2;
+     for(const {s,host} of studs){
+       const [x,y,z]=s.center;if(z<.5||Math.abs(y-ty)>3||Math.abs(z-tz)>4)continue;
+       for(const part of ['3070b','98138','3069b']){
+         const z2=z+(part==='3069b'?1:0),ap=map.get(k([x,y,z2])),b=map.get(k([x,y,-z])),bp=map.get(k([x,y,-z2]));
+         if(!ap||!b||!bp||ap.host!==host||bp.host!==b.host||b.host===host)continue;
+         const orig=(lo,hi)=>sign===1?lo:hi,px=x+sign*.4;
+         const tiles=[raw(tag+'-a-extension',part,[px,y,orig(z,z2)],Y,along),raw(tag+'-b-extension',part,[px,y,orig(-z2,-z)],Y,along)];
+         if(!tiles.every(p=>fit(p,sc)))continue;
+         const ids=tiles.map(p=>p.id),extensionRoots=[{tileId:ids[0],supportId:host,studIds:[...new Set([s.id,ap.s.id])]},{tileId:ids[1],supportId:b.host,studIds:[...new Set([b.s.id,bp.s.id])]}];
+         opts.push({added:tiles,ids,patch:patchFor(t.role,ids),mode:'retained-carrier-lamp-extension',extensionRoots,distance:Math.abs(y-ty)+Math.abs((z+z2)/2-tz)});
+       }
+     }
+     return opts.sort((a,b)=>a.distance-b.distance).slice(0,100);
+   }
    // Two independently pinned outboard rails provide a new attachment
    // line for headlights when the ordinary end crossbar is too narrow.
    // Root holes and lamp-carrier holes are disjoint on each real beam;
@@ -255,6 +280,7 @@
        const tag='fascia-'+r.groups.length,baseline=score(t,sc.views[t.view],paint);let opts=existingOptions(t,sc);
        if(!isLamp(t.role))opts.push(...beamOptions(t,sc,tag),...studTrimOptions(t,sc,tag));
        if(isLamp(t.role)||t.role==='grille')opts.push(...tileOptions(t,sc,tag));
+       if(protectBody&&isLamp(t.role))opts.push(...lampExtensionOptions(t,sc,tag,baseline));
        if(isLamp(t.role)&&baseline.coveragePercent<90){opts.push(...replaceOldLamps(t,sc,tag,baseline),...tileOptions(t,sc,tag,[],true));}
        let rank=opts.map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score);
        if(!rank.length&&protectBody&&isLamp(t.role)){
@@ -268,7 +294,7 @@
          const support=beamOptions(t,sc,tag+'-cross',true),extra=support.flatMap(o=>beamOptions(t,withSupport(sc,o),tag).map(b=>({...b,added:o.added.concat(b.added),mode:'two-stage-bumper-course'})));
          rank=extra.map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score);
        }
-       const attempt=rank=>{for(const {o} of rank.slice(0,16)){const ok=audit(o.added,o.removed);if(!ok)continue;if(o.railRoots&&!o.railRoots.every(r=>r.roots.every(p=>ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host===r.railId)&&ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host+':'+m.port===p.hostPort))&&ok.nv.mates.filter(m=>m.type==='pin-joint'&&m.host===r.railId&&!r.roots.some(p=>p.pinId===m.shaft)).length===2))continue;if(protectBody&&!protectBody({...layout,placements:parts,fascia:{appearance:{...r.appearance}}},{...layout,placements:ok.next,fascia:{appearance:{...r.appearance,...o.patch}}}))continue;apply(o,ok,t);return true;}return false;};
+       const attempt=rank=>{for(const {o} of rank.slice(0,16)){const ok=audit(o.added,o.removed);if(!ok)continue;if(o.railRoots&&!o.railRoots.every(r=>r.roots.every(p=>ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host===r.railId)&&ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host+':'+m.port===p.hostPort))&&ok.nv.mates.filter(m=>m.type==='pin-joint'&&m.host===r.railId&&!r.roots.some(p=>p.pinId===m.shaft)).length===2))continue;if(o.extensionRoots&&!o.extensionRoots.every(root=>root.studIds.every(stud=>ok.nv.mates.some(m=>m.type==='stud-clutch'&&m.host===root.tileId&&m.shaft===root.supportId&&m.stud===stud))))continue;if(protectBody&&!protectBody({...layout,placements:parts,fascia:{appearance:{...r.appearance}}},{...layout,placements:ok.next,fascia:{appearance:{...r.appearance,...o.patch}}}))continue;apply(o,ok,t);return true;}return false;};
        won=attempt(rank);
        if(!won&&protectBody&&isLamp(t.role)&&rank.length&&!rank.some(e=>e.o.mode.startsWith('two-pin-lamp-rail-')))won=attempt(lampRailOptions(t,sc,tag).map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score));
        if(won)break;
