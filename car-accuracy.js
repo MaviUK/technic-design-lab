@@ -30,9 +30,30 @@
    return out;
  }
  const assemble=(layout,options={})=>finish(prepare(layout),options);
+ const fasciaRoles=new Set(['headlight','rear-lamp','grille','front-bumper','rear-bumper']);
+ const fixedSkin=(a,b)=>a.length===b.length&&a.every((e,i)=>e.view===b[i].view&&e.samples===b[i].samples&&b[i].cladSamples>=e.cladSamples&&b[i].nearSamples>=e.nearSamples);
+ // Reuse the visibility-aware fascia search, but audit every accepted
+ // candidate (including paint-only changes) against the current exterior.
+ // Keep original placements and mates; a cue cannot buy detail by
+ // sacrificing the already accepted body silhouette or roof/deck skin.
+ function refineBodyFascia(layout,skin,cues,fascia,options={}){
+   if(!fascia||typeof fascia.refine!=='function')return layout;
+   const actual={...cues,features:(cues?.features||[]).filter(f=>fasciaRoles.has(f.role))};
+   const protectBody=(a,b)=>{
+     if(!fixedSkin(skin.review(a),skin.review(b))||!fixedSkin(skin.reviewDecks(a),skin.reviewDecks(b)))return false;
+     const x=skin.reviewRoof(a),y=skin.reviewRoof(b);return !x||!!y&&fixedSkin([x],[y]);
+   };
+   const out=fascia.refine(layout,actual,{...options,protectBody});
+   out.featureCues=actual;out.fascia.bodyFirstProtected=true;
+   out.fascia.scope+=' Body-first mode retains every original placement and mate, and protects each accepted side, deck and roof sample count and visible detail target.';
+   return out;
+ }
+
  // Compare finished static bodywork, not incomplete chassis scores. This
  // opt-in route deliberately reserves detailed mechanical work for another pass.
- function assembleBodyFirst(layout,skin,cues={features:[]}){
+ function assembleBodyFirst(layout,skin,cues={features:[]},fascia=null){
+   // Establish the unpainted body independently of new unbuilt cues.
+   const detailCues=cues;if(fascia)cues={features:[]};
    const prepared=prepare(layout),legacy=skin.refine(finish(prepared),cues);
    const wide=Ends.refine(Panels.refine(Upper.assemble(layout,{preferPanels:true,bodyFirst:true})));
    const entry={name:'body-first beltline refinement',concept:wide,metrics:Shape.review(wide)},candidates=[...prepared.candidates,entry];
@@ -113,8 +134,13 @@
        comparisons.push(t);selected=comparisons.length-1;out=late;
      }else if(!late.widerDecks.groups.length)out=late;
    }
-   out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count. Shaped mudguards, generated support modules or curved deck panels are retained only if they add visible cladding without reducing any accepted projection or cladding count. An early wider-roof alternative must beat the finished incumbent in overall overlap with no projection, body or roof cladding regression. Late roof extensions require a separate improvement on the same estimated roof band, without regressions elsewhere. Early bonnet and boot extensions compete against the completed incumbent on fixed independent near-height deck targets and roof scores; they must build more near-height deck skin before gap filling, improve the finished overall overlap, and preserve both finished decks, roof, projections and other cladding targets. Finishing may yield identical deck coverage. Later additions preserve those accepted deck counts.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
+   if(fascia&&detailCues?.features?.some(f=>fasciaRoles.has(f.role))){
+     const detailed=refineBodyFascia(out,skin,detailCues,fascia),name='body-first with protected photo fascia',t={name,...metrics(detailed)};
+     if(detailed.fascia?.groups.length){comparisons.push(t);selected=comparisons.length-1;}
+     out=detailed;
+   }
+   out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count. Shaped mudguards, generated support modules or curved deck panels are retained only if they add visible cladding without reducing any accepted projection or cladding count. An early wider-roof alternative must beat the finished incumbent in overall overlap with no projection, body or roof cladding regression. Late roof extensions require a separate improvement on the same estimated roof band, without regressions elsewhere. Early bonnet and boot extensions compete against the completed incumbent on fixed independent near-height deck targets and roof scores; they must build more near-height deck skin before gap filling, improve the finished overall overlap, and preserve both finished decks, roof, projections and other cladding targets. Finishing may yield identical deck coverage. Later additions preserve those accepted deck counts. Explicit front/rear photo cues may add visible fascia details only with exact original joints and non-regressing shape, broad skin, roof, deck and individual feature scores.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
  }
- return Object.freeze({assemble,prepare,finish,assembleBodyFirst});
+ return Object.freeze({assemble,prepare,finish,assembleBodyFirst,refineBodyFascia});
 });
 

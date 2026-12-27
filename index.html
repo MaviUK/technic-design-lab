@@ -55,6 +55,7 @@
       <details class="car-extra-views" open><summary>Improve proportions with extra views</summary>
         <p class="note">Optional photos of the same car, taken straight-on with a plain background. Perspective views are not calibrated.</p>
         <label class="field">Front or rear view<input type="file" id="car-front-file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" disabled></label>
+        <label class="field">Which end does this uploaded photo show?<select id="car-end-role" disabled><option value="">Not specified · outline only</option><option value="front">Front · headlights and grille</option><option value="rear">Rear · tail lights</option></select></label>
         <canvas class="car-extra-source hidden" id="car-front-source" width="1" height="1" aria-label="Front silhouette"></canvas>
         <p class="note" id="car-front-status" role="status">No front or rear view loaded.</p>
         <button class="ghost" type="button" id="car-front-clear" disabled>Remove front view</button>
