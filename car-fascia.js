@@ -259,10 +259,10 @@
    const {g,targets}=endContourTargets(l,true),p=l.placements.map(C.place),paint=endPaint(l,skin,p);
    return targets.map(t=>centreScores(t,g,draw(g,blank(g),p,t.sign),paint));
  }
- function refineEndCentre(layout,skin,{maxParts=M.MAX,maxGroups=2,protectBody=null}={}){
+ function refineEndCentre(layout,skin,{maxParts=M.MAX,maxGroups=2,protectBody=null,allowSupports=true}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout.endCentreSkin)throw Error('Start with a scale model before end centre skin.');
-   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>2||protectBody!==null&&typeof protectBody!=='function')throw Error('Invalid end centre budget or preservation gate.');
-   const out=copy(layout),r={schema:'technic-car-end-centre-skin-v1',status:'withheld',groups:[],appearance:{},partIds:[],trials:0,addedParts:0,physicalFitCertified:false,scope:'Static nominal centre end skin. A centred symmetric real panel requires two independently seated symmetric pins on original unused bores, gains on the centre target, and new horizontal near-depth seams to existing skin on BOTH sides. Retains the original body, joints, all accepted surface counts and static wheel reservations. No exact mould, real-photo similarity, ventilation, moving clearance or physical fit certification.'};out.endCentreSkin=r;
+   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>2||typeof allowSupports!=='boolean'||protectBody!==null&&typeof protectBody!=='function')throw Error('Invalid end centre budget or preservation gate.');
+   const out=copy(layout),r={schema:'technic-car-end-centre-skin-v1',status:'withheld',groups:[],appearance:{},partIds:[],trials:0,addedParts:0,physicalFitCertified:false,scope:'Static nominal centre end skin. A centred symmetric real panel requires two independently seated symmetric pins on original unused bores, or one complete transverse carrier on two original mirrored bores with two different free carrier seats and four exact pin joints. Direct mounting is tried first. Requires gains on the centre target, and new horizontal near-depth seams to existing skin on BOTH sides. Retains the original body, joints, all accepted surface counts and static wheel reservations. No exact mould, real-photo similarity, ventilation, moving clearance or physical fit certification.'};out.endCentreSkin=r;
    if(layout.mount?.status!=='nominal-mounted'){r.reason='Mounted nominal geometry required.';return out;}
    const {g,targets}=endContourTargets(layout,true);
    if(!targets.length){r.reason='No varying end profile evidenced by the side and overhead traces.';return out;}
@@ -274,45 +274,82 @@
    const pkey=m=>[m.type,m.shaft,m.host,m.port,m.stud].join('|');
    let surfaces=surfaceReview(layout);r.before=surfaces[2];
    for(let step=0;step<maxGroups&&parts.length+3<=maxParts;step++){
-     const placed=parts.map(C.place),solid=placed.flatMap(p=>p.cells),paint=endPaint(asLayout(),skin,placed),used=new Set(valid.mates.map(m=>m.host+':'+m.port)),free=placed.flatMap(p=>p.ports).filter(p=>p.type==='round'&&p.depth===1&&Math.abs(p.axis[0])===1&&!used.has(p.id)),map=new Map(free.map(p=>[key(p.center,X),p])),rasters=targets.map(t=>draw(g,blank(g),placed,t.sign)),rank=[];
-     for(const [ti,t] of targets.entries()){
-       if(r.groups.some(q=>q.role===t.role))continue;
-       const previous=contourScore(t,rasters[ti],paint,g);if(!previous[0].cladSamples||!previous[2].cladSamples)continue;
-       const before=centreScores(t,g,rasters[ti],paint),seen=new Set(),tag='end-centre-'+t.role;
-       search: for(const part of ['71709','15458','64782','11954'])for(const dir of [-1,1]){
-         const axis=mul(X,dir),along=mul(Z,dir),proto=C.place(raw('centre-template',part,[0,0,0],axis,along)),ports=proto.ports.filter(q=>q.type==='round'&&q.depth===1&&Math.abs(q.axis[0])===1&&q.center[2]>0);
-         for(const h of free){
-           if(h.center[2]<=0||(t.sign<0?h.center[0]>=t.axle-1:h.center[0]<=t.axle+1))continue;
-           const mh=map.get(key(mirror(h.center),X));if(!mh||mh.id===h.id)continue;
-           for(const q of ports){
-             if(q.center[2]!==h.center[2])continue;
-             const pos=add(add(h.center,X,t.sign),q.center,-1);if(pos[2]!==0)continue;
-             const k=part+'|'+dir+'|'+pos;if(seen.has(k))continue;if(seen.size>=120)break search;seen.add(k);
-             const panel=raw(tag+'-panel',part,pos,axis,along),P=C.place(panel);
-             if(!P.cells.every(c=>Body.boxFits(layout,c.box,true)&&Body.reserveFits(layout,c.box)&&!solid.some(b=>C.cellOverlap(c,b))&&(t.sign<0?c.box.max[0]<t.axle:c.box.min[0]>t.axle)))continue;
-             const a=P.ports.find(v=>v.type==='round'&&v.depth===1&&Math.abs(v.axis[0])===1&&v.center.every((x,i)=>x===add(h.center,X,t.sign)[i])),b=P.ports.find(v=>v.type==='round'&&v.depth===1&&Math.abs(v.axis[0])===1&&v.center.every((x,i)=>x===add(mh.center,X,t.sign)[i]));if(!a||!b||a.id===b.id)continue;
-             const roots=[[h,a],[mh,b]].map(([host,port],i)=>({pinId:tag+'-pin-'+i,hostPort:host.id,panelPort:port.id,position:add(host.center,X,t.sign*.5)})),added=[panel,...roots.map(p=>raw(p.pinId,'2780',p.position,X,Y))],nextR=draw(g,{depth:rasters[ti].depth.slice(),owner:rasters[ti].owner.slice()},added.map(C.place),t.sign),newPaint=new Set([...paint,panel.id]),after=centreScores(t,g,nextR,newPaint),joins=centreSeams(t,g,nextR,newPaint,rasters[ti],paint,panel.id);
-             if(after.cladSamples<=before.cladSamples||!scorePass([before],[after])||!joins.every(n=>n>0)||after.leftSeams<=before.leftSeams||after.rightSeams<=before.rightSeams)continue;
-             rank.push({added,panel,roots,role:t.role,joins,value:after.cladSamples-before.cladSamples+4*(joins[0]+joins[1])});
+     const placed=parts.map(C.place),solid=placed.flatMap(p=>p.cells),paint=endPaint(asLayout(),skin,placed),used=new Set(valid.mates.map(m=>m.host+':'+m.port)),free=placed.flatMap(p=>p.ports).filter(p=>p.type==='round'&&p.depth===1&&Math.abs(p.axis[0])===1&&!used.has(p.id)),map=new Map(free.map(p=>[key(p.center,X),p])),rasters=targets.map(t=>draw(g,blank(g),placed,t.sign));
+     const pin=p=>raw(p.pinId,'2780',p.position,X,Y);
+     let won=false;
+     // The new transverse carrier is an atomic fallback. Do not let
+     // generated hardware supersede a valid direct panel on either end.
+     for(const generated of [false,true]){
+       if(generated&&(!allowSupports||parts.length+6>maxParts))break;
+       const rank=[];
+       for(const [ti,t] of targets.entries()){
+         if(r.groups.some(q=>q.role===t.role))continue;
+         const previous=contourScore(t,rasters[ti],paint,g);if(!previous[0].cladSamples||!previous[2].cladSamples)continue;
+         const before=centreScores(t,g,rasters[ti],paint),seen=new Set(),tag='end-centre-'+t.role;
+         const fits=(p,occupied,visible)=>C.place(p).cells.every(c=>Body.boxFits(layout,c.box,visible)&&Body.reserveFits(layout,c.box)&&!occupied.some(b=>C.cellOverlap(c,b))&&(t.sign<0?c.box.max[0]<t.axle:c.box.min[0]>t.axle));
+         function search(hosts,hostMap,occupied,support=null){
+           panels: for(const part of ['71709','15458','64782','11954'])for(const dir of [-1,1]){
+             const axis=mul(X,dir),along=mul(Z,dir),proto=C.place(raw('centre-template',part,[0,0,0],axis,along)),ports=proto.ports.filter(q=>q.type==='round'&&q.depth===1&&Math.abs(q.axis[0])===1&&q.center[2]>0);
+             for(const h of hosts){
+               if(h.center[2]<=0||(t.sign<0?h.center[0]>=t.axle-1:h.center[0]<=t.axle+1))continue;
+               const mh=hostMap.get(key(mirror(h.center),X));if(!mh||mh.id===h.id)continue;
+               for(const q of ports){
+                 if(q.center[2]!==h.center[2])continue;
+                 const pos=add(add(h.center,X,t.sign),q.center,-1);if(pos[2]!==0)continue;
+                 const k=part+'|'+dir+'|'+pos+(support?'|'+support.beam.id:'');if(seen.has(k))continue;if(seen.size>=120)break panels;seen.add(k);
+                 const panel=raw(tag+'-panel',part,pos,axis,along),P=C.place(panel);
+                 if(!fits(panel,occupied,true))continue;
+                 const a=P.ports.find(v=>v.type==='round'&&v.depth===1&&Math.abs(v.axis[0])===1&&v.center.every((x,i)=>x===add(h.center,X,t.sign)[i])),b=P.ports.find(v=>v.type==='round'&&v.depth===1&&Math.abs(v.axis[0])===1&&v.center.every((x,i)=>x===add(mh.center,X,t.sign)[i]));if(!a||!b||a.id===b.id)continue;
+                 const roots=[[h,a],[mh,b]].map(([host,port],i)=>({pinId:tag+'-pin-'+i,hostPort:host.id,panelPort:port.id,position:add(host.center,X,t.sign*.5)})),added=[...(support?.added||[]),panel,...roots.map(pin)],nextR=draw(g,{depth:rasters[ti].depth.slice(),owner:rasters[ti].owner.slice()},added.map(C.place),t.sign),newPaint=new Set([...paint,panel.id]),after=centreScores(t,g,nextR,newPaint),joins=centreSeams(t,g,nextR,newPaint,rasters[ti],paint,panel.id);
+                 if(after.cladSamples<=before.cladSamples||!scorePass([before],[after])||!joins.every(n=>n>0)||after.leftSeams<=before.leftSeams||after.rightSeams<=before.rightSeams)continue;
+                 rank.push({added,panel,roots,role:t.role,joins,value:after.cladSamples-before.cladSamples+4*(joins[0]+joins[1]),support});
+               }
+             }
+           }
+         }
+         if(!generated){search(free,map,solid);continue;}
+         // Each candidate carrier consumes two existing mirrored bores.
+         // All prospective panel seats are other, unused carrier holes.
+         const seedKeys=new Set();let seeds=0,examined=0;
+         supportSearch: for(const h of free){
+           if(h.center[2]<=0||(t.sign<0?h.center[0]>=t.axle-2:h.center[0]<=t.axle+2))continue;
+           const mh=map.get(key(mirror(h.center),X));if(!mh||h.id===mh.id)continue;
+           for(const len of [5,7,9,11,13,15]){
+             const half=(len-1)/2,z=h.center[2];
+             if(z>half||!Number.isInteger(half-z)||![1,2,3,4].some(a=>a<=half&&a!==z))continue;
+             const pos=[h.center[0]+t.sign,h.center[1],-half],k=len+'|'+pos+'|'+z;if(seedKeys.has(k))continue;seedKeys.add(k);
+             if(++examined>120||seeds>=24||seen.size>=120)break supportSearch;
+             const beam=raw(tag+'-support-'+seeds,beams[len],pos,X,Z),B=C.place(beam);
+             if(!fits(beam,solid,false))continue;
+             const supportRoots=[h,mh].map((host,i)=>{
+               const q=B.ports.find(v=>v.type==='round'&&v.depth===1&&Math.abs(v.axis[0])===1&&v.center.every((x,j)=>x===add(host.center,X,t.sign)[j]));
+               return q?{pinId:beam.id+'-pin-'+i,hostPort:host.id,supportPort:q.id,position:add(host.center,X,t.sign*.5)}:null;
+             });
+             if(supportRoots.some(q=>!q)||supportRoots[0].supportPort===supportRoots[1].supportPort)continue;
+             const claimed=new Set(supportRoots.map(q=>q.supportPort)),hosts=B.ports.filter(q=>q.type==='round'&&q.depth===1&&Math.abs(q.axis[0])===1&&!claimed.has(q.id)),added=[beam,...supportRoots.map(pin)];
+             if(!Mount.screenCladding(layout,added).ok)continue;
+             seeds++;search(hosts,new Map(hosts.map(q=>[key(q.center,X),q])),solid.concat(B.cells),{beam,added,roots:supportRoots});
            }
          }
        }
-     }
-     rank.sort((a,b)=>b.value-a.value||a.panel.part.localeCompare(b.panel.part)||a.panel.position.join(',').localeCompare(b.panel.position.join(',')));
-     let won=false;
-     for(const c of rank.slice(0,18)){
-       r.trials++;if(!Mount.screenCladding(layout,c.added).ok)continue;
-       const next=parts.concat(c.added),v=C.validateAssembly(next),mates=new Set(v.mates.map(pkey));if(!v.ok||valid.mates.some(m=>!mates.has(pkey(m))))continue;
-       if(c.roots.some(a=>{const j=v.mates.filter(m=>m.type==='pin-joint'&&m.shaft===a.pinId);return j.length!==2||!j.some(m=>m.host+':'+m.port===a.hostPort)||!j.some(m=>m.host+':'+m.port===a.panelPort);}))continue;
-       const appearance={...r.appearance,[c.panel.id]:'body'},trial={...layout,placements:next,endCentreSkin:{...r,appearance,groups:r.groups.concat([{role:c.role}])}},metric=Shape.review(trial);
-       if(metric.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||metric.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent||protectBody&&!protectBody(asLayout(),trial))continue;
-       const checks=surfaceReview(trial);if(!surfaces.every((v,i)=>scorePass(v,checks[i])))continue;
-       parts=next;valid=v;shape=metric;surfaces=checks;r.appearance=appearance;r.partIds.push(...c.added.map(p=>p.id));r.groups.push({role:c.role,panelId:c.panel.id,partIds:c.added.map(p=>p.id),roots:c.roots.map(({position,...p})=>p),seamContacts:c.joins});won=true;break;
+       rank.sort((a,b)=>b.value-a.value||a.panel.part.localeCompare(b.panel.part)||a.panel.position.join(',').localeCompare(b.panel.position.join(',')));
+       for(const c of rank.slice(0,18)){
+         r.trials++;if(!Mount.screenCladding(layout,c.added).ok)continue;
+         const next=parts.concat(c.added),v=C.validateAssembly(next),mates=new Set(v.mates.map(pkey));if(!v.ok||valid.mates.some(m=>!mates.has(pkey(m))))continue;
+         const exact=(a,port)=>{const j=v.mates.filter(m=>m.type==='pin-joint'&&m.shaft===a.pinId);return j.length===2&&j.some(m=>m.host+':'+m.port===a.hostPort)&&j.some(m=>m.host+':'+m.port===port);};
+         if(c.roots.some(a=>!exact(a,a.panelPort))||c.support?.roots.some(a=>!exact(a,a.supportPort)))continue;
+         if(c.support&&new Set(c.roots.map(q=>q.hostPort).concat(c.support.roots.map(q=>q.supportPort))).size!==4)continue;
+         const appearance={...r.appearance,[c.panel.id]:'body'},trial={...layout,placements:next,endCentreSkin:{...r,appearance,groups:r.groups.concat([{role:c.role}])}},metric=Shape.review(trial);
+         if(metric.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||metric.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent||protectBody&&!protectBody(asLayout(),trial))continue;
+         const checks=surfaceReview(trial);if(!surfaces.every((v,i)=>scorePass(v,checks[i])))continue;
+         parts=next;valid=v;shape=metric;surfaces=checks;r.appearance=appearance;r.partIds.push(...c.added.map(p=>p.id));r.groups.push({role:c.role,panelId:c.panel.id,partIds:c.added.map(p=>p.id),roots:c.roots.map(({position,...p})=>p),seamContacts:c.joins,...(c.support?{supportId:c.support.beam.id,supportRoots:c.support.roots.map(({position,...p})=>p)}:{})});won=true;break;
+       }
+       if(won)break;
      }
      if(!won)break;
    }
    r.after=surfaces[2];r.addedParts=r.partIds.length;
-   if(r.addedParts){r.status='nominal-selected';out.placements=M.validate(parts);out.validation=valid;out.bom=M.bom(parts);}else r.reason='No symmetric connected centre panel joins both existing sides and improves depth without regression.';
+   if(r.addedParts){r.status='nominal-selected';out.placements=M.validate(parts);out.validation=valid;out.bom=M.bom(parts);}else r.reason='No direct or enabled generated symmetric centre module joins both existing sides and improves depth without regression.';
    return out;
  }
  function refine(layout,cues,{maxParts=M.MAX,maxPasses=10,protectBody=null}={}){

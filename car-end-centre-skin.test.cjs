@@ -11,7 +11,7 @@ function fixture(rear=false){
 }
 for(const rear of [false,true]){
  const seed=fixture(rear),snapshot=JSON.stringify(seed),out=F.refineEndCentre(seed,S,{maxGroups:1}),r=out.endCentreSkin;
- assert.equal(JSON.stringify(seed),snapshot);assert.equal(r.status,'nominal-selected');assert.equal(r.physicalFitCertified,false);assert.equal(r.addedParts,3);assert.equal(r.groups[0].role,rear?'rear':'front');assert(r.groups[0].seamContacts.every(n=>n>0));
+ assert.equal(JSON.stringify(seed),snapshot);assert.equal(r.status,'nominal-selected');assert.equal(r.physicalFitCertified,false);assert.equal(r.addedParts,3);assert.equal(r.groups[0].supportId,undefined);assert.equal(r.groups[0].role,rear?'rear':'front');assert(r.groups[0].seamContacts.every(n=>n>0));
  assert.deepEqual(out.placements.slice(0,seed.placements.length),seed.placements);assert.deepEqual(out.mount,seed.mount);assert.deepEqual(out.bom,M.bom(out.placements));assert(Mount.screenCladding(seed,out.placements.slice(seed.placements.length)).ok);
  assert.deepEqual(r.before.map(v=>[v.samples,v.cladSamples,v.leftSeams,v.rightSeams]),[[836,120,0,0]]);assert.deepEqual(r.after.map(v=>[v.samples,v.cladSamples,v.leftSeams,v.rightSeams]),[[836,456,12,12]]);
  assert.deepEqual(r.before,F.reviewEndCentre(seed,S));assert.deepEqual(r.after,F.reviewEndCentre(out,S));assert(r.after[0].cladSamples>r.before[0].cladSamples&&r.after[0].leftSeams>r.before[0].leftSeams&&r.after[0].rightSeams>r.before[0].rightSeams);
