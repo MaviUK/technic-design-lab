@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict'),Core=require('./car-photo-model'),Scale=require('./car-scale-model'),Mount=require('./car-wheel-mount'),Skin=require('./car-exterior-skin'),C=require('./connections'),M=require('./editor-model'),Shape=require('./car-shape-review');
+const width=320,height=150,data=new Uint8ClampedArray(width*height*4);
+for(let i=0;i<width*height;i++){const x=i%width,y=Math.floor(i/width),body=(x>=20&&x<=300&&y>=80&&y<=108)||(x>=100&&x<=225&&y>=45&&y<=87),wheel=[75,250].some(cx=>(x-cx)**2+(y-106)**2<=22**2);data.set(wheel?[20,20,20,255]:body?[200,24,30,255]:[255,255,255,255],i*4);}
+const p=Core.analyse({width,height,data}),base=Mount.attach(Scale.generate(p,p.wheels,{mode:'wheel-56',frontEnd:'left',realLengthMm:4600,realWidthMm:1900}));
+const arch=structuredClone(base);arch.dimensions.heightStuds=16;arch.target.stations=arch.target.stations.map(p=>({...p,top:16,bottom:0,planWidth:18.5}));
+const withArch=Skin.refineArchSupports(arch,{features:[]});assert(withArch.supportedArches.groups.length);
+const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],raw=(id,part,position,axis=Z,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'}),supports=[];
+// A controlled, independently pinned side mount line immediately
+// inboard of the real rear mudguard. Each relay layer uses two free
+// distinct holes; the last narrower arm leaves the transition ports.
+for(const x of [25,31]){supports.push(raw('join-root-'+x,'32524',[x,3.5,-3],Y,Z),raw('join-frame-'+x,'39794',[x,9.5,0],X,Y));for(const s of [-1,1])supports.push(raw('join-root-pin-'+x+'-'+s,'2780',[x,3,s*3],Y,X),raw('join-frame-pin-'+x+'-'+s,'2780',[x,4,s*2],Y,X));}
+for(const s of [-1,1])for(let z=4;z<=8;z++){const inset=(z-4)%2,xs=z===8?[25,29]:[25+inset,31-inset];supports.push(raw('join-arm-'+s+'-'+z,z===8?'32316':'32524',[25,5.5,s*z]));for(const x of xs)supports.push(raw('join-pin-'+s+'-'+z+'-'+x,'2780',[x,5.5,s*(z-.5)]));}
+const seed={...withArch,placements:withArch.placements.concat(supports)};assert(C.validateAssembly(seed.placements).ok);assert(Mount.screenCladding(withArch,supports).ok);
+const snapshot=JSON.stringify(seed),out=Skin.refineTransitions(seed,{features:[]},{maxGroups:1}),r=out.transitionSkin,g=r.groups[0];assert.equal(JSON.stringify(seed),snapshot);assert.equal(r.status,'nominal-exterior-skin');assert.equal(r.addedParts,6);assert.equal(g.mode,'mirrored-halfpin-side');assert.deepEqual(g.seamContacts,[0,0,4,4]);assert.deepEqual(g.addedContinuousEdges,[0,0,16,16]);assert.equal(r.physicalFitCertified,false);
+const a=C.validateAssembly(seed.placements),b=C.validateAssembly(out.placements),key=m=>[m.type,m.shaft,m.host,m.port,m.stud].join('|'),keys=new Set(b.mates.map(key));assert(b.ok);assert(a.mates.every(m=>keys.has(key(m))));assert.deepEqual(out.placements.slice(0,seed.placements.length),seed.placements);assert.deepEqual(out.mount,seed.mount);assert.deepEqual(out.bom,M.bom(out.placements));assert(Mount.screenCladding(seed,out.placements.slice(seed.placements.length)).ok);
+for(const [id,port] of Object.entries(g.pinPorts)){const m=b.mates.filter(m=>m.shaft===id&&m.type==='stud-pin-joint');assert.equal(m.length,1);assert.equal(m[0].host+':'+m[0].port,port);}
+for(const [id,studs] of Object.entries(g.studContacts)){assert(studs.length>=2);assert.deepEqual(b.mates.filter(m=>m.host===id&&m.type==='stud-clutch').map(m=>m.stud).sort(),studs.slice().sort());assert(Skin.isBodyPaint(out,out.placements.find(p=>p.id===id)));}
+assert.deepEqual(Skin.reviewTransitions(out),r.after.slice(-4));assert.deepEqual(r.after.slice(-4).map((v,i)=>v.cladSamples-r.before.at(i-4).cladSamples),[0,0,16,16]);
+assert(r.after.every((v,i)=>v.samples===r.before[i].samples&&v.cladSamples>=r.before[i].cladSamples&&v.nearSamples>=r.before[i].nearSamples&&(v.continuousEdges??0)>=(r.before[i].continuousEdges??0)));
+const u=Shape.review(seed),w=Shape.review(out);assert(w.side.intersectionOverUnionPercent>=u.side.intersectionOverUnionPercent&&w.top.intersectionOverUnionPercent>=u.top.intersectionOverUnionPercent);
+const noSkin=structuredClone(seed);noSkin.supportedArches.appearance={};const refused=Skin.refineTransitions(noSkin,{features:[]});assert.equal(refused.transitionSkin.status,'withheld');assert.equal(refused.transitionSkin.reason,'No mirrored existing body skin in a wheel-to-door band to join.');assert.deepEqual(refused.placements,noSkin.placements);
+const asymmetric=structuredClone(seed);delete asymmetric.supportedArches.appearance[withArch.supportedArches.groups[0].skinIds[0]];assert.equal(Skin.refineTransitions(asymmetric,{features:[]}).transitionSkin.status,'withheld');
+const cap=Skin.refineTransitions(seed,{features:[]},{maxParts:seed.placements.length});assert.deepEqual(cap.placements,seed.placements);
+assert.deepEqual(Skin.refineTransitions(seed,{features:[]},{maxGroups:1}).placements,out.placements);
+console.log('Mirrored wheel-to-door surface join: 6 added pieces, 4 old/new visible contacts and 16 additional continuity edges per rear flank; exact original mates, pin/stud identities, nominal tyre envelope and no isolated/asymmetric gain.');
