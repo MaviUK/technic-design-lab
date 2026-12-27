@@ -6,12 +6,17 @@
  const orientations=[[1,0],[2,0],[0,2]].map(([a,b])=>({axis:unit(a),along:unit(b)}));
  const templates=['64782','15458','71709'].flatMap(part=>orientations.map(o=>{const p=C.place(raw('template',part,[0,0,0],o.axis,o.along));return {...p,box:{min:[0,1,2].map(i=>Math.min(...p.cells.map(c=>c.box.min[i]))),max:[0,1,2].map(i=>Math.max(...p.cells.map(c=>c.box.max[i])))}};}));
  const scope='Supplemental exterior panels are real modelled placements using original documented round bores, two fully seated pins, sampled body envelope, static tyre reservations and nominal collision/connectivity checks. Unfilled regions remain unbuilt. Not a finished body or verified physical build.';
- function refine(layout,{maxParts=M.MAX,maxPanels=12,reserveCabin=false}={}){
-   if(layout?.schema!=='technic-car-scale-layout-v1'||layout.shellBodywork)throw Error('Start with a scale concept without supplemental shell panels.');
-   if(typeof reserveCabin!=='boolean'||!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxPanels)||maxPanels<0||maxPanels>18)throw Error('Invalid shell panel budget.');
+ function refine(layout,{maxParts=M.MAX,maxPanels=12,reserveCabin=false,regional=false,protectBody=null}={}){
+   const field=regional?'regionalBodywork':'shellBodywork';
+   if(layout?.schema!=='technic-car-scale-layout-v1'||layout[field])throw Error('Start with a scale concept without supplemental shell panels.');
+   if(typeof regional!=='boolean'||protectBody!==null&&typeof protectBody!=='function'||typeof reserveCabin!=='boolean'||!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxPanels)||maxPanels<0||maxPanels>18)throw Error('Invalid shell panel budget.');
    const out=copy(layout),record={status:'withheld',panels:[],partIds:[],appearance:{},addedParts:0,trials:0,scope,reserveCabin,physicalFitCertified:false};
-   out.shellBodywork=record;if(layout.mount?.status!=='nominal-mounted')return out;
-   let parts=M.validate(layout.placements),valid=C.validateAssembly(parts),metrics=Shape.review(layout);
+   out[field]=record;if(layout.mount?.status!=='nominal-mounted')return out;
+   const review=regional?Shape.regionalReview:Shape.review,initial=review(layout);
+   if(regional){record.scope='Fixed front/rear overhang and three wheelbase zones independently scored from side and plan silhouettes. Search the weakest attainable projection zones first, retain all original pinned joints and previously accepted cladding. Only complete mounted panels that improve a targeted zone and regress no region are accepted. Nominal silhouette proxy, not measured appearance or physical assembly.';record.beforeRegions=initial.regions;record.afterRegions=initial.regions;record.targets=[];if(!initial.regions.length){record.reason='No reliable axle boundaries for regional review.';return out;}}
+   let parts=M.validate(layout.placements),valid=C.validateAssembly(parts),metrics=initial;
+   const mateKey=m=>[m.type,m.shaft,m.host,m.port,m.stud].join('|');
+   const regionKey=r=>r.plane+'/'+r.region;
    if(!valid.ok)throw Error('Shell filling requires a valid baseline.');
    const L=layout.dimensions.lengthStuds,g=layout.mount.groundPlaneStuds,stations=layout.target.stations;
    const station=x=>stations[Math.max(0,Math.min(L,Math.round(x)))];
@@ -56,34 +61,50 @@
          const missing=metrics[plane===1?'top':'side'].stations.filter(s=>s.x>=lo&&s.x<=hi).reduce((n,s)=>n+s.missingAreaStuds,0);
          if(missing<=0)continue;
          const bias=plane===1?2:plane===2?1:0,area=spec.def.length*spec.def.width;
-         opts.push({placed,pair,plane,region:region?.role||'end',score:Math.min(missing,area)*2+area*.12+bias,separation});
+         const targets=regional?metrics.regions.filter(r=>r.plane===(plane===1?'top':'side')&&r.missingSamples>0&&hi>r.start&&lo<r.end).sort((a,b)=>a.overlapPercent-b.overlapPercent||b.missingSamples-a.missingSamples):[];
+         if(regional&&!targets.length)continue;
+         opts.push({placed,pair,plane,region:region?.role||'end',score:Math.min(missing,area)*2+area*.12+bias,separation,targets});
        }
      }
-     return opts.sort((a,b)=>b.score-a.score||b.separation-a.separation);
+     return opts.sort((a,b)=>(regional?a.targets[0].overlapPercent-b.targets[0].overlapPercent:0)||b.score-a.score||b.separation-a.separation);
    }
    for(let i=0;record.panels.length<maxPanels&&parts.length+3<=maxParts;i++){
      let accepted=null;const options=candidates(),lookup=new Map(options.map(c=>[c.placed.part+'|'+xyz(c.placed.position)+'|'+xyz(c.placed.axis),c]));
-     for(const c of options.filter(c=>c.placed.position[2]>=0&&!(c.plane===2&&c.placed.position[2]===0)).slice(0,20)){
-       if(record.trials>=100)break;record.trials++;
+     const eligible=options.filter(c=>c.placed.position[2]>=0&&!(c.plane===2&&c.placed.position[2]===0));
+     // Allow the next weakest zone a chance if the weakest has no feasible
+     // mounting solution; reserve at most four first-pass candidates per zone.
+     const ranked=regional?(()=>{const kept=[],spare=[],counts=new Map();for(const c of eligible){const k=regionKey(c.targets[0]),n=counts.get(k)||0;counts.set(k,n+1);(n<4?kept:spare).push(c);}return [...kept,...spare].slice(0,36);})():eligible.slice(0,20);
+     for(const c of ranked){
+       if(record.trials>=(regional?72:100))break;record.trials++;
        const mirrored=c.placed.position[2]!==0?lookup.get(c.placed.part+'|'+xyz(c.placed.position.map((v,j)=>j===2?-v:v))+'|'+xyz(c.placed.axis)):null;
        if(c.placed.position[2]!==0&&!mirrored)continue;
        const group=mirrored?[c,mirrored]:[c];if(record.panels.length+group.length>maxPanels||parts.length+group.length*3>maxParts)continue;
-       const mounted=group.map((o,j)=>{const id='shell-'+i+'-'+j,placed={...o.placed,id},pins=o.pair.map((m,k)=>raw(id+'-pin-'+k,'2780',m.centre,m.port.axis,unit((axisIndex(m.port.axis)+1)%3)));return {o,placed,pins};});
+       const mounted=group.map((o,j)=>{const id=(regional?'regional-shell-':'shell-')+i+'-'+j,placed={...o.placed,id},pins=o.pair.map((m,k)=>raw(id+'-pin-'+k,'2780',m.centre,m.port.axis,unit((axisIndex(m.port.axis)+1)%3)));return {o,placed,pins};});
        const pins=mounted.flatMap(m=>m.pins),adds=mounted.flatMap(m=>[m.placed,...m.pins]);
        if(!Mount.screenCladding(layout,adds).ok)continue;
        const next=parts.concat(adds),v=C.validateAssembly(next);if(!v.ok||!pins.every(p=>v.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length===2))continue;
-       const after=Shape.review({...layout,placements:next});
+       if(regional){const keys=new Set(v.mates.map(mateKey));if(valid.mates.some(m=>!keys.has(mateKey(m)))||mounted.some(m=>m.o.pair.some((root,k)=>{const j=v.mates.filter(x=>x.shaft===m.pins[k].id&&x.type==='pin-joint');return j.length!==2||!j.some(x=>x.host+':'+x.port===root.host.id)||!j.some(x=>x.host+':'+x.port===m.placed.id+':'+root.port.index);})))continue;}
+       const trial={...layout,placements:next,[field]:{...record,appearance:{...record.appearance,...Object.fromEntries(adds.map(p=>[p.id,p.part==='2780'?'pin':'body']))}}},after=review(trial);
        if(after.meanOverlapPercent<=metrics.meanOverlapPercent||after.side.intersectionOverUnionPercent<metrics.side.intersectionOverUnionPercent||after.top.intersectionOverUnionPercent<metrics.top.intersectionOverUnionPercent)continue;
-       accepted={next,v,after,adds,mounted};break;
+       let target=null;
+       if(regional){
+         if(!Shape.preservesRegions(metrics.regions,after.regions))continue;
+         // A bounding box can cross a weak region without covering any
+         // of its missing cells. Credit the weakest region actually improved.
+         target=c.targets.find(t=>{const a=after.regions.find(v=>regionKey(v)===regionKey(t));return a&&a.coveredSamples>t.coveredSamples&&a.coveredSamples*(t.targetSamples+t.protrudingSamples)>t.coveredSamples*(a.targetSamples+a.protrudingSamples);});
+         if(!target||protectBody&&!protectBody({...layout,placements:parts,[field]:record},trial))continue;
+       }
+       accepted={next,v,after,adds,mounted,target};break;
      }
      if(!accepted)break;
-     const {next,v,after,adds,mounted}=accepted;
-     for(const {o,placed,pins} of mounted)record.panels.push({id:placed.id,part:placed.part,orientation:['end','deck','side'][o.plane],region:o.region,pins:pins.map(p=>p.id),group:i,groupGain:Math.round((after.meanOverlapPercent-metrics.meanOverlapPercent)*100)/100});
+     const {next,v,after,adds,mounted,target}=accepted;
+     if(regional){const a=after.regions.find(v=>regionKey(v)===regionKey(target));record.targets.push({region:target.region,plane:target.plane,before:target.overlapPercent,after:a.overlapPercent,coveredGain:a.coveredSamples-target.coveredSamples,panelIds:mounted.map(m=>m.placed.id)});}
+     for(const {o,placed,pins} of mounted)record.panels.push({id:placed.id,part:placed.part,orientation:['end','deck','side'][o.plane],region:o.region,pins:pins.map(p=>p.id),...(regional?{roots:o.pair.map((m,k)=>({pinId:pins[k].id,hostPort:m.host.id,panelPort:placed.id+':'+m.port.index}))}:{}),group:i,groupGain:Math.round((after.meanOverlapPercent-metrics.meanOverlapPercent)*100)/100});
      for(const p of adds){record.partIds.push(p.id);record.appearance[p.id]=p.part==='2780'?'pin':'body';}
      parts=next;valid=v;metrics=after;
    }
    if(record.panels.length){record.status='nominal-shell-panels';record.addedParts=record.partIds.length;out.placements=M.validate(parts);out.validation=valid;out.bom=M.bom(parts);}
-   record.before=Shape.review(layout).meanOverlapPercent;record.after=metrics.meanOverlapPercent;record.partBudget=maxParts;return out;
+   record.before=initial.meanOverlapPercent;record.after=metrics.meanOverlapPercent;record.partBudget=maxParts;if(regional){record.afterRegions=metrics.regions;if(!record.panels.length)record.reason='No complete supported panel group improved a weak region without regression.';}return out;
  }
 
  // Replay the original pre-detail shell while skipping only a diagnosed
@@ -113,5 +134,6 @@
    }
    r.addedParts=r.partIds.length;r.after=metrics.meanOverlapPercent;r.status=r.addedParts?'nominal-shell-panels':'withheld';out.placements=M.validate(parts);out.validation=v;out.bom=M.bom(parts);return out;
  }
- return Object.freeze({refine,replayWithoutGroup});
+ return Object.freeze({refine,refineRegional:(l,opts={})=>refine(l,{maxPanels:6,reserveCabin:true,...opts,regional:true}),replayWithoutGroup});
 });
+
