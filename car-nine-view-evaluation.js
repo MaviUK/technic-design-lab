@@ -177,5 +177,35 @@
    for(const c of all){c.summary.commonMeanIoUPercent=common.length?round(c.summary.views.filter(v=>common.includes(v.id)).reduce((n,v)=>n+v.metrics.iouPercent,0)/common.length):null;}
    return {candidates:all,summary:{commonScoredViews:common,schema:'technic-nine-view-evaluation-v1',renderSize:[WIDTH,HEIGHT],sourceViews:registered.filter(r=>r&&!r.clipped&&r.mask.some(Boolean)).length,candidates:all.map(c=>c.summary),sharedFrame:true,calibrated:false,physicalFitCertified:false,scope}};
  }
- return Object.freeze({evaluate,prepare,references,contour,registration,register,camera,frame,geometry,raster,compare,poses,WIDTH,HEIGHT});
+ // Lightweight score cache for the real body generator. It uses only
+ // fixed reviewed source masks, never candidate-dependent registration.
+ function sourceEvaluator(prepared){
+   if(!prepared||prepared.frames?.length!==9||prepared.refs?.length!==9||prepared.registered?.length!==9)throw Error('Fixed source frames required.');
+   const cache=new WeakMap(),viewSpecs=prepared.frames.map((f,i)=>({f,ref:prepared.refs[i],r:prepared.registered[i]})).filter(x=>x.r&&!x.r.clipped&&x.r.mask.some(Boolean));
+   const scope='Fixed approximate source silhouettes, not photorealistic or measured surface agreement. Straight-on reviewed views are guarded independently; oblique views remain advisory because their poses are estimates. Generated views are not independent measurements.';
+   function score(layout){
+     const ground=layout.mount?.groundPlaneStuds??0,parts=layout.placements,old=cache.get(parts);if(old&&old.ground===ground)return old.score;
+     const solid=geometry({placements:parts,ground}),views=viewSpecs.map(({f,ref,r})=>{
+       const model=raster(solid,f,true),base={id:f.pose.id,basis:ref.basis??null,advisory:f.pose.oblique,referencePixels:0,overlapPixels:null,modelPixels:null,iouPercent:null,reason:null};
+       let t=0,m=0,o=0;for(let i=0;i<r.mask.length;i++){if(r.mask[i])t++;if(model.mask[i])m++;if(r.mask[i]&&model.mask[i])o++;}base.referencePixels=t;
+       if(model.clipped){base.reason='Model exceeds the fixed camera frame.';return base;}
+       return {...base,overlapPixels:o,modelPixels:m,iouPercent:round(100*o/(t+m-o))};
+     });
+     const result={views,physicalFitCertified:false,scope};cache.set(parts,{ground,score:result});return result;
+   }
+   function compareLayouts(a,b){return compareSourceScores(score(a),score(b));}
+   return Object.freeze({score,compare:compareLayouts,sourceViews:viewSpecs.length,scope});
+ }
+ function compareSourceScores(before,after){
+   const views=[],hard=before.views.filter(v=>!v.advisory),reasons=[];
+   for(const a of before.views){const b=after.views.find(v=>v.id===a.id),matched=!!b&&a.referencePixels===b.referencePixels&&a.basis===b.basis&&a.advisory===b.advisory,valid=matched&&a.overlapPixels!==null&&b.overlapPixels!==null,nonRegression=valid&&b.overlapPixels*(a.referencePixels+a.modelPixels-a.overlapPixels)>=a.overlapPixels*(b.referencePixels+b.modelPixels-b.overlapPixels);
+     views.push({id:a.id,basis:a.basis,advisory:a.advisory,before:a.iouPercent,after:b?.iouPercent??null,nonRegression:valid?nonRegression:null});
+     // A previously scoreable view must never be hidden by clipping or
+     // incompatible registration. Already unscoreable views are reported.
+     if(!a.advisory&&a.overlapPixels!==null&&(!valid||!nonRegression))reasons.push(a.id+' straight-on view regressed or became unavailable');
+   }
+   const comparable=hard.filter(v=>v.overlapPixels!==null).length,missing=hard.filter(v=>v.overlapPixels===null).length;
+   return {status:comparable?'compared':'withheld',eligible:reasons.length===0,guardedViews:comparable,unscoreableStraightOnViews:missing,views,reasons,physicalFitCertified:false,scope:before.scope};
+ }
+ return Object.freeze({evaluate,prepare,references,contour,registration,register,camera,frame,geometry,raster,compare,poses,WIDTH,HEIGHT,sourceEvaluator,compareSourceScores});
 });
