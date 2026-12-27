@@ -44,6 +44,7 @@
     "car-roof-skin.test.cjs",
     "car-window-surround.test.cjs",
     "car-fascia.test.cjs",
+    "car-light-signature.test.cjs",
     "car-exterior-skin.test.cjs",
     "car-cabin-glazing.test.cjs",
     "car-end-glazing.test.cjs",

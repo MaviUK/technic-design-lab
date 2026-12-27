@@ -29,23 +29,54 @@
  function darkBand(r,view,role,region){
    const p=bestRect(r,{...region,score:a=>a.dark>=.72&&r.level-a.l>=25&&a.ring-a.l>=7?(a.dark*20+(r.level-a.l)*.15+(a.ring-a.l)*.45+Math.sqrt(a.w*a.h)*.65):0});return p?feature(role,view,p):null;
  }
- function pair(r,view,role,grille=null){
+ function pair(r,view,role,grille=null,thin=false){
    let best=null;
-   for(const w of [5,7,9,11,13])for(const h of [4,6,8,10,12])for(let x=4;x+w<=25;x+=2)for(let y=24;y+h<=50;y+=2){
+   for(const w of [5,7,9,11,13])for(const h of thin?[2,3]:[4,6,8,10,12])for(let x=4;x+w<=25;x+=2)for(let y=24;y+h<=50;y+=thin?1:2){
      if(grille&&Math.abs((y+h/2)/H-(grille.box.top+grille.box.height/2))>.12)continue;const a=r.patch(x,y,w,h),b=r.patch(W-x-w,y,w,h);if(!a||!b)continue;
+     if(thin){
+       const boundary=p=>{
+         const upper=r.patch(p.x,p.y-2,p.w,2),lower=r.patch(p.x,p.y+p.h,p.w,2);
+         return upper&&lower&&Math.min(dist(p.rgb,upper.rgb),dist(p.rgb,lower.rgb))>=35&&p.diff>=28;
+       };
+       if(!boundary(a)||!boundary(b))continue;
+     }
      let score;
      if(role==='rear-lamp'){
-       if(a.red<.48||b.red<.48||a.diff<40||b.diff<40)continue;
+       if(a.red<(thin?.85:.48)||b.red<(thin?.85:.48)||a.diff<40||b.diff<40)continue;
        score=(a.red+b.red)*25+Math.sqrt(w*h)*1.8-Math.abs(a.red-b.red)*12;
      }else{
        // Neutral lamp-like patches must differ from body paint and their
        // surrounding fascia on both sides. No brightness-only assumption.
-       if(Math.min(a.neutral,b.neutral)<.68||Math.min(a.diff,b.diff)<24||Math.min(a.contrast,b.contrast)<9||Math.abs(a.l-b.l)>55||Math.min(a.l,b.l)<58)continue;
+       if(Math.min(a.neutral,b.neutral)<(thin?.85:.68)||Math.min(a.diff,b.diff)<24||Math.min(a.contrast,b.contrast)<9||Math.abs(a.l-b.l)>55||Math.min(a.l,b.l)<58)continue;
        score=(a.neutral+b.neutral)*18+Math.min(a.contrast,b.contrast)*.8+Math.min(a.diff,b.diff)*.08+Math.sqrt(w*h)*.6-Math.abs(a.l-b.l)*.3;
      }
      if(!best||score>best.score)best={a,b,score};
    }
-   return best?[feature(role,view,best.a,{pair:'image-left'}),feature(role,view,best.b,{pair:'image-right'})]:[];
+   return best?[feature(role,view,best.a,{pair:'image-left',...(thin?{signature:'thin-lamp-pair'}:{})}),feature(role,view,best.b,{pair:'image-right',...(thin?{signature:'thin-lamp-pair'}:{})})]:[];
+ }
+ // A thin red band crossing the centre of a rear view is a different
+ // image-space signature from two separated red patches. Require local
+ // contrast at both vertical boundaries and evidence in each lateral slice.
+ function rearLightBar(r){
+   let best=null;
+   for(const w of [40,44,48,52,56,60,64,68])for(const h of [2,3,4,5])for(let y=24;y+h<=50;y++){
+     const x=(W-w)/2,p=r.patch(x,y,w,h);if(!p||p.red<.85||p.diff<40)continue;
+     const ranges=[0,1,2,3,4,5,6,7].map(i=>[x+Math.floor(i*w/8),x+Math.floor((i+1)*w/8)]);
+     if(!ranges.every(([a,b])=>{
+       const band=r.patch(a,y,b-a,h),upper=r.patch(a,y-2,b-a,2),lower=r.patch(a,y+h,b-a,2);
+       return band&&upper&&lower&&band.red>=.78&&band.diff>=40&&Math.min(dist(band.rgb,upper.rgb),dist(band.rgb,lower.rgb))>=38&&upper.red<=.4&&lower.red<=.4;
+     }))continue;
+     // A centre gap is not a continuous signature even if the overall
+     // red fraction is high. Check every normalised image column.
+     let minColumn=1;
+     for(let z=x;z<x+w;z++){const col=r.patch(z,y,1,h);minColumn=Math.min(minColumn,col?.red||0);}
+     if(minColumn<.6)continue;
+     const score=w*.9+p.red*10+p.diff*.03+h*.6;
+     if(!best||score>best.score)best={x,y,w,h,score};
+   }
+   if(!best)return [];
+   const {x,y,w,h}=best,half=w/2,a=r.patch(x,y,half,h),b=r.patch(W/2,y,half,h),signature='continuous-rear-light-bar';
+   return [feature('rear-lamp','rear',a,{pair:'image-left',signature}),feature('rear-lamp','rear',b,{pair:'image-right',signature})];
  }
  // Long, thin, centred contrast cue below the lamps; never infer a
  // bumper from a bright uniform body or from a single asymmetric patch.
@@ -70,7 +101,7 @@
      const a=darkBand(img,view,window,{xs:[12,68],ys:[3,28],widths:[16,22,30,38,46],heights:[6,9,12,15]});
      if(a)records.push(a);else missing.push(window);
      const grille=view==='front'?darkBand(img,view,'grille',{xs:[15,65],ys:[24,48],widths:[18,26,34,42],heights:[4,6,9,12]}):null;
-     const lamps=pair(img,view,lamp,grille);if(lamps.length)records.push(...lamps);else missing.push(lamp);
+     const bar=view==='rear'?rearLightBar(img):[],thin=bar.length?[]:pair(img,view,lamp,grille,true),lamps=bar.length?bar:thin.length?thin:pair(img,view,lamp,grille);if(lamps.length)records.push(...lamps);else missing.push(lamp);
      if(view==='front'){if(grille)records.push(grille);else missing.push('grille');}
      const trim=bumper(img,view,lamps);if(trim)records.push(trim);else missing.push(view+'-bumper');
    }
@@ -98,3 +129,4 @@
  }
  return Object.freeze({inspect,endWindows});
 });
+
