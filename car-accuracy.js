@@ -322,14 +322,22 @@
      if(r.groups.length){if(photoPass(out,filled,'centre end skin')){const t={name:'joined centre front and rear skin',...metrics(filled)};comparisons.push(t);selected=comparisons.length-1;out=filled;}}
      else out=filled;
    }
+   let continuityStudy=null,continuity=null;
    if(options.regionalRepair===true&&Shell?.refineRegional){
      const incumbent=out,protectBody=(a,b)=>protectExterior(a,b,skin),paired=!!(evaluator?.rankAdditions&&evaluator.hardSourceViews),portfolio={status:'withheld',selected:null,attempts:[],physicalFitCertified:false,scope:'Run nominal and photo-ranked regional searches from identical starting assemblies. Preserve the completed photo-ranked design unless the nominal control improves source or nominal shape without losing any accepted region, exterior target or scoreable fixed reference. A control is available when the photo-ranked design cannot pass the original incumbent comparison. Duplicate placement inventories are completed only once.'};
+     if(options.continuityRepair===true&&skin.continuityEvaluator)try{continuity=skin.continuityEvaluator(incumbent);portfolio.scope+=' A distinct continuity-ranked design competes only with more visible near-depth links and all existing nominal/source protections.';continuityStudy={scope:continuity.scope,initial:continuity.score(incumbent),runs:[],physicalFitCertified:false};}catch(e){continuity=null;continuityStudy={status:'withheld',reason:e.message,physicalFitCertified:false};}
      function alternatives(seed,maxPanels){
        const opts={protectBody,...(maxPanels===undefined?{}:{maxPanels})},guided=Shell.refineRegional(seed,{...opts,sourceEvaluator:evaluator});
-       if(!paired)return [{mode:'nominal',concept:guided}];
-       const control=Shell.refineRegional(seed,opts),same=JSON.stringify(control.placements)===JSON.stringify(guided.placements);
-       return same?[{mode:'identical',concept:guided}]:[{mode:'photo-ranked',concept:guided},{mode:'nominal',concept:control}];
+       let lanes=[{mode:'nominal',concept:guided}];
+       if(paired){const control=Shell.refineRegional(seed,opts),same=JSON.stringify(control.placements)===JSON.stringify(guided.placements);lanes=same?[{mode:'identical',concept:guided}]:[{mode:'photo-ranked',concept:guided},{mode:'nominal',concept:control}];}
+       if(continuity){
+         const joined=Shell.refineRegional(seed,{...opts,sourceEvaluator:evaluator,continuityEvaluator:continuity}),signature=JSON.stringify(joined.placements),same=lanes.find(q=>JSON.stringify(q.concept.placements)===signature);
+         continuityStudy.runs.push({stage:maxPanels===undefined?'completed shell':'early '+maxPanels+'-panel rebuild',duplicateOf:same?.mode??null,parts:joined.regionalBodywork.addedParts,search:joined.regionalBodywork.continuitySearch});
+         if(!same)lanes.push({mode:'continuity-ranked',concept:joined});
+       }
+       return lanes;
      }
+     function continuityPass(a,b){if(!continuity)return null;try{return continuity.compare(a,b,{exact:false});}catch(e){return {eligible:false,netLinks:0,reason:e.message};}}
      // The alternate design may use different supplemental body panels,
      // but neither lane can trade an existing exterior region or reference
      // for an apparent mean gain. Preserve the photo-ranked design on a tie.
@@ -339,14 +347,15 @@
        if(!photoPass(old.concept,next.concept,name+' against completed control'))return false;
        let photoGain=false;
        try{const before=evaluator?.score(old.concept),after=evaluator?.score(next.concept);photoGain=!!before?.views.some(v=>{const w=after?.views.find(x=>x.id===v.id);return !v.advisory&&v.overlapPixels!==null&&w&&w.overlapPixels!==null&&w.overlapPixels*(v.referencePixels+v.modelPixels-v.overlapPixels)>v.overlapPixels*(w.referencePixels+w.modelPixels-w.overlapPixels);});}catch(e){return false;}
+       if(next.mode==='continuity-ranked'){const c=continuityPass(old.concept,next.concept);return !!c?.eligible&&c.netLinks>0;}
        return !!photoGain||next.review.meanOverlapPercent>old.review.meanOverlapPercent||next.concept.placements.length<old.concept.placements.length;
      }
      const old=Shape.regionalReview(incumbent),late=alternatives(out),repaired=late.find(q=>q.mode!=='nominal')?.concept||late[0].concept,r=repaired.regionalBodywork;
      let best=null;
      for(const {mode,concept} of late){
-       const review=Shape.regionalReview(concept),eligible=concept.regionalBodywork.panels.length>0&&photoPass(incumbent,concept,'regional silhouette repair: '+mode),next={mode,concept,review};
-       const selected=eligible&&(!paired||outranks(best,next,'late '+mode));
-       portfolio.attempts.push({stage:'completed shell',mode,parts:concept.regionalBodywork.addedParts,overlap:review.meanOverlapPercent,eligible,selected,search:concept.regionalBodywork.sourceSearch??null});
+       const review=Shape.regionalReview(concept),joined=mode==='continuity-ranked'?continuityPass(incumbent,concept):null,eligible=concept.regionalBodywork.panels.length>0&&(mode!=='continuity-ranked'||joined?.eligible&&joined.netLinks>0)&&photoPass(incumbent,concept,'regional silhouette repair: '+mode),next={mode,concept,review};
+       const selected=eligible&&(!paired&&!continuity||outranks(best,next,'late '+mode));
+       portfolio.attempts.push({stage:'completed shell',mode,parts:concept.regionalBodywork.addedParts,overlap:review.meanOverlapPercent,eligible,selected,search:concept.regionalBodywork.sourceSearch??null,continuity:joined});
        if(selected)best=next;
      }
      if(best){out=best.concept;const t={name:'whole-car regional silhouette repair',...metrics(out)};comparisons.push(t);selected=comparisons.length-1;portfolio.status='nominal-selected';portfolio.selected={stage:'completed shell',mode:best.mode};}
@@ -361,25 +370,27 @@
          }
          // Complete the photo-ranked lanes before any distinct nominal
          // alternatives so the latest completed photo design is the floor.
-         trials.sort((a,b)=>(a.mode==='nominal')-(b.mode==='nominal'));
+         const order=q=>q.mode==='continuity-ranked'?2:q.mode==='nominal'?1:0;trials.sort((a,b)=>order(a)-order(b));
          for(const {maxPanels,mode,early,added} of trials){
            const completed=finishPanel(early,skin,cues),next=Shape.regionalReview(completed),sameRegions=Shape.preservesRegions(old.regions,next.regions),sameExterior=protectExterior(incumbent,completed,skin),seedPreserved=preservesSeed(layout,completed);
-           const accepted=sameRegions&&sameExterior&&seedPreserved&&next.meanOverlapPercent>old.meanOverlapPercent&&next.side.intersectionOverUnionPercent>=old.side.intersectionOverUnionPercent&&next.top.intersectionOverUnionPercent>=old.top.intersectionOverUnionPercent&&photoPass(incumbent,completed,'early regional body, '+maxPanels+' panels: '+mode);
-           const entry={concept:completed,review:next,maxPanels,mode},better=accepted&&(!best||(!paired||mode===best.mode||mode!=='nominal'&&best.mode!=='nominal'?next.meanOverlapPercent>best.review.meanOverlapPercent||next.meanOverlapPercent===best.review.meanOverlapPercent&&completed.placements.length<best.concept.placements.length:outranks(best,entry,'early '+mode)));
+           const joined=mode==='continuity-ranked'?continuityPass(incumbent,completed):null,accepted=(mode!=='continuity-ranked'||joined?.eligible&&joined.netLinks>0)&&sameRegions&&sameExterior&&seedPreserved&&next.meanOverlapPercent>old.meanOverlapPercent&&next.side.intersectionOverUnionPercent>=old.side.intersectionOverUnionPercent&&next.top.intersectionOverUnionPercent>=old.top.intersectionOverUnionPercent&&photoPass(incumbent,completed,'early regional body, '+maxPanels+' panels: '+mode);
+           const entry={concept:completed,review:next,maxPanels,mode},better=accepted&&(!best||(mode!=='continuity-ranked'&&(!paired||mode===best.mode||mode!=='nominal'&&best.mode!=='nominal')?next.meanOverlapPercent>best.review.meanOverlapPercent||next.meanOverlapPercent===best.review.meanOverlapPercent&&completed.placements.length<best.concept.placements.length:outranks(best,entry,'early '+mode)));
            study.alternatives.push({mode,maxPanels,earlyParts:added,sourceSearch:early.regionalBodywork.sourceSearch??null,before:old.meanOverlapPercent,after:next.meanOverlapPercent,sameRegions,sameExterior,seedPreserved,eligible:accepted,selected:better});
-           portfolio.attempts.push({stage:'early '+maxPanels+'-panel rebuild',mode,parts:added,overlap:next.meanOverlapPercent,eligible:accepted,selected:better,search:early.regionalBodywork.sourceSearch??null});
+           portfolio.attempts.push({stage:'early '+maxPanels+'-panel rebuild',mode,parts:added,overlap:next.meanOverlapPercent,eligible:accepted,selected:better,search:early.regionalBodywork.sourceSearch??null,continuity:joined});
            if(better)best=entry;
          }
          if(best){const {concept:completed,review:next,maxPanels,mode}=best;study.status='nominal-selected';study.selectedPanelBudget=maxPanels;study.selectedMode=mode;const rr=completed.regionalBodywork;rr.constructionOrder='before shell gap filling';rr.before=old.meanOverlapPercent;rr.after=next.meanOverlapPercent;rr.beforeRegions=old.regions;rr.afterRegions=next.regions;out=completed;comparisons.push({name:'early regional body co-design',...metrics(completed)});selected=comparisons.length-1;portfolio.status='nominal-selected';portfolio.selected={stage:'early '+maxPanels+'-panel rebuild',mode};}
          out.regionalBodywork.earlyTrial=study;
        }
      }
-     if(paired)out.regionalBodywork.portfolio=portfolio;
+     if(paired||continuity)out.regionalBodywork.portfolio=portfolio;
+     if(continuity){continuityStudy.status=portfolio.selected?.mode==='continuity-ranked'?'nominal-selected':'control-retained';continuityStudy.selected=portfolio.selected;continuityStudy.beforeFascia=continuity.score(out);}
    }
    if(fascia&&detailCues?.features?.some(f=>fasciaRoles.has(f.role))){
      const detailed=refineBodyFascia(out,skin,detailCues,fascia),name='body-first with protected photo fascia',t={name,...metrics(detailed)};
      if(photoPass(out,detailed,'photo fascia')){if(detailed.fascia?.groups.length){comparisons.push(t);selected=comparisons.length-1;}out=detailed;}
    }
+   if(continuityStudy){if(continuity)try{continuityStudy.final=continuity.score(out);}catch(e){continuityStudy.reason=e.message;}out.continuityStudy=continuityStudy;}
    if(photoStudy){try{photoStudy.initial=evaluator.score(legacy);photoStudy.final=evaluator.score(out);}catch(e){photoStudy.reason=e.message;}out.sourceViewStudy=photoStudy;}
    if(out.regionalBodywork){const final=Shape.regionalReview(out);out.regionalBodywork.finalRegions=final.regions;out.regionalBodywork.finalOverlap=final.meanOverlapPercent;}
    out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count. Shaped mudguards, generated support modules or curved deck panels are retained only if they add visible cladding without reducing any accepted projection or cladding count. An early wider-roof alternative must beat the finished incumbent in overall overlap with no projection, body or roof cladding regression. Late roof extensions require a separate improvement on the same estimated roof band, without regressions elsewhere. Early bonnet and boot extensions compete against the completed incumbent on fixed independent near-height deck targets and roof scores; they must build more near-height deck skin before gap filling, improve the finished overall overlap, and preserve both finished decks, roof, projections and other cladding targets. Finishing may yield identical deck coverage. Later additions preserve those accepted deck counts. Handed curved panels may extend only into a matching varying width trace while preserving the completed body, both independent deck targets and roof. Generated contour mounts compete as complete independent pinned support plus curved-panel assemblies, preserving every original connection and shoulder target. A contour-first rebuild reserves one complete pinned pair directly on the mounted chassis before constructing side and upper bodywork; it competes against the best completed body only with increased shoulder cladding, unchanged or better fixed side, top, near-height deck and roof samples, a maximum 24 extra parts, and all original chassis and reserved contour joints intact. Localized wheel-quarter refinement requires mirrored improvement at the same axle, preserving independent front/rear quarter targets, every original joint and all established body, roof, deck and shoulder targets. The inboard wheel-to-door refinement requires new adjacent visible skin on both sides of the same axle with a maximum half-stud nominal depth step and non-regressing continuity, body, roof, deck, shoulder and quarter targets. The cabin-proportion stage compares seven fixed roof and upper pillar targets using selected end-silhouette widths or a rail-span proxy; accepted actual connected rails, stepped slopes, roof courses and curved moulds preserve all previously built parts, mates and exterior surface scores. The lower-end contour stage uses independent centre and mirrored corner samples derived from the side and overhead silhouette traces; actual handed moulds require two distinct pinned seats per side and gains on both outer corners without losing any accepted exterior target. If necessary, a transverse liftarm is generated with two original pinned roots and four different panel attachment bores; the complete assembly competes on the same end targets only if no direct candidate passes. End-to-deck transitions require actual mirrored upper-surface contacts on the same visible body pieces plus old/new vertical seam gains on both corners, with a maximum three-quarter-stud nominal depth step and no loss of existing lower end or other exterior targets. Centred end skin requires a visible horizontal near-depth seam to existing body skin on each side, a separate centre gain, and two symmetric fully seated pins without losing any accepted body target. When a direct centre panel cannot pass, an atomic generated carrier must seat two mirrored root pins and two additional panel pins on disjoint bores; no unskinned support is admitted. If a continuous beam is obstructed, two mirrored short carriers may instead seat two original pins each and one panel pin each, preserving the central obstruction and all previous exterior evidence. Explicit front/rear photo cues may add visible fascia details only with exact original joints and non-regressing shape, broad skin, roof, deck and individual feature scores.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
