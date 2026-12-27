@@ -29,6 +29,7 @@
     "car-lower-end-contours.test.cjs",
     "car-generated-end-support.test.cjs",
     "car-end-deck-transition.test.cjs",
+    "car-end-centre-skin.test.cjs",
     "car-arch-support.test.cjs",
     "car-wider-roof.test.cjs",
     "car-wider-decks.test.cjs",
