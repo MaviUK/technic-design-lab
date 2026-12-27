@@ -185,7 +185,7 @@
    // finished incumbent on identical target grids; no early-only win.
    const contourSeed=prepareContourSeed(layout,skin,cues);
    if(contourSeed){
-     const led=Upper.assemblePanelLed(contourSeed),study={status:'withheld',seedParts:contourSeed.placements.length-layout.placements.length,seedGroups:contourSeed.supportedContours.groups.length,alternatives:[],physicalFitCertified:false};
+     const led=Upper.assemblePanelLed(contourSeed)||Panels.refine(Upper.assemble(contourSeed,{preferPanels:true,bodyFirst:true})),study={status:'withheld',seedParts:contourSeed.placements.length-layout.placements.length,seedGroups:contourSeed.supportedContours.groups.length,alternatives:[],physicalFitCertified:false};
      if(led){
        const candidates=[['contour-first body',led]],roof=skin.refineWiderRoof(led,cues);
        if(roof.widerRoof.groups.length)candidates.push(['contour-first body with early roof',roof]);
