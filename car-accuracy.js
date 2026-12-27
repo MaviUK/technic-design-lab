@@ -41,11 +41,12 @@
    const actual={...cues,features:(cues?.features||[]).filter(f=>fasciaRoles.has(f.role))};
    const protectBody=(a,b)=>{
      if(!fixedSkin(skin.review(a),skin.review(b))||!fixedSkin(skin.reviewDecks(a),skin.reviewDecks(b))||(a.taperedContours?.groups.length||a.supportedContours?.groups.length)&&typeof skin.reviewContours==='function'&&!fixedSkin(skin.reviewContours(a),skin.reviewContours(b)))return false;
+     if(a.quarterSkin?.groups.length&&typeof skin.reviewQuarters==='function'&&!fixedSkin(skin.reviewQuarters(a),skin.reviewQuarters(b)))return false;
      const x=skin.reviewRoof(a),y=skin.reviewRoof(b);return !x||!!y&&fixedSkin([x],[y]);
    };
    const out=fascia.refine(layout,actual,{...options,protectBody});
    out.featureCues=actual;out.fascia.bodyFirstProtected=true;
-   out.fascia.scope+=' Body-first mode retains every original placement and mate, and protects each accepted side, deck and roof sample count and visible detail target.';
+   out.fascia.scope+=' Body-first mode retains every original placement and mate, and protects each accepted side, wheel-quarter, deck and roof sample count and visible detail target.';
    return out;
  }
 
@@ -205,12 +206,25 @@
      }
      out.contourFirstStudy=study;
    }
+   // The wheel surrounds are small, localized targets. A global
+   // overlap score can miss them completely; require an independent
+   // mirrored gain at the same axle without sacrificing any accepted
+   // surface or original mate. Run only after the complete exterior.
+   if(typeof skin.refineQuarters==='function'){
+     const q=skin.refineQuarters(out,cues),r=q.quarterSkin;
+     if(r.groups.length){
+       const t={name:'localized wheel arch and quarter cladding',...metrics(q)},floor=comparisons[selected],roof=skin.reviewRoof(out),newRoof=skin.reviewRoof(q);
+       if(t.meanOverlap>=floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&sameTargets(floor.cladding,t.cladding)&&sameTargets(skin.reviewDecks(out),skin.reviewDecks(q))&&sameTargets(skin.reviewContours(out),skin.reviewContours(q))&&sameTargets(skin.reviewQuarters(out),skin.reviewQuarters(q))&&(!roof||!!newRoof&&sameTargets([roof],[newRoof]))){
+         comparisons.push(t);selected=comparisons.length-1;out=q;
+       }
+     }else out=q;
+   }
    if(fascia&&detailCues?.features?.some(f=>fasciaRoles.has(f.role))){
      const detailed=refineBodyFascia(out,skin,detailCues,fascia),name='body-first with protected photo fascia',t={name,...metrics(detailed)};
      if(detailed.fascia?.groups.length){comparisons.push(t);selected=comparisons.length-1;}
      out=detailed;
    }
-   out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count. Shaped mudguards, generated support modules or curved deck panels are retained only if they add visible cladding without reducing any accepted projection or cladding count. An early wider-roof alternative must beat the finished incumbent in overall overlap with no projection, body or roof cladding regression. Late roof extensions require a separate improvement on the same estimated roof band, without regressions elsewhere. Early bonnet and boot extensions compete against the completed incumbent on fixed independent near-height deck targets and roof scores; they must build more near-height deck skin before gap filling, improve the finished overall overlap, and preserve both finished decks, roof, projections and other cladding targets. Finishing may yield identical deck coverage. Later additions preserve those accepted deck counts. Handed curved panels may extend only into a matching varying width trace while preserving the completed body, both independent deck targets and roof. Generated contour mounts compete as complete independent pinned support plus curved-panel assemblies, preserving every original connection and shoulder target. A contour-first rebuild reserves one complete pinned pair directly on the mounted chassis before constructing side and upper bodywork; it competes against the best completed body only with increased shoulder cladding, unchanged or better fixed side, top, near-height deck and roof samples, a maximum 24 extra parts, and all original chassis and reserved contour joints intact. Explicit front/rear photo cues may add visible fascia details only with exact original joints and non-regressing shape, broad skin, roof, deck and individual feature scores.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
+   out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count. Shaped mudguards, generated support modules or curved deck panels are retained only if they add visible cladding without reducing any accepted projection or cladding count. An early wider-roof alternative must beat the finished incumbent in overall overlap with no projection, body or roof cladding regression. Late roof extensions require a separate improvement on the same estimated roof band, without regressions elsewhere. Early bonnet and boot extensions compete against the completed incumbent on fixed independent near-height deck targets and roof scores; they must build more near-height deck skin before gap filling, improve the finished overall overlap, and preserve both finished decks, roof, projections and other cladding targets. Finishing may yield identical deck coverage. Later additions preserve those accepted deck counts. Handed curved panels may extend only into a matching varying width trace while preserving the completed body, both independent deck targets and roof. Generated contour mounts compete as complete independent pinned support plus curved-panel assemblies, preserving every original connection and shoulder target. A contour-first rebuild reserves one complete pinned pair directly on the mounted chassis before constructing side and upper bodywork; it competes against the best completed body only with increased shoulder cladding, unchanged or better fixed side, top, near-height deck and roof samples, a maximum 24 extra parts, and all original chassis and reserved contour joints intact. Localized wheel-quarter refinement requires mirrored improvement at the same axle, preserving independent front/rear quarter targets, every original joint and all established body, roof, deck and shoulder targets. Explicit front/rear photo cues may add visible fascia details only with exact original joints and non-regressing shape, broad skin, roof, deck and individual feature scores.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
  }
  return Object.freeze({assemble,prepare,finish,assembleBodyFirst,refineBodyFascia,prepareContourSeed,preservesSeed});
 });
