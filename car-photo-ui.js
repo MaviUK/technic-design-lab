@@ -531,6 +531,7 @@
      report.append(el('p',c.endBodywork.scope,'note'));
    }
    if(c.featureCues){const cues=c.featureCues,detail=c.featureBodywork;report.append(el('strong','Photo-guided exterior details'),el('p',cues.features.length+' estimated feature locations · initial search: '+(detail?.addedParts||0)+' additional connected pieces. Final end detail visibility below supersedes initial end-feature paint and alignment. Light blue = window cues; yellow = headlight/grille cues; red = rear lamps.','note'));
+     if(cues.features.some(f=>f.signature==='continuous-rear-light-bar'))report.append(el('p','A continuous rear light-bar contrast cue was detected; the final end-detail review measures its visible uninterrupted horizontal run.','note'));
      for(const item of detail?.roles||[])report.append(el('p',item.role.replace(/-/g,' ')+': '+(item.status==='nominal-connected'?'connected placeholder module':item.status==='existing-part-preview'?'existing connected part, preview paint only':item.reason),'note'));
      report.append(el('p',detail?.scope||cues.scope,'note'));
    }
@@ -558,6 +559,7 @@
    if(c.fascia){const r=c.fascia;report.append(el('strong',r.bodyFirstProtected?'Photo-guided end details · protected body':'Final end detail visibility'),el('p',(r.netAddedParts??r.addedParts)+' net additional nominal pieces · '+(r.removedPartIds?.length||0)+' superseded lamp tiles replaced · '+r.groups.filter(g=>g.mode==='existing-exposed-part-paint').length+' existing-part paint adjustments.','note'));
      if(r.groups.some(g=>g.mode.includes('outboard-lamp-relay')))report.append(el('p','Outboard light mounts use two-stud plate extensions, with optional spacer plates. Wing paint follows the estimated body colour.','note'));
      for(const e of r.roles)report.append(el('p',e.role.replace(/-/g,' ')+': '+e.before.coveragePercent+'% → '+e.after.coveragePercent+'% target coverage; '+(e.after.precisionPercent??'unavailable')+'% of visible detail inside target. '+e.status.replace(/-/g,' ')+'.','note'));
+     for(const e of r.roles.filter(e=>e.after.lightBar))report.append(el('p','Continuous rear-band target: '+e.before.lightBar.uninterruptedPercent+'% → '+e.after.lightBar.uninterruptedPercent+'% uninterrupted horizontal sample run; '+e.after.lightBar.visibleColumns+' / '+e.after.lightBar.targetColumns+' target columns visible. Nominal geometry, not working lights.','note'));
      if(r.reason)report.append(el('p',r.reason,'note'));report.append(el('p',r.scope,'note'));
    }
    if(c.exteriorSkin){const r=c.exteriorSkin;report.append(el('strong','Exterior surface coverage'),el('p',r.groups.length+' connected cladding groups · '+r.addedParts+' additional nominal pieces. Whole projected overlap '+(r.envelopeBefore??'unavailable')+'% → '+(r.envelopeAfter??'unavailable')+'%.','note'));
