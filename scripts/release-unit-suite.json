@@ -26,6 +26,7 @@
     "car-wheel-quarter.test.cjs",
     "car-side-transition.test.cjs",
     "car-body-first-cabin.test.cjs",
+    "car-lower-end-contours.test.cjs",
     "car-arch-support.test.cjs",
     "car-wider-roof.test.cjs",
     "car-wider-decks.test.cjs",

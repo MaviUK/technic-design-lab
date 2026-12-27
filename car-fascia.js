@@ -60,6 +60,88 @@
    const views={front:draw(g,blank(g),p,layout.source.frontEnd==='left'?-1:1),rear:draw(g,blank(g),p,layout.source.frontEnd==='left'?1:-1)};
    return ts.map(t=>({role:t.role,...score(t,views[t.view],paint)}));
  }
+ // Lower end surface depth derived from the *same* side-height and
+ // overhead width trace, not a claimed reconstruction of a bumper.
+ // At each y/z sample, find the first silhouette station in the
+ // front/rear overhang that can contain it. Keep the three lateral
+ // regions independent so a prominent centre cannot mask weak corners.
+ function endContourTargets(l){
+   const g=grid(l),L=l.dimensions.lengthStuds,stations=l.target.stations,ground=l.mount.groundPlaneStuds,W=l.dimensions.overallWidthStuds,front=l.source.frontEnd==='right'?1:-1,targets=[];
+   for(const [role,sign] of [['front',front],['rear',-front]]){
+     const end=sign<0?0:L,axle=sign<0?l.dimensions.axlesStuds[0]:l.dimensions.axlesStuds[1],span=Math.abs(axle-end)-1;if(span<3)continue;
+     const ref=stations[sign<0?Math.min(2,L):Math.max(0,L-2)],low=ground+ref.bottom,high=Math.min(ground+ref.top,low+Math.max(2,(ref.top-ref.bottom)*.62));
+     const depth=new Float64Array(g.size);depth.fill(NaN);const flags=new Uint8Array(g.size),count=[0,0,0];let varying=false;
+     const sample=x=>{const a=stations[Math.floor(x)],b=stations[Math.ceil(x)],f=x-Math.floor(x);return {top:ground+a.top+(b.top-a.top)*f,bottom:ground+a.bottom+(b.bottom-a.bottom)*f,width:a.planWidth+(b.planWidth-a.planWidth)*f};};
+     for(let iy=g.y0;iy<g.y1;iy++){const y=(iy+.5)*pitch;if(y<low||y>high)continue;const row=[];
+       for(let iz=g.z0;iz<g.z1;iz++){const z=(iz+.5)*pitch;if(Math.abs(z)>W/2)continue;
+         for(let dist=.25;dist<=span;dist+=.5){const x=end-sign*dist,p=sample(x);if(y<p.bottom||y>p.top||Math.abs(z)>p.width/2)continue;
+           const q=(iy-g.y0)*g.cols+iz-g.z0,zone=z<-W*.22?0:z>W*.22?2:1;depth[q]=sign*x;flags[q]=zone+1;count[zone]++;row.push(dist);break;}
+       }
+       if(row.length&&Math.max(...row)-Math.min(...row)>=.75)varying=true;
+     }
+     if(varying&&count.every(n=>n>0))targets.push({role,sign,end,axle,depth,flags,count});
+   }
+   return {g,targets};
+ }
+ function contourScore(t,r,paint){
+   const out=t.count.map((samples,i)=>({view:t.role+'-'+['left','centre','right'][i]+'-lower-end',samples,nearSamples:0,cladSamples:0}));
+   for(let i=0;i<t.depth.length;i++){const f=t.flags[i]-1;if(f<0||r.depth[i]<t.depth[i]-1.5||r.depth[i]>t.depth[i]+.5)continue;out[f].nearSamples++;if(paint.has(r.owner[i]))out[f].cladSamples++;}
+   return out;
+ }
+ function reviewEndContours(layout,skin){
+   const {g,targets}=endContourTargets(layout),p=layout.placements.map(C.place),paint=new Set(p.filter(q=>['panel','curved-panel','plate','tile','slope'].includes(q.def.kind)&&skin.isBodyPaint(layout,q)).map(q=>q.id));
+   return targets.flatMap(t=>contourScore(t,draw(g,blank(g),p,t.sign),paint));
+ }
+ function refineEndContours(layout,skin,{maxParts=M.MAX,maxGroups=2,protectBody=null}={}){
+   if(layout?.schema!=='technic-car-scale-layout-v1'||layout.endContours)throw Error('Start with a scale model without lower end contours.');
+   if(protectBody!==null&&typeof protectBody!=='function')throw Error('Invalid lower end preservation gate.');
+   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>4)throw Error('Invalid lower end contour budget.');
+   const out=copy(layout),r={schema:'technic-car-lower-end-contours-v1',status:'withheld',groups:[],appearance:{},partIds:[],trials:0,addedParts:0,physicalFitCertified:false,scope:'Independent lower front/rear end rays follow the first side-height/overhead-width station capable of containing each sample; only evidenced varying end depths are scored. Mirror real handed corner moulds with two independently seated pins per panel; protect all original joints and end/body scores. Static nominal silhouette proxy only, not measured bumper shape, moving clearance, exact mould or physical fit.'};out.endContours=r;
+   if(layout.mount?.status!=='nominal-mounted'){r.reason='Mounted nominal geometry required.';return out;}
+   const {g,targets}=endContourTargets(layout);if(!targets.length){r.reason='No independently varying lower end depth in the silhouette/width trace.';return out;}
+   let parts=M.validate(layout.placements),valid=C.validateAssembly(parts),shape=Shape.review(layout);if(!valid.ok)throw Error('Connected nominal end contour baseline required.');
+   const pkey=m=>[m.type,m.shaft,m.host,m.port,m.stud].join('|'),pin=(id,pos)=>raw(id,'2780',pos,X,Y);
+   const scene=()=>{const pp=parts.map(C.place),solid=pp.flatMap(p=>p.cells),used=new Set(valid.mates.map(m=>m.host+':'+m.port)),free=pp.flatMap(p=>p.ports).filter(p=>p.type==='round'&&p.depth===1&&Math.abs(p.axis[0])===1&&!used.has(p.id)),map=new Map(free.map(p=>[key(p.center,X),p])),paint=new Set(pp.filter(q=>['panel','curved-panel','plate','tile','slope'].includes(q.def.kind)&&(r.appearance[q.id]==='body'||skin.isBodyPaint(layout,q))).map(p=>p.id)),rasters=targets.map(t=>draw(g,blank(g),pp,t.sign));return {solid,free,map,paint,rasters,scores:targets.flatMap((t,i)=>contourScore(t,rasters[i],paint))};};
+   function opts(sc,t,tag){
+     const out=[],seen=new Set(),fit=p=>C.place(p).cells.every(c=>Body.boxFits(layout,c.box,true)&&Body.reserveFits(layout,c.box)&&!sc.solid.some(q=>C.cellOverlap(c,q))&&(t.sign<0?c.box.max[0]<t.axle:c.box.min[0]>t.axle));
+     function seats(p){const P=C.place(p),all=[];for(const port of P.ports.filter(t=>t.type==='round'&&t.depth===1&&Math.abs(t.axis[0])===1))for(const d of [-1,1]){const h=sc.map.get(key(add(port.center,X,d),X));if(h)all.push({port,h,at:add(port.center,X,d*.5)});}
+       let best=null;for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j],d=Math.hypot(...add(a.port.center,b.port.center,-1));if(a.port.id!==b.port.id&&a.h.id!==b.h.id&&d>=1&&(!best||d>best.d))best={a,b,d};}return best?[best.a,best.b]:null;}
+     // Local handed moulds reflect their local port axis. Reverse both
+     // cardinal axes for the opposite lateral half to keep body-up and
+     // longitudinal depth unchanged in world coordinates.
+     for(const pair of [['2438','2442'],['61071','61070'],['4527','5426']])for(const dir of [-1,1])for(const swap of [false,true]){
+       const ids=swap?pair.slice().reverse():pair,axis=mul(X,dir),along=mul(Z,dir),template=C.place(raw('template',ids[0],[0,0,0],axis,along));
+       for(const h of sc.free){if(h.center[2]<=0||(t.sign<0?h.center[0]>=t.axle-1:h.center[0]<=t.axle+1))continue;
+         for(const q of template.ports)for(const d of [-1,1]){const pos=add(add(h.center,X,d),q.center,-1);if(pos[2]<.5)continue;const k=ids[0]+'|'+axis+'|'+pos;if(seen.has(k))continue;seen.add(k);
+           const a=raw(tag+'-a',ids[0],pos,axis,along),b=raw(tag+'-b',ids[1],mirror(pos),mul(axis,-1),mul(along,-1)),A=C.place(a),B=C.place(b);
+           if(A.cells.some(c=>c.box.min[2]<0)||B.cells.some(c=>c.box.max[2]>0)||!fit(a)||!fit(b)||A.cells.some(c=>B.cells.some(d=>C.cellOverlap(c,d))))continue;
+           const aa=seats(a),bb=seats(b);if(!aa||!bb||new Set(aa.concat(bb).map(q=>q.h.id)).size!==4)continue;
+           const added=[a,b],roots={};for(const [part,ss] of [[a,aa],[b,bb]])roots[part.id]=ss.map((v,i)=>{const id=part.id+'-pin-'+i;added.push(pin(id,v.at));return {pinId:id,panelPort:v.port.id,hostPort:v.h.id};});
+           out.push({added,skinIds:[a.id,b.id],roots,role:t.role});if(out.length>=160)return out;
+         }
+       }
+     }
+     return out;
+   }
+   const first=scene();r.before=first.scores;
+   for(let i=0;i<maxGroups&&parts.length+6<=maxParts;i++){
+     const sc=scene(),rank=[];for(const t of targets)for(const o of opts(sc,t,'lower-end-'+i+'-'+t.role)){
+       const pp=o.added.map(C.place),paint=new Set([...sc.paint,...o.skinIds]),scores=targets.flatMap((v,j)=>contourScore(v,draw(g,{owner:sc.rasters[j].owner.slice(),depth:sc.rasters[j].depth.slice()},pp,v.sign),paint));
+       if(scores.some((v,j)=>v.cladSamples<sc.scores[j].cladSamples||v.nearSamples<sc.scores[j].nearSamples))continue;
+       const k=targets.indexOf(t)*3,d=scores.map((v,j)=>v.cladSamples-sc.scores[j].cladSamples);if(d[k]<=0||d[k+2]<=0)continue;
+       rank.push({o,scores,value:2*(d[k]+d[k+2])+d.reduce((a,b)=>a+b,0)});
+     }
+     rank.sort((a,b)=>b.value-a.value);let won=false;
+     for(const item of rank.slice(0,18)){if(r.trials>=48)break;r.trials++;const o=item.o,next=parts.concat(o.added);if(!Mount.screenCladding(layout,o.added).ok)continue;
+       const v=C.validateAssembly(next),keys=new Set(v.mates.map(pkey));if(!v.ok||valid.mates.some(m=>!keys.has(pkey(m))))continue;
+       if(Object.values(o.roots).flat().some(root=>{const j=v.mates.filter(m=>m.type==='pin-joint'&&m.shaft===root.pinId);return j.length!==2||!j.some(m=>m.host+':'+m.port===root.hostPort)||!j.some(m=>m.host+':'+m.port===root.panelPort);}))continue;
+       const paint={...r.appearance,...Object.fromEntries(o.skinIds.map(id=>[id,'body']))},trial={...layout,placements:next,endContours:{...r,appearance:paint,groups:r.groups.concat([{role:o.role}])}},metric=Shape.review(trial);
+       if(metric.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||metric.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent||protectBody&&!protectBody({...layout,placements:parts,endContours:r},trial))continue;
+       parts=next;valid=v;shape=metric;r.appearance=paint;r.partIds.push(...o.added.map(p=>p.id));r.groups.push({role:o.role,skinIds:o.skinIds,partIds:o.added.map(p=>p.id),roots:o.roots});won=true;break;
+     }if(!won)break;
+   }
+   r.after=scene().scores;r.addedParts=r.partIds.length;if(r.addedParts){r.status='nominal-selected';out.placements=M.validate(parts);out.validation=valid;out.bom=M.bom(parts);}else r.reason='No connected mirrored corner pair improved both outer lower-end targets without regression.';return out;
+ }
  function refine(layout,cues,{maxParts=M.MAX,maxPasses=10,protectBody=null}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout.fascia)throw Error('Start with a scale model without final fascia refinement.');
    if(protectBody!==null&&typeof protectBody!=='function')throw Error('Invalid body preservation gate.');
@@ -307,6 +389,6 @@
    else if(Object.keys(r.appearance).length)r.status='preview-paint-refined';else r.reason='No visible, supported part or paint change improved the extracted target.';
    return out;
  }
- return Object.freeze({refine,review});
+ return Object.freeze({reviewEndContours,refineEndContours,refine,review});
 });
 
