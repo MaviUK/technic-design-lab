@@ -92,26 +92,26 @@
    const {g,targets}=endContourTargets(layout),p=layout.placements.map(C.place),paint=new Set(p.filter(q=>['panel','curved-panel','plate','tile','slope'].includes(q.def.kind)&&skin.isBodyPaint(layout,q)).map(q=>q.id));
    return targets.flatMap(t=>contourScore(t,draw(g,blank(g),p,t.sign),paint));
  }
- function refineEndContours(layout,skin,{maxParts=M.MAX,maxGroups=2,protectBody=null}={}){
+ function refineEndContours(layout,skin,{maxParts=M.MAX,maxGroups=2,protectBody=null,allowSupports=true}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout.endContours)throw Error('Start with a scale model without lower end contours.');
-   if(protectBody!==null&&typeof protectBody!=='function')throw Error('Invalid lower end preservation gate.');
+   if(protectBody!==null&&typeof protectBody!=='function'||typeof allowSupports!=='boolean')throw Error('Invalid lower end preservation gate.');
    if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>4)throw Error('Invalid lower end contour budget.');
-   const out=copy(layout),r={schema:'technic-car-lower-end-contours-v1',status:'withheld',groups:[],appearance:{},partIds:[],trials:0,addedParts:0,physicalFitCertified:false,scope:'Independent lower front/rear end rays follow the first side-height/overhead-width station capable of containing each sample; only evidenced varying end depths are scored. Mirror real handed corner moulds with two independently seated pins per panel; protect all original joints and end/body scores. Static nominal silhouette proxy only, not measured bumper shape, moving clearance, exact mould or physical fit.'};out.endContours=r;
+   const out=copy(layout),r={schema:'technic-car-lower-end-contours-v1',status:'withheld',groups:[],appearance:{},partIds:[],trials:0,addedParts:0,physicalFitCertified:false,scope:'Independent lower front/rear end rays follow the first side-height/overhead-width station capable of containing each sample; only evidenced varying end depths are scored. Mirror real handed corner moulds with two independently seated pins per panel. Optionally generate a transverse pinned support beam on two distinct original bores, with separate free bores for all four corner-panel pin seats. Protect all original joints and end/body scores. Static nominal silhouette proxy only, not measured bumper shape, moving clearance, exact mould or physical fit.'};out.endContours=r;
    if(layout.mount?.status!=='nominal-mounted'){r.reason='Mounted nominal geometry required.';return out;}
    const {g,targets}=endContourTargets(layout);if(!targets.length){r.reason='No independently varying lower end depth in the silhouette/width trace.';return out;}
    let parts=M.validate(layout.placements),valid=C.validateAssembly(parts),shape=Shape.review(layout);if(!valid.ok)throw Error('Connected nominal end contour baseline required.');
    const pkey=m=>[m.type,m.shaft,m.host,m.port,m.stud].join('|'),pin=(id,pos)=>raw(id,'2780',pos,X,Y);
    const scene=()=>{const pp=parts.map(C.place),solid=pp.flatMap(p=>p.cells),used=new Set(valid.mates.map(m=>m.host+':'+m.port)),free=pp.flatMap(p=>p.ports).filter(p=>p.type==='round'&&p.depth===1&&Math.abs(p.axis[0])===1&&!used.has(p.id)),map=new Map(free.map(p=>[key(p.center,X),p])),paint=new Set(pp.filter(q=>['panel','curved-panel','plate','tile','slope'].includes(q.def.kind)&&(r.appearance[q.id]==='body'||skin.isBodyPaint(layout,q))).map(p=>p.id)),rasters=targets.map(t=>draw(g,blank(g),pp,t.sign));return {solid,free,map,paint,rasters,scores:targets.flatMap((t,i)=>contourScore(t,rasters[i],paint))};};
-   function opts(sc,t,tag){
+   function opts(sc,t,tag,supportId=null){
      const out=[],seen=new Set(),fit=p=>C.place(p).cells.every(c=>Body.boxFits(layout,c.box,true)&&Body.reserveFits(layout,c.box)&&!sc.solid.some(q=>C.cellOverlap(c,q))&&(t.sign<0?c.box.max[0]<t.axle:c.box.min[0]>t.axle));
-     function seats(p){const P=C.place(p),all=[];for(const port of P.ports.filter(t=>t.type==='round'&&t.depth===1&&Math.abs(t.axis[0])===1))for(const d of [-1,1]){const h=sc.map.get(key(add(port.center,X,d),X));if(h)all.push({port,h,at:add(port.center,X,d*.5)});}
+     function seats(p){const P=C.place(p),all=[];for(const port of P.ports.filter(t=>t.type==='round'&&t.depth===1&&Math.abs(t.axis[0])===1))for(const d of [-1,1]){const h=sc.map.get(key(add(port.center,X,d),X));if(h&&(!supportId||h.owner===supportId))all.push({port,h,at:add(port.center,X,d*.5)});}
        let best=null;for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j],d=Math.hypot(...add(a.port.center,b.port.center,-1));if(a.port.id!==b.port.id&&a.h.id!==b.h.id&&d>=1&&(!best||d>best.d))best={a,b,d};}return best?[best.a,best.b]:null;}
      // Local handed moulds reflect their local port axis. Reverse both
      // cardinal axes for the opposite lateral half to keep body-up and
      // longitudinal depth unchanged in world coordinates.
      for(const pair of [['2438','2442'],['61071','61070'],['4527','5426']])for(const dir of [-1,1])for(const swap of [false,true]){
        const ids=swap?pair.slice().reverse():pair,axis=mul(X,dir),along=mul(Z,dir),template=C.place(raw('template',ids[0],[0,0,0],axis,along));
-       for(const h of sc.free){if(h.center[2]<=0||(t.sign<0?h.center[0]>=t.axle-1:h.center[0]<=t.axle+1))continue;
+       for(const h of sc.free){if(supportId&&h.owner!==supportId)continue;if(h.center[2]<=0||(t.sign<0?h.center[0]>=t.axle-1:h.center[0]<=t.axle+1))continue;
          for(const q of template.ports)for(const d of [-1,1]){const pos=add(add(h.center,X,d),q.center,-1);if(pos[2]<.5)continue;const k=ids[0]+'|'+axis+'|'+pos;if(seen.has(k))continue;seen.add(k);
            const a=raw(tag+'-a',ids[0],pos,axis,along),b=raw(tag+'-b',ids[1],mirror(pos),mul(axis,-1),mul(along,-1)),A=C.place(a),B=C.place(b);
            if(A.cells.some(c=>c.box.min[2]<0)||B.cells.some(c=>c.box.max[2]>0)||!fit(a)||!fit(b)||A.cells.some(c=>B.cells.some(d=>C.cellOverlap(c,d))))continue;
@@ -123,21 +123,67 @@
      }
      return out;
    }
+   // Add a transverse liftarm only as part of a complete mirrored
+   // contour module. Use two original, symmetric unused X-axis bores
+   // for the beam roots and four DIFFERENT holes for the panel pins.
+   // Never claim that two stacked 2L pins can occupy the same bore.
+   function supportOpts(sc,t,tag){
+     const result=[],seen=new Set(),seeds=[];
+     const original=sc.free.filter(h=>h.center[2]>0&&(t.sign<0?h.center[0]<t.axle-1:h.center[0]>t.axle+1));
+     for(const h of original){
+       const m=sc.map.get(key(mirror(h.center),X));if(!m||h.id===m.id)continue;
+       for(const [len,id] of [[7,'32524'],[9,'40490'],[11,'32525'],[13,'41239'],[15,'32278']]){
+         const half=(len-1)/2;if(h.center[2]>half||!Number.isInteger(half-h.center[2]))continue;
+         // The two symmetric root holes must be internal, leaving
+         // enough distinct outboard seats for each handed mould.
+         if(half-h.center[2]<2)continue;
+         const pos=add([h.center[0],h.center[1],-half],X,t.sign),k=id+'|'+pos+'|'+h.center[2];if(seen.has(k))continue;seen.add(k);
+         const beam=raw(tag+'-support-'+seeds.length,id,pos,X,Z),placed=C.place(beam);
+         if(!placed.cells.every(c=>Body.boxFits(layout,c.box,true)&&Body.reserveFits(layout,c.box)&&!sc.solid.some(q=>C.cellOverlap(c,q))&&(t.sign<0?c.box.max[0]<t.axle:c.box.min[0]>t.axle)))continue;
+         const roots=[];
+         for(const host of [h,m]){
+           const q=placed.ports.find(p=>p.center.every((v,i)=>v===add(host.center,X,t.sign)[i]));if(!q)break;
+           roots.push({pinId:beam.id+'-pin-'+roots.length,hostPort:host.id,supportPort:q.id,position:add(host.center,X,t.sign*.5)});
+         }
+         if(roots.length!==2)continue;
+         const added=[beam,...roots.map(v=>pin(v.pinId,v.position))];
+         if(!Mount.screenCladding(layout,added).ok)continue;
+         const used=new Set(roots.flatMap(v=>[v.hostPort,v.supportPort])),free=sc.free.filter(p=>!used.has(p.id)).concat(placed.ports.filter(p=>p.type==='round'&&p.depth===1&&!used.has(p.id)));
+         const next={...sc,solid:sc.solid.concat(placed.cells),free,map:new Map(free.map(p=>[key(p.center,X),p]))};
+         seeds.push({beam,roots,added,next});
+         if(seeds.length>=32)break;
+       }if(seeds.length>=32)break;
+     }
+     for(const seed of seeds){
+       for(const o of opts(seed.next,t,tag,seed.beam.id)){
+         result.push({...o,added:seed.added.concat(o.added),supportIds:[seed.beam.id],supportRoots:Object.fromEntries([[seed.beam.id,seed.roots.map(({position,...v})=>v)]])});
+         if(result.length>=160)return result;
+       }
+     }
+     return result;
+   }
    const first=scene();r.before=first.scores;
    for(let i=0;i<maxGroups&&parts.length+6<=maxParts;i++){
-     const sc=scene(),rank=[];for(const t of targets)for(const o of opts(sc,t,'lower-end-'+i+'-'+t.role)){
+     const sc=scene();let won=false;
+     // Preserve the entire direct search as the first choice. Only
+     // generate extra mounting hardware if no direct candidate passes.
+     for(const generated of [false,true]){
+       if(generated&&(!allowSupports||parts.length+9>maxParts))break;
+       const rank=[];for(const t of targets){const tag='lower-end-'+i+'-'+t.role,options=generated?supportOpts(sc,t,tag):opts(sc,t,tag);for(const o of options){
        const pp=o.added.map(C.place),paint=new Set([...sc.paint,...o.skinIds]),scores=targets.flatMap((v,j)=>contourScore(v,draw(g,{owner:sc.rasters[j].owner.slice(),depth:sc.rasters[j].depth.slice()},pp,v.sign),paint));
        if(scores.some((v,j)=>v.cladSamples<sc.scores[j].cladSamples||v.nearSamples<sc.scores[j].nearSamples))continue;
        const k=targets.indexOf(t)*3,d=scores.map((v,j)=>v.cladSamples-sc.scores[j].cladSamples);if(d[k]<=0||d[k+2]<=0)continue;
        rank.push({o,scores,value:2*(d[k]+d[k+2])+d.reduce((a,b)=>a+b,0)});
-     }
-     rank.sort((a,b)=>b.value-a.value);let won=false;
-     for(const item of rank.slice(0,18)){if(r.trials>=48)break;r.trials++;const o=item.o,next=parts.concat(o.added);if(!Mount.screenCladding(layout,o.added).ok)continue;
+     }}
+     rank.sort((a,b)=>b.value-a.value||a.o.added.length-b.o.added.length);
+     for(const item of rank.slice(0,18)){if(r.trials>=72)break;r.trials++;const o=item.o,next=parts.concat(o.added);if(!Mount.screenCladding(layout,o.added).ok)continue;
        const v=C.validateAssembly(next),keys=new Set(v.mates.map(pkey));if(!v.ok||valid.mates.some(m=>!keys.has(pkey(m))))continue;
        if(Object.values(o.roots).flat().some(root=>{const j=v.mates.filter(m=>m.type==='pin-joint'&&m.shaft===root.pinId);return j.length!==2||!j.some(m=>m.host+':'+m.port===root.hostPort)||!j.some(m=>m.host+':'+m.port===root.panelPort);}))continue;
+       if(Object.values(o.supportRoots||{}).flat().some(root=>{const j=v.mates.filter(m=>m.type==='pin-joint'&&m.shaft===root.pinId);return j.length!==2||!j.some(m=>m.host+':'+m.port===root.hostPort)||!j.some(m=>m.host+':'+m.port===root.supportPort);}))continue;
        const paint={...r.appearance,...Object.fromEntries(o.skinIds.map(id=>[id,'body']))},trial={...layout,placements:next,endContours:{...r,appearance:paint,groups:r.groups.concat([{role:o.role}])}},metric=Shape.review(trial);
        if(metric.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||metric.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent||protectBody&&!protectBody({...layout,placements:parts,endContours:r},trial))continue;
-       parts=next;valid=v;shape=metric;r.appearance=paint;r.partIds.push(...o.added.map(p=>p.id));r.groups.push({role:o.role,skinIds:o.skinIds,partIds:o.added.map(p=>p.id),roots:o.roots});won=true;break;
+       parts=next;valid=v;shape=metric;r.appearance=paint;r.partIds.push(...o.added.map(p=>p.id));r.groups.push({role:o.role,skinIds:o.skinIds,partIds:o.added.map(p=>p.id),roots:o.roots,...(o.supportIds?{supportIds:o.supportIds,supportRoots:o.supportRoots}:{})});won=true;break;
+     }if(won)break;
      }if(!won)break;
    }
    r.after=scene().scores;r.addedParts=r.partIds.length;if(r.addedParts){r.status='nominal-selected';out.placements=M.validate(parts);out.validation=valid;out.bom=M.bom(parts);}else r.reason='No connected mirrored corner pair improved both outer lower-end targets without regression.';return out;
