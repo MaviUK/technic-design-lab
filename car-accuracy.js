@@ -323,7 +323,7 @@
      else out=filled;
    }
    if(options.regionalRepair===true&&Shell?.refineRegional){
-     const incumbent=out,repaired=Shell.refineRegional(out,{protectBody:(a,b)=>protectExterior(a,b,skin)}),r=repaired.regionalBodywork;
+     const incumbent=out,repaired=Shell.refineRegional(out,{sourceEvaluator:evaluator,protectBody:(a,b)=>protectExterior(a,b,skin)}),r=repaired.regionalBodywork;
      if(r.panels.length&&photoPass(out,repaired,'regional silhouette repair')){const t={name:'whole-car regional silhouette repair',...metrics(repaired)};comparisons.push(t);selected=comparisons.length-1;out=repaired;}
      else{
        // If the completed shell leaves no legal pin seats, try the best
@@ -331,12 +331,12 @@
        // COMPLETED design, never the sparse early seed, to the incumbent.
        out=r.panels.length?{...incumbent,regionalBodywork:{...r,status:'withheld',panels:[],partIds:[],appearance:{},targets:[],addedParts:0,after:r.before,afterRegions:r.beforeRegions,reason:'Regional repair was withheld by fixed source-view comparison.'}}:repaired;
        if(regionalSeed){
-         const old=Shape.regionalReview(incumbent),study={status:'withheld',earlyParts:0,alternatives:[],physicalFitCertified:false};let best=null;const seen=new Set();
+         const old=Shape.regionalReview(incumbent),study={status:'withheld',earlyParts:0,alternatives:[],physicalFitCertified:false,sourceSearches:[]};let best=null;const seen=new Set();
          for(const maxPanels of [2,6]){
-           const early=Shell.refineRegional(regionalSeed,{maxPanels,protectBody:(a,b)=>protectExterior(a,b,skin)}),added=early.regionalBodywork.addedParts,signature=JSON.stringify(early.placements);if(!added||seen.has(signature))continue;seen.add(signature);study.earlyParts=Math.max(study.earlyParts,added);
+           const early=Shell.refineRegional(regionalSeed,{maxPanels,sourceEvaluator:evaluator,protectBody:(a,b)=>protectExterior(a,b,skin)}),added=early.regionalBodywork.addedParts,signature=JSON.stringify(early.placements);if(early.regionalBodywork.sourceSearch)study.sourceSearches.push({maxPanels,...early.regionalBodywork.sourceSearch});if(!added||seen.has(signature))continue;seen.add(signature);study.earlyParts=Math.max(study.earlyParts,added);
            const completed=finishPanel(early,skin,cues),next=Shape.regionalReview(completed),sameRegions=Shape.preservesRegions(old.regions,next.regions),sameExterior=protectExterior(incumbent,completed,skin),seedPreserved=preservesSeed(layout,completed);
            const accepted=sameRegions&&sameExterior&&seedPreserved&&next.meanOverlapPercent>old.meanOverlapPercent&&next.side.intersectionOverUnionPercent>=old.side.intersectionOverUnionPercent&&next.top.intersectionOverUnionPercent>=old.top.intersectionOverUnionPercent&&photoPass(incumbent,completed,'early regional body, '+maxPanels+' panels');
-           study.alternatives.push({maxPanels,earlyParts:added,before:old.meanOverlapPercent,after:next.meanOverlapPercent,sameRegions,sameExterior,seedPreserved,eligible:accepted});
+           study.alternatives.push({maxPanels,earlyParts:added,sourceSearch:early.regionalBodywork.sourceSearch??null,before:old.meanOverlapPercent,after:next.meanOverlapPercent,sameRegions,sameExterior,seedPreserved,eligible:accepted});
            if(accepted&&(!best||next.meanOverlapPercent>best.next.meanOverlapPercent||next.meanOverlapPercent===best.next.meanOverlapPercent&&completed.placements.length<best.completed.placements.length))best={completed,next,maxPanels};
          }
          if(best){const {completed,next,maxPanels}=best;study.status='nominal-selected';study.selectedPanelBudget=maxPanels;const rr=completed.regionalBodywork;rr.constructionOrder='before shell gap filling';rr.before=old.meanOverlapPercent;rr.after=next.meanOverlapPercent;rr.beforeRegions=old.regions;rr.afterRegions=next.regions;out=completed;comparisons.push({name:'early regional body co-design',...metrics(completed)});selected=comparisons.length-1;}

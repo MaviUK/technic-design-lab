@@ -34,6 +34,7 @@
     "car-end-centre-split-support.test.cjs",
     "car-regional-bodywork.test.cjs",
     "car-source-view-selection.test.cjs",
+    "car-source-guided-shell.test.cjs",
     "car-arch-support.test.cjs",
     "car-wider-roof.test.cjs",
     "car-wider-decks.test.cjs",

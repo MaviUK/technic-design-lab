@@ -64,10 +64,10 @@
  }
  function flip(mask){const data=new Uint8Array(mask.data.length);for(let y=0;y<mask.height;y++)for(let x=0;x<mask.width;x++)data[y*mask.width+x]=mask.data[y*mask.width+mask.width-1-x];return {...mask,data};}
  // References are assigned by reviewed role, never by arbitrary tile index.
- // An uploaded end is unassigned (front/rear unknown), so withhold both end
- // comparisons instead of pretending it is a labelled front. Replaced sides
+ // An uploaded end only receives a fixed camera after the user explicitly
+ // labels it front or rear. An unassigned end withholds both. Replaced sides
  // likewise disable the old opposite/oblique sheet references.
- function references({side,front,top,review=null,tiles=null,frontDirection='left',topReversed=false,tolerance=55}={}){
+ function references({side,front,top,review=null,tiles=null,frontDirection='left',topReversed=false,tolerance=55,uploadedEndRole=null}={}){
    const out=Array.from({length:9},()=>({reason:'No assigned source view.'})),sel=review?.evidence.selection;
    function assign(i,p,basis,mirror=false){try{const m=contour(p);out[i]={mask:mirror?flip(m):m,basis,reason:null};}catch(e){out[i]={reason:e.message};}}
    if(side?.profile)assign(2,side.profile,side.basis,frontDirection==='right');
@@ -87,7 +87,12 @@
        catch(e){out[i]={reason:e.message};}
      }
    }
-   if(front?.basis==='uploaded-photo')for(const i of [0,4])out[i]={reason:'Uploaded end is not labelled front or rear; comparison withheld.'};
+   if(front?.basis==='uploaded-photo'){
+     if(front.profile&&['front','rear'].includes(uploadedEndRole)){
+       const selected=uploadedEndRole==='front'?0:4,opposite=selected===0?4:0;assign(selected,front.profile,front.basis);
+       out[opposite]={reason:'No uploaded '+(opposite===0?'front':'rear')+' reference; comparison withheld.'};
+     }else for(const i of [0,4])out[i]={reason:'Uploaded end is not labelled front or rear; comparison withheld.'};
+   }
    return out;
  }
  function registration(ref,f){
@@ -182,19 +187,42 @@
  function sourceEvaluator(prepared){
    if(!prepared||prepared.frames?.length!==9||prepared.refs?.length!==9||prepared.registered?.length!==9)throw Error('Fixed source frames required.');
    const cache=new WeakMap(),viewSpecs=prepared.frames.map((f,i)=>({f,ref:prepared.refs[i],r:prepared.registered[i]})).filter(x=>x.r&&!x.r.clipped&&x.r.mask.some(Boolean));
+   const hardSpecs=viewSpecs.filter(x=>!x.f.pose.oblique);
    const scope='Fixed approximate source silhouettes, not photorealistic or measured surface agreement. Straight-on reviewed views are guarded independently; oblique views remain advisory because their poses are estimates. Generated views are not independent measurements.';
-   function score(layout){
-     const ground=layout.mount?.groundPlaneStuds??0,parts=layout.placements,old=cache.get(parts);if(old&&old.ground===ground)return old.score;
-     const solid=geometry({placements:parts,ground}),views=viewSpecs.map(({f,ref,r})=>{
-       const model=raster(solid,f,true),base={id:f.pose.id,basis:ref.basis??null,advisory:f.pose.oblique,referencePixels:0,overlapPixels:null,modelPixels:null,iouPercent:null,reason:null};
-       let t=0,m=0,o=0;for(let i=0;i<r.mask.length;i++){if(r.mask[i])t++;if(model.mask[i])m++;if(r.mask[i]&&model.mask[i])o++;}base.referencePixels=t;
-       if(model.clipped){base.reason='Model exceeds the fixed camera frame.';return base;}
-       return {...base,overlapPixels:o,modelPixels:m,iouPercent:round(100*o/(t+m-o))};
-     });
-     const result={views,physicalFitCertified:false,scope};cache.set(parts,{ground,score:result});return result;
+   function measure(f,ref,r,model){
+     const base={id:f.pose.id,basis:ref.basis??null,advisory:f.pose.oblique,referencePixels:0,overlapPixels:null,modelPixels:null,iouPercent:null,reason:null};
+     let t=0,m=0,o=0;for(let i=0;i<r.mask.length;i++){if(r.mask[i])t++;if(model.mask[i])m++;if(r.mask[i]&&model.mask[i])o++;}base.referencePixels=t;
+     if(model.clipped){base.reason='Model exceeds the fixed camera frame.';return base;}
+     return {...base,overlapPixels:o,modelPixels:m,iouPercent:round(100*o/(t+m-o))};
    }
+   function capture(layout){
+     const ground=layout.mount?.groundPlaneStuds??0,parts=layout.placements,old=cache.get(parts);if(old&&old.ground===ground)return old;
+     const solid=geometry({placements:parts,ground}),models=new Map(),views=viewSpecs.map(({f,ref,r})=>{
+       const model=raster(solid,f,true);models.set(f.pose.id,model);return measure(f,ref,r,model);
+     });
+     const result={ground,models,score:{views,physicalFitCertified:false,scope}};cache.set(parts,result);return result;
+   }
+   function score(layout){return capture(layout).score;}
    function compareLayouts(a,b){return compareSourceScores(score(a),score(b));}
-   return Object.freeze({score,compare:compareLayouts,sourceViews:viewSpecs.length,scope});
+   // For additive candidates the silhouette is exactly the union of the
+   // incumbent mask and projected additions. Rank these inexpensive local
+   // proposals without rerasterizing hundreds of incumbent parts each time.
+   // This is an image objective only: the generator still validates mounts,
+   // existing joints, tyres, collision, regional shape and final full scores.
+   function rankAdditions(layout,additions){
+     if(!Array.isArray(additions)||!additions.length||layout.placements.length+additions.length>500)throw Error('Invalid source panel additions.');
+     const before=capture(layout),solid=geometry({placements:additions,ground:before.ground}),hardBefore={...before.score,views:before.score.views.filter(v=>!v.advisory)};
+     const views=hardSpecs.map(({f,ref,r})=>{
+       const prev=before.models.get(f.pose.id),extra=raster(solid,f,true),union=new Uint8Array(r.mask.length);
+       for(let i=0;i<union.length;i++)union[i]=prev.mask[i]|extra.mask[i];
+       return measure(f,ref,r,{mask:union,clipped:prev.clipped||extra.clipped});
+     });
+     const check=compareSourceScores(hardBefore,{views}),pairs=hardBefore.views.map((a,i)=>[a,views[i]]).filter(([a,b])=>a.overlapPixels!==null&&b.overlapPixels!==null);
+     let recoveredPixels=0,addedExcessPixels=0,gain=0;
+     for(const [a,b] of pairs){recoveredPixels+=b.overlapPixels-a.overlapPixels;addedExcessPixels+=(b.modelPixels-b.overlapPixels)-(a.modelPixels-a.overlapPixels);gain+=100*(b.overlapPixels/(b.referencePixels+b.modelPixels-b.overlapPixels)-a.overlapPixels/(a.referencePixels+a.modelPixels-a.overlapPixels));}
+     return {...check,gain:pairs.length?gain/pairs.length:0,recoveredPixels,addedExcessPixels,after:views,physicalFitCertified:false};
+   }
+   return Object.freeze({score,compare:compareLayouts,rankAdditions,sourceViews:viewSpecs.length,hardSourceViews:hardSpecs.length,scope});
  }
  function compareSourceScores(before,after){
    const views=[],hard=before.views.filter(v=>!v.advisory),reasons=[];
