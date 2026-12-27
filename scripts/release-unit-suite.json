@@ -22,6 +22,7 @@
     "car-shaped-skin.test.cjs",
     "car-tapered-contours.test.cjs",
     "car-supported-contours.test.cjs",
+    "car-contour-first.test.cjs",
     "car-arch-support.test.cjs",
     "car-wider-roof.test.cjs",
     "car-wider-decks.test.cjs",
