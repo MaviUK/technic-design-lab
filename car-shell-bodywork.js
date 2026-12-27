@@ -6,12 +6,14 @@
  const orientations=[[1,0],[2,0],[0,2]].map(([a,b])=>({axis:unit(a),along:unit(b)}));
  const templates=['64782','15458','71709'].flatMap(part=>orientations.map(o=>{const p=C.place(raw('template',part,[0,0,0],o.axis,o.along));return {...p,box:{min:[0,1,2].map(i=>Math.min(...p.cells.map(c=>c.box.min[i]))),max:[0,1,2].map(i=>Math.max(...p.cells.map(c=>c.box.max[i])))}};}));
  const scope='Supplemental exterior panels are real modelled placements using original documented round bores, two fully seated pins, sampled body envelope, static tyre reservations and nominal collision/connectivity checks. Unfilled regions remain unbuilt. Not a finished body or verified physical build.';
- function refine(layout,{maxParts=M.MAX,maxPanels=12,reserveCabin=false,regional=false,protectBody=null}={}){
+ function refine(layout,{maxParts=M.MAX,maxPanels=12,reserveCabin=false,regional=false,protectBody=null,sourceEvaluator=null}={}){
    const field=regional?'regionalBodywork':'shellBodywork';
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout[field])throw Error('Start with a scale concept without supplemental shell panels.');
    if(typeof regional!=='boolean'||protectBody!==null&&typeof protectBody!=='function'||typeof reserveCabin!=='boolean'||!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxPanels)||maxPanels<0||maxPanels>18)throw Error('Invalid shell panel budget.');
    const out=copy(layout),record={status:'withheld',panels:[],partIds:[],appearance:{},addedParts:0,trials:0,scope,reserveCabin,physicalFitCertified:false};
    out[field]=record;if(layout.mount?.status!=='nominal-mounted')return out;
+   const sourceSearch=regional&&sourceEvaluator?.rankAdditions?record.sourceSearch={status:'no-scoreable-straight-on-reference',evaluated:0,compared:0,rejectedBySource:0,failedComparison:0,selected:[],physicalFitCertified:false}:null;
+   if(sourceSearch&&sourceEvaluator.hardSourceViews){try{const available=sourceEvaluator.score(layout).views.filter(v=>!v.advisory&&v.overlapPixels!==null).length;if(available)sourceSearch.status='fixed-source-guided';}catch(e){sourceSearch.status='source-comparison-unavailable';sourceSearch.reason=e.message;}}
    const review=regional?Shape.regionalReview:Shape.review,initial=review(layout);
    if(regional){record.scope='Fixed front/rear overhang and three wheelbase zones independently scored from side and plan silhouettes. Search the weakest attainable projection zones first, retain all original pinned joints and previously accepted cladding. Only complete mounted panels that improve a targeted zone and regress no region are accepted. Nominal silhouette proxy, not measured appearance or physical assembly.';record.beforeRegions=initial.regions;record.afterRegions=initial.regions;record.targets=[];if(!initial.regions.length){record.reason='No reliable axle boundaries for regional review.';return out;}}
    let parts=M.validate(layout.placements),valid=C.validateAssembly(parts),metrics=initial;
@@ -74,13 +76,26 @@
      // Allow the next weakest zone a chance if the weakest has no feasible
      // mounting solution; reserve at most four first-pass candidates per zone.
      const ranked=regional?(()=>{const kept=[],spare=[],counts=new Map();for(const c of eligible){const k=regionKey(c.targets[0]),n=counts.get(k)||0;counts.set(k,n+1);(n<4?kept:spare).push(c);}return [...kept,...spare].slice(0,36);})():eligible.slice(0,20);
-     for(const c of ranked){
-       if(record.trials>=(regional?72:100))break;record.trials++;
+     function proposal(c){
        const mirrored=c.placed.position[2]!==0?lookup.get(c.placed.part+'|'+xyz(c.placed.position.map((v,j)=>j===2?-v:v))+'|'+xyz(c.placed.axis)):null;
-       if(c.placed.position[2]!==0&&!mirrored)continue;
-       const group=mirrored?[c,mirrored]:[c];if(record.panels.length+group.length>maxPanels||parts.length+group.length*3>maxParts)continue;
+       if(c.placed.position[2]!==0&&!mirrored)return null;
+       const group=mirrored?[c,mirrored]:[c];if(record.panels.length+group.length>maxPanels||parts.length+group.length*3>maxParts)return null;
        const mounted=group.map((o,j)=>{const id=(regional?'regional-shell-':'shell-')+i+'-'+j,placed={...o.placed,id},pins=o.pair.map((m,k)=>raw(id+'-pin-'+k,'2780',m.centre,m.port.axis,unit((axisIndex(m.port.axis)+1)%3)));return {o,placed,pins};});
-       const pins=mounted.flatMap(m=>m.pins),adds=mounted.flatMap(m=>[m.placed,...m.pins]);
+       return {c,mounted,pins:mounted.flatMap(m=>m.pins),adds:mounted.flatMap(m=>[m.placed,...m.pins])};
+     }
+     let queue=ranked;
+     if(sourceSearch?.status==='fixed-source-guided'){
+       const baseline={...layout,placements:parts};
+       queue=ranked.map(proposal).filter(Boolean).map((p,order)=>{
+         sourceSearch.evaluated++;
+         try{const rating=sourceEvaluator.rankAdditions(baseline,p.adds);if(rating.guardedViews)sourceSearch.compared++;if(!rating.eligible){sourceSearch.rejectedBySource++;return null;}return {...p,rating,order};}
+         catch(e){sourceSearch.failedComparison++;return null;}
+       }).filter(Boolean).sort((a,b)=>b.rating.gain-a.rating.gain||a.order-b.order);
+     }
+     for(const entry of queue){
+       if(record.trials>=(regional?72:100))break;record.trials++;
+       const candidate=sourceSearch?.status==='fixed-source-guided'?entry:proposal(entry);if(!candidate)continue;
+       const {c,mounted,pins,adds,rating}=candidate;
        if(!Mount.screenCladding(layout,adds).ok)continue;
        const next=parts.concat(adds),v=C.validateAssembly(next);if(!v.ok||!pins.every(p=>v.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length===2))continue;
        if(regional){const keys=new Set(v.mates.map(mateKey));if(valid.mates.some(m=>!keys.has(mateKey(m)))||mounted.some(m=>m.o.pair.some((root,k)=>{const j=v.mates.filter(x=>x.shaft===m.pins[k].id&&x.type==='pin-joint');return j.length!==2||!j.some(x=>x.host+':'+x.port===root.host.id)||!j.some(x=>x.host+':'+x.port===m.placed.id+':'+root.port.index);})))continue;}
@@ -94,10 +109,11 @@
          target=c.targets.find(t=>{const a=after.regions.find(v=>regionKey(v)===regionKey(t));return a&&a.coveredSamples>t.coveredSamples&&a.coveredSamples*(t.targetSamples+t.protrudingSamples)>t.coveredSamples*(a.targetSamples+a.protrudingSamples);});
          if(!target||protectBody&&!protectBody({...layout,placements:parts,[field]:record},trial))continue;
        }
-       accepted={next,v,after,adds,mounted,target};break;
+       accepted={next,v,after,adds,mounted,target,rating};break;
      }
      if(!accepted)break;
-     const {next,v,after,adds,mounted,target}=accepted;
+     const {next,v,after,adds,mounted,target,rating}=accepted;
+     if(sourceSearch&&rating)sourceSearch.selected.push({group:i,guardedViews:rating.guardedViews,recoveredPixels:rating.recoveredPixels,addedExcessPixels:rating.addedExcessPixels,meanGain:Math.round(rating.gain*1000)/1000,views:rating.views,physicalFitCertified:false});
      if(regional){const a=after.regions.find(v=>regionKey(v)===regionKey(target));record.targets.push({region:target.region,plane:target.plane,before:target.overlapPercent,after:a.overlapPercent,coveredGain:a.coveredSamples-target.coveredSamples,panelIds:mounted.map(m=>m.placed.id)});}
      for(const {o,placed,pins} of mounted)record.panels.push({id:placed.id,part:placed.part,orientation:['end','deck','side'][o.plane],region:o.region,pins:pins.map(p=>p.id),...(regional?{roots:o.pair.map((m,k)=>({pinId:pins[k].id,hostPort:m.host.id,panelPort:placed.id+':'+m.port.index}))}:{}),group:i,groupGain:Math.round((after.meanOverlapPercent-metrics.meanOverlapPercent)*100)/100});
      for(const p of adds){record.partIds.push(p.id);record.appearance[p.id]=p.part==='2780'?'pin':'body';}
