@@ -153,13 +153,20 @@
    const designs=[['standard panel exterior',legacy],['wider beltline exterior',skin.refine(shell,cues)],['wider beltline and supported flank panels',skin.refine(skin.refineFlanks(shell,cues),cues)]];
    const metrics=c=>{const a=Shape.review(c);return {parts:c.placements.length,meanOverlap:a.meanOverlapPercent,sideOverlap:a.side.intersectionOverUnionPercent,topOverlap:a.top.intersectionOverUnionPercent,cladding:skin.review(c,cues)};};
    const comparisons=designs.map(([name,c])=>({name,...metrics(c)})),baseline=comparisons[0];
+   const evaluator=options.photoEvaluator,photoStudy=evaluator?{schema:'technic-source-view-selection-v1',attempts:[],physicalFitCertified:false,scope:evaluator.scope}:null;
+   const photoPass=(a,b,name)=>{
+     if(!evaluator)return true;
+     let check;try{check=evaluator.compare(a,b);}catch(e){check={status:'withheld',eligible:false,guardedViews:0,views:[],reasons:['Source comparison unavailable: '+e.message]};}
+     photoStudy.attempts.push({stage:name,...check});return check.eligible;
+   };
+
    // Permit a small side-silhouette tradeoff only in exchange for visibly
    // more cladding on *both* flanks and a better overall projection score.
    const eligible=m=>m.meanOverlap>baseline.meanOverlap&&m.sideOverlap>=baseline.sideOverlap-2.5&&m.topOverlap>=baseline.topOverlap&&m.cladding.every((v,i)=>v.samples===baseline.cladding[i].samples&&v.cladSamples>=baseline.cladding[i].cladSamples)&&
      (m.sideOverlap>=baseline.sideOverlap||m.cladding.slice(0,2).every((v,i)=>v.cladPercent>=baseline.cladding[i].cladPercent+5));
    const gain=m=>m.cladding.reduce((n,v,i)=>n+v.cladSamples-baseline.cladding[i].cladSamples,0);
    let selected=0;
-   for(let i=1;i<comparisons.length;i++)if(eligible(comparisons[i])&&(comparisons[i].meanOverlap>comparisons[selected].meanOverlap||(comparisons[i].meanOverlap===comparisons[selected].meanOverlap&&gain(comparisons[i])>gain(comparisons[selected]))))selected=i;
+   for(let i=1;i<comparisons.length;i++)if(eligible(comparisons[i])&&(comparisons[i].meanOverlap>comparisons[selected].meanOverlap||(comparisons[i].meanOverlap===comparisons[selected].meanOverlap&&gain(comparisons[i])>gain(comparisons[selected])))&&photoPass(designs[selected][1],designs[i][1],comparisons[i].name))selected=i;
    const previous=comparisons[selected];
    const sameTargets=(a,b)=>a.length===b.length&&a.every((e,i)=>e.view===b[i].view&&e.samples===b[i].samples&&b[i].cladSamples>=e.cladSamples&&b[i].nearSamples>=e.nearSamples&&(b[i].continuousEdges??0)>=(e.continuousEdges??0));
    const protectsDecks=(a,b)=>!a.widerDecks?.groups.length||sameTargets(skin.reviewDecks(a),skin.reviewDecks(b));
@@ -170,7 +177,7 @@
      const finishPanelSeed=seed=>finishPanel(seed,skin,cues);
      const exterior=finishPanelSeed(panelLed),name='panel-led outer body',m={name,...metrics(exterior)};
      comparisons.push(m);designs.push([name,exterior]);
-     if(eligible(m)&&m.meanOverlap>previous.meanOverlap&&m.sideOverlap>=previous.sideOverlap&&m.topOverlap>=previous.topOverlap&&m.cladding.every((v,i)=>v.samples===previous.cladding[i].samples&&v.cladSamples>=previous.cladding[i].cladSamples))selected=designs.length-1;
+     if(eligible(m)&&m.meanOverlap>previous.meanOverlap&&m.sideOverlap>=previous.sideOverlap&&m.topOverlap>=previous.topOverlap&&m.cladding.every((v,i)=>v.samples===previous.cladding[i].samples&&v.cladSamples>=previous.cladding[i].cladSamples)&&photoPass(designs[selected][1],exterior,name))selected=designs.length-1;
      // Trial the wider roof BEFORE gap filling to allow later body panels
      // to use a different, fully connected layout. Compare both FINISHED
      // candidates on identical silhouette, body and roof targets.
@@ -179,7 +186,7 @@
        const wider=finishPanelSeed(early),n='panel-led body with early wider roof',t={name:n,...metrics(wider)},floor=comparisons[selected],priorRoof=skin.reviewRoof(designs[selected][1]),afterRoof=skin.reviewRoof(wider);
        const sameRoof=priorRoof&&afterRoof&&priorRoof.samples===afterRoof.samples&&afterRoof.cladSamples>=priorRoof.cladSamples&&afterRoof.nearSamples>=priorRoof.nearSamples;
        comparisons.push(t);designs.push([n,wider]);
-       if(eligible(t)&&sameRoof&&t.meanOverlap>floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&t.cladding.every((v,i)=>v.samples===floor.cladding[i].samples&&v.cladSamples>=floor.cladding[i].cladSamples)){
+       if(eligible(t)&&sameRoof&&t.meanOverlap>floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&t.cladding.every((v,i)=>v.samples===floor.cladding[i].samples&&v.cladSamples>=floor.cladding[i].cladSamples)&&photoPass(designs[selected][1],wider,n)){
          selected=designs.length-1;deckSeed=early;regionalSeed=early;wider.widerRoof.constructionOrder='before exterior gap filling';wider.widerRoof.finishedComparison={before:priorRoof,after:afterRoof};
        }
      }
@@ -192,7 +199,7 @@
          before=skin.reviewDecks(prior),after=skin.reviewDecks(completed),priorRoof=skin.reviewRoof(prior),afterRoof=skin.reviewRoof(completed);
        const rolesPreserved=before.length===2&&sameTargets(before,after),earlyBefore=earlyDeck.widerDecks.before.filter(v=>['bonnet','boot'].includes(v.view)),earlyAfter=earlyDeck.widerDecks.after.filter(v=>['bonnet','boot'].includes(v.view)),earlyGain=earlyBefore.length===2&&sameTargets(earlyBefore,earlyAfter)&&earlyAfter.some((v,i)=>v.cladSamples>earlyBefore[i].cladSamples),sameRoof=!priorRoof||!!afterRoof&&sameTargets([priorRoof],[afterRoof]);
        comparisons.push(t);designs.push([n,completed]);
-       if(eligible(t)&&rolesPreserved&&earlyGain&&sameRoof&&t.meanOverlap>floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&t.cladding.every((v,i)=>v.samples===floor.cladding[i].samples&&v.cladSamples>=floor.cladding[i].cladSamples)){
+       if(eligible(t)&&rolesPreserved&&earlyGain&&sameRoof&&t.meanOverlap>floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&t.cladding.every((v,i)=>v.samples===floor.cladding[i].samples&&v.cladSamples>=floor.cladding[i].cladSamples)&&photoPass(prior,completed,n)){
          selected=designs.length-1;regionalSeed=earlyDeck;completed.widerDecks.constructionOrder='before exterior gap filling';completed.widerDecks.finishedComparison={before,after};
          if(completed.widerRoof&&prior.widerRoof?.finishedComparison){completed.widerRoof.constructionOrder=prior.widerRoof.constructionOrder;completed.widerRoof.finishedComparison={before:prior.widerRoof.finishedComparison.before,after:afterRoof};}
        }
@@ -203,22 +210,22 @@
    const incumbent=comparisons[selected],shaped=skin.refineShaped(designs[selected][1],cues);
    const trial={name:'shaped exterior refinement',...metrics(shaped)};
    let out=designs[selected][1];
-   if(shaped.shapedSkin.groups.length&&protectsDecks(out,shaped)&&trial.meanOverlap>=incumbent.meanOverlap&&trial.sideOverlap>=incumbent.sideOverlap&&trial.topOverlap>=incumbent.topOverlap&&trial.cladding.every((v,i)=>v.samples===incumbent.cladding[i].samples&&v.cladSamples>=incumbent.cladding[i].cladSamples)){
+   if(shaped.shapedSkin.groups.length&&protectsDecks(out,shaped)&&trial.meanOverlap>=incumbent.meanOverlap&&trial.sideOverlap>=incumbent.sideOverlap&&trial.topOverlap>=incumbent.topOverlap&&trial.cladding.every((v,i)=>v.samples===incumbent.cladding[i].samples&&v.cladSamples>=incumbent.cladding[i].cladSamples)&&photoPass(out,shaped,'shaped exterior')){
      comparisons.push(trial);selected=comparisons.length-1;out=shaped;
    }else if(!shaped.shapedSkin.groups.length)out=shaped;
    // Direct shaped panels are tried first. A second bounded pass may
    // create a complete, independently supported pair at an axle.
    const archBase=comparisons[selected],supported=skin.refineArchSupports(out,cues),archTrial={name:'supported mudguard refinement',...metrics(supported)};
-   if(supported.supportedArches.groups.length&&protectsDecks(out,supported)&&archTrial.meanOverlap>=archBase.meanOverlap&&archTrial.sideOverlap>=archBase.sideOverlap&&archTrial.topOverlap>=archBase.topOverlap&&archTrial.cladding.every((v,i)=>v.samples===archBase.cladding[i].samples&&v.cladSamples>=archBase.cladding[i].cladSamples)){
+   if(supported.supportedArches.groups.length&&protectsDecks(out,supported)&&archTrial.meanOverlap>=archBase.meanOverlap&&archTrial.sideOverlap>=archBase.sideOverlap&&archTrial.topOverlap>=archBase.topOverlap&&archTrial.cladding.every((v,i)=>v.samples===archBase.cladding[i].samples&&v.cladSamples>=archBase.cladding[i].cladSamples)&&photoPass(out,supported,'mudguards')){
      comparisons.push(archTrial);selected=comparisons.length-1;out=supported;
    }else if(!supported.supportedArches.groups.length)out=supported;
    const roofBase=comparisons[selected],widerRoof=out.widerRoof?null:skin.refineWiderRoof(out,cues),roofTrial=widerRoof?{name:'wider roof refinement',...metrics(widerRoof)}:null;
-   if(widerRoof?.widerRoof.groups.length&&protectsDecks(out,widerRoof)&&roofTrial.meanOverlap>=roofBase.meanOverlap&&roofTrial.sideOverlap>=roofBase.sideOverlap&&roofTrial.topOverlap>=roofBase.topOverlap&&roofTrial.cladding.every((v,i)=>v.samples===roofBase.cladding[i].samples&&v.cladSamples>=roofBase.cladding[i].cladSamples)){
+   if(widerRoof?.widerRoof.groups.length&&protectsDecks(out,widerRoof)&&roofTrial.meanOverlap>=roofBase.meanOverlap&&roofTrial.sideOverlap>=roofBase.sideOverlap&&roofTrial.topOverlap>=roofBase.topOverlap&&roofTrial.cladding.every((v,i)=>v.samples===roofBase.cladding[i].samples&&v.cladSamples>=roofBase.cladding[i].cladSamples)&&photoPass(out,widerRoof,'wider roof')){
      comparisons.push(roofTrial);selected=comparisons.length-1;out=widerRoof;
    }else if(widerRoof&&!widerRoof.widerRoof.groups.length)out=widerRoof;
    if(!out.widerDecks){
      const late=skin.refineWiderDecks(out,cues),t={name:'wider end-deck refinement',...metrics(late)};
-     if(late.widerDecks.groups.length&&sameTargets(skin.reviewDecks(out),skin.reviewDecks(late))&&t.meanOverlap>=comparisons[selected].meanOverlap&&t.sideOverlap>=comparisons[selected].sideOverlap&&t.topOverlap>=comparisons[selected].topOverlap&&t.cladding.every((v,i)=>v.samples===comparisons[selected].cladding[i].samples&&v.cladSamples>=comparisons[selected].cladding[i].cladSamples)){
+     if(late.widerDecks.groups.length&&sameTargets(skin.reviewDecks(out),skin.reviewDecks(late))&&t.meanOverlap>=comparisons[selected].meanOverlap&&t.sideOverlap>=comparisons[selected].sideOverlap&&t.topOverlap>=comparisons[selected].topOverlap&&t.cladding.every((v,i)=>v.samples===comparisons[selected].cladding[i].samples&&v.cladSamples>=comparisons[selected].cladding[i].cladSamples)&&photoPass(out,late,'wider decks')){
        comparisons.push(t);selected=comparisons.length-1;out=late;
      }else if(!late.widerDecks.groups.length)out=late;
    }
@@ -229,7 +236,7 @@
      const tapered=skin.refineTapered(out,cues),r=tapered.taperedContours;
      if(r.groups.length){
        const t={name:'handed tapered body contours',...metrics(tapered)},floor=comparisons[selected],roof=skin.reviewRoof(out),newRoof=skin.reviewRoof(tapered);
-       if(t.meanOverlap>=floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&sameTargets(floor.cladding,t.cladding)&&sameTargets(skin.reviewDecks(out),skin.reviewDecks(tapered))&&(!roof||!!newRoof&&sameTargets([roof],[newRoof]))){
+       if(t.meanOverlap>=floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&sameTargets(floor.cladding,t.cladding)&&sameTargets(skin.reviewDecks(out),skin.reviewDecks(tapered))&&(!roof||!!newRoof&&sameTargets([roof],[newRoof]))&&photoPass(out,tapered,'tapered contours')){
          comparisons.push(t);selected=comparisons.length-1;out=tapered;
        }
      }else out=tapered;
@@ -240,7 +247,7 @@
      const supported=skin.refineSupportedContours(out,cues),r=supported.supportedContours;
      if(r.groups.length){
        const t={name:'generated curved contour supports',...metrics(supported)},floor=comparisons[selected],roof=skin.reviewRoof(out),newRoof=skin.reviewRoof(supported);
-       if(t.meanOverlap>=floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&sameTargets(floor.cladding,t.cladding)&&sameTargets(skin.reviewDecks(out),skin.reviewDecks(supported))&&sameTargets(skin.reviewContours(out),skin.reviewContours(supported))&&(!roof||!!newRoof&&sameTargets([roof],[newRoof]))){
+       if(t.meanOverlap>=floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&sameTargets(floor.cladding,t.cladding)&&sameTargets(skin.reviewDecks(out),skin.reviewDecks(supported))&&sameTargets(skin.reviewContours(out),skin.reviewContours(supported))&&(!roof||!!newRoof&&sameTargets([roof],[newRoof]))&&photoPass(out,supported,'curved contour supports')){
          comparisons.push(t);selected=comparisons.length-1;out=supported;
        }
      }else out=supported;
@@ -261,7 +268,7 @@
          const completed=finishPanel(seed,skin,cues),t={name,...metrics(completed)},nextShoulders=skin.reviewContours(completed),nextDecks=skin.reviewDecks(completed),nextRoof=skin.reviewRoof(completed);
          const shoulderGain=shoulders.length>0&&sameTargets(shoulders,nextShoulders)&&nextShoulders.some((v,i)=>v.cladSamples>shoulders[i].cladSamples);
          const preserved=preservesSeed(contourSeed,completed);
-         const accepted=preserved&&shoulderGain&&t.parts<=floor.parts+24&&t.meanOverlap>=floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&sameTargets(floor.cladding,t.cladding)&&sameTargets(decks,nextDecks)&&(!oldRoof||!!nextRoof&&sameTargets([oldRoof],[nextRoof]));
+         const accepted=preserved&&shoulderGain&&t.parts<=floor.parts+24&&t.meanOverlap>=floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&sameTargets(floor.cladding,t.cladding)&&sameTargets(decks,nextDecks)&&(!oldRoof||!!nextRoof&&sameTargets([oldRoof],[nextRoof]))&&photoPass(prior,completed,name);
          study.alternatives.push({...t,shoulders:nextShoulders,decks:nextDecks,roof:nextRoof,seedPreserved:preserved,eligible:accepted});
          if(accepted&&(!study.selected||t.meanOverlap>comparisons[selected].meanOverlap||t.meanOverlap===comparisons[selected].meanOverlap&&t.parts<comparisons[selected].parts)){
            comparisons.push(t);selected=comparisons.length-1;out=completed;study.status='nominal-selected';study.selected=name;study.finishedComparison={before:shoulders,after:nextShoulders};
@@ -278,7 +285,7 @@
      const q=skin.refineQuarters(out,cues),r=q.quarterSkin;
      if(r.groups.length){
        const t={name:'localized wheel arch and quarter cladding',...metrics(q)},floor=comparisons[selected],roof=skin.reviewRoof(out),newRoof=skin.reviewRoof(q);
-       if(t.meanOverlap>=floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&sameTargets(floor.cladding,t.cladding)&&sameTargets(skin.reviewDecks(out),skin.reviewDecks(q))&&sameTargets(skin.reviewContours(out),skin.reviewContours(q))&&sameTargets(skin.reviewQuarters(out),skin.reviewQuarters(q))&&(!roof||!!newRoof&&sameTargets([roof],[newRoof]))){
+       if(t.meanOverlap>=floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&sameTargets(floor.cladding,t.cladding)&&sameTargets(skin.reviewDecks(out),skin.reviewDecks(q))&&sameTargets(skin.reviewContours(out),skin.reviewContours(q))&&sameTargets(skin.reviewQuarters(out),skin.reviewQuarters(q))&&(!roof||!!newRoof&&sameTargets([roof],[newRoof]))&&photoPass(out,q,'wheel quarters')){
          comparisons.push(t);selected=comparisons.length-1;out=q;
        }
      }else out=q;
@@ -290,46 +297,45 @@
      const q=skin.refineTransitions(out,cues),r=q.transitionSkin;
      if(r.groups.length){
        const t={name:'continuous wheel-to-door transitions',...metrics(q)},floor=comparisons[selected],roof=skin.reviewRoof(out),newRoof=skin.reviewRoof(q);
-       if(t.meanOverlap>=floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&sameTargets(floor.cladding,t.cladding)&&sameTargets(skin.reviewDecks(out),skin.reviewDecks(q))&&sameTargets(skin.reviewContours(out),skin.reviewContours(q))&&sameTargets(skin.reviewQuarters(out),skin.reviewQuarters(q))&&sameTargets(skin.reviewTransitions(out),skin.reviewTransitions(q))&&(!roof||!!newRoof&&sameTargets([roof],[newRoof]))){
+       if(t.meanOverlap>=floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&sameTargets(floor.cladding,t.cladding)&&sameTargets(skin.reviewDecks(out),skin.reviewDecks(q))&&sameTargets(skin.reviewContours(out),skin.reviewContours(q))&&sameTargets(skin.reviewQuarters(out),skin.reviewQuarters(q))&&sameTargets(skin.reviewTransitions(out),skin.reviewTransitions(q))&&(!roof||!!newRoof&&sameTargets([roof],[newRoof]))&&photoPass(out,q,'wheel-to-door transition')){
          comparisons.push(t);selected=comparisons.length-1;out=q;
        }
      }else out=q;
    }
    const cabin=refineCabinProfile(out,skin,detailCues,options);
    if(cabin.bodyFirstCabin?.status==='nominal-selected'){
-     const t={name:'photo-guided cabin proportions and roof profile',...metrics(cabin)};comparisons.push(t);selected=comparisons.length-1;
-   }
-   out=cabin;
+     if(photoPass(out,cabin,'cabin profile')){const t={name:'photo-guided cabin proportions and roof profile',...metrics(cabin)};comparisons.push(t);selected=comparisons.length-1;out=cabin;}
+   }else out=cabin;
    const endEngine=fascia?.refineEndContours?fascia:getFascia();
    if(endEngine?.refineEndContours){
      const ends=endEngine.refineEndContours(out,skin,{protectBody:(a,b)=>protectExterior(a,b,skin)}),r=ends.endContours;
-     if(r.groups.length){const t={name:'photo-guided lower front and rear contours',...metrics(ends)};comparisons.push(t);selected=comparisons.length-1;}
-     out=ends;
+     if(r.groups.length){if(photoPass(out,ends,'lower end contour')){const t={name:'photo-guided lower front and rear contours',...metrics(ends)};comparisons.push(t);selected=comparisons.length-1;out=ends;}}
+     else out=ends;
    }
    if(endEngine?.refineEndTransitions){
      const joined=endEngine.refineEndTransitions(out,skin,{protectBody:(a,b)=>protectExterior(a,b,skin)}),r=joined.endDeckTransitions;
-     if(r.groups.length){const t={name:'continuous bumper to bonnet and boot transitions',...metrics(joined)};comparisons.push(t);selected=comparisons.length-1;}
-     out=joined;
+     if(r.groups.length){if(photoPass(out,joined,'end/deck transition')){const t={name:'continuous bumper to bonnet and boot transitions',...metrics(joined)};comparisons.push(t);selected=comparisons.length-1;out=joined;}}
+     else out=joined;
    }
    if(endEngine?.refineEndCentre){
      const filled=endEngine.refineEndCentre(out,skin,{protectBody:(a,b)=>protectExterior(a,b,skin)}),r=filled.endCentreSkin;
-     if(r.groups.length){const t={name:'joined centre front and rear skin',...metrics(filled)};comparisons.push(t);selected=comparisons.length-1;}
-     out=filled;
+     if(r.groups.length){if(photoPass(out,filled,'centre end skin')){const t={name:'joined centre front and rear skin',...metrics(filled)};comparisons.push(t);selected=comparisons.length-1;out=filled;}}
+     else out=filled;
    }
    if(options.regionalRepair===true&&Shell?.refineRegional){
      const incumbent=out,repaired=Shell.refineRegional(out,{protectBody:(a,b)=>protectExterior(a,b,skin)}),r=repaired.regionalBodywork;
-     if(r.panels.length){const t={name:'whole-car regional silhouette repair',...metrics(repaired)};comparisons.push(t);selected=comparisons.length-1;out=repaired;}
+     if(r.panels.length&&photoPass(out,repaired,'regional silhouette repair')){const t={name:'whole-car regional silhouette repair',...metrics(repaired)};comparisons.push(t);selected=comparisons.length-1;out=repaired;}
      else{
        // If the completed shell leaves no legal pin seats, try the best
        // early panel-led seed. Refill the entire exterior and compare the
        // COMPLETED design, never the sparse early seed, to the incumbent.
-       out=repaired;
+       out=r.panels.length?{...incumbent,regionalBodywork:{...r,status:'withheld',panels:[],partIds:[],appearance:{},targets:[],addedParts:0,after:r.before,afterRegions:r.beforeRegions,reason:'Regional repair was withheld by fixed source-view comparison.'}}:repaired;
        if(regionalSeed){
          const old=Shape.regionalReview(incumbent),study={status:'withheld',earlyParts:0,alternatives:[],physicalFitCertified:false};let best=null;const seen=new Set();
          for(const maxPanels of [2,6]){
            const early=Shell.refineRegional(regionalSeed,{maxPanels,protectBody:(a,b)=>protectExterior(a,b,skin)}),added=early.regionalBodywork.addedParts,signature=JSON.stringify(early.placements);if(!added||seen.has(signature))continue;seen.add(signature);study.earlyParts=Math.max(study.earlyParts,added);
            const completed=finishPanel(early,skin,cues),next=Shape.regionalReview(completed),sameRegions=Shape.preservesRegions(old.regions,next.regions),sameExterior=protectExterior(incumbent,completed,skin),seedPreserved=preservesSeed(layout,completed);
-           const accepted=sameRegions&&sameExterior&&seedPreserved&&next.meanOverlapPercent>old.meanOverlapPercent&&next.side.intersectionOverUnionPercent>=old.side.intersectionOverUnionPercent&&next.top.intersectionOverUnionPercent>=old.top.intersectionOverUnionPercent;
+           const accepted=sameRegions&&sameExterior&&seedPreserved&&next.meanOverlapPercent>old.meanOverlapPercent&&next.side.intersectionOverUnionPercent>=old.side.intersectionOverUnionPercent&&next.top.intersectionOverUnionPercent>=old.top.intersectionOverUnionPercent&&photoPass(incumbent,completed,'early regional body, '+maxPanels+' panels');
            study.alternatives.push({maxPanels,earlyParts:added,before:old.meanOverlapPercent,after:next.meanOverlapPercent,sameRegions,sameExterior,seedPreserved,eligible:accepted});
            if(accepted&&(!best||next.meanOverlapPercent>best.next.meanOverlapPercent||next.meanOverlapPercent===best.next.meanOverlapPercent&&completed.placements.length<best.completed.placements.length))best={completed,next,maxPanels};
          }
@@ -340,9 +346,9 @@
    }
    if(fascia&&detailCues?.features?.some(f=>fasciaRoles.has(f.role))){
      const detailed=refineBodyFascia(out,skin,detailCues,fascia),name='body-first with protected photo fascia',t={name,...metrics(detailed)};
-     if(detailed.fascia?.groups.length){comparisons.push(t);selected=comparisons.length-1;}
-     out=detailed;
+     if(photoPass(out,detailed,'photo fascia')){if(detailed.fascia?.groups.length){comparisons.push(t);selected=comparisons.length-1;}out=detailed;}
    }
+   if(photoStudy){try{photoStudy.initial=evaluator.score(legacy);photoStudy.final=evaluator.score(out);}catch(e){photoStudy.reason=e.message;}out.sourceViewStudy=photoStudy;}
    if(out.regionalBodywork){const final=Shape.regionalReview(out);out.regionalBodywork.finalRegions=final.regions;out.regionalBodywork.finalOverlap=final.meanOverlapPercent;}
    out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count. Shaped mudguards, generated support modules or curved deck panels are retained only if they add visible cladding without reducing any accepted projection or cladding count. An early wider-roof alternative must beat the finished incumbent in overall overlap with no projection, body or roof cladding regression. Late roof extensions require a separate improvement on the same estimated roof band, without regressions elsewhere. Early bonnet and boot extensions compete against the completed incumbent on fixed independent near-height deck targets and roof scores; they must build more near-height deck skin before gap filling, improve the finished overall overlap, and preserve both finished decks, roof, projections and other cladding targets. Finishing may yield identical deck coverage. Later additions preserve those accepted deck counts. Handed curved panels may extend only into a matching varying width trace while preserving the completed body, both independent deck targets and roof. Generated contour mounts compete as complete independent pinned support plus curved-panel assemblies, preserving every original connection and shoulder target. A contour-first rebuild reserves one complete pinned pair directly on the mounted chassis before constructing side and upper bodywork; it competes against the best completed body only with increased shoulder cladding, unchanged or better fixed side, top, near-height deck and roof samples, a maximum 24 extra parts, and all original chassis and reserved contour joints intact. Localized wheel-quarter refinement requires mirrored improvement at the same axle, preserving independent front/rear quarter targets, every original joint and all established body, roof, deck and shoulder targets. The inboard wheel-to-door refinement requires new adjacent visible skin on both sides of the same axle with a maximum half-stud nominal depth step and non-regressing continuity, body, roof, deck, shoulder and quarter targets. The cabin-proportion stage compares seven fixed roof and upper pillar targets using selected end-silhouette widths or a rail-span proxy; accepted actual connected rails, stepped slopes, roof courses and curved moulds preserve all previously built parts, mates and exterior surface scores. The lower-end contour stage uses independent centre and mirrored corner samples derived from the side and overhead silhouette traces; actual handed moulds require two distinct pinned seats per side and gains on both outer corners without losing any accepted exterior target. If necessary, a transverse liftarm is generated with two original pinned roots and four different panel attachment bores; the complete assembly competes on the same end targets only if no direct candidate passes. End-to-deck transitions require actual mirrored upper-surface contacts on the same visible body pieces plus old/new vertical seam gains on both corners, with a maximum three-quarter-stud nominal depth step and no loss of existing lower end or other exterior targets. Centred end skin requires a visible horizontal near-depth seam to existing body skin on each side, a separate centre gain, and two symmetric fully seated pins without losing any accepted body target. When a direct centre panel cannot pass, an atomic generated carrier must seat two mirrored root pins and two additional panel pins on disjoint bores; no unskinned support is admitted. If a continuous beam is obstructed, two mirrored short carriers may instead seat two original pins each and one panel pin each, preserving the central obstruction and all previous exterior evidence. Explicit front/rear photo cues may add visible fascia details only with exact original joints and non-regressing shape, broad skin, roof, deck and individual feature scores.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
  }
