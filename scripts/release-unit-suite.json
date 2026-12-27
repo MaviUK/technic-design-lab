@@ -32,6 +32,7 @@
     "car-end-centre-skin.test.cjs",
     "car-end-centre-support.test.cjs",
     "car-end-centre-split-support.test.cjs",
+    "car-regional-bodywork.test.cjs",
     "car-arch-support.test.cjs",
     "car-wider-roof.test.cjs",
     "car-wider-decks.test.cjs",
