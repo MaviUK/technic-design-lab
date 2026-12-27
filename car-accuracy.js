@@ -1,6 +1,6 @@
 /* Compare bounded, connected body designs against the whole silhouette.
  * Preserve the prior candidate as a floor, never infer physical validity. */
-(function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./car-scale-upper'):root.TechnicCarUpper,local?require('./car-panel-bodywork'):root.TechnicCarPanels,local?require('./car-end-bodywork'):root.TechnicCarEnds,local?require('./car-shape-review'):root.TechnicCarShapeReview,local?require('./car-shell-bodywork'):root.TechnicCarShell,local?require('./connections'):root.TechnicConnections);if(local)module.exports=api;else root.TechnicCarAccuracy=api;})(typeof globalThis!=='undefined'?globalThis:this,function(Upper,Panels,Ends,Shape,Shell,C){
+(function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./car-scale-upper'):root.TechnicCarUpper,local?require('./car-panel-bodywork'):root.TechnicCarPanels,local?require('./car-end-bodywork'):root.TechnicCarEnds,local?require('./car-shape-review'):root.TechnicCarShapeReview,local?require('./car-shell-bodywork'):root.TechnicCarShell,local?require('./connections'):root.TechnicConnections,local?()=>require('./car-cabin-bodywork'):()=>root.TechnicCarCabin,local?()=>require('./car-roof-skin'):()=>root.TechnicCarRoofSkin);if(local)module.exports=api;else root.TechnicCarAccuracy=api;})(typeof globalThis!=='undefined'?globalThis:this,function(Upper,Panels,Ends,Shape,Shell,C,getCabin,getRoof){
  'use strict';
  const summary=(name,c,m)=>({name,parts:c.placements.length,sideCoveragePercent:m.side.coveragePercent,topCoveragePercent:m.top.coveragePercent,meanOverlapPercent:m.meanOverlapPercent,roof:m.roof,endFaces:c.endBodywork?.roles.filter(a=>a.status==='nominal-connected').length||0});
  const roofGap=m=>m.roof?.heightGapStuds==null?Infinity:Math.abs(m.roof.heightGapStuds);
@@ -43,6 +43,7 @@
      if(!fixedSkin(skin.review(a),skin.review(b))||!fixedSkin(skin.reviewDecks(a),skin.reviewDecks(b))||(a.taperedContours?.groups.length||a.supportedContours?.groups.length)&&typeof skin.reviewContours==='function'&&!fixedSkin(skin.reviewContours(a),skin.reviewContours(b)))return false;
      if(a.quarterSkin?.groups.length&&typeof skin.reviewQuarters==='function'&&!fixedSkin(skin.reviewQuarters(a),skin.reviewQuarters(b)))return false;
      if(a.transitionSkin?.groups.length&&typeof skin.reviewTransitions==='function'&&!fixedSkin(skin.reviewTransitions(a),skin.reviewTransitions(b)))return false;
+     if(a.bodyFirstCabin?.status==='nominal-selected'&&!profilePass(cabinProfileReview(a,a.bodyFirstCabin.plan,skin),cabinProfileReview(b,a.bodyFirstCabin.plan,skin)))return false;
      const x=skin.reviewRoof(a),y=skin.reviewRoof(b);return !x||!!y&&fixedSkin([x],[y]);
    };
    const out=fascia.refine(layout,actual,{...options,protectBody});
@@ -78,9 +79,67 @@
    let c=skin.refine(Shell.refine(face,{maxPanels:18}),cues);
    c=skin.refineRelays(c,cues);c=skin.refineExtensions(c,cues);return skin.refineHalfPins(c,cues);
  }
+ // Fixed cabin profile samples: longitudinal roof thirds and separate
+ // upper left/right shoulders of both windscreen transitions. Highest
+ // nominal geometry is compared with the side height at the same x.
+ // End-image widths are estimates and never imply measured 3D glazing.
+ function cabinProfileReview(layout,plan,skin){
+   const Cabin=getCabin();if(!Cabin||!plan?.regions||plan.regions.length!==2)return [];
+   const regions=plan.regions.slice().sort((a,b)=>a.crest[0]-b.crest[0]),[left,right]=regions,lo=left.crest[0],hi=right.crest[0],g=layout.mount.groundPlaneStuds,s=layout.target.stations;
+   if(hi-lo<3)return [];
+   const cells=layout.placements.map(C.place).filter(p=>!['pin','stud-pin','axle','bush','wheel','tyre'].includes(p.def.kind)).flatMap(p=>p.cells.map(c=>({box:c.box,skin:['panel','curved-panel','plate','tile','slope'].includes(p.def.kind)&&skin.isBodyPaint(layout,p)})));
+   const round=n=>Math.round(n*1000)/1000,half=x=>Cabin.targetHalf(layout,plan,x),top=x=>{const a=s[Math.floor(x)],b=s[Math.ceil(x)],t=x-Math.floor(x);return g+a.top+(b.top-a.top)*t;};
+   function review(name,start,end,side=0){
+     let samples=0,nearSamples=0,cladSamples=0,gap=0;
+     for(let x=start+.25;x<end;x+=.5){const h=half(x);if(!Number.isFinite(h)||h<1)continue;
+       for(let z=-Math.ceil(h*2)*.5+.25;z<h;z+=.5){if(Math.abs(z)>h||side&&(Math.sign(z)!==side||Math.abs(z)<h-1.5))continue;
+         let y=g,body=false;for(const p of cells){const b=p.box;if(x<b.min[0]||x>b.max[0]||z<b.min[2]||z>b.max[2])continue;if(b.max[1]>y+1e-8){y=b.max[1];body=p.skin;}}
+         const d=Math.abs(top(x)-y);samples++;gap+=d;if(d<=.5+1e-8){nearSamples++;if(body)cladSamples++;}
+       }
+     }
+     return {view:name,samples,nearSamples,cladSamples,meanGapStuds:samples?round(gap/samples):null};
+   }
+   const step=(hi-lo)/3,front=layout.source.frontEnd==='right'?2:0,roofNames=['roof-front','roof-centre','roof-rear'];
+   if(front===2)roofNames.reverse();
+   const out=roofNames.map((name,i)=>review(name,lo+i*step,lo+(i+1)*step));
+   for(const r of regions)for(const sign of [-1,1])out.push(review(r.role+(sign<0?'-left-pillar':'-right-pillar'),Math.min(r.foot[0],r.crest[0]),Math.max(r.foot[0],r.crest[0]),sign));
+   return out.filter(x=>x.samples>0);
+ }
+ const profilePass=(a,b)=>a.length===7&&b.length===a.length&&a.every((v,i)=>v.view===b[i].view&&v.samples===b[i].samples&&b[i].meanGapStuds<=v.meanGapStuds&&b[i].nearSamples>=v.nearSamples&&b[i].cladSamples>=v.cladSamples);
+ const profileGain=(a,b)=>profilePass(a,b)&&b.some((v,i)=>v.meanGapStuds<a[i].meanGapStuds||v.nearSamples>a[i].nearSamples||v.cladSamples>a[i].cladSamples);
+ function refineCabinProfile(layout,skin,cues={features:[]},{endProfiles=null}={}){
+   const Cabin=getCabin(),Roof=getRoof();if(!Cabin||!Roof||layout.mount?.status!=='nominal-mounted'||layout.cabinBodywork||layout.roofSkin||layout.bodyFirstCabin||!layout.upperBodywork?.plan?.distinctCabin)return layout;
+   const plan=Cabin.plan(layout,cues,endProfiles);
+   if(plan.regions.length!==2||!plan.regions.every(r=>Math.abs(r.foot[0]-r.crest[0])>=3))return layout;
+   const before=cabinProfileReview(layout,plan,skin);if(before.length!==7)return layout;
+   const result={schema:'technic-car-body-first-cabin-v1',status:'withheld',plan,before,after:before,groups:[],appearance:{},addedParts:0,alternatives:[],physicalFitCertified:false,scope:'Separate nominal roof-third and upper windscreen/rear-window shoulder height samples. Width is an end-silhouette estimate when supported, otherwise a rail-span proxy. Original mounting and all accepted exterior and profile samples are protected. No exact glazing, strength, moving clearance or physical fit claim.'};
+   const baseline=Shape.review(layout),roof=skin.reviewRoof(layout),maxParts=Math.min(500,layout.placements.length+42);
+   const first=Cabin.refine(layout,cues,{maxParts,maxPairs:2,endProfiles});
+   const variants=[['raised rails and stepped cabin transitions',first]];
+   variants.push(['roof courses, headers and curved cabin panels',Roof.refine(first,cues,{maxParts,maxRoofGroups:2,maxRoofCourses:3,maxCurvePairs:1})]);
+   let best=null;
+   const guided=plan.widthEvidence.status==='end-silhouette-estimate',xmin=Math.min(...plan.regions.map(r=>r.foot[0]))-1.5,xmax=Math.max(...plan.regions.map(r=>r.foot[0]))+1.5;
+   for(const [name,c] of variants){
+     const added=c.placements.slice(layout.placements.length);if(!added.length)continue;
+     // Keep the original scoring grids fixed: cabin-stage metadata
+     // would otherwise change the glazing mask and target denominators.
+     const appearance={...c.cabinBodywork?.appearance,...c.roofSkin?.appearance},rec={...result,appearance};
+     const trial={...layout,placements:c.placements,validation:c.validation,bom:c.bom,bodyFirstCabin:rec};
+     const after=cabinProfileReview(trial,plan,skin),shape=Shape.review(trial),newRoof=skin.reviewRoof(trial);
+     const span=added.filter(p=>!['pin','stud-pin','axle','bush'].includes(C.place(p).def.kind)).every(p=>C.place(p).cells.every(k=>k.box.min[0]>=xmin&&k.box.max[0]<=xmax&&(!guided||[k.box.min[0],(k.box.min[0]+k.box.max[0])/2,k.box.max[0]].every(x=>Math.max(Math.abs(k.box.min[2]),Math.abs(k.box.max[2]))<=Cabin.targetHalf(layout,plan,x)+.01))));
+     const protect=fixedSkin(skin.review(layout),skin.review(trial))&&fixedSkin(skin.reviewDecks(layout),skin.reviewDecks(trial))&&fixedSkin(skin.reviewContours(layout),skin.reviewContours(trial))&&fixedSkin(skin.reviewQuarters(layout),skin.reviewQuarters(trial))&&fixedSkin(skin.reviewTransitions(layout),skin.reviewTransitions(trial))&&(!roof||!!newRoof&&fixedSkin([roof],[newRoof]));
+     const eligible=span&&protect&&preservesSeed(layout,trial)&&profileGain(before,after)&&shape.meanOverlapPercent>=baseline.meanOverlapPercent&&shape.side.intersectionOverUnionPercent>=baseline.side.intersectionOverUnionPercent&&shape.top.intersectionOverUnionPercent>=baseline.top.intersectionOverUnionPercent;
+     result.alternatives.push({name,addedParts:added.length,profile:after,spanProtected:span,exteriorProtected:protect,eligible});
+     const gain=after.reduce((n,v,i)=>n+(before[i].meanGapStuds-v.meanGapStuds)*v.samples+(v.nearSamples-before[i].nearSamples)*.5+(v.cladSamples-before[i].cladSamples)*.25,0);
+     if(eligible&&(!best||gain>best.gain||gain===best.gain&&added.length<best.added.length))best={trial,c,name,after,added,gain,appearance};
+   }
+   if(!best)return {...layout,bodyFirstCabin:result};
+   const r={...result,status:'nominal-selected',selected:best.name,after:best.after,addedParts:best.added.length,appearance:best.appearance,groups:[...best.c.cabinBodywork.roofRails,...best.c.cabinBodywork.pairs,...(best.c.roofSkin?.roofGroups||[]),...(best.c.roofSkin?.roofCourses||[]),...(best.c.roofSkin?.headers||[]),...(best.c.roofSkin?.pillars||[]).filter(p=>p.partIds.length),...(best.c.roofSkin?.curves||[])]};
+   return {...best.trial,bodyFirstCabin:r};
+ }
  // Compare finished static bodywork, not incomplete chassis scores. This
  // opt-in route deliberately reserves detailed mechanical work for another pass.
- function assembleBodyFirst(layout,skin,cues={features:[]},fascia=null){
+ function assembleBodyFirst(layout,skin,cues={features:[]},fascia=null,options={}){
    // Establish the unpainted body independently of new unbuilt cues.
    const detailCues=cues;if(fascia)cues={features:[]};
    const prepared=prepare(layout),legacy=skin.refine(finish(prepared),cues);
@@ -232,13 +291,18 @@
        }
      }else out=q;
    }
+   const cabin=refineCabinProfile(out,skin,detailCues,options);
+   if(cabin.bodyFirstCabin?.status==='nominal-selected'){
+     const t={name:'photo-guided cabin proportions and roof profile',...metrics(cabin)};comparisons.push(t);selected=comparisons.length-1;
+   }
+   out=cabin;
    if(fascia&&detailCues?.features?.some(f=>fasciaRoles.has(f.role))){
      const detailed=refineBodyFascia(out,skin,detailCues,fascia),name='body-first with protected photo fascia',t={name,...metrics(detailed)};
      if(detailed.fascia?.groups.length){comparisons.push(t);selected=comparisons.length-1;}
      out=detailed;
    }
-   out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count. Shaped mudguards, generated support modules or curved deck panels are retained only if they add visible cladding without reducing any accepted projection or cladding count. An early wider-roof alternative must beat the finished incumbent in overall overlap with no projection, body or roof cladding regression. Late roof extensions require a separate improvement on the same estimated roof band, without regressions elsewhere. Early bonnet and boot extensions compete against the completed incumbent on fixed independent near-height deck targets and roof scores; they must build more near-height deck skin before gap filling, improve the finished overall overlap, and preserve both finished decks, roof, projections and other cladding targets. Finishing may yield identical deck coverage. Later additions preserve those accepted deck counts. Handed curved panels may extend only into a matching varying width trace while preserving the completed body, both independent deck targets and roof. Generated contour mounts compete as complete independent pinned support plus curved-panel assemblies, preserving every original connection and shoulder target. A contour-first rebuild reserves one complete pinned pair directly on the mounted chassis before constructing side and upper bodywork; it competes against the best completed body only with increased shoulder cladding, unchanged or better fixed side, top, near-height deck and roof samples, a maximum 24 extra parts, and all original chassis and reserved contour joints intact. Localized wheel-quarter refinement requires mirrored improvement at the same axle, preserving independent front/rear quarter targets, every original joint and all established body, roof, deck and shoulder targets. The inboard wheel-to-door refinement requires new adjacent visible skin on both sides of the same axle with a maximum half-stud nominal depth step and non-regressing continuity, body, roof, deck, shoulder and quarter targets. Explicit front/rear photo cues may add visible fascia details only with exact original joints and non-regressing shape, broad skin, roof, deck and individual feature scores.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
+   out.bodyFirstStudy={schema:'technic-body-first-study-v1',selected:comparisons[selected].name,baseline,previous,after:comparisons[selected],comparisons,selectionRule:'The beltline trials retain the standard incumbent unless mean overlap improves, overhead and all clad counts are maintained, and side overlap is maintained or drops at most 2.5 points with at least five extra cladding points on both flanks. The panel-led trial must then improve that selected finished exterior without reducing either projection or any cladding count. Shaped mudguards, generated support modules or curved deck panels are retained only if they add visible cladding without reducing any accepted projection or cladding count. An early wider-roof alternative must beat the finished incumbent in overall overlap with no projection, body or roof cladding regression. Late roof extensions require a separate improvement on the same estimated roof band, without regressions elsewhere. Early bonnet and boot extensions compete against the completed incumbent on fixed independent near-height deck targets and roof scores; they must build more near-height deck skin before gap filling, improve the finished overall overlap, and preserve both finished decks, roof, projections and other cladding targets. Finishing may yield identical deck coverage. Later additions preserve those accepted deck counts. Handed curved panels may extend only into a matching varying width trace while preserving the completed body, both independent deck targets and roof. Generated contour mounts compete as complete independent pinned support plus curved-panel assemblies, preserving every original connection and shoulder target. A contour-first rebuild reserves one complete pinned pair directly on the mounted chassis before constructing side and upper bodywork; it competes against the best completed body only with increased shoulder cladding, unchanged or better fixed side, top, near-height deck and roof samples, a maximum 24 extra parts, and all original chassis and reserved contour joints intact. Localized wheel-quarter refinement requires mirrored improvement at the same axle, preserving independent front/rear quarter targets, every original joint and all established body, roof, deck and shoulder targets. The inboard wheel-to-door refinement requires new adjacent visible skin on both sides of the same axle with a maximum half-stud nominal depth step and non-regressing continuity, body, roof, deck, shoulder and quarter targets. The cabin-proportion stage compares seven fixed roof and upper pillar targets using selected end-silhouette widths or a rail-span proxy; accepted actual connected rails, stepped slopes, roof courses and curved moulds preserve all previously built parts, mates and exterior surface scores. Explicit front/rear photo cues may add visible fascia details only with exact original joints and non-regressing shape, broad skin, roof, deck and individual feature scores.',physicalFitCertified:false,scope:'Nominal static exterior prototype. Compares finished supported bodywork against the same target and chassis. No verified moving functions, exact mould clearance or physical fit.'};return out;
  }
- return Object.freeze({assemble,prepare,finish,assembleBodyFirst,refineBodyFascia,prepareContourSeed,preservesSeed});
+ return Object.freeze({assemble,prepare,finish,assembleBodyFirst,refineBodyFascia,prepareContourSeed,preservesSeed,refineCabinProfile,cabinProfileReview});
 });
 
