@@ -20,6 +20,7 @@
     "car-wide-lamp-cluster.test.cjs",
     "car-panel-led.test.cjs",
     "car-shaped-skin.test.cjs",
+    "car-tapered-contours.test.cjs",
     "car-arch-support.test.cjs",
     "car-wider-roof.test.cjs",
     "car-wider-decks.test.cjs",
