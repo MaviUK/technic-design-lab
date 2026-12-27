@@ -52,3 +52,12 @@ const discordant=Nine.sourceEvaluator(Nine.prepare(target,{side:{profile:{bounds
 const nominal=Shell.refineRegional(base,{maxPanels:2}),guided=Shell.refineRegional(base,{maxPanels:2,sourceEvaluator:discordant}),nominalScore=discordant.score(nominal).views[0].iouPercent,guidedScore=discordant.score(guided).views[0].iouPercent;
 assert(nominalScore>0&&guidedScore>nominalScore);assert.notDeepEqual(nominal.placements,guided.placements);assert.equal(guided.regionalBodywork.panels.length,2);assert(C.validateAssembly(guided.placements).ok);assert(discordant.compare(base,guided).eligible);assert(Shape.preservesRegions(Shape.regionalReview(base).regions,Shape.regionalReview(guided).regions));
 console.log('Discordant synthetic side fixture: nominal-only',nominalScore+'% → source-ranked '+guidedScore+'%; different supported group retained.');
+// The UI uses one transferable reference snapshot for every synchronous and
+// worker consumer. The snapshot preserves the selected end role but never
+// copies the input element or its raw uploaded file into the worker payload.
+const fs=require('node:fs'),vm=require('node:vm'),ui=fs.readFileSync(require.resolve('./car-photo-ui.js'),'utf8'),helper=ui.match(/function fixedSource\(\)\{[^\n]+\}/)?.[0];
+assert(helper);const ctx={profile:null,sideBasis:'uploaded-photo',refs:{front:{...uploaded,file:{secret:'not a profile'}},top:{profile:null,basis:null}},referenceReview:null,referenceTiles:null,manualEndRole:{value:'rear'},frontEnd:{value:'left'},reverse:{checked:false},tolerance:{value:'55'}};
+const snapshot=structuredClone(vm.runInNewContext(helper+';fixedSource()',ctx));assert.equal(snapshot.uploadedEndRole,'rear');assert.equal(snapshot.front.file,undefined);assert(Nine.references(snapshot)[4].mask);assert(!Nine.references(snapshot)[0].mask);
+ctx.refs.front.basis='generated-sheet';const sheet=structuredClone(vm.runInNewContext(helper+';fixedSource()',ctx));assert.equal(sheet.uploadedEndRole,null);
+assert.equal((ui.match(/fixedSource\(\)/g)||[]).length,7);assert.equal((ui.match(/frontDirection:frontEnd\.value/g)||[]).length,1);
+console.log('One structured-clone-safe source snapshot shared across all six view/generation/worker call sites.');
