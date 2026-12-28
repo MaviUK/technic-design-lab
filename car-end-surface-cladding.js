@@ -13,7 +13,7 @@ function proposals(l,tag){
   for(const t of available.values())for(const [part,n,w] of specs)for(let i=0;i<n;i++)for(let j=0;j<w;j++){
    const pos=add(add(add(t.c,normal,.4),along,-i),Y,-j),k=part+'|'+sign+'|'+key(pos);if(seen.has(k))continue;seen.add(k);const lo=Math.min(pos[2],pos[2]+along[2]*(n-1)),hi=Math.max(pos[2],pos[2]+along[2]*(n-1));if((lo+hi)/2<-.001)continue;
    const a=raw(tag+'-a',part,pos,Y,along),other=[pos[0],pos[1],-pos[2]-along[2]*(n-1)],single=same(pos,other),b=raw(tag+'-b',part,other,Y,along),used=new Set(),left=attach(a,n,w,used);if(!left)continue;
-   if(!single&&lo<0)continue;const right=single?null:attach(b,n,w,used);if(!single&&!right)continue;const skins=right?[a,b]:[a],added=left.parts.concat(right?.parts??[],skins),roots=left.roots.concat(right?.roots??[]);let overlap=false;
+   if(!single&&lo<0)continue;const right=single?null:attach(b,n,w,used);if(!single&&!right)continue;const skins=right?[a,b]:[a],added=left.parts.concat(right?.parts??[],skins),roots=left.roots.concat(right?.roots??[]);if(!B.audit(added).complete)continue;let overlap=false;
    for(const p of skins.map(C.place)){if(placed.some(q=>p.cells.some(x=>q.cells.some(y=>C.cellOverlap(x,y))))){overlap=true;break;}}if(overlap)continue;
    found.push({added,skins:skins.map(p=>p.id),roots,sign,part,normal,span:n*w,rootCount:roots.length});
   }
