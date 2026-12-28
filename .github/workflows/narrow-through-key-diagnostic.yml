@@ -1,0 +1,14 @@
+name: Narrow track nominal topology diagnostic
+on:
+  push:
+    branches: [research/v283-narrow-through-key-diagnostic]
+permissions:
+  contents: read
+jobs:
+  narrow:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node -e 'try {require("./scripts/wide-through-key-shaft-research.cjs").assess(23.75)} catch(e) {console.error(e.message);process.exitCode=1}'
