@@ -36,6 +36,11 @@ jobs:
       - name: Exercise actual four-upload UI and structured-clone worker boundary
         if: matrix.profile == 'hatchback'
         run: DIRECT_REFINEMENT="$RUNNER_TEMP/evidence/refinement.json" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" node car-large-body-photo-ui.test.cjs
+      - name: Verify direct illustrated operations on actual refined hatchback
+        if: matrix.profile == 'hatchback'
+        run: |
+          node scripts/direct-instruction-evidence.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/evidence/refinement.json" "$RUNNER_TEMP/evidence/direct"
+          DIRECT_REFINEMENT="$RUNNER_TEMP/evidence/refinement.json" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" DIRECT_EVIDENCE="$RUNNER_TEMP/evidence/direct/source-evidence.json" node car-direct-photo-ui.test.cjs
       - name: Prepare CAD runner
         run: |
           sudo apt-get update -qq
@@ -108,6 +113,7 @@ jobs:
             ${{ runner.temp }}/evidence/*/cad/*.png
             ${{ runner.temp }}/evidence/*/cad/report.json
             ${{ runner.temp }}/evidence/role-depth/report.json
+            ${{ runner.temp }}/evidence/direct/report.json
             ${{ runner.temp }}/evidence/visual-*/*.png
             ${{ runner.temp }}/evidence/visual-*/report.json
           if-no-files-found: warn
