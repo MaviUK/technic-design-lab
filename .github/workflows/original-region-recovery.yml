@@ -1,7 +1,7 @@
-name: Protected original region and exact cue construction recovery
+name: Exact pickup protected detail deficit diagnosis
 on:
   push:
-    branches: [research/v285-original-region-recovery]
+    branches: [research/v285-pickup-detail-deficits]
 permissions:
   contents: read
   actions: read
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [pickup, van]
+        profile: [pickup]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -45,6 +45,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-region-recovery-${{ matrix.profile }}
+          name: pickup-detailed-protection-${{ matrix.profile }}
           path: ${{ runner.temp }}/evidence/*.json
           if-no-files-found: warn
