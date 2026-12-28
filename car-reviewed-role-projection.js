@@ -4,7 +4,7 @@
 'use strict';
 const roles=['glass','headlight','rear-lamp','grille'],sourceRole={side:'left',front:'front',rear:'rear'},allowed={side:['glass','headlight','rear-lamp'],front:['glass','headlight','grille'],rear:['glass','rear-lamp']},partKinds=new Set(['panel','plate','curved-panel','beam','technic-brick','tile']),palette={glass:[64,80,96],headlight:[225,227,218],'rear-lamp':[187,26,31],grille:[35,37,39]},W=N.WIDTH,H=N.HEIGHT,size=W*H,round=x=>Math.round(x*10000)/10000,hash=s=>SHA.hash(JSON.stringify(s)),scope='Fixed-camera checked source triangles, visible whole-part colour-role previews against approximate manually marked original photo regions. No transparency, actual colour availability, camera calibration, badge/text recreation, independent CAD, structural strength or physical fit.';
 function inside(p,x,y){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;}
-function create(prepared,source,annotations,meshes,ground,{orientationStrict=false,cabinDepthGuard=null}={}){
+function create(prepared,source,annotations,meshes,ground,{orientationStrict=false,cabinDepthGuard=null,narrowVerticalGlazing=false}={}){
  if(!prepared||!(meshes instanceof Map)||!Number.isFinite(ground)||annotations?.schema!=='technic-source-role-annotations-v1'||annotations.manualApproximate!==true||annotations.calibrated!==false||annotations.overheadMissing!==true||annotations.sourceViews!==3||annotations.views?.length!==3||!source.referenceProvenance?.overheadMissing)throw Error('Only the explicit provisional three-source role study is supported.');
  const specs=[];
  for(const a of annotations.views){
@@ -27,9 +27,15 @@ function create(prepared,source,annotations,meshes,ground,{orientationStrict=fal
  }
  if(specs.length!==3||specs.some(s=>allowed[Object.keys(sourceRole).find(k=>sourceRole[k]===s.view)].some(r=>!s.targetPixels[r])))throw Error('Required annotated source regions missing.');
  if(cabinDepthGuard&&(!orientationStrict||typeof cabinDepthGuard.validate!=='function'||typeof cabinDepthGuard.accepts!=='function'||!/^[a-f0-9]{64}$/.test(cabinDepthGuard.identity)||cabinDepthGuard.physicalFitCertified!==false))throw Error('A strict exact orientation and bound cabin depth guide are required.');
- const fixedHash=hash(orientationStrict?{orientationStrict:true,...(cabinDepthGuard?{cabinDepthGuard:cabinDepthGuard.identity}:{}),views:specs.map(s=>({view:s.view,sourceSha256:s.sourceSha256,frame:s.frame,roles:roles.map(k=>[k,Array.from(s.masks[k])])}))}:specs.map(s=>({view:s.view,sourceSha256:s.sourceSha256,frame:s.frame,roles:roles.map(k=>[k,Array.from(s.masks[k])])}))),cache=new WeakMap(),shapeCache=new Map();
- function orientation(p,view,role){if(!orientationStrict||role!=='glass')return true;const k=JSON.stringify([p.part,p.position,p.axis,p.along]);let q=shapeCache.get(k);if(!q){const placed=C.place(p),bs=placed.cells.map(c=>c.box),span=[0,1,2].map(i=>Math.max(...bs.map(b=>b.max[i]))-Math.min(...bs.map(b=>b.min[i])));q={kind:placed.def.kind,span};shapeCache.set(k,q);if(shapeCache.size>5000)shapeCache.delete(shapeCache.keys().next().value);}
- const [x,y,z]=q.span;if(!['panel','plate','curved-panel','tile','technic-brick'].includes(q.kind)||y<1.45)return false;return view==='left'?z<=y*.82&&x>=1.25:x<=y*.82&&z>=1.25;}
+ if(narrowVerticalGlazing&&(!orientationStrict||!cabinDepthGuard))throw Error('Narrow glazing requires strict native orientation and bound cabin depth.');
+ const fixedHash=hash(orientationStrict?{orientationStrict:true,...(cabinDepthGuard?{cabinDepthGuard:cabinDepthGuard.identity}:{}),...(narrowVerticalGlazing?{narrowVerticalGlazing:true}:{}),views:specs.map(s=>({view:s.view,sourceSha256:s.sourceSha256,frame:s.frame,roles:roles.map(k=>[k,Array.from(s.masks[k])])}))}:specs.map(s=>({view:s.view,sourceSha256:s.sourceSha256,frame:s.frame,roles:roles.map(k=>[k,Array.from(s.masks[k])])}))),cache=new WeakMap(),shapeCache=new Map();
+ function orientation(p,view,role){if(!orientationStrict||role!=='glass')return true;const k=JSON.stringify([p.part,p.position,p.axis,p.along]);let q=shapeCache.get(k);if(!q){const placed=C.place(p),bs=placed.cells.map(c=>c.box),span=[0,1,2].map(i=>Math.max(...bs.map(b=>b.max[i]))-Math.min(...bs.map(b=>b.min[i])));q={kind:placed.def.kind,span,normal:placed.sockets?.[0]?.normal??null};shapeCache.set(k,q);if(shapeCache.size>5000)shapeCache.delete(shapeCache.keys().next().value);}
+ const [x,y,z]=q.span;if(!['panel','plate','curved-panel','tile','technic-brick'].includes(q.kind))return false;
+ // A 1-wide studded plate may be a narrow window course even though its
+ // height is one stud. Its native stud/socket direction must actually be
+ // horizontal and perpendicular to the assigned camera; still enforce depth.
+ if(y<1.45){if(!narrowVerticalGlazing||q.kind!=='plate'||y<.95||!q.normal||q.normal[1]!==0)return false;return view==='left'?Math.abs(q.normal[2])===1&&z<=y*.82&&x>=1.8:Math.abs(q.normal[0])===1&&x<=y*.82&&z>=1.8;}
+ return view==='left'?z<=y*.82&&x>=1.25:x<=y*.82&&z>=1.25;}
  function blank(){return {depth:new Float64Array(size).fill(-Infinity),owner:new Int32Array(size).fill(-1),ambiguous:new Uint8Array(size),data:new Uint8ClampedArray(size*4)};}
  function draw(placements){
   const records=B.exportModel(placements).records,models=records.map(r=>R.recordMesh(r,meshes.get(r.modelId),ground)),map=new Map(records.map((r,i)=>[r.id,i]));
@@ -58,6 +64,8 @@ function create(prepared,source,annotations,meshes,ground,{orientationStrict=fal
   return {views:out,matchedPixels:out.reduce((n,z)=>n+z.matchedPixels,0),outsidePixels:out.reduce((n,z)=>n+z.outsidePixels,0),fixedHash,physicalFitCertified:false,scope};
  }
  function score(l,roleMap){return scoreDraw(l,roleMap,capture(l));}
+ // Research diagnostics only; never alter an acceptance threshold.
+ function partEvidence(l,ids){const x=capture(l),stats=partStats(l,x);return [...ids].map(id=>{const i=x.map.get(id);if(!Number.isInteger(i))throw Error('Unknown part evidence id');const r=stats[i];return {id,part:x.records[i].part,visible:r.visible,roles:{...r.roles},glassPrecision:r.visible?round(r.roles.glass/r.visible):0};});}
  function externalScore(l,roleMap,groups){
   if(cabinDepthGuard)cabinDepthGuard.validate(l);
   const records=B.exportModel(l.placements).records,map=new Map(records.map((r,i)=>[r.id,i]));
@@ -80,7 +88,7 @@ function create(prepared,source,annotations,meshes,ground,{orientationStrict=fal
   const result=score(l,roleMap);return {roleMap,accepted,baseline:score(l,before),result,physicalFitCertified:false,scope};
  }
  function compare(a,b){if(a.fixedHash!==fixedHash||b.fixedHash!==fixedHash||a.views.length!==b.views.length)throw Error('Fixed role evidence changed.');const rows=a.views.map((p,i)=>{const n=b.views[i];if(p.view!==n.view||p.role!==n.role||p.targetPixels!==n.targetPixels)throw Error('Target role changed.');return {view:p.view,role:p.role,priorMatched:p.matchedPixels,nextMatched:n.matchedPixels,priorOutside:p.outsidePixels,nextOutside:n.outsidePixels,priorIoU:p.iouPercent,nextIoU:n.iouPercent,eligible:n.matchedPixels>=p.matchedPixels&&(p.iouPercent===null?n.outsidePixels<=p.outsidePixels:n.iouPercent>=p.iouPercent)};});return {eligible:rows.every(x=>x.eligible),gain:b.matchedPixels-a.matchedPixels,outsideChange:b.outsidePixels-a.outsidePixels,rows,physicalFitCertified:false};}
- return Object.freeze({choose,score,externalScore,compare,primeAppend,fixedHash,orientationStrict,cabinDepthGuardIdentity:cabinDepthGuard?.identity??null,orientation,scope,palette,specs:specs.map(s=>({view:s.view,targetPixels:s.targetPixels,omitted:s.omitted}))});
+ return Object.freeze({choose,score,externalScore,compare,primeAppend,partEvidence,fixedHash,orientationStrict,narrowVerticalGlazing,cabinDepthGuardIdentity:cabinDepthGuard?.identity??null,orientation,scope,palette,specs:specs.map(s=>({view:s.view,targetPixels:s.targetPixels,omitted:s.omitted}))});
 }
 return Object.freeze({create,palette,roles,scope});
 });

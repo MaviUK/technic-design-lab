@@ -1,7 +1,7 @@
 /* Independent exact native render/artifact verification and external per-piece
  * role-owner depth replay on the assigned real-photo masks. Research only. */
 'use strict';
-const fs=require('node:fs'),P=require('node:path'),A=require('node:assert/strict'),crypto=require('node:crypto'),N=require('../car-nine-view-evaluation'),M=require('../car-reviewed-role-projection'),Assets=require('../car-browser-native-assets'),B=require('../cad-bridge'),C=require('../connections'),F=require('./cad-fixed-frame.cjs'),W=require('./leocad-worker.cjs'),E=require('../car-exact-source-evaluator');
+const fs=require('node:fs'),P=require('node:path'),A=require('node:assert/strict'),crypto=require('node:crypto'),N=require('../car-nine-view-evaluation'),M=require('../car-reviewed-role-projection'),Assets=require('../car-browser-native-assets'),B=require('../cad-bridge'),C=require('../connections'),F=require('./cad-fixed-frame.cjs'),W=require('./leocad-worker.cjs'),E=require('../car-exact-source-evaluator'),Guard=require('../car-cabin-role-depth-guard');
 const flags={releaseEligible:false,physicalFitCertified:false,independentCADAccepted:false,calibrated:false,overheadMissing:true,colourAvailabilityVerified:false};
 function parse(file,ground){A(fs.statSync(file).size<150e6);const global=[],groups=[];let g=null;
  for(const line of fs.readFileSync(file,'utf8').split(/\r?\n/)){const t=line.trim().split(/\s+/);if(t[0]==='v'){A.equal(t.length,4);const p=t.slice(1).map(Number);A(p.every(v=>Number.isFinite(v)&&Math.abs(v)<300000));global.push(p);}
@@ -17,9 +17,10 @@ function match(external,expected,roles){
  return {map,maxError,ambiguous:ambiguities};
 }
 (async()=>{
- const [dir,out]=process.argv.slice(2),x=JSON.parse(fs.readFileSync(P.join(dir,'real-role-aware-refinement.json')));A.equal(x.schema,'technic-real-photo-role-aware-refinement-v1');for(const [k,v] of Object.entries(flags))A.equal(x[k],v);A(x.roleComparison.eligible&&x.sourceComparison.eligible);
+ const [dir,out,mode]=process.argv.slice(2),narrow=mode==='native-narrow',input=JSON.parse(fs.readFileSync(P.join(dir,narrow?'real-native-narrow-cabin-course-study.json':'real-role-aware-refinement.json'))),x=narrow?{...input,original:input.start,annotations:JSON.parse(fs.readFileSync(P.join(dir,'real-role-annotations.json'))),roleComparison:input.comparison}:input;
+ A.equal(x.schema,narrow?'technic-real-native-cabin-courses-study-v1':'technic-real-photo-role-aware-refinement-v1');if(narrow)A(input.narrowVerticalGlazing&&input.accepted.length&&input.comparison.gain>0);for(const [k,v] of Object.entries(flags))A.equal(x[k],v);A(x.roleComparison.eligible&&x.sourceComparison.eligible);
  for(const a of x.annotations.views)A.equal(crypto.createHash('sha256').update(fs.readFileSync(P.join(dir,a.view+'.rgba'))).digest('hex'),a.sourceSha256);
- const prepared=N.prepare(x.target,x.source),mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'../cad-native-bundles',n.split('/').at(-1))))),ground=x.original.mount.groundPlaneStuds??0,role=M.create(prepared,x.source,x.annotations,mesh,ground,{orientationStrict:process.env.STRICT_GLAZING_ORIENTATION==='1'}),exact=E.create(prepared,mesh,ground),summaries=[];A.equal(role.fixedHash,x.initialRole.fixedHash);
+ const prepared=N.prepare(x.target,x.source),mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'../cad-native-bundles',n.split('/').at(-1))))),ground=x.original.mount.groundPlaneStuds??0,guard=narrow?Guard.create(x.original,x.source,x.annotations,x.guide,prepared):null,role=M.create(prepared,x.source,x.annotations,mesh,ground,{orientationStrict:narrow||process.env.STRICT_GLAZING_ORIENTATION==='1',cabinDepthGuard:guard,narrowVerticalGlazing:narrow}),exact=E.create(prepared,mesh,ground),summaries=[];A.equal(role.fixedHash,x.initialRole.fixedHash);
  for(const [id,l,roleMap,prior] of [['baseline',x.original,x.initialRoleMap,x.initialRole],['refined',x.result,x.roleMap,x.finalRole]]){
   A(C.validateAssembly(l.placements).ok&&B.audit(l.placements).complete&&B.verifyRoundTrip(l.placements).unchanged);A.deepEqual(role.score(l,roleMap),prior);
   const design={id:'real-role-'+id,frontEnd:x.target.frontEnd,ground,placements:l.placements,physicalFitCertified:false},folder=P.join(out,id);fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(P.join(folder,'design.json'),JSON.stringify(design));
@@ -33,5 +34,5 @@ function match(external,expected,roles){
   const record={id,parts:l.placements.length,externalCADArtifactsVerified:true,nineRenderedViews:true,scoredRealViews:3,modelHash:native.modelHash,objHash:native.objHash,roleMappingMaxErrorLdu:mapping.maxError,roleParity:diffs.every(r=>r.match),diffs,silhouettes,external,local,...flags};summaries.push(record);fs.writeFileSync(P.join(folder,'role-summary.json'),JSON.stringify(record));console.log('REAL_ROLE_CAD '+JSON.stringify({id,parts:record.parts,roleParity:record.roleParity,diffs,silhouettes}));
  }
  const [a,b]=summaries,comparison=role.compare(a.external,b.external),success=summaries.every(r=>r.roleParity&&r.silhouettes.every(v=>v.parity))&&comparison.eligible;
- fs.writeFileSync(P.join(out,'real-role-cad-summary.json'),JSON.stringify({schema:'technic-real-role-cad-research-v1',summaries,comparison,verifiedResearchParity:success,...flags}));A(success,'Independent role or source mask parity/non-regression withheld.');
+ fs.writeFileSync(P.join(out,'real-role-cad-summary.json'),JSON.stringify({schema:'technic-real-role-cad-research-v1',narrowVerticalGlazing:narrow,summaries,comparison,verifiedResearchParity:success,...flags}));A(success,'Independent role or source mask parity/non-regression withheld.');
 })().catch(e=>{console.error(e);process.exitCode=1});
