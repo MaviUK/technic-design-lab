@@ -1,0 +1,50 @@
+name: Original large-shell exact-source and access evidence
+on:
+  push:
+    branches: ['research/v278-large-shell-evidence']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: estate-ranked
+            id: 18045420326
+            digest: 'a296443d01dd14f271eedd991383b3207c5bda28f1676958de191970d8953185'
+          - name: utility-ranked
+            id: 18044906639
+            digest: '6703532ac0775a42751474bd3ec9a92c12365263d548d242423b34988de8123f'
+          - name: coupe-ranked
+            id: 18043163144
+            digest: '130c250a8bb1e013538b0b99002bf078c45b736a1d7a204f7ba466a3ed9c1d5c'
+          - name: coupe-upper-first
+            id: 18041679271
+            digest: '4ac5a6a7e9dfe89b38ebe524f1dd4b7a5cb253d0e3b8c361c0e261f4f47cc68f'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch recorded original synthetic artifact by immutable ID and verify digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ matrix.id }}
+          ARTIFACT_SHA: ${{ matrix.digest }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence"
+          curl --fail --location --retry 2 --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" -o "$RUNNER_TEMP/model.zip"
+          printf '%s  %s\n' "$ARTIFACT_SHA" "$RUNNER_TEMP/model.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/model.zip" -d "$RUNNER_TEMP/original"
+      - name: Compare exact source silhouettes and replay full nominal access evidence
+        run: node scripts/recheck-large-shell-evidence.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: evidence-${{ matrix.name }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: warn
