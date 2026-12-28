@@ -1,0 +1,40 @@
+name: Original synthetic exact-track drive coverage research
+on:
+  push:
+    branches:
+      - 'research/v278-exact-track-drive'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [15, 15.5, 17, 25.25, 26.25, 27.25]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact pinned official source library
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-rear-joint-source.json)" "$RUNNER_TEMP/complete.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/source"
+      - name: Calibrate actual 16L source and produce exact frozen axle observations
+        env:
+          TRACK: ${{ matrix.track }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          node scripts/cad-direct-axle-extra-source.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/evidence/extra-source.json"
+          node -e 'const fs=require("node:fs"),A=require("./car-direct-rear-axle-extra-source-profile"),r=require(process.argv[1]);const q=r.shafts.find(s=>s.id==="50451");if(!q||q.physicalFitCertified!==false)throw Error("No exact 16L source profile");fs.writeFileSync("car-direct-rear-axle-extra-source-profile.js","module.exports="+JSON.stringify({...A,shafts:[...A.shafts,q]}))' "$RUNNER_TEMP/evidence/extra-source.json"
+          WHEEL=56; if awk "BEGIN{exit !($TRACK > 20)}"; then WHEEL=81.6; fi
+          node scripts/cad-track-observations.cjs "$RUNNER_TEMP/source" "$WHEEL" "$TRACK" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-track-drive-${{ matrix.track }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: error
