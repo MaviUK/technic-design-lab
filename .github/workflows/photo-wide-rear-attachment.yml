@@ -1,13 +1,13 @@
-name: Photo-derived rear drive attachment feasibility
+name: Research-only connected through-key graph on photo rear drive and retained van body
 on:
   push:
-    branches: [research/v284-photo-wide-front-stop-native]
+    branches: [research/v285-registered-through-key-body]
 permissions:
   contents: read
 jobs:
   study:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
@@ -22,17 +22,23 @@ jobs:
       - name: Full actual reference reconstruction and unchanged static original front mounts
         run: |
           node scripts/original-coloured-chassis-fixture.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+          if [ "${{ matrix.profile }}" = van ]; then node scripts/coloured-feature-benchmark.cjs van "$RUNNER_TEMP/body"; fi
       - name: Extract pinned actual source
         run: |
           curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
           printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-photo-wide-source.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-photo-wide-source.json --output "$RUNNER_TEMP/source"
       - name: Exact original-front source rim and collar contact proof plus rear mount
-        run: node scripts/cad-photo-wide-rear-attachment.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/original/chassis.json" "$RUNNER_TEMP/evidence"
+        run: |
+          if [ "${{ matrix.profile }}" = van ]; then
+            node scripts/cad-photo-wide-rear-attachment.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/original/chassis.json" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/body/model.json"
+          else
+            node scripts/cad-photo-wide-rear-attachment.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/original/chassis.json" "$RUNNER_TEMP/evidence"
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: photo-wide-rear-attachment-${{ matrix.profile }}
+          name: photo-research-seat-graph-${{ matrix.profile }}
           path: |
             ${{ runner.temp }}/original/chassis.json
             ${{ runner.temp }}/evidence/*.json
