@@ -1,0 +1,44 @@
+name: Exact assigned-view hull depth guided additional body finishing
+on:
+  push:
+    branches: [research/v284-depth-guided-finish]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  finish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify exact previous source benchmark artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/18061292287/zip" > "$RUNNER_TEMP/prior.zip"
+          printf '%s  %s\n' '5374d191a88b113d0ae2b248b45171cfeee5754a8a099171cf9709f73fd2f5b5' "$RUNNER_TEMP/prior.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/prior.zip" "$RUNNER_TEMP/prior.json" <<'PY'
+          import sys, zipfile
+          from pathlib import PurePosixPath
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              wanted=[i for i in z.infolist() if PurePosixPath(i.filename).name=='refinement.json']
+              assert len(wanted)==1 and wanted[0].file_size<40000000
+              with open(sys.argv[2],'wb') as out: out.write(z.read(wanted[0]))
+          PY
+      - name: Fixed-view marginal surface tests and existing baseline reproduction
+        run: |
+          node car-hull-surface-depth.test.cjs
+          node scripts/coloured-feature-benchmark.cjs hatchback "$RUNNER_TEMP/original"
+          node --max-old-space-size=6144 scripts/coloured-depth-finish.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: depth-guided-finish-hatchback
+          path: ${{ runner.temp }}/evidence/*.json
+          if-no-files-found: warn
