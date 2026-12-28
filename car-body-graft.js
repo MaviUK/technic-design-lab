@@ -19,7 +19,7 @@ function closure(d,group,shared){const set=new Set(group.ids.filter(id=>!shared.
  return set;
 }
 function trial(current,d,group,shared){const set=closure(d,group,shared);if(!set||current.placements.length+set.size>C.MAX)return {reason:'nothing or budget'};const map=new Map(shared),existing=new Set(current.placements.map(p=>p.id));for(const id of set){const name='graft-'+id;if(existing.has(name))return {reason:'id collision'};map.set(id,name);}const added=d.l.placements.filter(p=>set.has(p.id)).map(p=>({...copy(p),id:map.get(p.id)}));if(!added.some(p=>!d.connectors.has([...map].find(([k,id])=>id===p.id)?.[0])))return {reason:'connectors only'};
- const placements=[...current.placements,...added],v=C.validateAssembly(placements);if(!v.ok)return {reason:v.issues[0]?.code??'invalid',issue:v.issues[0]};
+ const placements=[...current.placements,...added],v=C.validateAssembly(placements);if(!v.ok)return {reason:v.issues[0]?.code??'invalid',issue:v.issues[0],issues:v.issues};
  const original=C.validateAssembly(current.placements),keys=new Set(v.mates.map(mateKey));if(original.mates.some(m=>!keys.has(mateKey(m))))return {reason:'lost incumbent mate'};
  // Match donor internal or shared original mate endpoints and type in the
  // actual resulting graph. No unsecured imported connector is accepted.
@@ -35,5 +35,5 @@ async function run(b,prepared,meshes,progress=()=>{}){const inc=b.incumbent,dono
  const access=await Access.review({id:'large-body-refinement',placements:current.placements},progress),replayed=access.report.status===Access.complete&&!!access.chaptersLdr;
  const sourceClash=clash.screen(inc.placements,current.placements);A(sourceClash.eligible);return {candidate:replayed?current:null,access:replayed?access:null,summary:{sourceClash,original:inc.placements.length,donor:b.candidate.placements.length,final:current.placements.length,groups:donor.groups.length,accepted,stats,exactSource:final,access:{status:access.report.status,chapters:access.report.chapters.length,replayed},physicalFitCertified:false,releaseEligible:false}};
 }
-return Object.freeze({run,groupCandidates,createDonor,trial,mapShared});
+return Object.freeze({run,groupCandidates,createDonor,trial,mapShared,closure});
 });
