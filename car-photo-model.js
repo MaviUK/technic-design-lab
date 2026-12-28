@@ -26,6 +26,21 @@
    if(edges.some(edge=>{const ids=opaque.filter(edge);return ids.filter(i=>dist(rgb(i),predict(c,i))<=cutoff).length/ids.length<.90;}))return null;
    return {predict:i=>predict(c,i),inlierFraction:round(inlier),medianBorderResidual:round(median(errors))};
  }
+ // Isolate only thin, nearly chromatically neutral attenuation below an
+ // otherwise strong connected vehicle. Never remove interior gray panels or
+ // guess a floor in an arbitrary scene. The extracted outline is still an
+ // estimate, and the full original photo remains visible to the user.
+ function groundShadow(w,h,d,mask,predict){
+   const attenuation=new Uint8Array(w*h),strong=new Uint8Array(w*h),queue=new Int32Array(w*h);let count=0,risk=0;
+   for(let i=0;i<mask.length;i++)if(mask[i]){count++;const b=predict(i),p=[d[i*4],d[i*4+1],d[i*4+2]],den=b.reduce((n,x)=>n+x*x,0),scale=den?p.reduce((n,x,j)=>n+x*b[j],0)/den:0,err=dist(p,b.map(x=>x*scale));if(den>=14000&&scale>=.52&&scale<=.91&&err<=7.5){attenuation[i]=1;risk++;}else strong[i]=1;}
+   if(!risk||risk>count*.35)return null;
+   const flood=(arr,seed)=>{let a=0,b=1,l=w,r=0,t=h,bottom=0;queue[0]=seed;arr[seed]=2;while(a<b){const i=queue[a++],x=i%w,y=Math.floor(i/w);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);bottom=Math.max(bottom,y);for(const n of [x?i-1:-1,x<w-1?i+1:-1,y?i-w:-1,y<h-1?i+w:-1])if(n>=0&&arr[n]===1){arr[n]=2;queue[b++]=n;}}return {l,r,t,b:bottom,n:b,indices:queue.subarray(0,b)};};
+   let core=null,solid=0;for(let i=0;i<mask.length;i++)if(strong[i]===1){const c=flood(strong,i);solid+=c.n;if(!core||c.n>core.n)core={l:c.l,r:c.r,t:c.t,b:c.b,n:c.n};}
+   if(!core||core.n<count*.60||core.n<solid*.78||core.l<1||core.r>=w-1||core.t<1||core.b>=h-2)return null;
+   const cw=core.r-core.l+1,ch=core.b-core.t+1;if(cw/ch<.85||cw/ch>6||ch<25)return null;
+   let removed=0,components=0;for(let i=0;i<mask.length;i++)if(attenuation[i]===1){const c=flood(attenuation,i),width=c.r-c.l+1,height=c.b-c.t+1,overlap=Math.max(0,Math.min(c.r,core.r)-Math.max(c.l,core.l)+1);if(c.t<core.b-Math.max(2,Math.floor(ch*.09))||c.b<core.b+2||c.b>=h-1||width<Math.max(24,cw*.55)||height>Math.max(5,ch*.15)||width/height<5||overlap<cw*.5||c.n>count*.22)continue;for(const j of c.indices)mask[j]=0;removed+=c.n;components++;}
+   return removed?{method:'thin-ground-attenuation-estimate',removedPixels:removed,components,notSemanticSegmentation:true}:null;
+ }
  function analyse(image,{tolerance=55,view='side',includeMask=false}={}){
    if(!['side','front','top'].includes(view))throw Error('Choose a supported reference view.');
    const {width:w,height:h,data:d}=image||{};
@@ -39,6 +54,7 @@
    let smooth=null;if(!transparent&&border.filter(i=>d[i*4+3]>=32&&dist(pix(i),bg)<tolerance).length/border.length<.85){smooth=smoothBackground(w,h,d,border,tolerance);if(!smooth)throw Error('The background is too varied. Use an entire orthogonal car view on a plain or smoothly lit studio background, or a transparent cutout.');}
    const mask=new Uint8Array(w*h);
    for(let i=0;i<mask.length;i++)if(d[i*4+3]>=32&&(transparent||dist(pix(i),smooth?smooth.predict(i):bg)>=tolerance))mask[i]=1;
+   const shadow=!transparent&&view!=='top'?groundShadow(w,h,d,mask,smooth?smooth.predict:()=>bg):null;
    // Largest 4-connected foreground object. Do not mistake a cluttered or clipped scene for a confident car.
    const queue=new Int32Array(w*h);let best=[],foreground=0;
    for(let i=0;i<mask.length;i++)if(mask[i]===1){
@@ -72,7 +88,7 @@
        rows=Array.from({length:bh},()=>({min:bw,max:-1}));
      for(const i of best){const x=i%w-l,y=Math.floor(i/w)-t;rows[y].min=Math.min(rows[y].min,x);rows[y].max=Math.max(rows[y].max,x);}
      if(columns.some(c=>c.min<0||c.max<c.min||c.max>=bh)||rows.some(c=>c.max<c.min))throw Error('This reference has incomplete silhouette slices.');
-     return {schema:'technic-car-orthogonal-photo-v1',view,imageSize:[w,h],bounds:{left:l,right:r,top:t,bottom:b,width:bw,height:bh},columns,rows,scope,...backdrop,...silhouette};
+     return {schema:'technic-car-orthogonal-photo-v1',view,imageSize:[w,h],bounds:{left:l,right:r,top:t,bottom:b,width:bw,height:bh},columns,rows,scope,...backdrop,...(shadow?{shadowEvidence:shadow}:{}),...silhouette};
    }
    const top=upper.slice(l,r+1),bottom=lower.slice(l,r+1),deep=Math.max(2,bh*.12),runs=[];
    let start=-1;
@@ -91,7 +107,7 @@
    // Approximate body swatch from foreground pixels above the lower tyre band.
    const bins=new Map();for(const i of best){const y=Math.floor(i/w);if(y>b-bh*.32||y<t+bh*.06)continue;const c=pix(i),k=c.map(x=>Math.floor(x/32)).join(',');let v=bins.get(k)||{n:0,s:[0,0,0]};v.n++;v.s=v.s.map((x,j)=>x+c[j]);bins.set(k,v);}
    const ranked=[...bins.values()].sort((a,b)=>b.n-a.n),colour=ranked.length?ranked[0].s.map(x=>Math.round(x/ranked[0].n)):[150,150,150];
-   return {schema:'technic-car-side-photo-v1',imageSize:[w,h],bounds:{left:l,right:r,top:t,bottom:b,width:bw,height:bh},top,bottom,colour,wheels,scope,...backdrop,...silhouette};
+   return {schema:'technic-car-side-photo-v1',imageSize:[w,h],bounds:{left:l,right:r,top:t,bottom:b,width:bw,height:bh},top,bottom,colour,wheels,scope,...backdrop,...(shadow?{shadowEvidence:shadow}:{}),...silhouette};
  }
  const validWheels=(p,w)=>{
    if(!w||![w.leftX,w.rightX,w.diameter].every(Number.isFinite))throw Error('Mark both visible wheel centres and set their estimated diameter.');
