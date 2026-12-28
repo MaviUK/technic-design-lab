@@ -1,0 +1,47 @@
+name: Expanded exact-track source regression
+on:
+  push:
+    branches:
+      - 'research/v279-exact-track-portfolio'
+  pull_request:
+    paths:
+      - 'car-direct-*.js'
+      - 'car-direct-*.test.cjs'
+      - 'car-rear-architecture-portfolio*'
+      - 'scripts/cad-direct-axle-*.cjs'
+      - 'scripts/ldraw-rear-joint-source.json'
+      - '.github/workflows/expanded-track-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {wheel: 56, track: 15}
+          - {wheel: 56, track: 15.5}
+          - {wheel: 56, track: 17}
+          - {wheel: 81.6, track: 25.25}
+          - {wheel: 81.6, track: 26.25}
+          - {wheel: 81.6, track: 27.25}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reproduce exact source observations
+        env:
+          WHEEL: ${{ matrix.wheel }}
+          TRACK: ${{ matrix.track }}
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-rear-joint-source.json)" "$RUNNER_TEMP/complete.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/source"
+          node scripts/cad-direct-axle-extra-source.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/extra-source.json" --verify
+          node scripts/cad-direct-axle-hard-stops.cjs "$RUNNER_TEMP/source" "$WHEEL" "$TRACK" "$RUNNER_TEMP/track" --verify
+          node car-direct-rear-axle.test.cjs
+          node car-direct-axle-review.test.cjs
+          node car-rear-architecture-portfolio.test.cjs
