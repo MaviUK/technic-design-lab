@@ -1,0 +1,38 @@
+name: Exact local fascia assembly witness before accepting a detail
+on:
+  push:
+    branches: [research/v283-local-fascia-access]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [pickup, van, hatchback]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          cp car-fascia.js "$RUNNER_TEMP/candidate-fascia.js"
+          git show 2f081e40fee96aea4bd4ceb9d85e0fdca249ca8d:car-fascia.js > car-fascia.js
+          node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/control"
+          cp "$RUNNER_TEMP/candidate-fascia.js" car-fascia.js
+          node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/candidate"
+          node scripts/fascia-frame-access-compare.cjs "$RUNNER_TEMP/control/model.json" "$RUNNER_TEMP/candidate/model.json" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: local-fascia-access-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/control/model.json
+            ${{ runner.temp }}/candidate/model.json
+            ${{ runner.temp }}/evidence/*.json
+          if-no-files-found: warn
