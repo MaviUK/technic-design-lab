@@ -1,0 +1,25 @@
+name: Exact official fascia tile source qualification
+on:
+  push:
+    branches: [research/v283-fascia-source-catalogue]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Download exact official source archive and extract licensed roots and dependencies
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-cad-fascia.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-cad-fascia.json --output "$RUNNER_TEMP/fascia"
+      - name: Verify native anchors, bounds and open underside socket rays
+        run: node scripts/verify-cad-fascia-parts.cjs "$RUNNER_TEMP/fascia" --emit
