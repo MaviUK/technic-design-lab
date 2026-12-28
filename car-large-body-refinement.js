@@ -4,7 +4,7 @@
  function eligible(prepared){return required.every(id=>prepared?.frames?.some((f,i)=>f.pose.id===id&&prepared.refs[i]?.basis==='uploaded-photo'&&prepared.registered[i]&&!prepared.registered[i].clipped&&prepared.registered[i].mask.some(Boolean)));}
  async function run(job,meshes,progress=()=>{}){
    const {base,incumbent,target,source}=job??{};
-   if(!base||!incumbent||!target||!source||!A.preservesSeed(base,incumbent)||incumbent.placements.length>500||!incumbent.bodyFirstStudy)throw Error('Generate an ordinary body-first model before refinement.');
+   if(!base||!incumbent||!target||!source||!A.preservesSeed(base,incumbent)||incumbent.placements.length>650||!incumbent.bodyFirstStudy)throw Error('Generate an ordinary body-first model before refinement.');
    const fixed=N.prepare(target,source);if(!eligible(fixed))throw Error('Four assigned, scoreable uploaded views (side, overhead, front, rear) are required. AI-derived views do not count.');
    const featureGuard=FV.create(incumbent,fixed,meshes);
    const gain=r=>{const v=r.summary.exactSource?.views.filter(x=>!x.advisory&&Number.isFinite(x.after)&&Number.isFinite(x.before))||[];return r.candidate&&v.length?v.reduce((n,x)=>n+x.after-x.before,0)/v.length:0;};
