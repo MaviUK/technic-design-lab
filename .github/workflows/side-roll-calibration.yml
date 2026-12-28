@@ -17,7 +17,7 @@ jobs:
           node-version: '22'
       - run: node scripts/side-roll-calibration-benchmark.cjs "$RUNNER_TEMP/side-roll.json"
       - run: node car-photo-multiview.test.cjs
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b488266f60a87002
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: original-side-roll-calibration-research
           path: ${{ runner.temp }}/side-roll.json
