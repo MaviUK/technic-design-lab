@@ -1,0 +1,24 @@
+name: Conservative side-camera roll correction and independently compared original vehicle targets
+on:
+  push:
+    branches: [research/v322-side-roll-calibration]
+permissions:
+  contents: read
+jobs:
+  side-roll:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/side-roll-calibration-benchmark.cjs "$RUNNER_TEMP/side-roll.json"
+      - run: node car-photo-multiview.test.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b488266f60a87002
+        with:
+          name: original-side-roll-calibration-research
+          path: ${{ runner.temp }}/side-roll.json
+          if-no-files-found: error
