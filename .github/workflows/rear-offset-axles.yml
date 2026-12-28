@@ -1,0 +1,49 @@
+name: Test rear cross offset and exact longer axle seats
+on:
+  push:
+    branches: [research/v295-offset-rear-cross-axles]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Extract pinned actual source
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-photo-wide-source.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-photo-wide-source.json --output "$RUNNER_TEMP/source"
+      - name: Verify full combined body source witness
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/18074978745/zip" > "$RUNNER_TEMP/combined.zip"
+          printf '%s  %s\n' '68fa55a33875aa4c9a587eea72f8ff55f48fcfffd3cd1b5c9093068e21ff0dc5' "$RUNNER_TEMP/combined.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/combined.zip" "$RUNNER_TEMP/combined.json" <<'PY'
+          import sys,zipfile
+          from pathlib import PurePosixPath
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              a=[i for i in z.infolist() if PurePosixPath(i.filename).name=='source-research.json']
+              assert len(a)==1 and a[0].file_size<70000000
+              with open(sys.argv[2],'wb') as out: out.write(z.read(a[0]))
+          PY
+      - run: node scripts/coloured-feature-benchmark.cjs van "$RUNNER_TEMP/original"
+      - run: node --max-old-space-size=6144 scripts/rear-offset-axles.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/combined.json" "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rear-offset-axles-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence/*.json
+          if-no-files-found: warn
