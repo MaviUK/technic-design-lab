@@ -17,10 +17,32 @@ async function run({base,incumbent:original,prior,target,source,requireForegroun
   Object.assign(summary.bracing,{accepted,increment:guard,depth:dep,sourceClash:c});if(accepted){current=x;access=q.access;braced=true;}}
  progress('Checking actual outward wheel-stop source surfaces…');const repair=await Repair.run({start:current,original,prepared:p,meshes,requireForeground},progress);summary.wheelStops={accepted:!!repair.candidate,...repair.summary};
  if(repair.candidate){if(!Repair.verifyReplacement(current,repair.candidate,repair.summary.changes))throw Error('Corrected wheel-stop identity changed.');current=repair.candidate;access=repair.access;repaired=true;}
- if(!braced&&!repaired)return {schema,candidate:null,summary:{...summary,reason:'Neither support routing nor outward wheel-stop correction passed all gates.'},...flags};
- const updatedBase={...base,placements:current.placements.slice(0,base.placements.length)},after=G.inspect(current,updatedBase),exactSource=e.compare(original,current),increment=e.compare(start,current),depth=d.compare(start,current),retainedFeatures=role.compare(current),priorFeatures=priorRole.compare(current);
- Object.assign(summary,{final:current.placements.length,after:G.summary(after),exactSource,increment,depth,retainedFeatures,priorFeatures,nominalExterior:A.protectExterior(original,current,Skin),nominalRegions:Shape.preservesRegions(Shape.regionalReview(original).regions,Shape.regionalReview(current).regions),access:{status:access.report.status,chapters:access.report.chapters.length,replayed:access.report.status===Access.complete&&access.report.stats.residualParts===0&&!!access.chaptersLdr},sourceClash:repaired?repair.summary.sourceClash:summary.bracing.sourceClash,changedStopIds:repaired?repair.summary.changes.map(c=>c.id):[]});
- if(!graphOK(before,after)||!sourceOK(exactSource)||!sourceOK(increment)||!depth.eligible||!retainedFeatures.eligible||!priorFeatures.eligible||!summary.nominalExterior||!summary.nominalRegions||!summary.access.replayed||!summary.sourceClash?.eligible||!eq(access.placements,current.placements)||!eq(current.featureCues,original.featureCues)||!B.verifyRoundTrip(current.placements).unchanged)return {schema,candidate:null,summary:{...summary,final:start.placements.length,reason:'Combined construction review failed the exact retained model gates.'},...flags};
+ // Keep the complete original non-regression gates for each candidate.
+ // If combined bracing and repaired stops conflict, attempt the same exact
+ // repair independently on the unchanged prior. Never force a repair,
+ // discard an existing mate, or accept a lower scoring candidate.
+ const evaluate=(x,a,rep,braceWasAccepted,label)=>{
+  if(!x||!a||!rep?.candidate)return {label,eligible:false,reason:'No exact four-stop source correction and complete replay.'};
+  const updatedBase={...base,placements:x.placements.slice(0,base.placements.length)},after=G.inspect(x,updatedBase),exactSource=e.compare(original,x),increment=e.compare(start,x),depth=d.compare(start,x),retainedFeatures=role.compare(x),priorFeatures=priorRole.compare(x),nominalExterior=A.protectExterior(original,x,Skin),nominalRegions=Shape.preservesRegions(Shape.regionalReview(original).regions,Shape.regionalReview(x).regions),replay={status:a.report.status,chapters:a.report.chapters.length,replayed:a.report.status===Access.complete&&a.report.stats.residualParts===0&&!!a.chaptersLdr},sourceClash=rep.summary.sourceClash,changedStopIds=rep.summary.changes.map(c=>c.id),expected=Repair.propose(start);
+  const checks={nominalGraph:graphOK(before,after),exactOriginal:sourceOK(exactSource),exactPrior:sourceOK(increment),estimatedDepth:depth.eligible,retainedFeatures:retainedFeatures.eligible,priorFeatures:priorFeatures.eligible,nominalExterior,nominalRegions,replay:replay.replayed,changedSourcePairs:!!sourceClash?.eligible,exactAccessIdentity:eq(a.placements,x.placements),featureIdentity:eq(x.featureCues,original.featureCues),nativeRoundTrip:B.verifyRoundTrip(x.placements).unchanged,stopCount:changedStopIds.length===4&&rep.summary.removedRimStopPairs?.length===4,exactMountedRepair:!!expected&&eq(x.placements.slice(0,start.placements.length),expected.placements)&&eq(x.mount,expected.mount),appendBraceSource:!braceWasAccepted||!!summary.bracing.sourceClash?.eligible};
+  return {label,eligible:Object.values(checks).every(Boolean),checks,final:x.placements.length,after:G.summary(after),exactSource,increment,depth,retainedFeatures,priorFeatures,nominalExterior,nominalRegions,access:replay,sourceClash,changedStopIds};
+ };
+ const first=evaluate(repaired?current:null,access,repair,braced,'combined-or-original-repair');
+ const attempts=[first];let chosen=first,selectedRepair=repair,selectedBrace=braced;
+ if(!first.eligible&&braced){
+  progress('Combined construction was withheld; checking exact source repair on the unmodified prior…');
+  const independent=await Repair.run({start,original,prepared:p,meshes,requireForeground},progress);
+  const other=evaluate(independent.candidate,independent.access,independent,false,'repair-without-added-bracing');
+  attempts.push({...other,wheelStops:{accepted:!!independent.candidate,...independent.summary}});
+  if(other.eligible){current=independent.candidate;access=independent.access;chosen=other;selectedRepair=independent;selectedBrace=false;}
+ }
+ summary.attempts=attempts.map(a=>({label:a.label,eligible:a.eligible,checks:a.checks??null,reason:a.reason??null,final:a.final??start.placements.length,wheelStopReason:a.wheelStops?.reason??null}));
+ // Retain complete diagnostics even for a rejected class. Do not certify
+ // either a brace-only model or a partial correction.
+ if(!chosen.eligible)return {schema,candidate:null,summary:{...summary,reason:'No four-stop correction cleared the exact retained construction gates.',rejectedAlternatives:attempts},...flags};
+ if(!selectedBrace&&summary.bracing.accepted)summary.bracing={...summary.bracing,accepted:false,withheldReason:'Combined bracing and stop repair failed the complete retained-model gates.'};
+ summary.wheelStops={accepted:true,...selectedRepair.summary};
+ Object.assign(summary,{...chosen,constructionReview:true,selectedAlternative:chosen.label});
  return {schema,candidate:current,access,summary,...flags};
 }
 return Object.freeze({schema,run,graphOK});});
