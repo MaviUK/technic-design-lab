@@ -229,15 +229,39 @@
    }
    return port.type==='round'?'free-rotation':'keyed';
  }
- function validateAssembly(raw){
+ // Conservative broad phase only: grid membership may produce extra pairs,
+ // never omit overlapping bounding boxes. Exact intersection, seating and
+ // mate tests below stay unchanged. Inclusive bin boundaries also preserve
+ // coincident edges on negative coordinates. Results are visited in original
+ // placement order, so issue/mate/component arrays remain deterministic.
+ function spatialBins(boxes,cellSize=4){
+   const buckets=new Map(),key=(x,y,z)=>x+','+y+','+z;
+   function cells(box,visit){const lo=box.min.map(v=>Math.floor(v/cellSize)),hi=box.max.map(v=>Math.floor(v/cellSize));for(let x=lo[0];x<=hi[0];x++)for(let y=lo[1];y<=hi[1];y++)for(let z=lo[2];z<=hi[2];z++)visit(key(x,y,z));}
+   boxes.forEach((b,i)=>cells(b,k=>{const rows=buckets.get(k);if(rows)rows.push(i);else buckets.set(k,[i]);}));
+   return box=>{const found=new Set();cells(box,k=>{for(const i of buckets.get(k)||[])found.add(i);});return found;};
+ }
+ function extent(cells){const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(const c of cells)for(let i=0;i<3;i++){min[i]=Math.min(min[i],c.box.min[i]);max[i]=Math.max(max[i],c.box.max[i]);}return {min,max};}
+ function validateAssembly(raw,{spatialIndex=true}={}){
   if(!Array.isArray(raw)||raw.length===0||raw.length>500)throw Error('Assembly must contain 1–500 placements');
   const ids=new Set(),parts=raw.map(p=>{const q=place(p);if(ids.has(q.id))throw Error('Duplicate placement id '+q.id);ids.add(q.id);return q;});
   const issues=[],mates=[],hostParts=parts.filter(p=>p.cells.length&&p.def.kind!=='ldraw'),rods=parts.filter(p=>p.rod);
   const occupied=new Map(),edges=new Map(parts.map(p=>[p.id,new Set()]));
   const link=(a,b)=>{edges.get(a).add(b);edges.get(b).add(a);};
   const error=(code,message,partIds)=>issues.push({code,message,parts:partIds});
+  const range=n=>Array.from({length:n},(_,i)=>i),hostBounds=spatialIndex?hostParts.map(p=>extent(p.cells)):null,hostIndex=spatialIndex?spatialBins(hostBounds):null,rodIndex=spatialIndex?spatialBins(rods.map(p=>p.rod.box)):null;
+  const hostAll=range(hostParts.length),rodAll=range(rods.length),all=range(parts.length),sort=rows=>[...rows].sort((a,b)=>a-b);
+  // Gear pitch and rim-tyre pairing are explicit topology rules, not simply
+  // solid occupancy. Retain every potential pair independently of the grid.
+  const gears=hostAll.filter(i=>hostParts[i].def.kind==='gear'),tyres=hostAll.filter(i=>hostParts[i].def.kind==='tyre'),wheels=hostAll.filter(i=>hostParts[i].def.kind==='wheel');
+  function hostPartners(i){if(!spatialIndex)return hostAll.slice(i+1);const a=hostParts[i],out=hostIndex(hostBounds[i]);for(const j of a.def.kind==='gear'?gears:a.def.kind==='tyre'?wheels:a.def.kind==='wheel'?tyres:[])out.add(j);return sort(out).filter(j=>j>i);}
+  function rodPartners(i){return spatialIndex?sort(rodIndex(rods[i].rod.box)).filter(j=>j>i):rodAll.slice(i+1);}
+  // Contacts are indexed in coarse coordinate buckets and queried with the
+  // same exact EPS margin. Near-boundary points can live in adjacent bins.
+  const sockets=new Map(),pointKey=(x,y,z)=>x+','+y+','+z;
+  if(spatialIndex)parts.forEach((p,i)=>{for(const b of p.sockets){const key=pointKey(...b.center.map(Math.floor)),rows=sockets.get(key);if(rows)rows.add(i);else sockets.set(key,new Set([i]));}});
+  function studPartners(p){if(!spatialIndex)return all;const result=new Set();for(const a of p.studs){const lo=a.center.map(v=>Math.floor(v-EPS)),hi=a.center.map(v=>Math.floor(v+EPS));for(let x=lo[0];x<=hi[0];x++)for(let y=lo[1];y<=hi[1];y++)for(let z=lo[2];z<=hi[2];z++)for(const i of sockets.get(pointKey(x,y,z))||[])result.add(i);}return sort(result);}
   for(const p of parts)if(p.def.geometryStatus==='preview')error('PREVIEW_ONLY',p.id+' is visual-only: connection ports and physical fit are not verified',[p.id]);
-  for(let i=0;i<hostParts.length;i++)for(let j=i+1;j<hostParts.length;j++){
+  for(let i=0;i<hostParts.length;i++)for(const j of hostPartners(i)){
     const a=hostParts[i],b=hostParts[j];
     if(pitchMesh(a,b)){mates.push({shaft:a.id,host:b.id,port:0,type:'gear-pitch',ratio:b.def.teeth/a.def.teeth});link(a.id,b.id);continue;}
     if(tyreFit(a,b)){mates.push({shaft:a.id,host:b.id,port:0,type:'rim-tyre'});link(a.id,b.id);continue;}
@@ -246,13 +270,14 @@
   // A wheel accepts at most one matching tyre; gear pitch does not check angular tooth phase.
   for(const tire of parts.filter(p=>p.def.kind==='tyre'))if(!parts.some(w=>tyreFit(tire,w)))error('TYRE_UNSEATED',tire.id+' needs a matching concentric rim',[tire.id]);
 
-  for(let i=0;i<rods.length;i++)for(let j=i+1;j<rods.length;j++){
+  for(let i=0;i<rods.length;i++)for(const j of rodPartners(i)){
     const a=rods[i],b=rods[j];
     if(overlap(a.rod.box,b.rod.box))error('SHAFT_OVERLAP',a.id+' and '+b.id+' occupy overlapping shaft envelopes',[a.id,b.id]);
   }
   for(const p of rods){
     const engaged=[];
-    for(const h of hostParts)for(const cell of h.cells){
+    for(const i of spatialIndex?sort(hostIndex(p.rod.box)):hostAll)for(const cell of hostParts[i].cells){
+      const h=hostParts[i];
       if(!cellOverlap(cell,{box:p.rod.box}))continue;
       const mode=cell.port?mate(p.rod,cell.port):null;
       if(!mode){error('INCOMPATIBLE_INTERSECTION',p.id+' intersects '+(cell.port?.id||h.id)+' without a compatible, fully engaged coaxial bore',[p.id,h.id]);continue;}
@@ -271,7 +296,8 @@
   // Stud-to-socket contact uses coincident nominal mating planes and matched
   // normal directions. It is topology, not a clutch strength/solid-fit test.
   const usedStud=new Set(),usedSocket=new Set();
-  for(const lower of parts)for(const upper of parts){
+  for(const lower of parts)for(const i of studPartners(lower)){
+    const upper=parts[i];
     if(lower===upper||!lower.studs.length||!upper.sockets.length)continue;
     for(const a of lower.studs)for(const b of upper.sockets){
       if(dot(a.normal,b.normal)!==1||!a.center.every((n,i)=>near(n,b.center[i])))continue;
