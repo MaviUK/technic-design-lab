@@ -23,6 +23,16 @@ jobs:
             digest: '130c250a8bb1e013538b0b99002bf078c45b736a1d7a204f7ba466a3ed9c1d5c'
             candidateId: 18053392420
             candidateDigest: 'e6afd4903c29e687e0a92923c79278be323380243c9c404595ed969198c933fa'
+          - name: large-contours-utility
+            id: 18044906639
+            digest: '6703532ac0775a42751474bd3ec9a92c12365263d548d242423b34988de8123f'
+            candidateId: 18053079970
+            candidateDigest: '67675206bbc76c4227f0827958a55c50606e356b070fd62d8348713234ad5cba'
+          - name: large-contours-estate
+            id: 18045420326
+            digest: 'a296443d01dd14f271eedd991383b3207c5bda28f1676958de191970d8953185'
+            candidateId: 18056240118
+            candidateDigest: '9a3ae8e8edde9b7a4e62bfb8a30d0ea8380e07cf9acd63fa5f9419d606712d27'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
