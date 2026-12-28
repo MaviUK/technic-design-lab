@@ -46,10 +46,11 @@
      return hit(col)||hit(b.width-1-col);
    };
  }
- function reconstruction(layout,{primaryEnd=null,secondaryEnd=null,sideBasis='unspecified',topBasis=null,endBasis=null}={}){
+ function reconstruction(layout,{primaryEnd=null,secondaryEnd=null,sideBasis='unspecified',topBasis=null,endBasis=null,secondaryEndBasis=null,pairedEndPolicy='primary'}={}){
    const d=layout?.dimensions,s=layout?.target?.stations,L=d?.lengthStuds,W=d?.overallWidthStuds,H=d?.heightStuds;
    if(!['technic-car-scale-plan-v1','technic-car-scale-layout-v1'].includes(layout?.schema)||!Number.isInteger(L)||L<18||L>100||!Number.isFinite(W)||W<7||W>52||!Number.isFinite(H)||H<=0||H>100||!Array.isArray(s)||s.length!==L+1||s.some((a,i)=>a.x!==i||![a.top,a.bottom,a.planWidth].every(Number.isFinite)||a.bottom<0||a.top<a.bottom||a.top>H+.1||a.planWidth<=0||a.planWidth>W+.1))throw Error('Invalid parametric vehicle stations.');
    if(secondaryEnd&&!primaryEnd)throw Error('A corroborating end requires a primary end.');
+   if(!['primary','agreement','permissive'].includes(pairedEndPolicy)||pairedEndPolicy!=='primary'&&(!secondaryEnd||endBasis!=='uploaded-photo'||secondaryEndBasis!=='uploaded-photo'))throw Error('A paired-end policy requires two independently assigned uploaded end silhouettes.');
    const hasTop=!!layout.source?.topView,primary=primaryEnd?endMask(primaryEnd,H,W):null,secondary=secondaryEnd?endMask(secondaryEnd,H,W):null;
    const g=grid([0,0,-Math.ceil(W/2/PITCH)],[Math.ceil(L/PITCH),Math.ceil(H/PITCH),Math.ceil(W/2/PITCH)]);
    const side=Array.from({length:g.n[0]},(_,i)=>sample(s,centre(i)));
@@ -61,13 +62,14 @@
    };
    // Cache the end constraints once per (Y,Z) ray rather than repeatedly
    // interpreting the source profile for every longitudinal sample.
-   const endConstraint=constraints.end,mask=new Uint8Array(g.n[1]*g.n[2]);
-   for(let y=0;y<g.n[1];y++)for(let z=g.lo[2];z<g.hi[2];z++)mask[y*g.n[2]+z-g.lo[2]]=endConstraint(y,z)?1:0;
+   const endConstraint=constraints.end,mask=new Uint8Array(g.n[1]*g.n[2]),secondaryMask=secondary?new Uint8Array(mask.length):null;let pairedEvidence=null;
+   for(let y=0;y<g.n[1];y++)for(let z=g.lo[2];z<g.hi[2];z++){const i=y*g.n[2]+z-g.lo[2];mask[i]=endConstraint(y,z)?1:0;if(secondaryMask)secondaryMask[i]=secondary(centre(y),centre(z))?1:0;}
    constraints.end=(y,z)=>y>=0&&y<g.n[1]&&z>=g.lo[2]&&z<g.hi[2]&&mask[y*g.n[2]+z-g.lo[2]]===1;
+   if(secondaryMask&&pairedEndPolicy!=='primary'){let agreement=0,primaryOnly=0,secondaryOnly=0;for(let i=0;i<mask.length;i++){if(mask[i]&&secondaryMask[i])agreement++;else if(mask[i])primaryOnly++;else if(secondaryMask[i])secondaryOnly++;}pairedEvidence={policy:pairedEndPolicy,agreementRays:agreement,primaryOnlyRays:primaryOnly,secondaryOnlyRays:secondaryOnly,disagreementPercent:round(100*(primaryOnly+secondaryOnly)/Math.max(1,agreement+primaryOnly+secondaryOnly)),basis:'Independent but approximate straight-on end contours; no calibrated common depth or local cross-section measurement.'};}
    let occupied=0,surface=0;
    // The second end is an independent closure diagnostic, not a hard cut:
    // approximate generated viewpoints may differ and over-carve the target.
-   each(g,(x,y,z,i)=>{if(constraints.side(x,y)&&constraints.overhead(x,z)&&constraints.end(y,z)){g.cells[i]=1;occupied++;}});
+   each(g,(x,y,z,i)=>{const i2=y*g.n[2]+z-g.lo[2],end=pairedEndPolicy==='agreement'?mask[i2]&&secondaryMask[i2]:pairedEndPolicy==='permissive'?mask[i2]||secondaryMask[i2]:mask[i2];if(constraints.side(x,y)&&constraints.overhead(x,z)&&end){g.cells[i]=1;occupied++;}});
    if(!occupied)throw Error('Reviewed silhouettes have no intersecting sample envelope.');
    const sections=[];
    for(let x=g.lo[0];x<g.hi[0];x++){
@@ -77,14 +79,14 @@
      }
      sections.push({x:centre(x),samples:count,bottomStuds:count?round(minY*PITCH):null,topStuds:count?round((maxY+1)*PITCH):null,widthStuds:count?round((maxZ-minZ+1)*PITCH):null});
    }
-   const evidence={side:{basis:sideBasis||'unspecified',constrained:true},overhead:{basis:hasTop?(topBasis||'selected-profile'):'assumed-constant-width',constrained:hasTop},end:{basis:primary?(endBasis||'selected-profile'):'unavailable',constrained:!!primary},corroboratingEnd:{basis:secondary?'accepted-opposite-end-profile':'unavailable',constrained:false}};
-   const target={schema:'technic-vehicle-target-v1',grid:g,constraints,sections,evidence,dimensions:{lengthStuds:L,widthStuds:W,heightStuds:H},frontEnd:layout.source?.frontEnd==='right'?'right':'left',occupied,surface,scope,physicalFitCertified:false};
+   const evidence={side:{basis:sideBasis||'unspecified',constrained:true},overhead:{basis:hasTop?(topBasis||'selected-profile'):'assumed-constant-width',constrained:hasTop},end:{basis:primary?(endBasis||'selected-profile'):'unavailable',constrained:!!primary},corroboratingEnd:{basis:secondary?'accepted-opposite-end-profile':'unavailable',constrained:pairedEndPolicy!=='primary'}};
+   const target={schema:'technic-vehicle-target-v1',grid:g,constraints,sections,evidence,dimensions:{lengthStuds:L,widthStuds:W,heightStuds:H},frontEnd:layout.source?.frontEnd==='right'?'right':'left',occupied,surface,scope,physicalFitCertified:false,...(pairedEvidence?{pairedEndEvidence:pairedEvidence}:{})};
    const closure=project(target,g);
-   const warnings=[];
+   const warnings=[];if(pairedEvidence)warnings.push('Paired end masks used as an explicit '+pairedEndPolicy+' envelope hypothesis, not a measured reconstruction. Disagreed rays remain an uncertain review region.');
    if(!hasTop||!primary)warnings.push('Some depth constraints are assumed; no projection score is reported for an unavailable source.');
    if(Object.values(closure).some(p=>p.coveragePercent!==null&&p.coveragePercent<90))warnings.push('At least one supplied projection loses over 10% of its target samples after intersection. Review the estimated views; this is an engineering review trigger, not a calibrated confidence threshold.');
    if(sections.some(s=>!s.samples))warnings.push('Some longitudinal samples are empty after silhouette intersection.');
-   target.summary={schema:target.schema,status:hasTop&&primary?'three-axis-estimate':'provisional-depth-estimate',samplePitchStuds:PITCH,gridDimensions:g.n.slice(),occupiedEnvelopeSamples:occupied,surfaceSamples:surface,dimensions:target.dimensions,evidence,closure,warnings,emptyLongitudinalSections:sections.filter(s=>!s.samples).length,scope,physicalFitCertified:false};
+   target.summary={schema:target.schema,status:hasTop&&primary?'three-axis-estimate':'provisional-depth-estimate',samplePitchStuds:PITCH,gridDimensions:g.n.slice(),occupiedEnvelopeSamples:occupied,surfaceSamples:surface,dimensions:target.dimensions,evidence,closure,warnings,emptyLongitudinalSections:sections.filter(s=>!s.samples).length,scope,physicalFitCertified:false,...(pairedEvidence?{pairedEndEvidence:pairedEvidence}:{})};
    return target;
  }
  // Reproject the actual 3D field against the independently derived constraint

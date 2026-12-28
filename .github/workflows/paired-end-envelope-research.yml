@@ -1,0 +1,32 @@
+name: Paired-end role invariant envelope and packaging research
+on:
+  push:
+    branches: [research/v282-paired-end-envelope]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  envelope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Existing target regression
+        run: node car-vehicle-target.test.cjs
+      - name: Compare role-invariant alternative envelopes, immutable four fixed masks and packaging
+        run: node scripts/paired-end-envelope-research.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: paired-envelope-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence/*.json
+          if-no-files-found: warn
