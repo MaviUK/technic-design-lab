@@ -1,7 +1,7 @@
-name: Actual complete foreground intake, four-stage history and independent CAD
+name: Actual complete foreground intake, five-stage history and independent CAD
 on:
   push:
-    branches: [release/v290-foreground-intake]
+    branches: [release/v290-foreground-intake, release/v291-hybrid-body]
   pull_request:
     branches: [main]
 permissions:
@@ -15,6 +15,7 @@ jobs:
       LIBGL_ALWAYS_SOFTWARE: '1'
       QT_QPA_PLATFORM: xcb
       CAD_PYTHON: /usr/bin/python3
+      HYBRID_SURFACE: '1'
     strategy:
       fail-fast: false
       matrix:
@@ -33,7 +34,7 @@ jobs:
         run: RECOVERY_PROFILE="${{ matrix.profile }}" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" node car-studio-photo-ui.test.cjs
       - name: Actual shallow-shadow uploads with exact clean foreground masks
         run: RECOVERY_PROFILE="${{ matrix.profile }}" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" FOREGROUND_JOB_OUT="$RUNNER_TEMP/foreground-job.json" node car-ground-shadow-photo-ui.test.cjs
-      - name: End-to-end actual shadow-source worker and all later eligible stages
+      - name: End-to-end actual shadow-source worker and all later eligible stages including broad and curved surface
         run: |
           node scripts/actual-foreground-initial-worker.cjs "$RUNNER_TEMP/foreground-job.json" "$RUNNER_TEMP/initial.json" "${{ matrix.profile }}" "$RUNNER_TEMP/initial-trace.json"
           node scripts/actual-foreground-followups.cjs "$RUNNER_TEMP/foreground-job.json" "$RUNNER_TEMP/initial.json" "$RUNNER_TEMP/final.json" "$RUNNER_TEMP/stages.json" "$RUNNER_TEMP/followup-trace.json"
@@ -92,7 +93,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: foreground-intake-${{ matrix.profile }}
+          name: foreground-hybrid-${{ matrix.profile }}
           path: |
             ${{ runner.temp }}/initial-trace.json
             ${{ runner.temp }}/followup-trace.json

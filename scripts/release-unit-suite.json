@@ -281,6 +281,7 @@
     "instruction-annotate-ui.test.cjs",
     "editor-dom.test.cjs",
     "cloud-dom.test.cjs",
+    "car-selected-hybrid-surface.test.cjs",
     "scripts/build.cjs",
     "car-native-bundle-rebuild.test.cjs",
     "car-fascia-visibility.test.cjs",
