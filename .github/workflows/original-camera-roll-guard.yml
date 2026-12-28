@@ -40,7 +40,7 @@ jobs:
           PYCODE
           node -e 'const a=require(process.argv[1]).candidate,b=require(process.argv[2]).candidate; if(a.placements.length!==701||b.placements.length!==729)throw Error("Exact source-study counts differ");' "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/final.json"
       - run: node scripts/roll-original-camera-guard.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/final.json" "$RUNNER_TEMP/original-camera.json"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b488266f60a87002
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: original-camera-roll-guard
           path: ${{ runner.temp }}/original-camera.json
