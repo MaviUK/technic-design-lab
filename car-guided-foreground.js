@@ -11,7 +11,15 @@ function guideCheck(guide,w,h){const b=guide?.box,fg=guide?.foreground,bg=guide?
  const inside=p=>p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3];
  if(!Array.isArray(fg)||!Array.isArray(bg)||fg.length<3||bg.length<3||fg.length>64||bg.length>64||!fg.every(p=>valid(p)&&inside(p))||!bg.every(valid)||new Set(fg.map(p=>p.join(','))).size<3||new Set(bg.map(p=>p.join(','))).size<3)throw Error('Mark at least three distinct foreground and background points.');
  const keys=new Set(fg.map(p=>p.join(',')));if(bg.some(p=>keys.has(p.join(','))))throw Error('Foreground and background marks overlap.');
- return {box:b.slice(),foreground:fg.map(p=>p.slice()),background:bg.map(p=>p.slice())};
+ let outline=null,outlineBand=null;
+ if(guide.outline!==undefined){outline=guide.outline;outlineBand=guide.outlineBand;
+  if(!Array.isArray(outline)||outline.length<6||outline.length>64||!outline.every(p=>valid(p)&&inside(p))||new Set(outline.map(p=>p.join(','))).size!==outline.length||!Number.isFinite(outlineBand)||outlineBand<8||outlineBand>80)throw Error('Use a simple rough vehicle outline and an 8–80 pixel edge-review band.');
+  // Reject crossing non-adjacent edges before using the outline as a prior.
+  const orient=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),cross=(a,b,c,d)=>orient(a,b,c)*orient(a,b,d)<0&&orient(c,d,a)*orient(c,d,b)<0;
+  for(let i=0;i<outline.length;i++)for(let j=i+2;j<outline.length;j++)if(!(i===0&&j===outline.length-1)&&cross(outline[i],outline[(i+1)%outline.length],outline[j],outline[(j+1)%outline.length]))throw Error('Rough outline edges cross.');
+  outline=outline.map(p=>p.slice());
+ }
+ return {box:b.slice(),foreground:fg.map(p=>p.slice()),background:bg.map(p=>p.slice()),...(outline?{outline,outlineBand}: {})};
 }
 const distance=(a,b)=>{const x=a[0]-b[0],y=a[1]-b[1],z=a[2]-b[2];return x*x+y*y+z*z;};
 function palette(samples){const bins=new Map();for(const c of samples){const k=c.map(v=>v>>4).join(','),q=bins.get(k)||{n:0,sum:[0,0,0]};q.n++;for(let j=0;j<3;j++)q.sum[j]+=c[j];bins.set(k,q);}return [...bins.values()].sort((a,b)=>b.n-a.n).slice(0,96).map(q=>q.sum.map(v=>v/q.n));}
@@ -34,6 +42,26 @@ function graph(n){
   const mask=new Uint8Array(n);for(let i=0;i<n;i++)if(level[i]>=0)mask[i]=1;return {mask,passes,augmentations,edges:size};}
  return {S,T,edge,solve};
 }
+function signedDistance(poly,x,y){
+ let inside=false,min=Infinity;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const [a,b]=poly[i],[c,d]=poly[j],dx=c-a,dy=d-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy),0,1);
+  min=Math.min(min,Math.hypot(x-a-t*dx,y-b-t*dy));if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)inside=!inside;
+ }return inside?min:-min;
+}
+function retainConnectedProposal(mask,w,h,fg,bg,outline,band){
+ // An opt-in rough outline permits explicitly reported cleanup of tiny
+ // unmarked stray islands only. Reject competing large foregrounds.
+ const seen=new Uint8Array(mask.length),q=new Int32Array(mask.length);let total=0,largest=null,discarded=[];for(let i=0;i<mask.length;i++)if(mask[i]&&!seen[i]){
+  let a=0,b=1;q[0]=i;seen[i]=1;while(a<b){const j=q[a++],x=j%w,y=Math.floor(j/w);for(const v of [x?j-1:-1,x<w-1?j+1:-1,y?j-w:-1,y<h-1?j+w:-1])if(v>=0&&mask[v]&&!seen[v]){seen[v]=1;q[b++]=v;}}
+  const component=Int32Array.from(q.subarray(0,b));total+=b;if(!largest||b>largest.length){if(largest)discarded.push(largest);largest=component;}else discarded.push(component);
+ }
+ const removed=total-(largest?.length??0);if(!removed)return {removedPixels:0,components:0};
+ const marks=new Set(fg.map(([x,y])=>y*w+x));
+ if(removed/total>.02||discarded.some(c=>c.length>Math.max(16,total*.007)||c.some(i=>marks.has(i)||Math.abs(signedDistance(outline,i%w,Math.floor(i/w)))>band+3)))throw Error('The rough outline still leaves material disconnected or ambiguous; refine the marks.');
+ for(const c of discarded)for(const i of c)mask[i]=0;
+ if(bg.some(([x,y])=>mask[y*w+x])||fg.some(([x,y])=>!mask[y*w+x]))throw Error('Outline cleanup would alter supplied marks.');
+ return {removedPixels:removed,components:discarded.length};
+}
 function propose(image,guide,{view='side'}={}){
  const [w,h]=imageCheck(image),g=guideCheck(guide,w,h),b=g.box,scale=Math.min(1,MAX_GRAPH/Math.max(w,h)),gw=Math.max(1,Math.round(w*scale)),gh=Math.max(1,Math.round(h*scale)),n=gw*gh,rgba=image.data;
  if(!['side','front','top'].includes(view))throw Error('Unsupported view for guided foreground.');
@@ -49,8 +77,13 @@ function propose(image,guide,{view='side'}={}){
  const pair=(a,b)=>.8+13*Math.exp(-distance(colors[a],colors[b])/(2*30*30));
  for(let i=0;i<n;i++){
   const x=i%gw,y=Math.floor(i/gw),[sx,sy]=source(x,y),df=nearest(colors[i],fpal),db=nearest(colors[i],bpal),sum=df+db+1;
-  let f=1+18*df/sum,z=1+18*db/sum,alpha=rgba[(sy*w+sx)*4+3];
-  if(fset.has(i)){f=0;z=INF;fixedForeground++;}else if(bset.has(i)||!inside(sx,sy)||alpha<32){f=INF;z=0;fixedBackground++;}
+  let f=1+18*df/sum,z=1+18*db/sum,alpha=rgba[(sy*w+sx)*4+3],rough=g.outline?signedDistance(g.outline,sx,sy):null;
+  // Spatial prior only within a user-marked rough contour; all edges in
+  // the bounded band are still scored against actual source colors.
+  if(rough!==null){const strength=15*clamp(Math.abs(rough)/g.outlineBand,0,1);if(rough>=0)z+=strength;else f+=strength;}
+
+  if(fset.has(i)){f=0;z=INF;fixedForeground++;}else if(bset.has(i)||!inside(sx,sy)||alpha<32||rough!==null&&rough<=-g.outlineBand){f=INF;z=0;fixedBackground++;}
+  else if(rough!==null&&rough>=g.outlineBand){f=0;z=INF;fixedForeground++;}
   G.edge(G.S,i,z);G.edge(i,G.T,f);
   if(x+1<gw){const v=pair(i,i+1);G.edge(i,i+1,v,v);}
   if(y+1<gh){const v=pair(i,i+gw);G.edge(i,i+gw,v,v);}
@@ -58,7 +91,7 @@ function propose(image,guide,{view='side'}={}){
  const solved=G.solve(),mask=new Uint8Array(w*h);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const [a,c]=coord(x,y),i=y*w+x;mask[i]=inside(x,y)&&rgba[i*4+3]>=32?solved.mask[c*gw+a]:0;}
  if(g.foreground.some(([x,y])=>!mask[y*w+x])||g.background.some(([x,y])=>mask[y*w+x]))throw Error('The proposal does not retain the supplied marks.');
- const review=assess(image,mask,{view}),evidence={schema:SCHEMA,view,guide:g,imageSize:[w,h],sourceIdentity:sourceIdentity(image),candidateMask:review.mask,profile:review.profile,graphSize:[gw,gh],graph:{passes:solved.passes,augmentations:solved.augmentations,edges:solved.edges,fixedForeground,fixedBackground},status:'proposed-not-reviewed',sourceBasis:'derived-guided-mask-of-upload-not-independent-photo',physicalFitCertified:false,semanticSegmentationCertified:false};
+ const cleanup=g.outline?retainConnectedProposal(mask,w,h,g.foreground,g.background,g.outline,g.outlineBand):null,review=assess(image,mask,{view}),evidence={schema:SCHEMA,view,guide:g,imageSize:[w,h],sourceIdentity:sourceIdentity(image),candidateMask:review.mask,profile:review.profile,graphSize:[gw,gh],graph:{passes:solved.passes,augmentations:solved.augmentations,edges:solved.edges,fixedForeground,fixedBackground,...(cleanup?{outlineCleanup:cleanup}: {})},status:'proposed-not-reviewed',sourceBasis:'derived-guided-mask-of-upload-not-independent-photo',physicalFitCertified:false,semanticSegmentationCertified:false};
  evidence.identity=identity(evidence);return evidence;
 }
 function sourceIdentity(image){const [w,h]=imageCheck(image),hex=Array.from({length:256},(_,i)=>i.toString(16).padStart(2,'0'));let data=w+'x'+h+':';for(let i=0;i<image.data.length;i+=16384)data+=Array.from(image.data.subarray(i,i+16384),v=>hex[v]).join('');return SHA.hash(data);}
