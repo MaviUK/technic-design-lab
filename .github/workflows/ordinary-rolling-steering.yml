@@ -1,7 +1,7 @@
-name: Ordinary rear rolling mounts integrated with exact repaired body and steering
+name: Source-corrected rear wheel retention and stationary structural recovery
 on:
   push:
-    branches: [research/v318-ordinary-steering-rolling]
+    branches: [research/v320-source-corrected-rolling]
 permissions:
   contents: read
   actions: read
@@ -72,6 +72,8 @@ jobs:
               Path(sys.argv[2]).write_bytes(z.read(a[0]))
           PY
       - run: node scripts/coloured-feature-benchmark.cjs van "$RUNNER_TEMP/original"
+      - name: Check exact original wheel stop corrections and preserve every source view
+        run: node scripts/cad-wheel-stop-source-study.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/wheel-stop-evidence"
       - name: Rebuild ordinary rear wheel donor and replay exact source and finite motion
         id: ordinary
         run: |
@@ -127,10 +129,12 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: ordinary-rolling-steering-van
+          name: source-corrected-rolling-steering-van
           path: |
+            ${{ runner.temp }}/wheel-stop-evidence/report.json
             ${{ runner.temp }}/evidence/*.json
             ${{ runner.temp }}/evidence/*.ldr
             ${{ runner.temp }}/evidence/independent/report.json
             ${{ runner.temp }}/evidence/independent/cad/*.png
           if-no-files-found: warn
+
