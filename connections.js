@@ -9,7 +9,7 @@
  else root.TechnicConnections=C;
 })(typeof globalThis!=='undefined'?globalThis:this,function(Parts){
  'use strict';
- const EPS=1e-8, X=[1,0,0], Y=[0,1,0], Z=[0,0,1];
+ const MAX=1000,EPS=1e-8, X=[1,0,0], Y=[0,1,0], Z=[0,0,1];
  const near=(a,b)=>Math.abs(a-b)<EPS;
  const add=(a,b)=>a.map((v,i)=>v+b[i]);
  const mul=(a,k)=>a.map(v=>v*k);
@@ -242,7 +242,7 @@
  }
  function extent(cells){const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(const c of cells)for(let i=0;i<3;i++){min[i]=Math.min(min[i],c.box.min[i]);max[i]=Math.max(max[i],c.box.max[i]);}return {min,max};}
  function validateAssembly(raw,{spatialIndex=true}={}){
-  if(!Array.isArray(raw)||raw.length===0||raw.length>500)throw Error('Assembly must contain 1–500 placements');
+  if(!Array.isArray(raw)||raw.length===0||raw.length>MAX)throw Error('Assembly must contain 1–'+MAX+' placements');
   const ids=new Set(),parts=raw.map(p=>{const q=place(p);if(ids.has(q.id))throw Error('Duplicate placement id '+q.id);ids.add(q.id);return q;});
   const issues=[],mates=[],hostParts=parts.filter(p=>p.cells.length&&p.def.kind!=='ldraw'),rods=parts.filter(p=>p.rod);
   const occupied=new Map(),edges=new Map(parts.map(p=>[p.id,new Set()]));
@@ -343,5 +343,5 @@
     {id:'axle',part:def.id,position:[0,0,1+offset],axis:Z}];
   return {placements:raw,validation:validateAssembly(raw),bom:billOfMaterials(raw)};
  }
- return Object.freeze({place,validateAssembly,billOfMaterials,beamCoupon,axleCoupon,pitchMesh,tyreFit,cellOverlap});
+ return Object.freeze({MAX,place,validateAssembly,billOfMaterials,beamCoupon,axleCoupon,pitchMesh,tyreFit,cellOverlap});
 });

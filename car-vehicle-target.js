@@ -171,7 +171,7 @@
    return materializeSubset(target,g,original,occupied,dy);
  }
  function evaluate(target,layout){
-   if(target?.schema!=='technic-vehicle-target-v1'||layout?.schema!=='technic-car-scale-layout-v1'||layout.dimensions?.lengthStuds!==target.dimensions.lengthStuds||layout.dimensions?.overallWidthStuds!==target.dimensions.widthStuds||layout.dimensions?.heightStuds!==target.dimensions.heightStuds||!Array.isArray(layout.placements)||layout.placements.length>500)throw Error('Candidate must share the target scale and nominal placement limit.');
+   if(target?.schema!=='technic-vehicle-target-v1'||layout?.schema!=='technic-car-scale-layout-v1'||layout.dimensions?.lengthStuds!==target.dimensions.lengthStuds||layout.dimensions?.overallWidthStuds!==target.dimensions.widthStuds||layout.dimensions?.heightStuds!==target.dimensions.heightStuds||!Array.isArray(layout.placements)||layout.placements.length>C.MAX)throw Error('Candidate must share the target scale and nominal placement limit.');
    const ground=layout.mount?.groundPlaneStuds??0;
    if(!Number.isFinite(ground))throw Error('Invalid candidate ground plane.');
    const placed=layout.placements.map(C.place);

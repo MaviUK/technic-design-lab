@@ -5,6 +5,7 @@
     "test.cjs",
     "connections.test.cjs",
     "connection-spatial-index.test.cjs",
+    "cad-large-capacity.test.cjs",
     "editor-model.test.cjs",
     "car-photo-model.test.cjs",
     "car-photo-multiview.test.cjs",
@@ -305,4 +306,3 @@
     "scripts/build.cjs"
   ]
 }
-

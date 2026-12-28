@@ -111,7 +111,7 @@
  }
  const boxFaces=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];
  function geometry(candidate){
-   if(!Array.isArray(candidate.placements)||candidate.placements.length>500||!Number.isFinite(candidate.ground??0))throw Error('Invalid nominal candidate.');
+   if(!Array.isArray(candidate.placements)||candidate.placements.length>C.MAX||!Number.isFinite(candidate.ground??0))throw Error('Invalid nominal candidate.');
    const ground=candidate.ground??0,solid=[];
    for(const raw of candidate.placements){
      const p=C.place(raw);if(p.def.geometryStatus!=='nominal')throw Error('Preview-only part cannot be scored.');
@@ -210,7 +210,7 @@
    // This is an image objective only: the generator still validates mounts,
    // existing joints, tyres, collision, regional shape and final full scores.
    function rankAdditions(layout,additions){
-     if(!Array.isArray(additions)||!additions.length||layout.placements.length+additions.length>500)throw Error('Invalid source panel additions.');
+     if(!Array.isArray(additions)||!additions.length||layout.placements.length+additions.length>C.MAX)throw Error('Invalid source panel additions.');
      const before=capture(layout),solid=geometry({placements:additions,ground:before.ground}),hardBefore={...before.score,views:before.score.views.filter(v=>!v.advisory)};
      const views=hardSpecs.map(({f,ref,r})=>{
        const prev=before.models.get(f.pose.id),extra=raster(solid,f,true),union=new Uint8Array(r.mask.length);

@@ -18,7 +18,7 @@
    el.replaceChildren(...options);el.value=key;
  }
  function status(msg='',error=false){const e=q('#editor-message');e.textContent=msg;e.classList.toggle('error',error);}
- function safePaint(raw,items){const keep=new Set(items.map(p=>p.id)),out=new Map();if(!Array.isArray(raw)||raw.length>M.MAX)return out;for(const entry of raw){if(!Array.isArray(entry)||entry.length!==2||!keep.has(entry[0])||!Array.isArray(entry[1])||entry[1].length!==3||!entry[1].every(v=>Number.isFinite(v)&&v>=0&&v<=1))continue;out.set(entry[0],entry[1].slice());}return out;}
+ function safePaint(raw,items){const keep=new Set(items.map(p=>p.id)),out=new Map();if(!Array.isArray(raw)||raw.length>M.CAPACITY)return out;for(const entry of raw){if(!Array.isArray(entry)||entry.length!==2||!keep.has(entry[0])||!Array.isArray(entry[1])||entry[1].length!==3||!entry[1].every(v=>Number.isFinite(v)&&v>=0&&v<=1))continue;out.set(entry[0],entry[1].slice());}return out;}
  function historyState(){return {parts:M.copy(parts),selected,paint:[...previewPaint]};}
  function snapshot(){const s=M.snapshot(parts);if(s&&previewPaint.size)s.result.previewPaint=[...previewPaint];return s;}
  function setState(state){parts=M.validate(state.parts);previewPaint=safePaint(state.paint,parts);selected=parts.some(p=>p.id===state.selected)?state.selected:parts.at(-1)?.id||null;refresh();}
@@ -58,10 +58,10 @@
    for(const b of list.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.partId===palettePart));
    const colour=q('#editor-add-colour'),prev=colour.value;colourOptions(colour,palettePart,'unspecified');
    if([...colour.options].some(o=>o.value===prev))colour.value=prev;
-   q('#editor-add').disabled=!palettePart||parts.length>=M.MAX;
+   q('#editor-add').disabled=!palettePart||parts.length>=M.CAPACITY;
  }
  function addPart(part,colour='unspecified'){
-   if(parts.length>=M.MAX)throw Error('Assembly limit: '+M.MAX+' pieces.');
+   if(parts.length>=M.CAPACITY)throw Error('Assembly limit: '+M.CAPACITY+' pieces.');
    // Add near but outside the current assembly; explicit snap or nudge controls place the piece.
    let pos=[0,0,0];
    if(parts.length){const b=M.bounds(parts),own=M.bounds([M.create('preview',part)]);pos=[Math.ceil((b.center[0]+b.size[0]/2+1-own.center[0]+own.size[0]/2)*2)/2,Math.round(b.center[1]*2)/2,Math.round(b.center[2]*2)/2];}
@@ -161,7 +161,7 @@
    q('#editor-cad-export').disabled=!parts.length||!window.TechnicCadBridge;q('#editor-bom-export').disabled=!parts.length;q('#editor-export').disabled=!parts.length;q('#editor-save').disabled=!parts.length;
  }
  function refresh(){
-   q('#editor-undo').disabled=!undo.length;q('#editor-redo').disabled=!redo.length;q('#editor-add').disabled=!palettePart||parts.length>=M.MAX;
+   q('#editor-undo').disabled=!undo.length;q('#editor-redo').disabled=!redo.length;q('#editor-add').disabled=!palettePart||parts.length>=M.CAPACITY;
    hidden('#editor-empty',parts.length>0);hidden('#editor-paint-note',previewPaint.size===0);renderSelection();renderReport();renderer?.setScene(parts,selected,colourVector);
  }
  function show(){
@@ -239,3 +239,4 @@
  window.TechnicEditor={show,snapshot,restore,loadTechnique,hydrate,addFromLDrawCatalogue,clearPrivate,selectFromCatalogue,cloudChange(){if(opened){palette();refresh();}}};
  q('#editor-model-count').textContent=M.placeable.length+' nominal/preview types + loaded LDraw models';palette();refresh();
 })();
+
