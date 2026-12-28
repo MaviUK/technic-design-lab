@@ -1,0 +1,55 @@
+name: Source-screen narrower original wheel-arch skins on retained studs
+on:
+  push:
+    branches: [research/v285-van-wheel-arch-clearance]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact original full body
+        run: node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/body"
+      - name: Exact previously source-screened front steering witness
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${{ matrix.profile }}" in
+            hatchback) artifact=18068697356; digest=a918ae22536e517ca8aba82d7c69741e5cedb44b68b4814e5c56c11953dab2f3 ;;
+            pickup) artifact=18068153181; digest=76a2717f724fa1dab610e9ce95e4c084cbebaede17269d65759ad31f91acb98f ;;
+            van) artifact=18070025869; digest=26b857a4508ea6ac2df0efdffff0dd62a05f7f40c3ed46cc4a986e03794b4279 ;;
+            *) exit 1 ;;
+          esac
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/front.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/front.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/front.zip" "$RUNNER_TEMP" <<'PY'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for name in ['chassis.json','candidate.json']:
+                  items=[i for i in z.infolist() if PurePosixPath(i.filename).name==name]
+                  assert len(items)==1 and items[0].file_size<50000000
+                  (Path(sys.argv[2])/name).write_bytes(z.read(items[0]))
+          PY
+      - name: Nominal body anchor and exact finite source steering checks
+        run: node scripts/photo-wheel-arch-clearance.cjs "$RUNNER_TEMP/body/model.json" "$RUNNER_TEMP/chassis.json" "$RUNNER_TEMP/candidate.json" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: photo-wheel-arch-clearance-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/evidence/*.json
+            ${{ runner.temp }}/evidence/*.ldr
+          if-no-files-found: warn
