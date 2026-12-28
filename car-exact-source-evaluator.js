@@ -4,13 +4,13 @@
  'use strict';
  const scope='Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance.';
  const round=n=>Math.round(10000*n)/10000;
- function create(prepared,meshes,ground=0){
+ function create(prepared,meshes,ground=0,options={}){
    if(!prepared||prepared.frames?.length!==9||prepared.refs?.length!==9||prepared.registered?.length!==9||!(meshes instanceof Map)||!Number.isFinite(ground)||Math.abs(ground)>100)throw Error('Exact fixed source reference and verified mesh set required.');
    // Capture the camera and mask inputs once; callers cannot alter the
    // ranking objective between the incumbent and a proposal.
    const specs=prepared.frames.flatMap((f,i)=>{const r=prepared.registered[i];return !f.pose.oblique&&r&&!r.clipped&&r.mask.some(Boolean)?[{frame:JSON.parse(JSON.stringify(f)),ref:{id:f.pose.id,basis:prepared.refs[i]?.basis??null},mask:Uint8Array.from(r.mask)}]:[];});
    if(!specs.length)throw Error('At least one scoreable straight-on source view is required.');
-   const fixed={frames:specs.map(x=>x.frame)},native=R.createRasters(fixed,meshes,ground),cache=new WeakMap();
+   const fixed={frames:specs.map(x=>x.frame)},native=R.createRasters(fixed,meshes,ground,options),cache=new WeakMap();
    function measure(models){return {views:specs.map((s,i)=>{let t=0,m=0,o=0;const v=models[i];for(let j=0;j<s.mask.length;j++){t+=s.mask[j]?1:0;m+=v.mask[j]?1:0;o+=s.mask[j]&&v.mask[j]?1:0;}return {id:s.ref.id,basis:s.ref.basis,advisory:false,referencePixels:t,modelPixels:v.clipped?null:m,overlapPixels:v.clipped?null:o,iouPercent:v.clipped?null:round(100*o/(t+m-o)),reason:v.clipped?'Model exceeds fixed camera frame.':null};}),scope,physicalFitCertified:false};}
    function capture(l){if(!Array.isArray(l?.placements)||!l.placements.length||l.placements.length>C.MAX||(l.mount?.groundPlaneStuds??l.ground??0)!==ground)throw Error('Candidate differs from fixed ground or mapped capacity.');const raw=JSON.stringify(l.placements),old=cache.get(l.placements);if(old?.raw===raw)return old;const models=native.raster(l.placements),v={raw,models,score:measure(models)};cache.set(l.placements,v);return v;}
    function score(l){const s=capture(l).score;return {...s,views:s.views.map(v=>({...v}))};}

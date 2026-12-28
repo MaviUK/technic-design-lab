@@ -19,7 +19,7 @@ function recordMesh(record,mesh,ground){
 function union(a,b){
  return a.map((r,i)=>{const mask=new Uint8Array(r.mask);const t=b[i];for(let j=0;j<mask.length;j++)mask[j]|=t.mask[j];return {mask,clipped:r.clipped||t.clipped};});
 }
-function createRasters(prepared,meshes,ground=0,{cacheBytes=MAX_CACHE_BYTES,cacheEntries=MAX_CACHE_ENTRIES}={}){
+function createRasters(prepared,meshes,ground=0,{cacheBytes=MAX_CACHE_BYTES,cacheEntries=MAX_CACHE_ENTRIES,recordAdapter=null}={}){
  if(!Number.isFinite(ground)||Math.abs(ground)>100||PIXELS>65535||!Number.isInteger(cacheBytes)||cacheBytes<0||cacheBytes>MAX_CACHE_BYTES||!Number.isInteger(cacheEntries)||cacheEntries<0||cacheEntries>MAX_CACHE_ENTRIES)throw Error('Invalid source raster budget.');
  const cache=new Map(),stats={hits:0,misses:0,evictions:0,bytes:0,entries:0,triangleProjections:0};
  function part(record){
@@ -39,7 +39,7 @@ function createRasters(prepared,meshes,ground=0,{cacheBytes=MAX_CACHE_BYTES,cach
  }
  function raster(placements){
    const result=prepared.frames.map(()=>({mask:new Uint8Array(PIXELS),clipped:false}));
-   const records=placements.length?B.exportModel(placements).records:[];
+   const records=placements.length?(recordAdapter?recordAdapter(placements):B.exportModel(placements).records):[];
    for(const r of records)for(const [i,v] of part(r).entries()){
      for(const j of v.indices)result[i].mask[j]=1;
      result[i].clipped||=v.clipped;
