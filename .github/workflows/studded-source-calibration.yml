@@ -21,7 +21,7 @@ jobs:
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-cad-studded.json --output "$RUNNER_TEMP/studded-source"
           mkdir -p "$RUNNER_TEMP/studded-evidence"
           node scripts/verify-cad-studded-parts.cjs "$RUNNER_TEMP/studded-source" "$RUNNER_TEMP/studded-evidence/registry.json"
-          cat "$RUNNER_TEMP/studded-evidence/registry.json" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/studded-evidence/registry.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pinned-studded-native-registry
