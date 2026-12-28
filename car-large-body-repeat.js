@@ -6,7 +6,7 @@ function restore(x,old,field){
  const n={...x},r=n[field];delete n.retainedContourPaint;delete n.retainedContourExtensionDepths;
  if(old){n[field]={...old,...r,before:old.before,arcBefore:old.arcBefore,appearance:{...old.appearance,...r?.appearance},groups:[...(old.groups??[]),...(r?.groups??[])],partIds:[...(old.partIds??[]),...(r?.partIds??[])],addedParts:(old.partIds?.length??0)+(r?.partIds?.length??0),extensionDepths:{...old.extensionDepths,...r?.extensionDepths}};if(old.status&&r?.status==='withheld'&&old.groups?.length)n[field].status=old.status;}return n;
 }
-async function run(original,starting,prepared,meshes,source,progress=()=>{}){
+async function run(original,starting,prepared,meshes,source,progress=()=>{},featureGuard=null){
  if(!Accuracy.preservesSeed(original,starting)||!Accuracy.protectExterior(original,starting,Skin))throw Error('Validated unchanged original and accepted starting geometry required.');
  const exact=Exact.create(prepared,meshes,original.mount.groundPlaneStuds??0),nominal=N.sourceEvaluator(prepared),clash=Clash.create(meshes),continuity=Skin.continuityEvaluator(starting),accepted=[],stats={};
  const primary=source.uploadedEndRole,endProfiles={front:primary==='front'?source.front.profile:source.oppositeEnd.profile,rear:primary==='rear'?source.front.profile:source.oppositeEnd.profile,primary};
@@ -14,7 +14,7 @@ async function run(original,starting,prepared,meshes,source,progress=()=>{}){
  let current=starting;
  for(const [i,[field,method]] of stages.entries()){
    const previous=current,old=previous[field],l={...previous,retainedContourPaint:{...old?.appearance},retainedContourExtensionDepths:Object.assign({},...stages.map(([k])=>previous[k]?.extensionDepths??{}))};delete l[field];
-   const guard=(_a,x)=>{const n=restore(x,old,field);return Accuracy.preservesSeed(previous,n)&&Accuracy.protectExterior(starting,n,Skin)&&Accuracy.protectExterior(previous,n,Skin)&&Shape.preservesRegions(Shape.regionalReview(previous).regions,Shape.regionalReview(n).regions)&&continuity.compare(starting,n,{exact:false}).eligible&&nominal.compare(previous,n).eligible&&exact.compare(previous,n).eligible&&clash.screen(previous.placements,n.placements).eligible;};
+   const guard=(_a,x)=>{const n=restore(x,old,field);return Accuracy.preservesSeed(previous,n)&&Accuracy.protectExterior(starting,n,Skin)&&Accuracy.protectExterior(previous,n,Skin)&&Shape.preservesRegions(Shape.regionalReview(previous).regions,Shape.regionalReview(n).regions)&&continuity.compare(starting,n,{exact:false}).eligible&&nominal.compare(previous,n).eligible&&exact.compare(previous,n).eligible&&(!featureGuard||featureGuard.compare(n).eligible)&&clash.screen(previous.placements,n.placements).eligible;};
    try{
      const x=Skin[method](l,starting.featureCues??{features:[]},{repeatContourPrefix:'repeat-'+i+'-',allStagesSource:true,largeContours:true,maxGroups:3,maxParts:Math.min(C.MAX,previous.placements.length+90),sourceEvaluator:exact,candidateGuard:guard,roofReview:Roof.roofReview,windowReview:Windows.review,endProfiles}),n=restore(x,old,field),gate=exact.compare(previous,n);
      if(n.placements.length>previous.placements.length&&gate.views.some(v=>v.after>v.before)&&guard(previous,x)&&B.audit(n.placements).complete&&B.verifyRoundTrip(n.placements).unchanged){
