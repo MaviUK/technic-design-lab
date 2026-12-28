@@ -281,7 +281,9 @@
     "editor-dom.test.cjs",
     "cloud-dom.test.cjs",
     "scripts/build.cjs",
-    "car-native-bundle-rebuild.test.cjs"
+    "car-native-bundle-rebuild.test.cjs",
+    "car-fascia-visibility.test.cjs",
+    "car-visual-cad.test.cjs"
   ],
   "smoke": [
     "scripts/check-package-lock.cjs",
@@ -310,6 +312,8 @@
     "car-registered-body-local-ui.test.cjs",
     "car-registered-rear-local-ui.test.cjs",
     "car-registered-whole-vehicle-local-ui.test.cjs",
-    "scripts/build.cjs"
+    "scripts/build.cjs",
+    "car-fascia-visibility.test.cjs",
+    "car-visual-cad.test.cjs"
   ]
 }
