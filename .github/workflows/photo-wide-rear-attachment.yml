@@ -1,7 +1,7 @@
 name: Photo-derived rear drive attachment feasibility
 on:
   push:
-    branches: [research/v283-photo-wide-rear-attachment-registered]
+    branches: [research/v283-photo-wide-dogleg-attachment]
 permissions:
   contents: read
 jobs:
@@ -27,7 +27,7 @@ jobs:
           curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
           printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-photo-wide-source.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-photo-wide-source.json --output "$RUNNER_TEMP/source"
-      - name: Bounded two-bridge rigid mounting source study
+      - name: Bounded direct and raised dogleg rigid mounting source study
         run: node scripts/cad-photo-wide-rear-attachment.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/original/chassis.json" "$RUNNER_TEMP/evidence"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
