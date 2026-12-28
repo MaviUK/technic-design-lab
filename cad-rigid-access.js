@@ -49,11 +49,11 @@ function setup(raw){
  function peel(initial){
    const remaining=new Set(initial),removed=[];
    while(remaining.size){
-    const ready=[];
+    const ready=[],counts=A.removalComponentCounts(remaining,graph.supportEdges);
     for(const id of remaining){
      const g=groups.get(id),opts=graph.paths.get(id).filter(q=>A.singleDirections(g).some(a=>same(a,q.direction))&&q.blockers.every(b=>!remaining.has(b.groupId)));
      if(!opts.length)continue;
-     const next=new Set(remaining);next.delete(id);ready.push({id,opts,components:A.connectedGroups(next,graph.supportEdges).length});
+     ready.push({id,opts,components:counts.get(id)});
     }
     if(!ready.length)break;
     ready.sort((a,b)=>a.components-b.components||rank(a.id)-rank(b.id)||a.id.localeCompare(b.id));

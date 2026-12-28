@@ -14,6 +14,11 @@ const input=chain(500),v=C.validateAssembly(input);assert.equal(input.length,999
 const s=M.snapshot(input);assert.deepEqual(M.restore(s),M.validate(input));assert(s.result.validation.ok);assert(Buffer.byteLength(JSON.stringify(s.result))<2e6);assert(B.verifyRoundTrip(input).unchanged);
 const report=A.analyse(input);assert.equal(report.status,'conditional-nominal-cardinal-sequence-found');assert.equal(report.stats.removedParts,999);assert.equal(report.stats.residualParts,0);assert.equal(report.policy.maxParts,1000);assert.equal(report.physicalFitCertified,false);
 assert.deepEqual(A.verify(input,report),report);
+const R=require('./cad-rigid-access').create(s=>crypto.createHash('sha256').update(s).digest('hex'));
+const hierarchical=R.analyse(input);assert.equal(hierarchical.status,'conditional-nominal-rigid-sequence-found');
+assert.equal(hierarchical.stats.removedParts,999);assert.equal(hierarchical.stats.residualParts,0);assert.equal(hierarchical.stats.rigidOperations,0);
+assert.equal(hierarchical.physicalFitCertified,false);assert.deepEqual(R.verify(input,hierarchical),hierarchical);
+assert.equal(new Set(hierarchical.chapters.flat()).size,999);
 const small=chain(4);assert.equal(A.analyse(small).policy.maxParts,500);
 assert.throws(()=>M.validate([...input,raw('x','43857',[800,0,0]),raw('y','43857',[801,0,0])]),/1000/);
 assert.throws(()=>C.validateAssembly([...input,raw('x','43857',[800,0,0]),raw('y','43857',[801,0,0])]),/1000/);
