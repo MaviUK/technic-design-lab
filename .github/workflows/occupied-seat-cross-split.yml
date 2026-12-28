@@ -39,7 +39,7 @@ jobs:
               assert len(a)==1 and a[0].file_size<70000000
               with open(sys.argv[2],'wb') as out: out.write(z.read(a[0]))
           PY
-      - run: node scripts/occupied-seat-cross-split.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/combined.json" "$RUNNER_TEMP/evidence"
+      - run: node --max-old-space-size=6144 scripts/occupied-seat-cross-split.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/combined.json" "$RUNNER_TEMP/evidence"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
