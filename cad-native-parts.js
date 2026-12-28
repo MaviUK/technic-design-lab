@@ -317,6 +317,41 @@
         ]
       }
     },
+    "3024": {
+      "modelId": "3024",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "Official 1x1 plate centered on nominal stud base y=0; underside y=-8, top stud to +4 LDU.",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=3024.dat",
+      "sourceRootSha256": "98c1369a1e9f4011a1f96d0d92084550f4061553bd42ef8df669cb2f5074c74e",
+      "sourceBundleSha256": "ada8591e7efd33882ccfec39b68d203c55138b1ddd251a8baa99997a2de0c0ac",
+      "boundsLdu": {
+        "center": [
+          0,
+          2,
+          0
+        ],
+        "size": [
+          20,
+          12,
+          20
+        ]
+      }
+    },
     "3034": {
       "modelId": "3034",
       "matrix": [
@@ -2767,6 +2802,41 @@
         ]
       }
     },
+    "98138": {
+      "modelId": "98138",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "Official centred fascia tile; nominal top y=0, underside socket plane y=-8; 1 stud socket centres on 20 LDU grid. Sampled open underside cavity only; physical fit unverified.",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=98138.dat",
+      "sourceRootSha256": "1d506f39ea2bf69757206009498025381bbf28d9fa0b79385a30f4c5fa37f111",
+      "sourceBundleSha256": "b913b27cdd9b2721b0f6051efe4ef2576b7a0584f6dd97a596a83a41f7e54c47",
+      "boundsLdu": {
+        "center": [
+          0,
+          4,
+          0
+        ],
+        "size": [
+          20,
+          8,
+          20
+        ]
+      }
+    },
     "4265c": {
       "modelId": "32123a",
       "matrix": [
@@ -2799,6 +2869,111 @@
           18,
           18,
           10
+        ]
+      }
+    },
+    "2412b": {
+      "modelId": "2412b",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1
+      ],
+      "offset": [
+        10,
+        0,
+        0
+      ],
+      "anchor": "Official centred fascia tile; nominal top y=0, underside socket plane y=-8; 2 stud socket centres on 20 LDU grid. Sampled open underside cavity only; physical fit unverified.",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=2412b.dat",
+      "sourceRootSha256": "a7e7b03fc76cad9d94eb7199721b929f95227b1f8a35add5b7c66ee1ba6dca57",
+      "sourceBundleSha256": "43538a6c43514f8d747d91af8c54fb7b9e12cc0bfe1337ceabac97aca53ded32",
+      "boundsLdu": {
+        "center": [
+          0,
+          4,
+          0
+        ],
+        "size": [
+          40,
+          8,
+          20
+        ]
+      }
+    },
+    "3069b": {
+      "modelId": "3069b",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1
+      ],
+      "offset": [
+        10,
+        0,
+        0
+      ],
+      "anchor": "Official centred fascia tile; nominal top y=0, underside socket plane y=-8; 2 stud socket centres on 20 LDU grid. Sampled open underside cavity only; physical fit unverified.",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=3069b.dat",
+      "sourceRootSha256": "31203056de061c115b007f68a564bb2383761844b9373098df0c94cc4b18046a",
+      "sourceBundleSha256": "c611df8c5435960ae7ce25977e26866c5883323e9f3d22301da5606685f779ed",
+      "boundsLdu": {
+        "center": [
+          0,
+          4,
+          0
+        ],
+        "size": [
+          40,
+          8,
+          20
+        ]
+      }
+    },
+    "3070b": {
+      "modelId": "3070b",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "Official centred fascia tile; nominal top y=0, underside socket plane y=-8; 1 stud socket centres on 20 LDU grid. Sampled open underside cavity only; physical fit unverified.",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=3070b.dat",
+      "sourceRootSha256": "c7608c7e9f40c61747fb46c7107ef141b0a441e381768d2cdac0129f8ad03752",
+      "sourceBundleSha256": "195e517ecc155fff17eed069ccff0381405d78c04324d089eaa2b62eb17748b2",
+      "boundsLdu": {
+        "center": [
+          0,
+          4,
+          0
+        ],
+        "size": [
+          20,
+          8,
+          20
         ]
       }
     }
