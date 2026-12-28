@@ -23,7 +23,7 @@ jobs:
       - run: node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
       - name: Verify exact fresh actual-upload first and deeper results
         env:
-          GH_TOKEN: TOKEN
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if [ "${{ matrix.profile }}" = pickup ]; then id=18078570967; digest=2246031a6b88b0842b3c1d893460c181de51a28aee9e922cd5ca711453873ea5; else id=18076907760; digest=920f293a434ad4e5912c485aa3565ae36ead7ef01f9530820128162b86157b92; fi
