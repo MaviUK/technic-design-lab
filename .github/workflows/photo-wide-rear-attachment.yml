@@ -1,17 +1,17 @@
-name: Photo-derived rear drive attachment feasibility
+name: Full unchanged van body against all finite rear-drive source configurations
 on:
   push:
-    branches: [research/v284-photo-wide-front-stop-native]
+    branches: [research/v285-van-body-drive-finite]
 permissions:
   contents: read
 jobs:
   study:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
-        profile: [hatchback, pickup, van]
+        profile: [van]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -22,13 +22,14 @@ jobs:
       - name: Full actual reference reconstruction and unchanged static original front mounts
         run: |
           node scripts/original-coloured-chassis-fixture.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+          node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/body"
       - name: Extract pinned actual source
         run: |
           curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
           printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-photo-wide-source.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-photo-wide-source.json --output "$RUNNER_TEMP/source"
       - name: Exact original-front source rim and collar contact proof plus rear mount
-        run: node scripts/cad-photo-wide-rear-attachment.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/original/chassis.json" "$RUNNER_TEMP/evidence"
+        run: node scripts/cad-photo-wide-rear-attachment.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/original/chassis.json" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/body/model.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
