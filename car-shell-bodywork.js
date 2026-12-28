@@ -6,7 +6,7 @@
  const orientations=[[1,0],[2,0],[0,2]].map(([a,b])=>({axis:unit(a),along:unit(b)}));
  const templates=['64782','15458','71709'].flatMap(part=>orientations.map(o=>{const p=C.place(raw('template',part,[0,0,0],o.axis,o.along));return {...p,box:{min:[0,1,2].map(i=>Math.min(...p.cells.map(c=>c.box.min[i]))),max:[0,1,2].map(i=>Math.max(...p.cells.map(c=>c.box.max[i])))}};}));
  const scope='Supplemental exterior panels are real modelled placements using original documented round bores, two fully seated pins, sampled body envelope, static tyre reservations and nominal collision/connectivity checks. Unfilled regions remain unbuilt. Not a finished body or verified physical build.';
- function refine(layout,{maxParts=M.MAX,maxPanels=12,reserveCabin=false,regional=false,protectBody=null,sourceEvaluator=null,continuityEvaluator=null}={}){
+ function refine(layout,{maxParts=M.MAX,maxPanels=12,reserveCabin=false,regional=false,protectBody=null,sourceEvaluator=null,continuityEvaluator=null,curveEvaluator=null}={}){
    const field=regional?'regionalBodywork':'shellBodywork';
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout[field])throw Error('Start with a scale concept without supplemental shell panels.');
    if(typeof regional!=='boolean'||protectBody!==null&&typeof protectBody!=='function'||typeof reserveCabin!=='boolean'||!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxPanels)||maxPanels<0||maxPanels>18)throw Error('Invalid shell panel budget.');
@@ -15,6 +15,7 @@
    const sourceSearch=regional&&sourceEvaluator?.rankAdditions?record.sourceSearch={status:'no-scoreable-straight-on-reference',evaluated:0,compared:0,rejectedBySource:0,failedComparison:0,selected:[],physicalFitCertified:false}:null;
    if(sourceSearch&&sourceEvaluator.hardSourceViews){try{const available=sourceEvaluator.score(layout).views.filter(v=>!v.advisory&&v.overlapPixels!==null).length;if(available)sourceSearch.status='fixed-source-guided';}catch(e){sourceSearch.status='source-comparison-unavailable';sourceSearch.reason=e.message;}}
    const continuitySearch=regional&&continuityEvaluator?.rankAdditions?record.continuitySearch={status:'fixed-visible-skin-guided',evaluated:0,rejectedByContinuity:0,failedComparison:0,selected:[],physicalFitCertified:false}:null;
+   const curveSearch=curveEvaluator?.rankAdditions?record.curveSearch={evaluated:0,rejected:0,failedComparison:0,selected:[],physicalFitCertified:false}:null;
    const review=regional?Shape.regionalReview:Shape.review,initial=review(layout);
    if(regional){record.scope='Fixed front/rear overhang and three wheelbase zones independently scored from side and plan silhouettes. Search the weakest attainable projection zones first, retain all original pinned joints and previously accepted cladding. Only complete mounted panels that improve a targeted zone and regress no region are accepted. Nominal silhouette proxy, not measured appearance or physical assembly.';record.beforeRegions=initial.regions;record.afterRegions=initial.regions;record.targets=[];if(!initial.regions.length){record.reason='No reliable axle boundaries for regional review.';return out;}}
    let parts=M.validate(layout.placements),valid=C.validateAssembly(parts),metrics=initial;
@@ -84,20 +85,21 @@
        const mounted=group.map((o,j)=>{const id=(regional?'regional-shell-':'shell-')+i+'-'+j,placed={...o.placed,id},pins=o.pair.map((m,k)=>raw(id+'-pin-'+k,'2780',m.centre,m.port.axis,unit((axisIndex(m.port.axis)+1)%3)));return {o,placed,pins};});
        return {c,mounted,pins:mounted.flatMap(m=>m.pins),adds:mounted.flatMap(m=>[m.placed,...m.pins])};
      }
-     let queue=ranked;const sourceRanked=sourceSearch?.status==='fixed-source-guided',continuityRanked=!!continuitySearch;
-     if(sourceRanked||continuityRanked){
+     let queue=ranked;const sourceRanked=sourceSearch?.status==='fixed-source-guided',continuityRanked=!!continuitySearch,curveRanked=!!curveSearch;
+     if(sourceRanked||continuityRanked||curveRanked){
        const baseline={...layout,placements:parts,[field]:record};
        queue=ranked.map(proposal).filter(Boolean).map((p,order)=>{
-         let rating=null,continuity=null;
+         let rating=null,continuity=null,curve=null;
          if(sourceRanked){sourceSearch.evaluated++;try{rating=sourceEvaluator.rankAdditions(baseline,p.adds);if(rating.guardedViews)sourceSearch.compared++;if(!rating.eligible){sourceSearch.rejectedBySource++;return null;}}catch(e){sourceSearch.failedComparison++;return null;}}
          if(continuityRanked){continuitySearch.evaluated++;try{continuity=continuityEvaluator.rankAdditions(baseline,p.adds,p.mounted.map(x=>x.placed.id));if(!continuity.eligible){continuitySearch.rejectedByContinuity++;return null;}}catch(e){continuitySearch.failedComparison++;return null;}}
-         return {...p,rating,continuity,order};
-       }).filter(Boolean).sort((a,b)=>(continuityRanked?b.continuity.netCrossPanelLinks-a.continuity.netCrossPanelLinks||b.continuity.netLinks-a.continuity.netLinks||b.continuity.netSamples-a.continuity.netSamples:0)||(b.rating?.gain??0)-(a.rating?.gain??0)||a.order-b.order);
+         if(curveRanked){curveSearch.evaluated++;try{curve=curveEvaluator.rankAdditions(baseline,p.adds,p.mounted.map(x=>x.placed.id));if(!curve.eligible){curveSearch.rejected++;return null;}}catch(e){curveSearch.failedComparison++;return null;}}
+         return {...p,rating,continuity,curve,order};
+       }).filter(Boolean).sort((a,b)=>(curveRanked?b.curve.netClad-a.curve.netClad||b.curve.netNear-a.curve.netNear:0)||(continuityRanked?b.continuity.netCrossPanelLinks-a.continuity.netCrossPanelLinks||b.continuity.netLinks-a.continuity.netLinks||b.continuity.netSamples-a.continuity.netSamples:0)||(b.rating?.gain??0)-(a.rating?.gain??0)||a.order-b.order);
      }
      for(const entry of queue){
        if(record.trials>=(regional?72:100))break;record.trials++;
-       const candidate=sourceRanked||continuityRanked?entry:proposal(entry);if(!candidate)continue;
-       const {c,mounted,pins,adds,rating,continuity}=candidate;
+       const candidate=sourceRanked||continuityRanked||curveRanked?entry:proposal(entry);if(!candidate)continue;
+       const {c,mounted,pins,adds,rating,continuity,curve}=candidate;
        if(!Mount.screenCladding(layout,adds).ok)continue;
        const next=parts.concat(adds),v=C.validateAssembly(next);if(!v.ok||!pins.every(p=>v.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length===2))continue;
        if(regional){const keys=new Set(v.mates.map(mateKey));if(valid.mates.some(m=>!keys.has(mateKey(m)))||mounted.some(m=>m.o.pair.some((root,k)=>{const j=v.mates.filter(x=>x.shaft===m.pins[k].id&&x.type==='pin-joint');return j.length!==2||!j.some(x=>x.host+':'+x.port===root.host.id)||!j.some(x=>x.host+':'+x.port===m.placed.id+':'+root.port.index);})))continue;}
@@ -111,10 +113,11 @@
          target=c.targets.find(t=>{const a=after.regions.find(v=>regionKey(v)===regionKey(t));return a&&a.coveredSamples>t.coveredSamples&&a.coveredSamples*(t.targetSamples+t.protrudingSamples)>t.coveredSamples*(a.targetSamples+a.protrudingSamples);});
          if(!target||protectBody&&!protectBody({...layout,placements:parts,[field]:record},trial))continue;
        }
-       accepted={next,v,after,adds,mounted,target,rating,continuity};break;
+       accepted={next,v,after,adds,mounted,target,rating,continuity,curve};break;
      }
      if(!accepted)break;
-     const {next,v,after,adds,mounted,target,rating,continuity}=accepted;
+     const {next,v,after,adds,mounted,target,rating,continuity,curve}=accepted;
+     if(curveSearch&&curve)curveSearch.selected.push({group:i,netClad:curve.netClad,netNear:curve.netNear,addedExcess:curve.addedExcess,physicalFitCertified:false});
      if(continuitySearch&&continuity)continuitySearch.selected.push({group:i,addedLinks:continuity.addedLinks,netCrossPanelLinks:continuity.netCrossPanelLinks,addedSamples:continuity.addedSamples,lostLinks:continuity.lostLinks,lostSamples:continuity.lostSamples,views:continuity.views.map(x=>({view:x.view,addedLinks:x.addedLinks,addedSamples:x.addedSamples,after:x.after})),physicalFitCertified:false});
      if(sourceSearch&&rating)sourceSearch.selected.push({group:i,guardedViews:rating.guardedViews,recoveredPixels:rating.recoveredPixels,addedExcessPixels:rating.addedExcessPixels,meanGain:Math.round(rating.gain*1000)/1000,views:rating.views,physicalFitCertified:false});
      if(regional){const a=after.regions.find(v=>regionKey(v)===regionKey(target));record.targets.push({region:target.region,plane:target.plane,before:target.overlapPercent,after:a.overlapPercent,coveredGain:a.coveredSamples-target.coveredSamples,panelIds:mounted.map(m=>m.placed.id)});}
