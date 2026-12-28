@@ -1,0 +1,30 @@
+name: Source mapped 2x16 wide fascia bridge plate
+on:
+  push:
+    branches: [research/v284-wide-fascia-plate]
+permissions:
+  contents: read
+jobs:
+  plate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-cad-studded.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-cad-studded.json --output "$RUNNER_TEMP/source"
+          node scripts/verify-cad-studded-parts.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/registry.json"
+          node scripts/verify-wide-plate-sockets.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/registry.json" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: wide-fascia-plate-source
+          path: |
+            ${{ runner.temp }}/evidence/*
+          if-no-files-found: warn

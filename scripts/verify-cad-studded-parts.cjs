@@ -5,7 +5,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),z=require('node:zlib'),path=require('node:path'),crypto=require('node:crypto'),L=require('../ldraw-preview'),C=require('../connections'),{sourcePorts,boreClear}=require('./verify-cad-body-parts.cjs');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex'),I=[1,0,0,0,1,0,0,0,1],flat=[1,0,0,0,-1,0,0,0,-1],pin=[0,1,0,0,0,1,1,0,0],
  mul=(m,p)=>[0,1,2].map(i=>m.slice(i*3,i*3+3).reduce((s,v,j)=>s+v*p[j],0)),add=(a,b)=>a.map((v,i)=>v+b[i]),compose=(a,b)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>[0,1,2].reduce((s,k)=>s+a[3*i+k]*b[3*k+j],0))),near=(a,b)=>a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<1e-5),vecsort=(a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2];
-const plates={'3023':{length:2,width:1,modelId:'3023b'},'3021':{length:3,width:2},'3020':{length:4,width:2},'3666':{length:6,width:1},'3034':{length:8,width:2},'3832':{length:10,width:2},'2445':{length:12,width:2},'4477':{length:10,width:1},'11212':{length:3,width:3},'78329':{length:5,width:1}};
+const plates={'3023':{length:2,width:1,modelId:'3023b'},'3021':{length:3,width:2},'3020':{length:4,width:2},'3666':{length:6,width:1},'3034':{length:8,width:2},'3832':{length:10,width:2},'2445':{length:12,width:2},'4282':{length:16,width:2},'4477':{length:10,width:1},'11212':{length:3,width:3},'78329':{length:5,width:1}};
 function primitives(b,names){
  const out=[];
  function walk(file,m,t,depth=0){assert(depth<40);
