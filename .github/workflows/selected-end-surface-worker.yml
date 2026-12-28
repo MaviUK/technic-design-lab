@@ -1,0 +1,49 @@
+name: Selected connected end-facing cladding browser worker and exact instruction evidence
+on:
+  push:
+    branches: [research/v288-selected-end-face-worker]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  refine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+      - name: Exact previously reviewed source candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${{ matrix.profile }}" in
+            hatchback) artifact=18075010311; digest=b166734b2caec049988c6951343d362db579bd651215a2c6f8acdc2e34f62289; filename=candidate.json ;;
+            pickup) artifact=18073966872; digest=3bb1c3041b1d28825f8bc34d2d35b1c26ec3313533f4eece58997ad055e0256d; filename=candidate.json ;;
+            van) artifact=18074456732; digest=b773647c2c8ebed73500377f26dc808173a568ebc957beba3a56b2d4031a3b0e; filename=candidate.json ;;
+          esac
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/prior.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/prior.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/prior.zip" "$RUNNER_TEMP/prior.json" "$filename" <<'PY'
+          import sys,zipfile
+          from pathlib import PurePosixPath
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              items=[i for i in z.infolist() if PurePosixPath(i.filename).name==sys.argv[3]]
+              assert len(items)==1 and items[0].file_size<70000000
+              with open(sys.argv[2],'wb') as out: out.write(z.read(items[0]))
+          PY
+      - run: node scripts/selected-end-surface-worker.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/deeper.json" "${{ matrix.profile }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: selected-end-surface-worker-${{ matrix.profile }}
+          path: ${{ runner.temp }}/deeper.json
+          if-no-files-found: warn
