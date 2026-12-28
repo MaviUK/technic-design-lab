@@ -1,0 +1,27 @@
+name: Pinned studded source calibration
+on:
+  push:
+    branches:
+      - 'research/v277-studded-source'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Fetch and check exact pinned official archive
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-cad-studded.json)" "$RUNNER_TEMP/complete.zip" | sha256sum -c -
+      - name: Derive and verify source mapping from the pinned archive
+        run: |
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-cad-studded.json --output "$RUNNER_TEMP/studded-source"
+          mkdir -p "$RUNNER_TEMP/studded-evidence"
+          node scripts/verify-cad-studded-parts.cjs "$RUNNER_TEMP/studded-source" "$RUNNER_TEMP/studded-evidence/registry.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pinned-studded-native-registry
+          path: ${{ runner.temp }}/studded-evidence/registry.json
