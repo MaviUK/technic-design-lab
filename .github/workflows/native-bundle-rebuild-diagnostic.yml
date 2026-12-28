@@ -23,3 +23,4 @@ jobs:
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-cad-source.json --output "$RUNNER_TEMP/source"
           node scripts/build-browser-native-assets.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/rebuilt"
           node scripts/check-native-bundle-rebuild.cjs cad-native-bundles "$RUNNER_TEMP/rebuilt"
+          diff -r cad-native-bundles/manifest.json "$RUNNER_TEMP/rebuilt/manifest.json"

@@ -12,12 +12,17 @@ function build(input,out){
  const old=groups.flat(),expected=ids.filter(id=>!extension.has(id)&&!fascia.has(id));if(old.length!==expected.length||new Set(old).size!==old.length||expected.some(id=>!old.includes(id)))throw Error('Existing pinned native chunk membership differs.');
  const extra=ids.filter(id=>extension.has(id));for(let i=0;i<extra.length;i+=8)groups.push(extra.slice(i,i+8));
  const trim=ids.filter(id=>fascia.has(id));for(let i=0;i<trim.length;i+=8)groups.push(trim.slice(i,i+8));
+ // Preserve historical dependency property order solely as serialization metadata.
+ // Every DAT string is re-read from the independently hash-verified source.
+ const prior=new Map();for(const c of legacy.chunks){const bytes=fs.readFileSync(path.join(__dirname,'../cad-native-bundles',c.file));if(hash(bytes)!==c.sha256)throw Error('Committed native serialization bytes differ '+c.file);const models=JSON.parse(z.gunzipSync(bytes));for(const [id,bundle] of Object.entries(models))prior.set(id,{root:bundle.root,keys:Object.keys(bundle.files)});}
  const chunks=[];fs.mkdirSync(out,{recursive:true});
  for(const models of groups){
    const bundles=Object.fromEntries(models.map(id=>{
      const file=path.join(input,id+'.json.gz'),bundle=fs.existsSync(file)?JSON.parse(z.gunzipSync(fs.readFileSync(file))):fallback[id];
      // Keep the original DAT headers, authors, license and complete dependencies.
-     return [id,{root:bundle.root,files:bundle.files}];
+     const previous=prior.get(id);let files=bundle.files;
+     if(previous){if(previous.root!==bundle.root||previous.keys.length!==Object.keys(files).length||previous.keys.some(k=>!Object.hasOwn(files,k)))throw Error('Pinned source dependency membership changed '+id);files=Object.fromEntries(previous.keys.map(k=>[k,bundle.files[k]]));}
+     return [id,{root:bundle.root,files}];
    })),raw=Buffer.from(JSON.stringify(bundles)),bytes=z.gzipSync(raw,{level:9}),name='source-'+String(chunks.length).padStart(2,'0')+'.json.gz';
    fs.writeFileSync(path.join(out,name),bytes);chunks.push({file:name,models,compressedBytes:bytes.length,sha256:hash(bytes)});
  }
