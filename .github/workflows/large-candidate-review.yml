@@ -82,6 +82,7 @@ jobs:
           sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
       - name: Exact local and independent large candidate review
         run: |
+          node scripts/cad-streamed-obj.test.cjs
           node car-candidate-access.test.cjs
           node cad-private-request.test.cjs
           node scripts/large-candidate-review.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence"

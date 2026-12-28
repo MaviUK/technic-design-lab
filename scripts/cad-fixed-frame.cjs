@@ -46,17 +46,50 @@ function parseObj(raw,ground=0){
  if(!triangles.length)throw Error('Empty OBJ mesh.');
  return {vertices,triangles:Uint32Array.from(triangles)};
 }
-const {project}=require('../cad-fixed-projection');
+// A large verified OBJ is processed once per fixed-camera set. Preserve
+// every face and world coordinate, but cap bytes, vertices, triangles and
+// per-projection batch size. No candidate-driven reframing or decimation.
+const largeMeshPolicy=Object.freeze({maxBytes:500e6,maxVertices:8e6,maxTriangles:8e6,readBytes:1024*1024,batchIndices:30000,vertexBlock:16384,maxLine:16384});
+function hashFileBounded(file,maxBytes){
+ const fd=fs.openSync(file,'r'),h=crypto.createHash('sha256'),buf=Buffer.allocUnsafe(1024*1024);let total=0;
+ try{for(let n;(n=fs.readSync(fd,buf,0,buf.length,null));){total+=n;if(total>maxBytes)throw Error('Mesh exceeds bounded feedback input.');h.update(buf.subarray(0,n));}}finally{fs.closeSync(fd);}return h.digest('hex');
+}
+function streamObjRasters(file,expectedHash,ground,frames,policy=largeMeshPolicy){
+ if(!Number.isFinite(ground)||Math.abs(ground)>100||!Array.isArray(frames)||!frames.length||frames.length>9||!/^[a-f0-9]{64}$/.test(expectedHash))throw Error('Invalid fixed streamed mesh input.');
+ for(const k of Object.keys(largeMeshPolicy))if(!Number.isInteger(policy[k])||policy[k]<1||policy[k]>largeMeshPolicy[k])throw Error('Invalid streamed mesh budget.');
+ if(policy.batchIndices<6)throw Error('Invalid triangle batch budget.');
+ const blockSize=policy.vertexBlock,blocks=[],rasters=frames.map(()=>({mask:new Uint8Array(W*H),clipped:false})),h=crypto.createHash('sha256'),decoder=new (require('node:string_decoder').StringDecoder)('utf8'),buf=Buffer.allocUnsafe(policy.readBytes);
+ let vertexCount=0,triangleCount=0,bytes=0,group=false,carry='',vertices=[],triangles=[],indices=new Map();
+ function vertex(i){const b=blocks[Math.floor(i/blockSize)],j=(i%blockSize)*3;return [b[j],b[j+1],b[j+2]];}
+ function local(i){let k=indices.get(i);if(k===undefined){k=vertices.length;indices.set(i,k);vertices.push(vertex(i));}return k;}
+ function flush(){if(!triangles.length)return;const mesh={vertices,triangles:Uint32Array.from(triangles)};for(const [i,f] of frames.entries()){const p=projectRaw(mesh,f),a=rasters[i];for(let j=0;j<a.mask.length;j++)a.mask[j]|=p.mask[j];a.clipped||=p.clipped;}vertices=[];triangles=[];indices=new Map();}
+ function line(raw){if(raw.length>policy.maxLine)throw Error('OBJ line exceeds bounded input.');const t=raw.trim().split(/\s+/);
+  if(t[0]==='v'){
+   if(t.length!==4)throw Error('Invalid OBJ vertex.');const a=t.slice(1).map(Number);if(!a.every(v=>Number.isFinite(v)&&Math.abs(v)<300000))throw Error('Invalid OBJ vertex.');
+   if(vertexCount>=policy.maxVertices)throw Error('Mesh exceeds vertex budget.');if(vertexCount%blockSize===0)blocks.push(new Float64Array(blockSize*3));const b=blocks.at(-1),j=(vertexCount%blockSize)*3;b[j]=a[0]/20;b[j+1]=a[2]/20-ground;b[j+2]=-a[1]/20;vertexCount++;
+  }else if(t[0]==='g'){if(t.length!==2||!/^Piece\d+$/.test(t[1]))throw Error('Invalid OBJ group.');group=true;}
+  else if(t[0]==='f'){
+   if(!group||t.length<4||t.length>5)throw Error('Invalid OBJ face.');const ids=t.slice(1).map(a=>Number(a.split('/')[0])-1);if(ids.some(i=>!Number.isSafeInteger(i)||i<0||i>=vertexCount))throw Error('Invalid OBJ vertex index.');
+   for(let i=1;i<ids.length-1;i++){if(++triangleCount>policy.maxTriangles)throw Error('Mesh exceeds triangle budget.');triangles.push(local(ids[0]),local(ids[i]),local(ids[i+1]));if(triangles.length>=policy.batchIndices)flush();}
+  }
+ }
+ const fd=fs.openSync(file,'r');try{for(let n;(n=fs.readSync(fd,buf,0,buf.length,null));){bytes+=n;if(bytes>policy.maxBytes)throw Error('Mesh exceeds bounded feedback input.');const chunk=buf.subarray(0,n);h.update(chunk);const text=carry+decoder.write(chunk);let first=0,end;while((end=text.indexOf('\n',first))>=0){line(text.slice(first,end));first=end+1;}carry=text.slice(first);if(carry.length>policy.maxLine)throw Error('OBJ line exceeds bounded input.');}carry+=decoder.end();if(carry)line(carry);}finally{fs.closeSync(fd);}
+ if(h.digest('hex')!==expectedHash)throw Error('CAD evidence changed during streamed projection.');if(!triangleCount)throw Error('Empty OBJ mesh.');flush();return rasters;
+}
+const {project:projectRaw}=require('../cad-fixed-projection');
+function projectAll(mesh,frames){return mesh.streamedSource?streamObjRasters(mesh.streamedSource.file,mesh.objHash,mesh.streamedSource.ground,frames):frames.map(f=>projectRaw(mesh,f));}
+function project(mesh,f,...args){if(mesh?.streamedSource){if(args.length)throw Error('Streamed external mesh supports fixed coverage only.');return projectAll(mesh,[f])[0];}return projectRaw(mesh,f,...args);}
 function loadVerified(design,folder){
- const objFile=path.join(folder,'model.obj');if(fs.statSync(objFile).size>150e6)throw Error('Mesh exceeds bounded feedback input.');
- const report=JSON.parse(fs.readFileSync(path.join(folder,'report.json'),'utf8')),ldr=fs.readFileSync(path.join(folder,'model.ldr')),obj=fs.readFileSync(objFile);
+ if(!Array.isArray(design.placements)||!design.placements.length||design.placements.length>C.MAX)throw Error('Invalid verified assembly capacity.');
+ const objFile=path.join(folder,'model.obj'),large=design.placements.length>500,maxBytes=large?largeMeshPolicy.maxBytes:150e6;if(fs.statSync(objFile).size>maxBytes)throw Error('Mesh exceeds bounded feedback input.');
+ const report=JSON.parse(fs.readFileSync(path.join(folder,'report.json'),'utf8')),ldr=fs.readFileSync(path.join(folder,'model.ldr')),obj=large?null:fs.readFileSync(objFile),objHash=large?hashFileBounded(objFile,maxBytes):hash(obj),ground=design.ground??0;
  const exact=B.exportModel(design.placements,{steps:design.cadStepGroups}).ldr;
- if(report.status!=='external-cad-evidence-verified'||!report.csvComparison?.matches||report.partCount!==design.placements.length||report.artifactEvidence?.geometry?.matchedPieces!==design.placements.length||report.artifactEvidence?.images?.length<9||ldr.toString()!==exact||report.artifactHashes?.obj!==hash(obj)||report.artifactHashes?.ldr!==hash(ldr))throw Error('CAD evidence does not match this exact verified assembly.');
- return {...parseObj(obj.toString('utf8'),design.ground??0),basis:'leocad-worker-verified',modelHash:hash(ldr),objHash:hash(obj)};
+ if(!Number.isFinite(ground)||Math.abs(ground)>100||report.status!=='external-cad-evidence-verified'||!report.csvComparison?.matches||report.partCount!==design.placements.length||report.artifactEvidence?.geometry?.matchedPieces!==design.placements.length||report.artifactEvidence?.images?.length<9||ldr.toString()!==exact||report.artifactHashes?.obj!==objHash||report.artifactHashes?.ldr!==hash(ldr))throw Error('CAD evidence does not match this exact verified assembly.');
+ return {...(large?{streamedSource:Object.freeze({file:objFile,ground})}:parseObj(obj.toString('utf8'),ground)),basis:'leocad-worker-verified',modelHash:hash(ldr),objHash};
 }
 function evaluate(p,design,mesh,features=null){
  if(design.frontEnd!==p.frontEnd||!Number.isFinite(design.ground??0))throw Error('Candidate reference orientation or ground changed.');
- const prepared=unpack(p),advisor=F.prepare(prepared),solids=N.geometry({placements:design.placements,ground:design.ground??0}),nominal=prepared.frames.map(f=>N.raster(solids,f,true)),actual=prepared.frames.map(f=>project(mesh,f));
+ const prepared=unpack(p),advisor=F.prepare(prepared),solids=N.geometry({placements:design.placements,ground:design.ground??0}),nominal=prepared.frames.map(f=>N.raster(solids,f,true)),actual=projectAll(mesh,prepared.frames);
  const a=advisor.assessRasters(actual),n=advisor.assessRasters(nominal);
  const coverage=actual.map((r,i)=>({id:p.views[i].id,actualVsNominal:N.compare(r.mask,nominal[i].mask).metrics.iouPercent,reference:prepared.registered[i]&&!r.clipped?N.compare(prepared.registered[i].mask,r.mask,prepared.frames[i].rect).metrics:null}));
  return {id:design.id,parts:design.placements.length,referenceHash:hash(JSON.stringify(p)),designHash:hash(JSON.stringify(design)),geometryBasis:mesh.basis||'unverified-mesh',objHash:mesh.objHash||null,actual:a.summary,nominal:n.summary,diagnostics:coverage,...(features?{features:{actual:features.assess(actual),nominal:features.assess(nominal)}}:{}),physicalFitCertified:false};
@@ -68,7 +101,7 @@ function proxyGuide(p,design,mesh,features=null,focusOverride=null){
  const prepared=unpack(p),advisor=F.prepare(prepared),ground=design.ground??0;
  if(design.frontEnd!==p.frontEnd||!Number.isFinite(ground))throw Error('Invalid parent orientation.');
  const raster=placements=>{const solids=N.geometry({placements,ground});return prepared.frames.map(f=>N.raster(solids,f,true));};
- const actual=prepared.frames.map(f=>project(mesh,f)),parentNominal=raster(design.placements),summary=advisor.assessRasters(actual).summary;
+ const actual=projectAll(mesh,prepared.frames),parentNominal=raster(design.placements),summary=advisor.assessRasters(actual).summary;
  if(!summary.valid)throw Error('Parent CAD silhouettes cannot guide repair.');
  if(focusOverride!==null&&!Array.isArray(focusOverride))throw Error('Invalid fixed panel-search focus.');
  const guidance=summary.regions.map(r=>r.target?Math.min(2,(r.missing+r.excess)/r.target):0),featureSummary=features?features.assess(actual):null,focus=featureSummary?(focusOverride??Features.focus(featureSummary)):[],focusIds=focus.map(q=>q.id);
@@ -145,4 +178,4 @@ function choose(p,designs,results){
  const preferred=candidates.filter(c=>c.status==='external-cad-improved-checkpoint').sort((a,b)=>b.actual.weightedIoUPercent-a.actual.weightedIoUPercent||a.parts-b.parts||a.id.localeCompare(b.id))[0];
  return {schema:'technic-cad-feedback-v1',referenceHash:hash(JSON.stringify(p)),preferredId:preferred?.id??base.id,improved:!!preferred,candidates,physicalFitCertified:false,scope};
 }
-module.exports={pack,unpack,parseObj,project,loadVerified,evaluate,choose,proxyGuide,verifiedGuide,chooseRevision,chooseFeatureRevision,hash,scope};
+module.exports={pack,unpack,parseObj,project,projectAll,streamObjRasters,largeMeshPolicy,loadVerified,evaluate,choose,proxyGuide,verifiedGuide,chooseRevision,chooseFeatureRevision,hash,scope};
