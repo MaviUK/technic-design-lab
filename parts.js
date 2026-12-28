@@ -206,10 +206,6 @@
     // Full nominal seating is the default. Research-only partial seats are
     // separately flagged and never count as a normal valid assembly.
     {id:'26287',kind:'connector',name:'3L axle joiner with two blind cross sockets (research only)',ports:[-1,1].map(direction=>({center:[0,0,direction],axis:[0,0,1],type:'cross',depth:1,sourceBlindMouth:direction})),sourceBlindKeySeats:true,bodyBoxes:[{center:[0,0,0],half:[.45,.45,.5]}],geometryStatus:'research',source:'https://library.ldraw.org/parts/list?tableSearch=26287.dat',referenceRelease:'2026-11'},
-    // Original two independent, source-checked outer half-stud seats in
-    // the open 2L through-key sleeve. This does not imply load transfer,
-    // physical tolerance, or ordinary assembly/export acceptance.
-    {id:'6538a',kind:'connector',name:'2L open cross-key axle sleeve (research only)',ports:[-1,1].map(direction=>({center:[0,0,direction*.75],axis:[0,0,1],type:'cross',depth:.5,sourceThroughKeyMouth:direction})),sourceThroughKeySeats:true,geometryStatus:'research',source:'https://library.ldraw.org/parts/list?tableSearch=6538a.dat',referenceRelease:'2026-11'},
     // Official LDraw 41677 (Orion Pobursky, CC BY 4.0): two actual half-thick cross bores, 20 LDU pitch.
     {id:'41677',kind:'connector',name:'2L half-thick liftarm with two cross holes',ports:[0,1].map(i=>({center:[i,0,0],axis:[0,0,1],type:'cross',depth:.5})),thinArm:true,roundedThinEnds:true,geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch=41677.dat',referenceRelease:'2009-01'},
     // LDraw 6632 (Guy Vivan, CC BY 4.0): 3L thin liftarm, axle ends and round middle; 9 LDU rounded end radius.
