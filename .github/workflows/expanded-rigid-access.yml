@@ -1,0 +1,45 @@
+name: Expanded exact nominal hierarchy search without geometry changes
+on:
+  push:
+    branches: [research/v283-expanded-rigid-access]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: pickup
+            artifact: 18059987453
+            digest: cc77b428f9e6750492d91d56e536e69615f0f7784904afd1644a8b3b5d81aed6
+          - profile: van
+            artifact: 18060142357
+            digest: 548892a0658b3a3b7372b8761d72aedab1445e78c6c53b76e220104fa5b6e7a6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Restore exact reviewed unchanged baseline and residual
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ matrix.artifact }}
+          ARTIFACT_SHA: ${{ matrix.digest }}
+        run: |
+          curl --fail --location --retry 2 --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" -o "$RUNNER_TEMP/model.zip"
+          printf '%s  %s\n' "$ARTIFACT_SHA" "$RUNNER_TEMP/model.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/model.zip" -d "$RUNNER_TEMP/original"
+          find "$RUNNER_TEMP/original" -maxdepth 2 -type f
+      - run: node scripts/expanded-rigid-access-check.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: expanded-rigid-access-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: warn

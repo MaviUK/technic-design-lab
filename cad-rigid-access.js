@@ -10,7 +10,7 @@
  function create(hash){
  if(typeof hash!=='function')throw Error('A bound SHA-256 fingerprint provider is required.');
  const A=Assembly.create(hash);
-const schema='technic-cad-rigid-sequence-v1',policy=Object.freeze({maxClusterParts:24,maxClusterGroups:24,maxDepth:3,maxStates:24,maxInnerStates:8,maxClosuresPerState:36,maxChildren:6,maxEvaluatedClusters:180,chapterMaxParts:24});
+const schema='technic-cad-rigid-sequence-v1',policy=Object.freeze({maxClusterParts:24,maxClusterGroups:24,maxDepth:5,maxStates:120,maxInnerStates:32,maxClosuresPerState:96,maxChildren:12,maxEvaluatedClusters:1000,chapterMaxParts:24});
 const scope='Bounded hierarchical construction using the v1.30 nominal paired blocker model. Connected rigid groups may translate together in cardinal directions only; each must have a separately replayable internal assembly sequence and documented exposed seats. Preassembled rim/tyre fit and pin release remain conditional. No flexible motion, rotation, actual rigidity, hand/tool access, clutch, strength or physical buildability verified.';
 const directions=['+X','-X','+Y','-Y','+Z','-Z'],key=ids=>[...ids].sort().join('\0'),flip=a=>a.map(v=>-v||0),label=a=>(a.find(v=>v)>0?'+':'-')+'XYZ'[a.findIndex(v=>v)],same=(a,b)=>String(a)===String(b);
 function setup(raw){
