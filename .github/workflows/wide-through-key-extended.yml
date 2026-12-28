@@ -1,7 +1,7 @@
-name: Aligned native through-key bore source matrix and independent CAD
+name: Independent through-key shaft radial-section source test
 on:
   push:
-    branches: ['research/v283-wide-through-key-axis-corrected']
+    branches: ['research/v283-wide-through-key-radial-fit']
   workflow_dispatch:
 permissions:
   contents: read
@@ -67,6 +67,7 @@ jobs:
         run: |
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/leocad/library.zip" --manifest scripts/ldraw-wide-through-key-source.json --output "$RUNNER_TEMP/source"
           node scripts/cad-wide-through-key-shaft-study.cjs "$RUNNER_TEMP/source" "${{ matrix.track }}" "$RUNNER_TEMP/source-evidence"
+          node scripts/cad-through-key-radial-fit.cjs "$RUNNER_TEMP/source" "${{ matrix.track }}" "$RUNNER_TEMP/radial"
           node scripts/cad-wide-through-key-independent-cad.cjs "$RUNNER_TEMP/source" "${{ matrix.track }}" "$RUNNER_TEMP/evidence"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -77,4 +78,5 @@ jobs:
             ${{ runner.temp }}/evidence/*.json
             ${{ runner.temp }}/evidence/*.ldr
             ${{ runner.temp }}/source-evidence/report.json
+            ${{ runner.temp }}/radial/*.json
           if-no-files-found: warn
