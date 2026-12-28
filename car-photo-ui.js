@@ -56,7 +56,7 @@
  let accessWorker=null,accessCandidate=null,accessResult=null;
  const accessComplete='conditional-nominal-rigid-sequence-found';
  const instructionStart=q('car-instructions-start'),instructionClose=q('car-instructions-close'),instructionStatus=q('car-instructions-status'),instructionPanel=q('car-instructions-panel'),instructionChoice=q('car-instructions-choice'),instructionPrev=q('car-instructions-prev'),instructionNext=q('car-instructions-next'),instructionDetail=q('car-instructions-detail'),instructionGallery=q('car-instructions-gallery');
- const instructionSchema='technic-provisional-instruction-illustrations-v1';
+ const instructionSchema='technic-provisional-instruction-illustrations-v2';
  let instructionWorker=null,instructionSession=null,instructionBusy=false,instructionPending=null;
  function clearInstructions(message='A complete nominal access review and checked source geometry are required.'){
    instructionWorker?.terminate();instructionWorker=null;instructionSession=null;instructionBusy=false;instructionPending=null;
@@ -96,11 +96,21 @@
        if(data.type!=='operation')return fail(data.message||'Unexpected illustration response.');
        if(data.key!==instructionPending)return;
        const row=instructionSession?.operations.find(o=>o.key===instructionPending),known=new Map(c.design.placements.map(p=>[p.id,p]));
-       if(!row||!identity(r)||JSON.stringify(r.operation)!==JSON.stringify(row)||r.addedIds?.length!==row.addedCount||r.prefixIds?.length!==row.seatedCount||new Set(r.prefixIds).size!==r.prefixIds.length||new Set(r.addedIds).size!==r.addedIds.length||r.prefixIds.some(id=>!known.has(id))||r.addedIds.some(id=>!r.prefixIds.includes(id))||JSON.stringify(r.inventory)!==JSON.stringify(root.TechnicCadBridge.exportModel(r.addedIds.map(id=>known.get(id))).inventory)||r.views?.length!==3||r.views.some(v=>v.image?.width!==Nine.WIDTH*2||v.image?.height!==Nine.HEIGHT*2||v.image?.data?.length!==Nine.WIDTH*Nine.HEIGHT*16))throw Error('Provisional operation membership, inventory or illustration dimensions changed.');
+       if(!row||!identity(r)||JSON.stringify(r.operation)!==JSON.stringify(row)||r.addedIds?.length!==row.addedCount||r.prefixIds?.length!==row.seatedCount||new Set(r.prefixIds).size!==r.prefixIds.length||new Set(r.addedIds).size!==r.addedIds.length||r.prefixIds.some(id=>!known.has(id))||r.addedIds.some(id=>!r.prefixIds.includes(id))||JSON.stringify(r.inventory)!==JSON.stringify(root.TechnicCadBridge.exportModel(r.addedIds.map(id=>known.get(id))).inventory)||r.views?.length!==4||r.views.some(v=>v.image?.width!==Nine.WIDTH*2||v.image?.height!==Nine.HEIGHT*2||v.image?.data?.length!==Nine.WIDTH*Nine.HEIGHT*16))throw Error('Provisional operation membership, inventory or illustration dimensions changed.');
+       let steps=review.report.steps,operation;for(const id of row.key.split('.')){operation=steps?.[Number(id)-1];steps=operation?.internalSteps;}
+       if(!operation||JSON.stringify(operation.placementIds)!==JSON.stringify(r.addedIds)||operation.insertionDirectionLabel!==r.insertionDirectionLabel||operation.travelStuds!==r.travelStuds)throw Error('Replayed operation or direction changed.');
+       const relevant=(operation.finalBoundaryMates||[]).filter(m=>['pin-joint','stud-pin-joint','free-rotation','keyed','stud-clutch'].includes(m.type));
+       const seatProjection=s=>({shaft:s.shaft,host:s.host,type:s.type,...(s.type==='stud-clutch'?{stud:s.stud,socket:s.socket}:{port:s.port})});
+       if(!Array.isArray(r.attachmentSeats)||JSON.stringify(r.attachmentSeats.map(seatProjection))!==JSON.stringify(relevant.map(seatProjection)))throw Error('Attachment seat identity changed.');
+       const included=new Set(r.addedIds);
+       for(const s of r.attachmentSeats){const centre=s.type==='stud-clutch'?relevant.find(m=>m.stud===s.stud&&m.socket===s.socket)?.center:root.TechnicConnections.place(known.get(s.host)).ports.find(p=>p.index===s.port)?.center;
+         if(!centre||!r.prefixIds.includes(s.shaft)||!r.prefixIds.includes(s.host)||JSON.stringify(s.point)!==JSON.stringify(centre.map((v,i)=>i===1?v-(c.design.ground??0):v)))throw Error('Attachment centre changed.');included.add(s.shaft);included.add(s.host);}
+       if(JSON.stringify(r.attachmentPartIds)!==JSON.stringify(r.prefixIds.filter(id=>included.has(id))))throw Error('Attachment close-up membership changed.');
        instructionDetail.replaceChildren(el('p',row.label+' · '+row.addedCount+' added · '+row.seatedCount+' seated in '+row.scope+'.','note'),el('p','Modelled insertion: '+r.insertionDirectionLabel+' · '+r.travelStuds+' studs travel'+(row.conditional?' · '+row.conditional:'' )+'. Not a physically tested path.','note'));
        if(r.temporarySupportMayBeRequired)instructionDetail.append(el('p','Temporary support may be required by the nominal model.','note'));
        if(r.incompleteShaftSeats?.length)instructionDetail.append(el('p',r.incompleteShaftSeats.length+' shaft seat(s) remain incomplete at this operation.','note'));
        instructionDetail.append(el('p','Added native inventory: '+r.inventory.map(p=>p.modelId+' × '+p.quantity).join(' · ')+'. Amber is a highlight, not available part colour.','note'));
+       if(r.attachmentSeats.length)instructionDetail.append(el('p',r.attachmentSeats.length+' exact nominal attachment seat(s). The close-up isolates new parts and their direct mating partners; blue rings mark the nominal seat even if it is hidden by the rendered part. Arrow lengths are illustrative, not measured travel.','note'));
        instructionGallery.replaceChildren(...r.views.map(v=>{const tile=el('div',null,'car-nine-view-tile'),canvas=el('canvas');canvas.setAttribute('aria-label',v.label);paintPixels(canvas,v.image);tile.append(el('strong',v.label),canvas);return tile;}));
        instructionStatus.textContent='Provisional operation '+(instructionSession.operations.findIndex(o=>o.key===row.key)+1)+' of '+instructionSession.operations.length+'. Fitted views of seated geometry, not physical assembly verification.';
        instructionBusy=false;instructionPending=null;instructionControls();
