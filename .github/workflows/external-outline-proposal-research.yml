@@ -23,7 +23,7 @@ jobs:
         run: |
           node -e 'const r=require(process.argv[1]);if(r.overheadAvailable!==false||r.calibrated!==false||r.results.length!==3||r.results.some(x=>x.rawAutomatic.accepted||!x.reviewedMaskFallback.profile||!x.manualOutlineIsApproximate))throw Error("Real intake provenance changed");' "$RUNNER_TEMP/real/outline-intake-report.json"
       - run: node scripts/external-foreground-proposal-benchmark.cjs "$RUNNER_TEMP/real"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b488266f60a87002
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: reviewed-external-outline-mock-only
