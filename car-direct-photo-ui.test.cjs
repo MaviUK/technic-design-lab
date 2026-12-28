@@ -34,8 +34,8 @@ vm.runInNewContext(fs.readFileSync('car-photo-ui.js','utf8'),{window:root,docume
  const PEnv=process.env,fixture=require('./scripts/original-four-view-fixtures').create('hatchback'),prior=JSON.parse(fs.readFileSync(PEnv.DIRECT_REFINEMENT)),b=JSON.parse(fs.readFileSync(PEnv.DIRECT_BASELINE)),e=JSON.parse(fs.readFileSync(PEnv.DIRECT_EVIDENCE));
  Object.assign(images,{hatchSide:fixture.sidePixels,hatchFront:fixture.endPixels.front,hatchRear:fixture.endPixels.rear,hatchTop:fixture.topPixels});
  const upload=async(id,name)=>{const input=q(id);input.files=[{name,type:'image/png',size:200}];await input.onchange();};
- q('car-scale-mode').value='1:8';q('car-actual-length').value='4250';q('car-actual-width').value='1800';q('car-scale-bodywork-style').value='body-first';
  await upload('car-photo-file','hatchSide');await upload('car-front-file','hatchFront');q('car-end-role').value='front';q('car-end-role').onchange();await upload('car-top-file','hatchTop');await upload('car-opposite-file','hatchRear');
+ q('car-scale-mode').value='1:8';q('car-scale-mode').onchange();q('car-actual-length').value='4250';q('car-actual-length').onchange();q('car-actual-width').value='1800';q('car-actual-width').onchange();q('car-scale-bodywork-style').value='body-first';q('car-scale-bodywork-style').onchange();
  const start=q('car-large-body-start'),select=q('car-large-body-refined'),original=q('car-large-body-original'),istart=q('car-instructions-start'),home=q('car-instructions-home'),host=q('car-large-body-instructions-host'),shell=q('car-instructions-shell');assert(!start.disabled,q('car-photo-status').textContent+' / '+q('car-large-body-status').textContent);
  start.click();const w=workers.at(-1);assert.equal(w.url,'car-large-body-refinement-worker.js');assert.deepEqual(w.job.incumbent.placements,b.result.placements);
  // Strict worker identity test: wrong hash rejected; no UI selection changes.
