@@ -61,7 +61,7 @@
    const d=layout.dimensions,stations=layout.target.stations;
    if(!Array.isArray(stations)||stations.length!==d.lengthStuds+1||stations.some((s,i)=>s.x!==i||![s.top,s.bottom,s.planWidth].every(Number.isFinite)||s.top<s.bottom||s.planWidth<=0))throw Error('Invalid sampled bodywork target.');
    const axles=d.axlesStuds,r=layout.mount.staticArchReservations[0].radiusStuds,railHalf=(d.railWidthStuds-1)/2,railY=d.railYStuds;
-   const railParts=base.filter(p=>p.id.startsWith('wheelbase-rail-')),freeRail=new Set();
+   const railParts=base.filter(p=>(layout.mount.researchRailIds?layout.mount.researchRailIds.includes(p.id):p.id.startsWith('wheelbase-rail-'))),freeRail=new Set();
    const usedPorts=(v)=>new Set(v.mates.map(t=>t.host+':'+t.port));
    const railPorts=new Map(railParts.flatMap(p=>C.place(p).ports.map(t=>[t.center.join(','),t])));
    const used=usedPorts(validation);
@@ -226,7 +226,7 @@
    const raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'}),pin=(id,p)=>raw(id,'2780',p),planeSpecs=lengths.filter(n=>n>=3).flatMap(n=>[{n,z:half+n-1,drop:false,spineY:y+2},{n,z:half+n,drop:true,spineY:y+1}]).filter(p=>p.z+.5<=d.overallWidthStuds/2+EPS&&p.z+.5>=d.overallWidthStuds/2-1.5-EPS);
    for(let step=0;step<maxGroups&&r.trials<90;step++){
      const used=new Set(review.mates.map(t=>t.host+':'+t.port)),placed=parts.map(C.place),solid=placed.flatMap(p=>p.cells),free=new Set();
-     const hosts=placed.filter(p=>p.id.startsWith('wheelbase-rail-')).flatMap(p=>p.ports).filter(p=>p.type==='round'&&!used.has(p.id)&&Math.abs(p.axis[1])===1);
+     const hosts=placed.filter(p=>(layout.mount.researchRailIds?layout.mount.researchRailIds.includes(p.id):p.id.startsWith('wheelbase-rail-'))).flatMap(p=>p.ports).filter(p=>p.type==='round'&&!used.has(p.id)&&Math.abs(p.axis[1])===1);
      const map=new Set(hosts.map(p=>p.center.join(',')));for(let x=1;x<L;x++)if([-1,1].every(sign=>map.has([x,y,sign*half].join(','))))free.add(x);
      const fits=(p,visible)=>C.place(p).cells.every(c=>boxFits(layout,c.box,visible)&&reserveFits(layout,c.box)&&!solid.some(q=>C.cellOverlap(c,q)));
      const opts=[];

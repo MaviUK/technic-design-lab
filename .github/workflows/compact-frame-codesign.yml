@@ -1,7 +1,7 @@
-name: Compact utility four-reference independent CAD and instruction identity
+name: Exact registered compact utility larger-body graft with finite motion reserves
 on:
   push:
-    branches: ['research/v282-compact-utility-independent']
+    branches: ['research/v282-registered-graft']
   workflow_dispatch:
 permissions:
   contents: read

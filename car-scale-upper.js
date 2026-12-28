@@ -101,7 +101,7 @@
    function buildCandidate(band,c,tag){
      const n=c.n,centre=c.start+(n-1)/2,signs=[-1,1],half=railHalf-(c.offset?1:0),span=d.railWidthStuds-(c.offset?2:0),skinZ=[-(half-1),0,half-1],used=new Set(review.mates.map(m=>m.host+':'+m.port));
      let prevY=railY;
-     const rails=parts.filter(p=>p.id.startsWith('wheelbase-rail-')).flatMap(p=>C.place(p).ports).filter(p=>!used.has(p.id)&&p.type==='round'&&p.axis[1]!==0&&p.center[1]===railY);
+     const rails=parts.filter(p=>(layout.mount.researchRailIds?layout.mount.researchRailIds.includes(p.id):p.id.startsWith('wheelbase-rail-'))).flatMap(p=>C.place(p).ports).filter(p=>!used.has(p.id)&&p.type==='round'&&p.axis[1]!==0&&p.center[1]===railY);
      let prev=rails.filter(t=>t.center[2]===railHalf&&rails.some(u=>u.center[0]===t.center[0]&&u.center[2]===-railHalf)).map(t=>t.center[0]).sort((a,b)=>a-b);
      const added=[],struct=[],skin=[],joints=[];
      const placeLayer=(spec,y,sign,id)=>raw(id,spec.part,[spec.frame?centre:c.start,y+(spec.height-1)/2,sign*half],spec.frame?Z:Y,spec.along);
@@ -247,7 +247,7 @@
      // Avoid spending the search on many almost identical tall recipes.
      // Pre-screen free base anchors and no host overlap at the lowest row.
      const firstCells=parts.filter(p=>C.place(p).cells.length).flatMap(p=>C.place(p).cells);
-     const free=(()=>{const used=new Set(review.mates.map(m=>m.host+':'+m.port));return parts.filter(p=>p.id.startsWith('wheelbase-rail-')).flatMap(p=>C.place(p).ports).filter(t=>!used.has(t.id)&&t.center[1]===railY&&t.center[2]===railHalf).map(t=>t.center[0]);})();
+     const free=(()=>{const used=new Set(review.mates.map(m=>m.host+':'+m.port));return parts.filter(p=>(layout.mount.researchRailIds?layout.mount.researchRailIds.includes(p.id):p.id.startsWith('wheelbase-rail-'))).flatMap(p=>C.place(p).ports).filter(t=>!used.has(t.id)&&t.center[1]===railY&&t.center[2]===railHalf).map(t=>t.center[0]);})();
      const seenStarts=new Map(),sourceTypes=new Map(),sourceMode=largeContours&&sourceEvaluator&&typeof sourceEvaluator.rankAdditions==='function',bandTrialStart=trials,sourceRows=[];
      for(const c of options){
        if(trials>=(largeContours?900:180)||sourceMode&&trials-bandTrialStart>=150)break;
