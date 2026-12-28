@@ -309,6 +309,95 @@
    }
    return Object.freeze({score:l=>capture(l).summary,compare:(a,b,opts)=>compareData(capture(a),capture(b),opts),rankAdditions,scope:continuityScope});
  }
+ // Replace only unused, symmetric painted plate leaves. Every new occupied
+ // cell is a subset of the former plate, and all original stud contacts
+ // remain seated at their exact world positions. No holes in the established
+ // surface, shifted connections, novel occupied volume or detached parts.
+ const leafRepairScope='Paired-end fixed envelope, exact visible surface links, preserved original stud seats and unchanged nominal occupied cell subsets. Only mirrored exterior plate leaves without dependent parts may be resized; all original mates and the existing wheel reservation remain fixed. Nominal static geometry only; not physical fit or strength certification.';
+ function refineCurvedLeaves(l,plan,{maxGroups=2,maxTrials=96,protectBody=null,sourceEvaluator=null}={}){
+   if(l?.schema!=='technic-car-scale-layout-v1'||l.curvedLeafRepair)throw Error('Use the original completed scale layout for curved leaf repair.');
+   if(!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>2||!Number.isInteger(maxTrials)||maxTrials<0||maxTrials>128)throw Error('Invalid curved leaf repair budget.');
+   const record={schema:'technic-curved-leaf-repair-v1',status:'withheld',groups:[],examinedGroups:0,trials:0,physicalFitCertified:false,scope:leafRepairScope};
+   const unchanged=()=>({...l,curvedLeafRepair:record});
+   if(l.mount?.status!=='nominal-mounted'){record.reason='Mounted nominal wheels required.';return unchanged();}
+   const fixed=sectionEvaluator(l,plan),continuity=continuityEvaluator(l);
+   if(!fixed){record.reason='Corroborated paired-end surface evidence required.';return unchanged();}
+   let current=l,checked=new Set();
+   const stages=['exteriorSkin','sideRelaySkin','surfaceExtension','halfPinSkin','transitionSkin','quarterSkin','crossSectionSkin','archArcSkin'];
+   const specs=['3023','3021','3020','78329','11212','3666','3034','3832','2445','4477'];
+   const q=n=>Math.round(n*100000)/100000||0,boxKey=b=>b.min.concat(b.max).map(q).join(','),reflect=b=>({min:[b.min[0],b.min[1],-b.max[2]],max:[b.max[0],b.max[1],-b.min[2]]});
+   const same=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-7);
+   const mirrored=(a,b)=>a.cells.length===b.cells.length&&a.cells.every(c=>b.cells.some(d=>boxKey(reflect(c.box))===boxKey(d.box)));
+   const mateKey=m=>[m.type,m.shaft,m.host,m.port,m.stud].join('|');
+   function plateOptions(old,contacts){
+     const result=[],solid=new Set(old.cells.map(c=>boxKey(c.box))),seen=new Set(),rawOld=old.raw;
+     for(const part of specs){
+       const tpl=C.place({...rawOld,id:old.id,part,position:[0,0,0]});
+       if(tpl.def.kind!=='plate'||tpl.cells.length>=old.cells.length)continue;
+       for(const socket of tpl.sockets){
+         const pos=contacts[0].center.map((v,i)=>Math.round((v-socket.center[i])*10)/10||0),key=part+'|'+pos;
+         if(seen.has(key))continue;seen.add(key);
+         const raw={...rawOld,id:old.id,part,position:pos},p=C.place(raw);
+         if(!p.cells.every(c=>solid.has(boxKey(c.box)))||!contacts.every(m=>p.sockets.some(s=>same(s.center,m.center))))continue;
+         // Same full set of original, independently seated stud roots.
+         const sockets=contacts.map(m=>p.sockets.findIndex(s=>same(s.center,m.center))),xs=sockets.map(i=>Math.floor(i/p.def.width)),zs=sockets.map(i=>i%p.def.width);
+         if(Math.min(...xs)>2||p.def.length-1-Math.max(...xs)>2||Math.min(...zs)>2||p.def.width-1-Math.max(...zs)>2||p.def.length>=6&&(contacts.length<4||Math.max(...xs)-Math.min(...xs)<Math.max(2,p.def.length-5)))continue;
+         result.push({raw,placed:p});
+       }
+     }
+     return result;
+   }
+   for(let roundNo=0;roundNo<maxGroups&&record.trials<maxTrials;roundNo++){
+     const placed=current.placements.map(p=>({...C.place(p),raw:p})),byId=new Map(placed.map(p=>[p.id,p])),audit=C.validateAssembly(current.placements);
+     if(!audit.ok)throw Error('Curved leaf repair requires a valid nominal assembly.');
+     const oldShape=Shape.review(current),oldRegions=Shape.regionalReview(current).regions,skin=review(current),oldKeys=new Set(audit.mates.map(mateKey)),blockers=new Map();
+     // Attribute over-envelope samples only to the actually visible part.
+     for(const v of sectionGrids(current,plan)){
+       const r=draw(v,{...blank(v),owner:Array(v.target.length).fill(null)},placed,p=>bodyPaint(current,p));
+       for(let i=0;i<v.target.length;i++)if(Number.isFinite(v.target[i])&&r.depth[i]>v.target[i]+.5&&r.owner[i])blockers.set(r.owner[i],(blockers.get(r.owner[i])||0)+1);
+     }
+     const groups=[];
+     for(const stage of stages)for(const g of current[stage]?.groups||[]){
+       if(g.skinIds?.length!==2)continue;
+       const ids=g.skinIds.slice().sort(),key=ids.join('|');if(checked.has(key)||groups.some(x=>x.key===key))continue;
+       const parts=ids.map(id=>byId.get(id));if(!parts.every(p=>p&&p.def.kind==='plate'&&bodyPaint(current,p))||!mirrored(...parts))continue;
+       if(parts.some(p=>audit.mates.some(m=>m.shaft===p.id)))continue; // no dependent pieces
+       const contacts=ids.map(id=>audit.mates.filter(m=>m.host===id));if(contacts.some(rows=>rows.length<2||rows.some(m=>m.type!=='stud-clutch'||!Array.isArray(m.center))))continue;
+       const excess=ids.reduce((n,id)=>n+(blockers.get(id)||0),0);if(excess>0)groups.push({key,stage,ids,parts,contacts,excess});
+     }
+     groups.sort((a,b)=>b.excess-a.excess||a.key.localeCompare(b.key));
+     const winners=[];
+     for(const g of groups.slice(0,8)){
+       if(record.trials>=maxTrials)break;record.examinedGroups++;
+       const [a,b]=g.parts.map((p,i)=>plateOptions(p,g.contacts[i]));
+       for(const x of a)for(const y of b){
+         if(record.trials>=maxTrials)break;
+         if(x.raw.part!==y.raw.part||!mirrored(x.placed,y.placed))continue;
+         record.trials++;
+         const replacements=new Map([[x.raw.id,x.raw],[y.raw.id,y.raw]]),trial={...current,placements:current.placements.map(p=>replacements.get(p.id)||p)};
+         const curve=fixed.compare(current,trial,{exact:true});
+         if(!curve.eligible||curve.reducedExcess<=0)continue;
+         const links=continuity.compare(current,trial,{exact:true});if(!links.eligible)continue;
+         const sh=Shape.review(trial),newSkin=review(trial);
+         if(sh.side.intersectionOverUnionPercent<oldShape.side.intersectionOverUnionPercent||sh.top.intersectionOverUnionPercent<oldShape.top.intersectionOverUnionPercent||!Shape.preservesRegions(oldRegions,Shape.regionalReview(trial).regions)||newSkin.some((v,i)=>v.samples!==skin[i].samples||v.cladSamples<skin[i].cladSamples||v.nearSamples<skin[i].nearSamples))continue;
+         if(!Mount.screenCladding(current,[x.raw,y.raw]).ok)continue;
+         const v=C.validateAssembly(trial.placements),keys=new Set(v.mates.map(mateKey));
+         if(!v.ok||keys.size!==oldKeys.size||[...oldKeys].some(k=>!keys.has(k)))continue;
+         if(g.contacts.some(rows=>rows.some(m=>!v.mates.some(n=>mateKey(n)===mateKey(m)&&same(m.center,n.center)))))continue;
+         if(protectBody&&!protectBody(current,trial))continue;
+         if(sourceEvaluator){try{if(!sourceEvaluator.compare(current,trial).eligible)continue;}catch(e){continue;}}
+         winners.push({trial,v,g,curve,links,sh,newPart:x.raw.part,cellsRemoved:g.parts.reduce((n,p)=>n+p.cells.length,0)-x.placed.cells.length-y.placed.cells.length});
+       }
+     }
+     winners.sort((a,b)=>b.curve.reducedExcess-a.curve.reducedExcess||b.curve.netClad-a.curve.netClad||b.links.netLinks-a.links.netLinks||b.sh.meanOverlapPercent-a.sh.meanOverlapPercent||b.cellsRemoved-a.cellsRemoved||a.g.key.localeCompare(b.g.key));
+     const best=winners[0];if(!best)break;checked.add(best.g.key);
+     record.groups.push({stage:best.g.stage,partIds:best.g.ids,before:best.g.parts.map(p=>p.raw.part),after:best.newPart,removedCells:best.cellsRemoved,reducedExcess:best.curve.reducedExcess,netClad:best.curve.netClad,netLinks:best.links.netLinks,sourceStuds:best.g.contacts.map(rows=>rows.map(m=>m.stud))});
+     current={...best.trial,placements:M.validate(best.trial.placements),validation:best.v,bom:M.bom(best.trial.placements)};
+   }
+   if(!record.groups.length){record.reason='No smaller mirrored leaf plate preserved every original mate and fixed surface target.';return unchanged();}
+   record.status='nominal-selected';record.before=fixed.score(l);record.after=fixed.score(current);
+   return {...current,curvedLeafRepair:record};
+ }
  function refine(l,cues,{maxParts=M.MAX,maxGroups=12,relayOnly=false,overlayOnly=false,halfPinOnly=false,flankOnly=false,shapedOnly=false,archSupportOnly=false,roofOnly=false,deckOnly=false,taperOnly=false,supportOnly=false,quarterOnly=false,transitionOnly=false,crossSectionOnly=false,archArcOnly=false,endProfiles=null,curveEvaluator=null,continuityGuard=null,windowReview=null,roofReview=null}={}){
    if(archArcOnly)quarterOnly=true;
    const late=relayOnly||overlayOnly||halfPinOnly||flankOnly||shapedOnly||archSupportOnly||roofOnly||deckOnly||taperOnly||quarterOnly||transitionOnly||crossSectionOnly,field=archArcOnly?'archArcSkin':crossSectionOnly?'crossSectionSkin':transitionOnly?'transitionSkin':quarterOnly?'quarterSkin':supportOnly?'supportedContours':taperOnly?'taperedContours':deckOnly?'widerDecks':roofOnly?'widerRoof':archSupportOnly?'supportedArches':shapedOnly?'shapedSkin':flankOnly?'flankSkin':halfPinOnly?'halfPinSkin':overlayOnly?'surfaceExtension':relayOnly?'sideRelaySkin':'exteriorSkin';
@@ -965,6 +1054,6 @@
    if(r.addedParts){r.status='nominal-exterior-skin';out.placements=M.validate(parts);out.validation=v;out.bom=M.bom(parts);}else r.reason='No additional supported skin group improved the sampled outer body target within the part budget.';
    return out;
  }
- return Object.freeze({review,reviewArchArcs,compareArchArcs,refineArchArcs:(l,cues,options={})=>refine(l,cues,{maxGroups:1,...options,archArcOnly:true}),sectionPlan,reviewCrossSections,sectionPass,sectionEvaluator,refineCrossSections:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,crossSectionOnly:true}),continuityEvaluator,continuityRaster,reviewRoof,reviewDecks,reviewContours,reviewQuarters,reviewTransitions,refine,refineTransitions:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,transitionOnly:true}),refineQuarters:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,quarterOnly:true}),refineSupportedContours:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,taperOnly:true,supportOnly:true}),refineTapered:(l,cues,options={})=>refine(l,cues,{maxGroups:3,...options,taperOnly:true}),refineWiderDecks:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,deckOnly:true}),refineWiderRoof:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,roofOnly:true}),refineArchSupports:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,archSupportOnly:true}),refineShaped:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,shapedOnly:true}),refineRelays:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,relayOnly:true}),refineExtensions:(l,cues,options={})=>refine(l,cues,{maxGroups:12,...options,overlayOnly:true}),refineHalfPins:(l,cues,options={})=>refine(l,cues,{maxGroups:8,...options,halfPinOnly:true}),refineFlanks:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,flankOnly:true}),isBodyPaint:bodyPaint});
+ return Object.freeze({review,reviewArchArcs,compareArchArcs,refineArchArcs:(l,cues,options={})=>refine(l,cues,{maxGroups:1,...options,archArcOnly:true}),sectionPlan,reviewCrossSections,sectionPass,sectionEvaluator,refineCurvedLeaves,refineCrossSections:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,crossSectionOnly:true}),continuityEvaluator,continuityRaster,reviewRoof,reviewDecks,reviewContours,reviewQuarters,reviewTransitions,refine,refineTransitions:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,transitionOnly:true}),refineQuarters:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,quarterOnly:true}),refineSupportedContours:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,taperOnly:true,supportOnly:true}),refineTapered:(l,cues,options={})=>refine(l,cues,{maxGroups:3,...options,taperOnly:true}),refineWiderDecks:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,deckOnly:true}),refineWiderRoof:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,roofOnly:true}),refineArchSupports:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,archSupportOnly:true}),refineShaped:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,shapedOnly:true}),refineRelays:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,relayOnly:true}),refineExtensions:(l,cues,options={})=>refine(l,cues,{maxGroups:12,...options,overlayOnly:true}),refineHalfPins:(l,cues,options={})=>refine(l,cues,{maxGroups:8,...options,halfPinOnly:true}),refineFlanks:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,flankOnly:true}),isBodyPaint:bodyPaint});
 });
 
