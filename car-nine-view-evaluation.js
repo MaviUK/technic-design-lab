@@ -237,7 +237,19 @@
    const comparable=hard.filter(v=>v.overlapPixels!==null).length,missing=hard.filter(v=>v.overlapPixels===null).length;
    let foreground;
    if(before.foreground||after.foreground){if(!before.foreground||!after.foreground)reasons.push('Exact uploaded foreground evidence became unavailable or changed.');else{foreground=compareSourceScores(before.foreground,after.foreground);if(!foreground.eligible)reasons.push(...foreground.reasons.map(x=>'Preserved foreground: '+x));}}
-   return {status:comparable?'compared':'withheld',eligible:reasons.length===0,guardedViews:comparable,unscoreableStraightOnViews:missing,views,reasons,physicalFitCertified:false,scope:before.scope,...(foreground?{foreground}: {})};
+   // A roll-corrected side constraint is derived from the SAME uploaded
+   // photo, so preserve its independently scored original-camera evidence
+   // separately. Do not increase the independent view count.
+   let originalCamera;
+   if(before.originalCamera||after.originalCamera){
+     const a=before.originalCamera,b=after.originalCamera,
+       valid=x=>x?.id==='left-original-camera'&&x.basis==='original-side-foreground-in-original-camera'&&x.advisory===false&&/^[0-9a-f]{64}$/.test(x.cameraIdentity||'')&&Number.isSafeInteger(x.referencePixels)&&x.referencePixels>0&&Number.isSafeInteger(x.modelPixels)&&x.modelPixels>=0&&Number.isSafeInteger(x.overlapPixels)&&x.overlapPixels>=0&&x.overlapPixels<=Math.min(x.referencePixels,x.modelPixels),
+       same=valid(a)&&valid(b)&&a.cameraIdentity===b.cameraIdentity&&a.referencePixels===b.referencePixels,
+       eligible=!!same&&b.overlapPixels*(a.referencePixels+a.modelPixels-a.overlapPixels)>=a.overlapPixels*(b.referencePixels+b.modelPixels-b.overlapPixels);
+     originalCamera={eligible,before:a??null,after:b??null,physicalFitCertified:false};
+     if(!eligible)reasons.push('Preserved original side-camera evidence regressed, clipped or changed registration.');
+   }
+   return {status:comparable?'compared':'withheld',eligible:reasons.length===0,guardedViews:comparable,unscoreableStraightOnViews:missing,views,reasons,physicalFitCertified:false,scope:before.scope,...(foreground?{foreground}: {}),...(originalCamera?{originalCamera}: {})};
  }
  return Object.freeze({evaluate,prepare,references,contour,registration,register,camera,frame,geometry,raster,compare,poses,WIDTH,HEIGHT,sourceEvaluator,compareSourceScores});
 });

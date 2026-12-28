@@ -1,0 +1,47 @@
+name: Original-camera raw mask replay and exact checked source geometry
+on:
+  push:
+    branches: [research/v323-original-camera-guard]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  original-camera:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node car-exact-source-evaluator.test.cjs
+      - run: node scripts/roll-original-camera-guard.cjs
+      - run: node scripts/coloured-feature-benchmark.cjs hatchback "$RUNNER_TEMP/original"
+      - name: Resolve the exact previously checked hybrid and wide candidate archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/18079609405/zip" > "$RUNNER_TEMP/wide.zip"
+          printf '%s  %s\n' ce912c9ddb74d93751b59b9425d03c0a76316087cb07723ed8556ceb4e1b33e0 "$RUNNER_TEMP/wide.zip" | sha256sum -c -
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/18086649191/zip" > "$RUNNER_TEMP/final.zip"
+          printf '%s  %s\n' 9a90a17c4bc21cfacbcbac2f55b2251dbdf7a4ef974ecafd4402b1567e409d3f "$RUNNER_TEMP/final.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP" <<'PYCODE'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          d=Path(sys.argv[1])
+          for name,member,output in [('wide','candidate.json','prior.json'),('final','large-study.json','final.json')]:
+              with zipfile.ZipFile(d/(name+'.zip')) as z:
+                  a=[i for i in z.infolist() if PurePosixPath(i.filename).name==member]
+                  assert len(a)==1 and a[0].file_size<70000000
+                  (d/output).write_bytes(z.read(a[0]))
+          PYCODE
+          node -e 'const a=require(process.argv[1]).candidate,b=require(process.argv[2]).candidate; if(a.placements.length!==701||b.placements.length!==729)throw Error("Exact source-study counts differ");' "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/final.json"
+      - run: node scripts/roll-original-camera-guard.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/final.json" "$RUNNER_TEMP/original-camera.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b488266f60a87002
+        with:
+          name: original-camera-roll-guard
+          path: ${{ runner.temp }}/original-camera.json
+          if-no-files-found: error
