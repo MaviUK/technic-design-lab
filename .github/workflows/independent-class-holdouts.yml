@@ -1,4 +1,4 @@
-name: Independent original coupe and SUV holdouts: actual photo intake, nominal recovery and CAD
+name: Independent coupe and SUV holdouts with actual photo intake, nominal recovery and CAD
 on:
   push:
     branches: [research/v300-independent-class-holdouts]
