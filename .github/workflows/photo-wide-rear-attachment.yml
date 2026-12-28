@@ -1,7 +1,7 @@
 name: Photo-derived rear drive attachment feasibility
 on:
   push:
-    branches: [research/v284-photo-wide-front-stop-proof]
+    branches: [research/v284-photo-wide-front-stop-native]
 permissions:
   contents: read
 jobs:
