@@ -1,7 +1,7 @@
-name: Recessed body frame and direct half-pin fascia access recovery
+name: Wide exact source studded fascia course with local assembly recovery
 on:
   push:
-    branches: [research/v284-end-frame-setback]
+    branches: [research/v284-wide-fascia-course]
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         profile: [pickup, van]
-        setback: [2, 3]
+        setback: [0, 2]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -34,7 +34,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: setback-fascia-${{ matrix.profile }}-${{ matrix.setback }}
+          name: wide-course-fascia-${{ matrix.profile }}-${{ matrix.setback }}
           path: |
             ${{ runner.temp }}/control/model.json
             ${{ runner.temp }}/candidate/model.json

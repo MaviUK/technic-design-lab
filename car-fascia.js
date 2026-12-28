@@ -580,6 +580,44 @@
    }
    // Direct source-mapped half-pin adapters on existing longitudinal
    // round bores. Independent pin seat and every tile socket are checked.
+
+   // Research-only wide, independently rooted end course. The plate is
+   // a neutral carrier; only actual seated visible tiles get feature credit.
+   function wideStuddedFasciaOptions(t,sc,tag){
+     if(t.role!=='grille'&&!t.lightBar)return [];
+     const sign=t.sign,normal=mul(X,sign),along=mul(Z,sign),opts=[],seen=new Set(),bounds={lo:Math.min(...t.boxes.map(b=>b.z0)),hi:Math.max(...t.boxes.map(b=>b.z1)),y0:Math.min(...t.boxes.map(b=>b.y0)),y1:Math.max(...t.boxes.map(b=>b.y1))},same=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<1e-7);
+     const span=(z0,z1)=>Math.max(0,Math.min(bounds.hi,z1+.5)-Math.max(bounds.lo,z0-.5));
+     for(const p of sc.free){
+       const [x,y,z]=p.center;if(idx(p.axis)!==0||z<1||!nearEnd(t,x)||y<bounds.y0-2.5||y>bounds.y1+2.5)continue;
+       const other=sc.map.get(key([x,y,-z],X));if(!other||other.id===p.id)continue;
+       for(const [part,length] of [['3034',8],['3832',10],['2445',12],['4282',16]]){
+         if(length-1<2*z||length-1>2*z+4)continue;
+         for(let extra=0;extra<=Math.min(2,length-1-2*z)+1e-7;extra++){
+           const lo=-z-extra,hi=lo+length-1;if(hi<z||hi-z>2)continue;
+           for(const py of [y-1,y,y+1]){
+             const px=x+sign*.9,plate=raw(tag+'-wide-plate',part,[px,py,sign===1?lo:hi],Y,along),placed=C.place(plate),pins=[p,other].map((port,i)=>({port,pin:raw(plate.id+'-pin-'+i,'4274',port.center,normal,Y)}));
+             if(!fit(plate,sc)||pins.some(({pin})=>!placed.sockets.some(q=>same(q.center,C.place(pin).studs[0].center)&&same(q.normal,normal))))continue;
+             const rows=[...new Set(placed.studs.map(s=>s.center[1]))];
+             for(const row of rows){
+               if(row<bounds.y0-.35||row>bounds.y1+.35)continue;
+               const studs=placed.studs.filter(s=>Math.abs(s.center[1]-row)<1e-7&&s.center[2]>=bounds.lo-.35&&s.center[2]<=bounds.hi+.35).sort((a,b)=>a.center[2]-b.center[2]);if(studs.length<4||span(studs[0].center[2],studs.at(-1).center[2])<3)continue;
+               const tiles=[],extensionRoots=[];let skipped=false;
+               for(let i=0;i<studs.length;){
+                 const pair=i+1<studs.length&&Math.abs(studs[i+1].center[2]-studs[i].center[2]-1)<1e-7,ss=studs.slice(i,i+(pair?2:1)),part=pair?(t.role==='grille'?'2412b':'3069b'):'3070b',s=sign===1?ss[0]:ss.at(-1),tile=raw(tag+'-wide-tile-'+tiles.length,part,add(s.center,normal,.4),Y,along),sockets=C.place(tile).sockets;
+                 if(!fit(tile,sc)||ss.some(q=>!sockets.some(k=>same(k.center,q.center)&&same(k.normal,q.normal)))){skipped=true;break;}
+                 tiles.push(tile);extensionRoots.push({tileId:tile.id,supportId:plate.id,studIds:ss.map(s=>s.id)});i+=ss.length;
+               }
+               if(skipped||tiles.length<2)continue;
+               const k=JSON.stringify([part,plate.position,row]);if(seen.has(k))continue;seen.add(k);
+               const ids=tiles.map(p=>p.id),halfPinRoots=pins.map(({pin,port})=>({pinId:pin.id,hostPort:port.id,tileId:plate.id,studId:pin.id+':stud:0'}));
+               opts.push({added:pins.map(x=>x.pin).concat(plate,tiles),ids,patch:patchFor(t.role,ids),mode:'wide-dual-halfpin-studded-course',halfPinRoots,extensionRoots,distance:Math.abs(row-(bounds.y0+bounds.y1)/2)+Math.abs(x-(t.sign<0?0:L))*.1,span:span(studs[0].center[2],studs.at(-1).center[2])});
+             }
+           }
+         }
+       }
+     }
+     return opts.sort((a,b)=>b.span-a.span||a.distance-b.distance||a.added.length-b.added.length).slice(0,60);
+   }
    function halfPinLampOptions(t,sc,tag){
      if(!isLamp(t.role))return [];const sign=t.sign,normal=mul(X,sign),along=mul(Z,sign),b=t.boxes.at(-1),ty=(b.y0+b.y1)/2,tz=(b.z0+b.z1)/2,opts=[],seen=new Set();
      for(const p of sc.free){const [x,y,z]=p.center;if(idx(p.axis)!==0||z<.5||!nearEnd(t,x)||Math.abs(y-ty)>2.5||Math.abs(z-tz)>3.6)continue;
@@ -671,6 +709,7 @@
        if(isLamp(t.role)||t.role==='grille')opts.push(...tileOptions(t,sc,tag));
        if(protectBody&&isLamp(t.role))opts.push(...halfPinLampOptions(t,sc,tag));
        if(t.lightBar)opts.push(...lightBarCourseOptions(t,sc,tag));
+       if(protectBody&&(t.role==='grille'||t.lightBar))opts.push(...wideStuddedFasciaOptions(t,sc,tag));
        if(protectBody&&isLamp(t.role))opts.push(...lampExtensionOptions(t,sc,tag,baseline));
        if(isLamp(t.role)&&baseline.coveragePercent<90){opts.push(...replaceOldLamps(t,sc,tag,baseline),...tileOptions(t,sc,tag,[],true));}
        let rank=opts.map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score);
