@@ -56,11 +56,25 @@ function run(){
   if(!pairs.length){row.reason='No independently seated two-bridge pair';continue;}
   for(const p of pairs){const frame=B.audit(raw.concat(p.routes));A(frame.complete&&!frame.researchOnly);const mates=p.valid.mates.concat(q.mates.filter(x=>x.type==='through-key-source-research')),partSet=new Set(frame.records.map(x=>x.id)),cache=new Map(),states=[];
    const full=d=>({...d,records:d.records.concat(frame.records),candidate:{mates,pinionRetained:q.parent.pinionRetained}});
-   let failed=false;for(let i=0;i<poses.length;i++){const d=full(poses[i]),f=F.finite(d,mesh,cache,i?partSet:null),newNonmate=f.nonMating.filter(x=>i===0||x.pair.split('/').some(id=>partSet.has(id)));const row={pose:d.pose,nonMating:newNonmate,wheelStops:f.wheelStopProofs.length,retentionIntrusion:f.wheelStopProofs.some(x=>x.intrusion)};states.push(row);if(newNonmate.length||row.wheelStops!==4||row.retentionIntrusion){failed=true;break;}}
-   if(failed){(row.failedSourcePairs??=[]).push({hostPorts:p.hostPorts,witness:states.at(-1)});continue;}
+   // The untouched front rim has an intended half-bush at its exact axial
+   // stop plane. Classify only explicit source-proven boundary contacts.
+   // A legacy baseline intersection is not a blanket exemption.
+   const frontProofs=[];for(const sign of [-1,1]){
+     const rimId='frame-rim-0-'+sign,rim=frame.records.find(x=>x.id===rimId);A(rim&&rim.modelId==='44772');
+     for(const collar of frame.records.filter(x=>x.id===('frame-mount-outboard-stop-0-'+sign)||x.id===('frame-mount-inboard-stop-0-'+sign)||x.id.startsWith('frame-mount-spacer-0-'+sign+'-'))){
+       A(['4265c','3713'].includes(collar.modelId));
+       const axisSign=rim.matrix[8],kind=(collar.position[2]-rim.position[2])*axisSign>0?'outer':'inner',aliasRim={...rim,id:'left-wheel-rim'},aliasCollar={...collar,id:'left-wheel-'+kind+'-collar'},a={id:aliasRim.id,t:G.triangles(mesh(rim),rim)},b={id:aliasCollar.id,b:native(collar)};
+       const proof=F.wheelStopProof(a,b,{fixture:q.fixture,records:[aliasRim,aliasCollar]});
+       if(proof)frontProofs.push({...proof,pair:[rimId,collar.id].sort().join('/'),originalFrontPlacement:true});
+     }
+   }
+   const boundaries=new Set(frontProofs.filter(p=>p.boundary&&!p.intrusion).map(p=>p.pair));
+   if(frontProofs.some(p=>p.intrusion)||frontProofs.filter(x=>x.pair.includes('outboard-stop')).length!==2){(row.failedSourcePairs??=[]).push({hostPorts:p.hostPorts,frontProofs,reason:'Original front axial source stop intrusion or missing exact proof'});continue;}
+   let failed=false;for(let i=0;i<poses.length;i++){const d=full(poses[i]),f=F.finite(d,mesh,cache,i?partSet:null),newNonmate=f.nonMating.filter(x=>!boundaries.has(x.pair)&&(i===0||x.pair.split('/').some(id=>partSet.has(id))));const row={pose:d.pose,nonMating:newNonmate,wheelStops:f.wheelStopProofs.length,retentionIntrusion:f.wheelStopProofs.some(x=>x.intrusion)};states.push(row);if(newNonmate.length||row.wheelStops!==4||row.retentionIntrusion){failed=true;break;}}
+   if(failed){(row.failedSourcePairs??=[]).push({hostPorts:p.hostPorts,witness:states.at(-1),frontProofs});continue;}
    const d=full(neutral),ground=staticMount.groundPlaneStuds,worldRecords=d.records.map(x=>({...x,position:x.position.map((v,i)=>r(v*t.signs[i]+[t.mid[0]*20,-t.mid[1]*20,-t.mid[2]*20][i])),matrix:x.matrix.map((v,i)=>r(v*t.signs[Math.floor(i/3)]))}));const sourceMin=worldRecords.map(x=>({id:x.id,b:native(x)})),nonWheel=sourceMin.filter(x=>!/(?:-wheel-(?:rim|tyre)$|^frame-(?:rim|tyre)-0-)/.test(x.id)),tyres=sourceMin.filter(x=>/(?:-wheel-tyre$|^frame-tyre-0-)/.test(x.id));A.equal(tyres.length,4);const floor=Math.max(...tyres.map(x=>x.b.max[1])),minimumGround=Math.min(...nonWheel.map(x=>floor-x.b.max[1]));if(minimumGround<.5){row.reason='Merged chassis source ground clearance failed';continue;}
    const excluded=sourceMin.filter(x=>/(?:-wheel-(?:rim|tyre)$|^frame-(?:rim|tyre)-0-)/.test(x.id)),excludedIds=new Set(excluded.map(x=>x.id)),outside=sourceMin.filter(x=>!excludedIds.has(x.id)).filter(x=>{const b=units(x.b);b.min[1]-=ground;b.max[1]-=ground;return !Pack.hullBox(target,b,true).inside;}).map(x=>x.id);
-   report.selected={rearX,originalFrontMountPreserved:true,frontTrackStuds:Math.abs(report.originalFrontWheelCentres[0][2]-report.originalFrontWheelCentres[1][2]),rearTrackStuds:track,sourceRecords:d.records.length,nominalRecords:p.rawAll.length,exactFiniteCrossSamples:states.length,minimumStaticGroundMarginLdu:minimumGround,routePorts:p.hostPorts,addedBridgeParts:p.routes,nonWheelSourceBoundsOutsideTarget:outside,allSourceCrossPairsClear:true,underfloorCorridorAssumed:true,visibleBodyNonRegressionAccepted:false,...flags};
+   report.selected={rearX,originalFrontMountPreserved:true,frontTrackStuds:Math.abs(report.originalFrontWheelCentres[0][2]-report.originalFrontWheelCentres[1][2]),rearTrackStuds:track,sourceRecords:d.records.length,nominalRecords:p.rawAll.length,exactFiniteCrossSamples:states.length,minimumStaticGroundMarginLdu:minimumGround,routePorts:p.hostPorts,addedBridgeParts:p.routes,nonWheelSourceBoundsOutsideTarget:outside,allSourceCrossPairsClear:true,frontSourceAxialStopProofs:frontProofs,frontSourceBoundaryContacts:[...boundaries],underfloorCorridorAssumed:true,visibleBodyNonRegressionAccepted:false,...flags};
    fs.writeFileSync(P.join(out,'records.json'),JSON.stringify({records:worldRecords,mates,selected:report.selected},null,2));fs.writeFileSync(P.join(out,'neutral.ldr'),['0 PHOTO-DERIVED REGISTERED RIGID REAR DRIVE SOURCE RESEARCH ONLY - NOT FOR ASSEMBLY',...worldRecords.map(p=>'1 '+[p.colour,...p.position,...p.matrix,p.modelId+'.dat'].join(' '))].join('\n')+'\n');return;
   }
  }

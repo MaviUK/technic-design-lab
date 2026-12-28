@@ -1,7 +1,7 @@
 name: Photo-derived rear drive attachment feasibility
 on:
   push:
-    branches: [research/v283-photo-wide-underfloor-corridor]
+    branches: [research/v284-photo-wide-front-stop-proof]
 permissions:
   contents: read
 jobs:
@@ -27,7 +27,7 @@ jobs:
           curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
           printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-photo-wide-source.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-photo-wide-source.json --output "$RUNNER_TEMP/source"
-      - name: Corrected source sleeve orientation and separate conservative underfloor corridor
+      - name: Exact original-front source rim and collar contact proof plus rear mount
         run: node scripts/cad-photo-wide-rear-attachment.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/original/chassis.json" "$RUNNER_TEMP/evidence"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
