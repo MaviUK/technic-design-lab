@@ -62,7 +62,7 @@ function run(){
    const frontProofs=[];for(const sign of [-1,1]){
      const rimId='frame-rim-0-'+sign,rim=frame.records.find(x=>x.id===rimId);A(rim&&rim.modelId==='44772');
      for(const collar of frame.records.filter(x=>x.id===('frame-mount-outboard-stop-0-'+sign)||x.id===('frame-mount-inboard-stop-0-'+sign)||x.id.startsWith('frame-mount-spacer-0-'+sign+'-'))){
-       A(['4265c','3713'].includes(collar.modelId));
+       A((collar.part==='4265c'&&collar.modelId==='32123a')||(collar.part==='3713'&&collar.modelId==='3713'),'Unexpected static front collar: '+JSON.stringify([collar.part,collar.modelId]));
        const axisSign=rim.matrix[8],kind=(collar.position[2]-rim.position[2])*axisSign>0?'outer':'inner',aliasRim={...rim,id:'left-wheel-rim'},aliasCollar={...collar,id:'left-wheel-'+kind+'-collar'},a={id:aliasRim.id,t:G.triangles(mesh(rim),rim)},b={id:aliasCollar.id,b:native(collar)};
        const proof=F.wheelStopProof(a,b,{fixture:q.fixture,records:[aliasRim,aliasCollar]});
        if(proof)frontProofs.push({...proof,pair:[rimId,collar.id].sort().join('/'),originalFrontPlacement:true});
