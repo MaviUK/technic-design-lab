@@ -1,7 +1,7 @@
-name: Nominal support topology and cross-cut exact native bracing
+name: Direct spare-seat reinforcement and source rejection diagnosis
 on:
   push:
-    branches: [research/v310-support-topology]
+    branches: [research/v313-direct-seat-bracing]
 permissions:
   contents: read
   actions: read
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - run: node car-support-graph.test.cjs && node --check car-support-bracing.js
+      - run: node car-support-graph.test.cjs && node car-support-direct.test.cjs && node --check car-support-bracing.js
       - run: node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
       - name: Verify exact wide and curved source candidates
         env:
@@ -107,7 +107,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: support-topology-${{ matrix.profile }}
+          name: direct-seat-bracing-${{ matrix.profile }}
           path: |
             ${{ runner.temp }}/original/large-study.json
             ${{ runner.temp }}/evidence/*.json

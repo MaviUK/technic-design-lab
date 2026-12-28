@@ -1,0 +1,4 @@
+'use strict';
+const A=require('node:assert/strict'),C=require('./connections'),G=require('./car-support-graph'),R=require('./car-support-bracing');
+const l=C.beamCoupon({beam:'32316',secondPin:false}),base={placements:[l.placements[0]]},g=G.inspect(l,base),q=R.directProposals(l,base,'coupon',g);A.equal(g.largestPartCut,1);A(q.groups.length>=1);for(const o of q.groups){A.equal(o.added.length,1);A.equal(o.added[0].part,'2780');A.equal(o.roots.length,2);const n=R.merge(l,o);A(n);const a=G.inspect(n,base);A(R.improvement(g,a,o.cut).eligible);A.equal(a.largestPartCut,0);A.equal(a.largestSeatCut,0);A.equal(a.physicalStrengthVerified,false);A.deepEqual(n.placements.slice(0,l.placements.length),l.placements);A.equal(R.directProposals(n,base,'after',a).groups.length,0);}
+console.log('DIRECT_FREE_SEAT_BRACE_PASS');
