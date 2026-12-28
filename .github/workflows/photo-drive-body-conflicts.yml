@@ -1,0 +1,58 @@
+name: Neutral exact source body collision and target-envelope diagnostic
+on:
+  push:
+    branches: [research/v284-photo-drive-body-conflicts]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Pin original photo-dependent drive research records
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/research"
+          case "${{ matrix.profile }}" in
+            hatchback) id=18065046350; digest=79c196195cc4582c19ee3ab31c41bae6b3813ab068fbeee01bc96f1b4ac12e32 ;;
+            pickup) id=18063762834; digest=0a9bf50d27547d7c9684323833339b4b5e24962e36927675b7cd17336e1deca1 ;;
+            van) id=18063987648; digest=e49627b8516afb82ef4f3c858ea3f07205c331d437bf85ca47443b5942ebde76 ;;
+          esac
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/prior.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/prior.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/prior.zip" "$RUNNER_TEMP/research" <<'PY'
+          import sys, zipfile
+          from pathlib import PurePosixPath,Path
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for name in ['chassis.json','records.json','report.json']:
+                  wanted=[i for i in z.infolist() if PurePosixPath(i.filename).name==name]
+                  assert len(wanted)==1 and wanted[0].file_size<50000000
+                  (Path(sys.argv[2])/name).write_bytes(z.read(wanted[0]))
+          PY
+      - name: Reproduce complete original static body and exact source archive
+        run: |
+          node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-photo-wide-source.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-photo-wide-source.json --output "$RUNNER_TEMP/source"
+      - name: Check every new exact neutral source mechanical part against all original body parts
+        run: node scripts/cad-photo-drive-body-conflicts.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/research/chassis.json" "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/research/records.json" "$RUNNER_TEMP/research/report.json" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: photo-drive-body-conflicts-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence/*.json
+          if-no-files-found: warn
