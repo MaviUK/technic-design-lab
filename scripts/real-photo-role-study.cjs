@@ -1,0 +1,9 @@
+'use strict';
+const fs=require('node:fs'),P=require('node:path'),A=require('node:assert/strict'),crypto=require('node:crypto'),N=require('../car-nine-view-evaluation'),M=require('../car-reviewed-role-projection'),Assets=require('../car-browser-native-assets'),B=require('../cad-bridge'),C=require('../connections');
+(async()=>{
+ const dir=process.argv[2],file=n=>P.join(dir,n),x=JSON.parse(fs.readFileSync(file('real-source-only-refinement.json'))),annotations=JSON.parse(fs.readFileSync(file('real-role-annotations.json')));A.equal(x.releaseEligible,false);
+ for(const a of annotations.views)A.equal(crypto.createHash('sha256').update(fs.readFileSync(file(a.view+'.rgba'))).digest('hex'),a.sourceSha256);
+ const prepared=N.prepare(x.target,x.source),mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'../cad-native-bundles',n.split('/').at(-1))))),ground=x.original.mount.groundPlaneStuds??0,role=M.create(prepared,x.source,annotations,mesh,ground),summaries=[];
+ for(const [id,l] of [['baseline',x.original],['refined',x.result]]){const g=role.choose(l),audit=B.audit(l.placements);A(C.validateAssembly(l.placements).ok&&audit.complete&&B.verifyRoundTrip(l.placements).unchanged);const result={id,parts:l.placements.length,...g,geometryChanged:false};summaries.push(result);console.log('REAL_ROLE_STUDY '+JSON.stringify({id,parts:l.placements.length,selected:g.accepted,matched:g.result.matchedPixels,outside:g.result.outsidePixels,views:g.result.views.filter(r=>r.targetPixels||r.visiblePixels)}));}
+ fs.writeFileSync(file('real-photo-role-study.json'),JSON.stringify({schema:'technic-real-photo-role-study-v1',fixedHash:role.fixedHash,specs:role.specs,summaries,releaseEligible:false,physicalFitCertified:false,independentCADAccepted:false,calibrated:false,overheadMissing:true,appearanceOnly:true}));
+})().catch(e=>{console.error(e);process.exitCode=1});
