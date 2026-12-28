@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [hatchback]
+        profile: [hatchback, pickup, van]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -34,8 +34,8 @@ jobs:
         run: |
           case "${{ matrix.profile }}" in
             hatchback) prior=18076536927; pd=00aaae7b590d650b30862776ece06e2a141b79fbf61c6513f1e24a3fb2eb3100; filename=candidate.json; current=18079301622; cd=251e00d8940e3615cc456aff8c3b9addfb1f00d1c579e702bd8ab023cc40684b; expected=679 ;;
-            pickup) prior=18071554234; pd=cd824cdf471d2248333cd00141e255fcb668d0519b98cac5b4d62ca9b2f7628f; filename=recovery.json; current=18073966872; cd=3bb1c3041b1d28825f8bc34d2d35b1c26ec3313533f4eece58997ad055e0256d; expected=532 ;;
-            van) prior=18074065021; pd=410bcfac8c1f65b7716237f6391f51630f6a76922f6651a2f218c18f6a6b5aa8; filename=recovery.json; current=18074456732; cd=b773647c2c8ebed73500377f26dc808173a568ebc957beba3a56b2d4031a3b0e; expected=596 ;;
+            pickup) prior=18074453820; pd=3cdde4bda7d87f86571527ba8ba3e7cca79bc47edb738a7d747a97ad586348fc; filename=candidate.json; current=18078383139; cd=0e19405330ad9ea5eddd898e12a116a7a8220ef8b0d3f7f81018297b6223c1cb; expected=638 ;;
+            van) prior=18076356885; pd=440f932b595e53d4b56219298a3ccda2197c27da7925d659c54b32cfe5d761f1; filename=candidate.json; current=18080100809; cd=9d1bd960d00f69e9076c2610bacbdd4f33262424ef8b17ec07dc6d439f9e4339; expected=686 ;;
           esac
           for kind in prior current; do
             if [ "$kind" = prior ]; then id=$prior; digest=$pd; member=$filename; else id=$current; digest=$cd; member=candidate.json; fi
