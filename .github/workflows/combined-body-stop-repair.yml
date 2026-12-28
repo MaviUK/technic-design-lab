@@ -1,7 +1,7 @@
-name: Combined front and rear source repairs with full finite body clearance
+name: Explicit pin-to-axle seat transition and combined finite body clearance
 on:
   push:
-    branches: [research/v314-combined-body-stop-repair]
+    branches: [research/v316-combined-seat-transition]
 permissions:
   contents: read
   actions: read
@@ -70,12 +70,13 @@ jobs:
               Path(sys.argv[2]).write_bytes(z.read(a[0]))
           PY
           done
+      - run: node car-rear-seat-transition.test.cjs
       - run: node scripts/coloured-feature-benchmark.cjs van "$RUNNER_TEMP/original"
       - name: Verify integrated repairs and replay original sampled motion
         run: node --max-old-space-size=6144 scripts/combined-body-stop-repair.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/combined.json" "$RUNNER_TEMP/front-repair.json" "$RUNNER_TEMP/rear-face-stops.json" "$RUNNER_TEMP/front" "$RUNNER_TEMP/rear" "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/evidence"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: combined-body-stop-repair-${{ matrix.profile }}
+          name: combined-seat-transition-${{ matrix.profile }}
           path: ${{ runner.temp }}/evidence/*.json
           if-no-files-found: warn
