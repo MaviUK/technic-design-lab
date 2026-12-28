@@ -453,7 +453,7 @@
  }
  function analyseRef(r){
    if(!r.pixels)return;
-   try{r.profile=r.basis&&r.basis!=='uploaded-photo'&&root.TechnicCarReferenceSheet?root.TechnicCarReferenceSheet.analyse(r.pixels,r.key,Core,Number(tolerance.value)).profile:Core.analyse(r.pixels,{view:r.key==='opposite'?'front':r.key,tolerance:Number(tolerance.value)});r.state='ready';refMessage(r,r.key==='top'?'Overhead outline extracted. Teal = source; pink = compact width, blue = larger side structure, purple = upper modules where generated.':'End outline extracted; width estimated relative to total height.');}
+   try{r.profile=r.basis&&r.basis!=='uploaded-photo'&&root.TechnicCarReferenceSheet?root.TechnicCarReferenceSheet.analyse(r.pixels,r.key,Core,Number(tolerance.value)).profile:Core.analyse(r.pixels,{view:r.key==='opposite'?'front':r.key,tolerance:Number(tolerance.value)});r.state='ready';refMessage(r,(r.profile.backgroundEvidence?'Smooth studio backdrop estimated locally. Check the extracted outline. ':'')+(r.key==='top'?'Overhead outline extracted. Teal = source; pink = compact width, blue = larger side structure, purple = upper modules where generated.':'End outline extracted; width estimated relative to total height.'));}
    catch(e){r.state='invalid';r.profile=null;refMessage(r,e.message+' Remove or replace this reference.',true);}
    paintRef(r);
  }
@@ -1253,7 +1253,7 @@
    discard();profile=null;manual=false;mark=null;marking=false;q('car-mark-wheels').textContent='Mark wheel centres on photo';setFields(null);
    if(!pixels){controls();return;}
    try{profile=sideBasis!=='uploaded-photo'&&root.TechnicCarReferenceSheet?root.TechnicCarReferenceSheet.analyse(pixels,'side',Core,Number(tolerance.value)).profile:Core.analyse(pixels,{tolerance:Number(tolerance.value)});colour.value=rgbHex(profile.colour);setFields(profile.wheels);for(const r of Object.values(refs))if(r.pixels)analyseRef(r);
-     if(profile.wheels)build();else say('Side profile extracted. Wheel positions could not be estimated reliably. Mark both wheel centres or enter their pixel coordinates.');}
+     if(profile.wheels){build();if(profile.backgroundEvidence)report.prepend(el('p','Smooth studio backdrop estimated locally. Check the extracted outline and wheel centres before continuing.','note'));}else say('Side profile extracted. Wheel positions could not be estimated reliably. Mark both wheel centres or enter their pixel coordinates.');}
    catch(e){say(e.message,true);}paint();controls();
  }
  file.onchange=async()=>{
