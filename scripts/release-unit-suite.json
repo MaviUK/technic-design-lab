@@ -23,6 +23,7 @@
     "car-cross-section-skin.test.cjs",
     "car-curved-fine-finish.test.cjs",
     "car-curved-leaf-repair.test.cjs",
+    "car-curved-source-selection.test.cjs",
     "car-early-curve.test.cjs",
     "car-tapered-contours.test.cjs",
     "car-supported-contours.test.cjs",
