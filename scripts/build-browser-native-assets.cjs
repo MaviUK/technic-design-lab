@@ -8,8 +8,9 @@ function build(input,out){
  const meshes=G.loadNative(input),ids=[...meshes.keys()].sort();if(ids.length!==Object.keys(Native.parts).length)throw Error('Native source catalogue coverage differs.');
  // Preserve the already pinned legacy chunk membership; append a separate
  // deterministic studded source group so unchanged public assets stay exact.
- const extension=new Set(require('./ldraw-cad-studded.json').models),groups=[];
- for(const list of [ids.filter(id=>!extension.has(id)),ids.filter(id=>extension.has(id))])for(let i=0;i<list.length;i+=8)groups.push(list.slice(i,i+8));
+ const extension=new Set(require('./ldraw-cad-studded.json').models),legacy=require('../cad-native-bundles/manifest.json'),groups=legacy.chunks.map(c=>c.models.filter(id=>!extension.has(id))).filter(g=>g.length);
+ const old=groups.flat(),expected=ids.filter(id=>!extension.has(id));if(old.length!==expected.length||new Set(old).size!==old.length||expected.some(id=>!old.includes(id)))throw Error('Existing pinned native chunk membership differs.');
+ const extra=ids.filter(id=>extension.has(id));for(let i=0;i<extra.length;i+=8)groups.push(extra.slice(i,i+8));
  const chunks=[];fs.mkdirSync(out,{recursive:true});
  for(const models of groups){
    const bundles=Object.fromEntries(models.map(id=>{
