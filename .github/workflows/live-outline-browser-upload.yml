@@ -1,0 +1,33 @@
+name: Original-photo outline review with live browser file handles
+on:
+  push:
+    branches: [research/v346-live-outline-browser-upload]
+permissions:
+  contents: read
+jobs:
+  original-outline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends python3-pil
+      - run: /usr/bin/python3 scripts/prepare-real-photo-fixture.py research/real-photo-fixtures "$RUNNER_TEMP/real"
+      - run: node scripts/real-volvo-outline-study.cjs "$RUNNER_TEMP/real" > "$RUNNER_TEMP/real/outline.log"
+      - run: node scripts/manual-outline-review-benchmark.cjs "$RUNNER_TEMP/real"
+      - run: node --test car-photo-multiview.test.cjs car-photo-ui.test.cjs
+      - run: node scripts/manual-outline-browser-study.cjs "$RUNNER_TEMP/real"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: manual-outline-review-research
+          path: |
+            ${{ runner.temp }}/real/manual-outline-review-report.json
+            ${{ runner.temp }}/real/manual-outline-browser-report.json
+            ${{ runner.temp }}/real/manual-outline-browser-preview.png
+            ${{ runner.temp }}/real/outline.log
+          if-no-files-found: warn
