@@ -168,6 +168,7 @@
     "car-browser-native-assets.test.cjs",
     "cad-worker.test.cjs",
     "cad-fixed-frame.test.cjs",
+    "scripts/cad-streamed-obj.test.cjs",
     "cad-repair-loop.test.cjs",
     "cad-feature-feedback.test.cjs",
     "cad-topology.test.cjs",

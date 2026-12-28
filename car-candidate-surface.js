@@ -1,9 +1,9 @@
 /* On-demand, neutral shaded source triangles. All cameras and pixel
  * coverage match the fixed comparison. This is not LeoCAD or colour evidence. */
 (function(root,factory){
- const local=typeof module==='object'&&module.exports,api=factory(local?require('./cad-bridge'):root.TechnicCadBridge,local?require('./cad-native-raster'):root.TechnicCADNativeRaster,local?require('./cad-fixed-projection'):root.TechnicCADFixedProjection,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation,local?require('./car-fixed-view-visuals'):root.TechnicFixedViewVisuals,local?require('./parts'):root.TechnicParts);
+ const local=typeof module==='object'&&module.exports,api=factory(local?require('./cad-bridge'):root.TechnicCadBridge,local?require('./cad-native-raster'):root.TechnicCADNativeRaster,local?require('./cad-fixed-projection'):root.TechnicCADFixedProjection,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation,local?require('./car-fixed-view-visuals'):root.TechnicFixedViewVisuals,local?require('./parts'):root.TechnicParts,local?require('./connections'):root.TechnicConnections);
  if(local)module.exports=api;else root.TechnicCandidateSurface=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(B,R,P,N,V,Parts){
+})(typeof globalThis!=='undefined'?globalThis:this,function(B,R,P,N,V,Parts,C){
  'use strict';
  const W=N.WIDTH,H=N.HEIGHT,SIZE=W*H,BASIS='neutral-shaded-checked-ldraw-source-v1';
  const colour=r=>Parts.byId[r.part]?.kind==='tyre'?[65,70,77]:[161,175,188];
@@ -13,7 +13,7 @@
    return [f.u,f.v,f.n].every(v=>Math.abs(dot(v,v)-1)<1e-6)&&[[f.u,f.v],[f.u,f.n],[f.v,f.n]].every(([a,b])=>Math.abs(dot(a,b))<1e-6);
  }
  function render({design,reference,visuals},meshes,progress=()=>{}){
-   if(!design?.id||!Array.isArray(design.placements)||!design.placements.length||design.placements.length>500||!Number.isFinite(design.ground??0)||Math.abs(design.ground??0)>100||reference?.schema!=='technic-cad-reference-pack-v1'||visuals?.schema!==V.schema||reference.views?.length!==N.poses.length||visuals.source?.length!==N.poses.length)throw Error('Complete measured source geometry is required.');
+   if(!design?.id||!Array.isArray(design.placements)||!design.placements.length||design.placements.length>C.MAX||!Number.isFinite(design.ground??0)||Math.abs(design.ground??0)>100||reference?.schema!=='technic-cad-reference-pack-v1'||visuals?.schema!==V.schema||reference.views?.length!==N.poses.length||visuals.source?.length!==N.poses.length)throw Error('Complete measured source geometry is required.');
    if(!B.verifyRoundTrip(design.placements).unchanged)throw Error('Candidate CAD placement round trip changed.');
    const records=B.exportModel(design.placements).records,parts=records.map(r=>({mesh:R.recordMesh(r,meshes.get(r.modelId),design.ground??0),colour:colour(r)}));
    const views=reference.views.map((f,i)=>{
