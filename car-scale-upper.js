@@ -232,6 +232,10 @@
        const end=start+n-1,stations=s.slice(Math.max(0,start-1),Math.min(s.length,end+2)),minTop=Math.min(...stations.map(t=>t.top))+g,maxHeight=Math.floor(minTop-railY-2.5-(offset?1:0)+EPS),target=stations.reduce((sum,t)=>sum+t.top+g,0)/stations.length;
        if(maxHeight<1||stations.some(t=>t.planWidth<d.railWidthStuds-EPS))continue;
        for(const recipe of recipes(n,Math.min(maxHeight,18))){
+         // Research only: leave an outward attachment face inside the estimated
+         // body length rather than placing the closed structural frame at x=1.
+         const setback=typeof module==='object'&&module.exports?Number(process.env.TECHNIC_RESEARCH_END_SETBACK||0):0;
+         if(setback&&band.role!=='cabin'&&recipe.some(s=>s.frame)&&(start<setback||end>L-setback))continue;
          const h=recipe.reduce((sum,t)=>sum+t.height,0),added=recipe.length*6+15+(offset?8:0);
          if(added>bandBudget)continue;
          const top=railY+h+2.5+(offset?1:0),peak=Math.max(...s.slice(band.start,band.end+1).map(t=>t.top))+g,score=preferPeak&&band.role==='cabin'?(peak-top)*4+(band.end-band.start+1-n)*.12+Math.abs(start+(n-1)/2-mid)*.08+added*.025-(preferPanels&&[7,11].includes(n)?1:0):(target-top)*2.5+(band.end-band.start+1-n)*.35+Math.abs(start+(n-1)/2-mid)*.10+added*.025+(offset?.2:0)-(preferPanels&&[7,11].includes(n)?3:0);
