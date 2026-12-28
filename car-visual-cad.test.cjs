@@ -1,0 +1,6 @@
+const A=require('node:assert/strict'),V=require('./car-visual-cad'),B=require('./cad-bridge');
+const parts=[{id:'body',part:'64782',position:[0,0,0],axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'},{id:'lamp',part:'3070b',position:[4,0,0],axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'},{id:'pin',part:'2780',position:[8,0,0],axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'}];
+const layout={schema:'technic-car-scale-layout-v1',placements:parts,target:{colourPreviewOnly:[42,110,178]},featureBodywork:{appearance:{body:'body',lamp:'rear-lamp'}}},before=JSON.stringify(layout),x=V.create(layout);
+A.equal(JSON.stringify(layout),before);A.equal(x.total,parts.length);A.deepEqual(x.neutralInventory,B.exportModel(parts).inventory);A.equal(x.appearance.body,'0x22A6EB2');A.equal(x.appearance.lamp,V.direct([.72,.08,.1]));A.equal(x.distinctPreviewColours,3);A(x.ldr.includes('NOT THE ENGINEERING'));A.equal(x.colourAvailabilityVerified,false);A.equal(x.physicalFitCertified,false);A.throws(()=>V.create(layout,[{...parts[0],position:[0,1,0]}]),/differ/);A.throws(()=>V.direct([2,0,0]),/Invalid/);
+A.deepEqual(x.records.map(({colour,...p})=>p),B.exportModel(parts).records.map(({colour,...p})=>p));
+console.log('PASS exact visual-only RGB, neutral BOM unchanged, immutable original positions and source identity.');

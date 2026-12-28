@@ -1,0 +1,43 @@
+name: Actual Chromium compound refinement exact optimisation parity
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 99bb3b5d57d15735c348de4b19b66196aeb18aea
+          path: control-snapshot
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          google-chrome --version
+          node car-exterior-solid-index.test.cjs
+          node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+          test "$(git -C control-snapshot rev-parse HEAD)" = 99bb3b5d57d15735c348de4b19b66196aeb18aea
+          cp control-snapshot/car-exterior-skin.js "$RUNNER_TEMP/control-skin.js"
+          node scripts/real-browser-refinement.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/control.json" control "$RUNNER_TEMP/control-skin.js"
+          node scripts/real-browser-refinement.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/indexed.json" indexed
+          node -e 'const A=require("node:assert/strict"),fs=require("node:fs");const a=JSON.parse(fs.readFileSync(process.argv[1])),b=JSON.parse(fs.readFileSync(process.argv[2]));A.deepEqual(b,a);console.log("EXACT_REAL_BROWSER_RESULT_IDENTICAL",a.summary.final)' "$RUNNER_TEMP/control.json" "$RUNNER_TEMP/indexed.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: real-browser-speed-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/control.json
+            ${{ runner.temp }}/indexed.json
+          if-no-files-found: warn
