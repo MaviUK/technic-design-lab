@@ -1,7 +1,7 @@
 name: Wide through-key full reserve source matrix and independent CAD
 on:
   push:
-    branches: ['research/v283-wide-through-key-extended']
+    branches: ['research/v283-narrow-through-key-clearance']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        track: [23.75, 25.25, 25.75, 26.25, 27.25]
+        track: [23.75]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
