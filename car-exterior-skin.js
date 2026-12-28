@@ -404,7 +404,7 @@
    record.status='nominal-selected';record.before=fixed.score(l);record.after=fixed.score(current);
    return {...current,curvedLeafRepair:record};
  }
- function refine(l,cues,{maxParts=M.MAX,maxGroups=12,largeContours=false,relayOnly=false,overlayOnly=false,halfPinOnly=false,flankOnly=false,shapedOnly=false,archSupportOnly=false,roofOnly=false,deckOnly=false,taperOnly=false,supportOnly=false,quarterOnly=false,transitionOnly=false,crossSectionOnly=false,archArcOnly=false,endProfiles=null,curveEvaluator=null,continuityGuard=null,windowReview=null,roofReview=null,sourceEvaluator=null,candidateGuard=null,allStagesSource=false,repeatContourPrefix=''}={}){
+ function refine(l,cues,{maxParts=M.MAX,maxGroups=12,largeContours=false,relayOnly=false,overlayOnly=false,halfPinOnly=false,flankOnly=false,shapedOnly=false,archSupportOnly=false,roofOnly=false,deckOnly=false,taperOnly=false,supportOnly=false,quarterOnly=false,transitionOnly=false,crossSectionOnly=false,archArcOnly=false,endProfiles=null,curveEvaluator=null,continuityGuard=null,windowReview=null,roofReview=null,sourceEvaluator=null,candidateGuard=null,allStagesSource=false,allowNeutralSourceRecovery=false,repeatContourPrefix=''}={}){
    if(archArcOnly)quarterOnly=true;
    const late=relayOnly||overlayOnly||halfPinOnly||flankOnly||shapedOnly||archSupportOnly||roofOnly||deckOnly||taperOnly||quarterOnly||transitionOnly||crossSectionOnly,field=archArcOnly?'archArcSkin':crossSectionOnly?'crossSectionSkin':transitionOnly?'transitionSkin':quarterOnly?'quarterSkin':supportOnly?'supportedContours':taperOnly?'taperedContours':deckOnly?'widerDecks':roofOnly?'widerRoof':archSupportOnly?'supportedArches':shapedOnly?'shapedSkin':flankOnly?'flankSkin':halfPinOnly?'halfPinSkin':overlayOnly?'surfaceExtension':relayOnly?'sideRelaySkin':'exteriorSkin';
    if(l?.schema!=='technic-car-scale-layout-v1'||l[field]||late&&!flankOnly&&!shapedOnly&&!archSupportOnly&&!roofOnly&&!deckOnly&&!taperOnly&&!quarterOnly&&!transitionOnly&&!crossSectionOnly&&!l.exteriorSkin||overlayOnly&&!l.sideRelaySkin||halfPinOnly&&!l.surfaceExtension)throw Error('Start with a scale layout before the requested exterior skin stage.');
@@ -1064,7 +1064,7 @@
          // A rejected best geometric candidate must not hide an eligible alternative.
          ranked=ranked.slice(0,allStagesSource?120:60).flatMap(item=>{
            sourceSearch.evaluated++;
-           try{const rating=sourceEvaluator.rankAdditions(sc.curveBaseline,item.opt.added);if(rating.guardedViews>0)sourceSearch.status='fixed-source-guarded';if(!rating.eligible||allStagesSource&&!(rating.gain>0)){sourceSearch.rejectedBySource++;return [];}return [{...item,sourceRating:rating}];}
+           try{const rating=sourceEvaluator.rankAdditions(sc.curveBaseline,item.opt.added);if(rating.guardedViews>0)sourceSearch.status='fixed-source-guarded';if(!rating.eligible||allStagesSource&&!(rating.gain>0)&&!(allowNeutralSourceRecovery&&typeof candidateGuard==='function'&&Number.isFinite(rating.gain)&&rating.gain>=-1e-8)){sourceSearch.rejectedBySource++;return [];}return [{...item,sourceRating:rating}];}
            catch(e){sourceSearch.failedComparison++;return [];}
          });
          ranked.sort((a,b)=>allStagesSource?(b.sourceRating.gain??0)-(a.sourceRating.gain??0)||b.value-a.value:b.value-a.value||(b.sourceRating.gain??0)-(a.sourceRating.gain??0));
