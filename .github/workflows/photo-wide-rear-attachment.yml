@@ -1,0 +1,40 @@
+name: Photo-derived rear drive attachment feasibility
+on:
+  push:
+    branches: [research/v283-photo-wide-rear-attachment-registered]
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Full actual reference reconstruction and unchanged static original front mounts
+        run: |
+          node scripts/original-coloured-chassis-fixture.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+      - name: Extract pinned actual source
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-photo-wide-source.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-photo-wide-source.json --output "$RUNNER_TEMP/source"
+      - name: Bounded two-bridge rigid mounting source study
+        run: node scripts/cad-photo-wide-rear-attachment.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/original/chassis.json" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: photo-wide-rear-attachment-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/original/chassis.json
+            ${{ runner.temp }}/evidence/*.json
+            ${{ runner.temp }}/evidence/*.ldr
+          if-no-files-found: warn
