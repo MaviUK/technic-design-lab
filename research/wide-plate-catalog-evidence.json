@@ -1,0 +1,79 @@
+{
+  "archiveRelease": "2026-11",
+  "oldModels": 86,
+  "newModels": 5,
+  "diagnostic": [
+    {
+      "id": "3031",
+      "n": 4,
+      "w": 4,
+      "orientation": "long X",
+      "studs": 16,
+      "meshTriangles": 1660,
+      "bounds": [
+        80,
+        12,
+        80
+      ],
+      "rootSha256": "d6fc73e3b142b6323d76ce52adb3b6442c8a1e34d8fdfc53df924c518da7cde7"
+    },
+    {
+      "id": "3032",
+      "n": 6,
+      "w": 4,
+      "orientation": "long X",
+      "studs": 24,
+      "meshTriangles": 2620,
+      "bounds": [
+        120,
+        12,
+        80
+      ],
+      "rootSha256": "6a334fca1e4dec7d2b2b586d9fbec9440656318ee74a920d28452cc8a1536741"
+    },
+    {
+      "id": "3035",
+      "n": 8,
+      "w": 4,
+      "orientation": "long X",
+      "studs": 32,
+      "meshTriangles": 3580,
+      "bounds": [
+        160,
+        12,
+        80
+      ],
+      "rootSha256": "325a0682753f92e97145d8e750cd86ac31af565a852554725f9bff27a1fd8cb8"
+    },
+    {
+      "id": "3958",
+      "n": 6,
+      "w": 6,
+      "orientation": "long X",
+      "studs": 36,
+      "meshTriangles": 4156,
+      "bounds": [
+        120,
+        12,
+        120
+      ],
+      "rootSha256": "9f64b46369f84ca4b172fd1a9e239cfd9bc17801d0999c38ef8847bf683e1dac"
+    },
+    {
+      "id": "3036",
+      "n": 8,
+      "w": 6,
+      "orientation": "long X",
+      "studs": 48,
+      "meshTriangles": 5692,
+      "bounds": [
+        160,
+        12,
+        120
+      ],
+      "rootSha256": "3074a0b2952f5d9903ac2fe2196a8110e1553fd245a1d8bc7ccb43f99c654d38"
+    }
+  ],
+  "physicalFitCertified": false,
+  "colourAvailabilityVerified": false
+}

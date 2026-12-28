@@ -1,0 +1,49 @@
+name: Broad exact-source plates with two-dimensional rooted support
+on:
+  push:
+    branches: [research/v296-wide-connected-contours]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  refine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+      - name: Exact previously reviewed source candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${{ matrix.profile }}" in
+            hatchback) artifact=18079301622; digest=251e00d8940e3615cc456aff8c3b9addfb1f00d1c579e702bd8ab023cc40684b; filename=candidate.json ;;
+            pickup) artifact=18078383139; digest=0e19405330ad9ea5eddd898e12a116a7a8220ef8b0d3f7f81018297b6223c1cb; filename=candidate.json ;;
+            van) artifact=18080100809; digest=9d1bd960d00f69e9076c2610bacbdd4f33262424ef8b17ec07dc6d439f9e4339; filename=candidate.json ;;
+          esac
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/prior.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/prior.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/prior.zip" "$RUNNER_TEMP/prior.json" "$filename" <<'PY'
+          import sys,zipfile
+          from pathlib import PurePosixPath
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              items=[i for i in z.infolist() if PurePosixPath(i.filename).name==sys.argv[3]]
+              assert len(items)==1 and items[0].file_size<70000000
+              with open(sys.argv[2],'wb') as out: out.write(z.read(items[0]))
+          PY
+      - run: node scripts/wide-surface-cladding.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: wide-surface-cladding-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence/*.json
+          if-no-files-found: warn
