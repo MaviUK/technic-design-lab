@@ -72,7 +72,7 @@ jobs:
           sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
       - name: Verify independent native geometry, only three real source masks
         run: node scripts/real-photo-independent-cad.cjs "$RUNNER_TEMP/real" "$RUNNER_TEMP/real-cad"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b488266f60a87002
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: three-view-real-photo-provisional-refinement
