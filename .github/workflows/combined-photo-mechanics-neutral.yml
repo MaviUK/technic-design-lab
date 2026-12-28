@@ -1,0 +1,62 @@
+name: Exact combined photo front steering and rear drive neutral research
+on:
+  push:
+    branches: [research/v285-combined-front-rear-neutral]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Download and verify exact prior source witnesses
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "${{ matrix.profile }}" in
+            hatchback) fa=18068697356; fd=a918ae22536e517ca8aba82d7c69741e5cedb44b68b4814e5c56c11953dab2f3; ra=18071672792; rd=a4bf09acfc8e5a7c8ab91c5dd1d44d69a8c530b768d3f23b4d30b549e765dc98 ;;
+            pickup) fa=18068153181; fd=76a2717f724fa1dab610e9ce95e4c084cbebaede17269d65759ad31f91acb98f; ra=18072301521; rd=d5b7d462cebcb422f6dbff6c35e8726987c1fc84374ffb0c0cba9764be83497e ;;
+            van) fa=18070025869; fd=26b857a4508ea6ac2df0efdffff0dd62a05f7f40c3ed46cc4a986e03794b4279; ra=18073285048; rd=bc249dc41eb3a00330734a53abe07794c559bf9342f7f1dcc34bb728c823b755 ;;
+            *) exit 1 ;;
+          esac
+          for kind in front rear; do
+            if [ "$kind" = front ]; then id=$fa; digest=$fd; else id=$ra; digest=$rd; fi
+            gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$kind.zip"
+            printf '%s  %s\n' "$digest" "$RUNNER_TEMP/$kind.zip" | sha256sum -c -
+            python3 - "$RUNNER_TEMP/$kind.zip" "$RUNNER_TEMP/$kind" "$kind" <<'PY'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          names=['chassis.json','candidate.json'] if sys.argv[3]=='front' else ['chassis.json','records.json','research-neutral.json']
+          p=Path(sys.argv[2]);p.mkdir(exist_ok=True)
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for name in names:
+                  a=[i for i in z.infolist() if PurePosixPath(i.filename).name==name]
+                  assert len(a)==1 and a[0].file_size<50000000
+                  (p/name).write_bytes(z.read(a[0]))
+          PY
+          done
+      - name: Extract pinned actual source
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-photo-wide-source.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-photo-wide-source.json --output "$RUNNER_TEMP/source"
+      - name: Compare exact neutral source and registered nominal graph
+        run: node scripts/combined-photo-mechanics-neutral.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/front" "$RUNNER_TEMP/rear" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: combined-photo-neutral-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence/*.json
+          if-no-files-found: warn
