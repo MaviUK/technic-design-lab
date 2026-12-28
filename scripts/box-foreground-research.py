@@ -96,6 +96,44 @@ def edge_map(rgb):
     threshold=max(5.,float(np.quantile(g,.75)))
     return local,threshold
 
+def side_lower_contour(m):
+    # A padded crop can erase wheels without contacting the source or seed
+    # frame. Require two distinct lower lobes with plausible, non-flat arcs.
+    # This is conservative silhouette evidence, not semantic wheel detection.
+    yy,xx=np.where(m>0)
+    if not len(xx):return None
+    x0,x1,y0,y1=int(xx.min()),int(xx.max()),int(yy.min()),int(yy.max())
+    bw,bh=x1-x0+1,y1-y0+1
+    bottom=np.max(np.where(m[y0:y1+1,x0:x1+1]>0,np.arange(y0,y1+1)[:,None],-1),axis=0)
+    deep=max(2,bh*.12)
+    runs=[];start=None
+    for j in range(bw+1):
+        if j<bw and bottom[j]>=y1-deep:
+            if start is None:start=j
+        elif start is not None:
+            if j-start>=bw*.035:runs.append((start,j))
+            start=None
+    if any(b-a>=bw*.33 for a,b in runs):return None
+    ranked=sorted(runs,key=lambda p:p[1]-p[0],reverse=True)
+    if len(ranked)<2:return None
+    (a,b),(c,d)=sorted(ranked[:2])
+    aw,cw=b-a,d-c
+    ax,cx=(a+b-1)/2,(c+d-1)/2
+    radius=lambda width:(width*width/4+deep*deep)/(2*deep)
+    rad=(radius(aw)+radius(cw))/2
+    if not (.37*bw<cx-ax<.88*bw and ax>.04*bw and cx<.96*bw and .045*bw<=rad<=.18*bw and max(aw,cw)/min(aw,cw)<1.8):return None
+    # At most 72% of either lower lobe may sit at its own deepest
+    # horizontal plateau; a hard crop often leaves such a broad flat chord.
+    flat=[]
+    for lo,hi in [(a,b),(c,d)]:
+        seg=bottom[lo:hi]
+        plateau=float(np.count_nonzero(seg==seg.max())/len(seg))
+        if plateau>.72:return None
+        flat.append(round(plateau,6))
+    return {"centreX":[round(x0+ax,3),round(x0+cx,3)],"arcWidths":[aw,cw],
+      "estimatedDiameterPx":round(2*rad,3),"flatBottomFraction":flat,
+      "twoLowerLobes":True,"semanticWheelDetection":False}
+    
 def quality(m, b, view, edges, threshold):
     h,w=m.shape;n=int(m.sum())
     yy,xx=np.where(m>0)
@@ -107,6 +145,8 @@ def quality(m, b, view, edges, threshold):
     if not .06<=fraction<=.86 or fill<.35 or fill>.99:return None,"object extent or fill"
     if abs((x0+x1)/2-w/2)>.23*w or abs((y0+y1)/2-h/2)>.23*h:return None,"off-centre dominant object"
     if (view=="side" and not 1.5<=ratio<=6.5) or (view in ("front","rear") and not .65<=ratio<=2.8) or (view=="top" and not 1.3<=ratio<=6.5):return None,"assigned view extent"
+    lower=side_lower_contour(m) if view=="side" else None
+    if view=="side" and lower is None:return None,"side lower contour lacks two distinct visible wheel arcs"
     kernel=np.ones((3,3),np.uint8)
     boundary=(m>0)&(cv2.erode(m,kernel)==0)
     total=int(boundary.sum())
@@ -125,7 +165,7 @@ def quality(m, b, view, edges, threshold):
     if support<.48 or strength<7:return None,"weak original contour evidence"
     return {"bounds":[x0,y0,x1,y1],"pixels":n,"fraction":round(fraction,6),"aspect":round(ratio,6),
       "fill":round(fill,6),"boundaryPixels":total,"boundarySupport":round(support,6),
-      "boundaryGradient":round(strength,6),"rectangleHugging":round(hugging,6),"seedMargins":seed_margins},None
+      "boundaryGradient":round(strength,6),"rectangleHugging":round(hugging,6),"seedMargins":seed_margins,"sideLowerContour":lower},None
 
 def propose(rgba, view, supplied=None, mode="automatic"):
     h,w=rgba.shape[:2];rgb0=rgba[:,:,:3].copy()
@@ -182,9 +222,11 @@ def propose(rgba, view, supplied=None, mode="automatic"):
     ranked.sort(key=lambda q:q[0],reverse=True)
     _,m,row=ranked[0]
     if s<1:m=cv2.resize(m,(w,h),interpolation=cv2.INTER_NEAREST)
+    lower=side_lower_contour(m) if view=="side" else None
+    if view=="side" and lower is None:return None,{"status":"withheld","reason":"full-size lower contour lacks two distinct visible wheel arcs","options":rows}
     if np.any((m>0)&(rgba[:,:,3]<32)):return None,{"status":"withheld","reason":"proposal invents opaque pixels","options":rows}
     return m,{"status":"proposed-not-reviewed","selectedIndex":row["index"],"selection":row,
-      "options":rows,"sourceSize":[w,h],"graphSize":[sw,sh],"reviewRequired":True}
+      "options":rows,"sourceSize":[w,h],"graphSize":[sw,sh],"fullSizeSideLowerContour":lower,"reviewRequired":True}
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("manifest");p.add_argument("output");args=p.parse_args()

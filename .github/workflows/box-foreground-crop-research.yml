@@ -1,7 +1,7 @@
-name: Rectangle crop safeguard with independent held-out original masks
+name: Side lower contour and crop safeguard with original held-out masks
 on:
   push:
-    branches: [research/v341-foreground-crop-safeguard]
+    branches: [research/v347-side-wheel-contour-intake]
 permissions:
   contents: read
 jobs:

@@ -39,6 +39,8 @@ input('negative-edge-cropped','side',synthetic(320,150,(x,y)=>x+48<320?at(x+48,y
 input('negative-right-cropped','side',synthetic(320,150,(x,y)=>x>=48?at(x-48,y):white),null,null,'negative',null,true);
 input('negative-top-cropped','side',synthetic(320,150,(x,y)=>y+53<150?at(x,y+53):white),null,null,'negative',null,true);
 input('negative-bottom-cropped','side',synthetic(320,150,(x,y)=>y>=28?at(x,y-28):white),null,null,'negative',null,true);
+input('negative-partial-wheel-cut-padded','side',synthetic(320,150,(x,y)=>y<=118?at(x,y):white),null,null,'negative',null,true);
+input('negative-severe-wheel-cut-padded','side',synthetic(320,150,(x,y)=>y<=112?at(x,y):white),null,null,'negative',null,true);
 input('negative-texture-only','side',synthetic(320,150,(x,y)=>[[110,95,70,255],[220,190,135,255],[74,137,122,255]][(Math.floor(x/18)+3*Math.floor(y/9))%3]),null,null,'negative',null,true);
 const reviewed=JSON.parse(fs.readFileSync(P.join(real,'outline-intake-report.json'))),box0={side:[36,49,919,355],front:[77,55,670,525],rear:[81,47,684,516]};A.equal(reviewed.independentCapturedViews,3);A.equal(reviewed.overheadAvailable,false);A.equal(reviewed.calibrated,false);
 for(const v of reviewed.results){

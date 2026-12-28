@@ -13,9 +13,11 @@ for(const entry of input.inputs){
   const q={id:entry.id,kind:t.kind,view:entry.view,mode:r.mode,status:r.status,sourceSha256:r.sourceSha256,profileAccepted:false,reviewRequired:true,geometryEligible:false,physicalFitCertified:false,semanticSegmentationCertified:false,referenceMaskApproximate:!!t.manualApproximate,threshold:t.threshold,benchmarkPassed:false,IoU:null,selection:r.selection??null,reason:r.reason??null,priorAutomaticWithheld:t.priorAutomaticWithheld??null,roughIoU:t.roughIoU??null};
   if(r.status==='proposed-not-reviewed'){
    A.equal(r.mask,entry.id+'-'+r.mode+'.mask');const m=fs.readFileSync(P.join(out,r.mask));A.equal(m.length,entry.width*entry.height);A.equal(sha(m),r.maskSha256);A(m.every(v=>v===0||v===1));A(r.selection?.consensus?.supporters>=1&&r.selection.consensus.bestIoU>=.92);
+   if(entry.view==='side'){A(r.selection?.quality?.sideLowerContour?.twoLowerLobes===true);A(r.fullSizeSideLowerContour?.twoLowerLobes===true);A(r.fullSizeSideLowerContour.flatBottomFraction.every(v=>v<=.72));}
    if(base){let a=0,o=0,b=0;for(let i=0;i<m.length;i++){a+=m[i];b+=base[i];o+=m[i]&&base[i];}q.IoU=o/(a+b-o);q.coverage=o/b;q.precision=o/a;q.benchmarkPassed=q.IoU>=t.threshold;}
    try{const a=G.assess(im,m,{view:entry.view==='rear'?'front':entry.view});let n=0;for(let i=0;i<m.length;i++)if(m[i]){n++;A.equal(a.pixels.data[i*4+3],255);for(let c=0;c<3;c++)A.equal(a.pixels.data[i*4+c],im.data[i*4+c]);}A.equal(n,a.profile.foregroundRuns.count);q.profileAccepted=true;q.profile=a.profile;}
    catch(e){q.reason=e.message;q.benchmarkPassed=false;}
+   if(entry.view==='side')A(q.profile?.wheels,'Side lower-contour gate disagrees with independent existing full-resolution profile wheel estimate');
   }else A.equal(r.status,'withheld');
   q.falseProposal=!!t.negative&&r.status==='proposed-not-reviewed';
   // All input modes remain proposals. The benchmark never fakes confirmation.
