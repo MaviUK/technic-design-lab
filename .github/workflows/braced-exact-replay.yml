@@ -1,7 +1,7 @@
-name: Replay exact braced native geometries with independent CAD and instructions
+name: Replay exact direct-pin reinforced native geometries with independent CAD and instructions
 on:
   push:
-    branches: [research/v315-exact-cad-verification]
+    branches: [research/v317-hybrid-direct-replay]
 permissions:
   contents: read
   actions: read
@@ -32,8 +32,8 @@ jobs:
         run: |
           set -euo pipefail
           case "${{ matrix.profile }}" in
-            hatchback) braced=18086855358; bd=063b7666204aaa5613a689df85d1b9a57c68bf03aa34f177bed9bc8b60fd1691; curved=18082727050; cd=ea06ba5e1fce735f88029865cf69333b0a354ea0a8d81462b78bdbf1e5c0b272; count=707 ;;
-            pickup) braced=18084972697; bd=6a667cf7af3b09bbe29ef4634cb59666a6c188a8d454fe87c7642a6c4bf7eff8; curved=18083516616; cd=95b91d028a9f42e451b8223def7e052fd72961d26e6cd212f0f0a281872fe09b; count=681 ;;
+            hatchback) braced=18084139774; bd=601b0b13d2fb76f65b7e91ab192e92d619e1aee6ea03e28671c88aafccaafff6; curved=18082727050; cd=ea06ba5e1fce735f88029865cf69333b0a354ea0a8d81462b78bdbf1e5c0b272; count=709 ;;
+            pickup) braced=18085392835; bd=c920c3531620b6280ca1db612338feac8fad79a3011133c8dfbec875dcb3b25d; curved=18083516616; cd=95b91d028a9f42e451b8223def7e052fd72961d26e6cd212f0f0a281872fe09b; count=677 ;;
           esac
           gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$braced/zip" > "$RUNNER_TEMP/braced.zip"
           gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$curved/zip" > "$RUNNER_TEMP/curved.zip"
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: replayed-bracing-${{ matrix.profile }}
+          name: replayed-direct-bracing-${{ matrix.profile }}
           path: |
             ${{ runner.temp }}/original/large-study.json
             ${{ runner.temp }}/evidence/*.json

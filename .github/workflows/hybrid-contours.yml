@@ -1,7 +1,7 @@
-name: Hybrid contours: signed-zero-normalized identity and independent evidence
+name: Hybrid contours with normalized signed zero and independent evidence
 on:
   push:
-    branches: [research/v315-exact-cad-verification]
+    branches: [research/v317-hybrid-direct-replay]
 permissions:
   contents: read
   actions: read
