@@ -1,0 +1,46 @@
+name: Original incumbent preserving high-density body growth
+on:
+  push:
+    branches: ['research/v280-incumbent-preserving-growth']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  growth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: baseline-utility-3
+            id: 18042637762
+            digest: '348fe64d1b465a846ed15113087b84d0b3ecda876b92fcdbd40602c74d9b5073'
+          - name: baseline-coupe-1
+            id: 18042244017
+            digest: '1f2bc303fe5238b004d45b334bf46392b5495613ed3cbcd4bbe654a17a185f13'
+          - name: baseline-estate-5
+            id: 18041878792
+            digest: '26da8d85cdc83cbb56a5d41a06ccef0fe5f138561f1ae31a4fd024ef8d5abd1a'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch immutable original 1:8 benchmark
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ matrix.id }}
+          ARTIFACT_SHA: ${{ matrix.digest }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence"
+          curl --fail --location --retry 2 --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" -o "$RUNNER_TEMP/model.zip"
+          printf '%s  %s\n' "$ARTIFACT_SHA" "$RUNNER_TEMP/model.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/model.zip" -d "$RUNNER_TEMP/original"
+      - run: node scripts/grow-incumbent-source-study.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: growth-${{ matrix.name }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: warn
