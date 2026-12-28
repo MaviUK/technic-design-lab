@@ -100,7 +100,7 @@ jobs:
           sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
       - name: Independent exact CAD and provisional instructions for eligible graft
         run: |
-          if [ -f "$RUNNER_TEMP/original/large-study.json" ]; then
+          if jq -e '.report.eligible == true' "$RUNNER_TEMP/evidence/ablation.json" >/dev/null; then
             node scripts/large-candidate-review.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence"
             node -e 'const fs=require("fs"),a=JSON.parse(fs.readFileSync(process.argv[1])).report.priorIndependent,b=JSON.parse(fs.readFileSync(process.argv[2])).fixedCAD;for(const v of a.views.filter(v=>v.weight>0)){const s=b.views.find(x=>x.id===v.id);if(s.iouPercent+.03<v.iouPercent)throw Error("Independent view regressed: "+v.id);}' "$RUNNER_TEMP/evidence/ablation.json" "$RUNNER_TEMP/evidence/summary.json"
           else
