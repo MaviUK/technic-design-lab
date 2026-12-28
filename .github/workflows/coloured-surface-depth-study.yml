@@ -1,0 +1,33 @@
+name: Four assigned views source surface depth diagnostic
+on:
+  push:
+    branches: [research/v284-hull-surface-depth]
+permissions:
+  contents: read
+jobs:
+  depth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          node car-hull-surface-depth.test.cjs
+          node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+          node scripts/coloured-surface-depth-study.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: hull-surface-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/evidence/*.json
+            ${{ runner.temp }}/evidence/*.ppm
+          if-no-files-found: warn
