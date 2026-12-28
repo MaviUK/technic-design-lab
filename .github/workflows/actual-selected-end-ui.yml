@@ -1,0 +1,55 @@
+name: Actual four-photo front rear cladding, all four selections and exact instructions
+on:
+  push:
+    branches: [research/v288-end-photo-actual]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  refine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+      - name: Verify exact fresh actual-upload first and deeper results
+        env:
+          GH_TOKEN: TOKEN
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.profile }}" = pickup ]; then id=18078570967; digest=2246031a6b88b0842b3c1d893460c181de51a28aee9e922cd5ca711453873ea5; else id=18076907760; digest=920f293a434ad4e5912c485aa3565ae36ead7ef01f9530820128162b86157b92; fi
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/prior.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/prior.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/prior.zip" "$RUNNER_TEMP" <<'PY'
+          import sys,zipfile
+          from pathlib import PurePosixPath,Path
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for name in ['prior.json','deeper.json']:
+                  items=[i for i in z.infolist() if PurePosixPath(i.filename).name==name]
+                  assert len(items)==1 and items[0].file_size<70000000
+                  (Path(sys.argv[2])/name).write_bytes(z.read(items[0]))
+          PY
+      - name: Generate exact end worker input from actual four-photo selection
+        run: RECOVERY_PROFILE="${{ matrix.profile }}" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" INITIAL_RESULT="$RUNNER_TEMP/prior.json" DEEPER_RESULT="$RUNNER_TEMP/deeper.json" END_JOB_OUT="$RUNNER_TEMP/end-job.json" node car-selected-end-photo-ui.test.cjs
+      - name: Run actual browser-global end surface worker
+        run: node scripts/actual-selected-end-worker.cjs "$RUNNER_TEMP/end-job.json" "$RUNNER_TEMP/end.json" "${{ matrix.profile }}"
+      - name: Check four exact selections, stale rejection and selected illustrated instructions
+        run: RECOVERY_PROFILE="${{ matrix.profile }}" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" INITIAL_RESULT="$RUNNER_TEMP/prior.json" DEEPER_RESULT="$RUNNER_TEMP/deeper.json" END_RESULT="$RUNNER_TEMP/end.json" node car-selected-end-photo-ui.test.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: actual-end-photo-ui-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/prior.json
+            ${{ runner.temp }}/deeper.json
+            ${{ runner.temp }}/end.json
+          if-no-files-found: warn
