@@ -1,7 +1,7 @@
-name: Hybrid wide and curved native surfaces with independent CAD and instructions
+name: Hybrid contours: signed-zero-normalized identity and independent evidence
 on:
   push:
-    branches: [research/v308-hybrid-contours]
+    branches: [research/v315-exact-cad-verification]
 permissions:
   contents: read
   actions: read
