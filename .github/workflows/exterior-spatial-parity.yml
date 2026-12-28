@@ -1,0 +1,38 @@
+name: Indexed exterior scene exact output and runtime parity
+on:
+  push:
+    branches: [research/v283-exterior-spatial-parity]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          node car-exterior-solid-index.test.cjs
+          node car-exterior-skin.test.cjs
+          node scripts/original-coloured-chassis-fixture.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+          git show 1dddeaf6d11ef5d66a56d07f822527f07c9fc710:car-exterior-skin.js > car-exterior-skin-control.cjs
+          node scripts/donor-spatial-parity.cjs "$RUNNER_TEMP/original/chassis.json" "$RUNNER_TEMP/control.json" control "$GITHUB_WORKSPACE/car-exterior-skin-control.cjs"
+          node scripts/donor-spatial-parity.cjs "$RUNNER_TEMP/original/chassis.json" "$RUNNER_TEMP/indexed.json" indexed
+          node -e 'const A=require("node:assert/strict"),fs=require("node:fs");const a=JSON.parse(fs.readFileSync(process.argv[1])),b=JSON.parse(fs.readFileSync(process.argv[2]));A.deepEqual(b,a);console.log("EXACT_DONOR_OUTPUT_IDENTICAL",a.placements.length)' "$RUNNER_TEMP/control.json" "$RUNNER_TEMP/indexed.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: donor-indexed-parity-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/control.json
+            ${{ runner.temp }}/indexed.json
+          if-no-files-found: warn
