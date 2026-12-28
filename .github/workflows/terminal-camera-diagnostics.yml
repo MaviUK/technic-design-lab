@@ -1,0 +1,67 @@
+name: Exact combined checkpoint and bounded native terminal/camera diagnostics
+on:
+  push:
+    branches: [research/v343-terminal-camera-diagnostics]
+permissions:
+  contents: read
+jobs:
+  reviewed-photo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/guided-foreground-benchmark.cjs "$RUNNER_TEMP/guided-regression.json"
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends python3-pil
+      - run: /usr/bin/python3 scripts/prepare-real-photo-fixture.py research/real-photo-fixtures "$RUNNER_TEMP/real"
+      - run: node scripts/real-volvo-outline-study.cjs "$RUNNER_TEMP/real"
+      - name: Keep measured research rejection explicit
+        run: |
+          node -e 'const r=require(process.argv[1]);if(r.overheadAvailable!==false||r.calibrated!==false||r.results.length!==3||r.results.some(x=>x.rawAutomatic.accepted||!x.reviewedMaskFallback.profile||!x.manualOutlineIsApproximate))throw Error("Real intake provenance changed");' "$RUNNER_TEMP/real/outline-intake-report.json"
+      - run: node scripts/real-volvo-provisional-build.cjs "$RUNNER_TEMP/real"
+      - run: node scripts/real-photo-role-annotations.cjs "$RUNNER_TEMP/real"
+      - run: node scripts/real-long-roof-cabin-study.cjs "$RUNNER_TEMP/real"
+      - run: node scripts/real-cabin-glazing-guided-study.cjs "$RUNNER_TEMP/real" "$RUNNER_TEMP/real"
+      - run: node scripts/real-cabin-native-course-study.cjs "$RUNNER_TEMP/real"
+      - run: NARROW_VERTICAL_GLAZING=1 node scripts/real-cabin-native-course-study.cjs "$RUNNER_TEMP/real"
+      - name: Require reproduction of local constrained window improvement
+        run: |
+          node -e 'const A=require("node:assert/strict"),a=require(process.argv[1]+"/real-native-cabin-course-study.json"),b=require(process.argv[1]+"/real-native-narrow-cabin-course-study.json");A.equal(a.accepted.length,0);A.equal(a.start.placements.length,406);A.equal(b.start.placements.length,406);A.equal(b.result.placements.length,410);A.equal(b.accepted.length,1);A.equal(b.accepted[0].view,"front");A.equal(b.accepted[0].glassGain,140);A(b.sourceComparison.eligible&&b.sourceComparison.foreground.eligible&&b.sourceComparison.guardedViews===3);A(b.access.report.stats.residualParts===0&&b.access.report.chapters.length===18);A.equal(b.physicalFitCertified,false);A.notEqual(a.initialRole.fixedHash,b.initialRole.fixedHash);' "$RUNNER_TEMP/real"
+      - name: Recover exact stud owners and use smooth, dual-seated glazing tiles
+        run: |
+          node scripts/real-cabin-smooth-study.cjs "$RUNNER_TEMP/real"
+          node -e 'const A=require("node:assert/strict"),x=require(process.argv[1]);A.equal(x.start.placements.length,410);A.equal(x.result.placements.length,412);A.equal(x.accepted.length,1);A.equal(x.accepted[0].part,"3069b");A.equal(x.accepted[0].view,"front");A.equal(x.accepted[0].carrierRoots,4);A.equal(x.accepted[0].glassGain,22);A(x.sourceComparison.eligible&&x.sourceComparison.foreground.eligible&&x.sourceComparison.guardedViews===3&&x.comparison.eligible);A.equal(x.access.report.stats.residualParts,0);A.equal(x.access.report.chapters.length,18);A.equal(x.releaseEligible,false);A.equal(x.physicalFitCertified,false);' "$RUNNER_TEMP/real/real-native-smooth-cabin-study.json"
+      - name: Resolve front-edge false glazing with fully supported body trim
+        run: |
+          node scripts/real-cabin-edge-cap-study.cjs "$RUNNER_TEMP/real"
+          node -e 'const A=require("node:assert/strict"),x=require(process.argv[1]);A.equal(x.start.placements.length,412);A.equal(x.result.placements.length,424);A.equal(x.accepted.length,1);const r=x.accepted[0];A.equal(r.glassGain,21);A.equal(r.capPart,"3070b");A.equal(r.carrierRoots,6);A.equal(r.windowContacts,4);A.equal(r.capContacts,2);A(r.capCosmeticOnly&&r.uncappedFrontRegression.nextOutside>r.uncappedFrontRegression.priorOutside);A(x.comparison.eligible&&x.sourceComparison.eligible&&x.sourceComparison.foreground.views.every(v=>v.after>=v.before));A.equal(x.access.report.stats.residualParts,0);A.equal(x.access.report.chapters.length,18);A.equal(x.physicalFitCertified,false);' "$RUNNER_TEMP/real/real-native-cabin-edge-cap-study.json"
+      - name: Complete exterior body only while preserving every accepted window and fixed source
+        run: |
+          node --max-old-space-size=4096 scripts/real-combined-cabin-body-study.cjs "$RUNNER_TEMP/real"
+          node -e 'const A=require("node:assert/strict"),x=require(process.argv[1]),y=require(process.argv[2]);A.deepEqual(x.start,y.result);A.equal(x.start.placements.length,424);A(x.accepted.length&&x.result.placements.length>x.start.placements.length);A(x.comparison.eligible&&x.sourceComparison.eligible&&x.sourceComparison.foreground.eligible&&x.sourceComparison.foreground.guardedViews===3&&x.sourceComparison.foreground.views.every(v=>v.after>=v.before));for(const v of x.initialRole.views.filter(v=>v.role==="glass"))A(x.finalRole.views.find(w=>w.role===v.role&&w.view===v.view).matchedPixels>=v.matchedPixels);A.equal(x.access.report.stats.residualParts,0);A(x.access.chaptersLdr);A.equal(x.releaseEligible,false);A.equal(x.physicalFitCertified,false);' "$RUNNER_TEMP/real/real-combined-cabin-body-study.json" "$RUNNER_TEMP/real/real-native-cabin-edge-cap-study.json"
+
+      - name: Require exact local combined geometry and source checkpoint
+        run: |
+          node -e 'const A=require("node:assert/strict"),x=require(process.argv[1]);A.equal(x.result.placements.length,567);A.equal(x.accepted.length,14);A.equal(x.result.validation.ok,true);A.equal(x.result.validation.components.length,1);A.deepEqual(x.sourceComparison.foreground.views.map(v=>[v.id,v.before,v.after]),[["front",62.5404,79.2937],["left",69.08,79.6281],["rear",64.6943,82.0694]]);A.deepEqual(x.finalRole.views.filter(v=>v.role==="glass").map(v=>[v.view,v.matchedPixels]),[["left",21],["front",162],["rear",0]]);A.equal(x.access.report.stats.residualParts,0);A.equal(x.access.report.stats.removedParts,567);A.equal(x.access.report.chapters.length,24);A.equal(x.physicalFitCertified,false);A.equal(x.independentCADAccepted,false);' "$RUNNER_TEMP/real/real-combined-cabin-body-study.json"
+      - name: Diagnose bounded lamp pairs without changing the model
+        run: node scripts/real-terminal-role-relay-study.cjs "$RUNNER_TEMP/real"
+      - name: Reject unreliable source-only pitch fits using held-out landmarks
+        run: node scripts/real-end-camera-landmark-study.cjs "$RUNNER_TEMP/real"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: terminal-camera-diagnostic
+          path: |
+            ${{ runner.temp }}/real/real-combined-cabin-body*.json
+            ${{ runner.temp }}/real/real-combined-cabin-body*.ldr
+            ${{ runner.temp }}/real/terminal-role-relay-study.json
+            ${{ runner.temp }}/real/real-end-camera-landmark-study.json
+          if-no-files-found: warn
