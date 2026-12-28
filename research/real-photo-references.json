@@ -1,0 +1,72 @@
+{
+  "schema": "technic-licensed-real-photo-candidate-manifest-v1",
+  "status": "source-page license verified; actual pixel access, exact revision/download digest and manually reviewed masks pending",
+  "sets": [
+    {
+      "id": "volvo-estate-real-2024",
+      "class": "estate",
+      "photographer": "Renée Kools",
+      "credit": "Image by Renée Kools via Wikimedia Commons, CC BY 4.0.",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "captureDate": "2024-06-04",
+      "sameSession": true,
+      "measuredCamera": false,
+      "overheadAvailable": false,
+      "views": [
+        {
+          "role": "rear",
+          "source": "https://commons.wikimedia.org/wiki/File:Black_Volvo_V60_D4_back_view.jpg",
+          "time": "10:08:10",
+          "maskReviewed": false,
+          "digest": null
+        },
+        {
+          "role": "rear-oblique",
+          "source": "https://commons.wikimedia.org/wiki/File:Black_Volvo_V60_D4_three-quarter_back_view.jpg",
+          "time": "10:08:17",
+          "maskReviewed": false,
+          "digest": null
+        },
+        {
+          "role": "side",
+          "source": "https://commons.wikimedia.org/wiki/File:Black_Volvo_V60_D4_side_view.jpg",
+          "time": "10:08:26",
+          "maskReviewed": false,
+          "digest": null
+        },
+        {
+          "role": "front-oblique",
+          "source": "https://commons.wikimedia.org/wiki/File:Black_Volvo_V60_D4_three-quarter_front_view.jpg",
+          "time": "10:08:33",
+          "maskReviewed": false,
+          "digest": null
+        },
+        {
+          "role": "front",
+          "source": "https://commons.wikimedia.org/wiki/File:Black_Volvo_V60_D4_front_view.jpg",
+          "time": "10:08:40",
+          "maskReviewed": false,
+          "digest": null
+        }
+      ]
+    },
+    {
+      "id": "saab-classic-single-side",
+      "class": "classic saloon",
+      "photographer": "Ypsilon from Finland",
+      "credit": "Photo by Ypsilon from Finland via Wikimedia Commons, CC0 1.0.",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "views": [
+        {
+          "role": "side",
+          "source": "https://commons.wikimedia.org/wiki/File:Saab_96_right_side_view.jpg",
+          "maskReviewed": false,
+          "digest": null
+        }
+      ]
+    }
+  ],
+  "policy": "Source photos are research inputs only. No photographs or derived masks have been downloaded or committed. Verify the exact file revision and license before use; retain author attribution and license plus changes next to every displayed image. Only actual assigned camera directions count as independently captured source evidence. Do not fill the missing overhead view with generated evidence or claim the photos are calibrated. No vehicle manufacturer endorsement, branded model or physical-build claim."
+}

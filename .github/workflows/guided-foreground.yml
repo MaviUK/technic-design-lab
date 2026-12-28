@@ -1,0 +1,23 @@
+name: Guided foreground research with preserved original source identity
+on:
+  push:
+    branches: [research/v324-guided-foreground]
+permissions:
+  contents: read
+jobs:
+  guided:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/guided-foreground-benchmark.cjs "$RUNNER_TEMP/guided-foreground.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b488266f60a87002
+        with:
+          name: guided-foreground-research
+          path: ${{ runner.temp }}/guided-foreground.json
+          if-no-files-found: error
