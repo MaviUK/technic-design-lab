@@ -1,7 +1,7 @@
-name: Compact original vehicle chassis parity and source CAD research
+name: Stationary-anchor compact original body co-design and source CAD
 on:
   push:
-    branches: ['research/v282-compact-frame-codesign']
+    branches: ['research/v282-stationary-anchor-body']
   workflow_dispatch:
 permissions:
   contents: read

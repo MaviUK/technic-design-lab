@@ -270,10 +270,10 @@
  }
  // Reuse exactly the same nominal proposal generator for the baseline
  // search and independent visual optimisation; the default order is unchanged.
- function proposer(target,sample,clear,stats,{prefix='body-',maxProposals=policy.maxProposalsPerStep,canUse=()=>true,templates=cachedTemplates,topology=false,mixedTopology=false,panelOnly=false}={}){
+ function proposer(target,sample,clear,stats,{prefix='body-',maxProposals=policy.maxProposalsPerStep,canUse=()=>true,templates=cachedTemplates,topology=false,mixedTopology=false,panelOnly=false,excludedHosts=null}={}){
    let counter=0;const choicesCache=new Map();
    return function proposalPool(current,mode,avoid=new Set(),feedback=null,stationBias=null){
-     const regionCoverage=sample.coverage(current.coverage),pairs=mixedTopology?[...anchorPairs(current.placed,current.audit.validation,target,templates),...topologyPairs(current.placed,current.audit.validation,target,templates)]:topology?topologyPairs(current.placed,current.audit.validation,target,templates):anchorPairs(current.placed,current.audit.validation,target,templates);
+     const regionCoverage=sample.coverage(current.coverage),anchors=excludedHosts?current.placed.filter(p=>!excludedHosts.has(p.id)):current.placed,pairs=mixedTopology?[...anchorPairs(anchors,current.audit.validation,target,templates),...topologyPairs(anchors,current.audit.validation,target,templates)]:topology?topologyPairs(anchors,current.audit.validation,target,templates):anchorPairs(anchors,current.audit.validation,target,templates);
      // Spread the bounded search over real attachable regions and directions,
      // favoring uncovered thirds and new, higher/outboard hosts.
      const groups=[[],[],[]];
@@ -333,13 +333,13 @@
  function search(target,pkg,base,modespec,seed=null,options={}){
    const verify=options.verify??(p=>P.audit(target,pkg,p)),measure=options.measure??(p=>metric(target,p)),
      sample=sampler(target,pkg),clear=screening(target,pkg),stats={proposals:0,fullAudits:0,screenRejected:0,repair:null},initial=measure(base.placements),
-     max=options.maxModules??policy.maxModulesPerCandidate;
+     max=options.maxModules??policy.maxModulesPerCandidate,excludedHosts=options.excludeProtectedAnchors?new Set(base.metricExcludedIds??[]):null;
    function state(modules){
      const placements=[...base.placements,...modules.flatMap(m=>m.added)],audit=verify(placements),placed=placements.map(C.place);
      if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))throw Error('Body search state failed its independent nominal audit.');
-     return {modules,placements,audit,placed,coverage:sample.samples(placed)};
+     return {modules,placements,audit,placed,coverage:sample.samples(excludedHosts?placed.filter(p=>!excludedHosts.has(p.id)):placed)};
    }
-   const pool=proposer(target,sample,clear,stats,{canUse:options.canUse,templates:options.templates,...(options.prefix?{prefix:options.prefix}:{})});
+   const pool=proposer(target,sample,clear,stats,{excludedHosts,canUse:options.canUse,templates:options.templates,...(options.prefix?{prefix:options.prefix}:{})});
    function step(current,mode,avoid=new Set()){
      const quick=pool(current,mode,avoid);
      for(const q of quick.slice(0,policy.maxAuditsPerStep)){
@@ -550,7 +550,7 @@
    cachedTemplates??=templateCatalog();
    if(expanded)cachedCadTemplates??=templateCatalog(true);
    const mode=modes.find(m=>m.id===modeId)||modes[1],measure=p=>metric(target,p.filter(q=>!q.id.startsWith('wheel-stack-')&&!base.metricExcludedIds?.includes(q.id))),
-     s=search(target,pkg,base,mode,null,{verify,measure,maxModules,canUse,templates:expanded?cachedCadTemplates:cachedTemplates,prefix:base.idPrefix});
+     s=search(target,pkg,base,mode,null,{verify,measure,maxModules,canUse,templates:expanded?cachedCadTemplates:cachedTemplates,prefix:base.idPrefix,excludeProtectedAnchors:base.excludeProtectedAnchors===true});
    return {base,placements:s.placements,modules:s.modules,graph:s.graph,review:s.metric,baseline:s.baseMetric,score:s.score,baselineScore:s.baselineScore,improvedThirds:s.exteriorThirds,search:s.stats};
  }
  // Bounded regional attachment frontier for source-protected registered chassis.
@@ -559,11 +559,11 @@
  function growMountedRegional(target,pkg,base,verify,maxModules,canUse){
    if(!Number.isInteger(maxModules)||maxModules<3||maxModules>12)throw Error('Invalid regional mounted body budget.');
    cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
-   const sample=sampler(target,pkg),clear=screening(target,pkg),templates=new Map([...cachedCadTemplates,...cachedOffsetTemplates]),excluded=new Set(base.metricExcludedIds??[]),measure=p=>metric(target,p.filter(q=>!q.id.startsWith('wheel-stack-')&&!excluded.has(q.id))),baseline=measure(base.placements),mode=modes[1],stats={proposals:0,screenRejected:0,fullAudits:0,regionalSteps:[],repair:null},pool=proposer(target,sample,clear,stats,{prefix:(base.idPrefix??'body-')+'regional-',maxProposals:420,canUse,templates,mixedTopology:true});
+   const sample=sampler(target,pkg),clear=screening(target,pkg),templates=new Map([...cachedCadTemplates,...cachedOffsetTemplates]),excluded=new Set(base.metricExcludedIds??[]),measure=p=>metric(target,p.filter(q=>!q.id.startsWith('wheel-stack-')&&!excluded.has(q.id))),baseline=measure(base.placements),mode=modes[1],stats={proposals:0,screenRejected:0,fullAudits:0,regionalSteps:[],repair:null},pool=proposer(target,sample,clear,stats,{prefix:(base.idPrefix??'body-')+'regional-',maxProposals:420,canUse,templates,mixedTopology:true,excludedHosts:base.excludeProtectedAnchors?excluded:null});
    const goals=[0,1,2].map(i=>{const x=target.dimensions.lengthStuds*(i+.5)/3,s=target.sections.filter(s=>Number.isFinite(s.topStuds)&&s.samples>0).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(!s)throw Error('Missing estimated section');return {region:i,point:[s.x,Math.max(s.bottomStuds+.5,s.topStuds-1),Math.max(0,s.widthStuds/2-1)]};});
    const distance=(p,g)=>Math.hypot(p[0]-g.point[0],p[1]-g.point[1],Math.abs(p[2])-g.point[2]);
    function reach(placed,validation){const used=new Set(validation.mates.map(m=>m.host+':'+m.port));return goals.map(g=>{const ports=placed.filter(p=>!excluded.has(p.id)).flatMap(p=>p.ports.filter(q=>isRound(q)&&!used.has(q.id)));return Math.min(1000,...ports.map(q=>distance(q.center,g)));});}
-   function state(modules){const placements=[...base.placements,...modules.flatMap(m=>m.added)],audit=verify(placements),placed=placements.map(C.place);if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))throw Error('Regional mounted body audit failed');return {modules,placements,audit,placed,coverage:sample.samples(placed),reach:reach(placed,audit.validation)};}
+   function state(modules){const placements=[...base.placements,...modules.flatMap(m=>m.added)],audit=verify(placements),placed=placements.map(C.place);if(!audit.ok||!exact(audit.validation,modules.flatMap(m=>m.expected)))throw Error('Regional mounted body audit failed');return {modules,placements,audit,placed,coverage:sample.samples(base.excludeProtectedAnchors?placed.filter(p=>!excluded.has(p.id)):placed),reach:reach(placed,audit.validation)};}
    let current=state([]),initial=current.reach.slice();for(let step=0;step<maxModules;step++){let next=null;const order=[0,2,1].sort((a,b)=>current.reach[b]-current.reach[a]||a-b);for(const region of order){const g=goals[region],bias=p=>Math.max(0,1-distance(p,g)/(target.dimensions.lengthStuds*.7)),feedback=[0,0,0];feedback[region]=2;const quick=pool(current,mode,new Set(),feedback,bias),shortlist=new Set(quick.slice(0,10));for(let i=0;i<3;i++)for(const q of quick.filter(q=>q.region===i).slice(0,3))shortlist.add(q);let best=null;const before=sample.coverage(current.coverage);for(const q of shortlist){stats.fullAudits++;const placements=[...current.placements,...q.m.added],audit=verify(placements);if(!audit.ok||!exact(audit.validation,q.m.expected))continue;const placed=current.placed.concat(q.parts),reachNow=reach(placed,audit.validation),coverage=merge(current.coverage,q.samples),after=sample.coverage(coverage),reachGain=current.reach[region]-reachNow[region],surfaceGain=after[region]-before[region];if(reachGain<=.05&&surfaceGain<=.05)continue;const value=3*reachGain+surfaceGain+Math.max(0,q.gain)*.001;if(!best||value>best.value)best={value,reachGain,surfaceGain,placements,audit,modules:[...current.modules,q.m],placed,coverage,reach:reachNow};}if(best){next=best;stats.regionalSteps.push({region,reachGain:round(best.reachGain),surfaceGain:round(best.surfaceGain),module:best.modules.at(-1).id});break;}}
    if(!next)break;current=next;}
    const review=measure(current.placements),gain=review.zones.map((q,i)=>q.nearSurfacePercent-baseline.zones[i].nearSurfacePercent);return {base,placements:current.placements,modules:current.modules,graph:dependencies(current.modules,base.placements),review,baseline,score:score(review),baselineScore:score(baseline),improvedThirds:gain.filter(x=>x>0).length,regionalGoals:goals.map((g,i)=>({...g,beforeDistanceStuds:round(initial[i]),afterDistanceStuds:round(current.reach[i]),nearSurfaceGainPercent:round(gain[i])})),search:stats};}
@@ -577,7 +577,7 @@
    cachedCadTemplates??=templateCatalog(true);cachedOffsetTemplates??=templateCatalog(true,true);
    const sample=sampler(target,pkg),clear=screening(target,pkg),templates=new Map([...cachedCadTemplates,...cachedOffsetTemplates]),excluded=new Set(base.metricExcludedIds??[]),
      measure=rows=>metric(target,rows.filter(x=>!excluded.has(x.id)&&!x.id.startsWith('wheel-stack-'))),baseline=measure(base.placements),
-     stats={proposals:0,screenRejected:0,fullAudits:0,steps:[],width:p.width},pool=proposer(target,sample,clear,stats,{prefix:(base.idPrefix??'body-')+'frontier-',maxProposals:p.maxProposalsPerParent,canUse,templates,mixedTopology:true}),
+     stats={proposals:0,screenRejected:0,fullAudits:0,steps:[],width:p.width},pool=proposer(target,sample,clear,stats,{prefix:(base.idPrefix??'body-')+'frontier-',maxProposals:p.maxProposalsPerParent,canUse,templates,mixedTopology:true,excludedHosts:base.excludeProtectedAnchors?excluded:null}),
      [nx,ny,nz]=target.grid.n;
    function quality(coverage){const region=sample.coverage(coverage),projections=[coverage[1].size/(nx*ny),coverage[2].size/(nx*nz),coverage[3].size/(ny*nz)];return .65*projections.reduce((a,b)=>a+b,0)/3+.25*region.reduce((a,b)=>a+b,0)/300+.1*Math.min(...region)/100;}
    function decorate(state){const keys=new Set(state.modules.flatMap(m=>m.added.map(signature)));return {...state,keys,key:[...keys].sort().join(';'),value:quality(state.coverage)};}
