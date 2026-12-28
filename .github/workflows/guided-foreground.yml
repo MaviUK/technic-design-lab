@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/guided-foreground-benchmark.cjs "$RUNNER_TEMP/guided-foreground.json"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b488266f60a87002
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: guided-foreground-research
           path: ${{ runner.temp }}/guided-foreground.json
