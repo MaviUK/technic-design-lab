@@ -36,8 +36,10 @@ jobs:
           node car-instruction-illustrator.test.cjs
           node car-photo-ui.test.cjs
           node scripts/coloured-feature-benchmark.cjs hatchback "$RUNNER_TEMP/original"
-          node scripts/direct-instruction-evidence.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/evidence"
-          DIRECT_REFINEMENT="$RUNNER_TEMP/prior.json" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" DIRECT_EVIDENCE="$RUNNER_TEMP/evidence/source-evidence.json" node car-direct-photo-ui.test.cjs
+          node scripts/coloured-feature-worker.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence"
+          node -e 'const A=require("node:assert/strict"),fs=require("node:fs"),old=JSON.parse(fs.readFileSync(process.argv[1])),now=JSON.parse(fs.readFileSync(process.argv[2]));A.deepEqual(now.candidate.placements,old.candidate.placements);A.deepEqual(now.access.placements,old.access.placements);A.equal(now.instructionEvidence.placementHash,now.access.placementHash);console.log("DIRECT_FRESH_WORKER_PARITY",now.candidate.placements.length)' "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/evidence/refinement.json"
+          node scripts/direct-instruction-evidence.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/evidence/refinement.json" "$RUNNER_TEMP/evidence"
+          DIRECT_REFINEMENT="$RUNNER_TEMP/evidence/refinement.json" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" DIRECT_EVIDENCE="$RUNNER_TEMP/evidence/source-evidence.json" node car-direct-photo-ui.test.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
