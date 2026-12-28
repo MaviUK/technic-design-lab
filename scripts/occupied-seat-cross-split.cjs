@@ -26,7 +26,7 @@ for(const {t,p:template} of prepared){for(const [i,need] of needs.entries())for(
  if(other.some(q=>host.cells.some(x=>q.cells.some(y=>C.cellOverlap(x,y)))))continue;stat.cellClear++;
  const record=B.audit([candidate]).records[0],g=shape(record);cache.delete(JSON.stringify([record.modelId,record.position,record.matrix]));if(!g)continue;let clashes=false;const allowed=new Set(needs.filter((_,i)=>mask&(1<<i)).map(n=>n.shaft));
  for(const r of source){if(r.id===id||allowed.has(r.id))continue;const s=shapes.get(r.id),span=g.b.min.map((x,i)=>Math.min(g.b.max[i],s.b.max[i])-Math.max(x,s.b.min[i]));if(span.some(x=>x<=2e-6))continue;g.index??=M.index(g.t);if(M.examine(g.index,s.t,{gap:0,stopAfterFirstIntersection:true}).intersectingPairs){clashes=true;break;}}
- if(clashes)continue;stat.sourceClear++;const obj={candidate,host,record,triangleCount:g.t.length,mask};if(!byMask.has(mask))byMask.set(mask,[]);const a=byMask.get(mask);a.push(obj);a.sort((a,b)=>a.host.cells.length-b.host.cells.length||a.triangleCount-b.triangleCount);if(a.length>40)a.pop();
+ if(clashes)continue;stat.sourceClear++;const obj={candidate,host,record,triangleCount:g.t.length,mask};if(!byMask.has(mask))byMask.set(mask,[]);const bucket=byMask.get(mask);bucket.push(obj);bucket.sort((a,b)=>a.host.cells.length-b.host.cells.length||a.triangleCount-b.triangleCount);if(bucket.length>40)bucket.pop();
 }}
 for(const arr of byMask.values())arr.sort((a,b)=>a.host.cells.length-b.host.cells.length||a.triangleCount-b.triangleCount);
 const masks=[...byMask.keys()].sort((a,b)=>b.toString(2).replace(/0/g,'').length-a.toString(2).replace(/0/g,'').length),outcomes=[],attempts=[];
