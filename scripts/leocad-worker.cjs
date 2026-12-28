@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Isolated CAD acceptance worker; use a trusted, separately installed binary
    and hash-verified LDraw release. Never called by a public HTTP endpoint. */
-const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path'),{spawnSync}=require('node:child_process'),Worker=require('./leocad-check.cjs'),B=require('../cad-bridge'),N=require('../cad-native-parts');
+const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path'),{spawnSync}=require('node:child_process'),Worker=require('./leocad-check.cjs'),B=require('../cad-bridge'),N=require('../cad-native-parts'),C=require('../connections');
 function expectedBounds(placements){
  const {records}=B.exportModel(placements);
  return records.map(r=>{
@@ -23,7 +23,7 @@ function run(input,out,{binary=process.env.LEOCAD_BIN||'leocad',libpath=process.
  if(!libpath||!fs.existsSync(path.join(libpath,'parts'))||!fs.existsSync(path.join(libpath,'p')))throw Error('Supply an extracted, verified LDraw library via LEOCAD_LIB.');
  if(fs.existsSync(out))throw Error('Use a fresh output directory.');
  const source=JSON.parse(fs.readFileSync(input,'utf8'));
- if(source.placements.length>500)throw Error('CAD acceptance worker bounded to 500 placements per job.');
+ if(!Array.isArray(source.placements)||!source.placements.length||source.placements.length>C.MAX)throw Error('CAD acceptance worker bounded to 1–'+C.MAX+' placements per job.');
  // Validate input before allocating the output; never substitute unavailable parts.
  const expectation=expectedBounds(source.placements);
  fs.mkdirSync(out,{recursive:true});const report=path.resolve(out,'report.json'),expected=path.resolve(out,'expected-geometry.json'),obj=path.resolve(out,'model.obj');

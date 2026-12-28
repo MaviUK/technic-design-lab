@@ -21,7 +21,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  const fixture=require('./scripts/fixtures/access-projected-coupe-synthetic.json'),removed=new Set(fixture.removedIds),placements=[...fixture.parent.filter(p=>!removed.has(p.id)),...fixture.added],full=await run({id:'original-coupe-190',placements});
  assert.equal(full.report.status,API.complete);assert.equal(full.report.partCount,190);assert.equal(full.report.steps.length,186);assert.equal(full.report.chapters.length,8);assert.equal(full.report.stats.residualParts,0);
  assert.deepEqual(B.parseLdr(full.chaptersLdr).records.map(r=>r.id),full.report.chapters.flat());assert.deepEqual(B.parseLdr(full.chaptersLdr).inventory,full.report.nativeInventory);
- await assert.rejects(API.review({id:'invalid',placements:[]}),/1–500/);
+ await assert.rejects(API.review({id:'invalid',placements:[]}),/1–1000/);
+ await assert.rejects(API.review({id:'too-large',placements:Array.from({length:1001},()=>({}))}),/1–1000/);
  const shared=require('./cad-rigid-access'),bound=JSON.stringify(coupon.placements),scope=shared.create(s=>{if(s!==bound)throw Error('wrong identity');return beam.placementHash;});
  assert.throws(()=>scope.analyse(locked.placements),/wrong identity/);
  const modified=structuredClone(beam.report);modified.chapters[0].pop();assert.throws(()=>scope.verify(coupon.placements,modified),/differs/);
