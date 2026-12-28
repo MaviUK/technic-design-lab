@@ -1,0 +1,136 @@
+name: Ordinary rear rolling mounts integrated with exact repaired body and steering
+on:
+  push:
+    branches: [research/v318-ordinary-steering-rolling]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Download and verify exact prior source witnesses
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "${{ matrix.profile }}" in
+            hatchback) fa=18068697356; fd=a918ae22536e517ca8aba82d7c69741e5cedb44b68b4814e5c56c11953dab2f3; ra=18071672792; rd=a4bf09acfc8e5a7c8ab91c5dd1d44d69a8c530b768d3f23b4d30b549e765dc98 ;;
+            pickup) fa=18068153181; fd=76a2717f724fa1dab610e9ce95e4c084cbebaede17269d65759ad31f91acb98f; ra=18072301521; rd=d5b7d462cebcb422f6dbff6c35e8726987c1fc84374ffb0c0cba9764be83497e ;;
+            van) fa=18070025869; fd=26b857a4508ea6ac2df0efdffff0dd62a05f7f40c3ed46cc4a986e03794b4279; ra=18073285048; rd=bc249dc41eb3a00330734a53abe07794c559bf9342f7f1dcc34bb728c823b755 ;;
+            *) exit 1 ;;
+          esac
+          for kind in front rear; do
+            if [ "$kind" = front ]; then id=$fa; digest=$fd; else id=$ra; digest=$rd; fi
+            gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$kind.zip"
+            printf '%s  %s\n' "$digest" "$RUNNER_TEMP/$kind.zip" | sha256sum -c -
+            python3 - "$RUNNER_TEMP/$kind.zip" "$RUNNER_TEMP/$kind" "$kind" <<'PY'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          names=['chassis.json','candidate.json'] if sys.argv[3]=='front' else ['chassis.json','records.json','research-neutral.json']
+          p=Path(sys.argv[2]);p.mkdir(exist_ok=True)
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for name in names:
+                  a=[i for i in z.infolist() if PurePosixPath(i.filename).name==name]
+                  assert len(a)==1 and a[0].file_size<50000000
+                  (p/name).write_bytes(z.read(a[0]))
+          PY
+          done
+      - name: Extract pinned actual source
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-photo-wide-source.json)" "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/library.zip" --manifest scripts/ldraw-photo-wide-source.json --output "$RUNNER_TEMP/source"
+      - name: Verify pinned full source-repaired body and mechanical witness
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/18085763880/zip" > "$RUNNER_TEMP/combined.zip"
+          printf '%s  %s\n' 'cbf7ad387ea39b8b6f50b9443b327d2606b956526338247cbc34506f540112e6' "$RUNNER_TEMP/combined.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/combined.zip" "$RUNNER_TEMP/candidate.json" <<'PY'
+          import sys,zipfile
+          from pathlib import PurePosixPath,Path
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              a=[i for i in z.infolist() if PurePosixPath(i.filename).name=='candidate.json']
+              assert len(a)==1 and a[0].file_size<70000000
+              Path(sys.argv[2]).write_bytes(z.read(a[0]))
+          PY
+      - run: node scripts/coloured-feature-benchmark.cjs van "$RUNNER_TEMP/original"
+      - name: Rebuild ordinary rear wheel donor and replay exact source and finite motion
+        id: ordinary
+        run: |
+          node --max-old-space-size=6144 scripts/ordinary-rolling-steering.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/candidate.json" "$RUNNER_TEMP/front" "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/evidence"
+          if test -f "$RUNNER_TEMP/evidence/candidate.json"; then echo 'eligible=true' >> "$GITHUB_OUTPUT"; else echo 'eligible=false' >> "$GITHUB_OUTPUT"; fi
+      - name: Prepare CAD runner
+        if: steps.ordinary.outputs.eligible == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact LDraw archive
+        if: steps.ordinary.outputs.eligible == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          # Authenticate only to the public GitHub metadata endpoint to avoid
+          # shared anonymous-runner rate limits. Never send the token to the
+          # release asset host or LDraw. Keep the official digest check.
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          # Only the official x86 Linux release asset; require its GitHub SHA-256.
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o library.zip
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          unzip -q library.zip -d "$RUNNER_TEMP/leocad"
+          echo "LEOCAD_LIB=$RUNNER_TEMP/leocad/ldraw" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+          sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
+      - name: Independent exact ordinary geometry and provisional inventory
+        if: steps.ordinary.outputs.eligible == 'true'
+        run: node scripts/ordinary-rolling-steering-cad.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/evidence/candidate.json" "$RUNNER_TEMP/evidence/independent"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ordinary-rolling-steering-van
+          path: |
+            ${{ runner.temp }}/evidence/*.json
+            ${{ runner.temp }}/evidence/*.ldr
+            ${{ runner.temp }}/evidence/independent/report.json
+            ${{ runner.temp }}/evidence/independent/cad/*.png
+          if-no-files-found: warn
