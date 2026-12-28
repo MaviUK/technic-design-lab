@@ -18,6 +18,7 @@
     "car-accuracy.test.cjs",
     "car-body-first.test.cjs",
     "car-body-first-fascia.test.cjs",
+    "car-fascia-native.test.cjs",
     "car-lamp-rail.test.cjs",
     "car-wide-lamp-cluster.test.cjs",
     "car-panel-led.test.cjs",
