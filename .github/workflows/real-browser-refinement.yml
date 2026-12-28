@@ -1,4 +1,4 @@
-name: Actual Chromium compound refinement exact optimisation parity
+name: Actual Chromium compound and estimated hull-depth non-regression
 on:
   pull_request:
     branches: [main]
@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 99bb3b5d57d15735c348de4b19b66196aeb18aea
+          ref: 1f1186ad47475615fbf5ac9c0324534731504406
           path: control-snapshot
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -28,11 +28,10 @@ jobs:
           google-chrome --version
           node car-exterior-solid-index.test.cjs
           node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
-          test "$(git -C control-snapshot rev-parse HEAD)" = 99bb3b5d57d15735c348de4b19b66196aeb18aea
-          cp control-snapshot/car-exterior-skin.js "$RUNNER_TEMP/control-skin.js"
-          node scripts/real-browser-refinement.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/control.json" control "$RUNNER_TEMP/control-skin.js"
-          node scripts/real-browser-refinement.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/indexed.json" indexed
-          node -e 'const A=require("node:assert/strict"),fs=require("node:fs");const a=JSON.parse(fs.readFileSync(process.argv[1])),b=JSON.parse(fs.readFileSync(process.argv[2]));A.deepEqual(b,a);console.log("EXACT_REAL_BROWSER_RESULT_IDENTICAL",a.summary.final)' "$RUNNER_TEMP/control.json" "$RUNNER_TEMP/indexed.json"
+          test "$(git -C control-snapshot rev-parse HEAD)" = 1f1186ad47475615fbf5ac9c0324534731504406
+          node control-snapshot/scripts/real-browser-refinement.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/control.json" v283-control
+          node scripts/real-browser-refinement.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/indexed.json" v284-depth
+          node -e 'const A=require("node:assert/strict"),fs=require("node:fs");const a=JSON.parse(fs.readFileSync(process.argv[1])),b=JSON.parse(fs.readFileSync(process.argv[2]));if(a.candidate){A(b.candidate);A.deepEqual(b.candidate.placements.slice(0,a.candidate.placements.length),a.candidate.placements);A(b.summary.exactSource.views.every(v=>v.after>=a.summary.exactSource.views.find(w=>w.id===v.id).after));A(b.summary.depth?.eligible&&b.summary.depth.gain>0);A.equal(b.summary.final,579);A.equal(b.access.report.stats.residualParts,0);}else{A.equal(b.candidate,null);A.equal(b.summary.final,a.summary.final);}console.log("REAL_BROWSER_PRIOR_GEOMETRY_AND_SOURCE_NON_REGRESSION",a.summary.final,b.summary.final)' "$RUNNER_TEMP/control.json" "$RUNNER_TEMP/indexed.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

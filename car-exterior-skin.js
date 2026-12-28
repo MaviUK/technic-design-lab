@@ -404,7 +404,7 @@
    record.status='nominal-selected';record.before=fixed.score(l);record.after=fixed.score(current);
    return {...current,curvedLeafRepair:record};
  }
- function refine(l,cues,{maxParts=M.MAX,maxGroups=12,largeContours=false,relayOnly=false,overlayOnly=false,halfPinOnly=false,flankOnly=false,shapedOnly=false,archSupportOnly=false,roofOnly=false,deckOnly=false,taperOnly=false,supportOnly=false,quarterOnly=false,transitionOnly=false,crossSectionOnly=false,archArcOnly=false,endProfiles=null,curveEvaluator=null,continuityGuard=null,windowReview=null,roofReview=null,sourceEvaluator=null,candidateGuard=null,allStagesSource=false,repeatContourPrefix=''}={}){
+ function refine(l,cues,{maxParts=M.MAX,maxGroups=12,largeContours=false,relayOnly=false,overlayOnly=false,halfPinOnly=false,flankOnly=false,shapedOnly=false,archSupportOnly=false,roofOnly=false,deckOnly=false,taperOnly=false,supportOnly=false,quarterOnly=false,transitionOnly=false,crossSectionOnly=false,archArcOnly=false,endProfiles=null,curveEvaluator=null,continuityGuard=null,windowReview=null,roofReview=null,sourceEvaluator=null,candidateGuard=null,allStagesSource=false,depthEvaluator=null,repeatContourPrefix=''}={}){
    if(archArcOnly)quarterOnly=true;
    const late=relayOnly||overlayOnly||halfPinOnly||flankOnly||shapedOnly||archSupportOnly||roofOnly||deckOnly||taperOnly||quarterOnly||transitionOnly||crossSectionOnly,field=archArcOnly?'archArcSkin':crossSectionOnly?'crossSectionSkin':transitionOnly?'transitionSkin':quarterOnly?'quarterSkin':supportOnly?'supportedContours':taperOnly?'taperedContours':deckOnly?'widerDecks':roofOnly?'widerRoof':archSupportOnly?'supportedArches':shapedOnly?'shapedSkin':flankOnly?'flankSkin':halfPinOnly?'halfPinSkin':overlayOnly?'surfaceExtension':relayOnly?'sideRelaySkin':'exteriorSkin';
    if(l?.schema!=='technic-car-scale-layout-v1'||l[field]||late&&!flankOnly&&!shapedOnly&&!archSupportOnly&&!roofOnly&&!deckOnly&&!taperOnly&&!quarterOnly&&!transitionOnly&&!crossSectionOnly&&!l.exteriorSkin||overlayOnly&&!l.sideRelaySkin||halfPinOnly&&!l.surfaceExtension)throw Error('Start with a scale layout before the requested exterior skin stage.');
@@ -1064,16 +1064,22 @@
          // A rejected best geometric candidate must not hide an eligible alternative.
          ranked=ranked.slice(0,allStagesSource?120:60).flatMap(item=>{
            sourceSearch.evaluated++;
-           try{const rating=sourceEvaluator.rankAdditions(sc.curveBaseline,item.opt.added);if(rating.guardedViews>0)sourceSearch.status='fixed-source-guarded';if(!rating.eligible||allStagesSource&&!(rating.gain>0)){sourceSearch.rejectedBySource++;return [];}return [{...item,sourceRating:rating}];}
+           try{const rating=sourceEvaluator.rankAdditions(sc.curveBaseline,item.opt.added);if(rating.guardedViews>0)sourceSearch.status='fixed-source-guarded';if(!rating.eligible||allStagesSource&&!depthEvaluator&&!(rating.gain>0)){sourceSearch.rejectedBySource++;return [];}return [{...item,sourceRating:rating}];}
            catch(e){sourceSearch.failedComparison++;return [];}
          });
          ranked.sort((a,b)=>allStagesSource?(b.sourceRating.gain??0)-(a.sourceRating.gain??0)||b.value-a.value:b.value-a.value||(b.sourceRating.gain??0)-(a.sourceRating.gain??0));
+         if(depthEvaluator){
+           // Finite shortlist: exact silhouette guard is never weakened.
+           // Only positive, four-view non-regressive envelope-depth options survive.
+           ranked=ranked.slice(0,24).flatMap(item=>{try{const d=depthEvaluator.rankAdditions(sc.curveBaseline,item.opt.added);if(d.eligible&&d.gain>1e-6)return [{...item,depthRating:d}];}catch(e){sourceSearch.failedComparison++;}return [];});
+           ranked.sort((a,b)=>b.depthRating.gain-a.depthRating.gain||(b.sourceRating.gain??0)-(a.sourceRating.gain??0)||b.value-a.value);
+         }
        }
        for(const item of ranked.slice(0,sourceSearch||guardSearch?36:18)){if(r.trials>=90)break;const audit=accept(item.opt);if(!audit)continue;const o=item.opt;
          if(sourceSearch||guardSearch){
            const nextAppearance={...r.appearance};for(const id of o.skinIds)nextAppearance[id]='body';
            const actual={...sc.curveBaseline,placements:audit.next,[field]:{...r,appearance:nextAppearance}};
-           if(sourceSearch){sourceSearch.exactChecks++;let rating;try{rating=sourceEvaluator.compare(sc.curveBaseline,actual);}catch(e){sourceSearch.failedComparison++;continue;}if(rating.guardedViews>0)sourceSearch.status='fixed-source-guarded';if(!rating.eligible){sourceSearch.exactRejected++;continue;}item.exactSource=rating;}
+           if(sourceSearch){sourceSearch.exactChecks++;let rating;try{rating=sourceEvaluator.compare(sc.curveBaseline,actual);}catch(e){sourceSearch.failedComparison++;continue;}if(rating.guardedViews>0)sourceSearch.status='fixed-source-guarded';if(!rating.eligible){sourceSearch.exactRejected++;continue;}if(depthEvaluator){const d=depthEvaluator.compare(sc.curveBaseline,actual);if(!d.eligible||d.gain<=1e-6||Math.abs(d.gain-item.depthRating.gain)>1e-7){sourceSearch.exactRejected++;continue;}}item.exactSource=rating;}
            if(guardSearch){guardSearch.checked++;try{if(!candidateGuard(sc.curveBaseline,actual)){guardSearch.rejected++;continue;}}catch(e){guardSearch.failed++;continue;}}
            if(sourceSearch)sourceSearch.selected.push({group:i,guardedViews:item.exactSource.guardedViews??0,views:item.exactSource.views??[],recoveredPixels:item.sourceRating?.recoveredPixels??null,addedExcessPixels:item.sourceRating?.addedExcessPixels??null,physicalFitCertified:false});
          }
