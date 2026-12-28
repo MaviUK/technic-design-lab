@@ -1,8 +1,8 @@
-name: Original synthetic large contour research comparison
+name: Original synthetic estate side-first large contour research
 on:
   push:
     branches:
-      - 'research/v277-large-contours'
+      - 'research/v278-estate-side-first'
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [coupe, utility, estate]
+        profile: [estate]
         scale: ['1:8']
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

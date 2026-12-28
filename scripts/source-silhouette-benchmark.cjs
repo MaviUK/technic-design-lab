@@ -34,9 +34,15 @@ function benchmark(name,{rankPanels=true,continuityRepair=true,pairedEnds=false,
    const Upper=require('../car-scale-upper'),Body=require('../car-scale-bodywork'),Ends=require('../car-end-bodywork'),Shell=require('../car-shell-bodywork'),Shape=require('../car-shape-review'),B=require('../cad-bridge'),fs=require('node:fs');
    const stages=[],cues={features:[]},observe=(name,c)=>{const validation=C.validateAssembly(c.placements);assert(validation.ok,name+' unresolved static geometry');assert(Accuracy.preservesSeed(base,c),name+' changed original chassis or mates');stages.push({name,parts:c.placements.length,shape:Shape.review(c),source:evaluator.score(c)});console.log(name+' '+c.placements.length);return c;};
    let c=observe('independently rooted segmented upper modules',Upper.refine(base,{reserveSide:false,preferPanels:true,preferPeak:false,largeContours:true,wideCrossbars:true,maxParts:600}));
+   const first=observe('connected beltline',Body.refine(c,{bodyFirst:true,maxParts:750}));
+   if(first.scaleBodywork?.status==='nominal-side-structure')c=first;
+   else {
+     const sill=observe('side-first independent sill reserve',Body.refine(base,{bodyFirst:true,maxParts:330}));
+     if(sill.scaleBodywork?.status==='nominal-side-structure')c=observe('side-first segmented upper modules',Upper.refine(sill,{reserveSide:false,preferPanels:true,preferPeak:false,largeContours:true,wideCrossbars:true,maxParts:750}));
+     else c=first;
+   }
    const modules=c.upperBodywork.modules,ids=modules.flatMap(m=>m.panelIds||[]),pmap=new Map(c.placements.map(p=>[p.id,p]));
    c.panelBodywork={status:ids.length?'nominal-panelled':'withheld',panelIds:ids,count:ids.length,flatFaceAreaStuds:ids.reduce((n,id)=>n+(pmap.get(id).part==='64782'?55:pmap.get(id).part==='15458'?33:21),0),sections:modules.map(m=>({role:m.role,count:m.panelIds?.length||0})),sourceRelease:'LDraw official 2026-11',physicalFitCertified:false,staticOnly:true};
-   c=observe('connected beltline',Body.refine(c,{bodyFirst:true,maxParts:750}));
    c=observe('end faces',Ends.refine(c,{maxParts:800}));
    c=observe('supported shell panels',Shell.refine(c,{maxParts:920,maxPanels:18}));
    c=observe('exterior skin',Skin.refine(c,cues,{maxParts:1000}));
