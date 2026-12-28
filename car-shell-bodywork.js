@@ -9,7 +9,7 @@
  function refine(layout,{maxParts=M.MAX,maxPanels=12,reserveCabin=false,regional=false,protectBody=null,sourceEvaluator=null,continuityEvaluator=null,curveEvaluator=null}={}){
    const field=regional?'regionalBodywork':'shellBodywork';
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout[field])throw Error('Start with a scale concept without supplemental shell panels.');
-   if(typeof regional!=='boolean'||protectBody!==null&&typeof protectBody!=='function'||typeof reserveCabin!=='boolean'||!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxPanels)||maxPanels<0||maxPanels>18)throw Error('Invalid shell panel budget.');
+   if(typeof regional!=='boolean'||protectBody!==null&&typeof protectBody!=='function'||typeof reserveCabin!=='boolean'||!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.CAPACITY||!Number.isInteger(maxPanels)||maxPanels<0||maxPanels>18)throw Error('Invalid shell panel budget.');
    const out=copy(layout),record={status:'withheld',panels:[],partIds:[],appearance:{},addedParts:0,trials:0,scope,reserveCabin,physicalFitCertified:false};
    out[field]=record;if(layout.mount?.status!=='nominal-mounted')return out;
    const sourceSearch=regional&&sourceEvaluator?.rankAdditions?record.sourceSearch={status:'no-scoreable-straight-on-reference',evaluated:0,compared:0,rejectedBySource:0,failedComparison:0,selected:[],physicalFitCertified:false}:null;

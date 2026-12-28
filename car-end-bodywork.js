@@ -9,7 +9,7 @@
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout.endBodywork)throw Error('A scale concept without end bodywork is required.');
    const out=copy(layout),d=out.dimensions,front=out.source.frontEnd,base=out.placements.slice();let parts=base,review=C.validateAssembly(parts);
    if(!review.ok)throw Error('End bodywork requires a valid nominal assembly.');
-   if(!Number.isInteger(maxParts)||maxParts<parts.length||maxParts>M.MAX)throw Error('Invalid end-bodywork budget.');
+   if(!Number.isInteger(maxParts)||maxParts<parts.length||maxParts>M.CAPACITY)throw Error('Invalid end-bodywork budget.');
    const roles=[],appearance={},ids=[];let trials=0;
    const record={status:'withheld',scope,roles,appearance,partIds:ids,addedParts:0,trials:0,physicalFitCertified:false,staticOnly:true};
    out.endBodywork=record;if(layout.mount?.status!=='nominal-mounted')return out;

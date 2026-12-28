@@ -1,20 +1,20 @@
-name: Original synthetic full vehicle baseline snapshots
+name: Original synthetic large contour research comparison
 on:
   push:
     branches:
-      - 'research/v277-portfolio-baseline'
+      - 'research/v277-large-contours'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   baseline:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         profile: [coupe, utility, estate]
-        scale: [wheel-56, '1:8']
+        scale: ['1:8']
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Generate and validate unchanged standard production benchmark
@@ -24,12 +24,14 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/baseline"
           export BENCH_OUTPUT="$RUNNER_TEMP/baseline/model.json"
+          export BENCH_WIDE_OUTPUT="$RUNNER_TEMP/baseline/large-study.json"
           node scripts/source-silhouette-benchmark.cjs "$PROFILE" --paired-ends --arch-arcs > "$RUNNER_TEMP/baseline/summary.log"
           node -e 'const b=require(process.argv[1]);if(!b.validation.ok||b.physicalFitCertified!==false)throw Error("Unexpected validation state");console.log(JSON.stringify({profile:b.profile,scale:b.scale,parts:b.result.placements.length,sourceScores:b.sourceScores,nativeAudit:b.nativeAudit},null,2))' "$BENCH_OUTPUT"
-          sha256sum "$BENCH_OUTPUT"
+          node -e 'const b=require(process.argv[1]);console.log(JSON.stringify({profile:b.report.profile,candidate:b.report.candidate.modules,guards:b.report.guards,source:b.report.sourceComparison},null,2))' "$BENCH_WIDE_OUTPUT"
+          sha256sum "$BENCH_OUTPUT" "$BENCH_WIDE_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: baseline-${{ matrix.profile }}-${{ strategy.job-index }}
+          name: large-contours-${{ matrix.profile }}
           path: ${{ runner.temp }}/baseline
           if-no-files-found: error

@@ -53,7 +53,7 @@
  function refine(layout,{maxParts=250,bodyFirst=false}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||!Array.isArray(layout.placements)||layout.scaleBodywork)throw Error('Start with a captured scale chassis without side bodywork.');
    const out=copy(layout),base=M.validate(layout.placements);
-   if(typeof bodyFirst!=='boolean'||!Number.isInteger(maxParts)||maxParts<base.length||maxParts>M.MAX)throw Error('Invalid side structure part budget.');
+   if(typeof bodyFirst!=='boolean'||!Number.isInteger(maxParts)||maxParts<base.length||maxParts>M.CAPACITY)throw Error('Invalid side structure part budget.');
    const withheld=reason=>({...out,scaleBodywork:{status:'withheld',reason,scope,physicalFitCertified:false,staticOnly:true,addedParts:0,arches:[]}});
    if(layout.mount?.status!=='nominal-mounted')return withheld('Side bodywork requires all four nominally mounted wheels.');
    const validation=C.validateAssembly(base);
@@ -217,7 +217,7 @@
  // an otherwise unavailable even-width plane without raising the sill.
  function refinePanelLed(layout,{maxParts=220,maxGroups=5}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout.scaleBodywork||layout.panelLed)throw Error('Start panel-led construction from a mounted scale chassis.');
-   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>6)throw Error('Invalid panel-led body budget.');
+   if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.CAPACITY||!Number.isInteger(maxGroups)||maxGroups<0||maxGroups>6)throw Error('Invalid panel-led body budget.');
    const out=copy(layout),base=M.validate(layout.placements),r={schema:'technic-panel-led-body-v1',status:'withheld',groups:[],appearance:{},partIds:[],trials:0,physicalFitCertified:false,staticOnly:true,scope:'Mirrored real flat Technic panels, independently pinned lower-edge spines and two seated transverse arms. Dropped extensions use two seated pins each. Nominal silhouette and static tyre checks only; no physical build or moving clearance.'};out.panelLed=r;
    if(layout.mount?.status!=='nominal-mounted')return out;
    let parts=base.slice(),review=C.validateAssembly(parts);if(!review.ok)throw Error('Panel-led construction requires a connected mounted base.');
