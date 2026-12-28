@@ -2,6 +2,42 @@
 (function(root){const data={
   "release": "2026-11",
   "parts": {
+    "6538a": {
+      "modelId": "6538a",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "source native Z axis, centred 40 LDU through-key sleeve; independent 10 LDU outer key seats, no tolerance/load claim",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=6538a.dat",
+      "sourceRootSha256": "c21ee0b9cca30230140f0301a6c9553590209beb1266d97fb3ad8e956d68db1b",
+      "sourceBundleSha256": "c8ae473afbb306e004ac4690aad2713e52f358343631f0cfabaa63c2c3666f6d",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          20,
+          20,
+          40
+        ]
+      },
+      "researchOnly": true
+    },
     "2438": {
       "modelId": "2438",
       "matrix": [

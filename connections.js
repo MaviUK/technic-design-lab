@@ -53,7 +53,7 @@
  function place(raw){
   if(!raw||typeof raw.id!=='string'||!raw.id.trim())throw Error('Placement needs a unique string id');
   const def=Parts.byId[String(raw.part)];
-  if(!def||(!['nominal','preview'].includes(def.geometryStatus)&&!(def.id==='26287'&&def.geometryStatus==='research'&&raw.sourceBlindKeyResearch===true)))throw Error('Unsupported connection geometry for part '+raw.part);
+  if(!def||(!['nominal','preview'].includes(def.geometryStatus)&&!(def.id==='26287'&&def.geometryStatus==='research'&&raw.sourceBlindKeyResearch===true)&&!(def.id==='6538a'&&def.geometryStatus==='research'&&raw.sourceThroughKeyResearch===true)))throw Error('Unsupported connection geometry for part '+raw.part);
   // Source-geometry centres are often offset from whole studs after bounding-box
   // centring. Ordinary beam/axle grids remain unchanged. Bushes are
   // axially slidable: permit a quarter-LDU axial setting, retaining the existing
@@ -73,9 +73,10 @@
   // may specify a variable neutral bore spacing and a planar angle.
   // All other part coordinates and legacy uncompressed shocks are unchanged.
   if(raw.sourceBlindKeyResearch!==undefined&&(def.id!=='26287'||raw.sourceBlindKeyResearch!==true))throw Error('Unsupported partial blind-key research request');
+  if(raw.sourceThroughKeyResearch!==undefined&&(def.id!=='6538a'||raw.sourceThroughKeyResearch!==true))throw Error('Unsupported through-key research request');
   const variable=raw.shockSpanStuds!==undefined;
   if(variable&&(!['73129','76537'].includes(def.id)||!Number.isFinite(raw.shockSpanStuds)||raw.shockSpanStuds<4.5-EPS||raw.shockSpanStuds>5.5+EPS))throw Error('Unsupported nominal shock eye span');
-  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud transverse and axial grids for bushes, axles and source gears)',variable?thinPosition:def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:def.kind==='axle'?axlePosition:(def.kind==='stopped-axle'||def.id==='32270')?fineGearPosition:def.id==='4019'?spurPosition:def.thinArm?thinPosition:['wheel','tyre'].includes(def.kind)?wheelPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
+  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud transverse and axial grids for bushes, axles and source gears)',variable?thinPosition:def.kind==='ldraw'?visualPosition:(def.kind==='bush'||def.sourceThroughKeySeats)?bushPosition:def.kind==='axle'?axlePosition:(def.kind==='stopped-axle'||def.id==='32270')?fineGearPosition:def.id==='4019'?spurPosition:def.thinArm?thinPosition:['wheel','tyre'].includes(def.kind)?wheelPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
   const axis=check(raw.axis??Z,'axis (signed cardinal vector)',cardinal);
   const along=check(raw.along??(def.kind==='beam'?X:defaultAlong(axis)),'part direction',variable?v=>visualPosition(v)&&near(dot(v,v),1):cardinal);
   if(!near(dot(along,axis),0))throw Error('Part direction and primary axis must be perpendicular');
@@ -123,6 +124,11 @@
   }else if(def.kind==='frame'||def.kind==='connector'){
     for(const p of def.ports){
       if(def.sourceBlindKeySeats){port(p.center,p.axis,p.type,p.depth,[.45,.45,.5]);out.ports.at(-1).sourceBlindResearchPort=true;if(raw.sourceBlindKeyResearch===true)out.ports.at(-1).sourceBlindMouth=p.sourceBlindMouth;}
+      else if(def.sourceThroughKeySeats){
+        // The entire two-stud envelope stays reserved. The actual source
+        // outer 10 LDU seating interval is a separate, exact port.
+        port(p.center,p.axis,p.type,p.depth,[.5,.5,.5],null,[0,0,p.sourceThroughKeyMouth*.5]);out.ports.at(-1).sourceThroughKeyMouth=p.sourceThroughKeyMouth;
+      }
       else if(def.roundedThinEnds&&p.type==='cross'){
         // The rounded outside end and inward rectangular bridge together
         // conservatively cover the 9 LDU-radius capsule outline. Both
@@ -229,6 +235,23 @@
    }
    return port.type==='round'?'free-rotation':'keyed';
  }
+ // The only admitted source shafts have pinned 119/139/159 LDU overall
+ // lengths and two LDU chamfers at each end. A full-key pocket at each
+ // outer face is mandatory; one shaft may never claim both sleeves seats.
+ const throughLengths={'3706':119,'44294':139,'3707':159};
+ function throughSeat(p,h,port){
+   const r=p.rod,source=throughLengths[p.part],j=axisIndex(h.axis);
+   if(!source||r.kind!=='axle'||!sameAxis(r.axis,h.axis)||r.center.some((v,i)=>i!==j&&!near(v,h.position[i])))return null;
+   const d=dot(delta(r.center,h.position),h.axis),half=source/40,keyHalf=(source-4)/40,lo=d-keyHalf,hi=d+keyHalf,bodyLo=d-half,bodyHi=d+half;
+   const left=lo<=-1+EPS&&hi>=-.5-EPS,right=lo<=.5+EPS&&hi>=1-EPS;
+   if(left===right)return null;
+   if(left){
+     if(bodyHi>.5+EPS)return null;
+     return port.sourceThroughKeyMouth===-1?'through-key-source-research':'coaxial-research-corridor';
+   }
+   if(bodyLo<-.5-EPS)return null;
+   return port.sourceThroughKeyMouth===1?'through-key-source-research':'coaxial-research-corridor';
+ }
  // Conservative broad phase only: grid membership may produce extra pairs,
  // never omit overlapping bounding boxes. Exact intersection, seating and
  // mate tests below stay unchanged. Inclusive bin boundaries also preserve
@@ -279,7 +302,8 @@
     for(const i of spatialIndex?sort(hostIndex(p.rod.box)):hostAll)for(const cell of hostParts[i].cells){
       const h=hostParts[i];
       if(!cellOverlap(cell,{box:p.rod.box}))continue;
-      const mode=cell.port?mate(p.rod,cell.port):null;
+      const mode=cell.port?(h.def.sourceThroughKeySeats?throughSeat(p,h,cell.port):mate(p.rod,cell.port)):null;
+      if(mode==='coaxial-research-corridor')continue;
       if(!mode){error('INCOMPATIBLE_INTERSECTION',p.id+' intersects '+(cell.port?.id||h.id)+' without a compatible, fully engaged coaxial bore',[p.id,h.id]);continue;}
       if(occupied.get(cell.port.id)===p.id)continue;
       if(occupied.has(cell.port.id))error('PORT_OCCUPIED',cell.port.id+' is occupied by '+occupied.get(cell.port.id)+' and '+p.id,[occupied.get(cell.port.id),p.id,h.id]);
@@ -309,10 +333,14 @@
   const components=[],seen=new Set();
   for(const id of ids){if(seen.has(id))continue;const component=[],q=[id];seen.add(id);while(q.length){const cur=q.pop();component.push(cur);for(const next of edges.get(cur))if(!seen.has(next)){q.push(next);seen.add(next);}}components.push(component);}
   if(components.length>1)error('DISCONNECTED','Assembly contains '+components.length+' disconnected groups',components.map(x=>x[0]));
+  const throughKeySourceMates=mates.filter(m=>m.type==='through-key-source-research'),throughHosts=parts.filter(p=>p.def.sourceThroughKeySeats);
+  for(const h of throughHosts){const m=throughKeySourceMates.filter(x=>x.host===h.id);if(m.length!==2||new Set(m.map(x=>x.shaft)).size!==2||new Set(m.map(x=>x.port)).size!==2)error('THROUGH_KEY_SEAT_COUNT',h.id+' requires two distinct shafts with both full-key outer seats.',[h.id]);}
+  const throughKeyResearchCompatible=throughHosts.length>0&&issues.length===0;
+  if(throughHosts.length)error('THROUGH_KEY_SOURCE_RESEARCH_ONLY','The open keyed sleeve is explicitly withheld from ordinary assembly and interchange.',throughHosts.map(p=>p.id));
   const partialSourceMates=mates.filter(m=>m.type==='partial-keyed-research'),researchOnlyCompatible=partialSourceMates.length>0&&issues.length===0;
   if(parts.some(p=>p.def.sourceBlindKeySeats))error('BLIND_KEY_SOURCE_RESEARCH_ONLY','The blind-key source connector is research-only and is not eligible for normal assembly validation.',parts.filter(p=>p.def.sourceBlindKeySeats).map(p=>p.id));
   if(partialSourceMates.length)error('PARTIAL_SOURCE_KEY_RESEARCH','Blind partial key contact is an explicitly withheld nominal research interface, not a fully seated connection.',[...new Set(partialSourceMates.flatMap(m=>[m.shaft,m.host]))]);
-  return {ok:issues.length===0,issues,mates,components,partCount:parts.length,portCount:hostParts.reduce((s,p)=>s+p.ports.length,0),...(partialSourceMates.length?{researchOnlyCompatible,partialSourceMates}:{}),
+  return {ok:issues.length===0,issues,mates,components,partCount:parts.length,portCount:hostParts.reduce((s,p)=>s+p.ports.length,0),...(partialSourceMates.length?{researchOnlyCompatible,partialSourceMates}:{}),...(throughHosts.length?{throughKeyResearchCompatible,throughKeySourceMates}:{}),
     scope:'Nominal seated connections, gear pitch spacing, known rim/tyre pairing, connectivity and conservative envelopes only; no tooth phase, articulation, spring motion, material strength, axial retention, tolerances or physical verification.'};
  }
  function billOfMaterials(raw){

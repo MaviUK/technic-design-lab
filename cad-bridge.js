@@ -31,7 +31,7 @@
    const c=colour(p);if(c===null)throw Error('Catalogue colour '+p.colour_key+' lacks an explicit LDraw colour mapping.');
    const a=C.place(p),B=basis(a.along,cross(a.axis,a.along),a.axis),R=mm(mm(F,B),native.matrix),t=mul(F,add(scale(a.position,20),mul(B,native.offset)));
    if(!matrixOk(R)||!t.every(Number.isFinite))throw Error('Invalid rigid native orientation.');
-   return {id:p.id,part:p.part,modelId:native.modelId,colour:c,position:t.map(round),matrix:R.map(round)};
+   return {id:p.id,part:p.part,modelId:native.modelId,colour:c,position:t.map(round),matrix:R.map(round),...(def.sourceThroughKeySeats?{sourceOnlyThroughKey:true}:{})};
  }
  function inventory(records){const counts=new Map();for(const r of records){const k=r.modelId+'|'+r.colour;counts.set(k,(counts.get(k)||0)+1);}return [...counts].sort(([a],[b])=>a.localeCompare(b)).map(([k,quantity])=>{const [modelId,colour]=k.split('|');return {modelId,colour,quantity};});}
  function audit(raw){

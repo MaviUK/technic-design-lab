@@ -13,7 +13,7 @@
  const placeable=P.catalog.filter(p=>['nominal','preview'].includes(p.geometryStatus));
  const defaultAlong=axis=>[X,Y,Z].find(v=>dot(v,axis)===0).slice();
  function clean(raw){
-   const p=C.place(raw);
+   const p=C.place(raw);if(p.def.geometryStatus==='research')throw Error('Research-only source geometry is not placeable in the ordinary editor.');
    if(p.position.some(v=>Math.abs(v)>1000))throw Error('Position exceeds the editor range (±1000 studs).');
    const colourKey=raw.colour_key||'unspecified';
    if(!/^(unspecified|rb:\d{1,5})$/.test(colourKey))throw Error('Unknown colour key.');
