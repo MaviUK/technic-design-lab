@@ -22,7 +22,7 @@
    if(typeof fetcher!=='function'||typeof DecompressionStream!=='function')throw Error('Static source assets cannot be loaded in this browser.');
    const response=await fetcher(prefix+'manifest.json');if(!response.ok)throw Error('Native source manifest unavailable.');
    const manifest=await response.json();
-   if(manifest.schema!=='technic-browser-native-assets-v1'||manifest.release!==Native.release||manifest.models!==info.size||!Array.isArray(manifest.chunks)||manifest.chunks.length!==Math.ceil(info.size/8))throw Error('Native source manifest differs from the catalogue.');
+   if(manifest.schema!=='technic-browser-native-assets-v1'||manifest.release!==Native.release||manifest.models!==info.size||!Array.isArray(manifest.chunks)||manifest.chunks.length<Math.ceil(info.size/8)||manifest.chunks.length>info.size)throw Error('Native source manifest differs from the catalogue.');
    const seen=new Set(),meshes=new Map();
    for(const [i,c] of manifest.chunks.entries()){
      if(c.file!=='source-'+String(i).padStart(2,'0')+'.json.gz'||!Array.isArray(c.models)||!c.models.length||c.models.length>8||!Number.isInteger(c.compressedBytes)||c.compressedBytes<1||c.compressedBytes>MAX_BYTES||!/^[a-f0-9]{64}$/.test(c.sha256))throw Error('Invalid native source asset manifest.');

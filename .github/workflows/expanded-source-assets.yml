@@ -1,0 +1,36 @@
+name: Pinned expanded CAD source byte generation
+on:
+  push:
+    branches:
+      - 'research/v278-source-assets'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify catalogue and generate new licensed static asset chunks
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-cad-source.json)" "$RUNNER_TEMP/complete.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-cad-source.json --output "$RUNNER_TEMP/source"
+          node scripts/verify-cad-studded-parts.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/studded.json"
+          node -e 'const assert=require("node:assert/strict"),N=require("./cad-native-parts"),p=require(process.argv[1]);for(const id of Object.keys(p))assert.deepEqual(p[id],N.parts[id]);assert.equal(Object.keys(N.parts).length,80)' "$RUNNER_TEMP/studded.json"
+          node scripts/build-browser-native-assets.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/new-bundles"
+          for old in cad-native-bundles/source-*.json.gz; do cmp "$old" "$RUNNER_TEMP/new-bundles/${old##*/}"; done
+          node -e 'const A=require("node:assert/strict"),B=require("./car-browser-native-assets"),fs=require("node:fs"),path=require("node:path");B.load(async u=>new Response(fs.readFileSync(path.join(process.argv[1],u.split("/").at(-1))))).then(x=>{A.equal(x.size,80);console.log("Verified browser loading of 80 pinned models")}).catch(e=>{console.error(e);process.exitCode=1})' "$RUNNER_TEMP/new-bundles"
+          node cad-bridge.test.cjs
+          for file in manifest.json source-09.json.gz source-10.json.gz; do
+            printf 'BEGIN_ASSET %s\n' "$file"
+            base64 -w 4096 "$RUNNER_TEMP/new-bundles/$file"
+            printf 'END_ASSET %s\n' "$file"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: expanded-native-bundles
+          path: ${{ runner.temp }}/new-bundles
+          if-no-files-found: error
