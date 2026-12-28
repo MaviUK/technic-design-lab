@@ -428,7 +428,7 @@
      const after=Shape.review({...layout,placements:next});if(after.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||after.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent)return null;
      return {next,nv,after};
    }
-   function apply(o,ok,t){parts=ok.next;v=ok.nv;shape=ok.after;for(const [id,role] of Object.entries(o.patch)){paint[id]=role;r.appearance[id]=role;}r.partIds.push(...o.added.map(p=>p.id));r.removedPartIds.push(...(o.removed||[]));r.groups.push({role:t.role,mode:o.mode,visibleIds:o.ids,partIds:o.added.map(p=>p.id),removedPartIds:o.removed||[],...(o.railRoots?{railRoots:o.railRoots}:{}),...(o.extensionRoots?{extensionRoots:o.extensionRoots}:{})});}
+   function apply(o,ok,t){parts=ok.next;v=ok.nv;shape=ok.after;for(const [id,role] of Object.entries(o.patch)){paint[id]=role;r.appearance[id]=role;}r.partIds.push(...o.added.map(p=>p.id));r.removedPartIds.push(...(o.removed||[]));r.groups.push({role:t.role,mode:o.mode,visibleIds:o.ids,partIds:o.added.map(p=>p.id),removedPartIds:o.removed||[],...(o.railRoots?{railRoots:o.railRoots}:{}),...(o.extensionRoots?{extensionRoots:o.extensionRoots}:{}),...(o.socketRoots?{socketRoots:o.socketRoots}:{})});}
    function barPreserved(now,old){return !old.lightBar||!!now.lightBar&&now.lightBar.visibleColumns>=old.lightBar.visibleColumns&&now.lightBar.longestUninterruptedColumns>=old.lightBar.longestUninterruptedColumns;}
    function candidateScore(t,sc,o,baseline){
      const removed=o.removed||[];if(parts.length+o.added.length-removed.length>maxParts)return null;
@@ -577,6 +577,24 @@
      }
      return opts.slice(0,100);
    }
+   // Separate mirrored outward trim sockets on existing connected bodywork.
+   // This includes eligible unused sockets on body plates, not only a prior
+   // successful lamp carrier. No arbitrary painted structural beam is a lamp.
+   function directLampStudOptions(t,sc,tag){
+     if(!isLamp(t.role))return [];
+     const sign=t.sign,along=mul(Z,sign),used=new Set(v.mates.filter(m=>m.type==='stud-clutch').map(m=>m.stud)),b=t.boxes.at(-1),ty=(b.y0+b.y1)/2,tz=(b.z0+b.z1)/2;
+     const studs=sc.placed.filter(p=>['plate','technic-brick'].includes(p.def.kind)&&!roles.includes(paint[p.id])).flatMap(p=>p.studs.filter(s=>s.normal[0]===sign&&!used.has(s.id)&&nearEnd(t,s.center[0])).map(s=>({s,host:p.id})));
+     const key=p=>p.map(v=>Math.round(v*10)).join(','),map=new Map(studs.map(e=>[key(e.s.center),e])),opts=[];
+     for(const {s,host} of studs){const [x,y,z]=s.center;if(z<.5||Math.abs(y-ty)>2||Math.abs(z-tz)>3)continue;
+       for(const part of ['3070b','98138','3069b']){
+         const z2=z+(part==='3069b'?1:0),ap=map.get(key([x,y,z2])),b=map.get(key([x,y,-z])),bp=map.get(key([x,y,-z2]));if(!ap||!b||!bp||ap.host!==host||bp.host!==b.host||host===b.host)continue;
+         const orig=(lo,hi)=>sign===1?lo:hi,px=x+sign*.4,tiles=[raw(tag+'-a-direct-lamp',part,[px,y,orig(z,z2)],Y,along),raw(tag+'-b-direct-lamp',part,[px,y,orig(-z2,-z)],Y,along)];
+         if(!tiles.every(p=>fit(p,sc)))continue;const ids=tiles.map(p=>p.id),socketRoots=[{tileId:ids[0],supportId:host,studIds:[...new Set([s.id,ap.s.id])]},{tileId:ids[1],supportId:b.host,studIds:[...new Set([b.s.id,bp.s.id])]}];
+         opts.push({added:tiles,ids,patch:patchFor(t.role,ids),mode:'connected-body-direct-lamp-pair',socketRoots,distance:Math.abs(y-ty)+Math.abs((z+z2)/2-tz)});
+       }
+     }
+     return opts.sort((a,b)=>a.distance-b.distance).slice(0,100);
+   }
    // A wider or taller lamp cue can use remaining real sockets on its
    // already connected carriers. Keep the existing visible lamp tiles,
    // require a mirrored pair on independently retained carriers, and
@@ -650,6 +668,7 @@
        const tag='fascia-'+r.groups.length,baseline=score(t,sc.views[t.view],paint);let opts=existingOptions(t,sc);
        if(!isLamp(t.role))opts.push(...beamOptions(t,sc,tag),...studTrimOptions(t,sc,tag));
        if(isLamp(t.role)||t.role==='grille')opts.push(...tileOptions(t,sc,tag));
+       if(protectBody&&isLamp(t.role))opts.push(...directLampStudOptions(t,sc,tag));
        if(t.lightBar)opts.push(...lightBarCourseOptions(t,sc,tag));
        if(protectBody&&isLamp(t.role))opts.push(...lampExtensionOptions(t,sc,tag,baseline));
        if(isLamp(t.role)&&baseline.coveragePercent<90){opts.push(...replaceOldLamps(t,sc,tag,baseline),...tileOptions(t,sc,tag,[],true));}
@@ -665,7 +684,7 @@
          const support=beamOptions(t,sc,tag+'-cross',true),extra=support.flatMap(o=>beamOptions(t,withSupport(sc,o),tag).map(b=>({...b,added:o.added.concat(b.added),mode:'two-stage-bumper-course'})));
          rank=extra.map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score);
        }
-       const attempt=rank=>{for(const {o} of rank.slice(0,16)){const ok=audit(o.added,o.removed);if(!ok)continue;if(o.railRoots&&!o.railRoots.every(r=>r.roots.every(p=>ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host===r.railId)&&ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host+':'+m.port===p.hostPort))&&ok.nv.mates.filter(m=>m.type==='pin-joint'&&m.host===r.railId&&!r.roots.some(p=>p.pinId===m.shaft)).length===2))continue;if(o.extensionRoots&&!o.extensionRoots.every(root=>root.studIds.every(stud=>ok.nv.mates.some(m=>m.type==='stud-clutch'&&m.host===root.tileId&&m.shaft===root.supportId&&m.stud===stud))))continue;if(protectBody&&!protectBody({...layout,placements:parts,fascia:{appearance:{...r.appearance}}},{...layout,placements:ok.next,fascia:{appearance:{...r.appearance,...o.patch}}}))continue;apply(o,ok,t);return true;}return false;};
+       const attempt=rank=>{for(const {o} of rank.slice(0,16)){const ok=audit(o.added,o.removed);if(!ok)continue;if(o.railRoots&&!o.railRoots.every(r=>r.roots.every(p=>ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host===r.railId)&&ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host+':'+m.port===p.hostPort))&&ok.nv.mates.filter(m=>m.type==='pin-joint'&&m.host===r.railId&&!r.roots.some(p=>p.pinId===m.shaft)).length===2))continue;if((o.extensionRoots??o.socketRoots)&&!(o.extensionRoots??o.socketRoots).every(root=>root.studIds.every(stud=>ok.nv.mates.some(m=>m.type==='stud-clutch'&&m.host===root.tileId&&m.shaft===root.supportId&&m.stud===stud))))continue;if(protectBody&&!protectBody({...layout,placements:parts,fascia:{appearance:{...r.appearance}}},{...layout,placements:ok.next,fascia:{appearance:{...r.appearance,...o.patch}}}))continue;apply(o,ok,t);return true;}return false;};
        won=attempt(rank);
        if(!won&&protectBody&&isLamp(t.role)&&rank.length&&!rank.some(e=>e.o.mode.startsWith('two-pin-lamp-rail-')))won=attempt(lampRailOptions(t,sc,tag).map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score));
        if(won)break;
