@@ -1,7 +1,7 @@
-name: Compact original vehicle chassis parity and source CAD research
+name: Compact utility four-reference independent CAD and instruction identity
 on:
   push:
-    branches: ['research/v282-compact-frame-codesign']
+    branches: ['research/v282-compact-utility-independent']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [utility, estate]
+        profile: [utility]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
