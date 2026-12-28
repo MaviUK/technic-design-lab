@@ -1,0 +1,32 @@
+name: Direct longitudinal half-pin lamp seats comparison
+on:
+  push:
+    branches: [research/v283-direct-halfpin-lamps]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          node car-fascia.test.cjs
+          node car-fascia-native.test.cjs
+          node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/candidate"
+          node -e 'const b=require(process.argv[1]);console.log(JSON.stringify({profile:b.profile,roles:b.result.fascia.roles,groups:b.result.fascia.groups,parts:b.result.placements.length}))' "$RUNNER_TEMP/candidate/model.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: direct-halfpin-lamps-${{ matrix.profile }}
+          path: ${{ runner.temp }}/candidate/model.json
+          if-no-files-found: warn
