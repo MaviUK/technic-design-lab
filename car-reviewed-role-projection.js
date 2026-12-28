@@ -4,7 +4,7 @@
 'use strict';
 const roles=['glass','headlight','rear-lamp','grille'],sourceRole={side:'left',front:'front',rear:'rear'},allowed={side:['glass','headlight','rear-lamp'],front:['glass','headlight','grille'],rear:['glass','rear-lamp']},partKinds=new Set(['panel','plate','curved-panel','beam','technic-brick','tile']),palette={glass:[64,80,96],headlight:[225,227,218],'rear-lamp':[187,26,31],grille:[35,37,39]},W=N.WIDTH,H=N.HEIGHT,size=W*H,round=x=>Math.round(x*10000)/10000,hash=s=>SHA.hash(JSON.stringify(s)),scope='Fixed-camera checked source triangles, visible whole-part colour-role previews against approximate manually marked original photo regions. No transparency, actual colour availability, camera calibration, badge/text recreation, independent CAD, structural strength or physical fit.';
 function inside(p,x,y){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;}
-function create(prepared,source,annotations,meshes,ground){
+function create(prepared,source,annotations,meshes,ground,{orientationStrict=false}={}){
  if(!prepared||!(meshes instanceof Map)||!Number.isFinite(ground)||annotations?.schema!=='technic-source-role-annotations-v1'||annotations.manualApproximate!==true||annotations.calibrated!==false||annotations.overheadMissing!==true||annotations.sourceViews!==3||annotations.views?.length!==3||!source.referenceProvenance?.overheadMissing)throw Error('Only the explicit provisional three-source role study is supported.');
  const specs=[];
  for(const a of annotations.views){
@@ -26,7 +26,9 @@ function create(prepared,source,annotations,meshes,ground){
   specs.push({view,index:i,frame,targetPixels,masks,omitted,sourceSha256:a.sourceSha256});
  }
  if(specs.length!==3||specs.some(s=>allowed[Object.keys(sourceRole).find(k=>sourceRole[k]===s.view)].some(r=>!s.targetPixels[r])))throw Error('Required annotated source regions missing.');
- const fixedHash=hash(specs.map(s=>({view:s.view,sourceSha256:s.sourceSha256,frame:s.frame,roles:roles.map(k=>[k,Array.from(s.masks[k])])}))),cache=new WeakMap();
+ const fixedHash=hash(orientationStrict?{orientationStrict:true,views:specs.map(s=>({view:s.view,sourceSha256:s.sourceSha256,frame:s.frame,roles:roles.map(k=>[k,Array.from(s.masks[k])])}))}:specs.map(s=>({view:s.view,sourceSha256:s.sourceSha256,frame:s.frame,roles:roles.map(k=>[k,Array.from(s.masks[k])])}))),cache=new WeakMap(),shapeCache=new Map();
+ function orientation(p,view,role){if(!orientationStrict||role!=='glass')return true;const k=JSON.stringify([p.part,p.position,p.axis,p.along]);let q=shapeCache.get(k);if(!q){const placed=C.place(p),bs=placed.cells.map(c=>c.box),span=[0,1,2].map(i=>Math.max(...bs.map(b=>b.max[i]))-Math.min(...bs.map(b=>b.min[i])));q={kind:placed.def.kind,span};shapeCache.set(k,q);if(shapeCache.size>5000)shapeCache.delete(shapeCache.keys().next().value);}
+ const [x,y,z]=q.span;if(!['panel','plate','curved-panel','tile','technic-brick'].includes(q.kind)||y<1.45)return false;return view==='left'?z<=y*.82&&x>=1.25:x<=y*.82&&z>=1.25;}
  function blank(){return {depth:new Float64Array(size).fill(-Infinity),owner:new Int32Array(size).fill(-1),ambiguous:new Uint8Array(size),data:new Uint8ClampedArray(size*4)};}
  function draw(placements){
   const records=B.exportModel(placements).records,models=records.map(r=>R.recordMesh(r,meshes.get(r.modelId),ground)),map=new Map(records.map((r,i)=>[r.id,i]));
@@ -38,16 +40,17 @@ function create(prepared,source,annotations,meshes,ground){
  function fixedPaint(l){const app={...l.featureBodywork?.appearance,...l.fascia?.appearance,...l.cabinGlazing?.appearance,...l.endGlazing?.appearance},a={};for(const [id,r] of Object.entries(app))if(roles.includes(r))a[id]=r;else if(['side-window','rear-window','windscreen'].includes(r))a[id]='glass';return a;}
  function near(l,s,role,d){if(role==='glass'){if(s.view==='left')return d>=l.dimensions.overallWidthStuds*.28;return true;}if(s.view==='left')return d>=l.dimensions.overallWidthStuds*.28;const L=l.dimensions.lengthStuds,front=l.source.frontEnd==='right'?1:-1,sign=s.view==='front'?front:-front;return d>=(sign>0?L:0)-8;}
  function partStats(l,x){
-  const a=x.records.map(()=>({visible:0,roles:Object.fromEntries(roles.map(r=>[r,0]))}));
-  for(const [j,s] of specs.entries()){const d=x.views[j];for(let i=0;i<size;i++){const k=d.owner[i];if(k<0||d.ambiguous[i])continue;const row=a[k];row.visible++;for(const role of roles)if(s.masks[role][i]&&near(l,s,role,d.depth[i]))row.roles[role]++;}}
+  const a=x.records.map(()=>({visible:0,roles:Object.fromEntries(roles.map(r=>[r,0]))})),eligibility=specs.map(s=>x.records.map(r=>orientation(l.placements[x.map.get(r.id)],s.view,'glass')));
+  for(const [j,s] of specs.entries()){const d=x.views[j];for(let i=0;i<size;i++){const k=d.owner[i];if(k<0||d.ambiguous[i])continue;const row=a[k];row.visible++;for(const role of roles)if(s.masks[role][i]&&near(l,s,role,d.depth[i])&&(role!=='glass'||eligibility[j][k]))row.roles[role]++;}}
   return a;
  }
  function scoreDraw(l,roleMap,x){
   const out=[];if(!roleMap||Object.keys(roleMap).some(k=>!x.map.has(k)||!roles.includes(roleMap[k])))throw Error('Role map refers to unsupported source placement.');
-  const label=x.records.map(r=>roleMap[r.id]);
+  const label=x.records.map(r=>roleMap[r.id]),eligible=specs.map(s=>x.records.map(r=>orientation(l.placements[x.map.get(r.id)],s.view,'glass')));
+  if(orientationStrict&&label.some((r,i)=>r==='glass'&&!eligible.some(a=>a[i])))throw Error('Horizontal or non-glazing part cannot receive a whole-part glazing appearance.');
   for(const [j,s] of specs.entries()){const d=x.views[j],rows=Object.fromEntries(roles.map(r=>[r,{view:s.view,role:r,targetPixels:s.targetPixels[r],visiblePixels:0,matchedPixels:0,outsidePixels:0,ambiguousPixels:0}]));
    for(let i=0;i<size;i++){const k=d.owner[i];if(k<0)continue;if(d.ambiguous[i]){for(const role of roles)if(s.masks[role][i])rows[role].ambiguousPixels++;continue;}const role=label[k];if(!role)continue;
-    const z=rows[role];z.visiblePixels++;if(s.masks[role][i]&&near(l,s,role,d.depth[i]))z.matchedPixels++;else z.outsidePixels++;
+    const z=rows[role];z.visiblePixels++;if(s.masks[role][i]&&near(l,s,role,d.depth[i])&&(role!=='glass'||eligible[j][k]))z.matchedPixels++;else z.outsidePixels++;
    }
    for(const z of Object.values(rows))out.push({...z,coveragePercent:z.targetPixels?round(100*z.matchedPixels/z.targetPixels):null,precisionPercent:z.visiblePixels?round(100*z.matchedPixels/z.visiblePixels):null,iouPercent:z.targetPixels?round(100*z.matchedPixels/(z.targetPixels+z.outsidePixels)):null});
   }
@@ -75,7 +78,7 @@ function create(prepared,source,annotations,meshes,ground){
   const result=score(l,roleMap);return {roleMap,accepted,baseline:score(l,before),result,physicalFitCertified:false,scope};
  }
  function compare(a,b){if(a.fixedHash!==fixedHash||b.fixedHash!==fixedHash||a.views.length!==b.views.length)throw Error('Fixed role evidence changed.');const rows=a.views.map((p,i)=>{const n=b.views[i];if(p.view!==n.view||p.role!==n.role||p.targetPixels!==n.targetPixels)throw Error('Target role changed.');return {view:p.view,role:p.role,priorMatched:p.matchedPixels,nextMatched:n.matchedPixels,priorOutside:p.outsidePixels,nextOutside:n.outsidePixels,priorIoU:p.iouPercent,nextIoU:n.iouPercent,eligible:n.matchedPixels>=p.matchedPixels&&(p.iouPercent===null?n.outsidePixels<=p.outsidePixels:n.iouPercent>=p.iouPercent)};});return {eligible:rows.every(x=>x.eligible),gain:b.matchedPixels-a.matchedPixels,outsideChange:b.outsidePixels-a.outsidePixels,rows,physicalFitCertified:false};}
- return Object.freeze({choose,score,externalScore,compare,primeAppend,fixedHash,scope,palette,specs:specs.map(s=>({view:s.view,targetPixels:s.targetPixels,omitted:s.omitted}))});
+ return Object.freeze({choose,score,externalScore,compare,primeAppend,fixedHash,orientationStrict,orientation,scope,palette,specs:specs.map(s=>({view:s.view,targetPixels:s.targetPixels,omitted:s.omitted}))});
 }
 return Object.freeze({create,palette,roles,scope});
 });
