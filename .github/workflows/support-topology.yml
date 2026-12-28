@@ -1,0 +1,116 @@
+name: Nominal support topology and cross-cut exact native bracing
+on:
+  push:
+    branches: [research/v310-support-topology]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node car-support-graph.test.cjs && node --check car-support-bracing.js
+      - run: node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+      - name: Verify exact wide and curved source candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${{ matrix.profile }}" in
+            hatchback) wide=18079609405; wd=ce912c9ddb74d93751b59b9425d03c0a76316087cb07723ed8556ceb4e1b33e0; curved=18082727050; cd=ea06ba5e1fce735f88029865cf69333b0a354ea0a8d81462b78bdbf1e5c0b272 ;;
+            pickup) wide=18082067773; wd=6eff0f34c7af13c1b10a0bca12e3a387db31dcd8ccee9b1cd9ff85bc34d6da81; curved=18083516616; cd=95b91d028a9f42e451b8223def7e052fd72961d26e6cd212f0f0a281872fe09b ;;
+            van) wide=18082033959; wd=4e2a13b38ecc6ed0e932187607aa7dab166eeb96ebd15763c58cba6a51ce87a6; curved=18084340113; cd=ad194ec2091108517dd8472a1f3892aef6ae311d4172d01e0016d56d38f3ccc9 ;;
+          esac
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$wide/zip" > "$RUNNER_TEMP/wide.zip"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$curved/zip" > "$RUNNER_TEMP/curved.zip"
+          printf '%s  %s\n' "$wd" "$RUNNER_TEMP/wide.zip" "$cd" "$RUNNER_TEMP/curved.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          d=Path(sys.argv[1])
+          for name in ['wide','curved']:
+              with zipfile.ZipFile(d/(name+'.zip')) as z:
+                  items=[i for i in z.infolist() if PurePosixPath(i.filename).name=='candidate.json']
+                  assert len(items)==1 and items[0].file_size<70000000
+                  (d/(name+'.json')).write_bytes(z.read(items[0]))
+          PY
+      - name: Compare mounted-seed support paths and test actual cross-cut braces
+        id: braces
+        run: |
+          node scripts/support-bracing-benchmark.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/wide.json" "$RUNNER_TEMP/curved.json" "$RUNNER_TEMP/evidence"
+          if test -f "$RUNNER_TEMP/original/large-study.json"; then
+            echo 'has_candidate=true' >> "$GITHUB_OUTPUT"
+            count="$(node -e 'console.log(require(process.argv[1]).candidate.placements.length)' "$RUNNER_TEMP/original/large-study.json")"
+            node scripts/direct-instruction-evidence.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/original/large-study.json" "$RUNNER_TEMP/evidence/direct" "$count"
+          else echo 'has_candidate=false' >> "$GITHUB_OUTPUT"; fi
+      - name: Prepare CAD runner
+        if: steps.braces.outputs.has_candidate == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact LDraw archive
+        if: steps.braces.outputs.has_candidate == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          # Authenticate only to the public GitHub metadata endpoint to avoid
+          # shared anonymous-runner rate limits. Never send the token to the
+          # release asset host or LDraw. Keep the official digest check.
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          # Only the official x86 Linux release asset; require its GitHub SHA-256.
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o library.zip
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          unzip -q library.zip -d "$RUNNER_TEMP/leocad"
+          echo "LEOCAD_LIB=$RUNNER_TEMP/leocad/ldraw" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+          sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
+      - name: Independent final geometry and provisional sequence if a source-safe brace was found
+        if: steps.braces.outputs.has_candidate == 'true'
+        run: node scripts/actual-four-input-cad.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: support-topology-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/original/large-study.json
+            ${{ runner.temp }}/evidence/*.json
+            ${{ runner.temp }}/evidence/direct/report.json
+            ${{ runner.temp }}/evidence/*/cad/*.png
+          if-no-files-found: warn
