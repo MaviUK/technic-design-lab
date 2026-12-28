@@ -172,14 +172,14 @@
  }
  // Find a deterministic segmented rail path with legal four-pin splice
  // locations. Every segment, joint and fastener is screened before use.
- function railPath(start,end,y,zs,tag,screen,avoid=[]){
+ function railPath(start,end,y,zs,tag,screen,avoid=[],spliceSide=1){
    const n=end-start+1;if(n<3)return null;const best=Array(n+1).fill(null);best[0]={segments:[],pieces:[],seams:[]};
    for(let j=1;j<=n;j++)for(const len of [15,13,11,9,7,5,3]){
      const i=j-len,prev=best[i];if(i<0||!prev||!beams[len]||(len===3&&i>0&&j<n))continue;
      const x=start+i;if(i>0&&avoid.some(q=>q>=x-2&&q<=x+2))continue;const seg=zs.map((z,k)=>part(tag+'-'+i+'-'+k,beams[len],[x,y,z])),splice=[];
      if(i>0)for(const [k,z] of zs.entries()){
-       splice.push(part('splice-'+tag+'-'+i+'-'+k,beams[5],[x-2,y+1,z]));
-       for(let u=-2;u<=1;u++)splice.push(part('splice-pin-'+tag+'-'+i+'-'+k+'-'+u,'2780',[x+u,y+.5,z]));
+       splice.push(part('splice-'+tag+'-'+i+'-'+k,beams[5],[x-2,y+spliceSide,z]));
+       for(let u=-2;u<=1;u++)splice.push(part('splice-pin-'+tag+'-'+i+'-'+k+'-'+u,'2780',[x+u,y+.5*spliceSide,z]));
      }
      if(![...seg,...splice].every(screen.clear))continue;
      if(!best[j]||prev.segments.length+1<best[j].segments.length)best[j]={segments:[...prev.segments,len],pieces:[...prev.pieces,...seg,...splice],seams:i?[...prev.seams,x]:prev.seams.slice()};
@@ -187,10 +187,10 @@
    return best[n];
  }
  function frame(target,plan,pkg,type,start,end,width,screen,railCache,mount=null){
-   const railY=mount?.railY??pkg.railYStuds,z=(width-1)/2,[a,b]=mount?.axles??plan.dimensions.axlesStuds,
-     get=(s,e,zs,tag,avoid)=>{const key=[s,e,zs.join('/'),tag,avoid.join('/')].join(':');if(!railCache.has(key))railCache.set(key,railPath(s,e,railY,zs,tag,screen,avoid));return railCache.get(key);};
+   const railY=mount?.railY??pkg.railYStuds,crossSide=mount?.crossSide??1,spliceSide=mount?.spliceSide??1,z=(width-1)/2,[a,b]=mount?.axles??plan.dimensions.axlesStuds,
+     get=(s,e,zs,tag,avoid)=>{const key=[s,e,zs.join('/'),tag,avoid.join('/'),spliceSide].join(':');if(!railCache.has(key))railCache.set(key,railPath(s,e,railY,zs,tag,screen,avoid,spliceSide));return railCache.get(key);};
    const spineStart=Math.ceil(a+2.5),spineEnd=Math.floor(b-2.5),
-     crossParts=(x,spineHit)=>[part('cross-'+x,beams[width],[x,railY+1,-z],Z),...[-z,z,...(spineHit?[0]:[])].map((v,i)=>part('cross-pin-'+x+'-'+i,'2780',[x,railY+.5,v]))];
+     crossParts=(x,spineHit)=>[part('cross-'+x,beams[width],[x,railY+crossSide,-z],Z),...[-z,z,...(spineHit?[0]:[])].map((v,i)=>part('cross-pin-'+x+'-'+i,'2780',[x,railY+.5*crossSide,v]))];
    // Search crossmember anchors *before* choosing rail segments. Otherwise
    // equally short segments can accidentally block all widely spaced spine
    // attachments. Reserve two real, separated crossmember stations.
@@ -289,5 +289,5 @@
    }
    groups.push({colour:[1,.65,.16],lines:wheelLines});return groups;
  }
- return Object.freeze({generate,audit,guides,exportFrame,hullBox,wheelFrame,repackInterior,interiorPolicy,policy});
+ return Object.freeze({generate,audit,guides,exportFrame,hullBox,wheelFrame,repackInterior,interiorPolicy,policy,_frame:frame,_screening:screening});
 });
