@@ -44,6 +44,6 @@ for(const row of rows.filter(r=>r.frameId.endsWith('-ladder')).slice(0,1)){const
  }
  if(summary.finalists.length>=1)break;
 }
-assert(candidateCount>0,'Expected at least one independent nominal registered frame alternative');assert(summary.finalists.length>0,'Expected a fully independent checked utility candidate; see withheld reasons.');
+assert(candidateCount>0,'Expected at least one independent nominal registered frame alternative');assert(summary.finalists.length>0,'Expected a fully independent checked utility candidate; see withheld reasons.');assert(summary.finalists.some(q=>q.conditionalSourceChapterEvidence?.chapters===10&&q.conditionalSourceChapterEvidence?.operations===213),'Expected complete independently checked conditional source chapters; see chapter-level withheld reasons.');
 console.log('FRAME_CODESIGN_FINAL '+JSON.stringify(summary));fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2));
 })().catch(e=>{console.error(e);process.exitCode=1});
