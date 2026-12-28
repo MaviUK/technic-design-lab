@@ -21,7 +21,7 @@ jobs:
         run: |
           curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
           printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-wide-through-key-source.json)" "$RUNNER_TEMP/complete.zip" | sha256sum -c -
-          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/source"
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-wide-through-key-source.json --output "$RUNNER_TEMP/source"
           node scripts/cad-wide-through-key-shaft-study.cjs "$RUNNER_TEMP/source" "${{ matrix.track }}" "$RUNNER_TEMP/evidence"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
