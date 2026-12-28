@@ -4,14 +4,14 @@
 'use strict';
 const C=require('./connections'),B=require('./cad-bridge'),Body=require('./car-scale-bodywork'),Skin=require('./car-exterior-skin');
 const add=(p,q,k=1)=>p.map((x,i)=>Math.round((x+k*q[i])*1e6)/1e6||0),mul=(p,k)=>p.map(x=>x*k||0),key=p=>p.map(x=>Math.round(x*1e6)).join(','),same=(a,b)=>key(a)===key(b),mirror=p=>[p[0],p[1],-p[2]],socketKey=a=>a.map(key).sort().join(';'),specs=[['3023',2,1],['3021',3,2],['3020',4,2],['11212',3,3],['78329',5,1],['3666',6,1]],raw=(id,part,position,axis,along)=>({id,part,position,axis,along,colour_key:'unspecified'});
-function overlays(l,carrier,tag){
+function overlays(l,carrier,tag,{smoothTilesOnly=false}={}){
  const carried=carrier.added.filter(p=>carrier.skins.includes(p.id)),placed=carried.map(C.place),solid=Skin._solidIndex(l.placements.concat(carrier.added).flatMap(p=>C.place(p).cells)),choices=new Map(),seen=new Set();
  let serial=0;
  for(const [i,cp] of placed.entries()){
   const p0=carried[i],n=cp.studs[0]?.normal;if(!n||n[1]||cp.studs.length<3)continue;
   const studs=new Map(cp.studs.map(s=>[key(s.center),s])),pairs=[[p0.axis,p0.along],[p0.along,mul(p0.axis,-1)]];
   const checked=new Set();
-  for(const [axis,along] of pairs)for(const origin of cp.studs)for(const [part,len,w] of specs)for(let a=0;a<len;a++)for(let b=0;b<w;b++){
+  for(const [axis,along] of pairs)for(const origin of cp.studs)for(const [part,len,w] of (smoothTilesOnly?[['3069b',2,1]]:specs))for(let a=0;a<len;a++)for(let b=0;b<w;b++){
    if(len*w>=cp.studs.length)continue; // A smaller visible surface, not stacking for its own sake.
    const pos=add(add(add(origin.center,n,.4),along,-a),axis,-b),k=part+'|'+key(pos)+'|'+key(axis)+'|'+key(along);
    if(checked.has(k))continue;checked.add(k);
