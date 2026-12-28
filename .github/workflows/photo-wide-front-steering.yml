@@ -1,0 +1,35 @@
+name: Exact original photo chassis front steering feasibility
+on:
+  push:
+    branches: [research/v285-photo-wide-front-steering]
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Full actual reference reconstruction and unchanged static original front mounts
+        run: |
+          node scripts/original-coloured-chassis-fixture.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+      - name: Search exact original front wheel centres and check source steering motion
+        run: node scripts/photo-wide-front-steering.cjs "$RUNNER_TEMP/original/chassis.json" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: photo-wide-front-steering-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/original/chassis.json
+            ${{ runner.temp }}/evidence/*.json
+            ${{ runner.temp }}/evidence/*.ldr
+          if-no-files-found: warn
