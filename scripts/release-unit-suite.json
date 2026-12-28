@@ -313,9 +313,9 @@
     "car-registered-body-local-ui.test.cjs",
     "car-registered-rear-local-ui.test.cjs",
     "car-registered-whole-vehicle-local-ui.test.cjs",
-    "scripts/build.cjs",
     "car-fascia-visibility.test.cjs",
     "car-visual-cad.test.cjs",
-    "car-exterior-solid-index.test.cjs"
+    "car-exterior-solid-index.test.cjs",
+    "scripts/build.cjs"
   ]
 }
