@@ -409,7 +409,7 @@
      if(continuity){continuityStudy.status=portfolio.selected?.mode==='continuity-ranked'?'nominal-selected':'control-retained';continuityStudy.selected=portfolio.selected;continuityStudy.beforeFascia=continuity.score(out);}
    }
    if(options.endProfiles?.front&&options.endProfiles?.rear&&typeof skin.refineCrossSections==='function'){
-     const q=skin.refineCrossSections(out,cues,{endProfiles:options.endProfiles,roofReview:getRoof()?.roofReview,continuityGuard:continuity}),r=q.crossSectionSkin,name='paired-end curved envelope refinement',t={name,...metrics(q)},floor=comparisons[selected];
+     const q=skin.refineCrossSections(out,cues,{endProfiles:options.endProfiles,roofReview:getRoof()?.roofReview,continuityGuard:continuity,sourceEvaluator:evaluator,candidateGuard:(a,b)=>protectExterior(a,b,skin)&&(!earlyCurveFloor||earlyCurveEvaluator.compare(earlyCurveFloor,b).eligible&&earlyCurveEvaluator.compare(a,b).eligible)&&(!continuity||continuity.compare(a,b,{exact:false}).eligible)}),r=q.crossSectionSkin,name='paired-end curved envelope refinement',t={name,...metrics(q)},floor=comparisons[selected];
      let joined=true;if(continuity&&r.groups.length)try{joined=continuity.compare(out,q,{exact:false}).eligible;}catch(e){joined=false;}
      const accepted=r.groups.length&&joined&&t.meanOverlap>=floor.meanOverlap&&t.sideOverlap>=floor.sideOverlap&&t.topOverlap>=floor.topOverlap&&protectExterior(out,q,skin)&&preservesSeed(out,q)&&photoPass(out,q,name);
      if(accepted){comparisons.push(t);selected=comparisons.length-1;out=q;}
