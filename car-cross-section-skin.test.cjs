@@ -47,3 +47,27 @@ const capped=Skin.refineCrossSections(arch,{features:[]},{endProfiles:ends,maxPa
 const absent=Skin.refineCrossSections(arch,{features:[]},{endProfiles:{front:end}});assert.deepEqual(absent.placements,arch.placements);assert.equal(absent.crossSectionSkin.status,'withheld');
 assert.deepEqual(Skin.refineCrossSections(arch,{features:[]},{endProfiles:ends}).placements,out.placements);
 console.log('Paired-end shoulder envelope: 120 additional near-depth samples across both flanks; zero additional protruding samples; exact mates, deterministic part inventory, withheld single/disagreeing end profiles and budgets.');
+
+// Same nominal mounted estate chassis and fixed paired end views, but the
+// outboard attachment arms are absent. The new fallback must generate the
+// real mounting path and complete mirrored moulds, not credit a scaffold.
+const frameOnly={...arch,placements:arch.placements.filter(p=>!p.id.startsWith('arm-'))};
+const initial=C.validateAssembly(frameOnly.placements);assert(initial.ok);
+const fixed=Skin.sectionEvaluator(frameOnly,plan),inputText=JSON.stringify(frameOnly);
+const supported=Skin.refineCrossSections(frameOnly,{features:[]},{endProfiles:ends,maxGroups:1}),sr=supported.crossSectionSkin,sg=sr.groups[0];
+assert.equal(JSON.stringify(frameOnly),inputText);assert.equal(sr.generatedSupportSearches,1);
+assert.equal(sr.status,'nominal-exterior-skin');assert.equal(sg.mode,'supported-mudguard');assert.equal(sg.layers,3);assert.equal(sr.addedParts,24);
+assert.equal(sg.newSectionSamples,120);assert.equal(sg.armIds.length,6);
+const verdict=fixed.compare(frameOnly,supported,{exact:true});assert(verdict.eligible);assert.equal(verdict.netClad,120);assert.equal(verdict.addedExcess,0);
+assert.deepEqual(fixed.rankAdditions(frameOnly,supported.placements.slice(frameOnly.placements.length),sg.skinIds),verdict);
+assert.deepEqual(supported.placements.slice(0,frameOnly.placements.length),frameOnly.placements);assert.deepEqual(supported.mount,frameOnly.mount);assert.deepEqual(supported.bom,M.bom(supported.placements));
+const complete=C.validateAssembly(supported.placements),keys=new Set(complete.mates.map(m=>JSON.stringify(m)));assert(complete.ok);assert(initial.mates.every(m=>keys.has(JSON.stringify(m))));
+assert(Mount.screenCladding(frameOnly,supported.placements.slice(frameOnly.placements.length)).ok);
+for(const id of sg.armIds){const mates=complete.mates.filter(m=>m.host===id&&m.type==='pin-joint');assert.equal(mates.length,4);assert.equal(new Set(mates.map(m=>m.port)).size,4);}
+for(const id of sg.skinIds)assert.equal(complete.mates.filter(m=>m.host===id&&m.type==='pin-joint').length,2);
+for(const p of supported.placements.slice(frameOnly.placements.length).filter(p=>p.part==='2780'))assert.equal(complete.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length,2);
+assert(!fixed.compare(supported,{...supported,featureBodywork:{appearance:{[sg.skinIds[0]]:'neutral'}}},{exact:true}).eligible);
+const unavailable=Skin.refineCrossSections(frameOnly,{features:[]},{endProfiles:ends,maxGroups:1,maxParts:frameOnly.placements.length+8});assert.deepEqual(unavailable.placements,frameOnly.placements);
+assert.deepEqual(Skin.refineCrossSections(frameOnly,{features:[]},{endProfiles:ends,maxGroups:1}).placements,supported.placements);
+assert.equal(sr.physicalFitCertified,false);
+console.log('Generated curved envelope: 24-piece complete mirrored arch mount, six independently pinned arm layers, +120 near-envelope samples, zero additional protrusions, no original mates lost; exact ray parity, budget fallback and deterministic result.');
