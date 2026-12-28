@@ -7,7 +7,8 @@
  if(local)module.exports=api;else root.TechnicCadRigidAccess=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(C,B,Assembly){
  'use strict';
- function create(hash){
+ function create(hash,{pathGuard=null}={}){
+ if(pathGuard!==null&&typeof pathGuard!=='function')throw Error('Invalid research path guard.');
  if(typeof hash!=='function')throw Error('A bound SHA-256 fingerprint provider is required.');
  const A=Assembly.create(hash);
 const schema='technic-cad-rigid-sequence-v1',policy=Object.freeze({maxClusterParts:24,maxClusterGroups:24,maxDepth:3,maxStates:24,maxInnerStates:8,maxClosuresPerState:36,maxChildren:6,maxEvaluatedClusters:180,chapterMaxParts:24});
@@ -39,9 +40,10 @@ function setup(raw){
    }
    cache.set(k,result);return result;
  }
+ function allowPath(set,dir){const ids=[...set].sort(),paths=ids.map(id=>path(id,dir));if(paths.some(q=>!q))return false;const placementIds=ids.flatMap(id=>groups.get(id).ids),travelStuds=Math.max(...paths.map(q=>q.travelStuds));return !pathGuard||pathGuard({placementIds,fromDirection:paths[0].direction,fromDirectionLabel:dir,travelStuds})===true;}
  function move(set,remaining,dir,internal=null,check=null){
    const ids=[...set].sort(),paths=ids.map(id=>path(id,dir)),boundaryMates=graph.mates.filter(m=>outsideMate(m,set)&&remaining.has(partGroup.get(m.shaft))&&remaining.has(partGroup.get(m.host)));
-   if(paths.some(q=>!q||q.blockers.some(b=>remaining.has(b.groupId)&&!set.has(b.groupId))))throw Error('Rigid translation has external blockers.');
+   if(!allowPath(set,dir)||paths.some(q=>!q||q.blockers.some(b=>remaining.has(b.groupId)&&!set.has(b.groupId))))throw Error('Rigid translation has external blockers.');
    const direction=paths[0].direction,travelStuds=Math.max(...paths.map(q=>q.travelStuds)),placementIds=ids.flatMap(id=>groups.get(id).ids);
    return {kind:ids.length===1?'single-group':'rigid-subassembly',groupIds:ids,placementIds,fromDirection:direction,fromDirectionLabel:dir,insertionDirection:flip(direction),insertionDirectionLabel:label(flip(direction)),travelStuds,boundaryMates,conditional:ids.length===1?groups.get(ids[0]).conditional:'unmeasured-rigid-subassembly',...(internal?{internalRemoval:internal,internalEvidence:check}:{}),physicalFitCertified:false};
  }
@@ -51,7 +53,7 @@ function setup(raw){
    while(remaining.size){
     const ready=[],counts=A.removalComponentCounts(remaining,graph.supportEdges);
     for(const id of remaining){
-     const g=groups.get(id),opts=graph.paths.get(id).filter(q=>A.singleDirections(g).some(a=>same(a,q.direction))&&q.blockers.every(b=>!remaining.has(b.groupId)));
+     const g=groups.get(id),opts=graph.paths.get(id).filter(q=>A.singleDirections(g).some(a=>same(a,q.direction))&&q.blockers.every(b=>!remaining.has(b.groupId))&&allowPath(new Set([id]),q.directionLabel));
      if(!opts.length)continue;
      ready.push({id,opts,components:counts.get(id)});
     }
@@ -73,7 +75,7 @@ function setup(raw){
     }
     stats.closureHypotheses++;
     if(maxed){stats.clusterSizeWithheld++;continue;}
-    if(set.size<=1||set.size>=remaining.size||A.connectedGroups(set,graph.supportEdges).length!==1)continue;
+    if(set.size<=1||set.size>=remaining.size||A.connectedGroups(set,graph.supportEdges).length!==1||!allowPath(set,dir))continue;
     const k=key(set),old=unique.get(k),entry={set,dir,parts:parts(set),key:k};
     if(!old||dir.localeCompare(old.dir)<0)unique.set(k,entry);
    }
