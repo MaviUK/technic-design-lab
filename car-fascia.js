@@ -461,6 +461,14 @@
      const b=t.boxes[0],opts=[],seen=new Set(),targetY=isLamp(t.role)?(b.y0+b.y1)/2:(b.y0+b.y1)/2;
      for(const p of sc.free){const a=axes[idx(p.axis)],[x,y,z]=p.center;if(z<=0||idx(a)===2||!nearEnd(t,x)||Math.abs(y-targetY)>3||!sc.map.has(key([x,y,-z],a))||asSupport&&idx(a)!==1)continue;
        for(const dir of [-1,1])for(const n of [3,5,7,9,11,13,15]){
+         // A transverse grille inside a closed longitudinal frame can trap
+         // both pins and the transverse beam in the conservative sequence.
+         // Only forbid the observed inward frame-seat arrangement.
+         if(!asSupport&&idx(a)===0&&dir===-t.sign){
+           const other=sc.map.get(key([x,y,-z],a)),host=id=>sc.placed.find(q=>q.id===id.slice(0,id.lastIndexOf(':')));
+           const frame=[p,other].some(q=>{if(!q)return false;const h=host(q.id);return h?.def.kind==='frame'&&h.cells.some(c=>dir>0?c.box.max[0]>x+1.5:c.box.min[0]<x-1.5);});
+           if(frame)continue;
+         }
          const half=(n-1)/2;if(half<z||half-z>4||asSupport&&n<7)continue;const pos=add([x,y,-half],a,dir),k=[pos.join(','),idx(a),n,z].join('|');if(seen.has(k))continue;seen.add(k);
          if(!nearEnd(t,pos[0])||Math.abs(pos[1]-targetY)>(asSupport?2.6:1.3))continue;
          const beam=raw(tag,beams[n],pos,a,Z);if(!fit(beam,sc))continue;
