@@ -1,0 +1,40 @@
+name: Verified no-candidate stage continuation and mandatory upload evidence
+on:
+  push:
+    branches: [research/v307-safe-stage-skips]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  state-machine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node --check car-photo-ui.js
+      - run: node scripts/coloured-feature-benchmark.cjs hatchback "$RUNNER_TEMP/original"
+      - name: Verify previously reviewed exact upload candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/18079623069/zip" > "$RUNNER_TEMP/old.zip"
+          printf '%s  %s\n' '443d30008171c9d25e44d83367c9f6249c5231e113a0cd5f65c0c695afdb4f8e' "$RUNNER_TEMP/old.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/old.zip" "$RUNNER_TEMP/initial.json" <<'PY'
+          import sys,zipfile
+          from pathlib import PurePosixPath
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              f=[i for i in z.infolist() if PurePosixPath(i.filename).name=='prior.json']
+              assert len(f)==1 and f[0].file_size<70000000
+              open(sys.argv[2],'wb').write(z.read(f[0]))
+          PY
+      - name: Capture exact actual four-photo job with preserved foreground
+        run: RECOVERY_PROFILE=hatchback DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" RECOVERY_JOB_OUT="$RUNNER_TEMP/job.json" node car-selected-all-photo-ui.test.cjs
+      - name: Recompute actual source evidence only for controlled UI fixture
+        run: node scripts/foreground-proof-fixture.cjs "$RUNNER_TEMP/job.json" "$RUNNER_TEMP/initial.json" "$RUNNER_TEMP/checked-test-fixture.json"
+      - name: Verify valid no-match continuation, cancellation, stale result and missing proof rejection
+        run: DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" INITIAL_RESULT="$RUNNER_TEMP/checked-test-fixture.json" node car-stage-skip-photo-ui.test.cjs
