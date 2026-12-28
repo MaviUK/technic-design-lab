@@ -1,0 +1,31 @@
+/* Research-only long-roof cabin guidance from actual reviewed side-window
+ * extent plus the same sampled model contour. No inferred missing camera. */
+(function(root,f){const local=typeof module==='object'&&module.exports,api=f(local?require('./car-access-sha256'):root.TechnicAccessSHA256);if(local)module.exports=api;else root.TechnicReviewedCabinGuide=api;})(typeof globalThis!=='undefined'?globalThis:this,function(SHA){
+'use strict';
+const schema='technic-reviewed-long-roof-cabin-guide-v1',round=n=>Math.round(n*100)/100,hash=x=>SHA.hash(JSON.stringify(x)),median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)],scope='Long-roof asymmetric cabin segmentation from sampled original side silhouette and approximate manually indicated side glazing. No calibrated window plane, missing overhead reconstruction, measured material or physical fit.';
+function identity(l){const d=l.dimensions,s=l.target?.stations,L=d?.lengthStuds;if(!Number.isInteger(L)||L<20||L>100||!['left','right'].includes(l.source?.frontEnd)||!Array.isArray(s)||s.length!==L+1||!s.every((v,i)=>v.x===i&&Number.isFinite(v.top)&&Number.isFinite(v.planWidth))||!Number.isFinite(l.mount?.groundPlaneStuds))throw Error('Exact mounted layout target stations required.');return hash({dimensions:d,sourceFront:l.source.frontEnd,ground:l.mount.groundPlaneStuds,stations:s});}
+function derive(layout,source,annotations){
+ const layoutIdentity=identity(layout),L=layout.dimensions.lengthStuds,front=layout.source.frontEnd,g=layout.mount.groundPlaneStuds,side=annotations?.views?.find(a=>a.view==='side'),b=source?.side?.profile?.bounds;
+ const fail=reason=>({schema,status:'withheld',reason,physicalFitCertified:false,calibrated:false,scope});
+ if(source?.referenceProvenance?.manualApproximateMasks!==true||source?.referenceProvenance?.overheadMissing!==true||source?.referenceProvenance?.calibrated!==false||source?.side?.basis!=='uploaded-photo'||annotations?.schema!=='technic-source-role-annotations-v1'||annotations.manualApproximate!==true||annotations.calibrated!==false||annotations.overheadMissing!==true||!b||!side||side.approximateManual!==true||!/^[a-f0-9]{64}$/.test(side.sourceSha256)||source.frontDirection!==front)return fail('Exact assigned reviewed side evidence required.');
+ if(!Array.isArray(side.regions)||side.regions.length>12)return fail('Invalid reviewed side regions.');
+ const polys=side.regions.filter(r=>r.role==='glass');if(polys.length<2||!polys.every(r=>r.points.length>=3&&r.points.every(([x,y])=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom)))return fail('At least two interior reviewed side window regions required.');
+ const points=polys.flatMap(r=>r.points),toX=x=>(x-b.left)/b.width*L,toU=x=>front==='right'?x:L-x,toWorld=u=>front==='right'?u:L-u;
+ const xs=points.map(p=>toX(p[0])),us=xs.map(toU),lo=Math.min(...us),hi=Math.max(...us),st=Array.from({length:L+1},(_,u)=>layout.target.stations[toWorld(u)]),range=(a,b)=>st.slice(Math.ceil(a),Math.floor(b)+1).map(v=>v.top);
+ if(lo>L*.23||hi-lo<L*.35||hi>L*.85)return fail('Reviewed window span does not support a long rear cabin.');
+ const roof=range(Math.max(2,lo),Math.min(hi,L*.70)),high=Math.max(...roof),peak=Array.from({length:L+1},(_,i)=>i).filter(i=>i>=lo&&i<=hi).sort((a,b)=>st[b].top-st[a].top||Math.abs(a-(lo+hi)/2)-Math.abs(b-(lo+hi)/2))[0],frontDeck=median(range(L*.78,L*.94)),rearMedian=median(range(L*.06,L*.25)),rise=high-frontDeck;
+ if(rise<Math.max(2.5,high*.15)||rearMedian<high-1.5)return fail('No asymmetric long roof above a materially lower nose.');
+ const threshold=frontDeck+.55*rise;let a=peak,z=peak;while(a>1&&st[a-1].top>=threshold)a--;while(z<L-1&&st[z+1].top>=threshold)z++;
+ if(a<2||a>L*.17||z>L-5||z-a<L*.38||lo<a-1.5||lo>a+L*.18||hi<z-3||hi>z+L*.18)return fail('Roof plateau and reviewed window extent disagree.');
+ const rearFoot=Math.max(1,a-2),rearDeck=st[rearFoot].top;if(high-rearDeck<1.8)return fail('No separately visible rear shoulder descent.');
+ let f=z;while(f<L-1&&st[f].top>frontDeck+.2*rise&&f-z<Math.max(3,Math.ceil(L*.18)))f++;
+ if(f-z<2||st[z].top-st[f].top<1)return fail('No distinct front cabin transition.');
+ const left=front==='right'?a:L-z,right=front==='right'?z:L-a,worldFoot=toWorld(f),worldCrest=toWorld(z),half=Math.min((layout.dimensions.railWidthStuds-1)/2,st[f].planWidth/2-.5,st[z].planWidth/2-.5);
+ if(!(half>0))return fail('Cabin width envelope unavailable.');
+ const plan={bands:[{role:front==='right'?'boot':'bonnet',start:1,end:left-1},{role:'cabin',start:left,end:right},{role:front==='right'?'bonnet':'boot',start:right+1,end:L-1}],distinctCabin:true,method:'reviewed side-window extent and asymmetric long roof; outer rear shoulder rather than conventional rear deck',reference:{leftDeckTopStuds:round(front==='right'?rearDeck:frontDeck),rightDeckTopStuds:round(front==='right'?frontDeck:rearDeck),centralPeakStuds:round(high),cabinStart:left,cabinEnd:right},windscreen:{status:'estimated-guide',basis:'Reviewed side glazing and sampled front roof fall; rail-width proxy only.',frontEnd:front,lowerStation:worldFoot,upperStation:worldCrest,lower:[worldFoot,round(st[f].top+g)],upper:[worldCrest,round(st[z].top+g)],halfWidthStuds:round(half),actualPart:false},physicalFitCertified:false};
+ const guide={schema,status:'proposed-research-only',layoutIdentity,sourceSha256:side.sourceSha256,sourceProfileIdentity:hash(source.side.profile),annotationIdentity:hash(side),frontEnd:front,windowSpanStuds:[round(Math.min(...xs)),round(Math.max(...xs))],rearToFront:{roofStart:a,roofEnd:z,rearFoot,frontFoot:f,roofPeak:round(high),rearDeck:round(rearDeck),frontDeck:round(frontDeck),threshold:round(threshold)},plan,scope,calibrated:false,overheadMissing:true,physicalFitCertified:false};
+ return {...guide,identity:hash(guide)};
+}
+function validate(layout,guide){if(guide?.schema!==schema||guide.status!=='proposed-research-only'||guide.layoutIdentity!==identity(layout)||guide.frontEnd!==layout.source.frontEnd||guide.calibrated!==false||guide.overheadMissing!==true||guide.physicalFitCertified!==false)throw Error('Unverified long-roof research guide.');const {identity:id,...r}=guide;if(id!==hash(r)||guide.plan?.distinctCabin!==true)throw Error('Long-roof guide identity changed.');return JSON.parse(JSON.stringify(guide.plan));}
+return Object.freeze({derive,validate,schema,scope});
+});

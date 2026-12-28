@@ -12,6 +12,7 @@
  const scope='Original connected upper-body contour skeleton from existing liftarms and open frames. Bonnet/boot/roof are suggested structural regions, not recognised panels; windscreen positioning is a silhouette-based guide only. Nominal sampled envelopes, seated pins and static tyre reservations only; no glazing, smooth moulded body, hinge, strength, physical fit, assembly sequence or moving clearance certification.';
  const median=a=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)];};
  function regions(layout){
+   if(layout.reviewedCabinGuide){const Guide=typeof module==='object'&&module.exports?require('./car-reviewed-cabin-guide'):globalThis.TechnicReviewedCabinGuide;if(!Guide)throw Error('Reviewed long-roof research guide module unavailable.');return Guide.validate(layout,layout.reviewedCabinGuide);}
    const s=layout.target.stations,L=layout.dimensions.lengthStuds,front=layout.source.frontEnd;
    const range=(a,b)=>s.filter(v=>v.x>=Math.ceil(a)&&v.x<=Math.floor(b));
    let left=median(range(L*.06,L*.25).map(t=>t.top)),right=median(range(L*.75,L*.94).map(t=>t.top));

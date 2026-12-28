@@ -1,0 +1,37 @@
+name: Reviewed long-roof cabin segmentation and connected alternative build
+on:
+  push:
+    branches: [research/v330-long-roof-cabin-guide]
+permissions:
+  contents: read
+jobs:
+  reviewed-photo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/guided-foreground-benchmark.cjs "$RUNNER_TEMP/guided-regression.json"
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends python3-pil
+      - run: /usr/bin/python3 scripts/prepare-real-photo-fixture.py research/real-photo-fixtures "$RUNNER_TEMP/real"
+      - run: node scripts/real-volvo-outline-study.cjs "$RUNNER_TEMP/real"
+      - name: Keep measured research rejection explicit
+        run: |
+          node -e 'const r=require(process.argv[1]);if(r.overheadAvailable!==false||r.calibrated!==false||r.results.length!==3||r.results.some(x=>x.rawAutomatic.accepted||!x.reviewedMaskFallback.profile||!x.manualOutlineIsApproximate))throw Error("Real intake provenance changed");' "$RUNNER_TEMP/real/outline-intake-report.json"
+      - run: node scripts/real-volvo-provisional-build.cjs "$RUNNER_TEMP/real"
+      - run: node scripts/real-photo-role-annotations.cjs "$RUNNER_TEMP/real"
+      - run: node scripts/real-long-roof-cabin-study.cjs "$RUNNER_TEMP/real"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: reviewed-long-roof-cabin-research
+          path: |
+            ${{ runner.temp }}/real/real-role-annotations.json
+            ${{ runner.temp }}/real/real-long-roof-cabin-guide.json
+            ${{ runner.temp }}/real/real-long-roof-cabin-study.json
+            ${{ runner.temp }}/real/real-long-roof-cabin.ldr
+          if-no-files-found: warn
