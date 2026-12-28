@@ -11,8 +11,8 @@ function nominal(reference,design){
 function validate(request){
  if(request?.schema!=='technic-private-cad-request-v1'||request.independentCADAccepted!==false||request.physicalFitCertified!==false)throw Error('Expected an unaccepted browser CAD request.');
  const {reference,design}=request;F.unpack(reference);
- if(typeof design?.id!=='string'||!/^[a-z0-9-]{1,100}$/.test(design.id)||design.frontEnd!==reference.frontEnd||design.ground!==0||design.physicalFitCertified!==false||design.cadStepGroups!==undefined)throw Error('Invalid unsequenced original candidate.');
- if(!Array.isArray(design.placements)||design.placements.length<1||design.placements.length>500)throw Error('Expected 1–500 actual mapped placements.');
+ if(typeof design?.id!=='string'||!/^[a-z0-9-]{1,100}$/.test(design.id)||design.frontEnd!==reference.frontEnd||(!Number.isFinite(design.ground)||Math.abs(design.ground)>100)||design.physicalFitCertified!==false||design.cadStepGroups!==undefined)throw Error('Invalid unsequenced original candidate.');
+ if(!Array.isArray(design.placements)||design.placements.length<1||design.placements.length>C.MAX)throw Error('Expected 1–'+C.MAX+' actual mapped placements.');
  if(!B.verifyRoundTrip(design.placements).unchanged)throw Error('Neutral CAD round trip changed.');
  const staticReport=C.validateAssembly(design.placements);
  if(!staticReport.ok)throw Error('Nominal connection/envelope re-audit failed: '+staticReport.issues[0]?.code);
