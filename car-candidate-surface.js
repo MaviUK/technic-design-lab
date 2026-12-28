@@ -13,7 +13,8 @@
    return [f.u,f.v,f.n].every(v=>Math.abs(dot(v,v)-1)<1e-6)&&[[f.u,f.v],[f.u,f.n],[f.v,f.n]].every(([a,b])=>Math.abs(dot(a,b))<1e-6);
  }
  function render({design,reference,visuals},meshes,progress=()=>{}){
-   if(!design?.id||!Array.isArray(design.placements)||!design.placements.length||design.placements.length>C.MAX||!Number.isFinite(design.ground??0)||Math.abs(design.ground??0)>100||reference?.schema!=='technic-cad-reference-pack-v1'||visuals?.schema!==V.schema||reference.views?.length!==N.poses.length||visuals.source?.length!==N.poses.length)throw Error('Complete measured source geometry is required.');
+   if(!design?.id||!Array.isArray(design.placements)||!design.placements.length||design.placements.length>C.MAX||!Number.isFinite(design.ground??0)||Math.abs(design.ground??0)>100)throw Error('Candidate requires 1–'+C.MAX+' mapped parts and a bounded ground plane.');
+   if(reference?.schema!=='technic-cad-reference-pack-v1'||visuals?.schema!==V.schema||reference.views?.length!==N.poses.length||visuals.source?.length!==N.poses.length)throw Error('Complete measured source geometry is required.');
    if(!B.verifyRoundTrip(design.placements).unchanged)throw Error('Candidate CAD placement round trip changed.');
    const records=B.exportModel(design.placements).records,parts=records.map(r=>({mesh:R.recordMesh(r,meshes.get(r.modelId),design.ground??0),colour:colour(r)}));
    const views=reference.views.map((f,i)=>{
