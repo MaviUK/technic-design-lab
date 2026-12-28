@@ -282,7 +282,8 @@ jobs:
           node -e 'const A=require("node:assert/strict"),N=require("./cad-native-parts"),p=require(process.argv[1]);for(const id of Object.keys(p))A.deepEqual(p[id],N.parts[id])' "$RUNNER_TEMP/studded.json"
           node scripts/verify-cad-fascia-parts.cjs "$RUNNER_TEMP/cad-native-source" --verify-registry
           node scripts/build-browser-native-assets.cjs "$RUNNER_TEMP/cad-native-source" "$RUNNER_TEMP/rebuilt-native"
-          diff -r cad-native-bundles/manifest.json "$RUNNER_TEMP/rebuilt-native/manifest.json"
+          node scripts/check-native-bundle-rebuild.cjs cad-native-bundles "$RUNNER_TEMP/rebuilt-native"
+          node car-native-bundle-rebuild.test.cjs
           node car-browser-native-assets.test.cjs
       - name: Package licensed rear-drive source research candidates
         if: matrix.suite == 'portfolio' || matrix.suite == 'feedback' || matrix.suite == 'travel-source' || startsWith(matrix.suite, 'shock-mount-') || startsWith(matrix.suite, 'support-topology-') || startsWith(matrix.suite, 'suspension-codesign-') || startsWith(matrix.suite, 'suspension-reserve-') || startsWith(matrix.suite, 'suspension-targeted-') || startsWith(matrix.suite, 'mount-frontier-') || startsWith(matrix.suite, 'direct-axle-') || matrix.suite == 'split-rail-longitudinal' || matrix.suite == 'rear-architecture-overlays' || startsWith(matrix.suite, 'articulation-')

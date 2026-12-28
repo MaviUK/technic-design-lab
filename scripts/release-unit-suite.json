@@ -280,7 +280,8 @@
     "instruction-annotate-ui.test.cjs",
     "editor-dom.test.cjs",
     "cloud-dom.test.cjs",
-    "scripts/build.cjs"
+    "scripts/build.cjs",
+    "car-native-bundle-rebuild.test.cjs"
   ],
   "smoke": [
     "scripts/check-package-lock.cjs",
