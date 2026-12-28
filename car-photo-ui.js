@@ -57,7 +57,10 @@
  const accessComplete='conditional-nominal-rigid-sequence-found';
  const instructionStart=q('car-instructions-start'),instructionClose=q('car-instructions-close'),instructionStatus=q('car-instructions-status'),instructionPanel=q('car-instructions-panel'),instructionChoice=q('car-instructions-choice'),instructionPrev=q('car-instructions-prev'),instructionNext=q('car-instructions-next'),instructionDetail=q('car-instructions-detail'),instructionGallery=q('car-instructions-gallery');
  const instructionSchema='technic-provisional-instruction-illustrations-v2';
- let instructionWorker=null,instructionSession=null,instructionBusy=false,instructionPending=null;
+ let instructionWorker=null,instructionSession=null,instructionBusy=false,instructionPending=null,directInstruction=null;
+ const instructionHome=q('car-instructions-home'),instructionHost=q('car-large-body-instructions-host'),instructionShell=q('car-instructions-shell');
+ function instructionContext(){if(directInstruction)return directInstruction;const c=selectedPortfolio();return c&&accessResult?{design:c.design,review:accessResult,reference:portfolioResult.reference,visuals:c.visuals}:null;}
+ function clearDirectInstructions(){if(!directInstruction)return;directInstruction=null;clearInstructions();if(instructionHome&&instructionShell)instructionHome.append(instructionShell);instructionControls();}
  function clearInstructions(message='A complete nominal access review and checked source geometry are required.'){
    instructionWorker?.terminate();instructionWorker=null;instructionSession=null;instructionBusy=false;instructionPending=null;
    if(!instructionStart)return;
@@ -65,7 +68,7 @@
  }
  function instructionControls(){
    if(!instructionStart)return;
-   instructionStart.disabled=!!instructionWorker||!accessResult?.chaptersLdr||!selectedPortfolio()?.visuals?.source||blocked()||typeof root.Worker!=='function';
+   const c=instructionContext();instructionStart.disabled=!!instructionWorker||!c?.review?.chaptersLdr||!c?.visuals?.source||blocked()||typeof root.Worker!=='function';
    instructionClose.disabled=!instructionWorker;
    const rows=instructionSession?.operations??[],index=rows.findIndex(r=>r.key===instructionChoice.value),disabled=!instructionWorker||instructionBusy||!rows.length||blocked();
    instructionChoice.disabled=disabled;instructionPrev.disabled=disabled||index<=0;instructionNext.disabled=disabled||index<0||index>=rows.length-1;
@@ -77,14 +80,14 @@
    try{instructionWorker.postMessage({type:'render',key:instructionPending});}catch(e){clearInstructions('Illustrations withheld: '+e.message);instructionControls();}
  }
  function startInstructions(){
-   const c=selectedPortfolio(),review=accessResult;if(!c||!review||instructionStart.disabled)return;
+   const c=instructionContext(),review=c?.review;if(!c||!review||instructionStart.disabled)return;
    clearInstructions();let worker;
    try{worker=new root.Worker('car-instruction-illustrator-worker.js');instructionWorker=worker;}
    catch(e){clearInstructions('Illustrations unavailable: '+e.message);instructionControls();return;}
    const fail=message=>{clearInstructions('Illustrations withheld: '+message);instructionControls();};
    const identity=r=>r?.schema===instructionSchema&&r.candidateId===c.design.id&&r.placementHash===review.placementHash&&r.independentCADAccepted===false&&r.physicalFitCertified===false;
    worker.onmessage=({data})=>{
-     if(instructionWorker!==worker||accessResult!==review||selectedPortfolio()?.design.id!==c.design.id)return;
+     const current=instructionContext();if(instructionWorker!==worker||current?.review!==review||current?.design.id!==c.design.id)return;
      if(data.type==='progress'){instructionStatus.textContent=data.message;return;}
      const r=data.result;
      try{
@@ -119,11 +122,11 @@
    worker.onerror=e=>{if(instructionWorker===worker)fail(e.message||'Worker error.');};
    worker.onmessageerror=()=>{if(instructionWorker===worker)fail('Worker response could not be decoded.');};
    instructionBusy=true;instructionStatus.textContent='Preparing local illustrated sequence…';instructionControls();
-   try{worker.postMessage({type:'prepare',input:{design:c.design,access:review,reference:portfolioResult.reference,visuals:c.visuals}});}catch(e){fail(e.message);}
+   try{worker.postMessage({type:'prepare',input:{design:c.design,access:review,reference:c.reference,visuals:c.visuals}});}catch(e){fail(e.message);}
  }
 
  function clearAccess(message="Review the selected candidate's exact mapped placements using bounded nominal translation and rigid-subassembly paths. Not a physical assembly test."){
-   clearInstructions();accessWorker?.terminate();accessWorker=null;accessCandidate=null;accessResult=null;
+   if(!directInstruction)clearInstructions();accessWorker?.terminate();accessWorker=null;accessCandidate=null;accessResult=null;
    if(accessSummary)accessSummary.replaceChildren();if(accessStatus)accessStatus.textContent=message;
  }
  function accessControls(){
@@ -369,7 +372,7 @@
  const largeBodyStart=q('car-large-body-start'),largeBodyCancel=q('car-large-body-cancel'),largeBodyStatus=q('car-large-body-status'),largeBodyResult=q('car-large-body-result'),largeBodySummary=q('car-large-body-summary'),largeBodyOriginal=q('car-large-body-original'),largeBodyRefined=q('car-large-body-refined'),largeBodySteps=q('car-large-body-steps'),largeBodyAccess=q('car-large-body-access');
  let largeBodyWorker=null,largeBodyJob=null,largeBodyAccepted=null;
  function largeBodyControls(){if(!largeBodyStart)return;largeBodyStart.disabled=!largeBodyJob||!!largeBodyWorker||!!largeBodyAccepted||blocked()||typeof root.Worker!=='function';largeBodyCancel.disabled=!largeBodyWorker;}
- function resetLargeBody(){largeBodyWorker?.terminate();largeBodyWorker=null;largeBodyJob=null;largeBodyAccepted=null;if(largeBodyStart){largeBodyResult.classList.add('hidden');largeBodySummary.replaceChildren();largeBodyStatus.textContent='Generate a mounted body-first model from four explicitly labelled uploaded views.';largeBodyControls();}}
+ function resetLargeBody(){clearDirectInstructions();largeBodyWorker?.terminate();largeBodyWorker=null;largeBodyJob=null;largeBodyAccepted=null;if(largeBodyStart){largeBodyResult.classList.add('hidden');largeBodySummary.replaceChildren();largeBodyStatus.textContent='Generate a mounted body-first model from four explicitly labelled uploaded views.';largeBodyControls();}}
  function prepareLargeBody(base,incumbent,target,source){if(!largeBodyStart)return;const f=Nine.prepare(target,source),ids=['front','left','rear','overhead'];if(!ids.every(id=>f.frames.some((p,i)=>p.pose.id===id&&f.refs[i]?.basis==='uploaded-photo'&&f.registered[i]&&!f.registered[i].clipped&&f.registered[i].mask.some(Boolean))))return;
    // Retain the measured typed-array grid and metadata; local constraint closures are not worker-serializable.
    // The worker evaluates the registered grid, not these reconstruction-only functions.
@@ -377,7 +380,8 @@
    largeBodyJob={base,incumbent,target:{...workerTarget,constraints:{}},source:{side:source.side,front:source.front,oppositeEnd:source.oppositeEnd,top:source.top,uploadedEndRole:source.uploadedEndRole,frontDirection:source.frontDirection,topReversed:source.topReversed}};
    largeBodyStatus.textContent='Four uploaded straight-on references are scoreable. Optional larger search may take several minutes; you can cancel.';largeBodyControls();
  }
- function selectLargeBody(refined){if(!largeBodyAccepted||!largeBodyJob)return;const chosen=refined?largeBodyAccepted.candidate:largeBodyJob.incumbent;concept=chosen;shapeSelect.value='parts';cadSelection=null;metrics.replaceChildren();report.replaceChildren();show();if(refined){const p=largeBodyAccepted.summary;report.prepend(el('p','Refined model: '+p.original+' → '+p.final+' parts; the body-first stage statistics below describe the original seed and finishing stages, not the added contour groups. No physical-fit or independent per-design CAD certification.','note'));}paint();for(const r of Object.values(refs))paintRef(r);largeBodyStatus.textContent=refined?'Showing retained refined candidate.':'Showing original; refined candidate remains available.';controls();}
+ function attachDirectInstructions(chosen){if(!largeBodyAccepted||chosen!==largeBodyAccepted.candidate||!largeBodyAccepted.instructionEvidence||!instructionHost||!instructionShell)return;const a=largeBodyAccepted.access,e=largeBodyAccepted.instructionEvidence;if(directInstruction?.review===a)return;clearInstructions();directInstruction={design:{id:a.candidateId,frontEnd:chosen.source.frontEnd,ground:chosen.mount?.groundPlaneStuds??0,placements:chosen.placements,physicalFitCertified:false},review:a,reference:e.reference,visuals:e.visuals};instructionHost.append(instructionShell);instructionControls();}
+ function selectLargeBody(refined){if(!largeBodyAccepted||!largeBodyJob)return;clearDirectInstructions();const chosen=refined?largeBodyAccepted.candidate:largeBodyJob.incumbent;concept=chosen;shapeSelect.value='parts';cadSelection=null;metrics.replaceChildren();report.replaceChildren();show();if(refined){const p=largeBodyAccepted.summary;report.prepend(el('p','Refined model: '+p.original+' → '+p.final+' parts; the body-first stage statistics below describe the original seed and finishing stages, not the added contour groups. No physical-fit or independent per-design CAD certification.','note'));}if(refined)attachDirectInstructions(chosen);paint();for(const r of Object.values(refs))paintRef(r);largeBodyStatus.textContent=refined?'Showing retained refined candidate.':'Showing original; refined candidate remains available.';controls();}
  if(largeBodyStart){
    largeBodyStart.onclick=()=>{if(largeBodyStart.disabled)return;const job=largeBodyJob;let worker;try{worker=new root.Worker('car-large-body-refinement-worker.js');largeBodyWorker=worker;}catch(e){largeBodyStatus.textContent='Local search unavailable: '+e.message;return;}
      const finish=()=>{worker.terminate();if(largeBodyWorker===worker)largeBodyWorker=null;largeBodyControls();};
@@ -388,6 +392,7 @@
          if(!c)return fail('No larger candidate passed every contour and complete assembly gate.');
          if(p.final!==c.placements.length||p.final<=old.length||p.final>1000||JSON.stringify(c.placements.slice(0,old.length))!==JSON.stringify(old)||!p.exactSource?.eligible||!p.sourceClash?.eligible||!p.access?.replayed||p.physicalFitCertified!==false||a?.report?.status!==accessComplete||a.report.partCount!==p.final||!a.chaptersLdr||JSON.stringify(a.placements)!==JSON.stringify(c.placements)||!bridge.audit(c.placements).complete||!bridge.verifyRoundTrip(c.placements).unchanged)throw Error('Returned candidate does not preserve the original or its exact review.');
          const viewRows=p.exactSource.views.filter(v=>!v.advisory);if(!['front','left','rear','overhead'].every(id=>viewRows.some(v=>v.id===id&&v.basis==='uploaded-photo'&&Number.isFinite(v.before)&&Number.isFinite(v.after)&&v.nonRegression===true&&v.after>=v.before))||!viewRows.some(v=>v.after>v.before))throw Error('Required fixed source views did not improve.');
+         const e=r.instructionEvidence;if(!e||e.schema!=='technic-direct-instruction-source-v1'||e.candidateId!==a.candidateId||e.placementHash!==a.placementHash||e.physicalFitCertified!==false||e.independentCADAccepted!==false||e.reference?.schema!=='technic-cad-reference-pack-v1'||e.visuals?.schema!=='technic-fixed-view-visuals-v1'||e.reference.views?.length!==9||e.visuals.source?.length!==9||e.visuals.source.some((v,i)=>v.clipped||v.id!==e.reference.views[i].id))throw Error('Direct provisional instruction source identity changed.');
          if(p.depth&&(!p.depth.eligible||!Number.isFinite(p.depth.gain)||p.depth.gain<=0||p.depth.views?.length!==4||p.depth.views.some(v=>!Number.isFinite(v.gain)||v.gain< -1e-8)))throw Error('Estimated hull-depth evidence changed.');
          c.referenceBasis=job.incumbent.referenceBasis;largeBodyAccepted=r;largeBodySummary.replaceChildren(el('p',p.original+' → '+p.final+' mapped parts · '+p.accepted.length+' accepted contour stages/groups · '+p.access.chapters+' replayed provisional chapters.','note'),...viewRows.map(v=>el('p',v.id+': '+v.before+'% → '+v.after+'% fixed source silhouette overlap','note')),el('p','New non-mating source surface intersections: '+p.sourceClash.nonMatingPositiveSurfaceIntersections.length+'. Nominal mates and boundary contacts are not mould fit or physical validation.','note'));
          if(p.depth)largeBodySummary.append(el('p','Estimated maximal-hull depth penalty improved by '+p.depth.gain.toFixed(3)+' studs on average versus the prior refinement. All four assigned views retain silhouette overlap. This is not measured photo depth.','note'));
@@ -656,7 +661,7 @@
    for(const c of portfolioResult?.candidates||[])opts.push(shapeOption('portfolio:'+c.design.id,'Portfolio · '+c.label));
    shapeSelect.replaceChildren(...opts);shapeSelect.value='parts';cadSelection=null;q('car-shape-key').classList.remove('hidden');
  }
- shapeSelect.onchange=()=>{
+ shapeSelect.onchange=()=>{if(shapeSelect.value!=='parts')clearDirectInstructions();else attachDirectInstructions(concept);
    if(!renderer||!scaleConcept()||(!shapeStudy&&!packageStudy&&!partStudy&&!wholeBodyStudy))return;
    const choice=shapeStudy?.candidates.find(c=>c.id===shapeSelect.value),frame=packageStudy?.candidates.find(c=>'frame:'+c.id===shapeSelect.value),component=partStudy?.candidates.find(c=>'part:'+c.id===shapeSelect.value),optimised=optimisationStudy?.candidates.find(c=>'optimised:'+c.id===shapeSelect.value),bodyChoice=optimised||wholeBodyStudy?.candidates.find(c=>'body:'+c.id===shapeSelect.value),mechanical=mechanicalStudy?.candidates.find(c=>'mechanical:'+c.id===shapeSelect.value),steering=steeringStudy?.candidates.find(c=>'steering:'+c.id===shapeSelect.value)||reinforcedStudy?.candidates.find(c=>'reinforced:'+c.id===shapeSelect.value),suspension=suspensionStudy?.candidates.find(c=>'suspension:'+c.id===shapeSelect.value),combined=combinedStudy?.candidates.find(c=>'combined:'+c.id===shapeSelect.value),shock=shockStudy?.candidates.find(c=>'shock:'+c.id===shapeSelect.value),sprung=sprungStudy?.candidates.find(c=>'sprung:'+c.id===shapeSelect.value),sprungSteering=sprungCandidates().find(c=>'sprung-steering:'+c.id===shapeSelect.value),driveline=drivelineStudy?.candidates.find(c=>'driveline:'+c.id===shapeSelect.value),gear=gearStudy?.candidates.find(c=>'gear-transmission:'+c.id===shapeSelect.value),rearDrive=rearDriveStudy?.candidates.find(c=>'rear-drive:'+c.id===shapeSelect.value),ground=concept.mount?.groundPlaneStuds??0;
    for(const {slider,readout} of steeringControls){slider.value='0';readout.textContent='0° (neutral)';}
