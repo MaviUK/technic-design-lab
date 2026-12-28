@@ -30,7 +30,8 @@ class Image{set src(u){this.pixels=images[u]||pixels;this.naturalWidth=this.pixe
 root.TechnicCarExteriorSkin=require('./car-exterior-skin');root.TechnicFixedViewVisuals=require('./car-fixed-view-visuals');root.TechnicBrowserPortfolio=require('./car-browser-portfolio');
 q('car-instructions-home').append(q('car-instructions-shell'));
 vm.runInNewContext(fs.readFileSync('car-photo-ui.js','utf8'),{window:root,document,URL,Image});
- const P=require('node:path'),PEnv=process.env,fixture=require('./scripts/original-four-view-fixtures').create('hatchback'),prior=JSON.parse(fs.readFileSync(PEnv.DIRECT_REFINEMENT)),b=JSON.parse(fs.readFileSync(PEnv.DIRECT_BASELINE)),e=JSON.parse(fs.readFileSync(PEnv.DIRECT_EVIDENCE));
+(async()=>{
+ const PEnv=process.env,fixture=require('./scripts/original-four-view-fixtures').create('hatchback'),prior=JSON.parse(fs.readFileSync(PEnv.DIRECT_REFINEMENT)),b=JSON.parse(fs.readFileSync(PEnv.DIRECT_BASELINE)),e=JSON.parse(fs.readFileSync(PEnv.DIRECT_EVIDENCE));
  Object.assign(images,{hatchSide:fixture.sidePixels,hatchFront:fixture.endPixels.front,hatchRear:fixture.endPixels.rear,hatchTop:fixture.topPixels});
  const upload=async(id,name)=>{const input=q(id);input.files=[{name,type:'image/png',size:200}];await input.onchange();};
  q('car-scale-mode').value='1:8';q('car-actual-length').value='4250';q('car-actual-width').value='1800';q('car-scale-bodywork-style').value='body-first';
