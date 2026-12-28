@@ -84,6 +84,11 @@ jobs:
           else
             node scripts/cad-independent-role-depth.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence/role-depth"
           fi
+      - name: Independent estimated hull-depth parity from exported neutral source CAD
+        run: |
+          if jq -e '.summary.depth.eligible == true and .candidate != null' "$RUNNER_TEMP/evidence/refinement.json" >/dev/null; then
+            node scripts/cad-independent-surface-depth.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/evidence/independent-depth.json"
+          fi
       - name: Independently verify coloured LDraw preview and neutral geometry
         run: |
           node scripts/cad-visual-colour-preview.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence/visual-base"

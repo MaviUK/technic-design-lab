@@ -15,6 +15,6 @@ const fs=require('node:fs'),path=require('node:path'),A=require('node:assert/str
    let access;try{const r=await Access.review(design,console.log);const complete=r.report.status===Access.complete&&r.report.stats.residualParts===0&&new Set(r.report.chapters.flat()).size===c.placements.length;access={complete,chapters:r.report.chapters.length,residual:r.report.stats.residualParts};if(complete){A.deepEqual(B.parseLdr(r.chaptersLdr).inventory,r.report.nativeInventory);fs.writeFileSync(path.join(out,id+'-steps.ldr'),r.chaptersLdr);}}catch(e){access={complete:false,reason:e.message};}
    const s={id,parts:c.placements.length,views,weightedCAD:ext.comparison.actual.weightedIoUPercent,externalCAD:evidence.status,nineViews:true,access,physicalFitCertified:false};summaries.push(s);console.log('ACTUAL_FOUR_CAD '+JSON.stringify(s));
  }
- if(selected){const [a,b]=summaries;A(b.views.every(v=>v.independent+.03>=a.views.find(w=>w.id===v.id).independent));A(b.views.some(v=>v.independent>a.views.find(w=>w.id===v.id).independent+.03));}
+ if(selected){const [a,b]=summaries;A(b.access.complete,'Selected candidate must have a complete replayed provisional access sequence');A(b.views.every(v=>v.independent+.03>=a.views.find(w=>w.id===v.id).independent));A(b.views.some(v=>v.independent>a.views.find(w=>w.id===v.id).independent+.03));}
  fs.writeFileSync(path.join(out,'actual-four-input-summary.json'),JSON.stringify({profile:b.profile,summaries,physicalFitCertified:false}));
 })().catch(e=>{console.error(e);process.exitCode=1});
