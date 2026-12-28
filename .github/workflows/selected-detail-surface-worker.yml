@@ -1,0 +1,49 @@
+name: Selected exact lamp restoration and connected surface filling browser worker
+on:
+  push:
+    branches: [research/v290-selected-detail-surface-worker]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  refine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+      - name: Exact previously reviewed source candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${{ matrix.profile }}" in
+            hatchback) artifact=18074838972; digest=0fd71498b8ac67d270ebbf2e70cea3e795768bf5f9a8de5b779ae9d24e7bea93; filename=candidate.json ;;
+            pickup) artifact=18074453820; digest=3cdde4bda7d87f86571527ba8ba3e7cca79bc47edb738a7d747a97ad586348fc; filename=candidate.json ;;
+            van) artifact=18076356885; digest=440f932b595e53d4b56219298a3ccda2197c27da7925d659c54b32cfe5d761f1; filename=candidate.json ;;
+          esac
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/prior.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/prior.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/prior.zip" "$RUNNER_TEMP/prior.json" "$filename" <<'PY'
+          import sys,zipfile
+          from pathlib import PurePosixPath
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              items=[i for i in z.infolist() if PurePosixPath(i.filename).name==sys.argv[3]]
+              assert len(items)==1 and items[0].file_size<70000000
+              with open(sys.argv[2],'wb') as out: out.write(z.read(items[0]))
+          PY
+      - run: node scripts/selected-detail-surface-worker.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/deeper.json" "${{ matrix.profile }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: selected-detail-surface-worker-${{ matrix.profile }}
+          path: ${{ runner.temp }}/deeper.json
+          if-no-files-found: warn
