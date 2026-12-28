@@ -1,6 +1,6 @@
 /* Final, visibility-aware fascia scoring and supported detail search.
  * Conservative nominal geometry, not a photometric likeness or physical fit test. */
-(function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./editor-model'):root.TechnicEditorModel,local?require('./connections'):root.TechnicConnections,local?require('./car-wheel-mount'):root.TechnicCarMount,local?require('./car-scale-bodywork'):root.TechnicCarScaleBodywork,local?require('./car-shape-review'):root.TechnicCarShapeReview);if(local)module.exports=api;else root.TechnicCarFascia=api;})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,Mount,Body,Shape){
+(function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./editor-model'):root.TechnicEditorModel,local?require('./connections'):root.TechnicConnections,local?require('./car-wheel-mount'):root.TechnicCarMount,local?require('./car-scale-bodywork'):root.TechnicCarScaleBodywork,local?require('./car-shape-review'):root.TechnicCarShapeReview,local?()=>require('./car-local-fascia-access'):()=>root.TechnicLocalFasciaAccess);if(local)module.exports=api;else root.TechnicCarFascia=api;})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,Mount,Body,Shape,getAccess){
  'use strict';
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],axes=[X,Y,Z],idx=a=>a.findIndex(v=>v!==0),add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),mul=(a,k)=>a.map(v=>v*k||0),mirror=p=>[p[0],p[1],-p[2]||0],key=(p,a)=>p.join(',')+'|'+idx(a),copy=x=>JSON.parse(JSON.stringify(x)),round=x=>Math.round(x*100)/100;
  const beams={3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'},raw=(id,part,position,axis,along)=>({id,part,position:position.map(v=>Math.round(v*10)/10||0),axis,along,colour_key:'unspecified'}),pitch=.25;
@@ -426,9 +426,10 @@
      for(const p of added){const d=C.place(p).def;if(p.part==='2780'&&nv.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length!==2)return null;if(d.kind==='plate'&&nv.mates.filter(m=>m.host===p.id&&m.type==='stud-clutch').length<2)return null;if(d.kind==='tile'&&nv.mates.filter(m=>m.host===p.id&&m.type==='stud-clutch').length!==d.length*d.width)return null;if(p.part==='32000'&&nv.mates.filter(m=>m.host===p.id&&m.type==='pin-joint').length!==2)return null;}
      if(protectBody){const key=m=>[m.type,m.shaft,m.host,m.port,m.stud].join('|'),nextMates=new Set(nv.mates.map(key));if(v.mates.some(m=>!nextMates.has(key(m))))return null;}
      const after=Shape.review({...layout,placements:next});if(after.side.intersectionOverUnionPercent<shape.side.intersectionOverUnionPercent||after.top.intersectionOverUnionPercent<shape.top.intersectionOverUnionPercent)return null;
+     if(layout.constructionRecovery?.localFasciaAccess===true&&(!getAccess()?.check(next,nv,new Set(r.partIds.concat(added.map(p=>p.id))),added.map(p=>p.id))))return null;
      return {next,nv,after};
    }
-   function apply(o,ok,t){parts=ok.next;v=ok.nv;shape=ok.after;for(const [id,role] of Object.entries(o.patch)){paint[id]=role;r.appearance[id]=role;}r.partIds.push(...o.added.map(p=>p.id));r.removedPartIds.push(...(o.removed||[]));r.groups.push({role:t.role,mode:o.mode,visibleIds:o.ids,partIds:o.added.map(p=>p.id),removedPartIds:o.removed||[],...(o.railRoots?{railRoots:o.railRoots}:{}),...(o.extensionRoots?{extensionRoots:o.extensionRoots}:{})});}
+   function apply(o,ok,t){parts=ok.next;v=ok.nv;shape=ok.after;for(const [id,role] of Object.entries(o.patch)){paint[id]=role;r.appearance[id]=role;}r.partIds.push(...o.added.map(p=>p.id));r.removedPartIds.push(...(o.removed||[]));r.groups.push({role:t.role,mode:o.mode,visibleIds:o.ids,partIds:o.added.map(p=>p.id),removedPartIds:o.removed||[],...(o.railRoots?{railRoots:o.railRoots}:{}),...(o.extensionRoots?{extensionRoots:o.extensionRoots}:{}),...(o.halfPinRoots?{halfPinRoots:o.halfPinRoots}:{})});}
    function barPreserved(now,old){return !old.lightBar||!!now.lightBar&&now.lightBar.visibleColumns>=old.lightBar.visibleColumns&&now.lightBar.longestUninterruptedColumns>=old.lightBar.longestUninterruptedColumns;}
    function candidateScore(t,sc,o,baseline){
      const removed=o.removed||[];if(parts.length+o.added.length-removed.length>maxParts)return null;
@@ -577,6 +578,59 @@
      }
      return opts.slice(0,100);
    }
+   // Direct source-mapped half-pin adapters on existing longitudinal
+   // round bores. Independent pin seat and every tile socket are checked.
+   function wideStuddedFasciaOptions(t,sc,tag){
+     if(t.role!=='grille'&&!t.lightBar)return [];
+     const sign=t.sign,normal=mul(X,sign),along=mul(Z,sign),opts=[],seen=new Set(),bounds={lo:Math.min(...t.boxes.map(b=>b.z0)),hi:Math.max(...t.boxes.map(b=>b.z1)),y0:Math.min(...t.boxes.map(b=>b.y0)),y1:Math.max(...t.boxes.map(b=>b.y1))},same=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<1e-7);
+     const span=(z0,z1)=>Math.max(0,Math.min(bounds.hi,z1+.5)-Math.max(bounds.lo,z0-.5));
+     for(const p of sc.free){
+       const [x,y,z]=p.center;if(idx(p.axis)!==0||z<1||!nearEnd(t,x)||y<bounds.y0-2.5||y>bounds.y1+2.5)continue;
+       const other=sc.map.get(key([x,y,-z],X));if(!other||other.id===p.id)continue;
+       for(const [part,length] of [['3034',8],['3832',10],['2445',12],['4282',16]]){
+         if(length-1<2*z||length-1>2*z+4)continue;
+         for(let extra=0;extra<=Math.min(2,length-1-2*z)+1e-7;extra++){
+           const lo=-z-extra,hi=lo+length-1;if(hi<z||hi-z>2)continue;
+           for(const py of [y-1,y,y+1]){
+             const px=x+sign*.9,plate=raw(tag+'-wide-plate',part,[px,py,sign===1?lo:hi],Y,along),placed=C.place(plate),pins=[p,other].map((port,i)=>({port,pin:raw(plate.id+'-pin-'+i,'4274',port.center,normal,Y)}));
+             if(!fit(plate,sc)||pins.some(({pin})=>!placed.sockets.some(q=>same(q.center,C.place(pin).studs[0].center)&&same(q.normal,normal))))continue;
+             const rows=[...new Set(placed.studs.map(s=>s.center[1]))];
+             for(const row of rows){
+               if(row<bounds.y0-.35||row>bounds.y1+.35)continue;
+               const studs=placed.studs.filter(s=>Math.abs(s.center[1]-row)<1e-7&&s.center[2]>=bounds.lo-.35&&s.center[2]<=bounds.hi+.35).sort((a,b)=>a.center[2]-b.center[2]);if(studs.length<4||span(studs[0].center[2],studs.at(-1).center[2])<3)continue;
+               const tiles=[],extensionRoots=[];let skipped=false;
+               for(let i=0;i<studs.length;){
+                 const pair=i+1<studs.length&&Math.abs(studs[i+1].center[2]-studs[i].center[2]-1)<1e-7,ss=studs.slice(i,i+(pair?2:1)),part=pair?(t.role==='grille'?'2412b':'3069b'):'3070b',s=sign===1?ss[0]:ss.at(-1),tile=raw(tag+'-wide-tile-'+tiles.length,part,add(s.center,normal,.4),Y,along),sockets=C.place(tile).sockets;
+                 if(!fit(tile,sc)||ss.some(q=>!sockets.some(k=>same(k.center,q.center)&&same(k.normal,q.normal)))){skipped=true;break;}
+                 tiles.push(tile);extensionRoots.push({tileId:tile.id,supportId:plate.id,studIds:ss.map(s=>s.id)});i+=ss.length;
+               }
+               if(skipped||tiles.length<2)continue;
+               const k=JSON.stringify([part,plate.position,row]);if(seen.has(k))continue;seen.add(k);
+               const ids=tiles.map(p=>p.id),halfPinRoots=pins.map(({pin,port})=>({pinId:pin.id,hostPort:port.id,tileId:plate.id,studId:pin.id+':stud:0'}));
+               opts.push({added:pins.map(x=>x.pin).concat(plate,tiles),ids,patch:patchFor(t.role,ids),mode:'wide-dual-halfpin-studded-course',halfPinRoots,extensionRoots,distance:Math.abs(row-(bounds.y0+bounds.y1)/2)+Math.abs(x-(t.sign<0?0:L))*.1,span:span(studs[0].center[2],studs.at(-1).center[2])});
+             }
+           }
+         }
+       }
+     }
+     return opts.sort((a,b)=>b.span-a.span||a.distance-b.distance||a.added.length-b.added.length).slice(0,60);
+   }
+   function halfPinLampOptions(t,sc,tag){
+     if(!isLamp(t.role))return [];const sign=t.sign,normal=mul(X,sign),along=mul(Z,sign),b=t.boxes.at(-1),ty=(b.y0+b.y1)/2,tz=(b.z0+b.z1)/2,opts=[],seen=new Set();
+     for(const p of sc.free){const [x,y,z]=p.center;if(idx(p.axis)!==0||z<.5||!nearEnd(t,x)||Math.abs(y-ty)>2.5||Math.abs(z-tz)>3.6)continue;
+       for(const part of ['3070b','98138','3069b']){
+         const z2=z+(part==='3069b'?1:0),zs=[...new Set([z,z2])],pair=[1,-1].map(s=>zs.map(q=>sc.map.get(key([x,y,s*q],X))));if(pair.flat().some(p=>!p)||new Set(pair.flat().map(p=>p.id)).size!==zs.length*2)continue;
+         const px=x+sign*.9,orig=(lo,hi)=>sign===1?lo:hi,tiles=[raw(tag+'-a-halfpin-lamp',part,[px,y,orig(z,z2)],Y,along),raw(tag+'-b-halfpin-lamp',part,[px,y,orig(-z2,-z)],Y,along)];if(!tiles.every(p=>fit(p,sc)))continue;
+         const k=part+'|'+[x,y,z].join(',');if(seen.has(k))continue;seen.add(k);const added=[],halfPinRoots=[];
+         for(const [i,ports] of pair.entries()){
+           const tile=tiles[i],pins=ports.map((port,j)=>{const id=tile.id+'-pin-'+j,pin=raw(id,'4274',port.center,normal,Y);return {pin,port};});const sockets=C.place(tile).sockets,studs=pins.map(x=>C.place(x.pin).studs[0]);
+           if(studs.some(s=>!sockets.some(q=>s.center.every((v,k)=>Math.abs(v-q.center[k])<1e-7)&&s.normal.every((v,k)=>v===q.normal[k]))))continue;
+           added.push(...pins.map(x=>x.pin),tile);for(const {pin,port} of pins)halfPinRoots.push({pinId:pin.id,hostPort:port.id,tileId:tile.id,studId:pin.id+':stud:0'});
+         }
+         if(added.length!==2*(zs.length+1))continue;const ids=tiles.map(p=>p.id);opts.push({added,ids,patch:patchFor(t.role,ids),mode:'direct-longitudinal-halfpin-lamp-pair',halfPinRoots,distance:Math.abs(y-ty)+Math.abs((z+z2)/2-tz)});
+       }
+     }return opts.sort((a,b)=>a.distance-b.distance).slice(0,100);
+   }
    // A wider or taller lamp cue can use remaining real sockets on its
    // already connected carriers. Keep the existing visible lamp tiles,
    // require a mirrored pair on independently retained carriers, and
@@ -650,6 +704,8 @@
        const tag='fascia-'+r.groups.length,baseline=score(t,sc.views[t.view],paint);let opts=existingOptions(t,sc);
        if(!isLamp(t.role))opts.push(...beamOptions(t,sc,tag),...studTrimOptions(t,sc,tag));
        if(isLamp(t.role)||t.role==='grille')opts.push(...tileOptions(t,sc,tag));
+       if(layout.constructionRecovery?.localFasciaAccess===true&&protectBody&&isLamp(t.role))opts.push(...halfPinLampOptions(t,sc,tag));
+       if(layout.constructionRecovery?.wideFascia===true&&protectBody&&(t.role==='grille'||t.lightBar))opts.push(...wideStuddedFasciaOptions(t,sc,tag));
        if(t.lightBar)opts.push(...lightBarCourseOptions(t,sc,tag));
        if(protectBody&&isLamp(t.role))opts.push(...lampExtensionOptions(t,sc,tag,baseline));
        if(isLamp(t.role)&&baseline.coveragePercent<90){opts.push(...replaceOldLamps(t,sc,tag,baseline),...tileOptions(t,sc,tag,[],true));}
@@ -665,7 +721,7 @@
          const support=beamOptions(t,sc,tag+'-cross',true),extra=support.flatMap(o=>beamOptions(t,withSupport(sc,o),tag).map(b=>({...b,added:o.added.concat(b.added),mode:'two-stage-bumper-course'})));
          rank=extra.map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score);
        }
-       const attempt=rank=>{for(const {o} of rank.slice(0,16)){const ok=audit(o.added,o.removed);if(!ok)continue;if(o.railRoots&&!o.railRoots.every(r=>r.roots.every(p=>ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host===r.railId)&&ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host+':'+m.port===p.hostPort))&&ok.nv.mates.filter(m=>m.type==='pin-joint'&&m.host===r.railId&&!r.roots.some(p=>p.pinId===m.shaft)).length===2))continue;if(o.extensionRoots&&!o.extensionRoots.every(root=>root.studIds.every(stud=>ok.nv.mates.some(m=>m.type==='stud-clutch'&&m.host===root.tileId&&m.shaft===root.supportId&&m.stud===stud))))continue;if(protectBody&&!protectBody({...layout,placements:parts,fascia:{appearance:{...r.appearance}}},{...layout,placements:ok.next,fascia:{appearance:{...r.appearance,...o.patch}}}))continue;apply(o,ok,t);return true;}return false;};
+       const attempt=rank=>{for(const {o} of rank.slice(0,16)){const ok=audit(o.added,o.removed);if(!ok)continue;if(o.railRoots&&!o.railRoots.every(r=>r.roots.every(p=>ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host===r.railId)&&ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host+':'+m.port===p.hostPort))&&ok.nv.mates.filter(m=>m.type==='pin-joint'&&m.host===r.railId&&!r.roots.some(p=>p.pinId===m.shaft)).length===2))continue;if(o.halfPinRoots&&!o.halfPinRoots.every(root=>ok.nv.mates.filter(m=>m.shaft===root.pinId&&m.type==='stud-pin-joint').length===1&&ok.nv.mates.some(m=>m.shaft===root.pinId&&m.type==='stud-pin-joint'&&m.host+':'+m.port===root.hostPort)&&ok.nv.mates.some(m=>m.type==='stud-clutch'&&m.host===root.tileId&&m.shaft===root.pinId&&m.stud===root.studId)))continue;if(o.extensionRoots&&!o.extensionRoots.every(root=>root.studIds.every(stud=>ok.nv.mates.some(m=>m.type==='stud-clutch'&&m.host===root.tileId&&m.shaft===root.supportId&&m.stud===stud))))continue;if(protectBody&&!protectBody({...layout,placements:parts,fascia:{appearance:{...r.appearance}}},{...layout,placements:ok.next,fascia:{appearance:{...r.appearance,...o.patch}}}))continue;apply(o,ok,t);return true;}return false;};
        won=attempt(rank);
        if(!won&&protectBody&&isLamp(t.role)&&rank.length&&!rank.some(e=>e.o.mode.startsWith('two-pin-lamp-rail-')))won=attempt(lampRailOptions(t,sc,tag).map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score));
        if(won)break;

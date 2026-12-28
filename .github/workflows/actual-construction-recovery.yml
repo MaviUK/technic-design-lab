@@ -1,0 +1,34 @@
+name: Actual four uploaded photo construction recovery and illustrated viewer
+on:
+  push:
+    branches: [research/v286-actual-photo-construction-recovery]
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+      - name: Real UI generates the exact typed-grid worker job
+        run: RECOVERY_PROFILE="${{ matrix.profile }}" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" RECOVERY_JOB_OUT="$RUNNER_TEMP/job.json" node car-construction-recovery-ui.test.cjs
+      - name: Run the actual browser-global worker and exact instruction evidence
+        run: node scripts/actual-construction-recovery-worker.cjs "$RUNNER_TEMP/job.json" "$RUNNER_TEMP/recovery.json" "${{ matrix.profile }}"
+      - name: Verify exact fresh result, alternative selection, instructions and stale identity
+        run: RECOVERY_PROFILE="${{ matrix.profile }}" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" RECOVERY_RESULT="$RUNNER_TEMP/recovery.json" node car-construction-recovery-ui.test.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: actual-photo-recovery-${{ matrix.profile }}
+          path: ${{ runner.temp }}/recovery.json
+          if-no-files-found: warn
