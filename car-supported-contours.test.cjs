@@ -44,3 +44,20 @@ for(const [c,options] of [[direct,{maxParts:direct.placements.length+8}],[{...di
  const rejected=Skin.refineSupportedContours(c,cues,options);assert.equal(rejected.supportedContours.status,'withheld');assert.deepEqual(rejected.placements,c.placements);
 }
 console.log('Generated contour supports: original direct frame, raised transverse-root frame and mirrored lateral relay beams; exact serial rooted pins, disjoint panel bores, static wheel envelope, shoulder gain, deterministic and budget/evidence/clearance fallback.');
+
+// A source-curvature-guided generated bonnet mount, not just a flat
+// overhead-width match. Direct candidate search cannot reach this pose.
+const sculpted=input(13,21,1,7.5,10,.8),sw=Math.round(sculpted.dimensions.overallWidthStuds*6),sh=Math.round(sculpted.dimensions.heightStuds*6);
+const profile={schema:'technic-car-orthogonal-photo-v1',view:'front',bounds:{width:sw,height:sh},rows:Array.from({length:sh},(_,i)=>{const y=(1-(i+.5)/sh)*sculpted.dimensions.heightStuds,f=Math.min(1,.55+Math.max(0,6-y)*.13),n=Math.round(sw*f),min=Math.floor((sw-n)/2);return {min,max:min+n-1};})};
+const paired={front:profile,rear:structuredClone(profile)},plan=Skin.sectionPlan(sculpted,paired),fixed=Skin.sectionEvaluator(sculpted,plan),before=C.validateAssembly(sculpted.placements);
+assert(plan);assert(fixed);assert(before.ok);
+const curved=Skin.refineCrossSections(sculpted,cues,{endProfiles:paired,maxGroups:1}),r=curved.crossSectionSkin,g=r.groups[0];
+assert.equal(r.status,'nominal-exterior-skin');assert.equal(r.generatedSupportSearches,1);assert.equal(g.mode,'handed-tapered-contour');assert.equal(g.role,'bonnet');assert.equal(g.newSectionSamples,56);assert.equal(g.supportIds.length,1);assert.equal(r.addedParts,9);
+const assessment=fixed.compare(sculpted,curved,{exact:true});assert(assessment.eligible);assert.equal(assessment.netClad,56);assert.equal(assessment.addedExcess,0);assert.deepEqual(fixed.rankAdditions(sculpted,curved.placements.slice(sculpted.placements.length),g.skinIds),assessment);
+assert.deepEqual(curved.placements.slice(0,sculpted.placements.length),sculpted.placements);assert.deepEqual(curved.mount,sculpted.mount);
+const final=C.validateAssembly(curved.placements),mateKeys=new Set(final.mates.map(key));assert(final.ok);assert(before.mates.every(m=>mateKeys.has(key(m))));assert(Mount.screenCladding(sculpted,curved.placements.slice(sculpted.placements.length)).ok);
+const allRoots=[...Object.values(g.supportRoots).flat(),...Object.values(g.contourRoots).flat()],allPorts=new Set();
+for(const a of allRoots){const j=final.mates.filter(m=>m.shaft===a.pinId&&m.type==='pin-joint'),port=a.supportPort||a.panelPort;assert.equal(j.length,2);for(const id of [a.hostPort,port]){assert(!allPorts.has(id));allPorts.add(id);assert(j.some(m=>m.host+':'+m.port===id));}}
+assert.deepEqual(Skin.refineCrossSections(sculpted,cues,{endProfiles:paired,maxGroups:1}).placements,curved.placements);
+assert.equal(r.physicalFitCertified,false);
+console.log('Generated bonnet curvature: 9-piece handed contour and frame assembly adds 56 fixed curved-envelope samples, no new protrusion, exact original and all six newly rooted joints.');
