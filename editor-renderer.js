@@ -22,7 +22,16 @@
      const {yaw,pitch}=camera,forward=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],right=[Math.cos(yaw),0,-Math.sin(yaw)];
      return {forward,right,up:cross(forward,right)};
    }
-   function getMesh(p){const span=p.shockSpanStuds==null?null:Math.round(p.shockSpanStuds*100)/100,id=span==null?p.part:p.part+':'+span;if(!cache.has(id))cache.set(id,M.mesh(span==null?P.byId[p.part]:{...P.byId[p.part],eyeSpan:span},16));return cache.get(id);}
+   // Keep exact mesh triangles and normals, but project each repeated
+   // vertex once per part. Bounds are from the actual preview mesh, not
+   // approximate connection solids; they are used only for safe culling.
+   function getMesh(p){const span=p.shockSpanStuds==null?null:Math.round(p.shockSpanStuds*100)/100,id=span==null?p.part:p.part+':'+span;
+     if(!cache.has(id)){const mesh=M.mesh(span==null?P.byId[p.part]:{...P.byId[p.part],eyeSpan:span},16),verts=[],indices=[],faces=[],seen=new Map(),norms=[],normalIds=new Map(),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+       for(let i=0;i<mesh.positions.length;i+=3){const q=[mesh.positions[i],mesh.positions[i+1],mesh.positions[i+2]],key=q.join(',');let n=seen.get(key);if(n===undefined){n=verts.length;seen.set(key,n);verts.push(q);for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],q[j]);hi[j]=Math.max(hi[j],q[j]);}}indices.push(n);}
+       for(let i=0;i<mesh.normals.length;i+=9){const q=[mesh.normals[i],mesh.normals[i+1],mesh.normals[i+2]],key=q.join(',');let n=normalIds.get(key);if(n===undefined){n=norms.length;normalIds.set(key,n);norms.push(q);}faces.push(n);}
+       cache.set(id,{verts,indices,faces,norms,lo,hi});
+     }return cache.get(id);
+   }
    function render(){
      const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(w<1||h<1)return;
      const dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1000000/(w*h))),pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
@@ -56,16 +65,24 @@
      for(let partIndex=0;partIndex<current.length;partIndex++){const p=current[partIndex];
        const mesh=getMesh(p),ax=p.along,az=p.axis,ay=cross(az,ax),origin=project(p.position),base=colourFor(p);
        const rx=ax.map((_,i)=>dot([ax,ay,az][i],b.right)*scale),ry=ax.map((_,i)=>-dot([ax,ay,az][i],b.up)*scale),rz=ax.map((_,i)=>dot([ax,ay,az][i],b.forward));
-       const lf=[dot(ax,light),dot(ay,light),dot(az,light)];
-       const v=mesh.positions,ns=mesh.normals;
-       for(let i=0;i<v.length;i+=9){
-         const nx=ns[i],ny=ns[i+1],nz=ns[i+2];if(nx*rz[0]+ny*rz[1]+nz*rz[2]<-.00001)continue;
-         const points=[];
-         for(let j=i;j<i+9;j+=3){const x=v[j],y=v[j+1],z=v[j+2];points.push([origin[0]+x*rx[0]+y*rx[1]+z*rx[2],origin[1]+x*ry[0]+y*ry[1]+z*ry[2],origin[2]+x*rz[0]+y*rz[1]+z*rz[2]]);}
-         if(points.every(q=>q[0]<-1)||points.every(q=>q[0]>w+1)||points.every(q=>q[1]<-1)||points.every(q=>q[1]>h+1))continue;
-         const shade=.62+.38*Math.max(0,nx*lf[0]+ny*lf[1]+nz*lf[2]);
-         const color=base.map((v,j)=>Math.round(255*(p.id===selected?(v*shade*.73+[.46,.98,.82][j]*.27):v*shade)));
-         raster(points[0],points[1],points[2],color,partIndex+1);
+       const interval=(u,v)=>{let a=v,c=v;for(let j=0;j<3;j++){a+=Math.min(mesh.lo[j]*u[j],mesh.hi[j]*u[j]);c+=Math.max(mesh.lo[j]*u[j],mesh.hi[j]*u[j]);}return [a,c];};
+       const [loX,hiX]=interval(rx,origin[0]),[loY,hiY]=interval(ry,origin[1]);
+       if(hiX< -1.00001||loX>w+1.00001||hiY< -1.00001||loY>h+1.00001)continue;
+       // A part is skipped only when EVERY pixel of its conservatively
+       // projected bounds already has depth strictly in front of its
+       // furthest possible visible vertex (with float and barycentric margin).
+       // Original drawing order and exact tie/pick behavior are unchanged.
+       const [loZ,hiZ]=interval(rz,origin[2]),limit=hiZ+Math.max(.0001,(hiZ-loZ)*.00001,Math.abs(hiZ)*.000001),x0=Math.max(0,Math.floor(loX*dpr)-1),x1=Math.min(pw-1,Math.ceil(hiX*dpr)+1),y0=Math.max(0,Math.floor(loY*dpr)-1),y1=Math.min(ph-1,Math.ceil(hiY*dpr)+1);
+       let covered=x0<=x1&&y0<=y1;outer:for(let y=y0;covered&&y<=y1;y++)for(let x=x0;x<=x1;x++)if(depth[y*pw+x]<=limit){covered=false;break outer;}if(covered)continue;
+       const lf=[dot(ax,light),dot(ay,light),dot(az,light)],projected=new Array(mesh.verts.length),shades=mesh.norms.map(([nx,ny,nz])=>{
+         if(nx*rz[0]+ny*rz[1]+nz*rz[2]<-.00001)return null;const shade=.62+.38*Math.max(0,nx*lf[0]+ny*lf[1]+nz*lf[2]);
+         return base.map((v,j)=>Math.round(255*(p.id===selected?(v*shade*.73+[.46,.98,.82][j]*.27):v*shade)));
+       });
+       const vertex=i=>{let q=projected[i];if(!q){const [x,y,z]=mesh.verts[i];q=[origin[0]+x*rx[0]+y*rx[1]+z*rx[2],origin[1]+x*ry[0]+y*ry[1]+z*ry[2],origin[2]+x*rz[0]+y*rz[1]+z*rz[2]];projected[i]=q;}return q;};
+       for(let j=0;j<mesh.faces.length;j++){
+         const color=shades[mesh.faces[j]];if(!color)continue;const i=j*3,a=vertex(mesh.indices[i]),b=vertex(mesh.indices[i+1]),c=vertex(mesh.indices[i+2]);
+         if(a[0]<-1&&b[0]<-1&&c[0]<-1||a[0]>w+1&&b[0]>w+1&&c[0]>w+1||a[1]<-1&&b[1]<-1&&c[1]<-1||a[1]>h+1&&b[1]>h+1&&c[1]>h+1)continue;
+         raster(a,b,c,color,partIndex+1);
        }
      }
      ctx.putImageData(image,0,0);
@@ -198,3 +215,4 @@
  }
  window.TechnicRenderer={makeRenderer};
 })();
+
