@@ -33,6 +33,9 @@ jobs:
           node car-large-body-refinement.test.cjs
           node car-fascia-visibility.test.cjs
           node scripts/coloured-feature-worker.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence"
+      - name: Exercise actual four-upload UI and structured-clone worker boundary
+        if: matrix.profile == 'hatchback'
+        run: DIRECT_REFINEMENT="$RUNNER_TEMP/evidence/refinement.json" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" node car-large-body-photo-ui.test.cjs
       - name: Prepare CAD runner
         run: |
           sudo apt-get update -qq
