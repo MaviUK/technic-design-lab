@@ -114,6 +114,10 @@ def quality(m, b, view, edges, threshold):
     # Reject a proposed boundary that has simply followed the artificial
     # rectangle cut, including a cropped object touching image edges.
     xa,ya,xb,yb=b
+    seed_margins=[x0-xa,y0-ya,xb-1-x1,yb-1-y1]
+    # Even a short artificial boundary can truncate a wheel/bumper. A
+    # candidate must have a two-pixel background moat within its OWN seed box.
+    if min(seed_margins)<2:return None,"seed rectangle may truncate an object"
     yy,xx=np.where(boundary)
     hugging=np.count_nonzero((abs(xx-xa)<=1)|(abs(xx-xb+1)<=1)|(abs(yy-ya)<=1)|(abs(yy-yb+1)<=1))/total
     if hugging>.055:return None,"contour follows initialization rectangle"
@@ -121,7 +125,7 @@ def quality(m, b, view, edges, threshold):
     if support<.48 or strength<7:return None,"weak original contour evidence"
     return {"bounds":[x0,y0,x1,y1],"pixels":n,"fraction":round(fraction,6),"aspect":round(ratio,6),
       "fill":round(fill,6),"boundaryPixels":total,"boundarySupport":round(support,6),
-      "boundaryGradient":round(strength,6),"rectangleHugging":round(hugging,6)},None
+      "boundaryGradient":round(strength,6),"rectangleHugging":round(hugging,6),"seedMargins":seed_margins},None
 
 def propose(rgba, view, supplied=None, mode="automatic"):
     h,w=rgba.shape[:2];rgb0=rgba[:,:,:3].copy()
@@ -129,7 +133,7 @@ def propose(rgba, view, supplied=None, mode="automatic"):
     rgb=cv2.resize(rgb0,(sw,sh),interpolation=cv2.INTER_AREA) if s<1 else rgb0
     sb=None if supplied is None else [supplied[0]*sw/w,supplied[1]*sh/h,supplied[2]*sw/w,supplied[3]*sh/h]
     edge,threshold=edge_map(rgb)
-    options=[];rows=[]
+    options=[];rows=[];cut_signals={q:[] for q in ('left','top','right','bottom')}
     for i,b in enumerate(boxes(rgb,sb,mode)):
         row={"seedBox":list(b),"index":i};rows.append(row)
         x0,y0,x1,y1=b;mask=np.zeros((sh,sw),np.uint8)
@@ -143,8 +147,18 @@ def propose(rgba, view, supplied=None, mode="automatic"):
         m,cleanup=clean(raw);row["cleanup"]=cleanup
         if m is None:row["reason"]=cleanup["reason"];continue
         q,why=quality(m,b,view,edge,threshold)
-        if q is None:row["reason"]=why;continue
+        if q is None:
+            row["reason"]=why
+            if why=="seed rectangle may truncate an object":
+                yy,xx=np.where(m>0);margins=[int(xx.min())-x0,int(yy.min())-y0,x1-1-int(xx.max()),y1-1-int(yy.max())]
+                edge_margins=[x0,y0,sw-x1,sh-y1];sizes=[sw,sh,sw,sh]
+                hits=[side for j,side in enumerate(cut_signals) if margins[j]<2 and edge_margins[j]<=max(3,.035*sizes[j])]
+                row["nearImageEdgeCutSignals"]=hits
+                for side in hits:cut_signals[side].append(i)
+            continue
         row["quality"]=q;options.append((i,m,row))
+    veto={side:ids for side,ids in cut_signals.items() if len(ids)>=2}
+    if veto:return None,{"status":"withheld","reason":"repeated source-near crop signal","edgeCutVeto":veto,"options":rows}
     if len(options)<2:return None,{"status":"withheld","reason":"fewer than two credible source contours","options":rows}
     # Agreement of genuinely distinct rectangle initialisations, not new
     # camera evidence. No manual target is passed to the selection function.
