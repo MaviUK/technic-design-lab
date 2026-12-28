@@ -1,0 +1,61 @@
+name: Actual photo UI prior/refined/deeper exact selection and instructions
+on:
+  push:
+    branches: [research/v287-deeper-photo-ui]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  refine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+      - name: Load fresh exact actual-upload recovery or run the real initial worker
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "${{ matrix.profile }}" in
+            hatchback)
+              RECOVERY_PROFILE=hatchback DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" INITIAL_JOB_OUT="$RUNNER_TEMP/initial-job.json" node car-selected-deeper-photo-ui.test.cjs
+              node scripts/actual-initial-refinement-worker.cjs "$RUNNER_TEMP/initial-job.json" "$RUNNER_TEMP/prior.json" hatchback
+              ;;
+            pickup|van)
+              if [ "${{ matrix.profile }}" = pickup ]; then id=18076990878; digest=0dbbf9d746961ed2a6fe27bed3d587b2a007892c3bc5c32b8b51401430f7bafa; else id=18076167008; digest=b1b6f5a8ce94d656e0ed854f6c3a180e73b8133075a07ebeb7f32ffa65063e36; fi
+              gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/prior.zip"
+              printf '%s  %s\n' "$digest" "$RUNNER_TEMP/prior.zip" | sha256sum -c -
+              python3 - "$RUNNER_TEMP/prior.zip" "$RUNNER_TEMP/prior.json" <<'PY'
+          import sys,zipfile
+          from pathlib import PurePosixPath
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              items=[i for i in z.infolist() if PurePosixPath(i.filename).name=='recovery.json']
+              assert len(items)==1 and items[0].file_size<70000000
+              with open(sys.argv[2],'wb') as out: out.write(z.read(items[0]))
+          PY
+              ;;
+          esac
+      - name: Generate the exact deeper worker job from four actual uploaded views and retained selection
+        run: RECOVERY_PROFILE="${{ matrix.profile }}" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" INITIAL_RESULT="$RUNNER_TEMP/prior.json" DEEPER_JOB_OUT="$RUNNER_TEMP/deeper-job.json" node car-selected-deeper-photo-ui.test.cjs
+      - name: Run the actual worker on the exact retained UI candidate
+        run: node scripts/actual-selected-deeper-worker.cjs "$RUNNER_TEMP/deeper-job.json" "$RUNNER_TEMP/deeper.json" "${{ matrix.profile }}"
+      - name: Verify original, prior and deeper selection, exact instructions and stale replies
+        run: RECOVERY_PROFILE="${{ matrix.profile }}" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" INITIAL_RESULT="$RUNNER_TEMP/prior.json" DEEPER_RESULT="$RUNNER_TEMP/deeper.json" node car-selected-deeper-photo-ui.test.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: actual-deeper-photo-ui-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/prior.json
+            ${{ runner.temp }}/deeper.json
+          if-no-files-found: warn
