@@ -50,10 +50,10 @@
    }
    return out.sort((a,b)=>b.score-a.score||a.start-b.start||a.n-b.n);
  }
- function refine(layout,{maxParts=250,bodyFirst=false}={}){
+ function refine(layout,{maxParts=250,bodyFirst=false,largeContours=false}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||!Array.isArray(layout.placements)||layout.scaleBodywork)throw Error('Start with a captured scale chassis without side bodywork.');
    const out=copy(layout),base=M.validate(layout.placements);
-   if(typeof bodyFirst!=='boolean'||!Number.isInteger(maxParts)||maxParts<base.length||maxParts>M.MAX)throw Error('Invalid side structure part budget.');
+   if(typeof bodyFirst!=='boolean'||!Number.isInteger(maxParts)||maxParts<base.length||maxParts>(largeContours?M.CAPACITY:M.MAX))throw Error('Invalid side structure part budget.');
    const withheld=reason=>({...out,scaleBodywork:{status:'withheld',reason,scope,physicalFitCertified:false,staticOnly:true,addedParts:0,arches:[]}});
    if(layout.mount?.status!=='nominal-mounted')return withheld('Side bodywork requires all four nominally mounted wheels.');
    const validation=C.validateAssembly(base);

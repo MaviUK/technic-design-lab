@@ -67,7 +67,7 @@
  // An uploaded end only receives a fixed camera after the user explicitly
  // labels it front or rear. An unassigned end withholds both. Replaced sides
  // likewise disable the old opposite/oblique sheet references.
- function references({side,front,top,review=null,tiles=null,frontDirection='left',topReversed=false,tolerance=55,uploadedEndRole=null}={}){
+ function references({side,front,top,oppositeEnd=null,review=null,tiles=null,frontDirection='left',topReversed=false,tolerance=55,uploadedEndRole=null}={}){
    const out=Array.from({length:9},()=>({reason:'No assigned source view.'})),sel=review?.evidence.selection;
    function assign(i,p,basis,mirror=false){try{const m=contour(p);out[i]={mask:mirror?flip(m):m,basis,reason:null};}catch(e){out[i]={reason:e.message};}}
    if(side?.profile)assign(2,side.profile,side.basis,frontDirection==='right');
@@ -91,6 +91,7 @@
      if(front.profile&&['front','rear'].includes(uploadedEndRole)){
        const selected=uploadedEndRole==='front'?0:4,opposite=selected===0?4:0;assign(selected,front.profile,front.basis);
        out[opposite]={reason:'No uploaded '+(opposite===0?'front':'rear')+' reference; comparison withheld.'};
+       if(oppositeEnd?.basis==='uploaded-photo'&&oppositeEnd.profile&&oppositeEnd.role===(opposite===0?'front':'rear'))assign(opposite,oppositeEnd.profile,oppositeEnd.basis);
      }else for(const i of [0,4])out[i]={reason:'Uploaded end is not labelled front or rear; comparison withheld.'};
    }
    return out;

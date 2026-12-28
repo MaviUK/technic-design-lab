@@ -59,6 +59,11 @@
         <canvas class="car-extra-source hidden" id="car-front-source" width="1" height="1" aria-label="Front silhouette"></canvas>
         <p class="note" id="car-front-status" role="status">No front or rear view loaded.</p>
         <button class="ghost" type="button" id="car-front-clear" disabled>Remove front view</button>
+        <label class="field car-extra-label">Opposite end of the same car (optional)<input type="file" id="car-opposite-file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" disabled></label>
+        <canvas class="car-extra-source hidden" id="car-opposite-source" width="1" height="1" aria-label="Opposite end silhouette"></canvas>
+        <p class="note" id="car-opposite-status" role="status">Label the first uploaded end as front or rear before adding the opposite view.</p>
+        <button class="ghost" type="button" id="car-opposite-clear" disabled>Remove opposite end</button>
+
         <label class="field car-extra-label">Overhead view (length horizontal)<input type="file" id="car-top-file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" disabled></label>
         <canvas class="car-extra-source hidden" id="car-top-source" width="1" height="1" aria-label="Overhead silhouette and generated width profile"></canvas>
         <p class="note" id="car-top-status" role="status">No overhead view loaded.</p>
@@ -74,6 +79,13 @@
         <div class="car-model-stage"><canvas id="car-photo-model" aria-label="3D brick vehicle concept"></canvas><div id="car-model-empty" class="editor-empty">Your generated 3D concept will appear here.</div></div>
         <div id="car-guide-key" class="hidden car-guide-key"><span><i class="guide-teal"></i> Photo envelope</span><span><i class="guide-amber"></i> <span id="car-guide-wheel-text">Proposed, unmounted wheels</span></span><span id="car-guide-windscreen" class="hidden"><i class="guide-windscreen"></i> Estimated window slope guides</span><span><i class="guide-grey"></i> <span id="car-guide-parts-text">Actual liftarm placements</span></span><label><input type="checkbox" id="car-guide-toggle" checked> Show guides</label><label id="car-hull-key" class="hidden"><input type="checkbox" id="car-hull-toggle"> Purple 3D target cross-sections</label><label id="car-shape-key" class="hidden">3D view <select id="car-shape-choice"><option value="parts">LEGO parts</option></select></label><button type="button" id="car-frame-save" class="ghost hidden" disabled>Download frame study</button></div><div class="car-camera actions"><button class="ghost" id="car-view-iso">3D</button><button class="ghost" id="car-view-profile">Side</button><button class="ghost" id="car-view-front">End</button><button class="ghost" id="car-view-top">Top</button><button class="ghost" id="car-view-fit">Fit</button></div>
         <div class="car-camera actions"><button class="button" id="car-photo-open" type="button" disabled>Open in 3D builder</button><button class="ghost" id="car-photo-save" type="button" disabled>Download design JSON</button><button class="ghost" id="car-cad-save" type="button" disabled>Export selected model to LeoCAD (.ldr)</button></div>
+      </article>
+      <article class="panel pad" id="car-large-body-panel">
+        <h2>Refine body using four photos</h2>
+        <p class="note">Generate a mounted body-first model with uploaded side, front, rear and overhead views. Try a larger connected body locally; the existing model stays available unless the new contours preserve every original part and pass the checked silhouette and provisional assembly gates.</p>
+        <div class="actions"><button type="button" class="button" id="car-large-body-start" disabled>Search larger body</button><button type="button" class="ghost" id="car-large-body-cancel" disabled>Cancel</button></div>
+        <p class="note" id="car-large-body-status" role="status" aria-live="polite">Four assigned uploaded views are required. Generated angles do not count.</p>
+        <div id="car-large-body-result" class="hidden"><div id="car-large-body-summary"></div><div class="actions"><button type="button" class="ghost" id="car-large-body-original">Show original</button><button type="button" class="button" id="car-large-body-refined">Show refined</button><button type="button" class="ghost" id="car-large-body-steps">Download provisional chapter LDraw</button><button type="button" class="ghost" id="car-large-body-access">Download provisional access review</button></div></div>
       </article>
       <article class="panel pad" id="car-portfolio-panel">
         <h2>Competing vehicle designs</h2>

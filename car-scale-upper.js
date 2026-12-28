@@ -70,7 +70,17 @@
    }
    return pairs.sort((a,b)=>b.score-a.score||a.pair[0]-b.pair[0])[0]?.pair||null;
  }
- function refine(layout,{reserveSide=true,preferPanels=false,preferPeak=false,maxParts=BASE_MAX}={}){
+ // Large-contour research divides long body bands into independently rooted
+ // non-overlapping modules. The default three-band route is unchanged.
+ function partitionBands(bands){
+   const out=[];
+   for(const band of bands){
+     const count=Math.max(1,Math.ceil((band.end-band.start+1)/13)),span=band.end-band.start+1;
+     for(let i=0;i<count;i++){const start=band.start+Math.floor(i*span/count),end=band.start+Math.floor((i+1)*span/count)-1;out.push({...band,start,end});}
+   }
+   return out;
+ }
+ function refine(layout,{reserveSide=true,preferPanels=false,preferPeak=false,maxParts=BASE_MAX,largeContours=false,wideCrossbars=false,sourceEvaluator=null}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||!Array.isArray(layout.placements)||layout.upperBodywork)throw Error('Start with a scale layout without upper bodywork.');
    const out=copy(layout),base=M.validate(layout.placements);
    const withheld=(reason,plan=null)=>({...out,upperBodywork:{status:'withheld',reason,scope,plan,modules:[],addedParts:0,physicalFitCertified:false,staticOnly:true}});
@@ -79,11 +89,11 @@
    if(!Array.isArray(s)||s.length!==L+1||s.some((p,i)=>p.x!==i||![p.top,p.bottom,p.planWidth].every(Number.isFinite)||p.top<p.bottom||p.planWidth<=0)||!beamIds[d.railWidthStuds])throw Error('Invalid scale contour target or rail dimensions.');
    let parts=base.slice(),review=C.validateAssembly(base);
    if(!review.ok)throw Error('The scale chassis has unresolved nominal geometry.');
-   if(!Number.isInteger(maxParts)||maxParts<base.length||maxParts>M.MAX)throw Error('Invalid upper-body part budget.');
-   const plan=regions(layout),limit=Math.min(maxParts,base.length+(preferPeak||maxParts>BASE_MAX?128:96), reserveSide&&!layout.scaleBodywork?Math.max(base.length,maxParts-(maxParts>BASE_MAX?70:preferPeak?18:30)):maxParts);
+   if(!Number.isInteger(maxParts)||maxParts<base.length||maxParts>(largeContours?M.CAPACITY:M.MAX))throw Error('Invalid upper-body part budget.');
+   const plan=regions(layout),limit=largeContours?maxParts:Math.min(maxParts,base.length+(preferPeak||maxParts>BASE_MAX?128:96), reserveSide&&!layout.scaleBodywork?Math.max(base.length,maxParts-(maxParts>BASE_MAX?70:preferPeak?18:30)):maxParts);
    const result=[],appearance={},skips=[],addedIds=new Set();
    const raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'});
-   const moduleLimit=3;
+   const moduleLimit=largeContours?12:3;
    let trials=0;
    function allFits(p,visible=false){
      const q=C.place(p);return q.cells.every(c=>Body.boxFits(layout,c.box,visible)&&Body.reserveFits(layout,c.box));
@@ -138,7 +148,52 @@
      // Symmetric, fully supported panels with four documented face-normal
      // mounting bores. Keep at least one cell between each exterior
      // support pin and the panel anchors. No printed/virtual skin.
-     if(panelPair){
+     if(c.wide===2){
+       // Co-planar broad skin. Three independently seated narrow panels
+       // on each eleven-hole wing, plus an independently rooted centre
+       // carrier. No panel may reuse a root bore or lack four pin seats.
+       if(!panelPair||half<7)return null;
+       const panel=(id,part,y,z,anchors)=>{const p=raw(id,part,[centre,y,z]);if(!allFits(p,true))return false;added.push(p);skin.push(id);panelIds.push(id);
+         for(const x of crossPair)for(const zz of anchors){const pin=id+'-pin-'+x+'-'+zz;added.push(raw(pin,'2780',[x,y-.5,zz]));joints.push(pin);}return true;};
+       const panelPart=n===7?'71709':'15458';
+       for(const sign of signs){
+         const root=[sign*(half-4),sign*(half-2)];
+         for(const x of crossPair){
+           const id=tag+'-broad-wing-'+sign+'-'+x,p=raw(id,'32525',[x,crossY+1,sign>0?half-4:-half-6],Y,Z);
+           if(!allFits(p,true))return null;added.push(p);struct.push(id);
+           for(const z of root){const pin=id+'-root-'+z;added.push(raw(pin,'2780',[x,crossY+.5,z]));joints.push(pin);}
+         }
+         for(const [k,c] of [half-2,half+1,half+4].entries()){
+           const anchors=[sign*(c-1),sign*(c+1)];
+           if(!panel(tag+'-broad-panel-'+sign+'-'+k,panelPart,crossY+2,sign*c,anchors))return null;
+         }
+       }
+       const cp=n===11?'64782':panelPart,centralPins=n===11?[-2,2]:[-1,1],centralRoots=n===11?[-1,1]:[-2,2];
+       for(const x of crossPair){
+         const id=tag+'-centre-carrier-'+x,p=raw(id,'32316',[x,crossY+1,-2],Y,Z);if(!allFits(p,true))return null;added.push(p);struct.push(id);
+         for(const z of centralRoots){const pin=id+'-root-'+z;added.push(raw(pin,'2780',[x,crossY+.5,z]));joints.push(pin);}
+       }
+       if(!panel(tag+'-broad-centre',cp,crossY+2,0,centralPins))return null;
+     }else if(c.wide){
+       // Each wing is a seven-hole transverse liftarm, rooted by two
+       // separated original crossbar holes; four other pins seat each
+       // complete panel above two new wings. A centre panel uses its
+       // own four original holes. No unsupported body surface is added.
+       if(!panelPair||half<5)return null;
+       const panelPart=n===7?'71709':'15458';
+       const panel=(id,y,z,anchors)=>{const p=raw(id,panelPart,[centre,y,z]);if(!allFits(p,true))return false;added.push(p);skin.push(id);panelIds.push(id);
+         for(const x of crossPair)for(const zz of anchors){const pin=id+'-pin-'+x+'-'+zz;added.push(raw(pin,'2780',[x,y-.5,zz]));joints.push(pin);}return true;};
+       for(const sign of signs){
+         const zs=[sign*(half-3),sign*(half-1)],outer=[sign*(half+1),sign*(half+3)];
+         for(const x of crossPair){
+           const id=tag+'-wing-'+sign+'-'+x,p=raw(id,'32524',[x,crossY+1,sign>0?half-3:-half-3],Y,Z);
+           if(!allFits(p,true))return null;added.push(p);struct.push(id);
+           for(const z of zs){const pin=id+'-root-'+z;added.push(raw(pin,'2780',[x,crossY+.5,z]));joints.push(pin);}
+         }
+         if(!panel(tag+'-wing-panel-'+sign,crossY+2,sign*(half+2),outer))return null;
+       }
+       if(!panel(tag+'-centre-panel',crossY+1,0,[-1,1]))return null;
+     }else if(panelPair){
        const pack=[];
        if(n===11&&span>=7)pack.push(5);else if(span>=5)pack.push(3);
        while(pack.length<3&&pack.reduce((a,b)=>a+b,0)+6<=span-2&&parts.length+added.length+(pack.length+2)*5<=limit&&added.length+(pack.length+2)*5<=c.bandBudget){pack.unshift(3);pack.push(3);}
@@ -158,21 +213,21 @@
        if(!allFits(p,true))return null;added.push(p);skin.push(id);
        for(const x of crossPair){const pin=tag+'-skin-pin-'+z+'-'+x;added.push(raw(pin,'2780',[x,crossY+.5,z]));joints.push(pin);}
      }
-     if(parts.length+added.length>limit||!Mount.screenCladding(layout,added).ok)return null;
+     if(parts.length+added.length>limit||c.wide&&added.length>c.bandBudget||!Mount.screenCladding(layout,added).ok)return null;
      const next=parts.concat(added),v=C.validateAssembly(next);
      if(!v.ok||!joints.every(id=>v.mates.filter(m=>m.shaft===id&&m.type==='pin-joint').length===2))return null;
-     return {next,v,added,skin,struct,joints,crossPair,panelIds,topY:crossY+1};
+     return {next,v,added,skin,struct,joints,crossPair,panelIds,topY:crossY+(c.wide?2:1)};
    }
    // Roof first, then front/rear decks. Rank a bounded set of discrete spans
    // and heights by target closeness, coverage and centre of each region.
-   const bandOrder=[...plan.bands].sort((a,b)=>Number(b.role==='cabin')-Number(a.role==='cabin')||Number(b.role==='bonnet')-Number(a.role==='bonnet'));
+   const bandOrder=(largeContours?partitionBands(plan.bands):[...plan.bands]).sort((a,b)=>Number(b.role==='cabin')-Number(a.role==='cabin')||Number(b.role==='bonnet')-Number(a.role==='bonnet'));
    for(const [bandIndex,band] of bandOrder.slice(0,moduleLimit).entries()){
-     const tag='upper-'+band.role, mid=(band.start+band.end)/2,options=[];
+     const tag='upper-'+band.role+(largeContours?'-'+band.start:''), mid=(band.start+band.end)/2,options=[];
      // Leave a modest budget for end-deck sections rather than consuming it
      // all on the highest cabin. One band may still be withheld if it lacks
      // enough supported coordinates or parts.
      const remainingBands=bandOrder.length-bandIndex-1,available=limit-parts.length,
-       bandBudget=Math.min(available,Math.max(21,available-remainingBands*29),band.role==='cabin'?(preferPeak?58:40):36);
+       bandBudget=largeContours?Math.min(available,Math.max(24,available-remainingBands*34),90):Math.min(available,Math.max(21,available-remainingBands*29),band.role==='cabin'?(preferPeak?58:40):36);
      for(const n of widths)for(let start=band.start;start+n-1<=band.end;start++)for(const offset of [false,true]){
        const end=start+n-1,stations=s.slice(Math.max(0,start-1),Math.min(s.length,end+2)),minTop=Math.min(...stations.map(t=>t.top))+g,maxHeight=Math.floor(minTop-railY-2.5-(offset?1:0)+EPS),target=stations.reduce((sum,t)=>sum+t.top+g,0)/stations.length;
        if(maxHeight<1||stations.some(t=>t.planWidth<d.railWidthStuds-EPS))continue;
@@ -181,24 +236,40 @@
          if(added>bandBudget)continue;
          const top=railY+h+2.5+(offset?1:0),peak=Math.max(...s.slice(band.start,band.end+1).map(t=>t.top))+g,score=preferPeak&&band.role==='cabin'?(peak-top)*4+(band.end-band.start+1-n)*.12+Math.abs(start+(n-1)/2-mid)*.08+added*.025-(preferPanels&&[7,11].includes(n)?1:0):(target-top)*2.5+(band.end-band.start+1-n)*.35+Math.abs(start+(n-1)/2-mid)*.10+added*.025+(offset?.2:0)-(preferPanels&&[7,11].includes(n)?3:0);
          options.push({start,n,recipe,score,offset,bandBudget});
+         if(largeContours&&wideCrossbars&&preferPanels&&[7,11].includes(n)&&d.railWidthStuds-(offset?2:0)>=11&&h<maxHeight&&added+23<=bandBudget)
+           options.push({start,n,recipe,score:score-7,offset,bandBudget,wide:1});
+         if(largeContours&&sourceEvaluator&&wideCrossbars&&preferPanels&&[7,11].includes(n)&&d.railWidthStuds-(offset?2:0)>=15&&h<maxHeight&&added+47<=bandBudget)
+           options.push({start,n,recipe,score:score-15,offset,bandBudget,wide:2});
        }
      }
      options.sort((a,b)=>a.score-b.score||a.start-b.start||b.n-a.n);
-     let built=null;
+     let built=null,best=null,chosen=null;
      // Avoid spending the search on many almost identical tall recipes.
      // Pre-screen free base anchors and no host overlap at the lowest row.
      const firstCells=parts.filter(p=>C.place(p).cells.length).flatMap(p=>C.place(p).cells);
      const free=(()=>{const used=new Set(review.mates.map(m=>m.host+':'+m.port));return parts.filter(p=>p.id.startsWith('wheelbase-rail-')).flatMap(p=>C.place(p).ports).filter(t=>!used.has(t.id)&&t.center[1]===railY&&t.center[2]===railHalf).map(t=>t.center[0]);})();
-     const seenStarts=new Map();
+     const seenStarts=new Map(),sourceTypes=new Map(),sourceMode=largeContours&&sourceEvaluator&&typeof sourceEvaluator.rankAdditions==='function',bandTrialStart=trials,sourceRows=[];
      for(const c of options){
-       if(trials>=180)break;
-       const k=c.start+':'+c.n+':'+c.offset,count=seenStarts.get(k)||0;if(count>=4)continue;
+       if(trials>=(largeContours?900:180)||sourceMode&&trials-bandTrialStart>=150)break;
+       const variant=c.wide||0;
+       if(sourceMode&&(sourceTypes.get(variant)||0)>=4)continue;
+       const k=c.start+':'+c.n+':'+c.offset+(largeContours?':'+variant:''),count=seenStarts.get(k)||0;if(count>=4)continue;
        const spec=c.recipe[0],q=raw('candidate',spec.part,[spec.frame?c.start+(c.n-1)/2:c.start,railY+1+(spec.height-1)/2,railHalf],spec.frame?Z:Y,spec.along),geom=C.place(q);
        if(!c.offset&&(!choosePair(vertical(geom,railY+1).map(t=>t.center[0]).filter(x=>free.includes(x)).sort((a,b)=>a-b))||geom.cells.some(a=>firstCells.some(b=>C.cellOverlap(a,b)))))continue;
        seenStarts.set(k,count+1);trials++;
-       built=buildCandidate(band,c,tag);if(!built)continue;
-       parts=built.next;review=built.v;for(const p of built.added){addedIds.add(p.id);appearance[p.id]=built.skin.includes(p.id)?band.role:p.part==='2780'?'pin':'support';}
-       result.push({role:band.role,status:'nominal-connected',start:c.start,end:c.start+c.n-1,topStuds:round(built.topY+.5-g),railWidthStuds:d.railWidthStuds-(c.offset?2:0),anchorStyle:c.offset?'inboard offset risers':'direct rail',partIds:built.added.map(p=>p.id),skinPartIds:built.skin,supportPartIds:built.struct,pinIds:built.joints,anchorXs:built.crossPair,panelIds:built.panelIds,towerLayers:c.recipe.map(t=>({part:t.part,height:t.height}))});break;
+       const candidate=buildCandidate(band,c,tag);if(!candidate)continue;
+       if(!sourceMode){built=candidate;chosen=c;break;}
+       sourceTypes.set(variant,(sourceTypes.get(variant)||0)+1);
+       let measured;try{measured=sourceEvaluator.rankAdditions({...layout,placements:parts},candidate.added);}catch(e){sourceRows.push({variant,status:'unavailable',reason:e.message});continue;}
+       const eligible=measured.eligible&&measured.guardedViews>=2&&measured.recoveredPixels>0&&measured.gain>0;
+       sourceRows.push({variant,start:c.start,n:c.n,eligible,gain:measured.gain,recoveredPixels:measured.recoveredPixels,addedExcessPixels:measured.addedExcessPixels,parts:candidate.added.length});
+       if(!eligible)continue;
+       if(!best||measured.gain>best.measured.gain+EPS||Math.abs(measured.gain-best.measured.gain)<=EPS&&(measured.addedExcessPixels<best.measured.addedExcessPixels||measured.addedExcessPixels===best.measured.addedExcessPixels&&candidate.added.length<best.candidate.added.length))best={candidate,c,measured};
+     }
+     if(sourceMode&&best){built=best.candidate;chosen=best.c;}
+     if(built){const c=chosen;
+    parts=built.next;review=built.v;for(const p of built.added){addedIds.add(p.id);appearance[p.id]=built.skin.includes(p.id)?band.role:p.part==='2780'?'pin':'support';}
+       result.push({role:band.role,status:'nominal-connected',start:c.start,end:c.start+c.n-1,topStuds:round(built.topY+.5-g),railWidthStuds:d.railWidthStuds-(c.offset?2:0),anchorStyle:c.offset?'inboard offset risers':'direct rail',partIds:built.added.map(p=>p.id),skinPartIds:built.skin,supportPartIds:built.struct,pinIds:built.joints,anchorXs:built.crossPair,panelIds:built.panelIds,...(largeContours?{wideSkin:!!c.wide,wideSkinLevel:c.wide||0}:{}),...(sourceMode?{sourceRank:best.measured,sourceCandidates:sourceRows}:{}),towerLayers:c.recipe.map(t=>({part:t.part,height:t.height}))});
      }
      if(!built){const reason=options.length?'No supported two-anchor contour module passed sampled fit, static wheel reservation and full assembly checks.':'Insufficient silhouette space, supported span or remaining part budget.';result.push({role:band.role,status:'withheld',start:band.start,end:band.end,reason});skips.push(band.role+': '+reason);}
    }
