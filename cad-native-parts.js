@@ -2,6 +2,41 @@
 (function(root){const data={
   "release": "2026-11",
   "parts": {
+    "4282": {
+      "modelId": "4282",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1
+      ],
+      "offset": [
+        150,
+        0,
+        10
+      ],
+      "anchor": "All 32 source top stud bases map to nominal 20 LDU grid; top y=0, underside y=-8; source complete envelope includes 4 LDU studs.",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=4282.dat",
+      "sourceRootSha256": "8ac1c865bfccefeda7bc7ed5b1105a5389c3b303e5937f3f1ad6bf1736d384a0",
+      "sourceBundleSha256": "5a79bd75e3474704c37ee509ff56b369fcfb8f7dcf21f49bcaa69ce464103536",
+      "boundsLdu": {
+        "center": [
+          0,
+          2,
+          0
+        ],
+        "size": [
+          320,
+          12,
+          40
+        ]
+      }
+    },
     "2438": {
       "modelId": "2438",
       "matrix": [
