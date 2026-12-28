@@ -3,6 +3,12 @@
 (function(root,factory){const local=typeof module==='object'&&module.exports,api=factory(local?require('./editor-model'):root.TechnicEditorModel,local?require('./connections'):root.TechnicConnections,local?require('./car-wheel-mount'):root.TechnicCarMount,local?require('./car-scale-bodywork'):root.TechnicCarScaleBodywork,local?require('./car-shape-review'):root.TechnicCarShapeReview,local?require('./car-fascia'):root.TechnicCarFascia);if(local)module.exports=api;else root.TechnicCarExteriorSkin=api;})(typeof globalThis!=='undefined'?globalThis:this,function(M,C,Mount,Body,Shape,Fascia){
  'use strict';
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],axes=[X,Y,Z],idx=a=>a.findIndex(v=>v!==0),add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),mul=(a,k)=>a.map(v=>v*k||0),mirror=a=>[a[0],a[1],-a[2]||0],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],key=(p,a)=>p.map(v=>Math.round(v*10)).join(',')+'|'+idx(a),round=n=>Math.round(n*100)/100,copy=x=>JSON.parse(JSON.stringify(x)),pitch=.5;
+ // Broad phase only: every surviving cell still passes the exact original
+ // conservative radial/cavity overlap predicate. Bucket boundaries are
+ // inclusive so neither exact touch nor negative coordinates are lost.
+ const bucketSize=4,bucketRange=b=>[b.min.map(v=>Math.floor(v/bucketSize)),b.max.map(v=>Math.floor(v/bucketSize))];
+ function solidIndex(cells){const bins=new Map(),wide=[];for(const c of cells){const [lo,hi]=bucketRange(c.box),volume=hi.reduce((n,v,i)=>n*(v-lo[i]+1),1);if(volume>4096){wide.push(c);continue;}for(let x=lo[0];x<=hi[0];x++)for(let y=lo[1];y<=hi[1];y++)for(let z=lo[2];z<=hi[2];z++){const k=x+','+y+','+z,a=bins.get(k);if(a)a.push(c);else bins.set(k,[c]);}}return {bins,wide,cells};}
+ function solidHit(c,index){const [lo,hi]=bucketRange(c.box),volume=hi.reduce((n,v,i)=>n*(v-lo[i]+1),1);if(volume>4096)return index.cells.some(q=>C.cellOverlap(c,q));if(index.wide.some(q=>C.cellOverlap(c,q)))return true;for(let x=lo[0];x<=hi[0];x++)for(let y=lo[1];y<=hi[1];y++)for(let z=lo[2];z<=hi[2];z++){const rows=index.bins.get(x+','+y+','+z);if(rows&&rows.some(q=>C.cellOverlap(c,q)))return true;}return false;}
  const raw=(id,part,position,axis,along)=>({id,part,position:position.map(v=>Math.round(v*10)/10||0),axis,along,colour_key:'unspecified'});
  const scope='Half-stud ray samples of outermost occupied nominal cells within 1.5 studs inward (and no more than 0.5 studs outward) of the estimated side width or upper deck height. Broad skin credit requires visible body-preview-painted panel, plate, slope or tile; exposed beams and hidden panels do not count. Exclude static tyre side circles and, when estimated glazing evidence exists, the side-window and sloped glazing bands from the targets rather than model opaque glass. Width and height are silhouette proxies, not a measured 3D surface. New pieces require compatible full pin seating or at least two seated stud sockets per short plate (four distributed sockets for long plates, across two carriers for a new dual-carrier assembly), static tyre/target envelope checks, connected assembly and non-regressing silhouette and accepted fascia scores. Not physical fit, strength, colour availability or a finished car.';
  const broad=p=>['panel','curved-panel','plate','tile','slope'].includes(p.def.kind);
@@ -427,9 +433,14 @@
    const roof=hasRoof?roofReview(l):null,windows=hasWindow?windowReview(l,source):[];
    if(hasWindow&&(windows.length!==l.cabinGlazing.after.length||windows.some((a,i)=>a.matchedSamples<l.cabinGlazing.after[i].matchedSamples))){r.reason='Original window cues required to protect accepted details.';return out;}
    const protectedRoles=l.fascia?.roles?.filter(e=>e.after.matchedSamples>0)||[];if(protectedRoles.some(e=>!fascia.some(a=>a.role===e.role))){r.reason='Original labelled fascia cues required to protect accepted details.';return out;}r.protectedFascia=fascia.map(e=>({role:e.role,matchedSamples:e.matchedSamples,overlapPercent:e.overlapPercent}));
-   function scene(){const placed=parts.map(C.place),solid=placed.flatMap(p=>p.cells),used=new Set(v.mates.filter(m=>m.port!==undefined).map(m=>m.host+':'+m.port)),free=placed.flatMap(p=>p.ports.filter(t=>t.type==='round'&&t.depth===1&&!used.has(t.id)&&t.center.every(n=>Math.abs(n*2-Math.round(n*2))<1e-7))),map=new Map(free.map(t=>[key(t.center,t.axis),t])),rasters=vs.map(a=>draw(a,blank(a),placed,paint));return {placed,solid,free,map,rasters,scores:vs.map((a,i)=>score(a,rasters[i])),...(r.curveSearch||fineGuard||sourceSearch||guardSearch?{curveBaseline:{...l,placements:parts,[field]:{...r,appearance:{...r.appearance}}}}:{})};}
+   const indexBySolid=new WeakMap(),staticFit=new Map();
+   function rootSolid(cells){indexBySolid.set(cells,{index:solidIndex(cells),rootLength:cells.length});return cells;}
+   function appendSolid(cells,...more){const next=cells.concat(...more),old=indexBySolid.get(cells);if(old)indexBySolid.set(next,old);return next;}
+   function collides(c,cells){const meta=indexBySolid.get(cells);if(!meta)return cells.some(q=>C.cellOverlap(c,q));if(solidHit(c,meta.index))return true;for(let i=meta.rootLength;i<cells.length;i++)if(C.cellOverlap(c,cells[i]))return true;return false;}
+   function staticCellFits(c){const b=c.box,k=JSON.stringify([b.min,b.max]);if(staticFit.has(k))return staticFit.get(k);const ok=Body.boxFits(l,b,true)&&Body.reserveFits(l,b)&&!glassHit(l,b,glassReserve);if(staticFit.size>=16384)staticFit.delete(staticFit.keys().next().value);staticFit.set(k,ok);return ok;}
+   function scene(){const placed=parts.map(C.place),solid=rootSolid(placed.flatMap(p=>p.cells)),used=new Set(v.mates.filter(m=>m.port!==undefined).map(m=>m.host+':'+m.port)),free=placed.flatMap(p=>p.ports.filter(t=>t.type==='round'&&t.depth===1&&!used.has(t.id)&&t.center.every(n=>Math.abs(n*2-Math.round(n*2))<1e-7))),map=new Map(free.map(t=>[key(t.center,t.axis),t])),rasters=vs.map(a=>draw(a,blank(a),placed,paint));return {placed,solid,free,map,rasters,scores:vs.map((a,i)=>score(a,rasters[i])),...(r.curveSearch||fineGuard||sourceSearch||guardSearch?{curveBaseline:{...l,placements:parts,[field]:{...r,appearance:{...r.appearance}}}}:{})};}
    const pin=(id,p,a)=>raw(id,'2780',p,a,axes.find(x=>idx(x)!==idx(a)));
-   function fits(p,sc){return C.place(p).cells.every(c=>Body.boxFits(l,c.box,true)&&Body.reserveFits(l,c.box)&&!glassHit(l,c.box,glassReserve)&&!sc.solid.some(q=>C.cellOverlap(c,q)));}
+   function fits(p,sc){return C.place(p).cells.every(c=>staticCellFits(c)&&!collides(c,sc.solid));}
    function grade(sc,opt){if(parts.length+opt.added.length>maxParts)return null;const p=opt.added.map(C.place),ids=new Set(opt.skinIds),rasters=vs.map((a,i)=>draw(a,{depth:sc.rasters[i].depth.slice(),body:sc.rasters[i].body.slice()},p,q=>ids.has(q.id))),scores=vs.map((a,i)=>score(a,rasters[i]));if(scores.some((x,i)=>x.cladSamples<sc.scores[i].cladSamples||x.nearSamples<sc.scores[i].nearSamples||(x.continuousEdges??0)<(sc.scores[i].continuousEdges??0)||(x.excessSamples??0)>(sc.scores[i].excessSamples??0)))return null;
      const gain=scores.reduce((s,x,i)=>s+x.cladSamples-sc.scores[i].cladSamples,0);if(gain<4||(relayOnly||flankOnly||['mirrored-mudguard','supported-mudguard'].includes(opt.mode))&&scores.slice(0,2).some((x,i)=>x.cladSamples<=sc.scores[i].cladSamples)||opt.mode==='mirrored-curved-deck'&&scores[2].cladSamples<=sc.scores[2].cladSamples||opt.mode==='mirrored-roof-wing'&&scores[3].cladSamples<=sc.scores[3].cladSamples||opt.mode==='handed-tapered-contour'&&scores[vs.findIndex(v=>v.name===opt.role+'-shoulder')].cladSamples<=sc.scores[vs.findIndex(v=>v.name===opt.role+'-shoulder')].cladSamples||opt.mode==='mirrored-deck-wing'&&scores[vs.findIndex(v=>v.name===opt.role)].cladSamples<=sc.scores[vs.findIndex(v=>v.name===opt.role)].cladSamples)return null;
      if(crossSectionOnly){
@@ -617,7 +628,7 @@
      const templateFrames=['64179','39794'].map(part=>C.place(raw('template',part,[0,0,0],Y,X)));
      const freeAfter=(scene,additions,roots)=>{
        const portsUsed=new Set(Object.values(roots).flatMap(rr=>rr.flatMap(r=>[r.hostPort,r.supportPort]))),newParts=additions.filter(p=>p.part!=='2780').map(C.place),free=scene.free.filter(h=>!portsUsed.has(h.id)).concat(newParts.flatMap(p=>p.ports.filter(h=>h.type==='round'&&h.depth===1&&!portsUsed.has(h.id))));
-       return {...scene,placed:scene.placed.concat(newParts),solid:scene.solid.concat(placedSolid(newParts)),free,map:new Map(free.map(h=>[key(h.center,h.axis),h]))};
+       return {...scene,placed:scene.placed.concat(newParts),solid:appendSolid(scene.solid,placedSolid(newParts)),free,map:new Map(free.map(h=>[key(h.center,h.axis),h]))};
      };
      const attach=(h,g,part,roots,scene,id)=>{
        const P=C.place(part),q=P.ports.find(t=>idx(t.axis)===1&&Math.abs(t.center[1]-h.center[1])===1&&t.center[0]===h.center[0]&&t.center[2]===h.center[2]),z=q&&P.ports.find(t=>idx(t.axis)===1&&t.center.every((v,i)=>v===mirror(q.center)[i]));
@@ -784,7 +795,7 @@
        // and outside the pre-existing body. No window-band infill.
        return b.min[0]>=t.lo-(deck?.5:0)-1e-7&&b.max[0]<=t.hi+(deck?.5:0)+1e-7&&Math.max(Math.abs(b.min[2]),Math.abs(b.max[2]))<=t.half+1e-7&&
          [b.min[0],(b.min[0]+b.max[0])/2,b.max[0]].every(x=>b.max[1]>=station(l,x).top-t.nearTolerance-1e-7&&(!deck||b.max[1]<=station(l,x).top+.5+1e-7&&Math.max(Math.abs(b.min[2]),Math.abs(b.max[2]))<=station(l,x).width/2+1e-7))&&
-         Body.boxFits(l,b,true)&&Body.reserveFits(l,b)&&!sc.solid.some(q=>C.cellOverlap(c,q));
+         Body.boxFits(l,b,true)&&Body.reserveFits(l,b)&&!collides(c,sc.solid);
      });
      const eligible=h=>{const p=hosts.get(h.owner);return p?.def.kind==='panel'&&Math.abs(p.axis[1])===1&&paint(p)&&(!deck||h.center[0]>=t.lo&&h.center[0]<=t.hi&&h.center[1]+.5>=station(l,h.center[0]).top-t.nearTolerance-1e-7&&h.center[1]+.5<=station(l,h.center[0]).top+.5+1e-7);};
      for(const part of ['15458','71709','64782']){
@@ -817,7 +828,7 @@
          if(side)b.position=add(pos2,along);else if(pos[2]<=.5)continue;
          const kk=a.position+'|'+a.axis+'|'+a.along;if(seen.has(kk))continue;seen.add(kk);if(!fits(a,sc)||!fits(b,sc))continue;
          const A=C.place(a),B=C.place(b);if(!A.studs.every(s=>s.normal[side?2:1]===1)||!B.studs.every(s=>s.normal[side?2:1]===(side?-1:1)))continue;
-         const mounts=[a,b],pins=[p,q].flatMap((h,i)=>[pin(tag+'-a-pin-'+i,add(h.center,ax,dir*.5),ax),pin(tag+'-b-pin-'+i,mirror(add(h.center,ax,dir*.5)),ax)]),scene2={...sc,solid:sc.solid.concat(A.cells,B.cells)};
+         const mounts=[a,b],pins=[p,q].flatMap((h,i)=>[pin(tag+'-a-pin-'+i,add(h.center,ax,dir*.5),ax),pin(tag+'-b-pin-'+i,mirror(add(h.center,ax,dir*.5)),ax)]),scene2={...sc,solid:appendSolid(sc.solid,A.cells,B.cells)};
          const loX=Math.min(...A.studs.map(s=>s.center[0])),hiX=loX+1;
          carriers.push({side,ax,along,A,B,mounts,pins,loX,hiX});
          for(const [part,n,w] of [['3023',2,1],['3021',3,2],['3020',4,2],['3666',6,1]])for(let lo=hiX-n+1;lo<=loX;lo++){const hi=lo+n-1;if(loX-lo>2||hi-hiX>2)continue;for(const offset of w===2?[0,-1]:[0]){
@@ -845,7 +856,7 @@
          const left=a.A.cells.concat(a.B.cells),right=b.A.cells.concat(b.B.cells);
          if(left.some(c=>right.some(d=>C.cellOverlap(c,d))))continue;
          const mounts=a.mounts.concat(b.mounts.map(p=>({...p,id:p.id+'-2'}))),pins=a.pins.concat(b.pins.map(p=>({...p,id:p.id+'-2'}))),
-           scene2={...sc,solid:sc.solid.concat(left,right)},side=a.side,ax=a.ax,along=a.along;
+           scene2={...sc,solid:appendSolid(sc.solid,left,right)},side=a.side,ax=a.ax,along=a.along;
          const positive=a.A.studs.concat(b.A.studs),negative=a.B.studs.concat(b.B.studs);
          for(const [part,n,w] of [['3034',8,2],['3832',10,2],['2445',12,2],['4477',10,1]])for(let lo=b.hiX-n+1;lo<=a.loX;lo++){
            const hi=lo+n-1;if(a.loX-lo>2||hi-b.hiX>2)continue;
@@ -884,13 +895,13 @@
          if(!fits(a,sc)||!fits(b,sc))continue;
          let A=C.place(a),B=C.place(b);if(!A.studs.every(t=>t.normal[2]===1)||!B.studs.every(t=>t.normal[2]===-1))continue;
          const pins=[p,q].flatMap((h,i)=>[pin(tag+'-a-pin-'+i,add(h.center,Y,dir*.5),Y),pin(tag+'-b-pin-'+i,mirror(add(h.center,Y,dir*.5)),Y)]);
-         let mounts=[a,b],spacerIds=[],studParents={},solid=sc.solid.concat(A.cells,B.cells);
+         let mounts=[a,b],spacerIds=[],studParents={},solid=appendSolid(sc.solid,A.cells,B.cells);
          for(let depth=1;depth<=2;depth++){
            const aa=raw(tag+'-a-spacer-'+depth,'32000',add(a.position,Z,1.2*depth),a.axis,a.along),bb=raw(tag+'-b-spacer-'+depth,'32000',add(b.position,Z,-1.2*depth),b.axis,b.along),scene2={...sc,solid};
            if(!fits(aa,scene2)||!fits(bb,scene2))break;
            const U=C.place(aa),V=C.place(bb);
            if(U.sockets.filter(t=>A.studs.some(s=>sameStud(s,t))).length!==2||V.sockets.filter(t=>B.studs.some(s=>sameStud(s,t))).length!==2)break;
-           mounts=mounts.concat(aa,bb);spacerIds=spacerIds.concat(aa.id,bb.id);studParents={...studParents,[aa.id]:A.id,[bb.id]:B.id};solid=solid.concat(U.cells,V.cells);A=U;B=V;
+           mounts=mounts.concat(aa,bb);spacerIds=spacerIds.concat(aa.id,bb.id);studParents={...studParents,[aa.id]:A.id,[bb.id]:B.id};solid=appendSolid(solid,U.cells,V.cells);A=U;B=V;
            const x=A.studs.map(t=>t.center[0]),outDepth=A.studs[0].center[2]+.4;
            if(outDepth>=s.width/2-1.5&&outDepth<=s.width/2+1e-7&&carriers.length<160)carriers.push({mounts,pins,spacerIds,studParents,A,B,loX:Math.min(...x),hiX:Math.max(...x),depth});
          }
@@ -900,7 +911,7 @@
        const C1=carrier,rename=id=>id+'-second',newParts=second?second.mounts.map(p=>({...p,id:rename(p.id)})):[],newPins=second?second.pins.map(p=>({...p,id:rename(p.id)})):[],newStudParents=second?Object.fromEntries(Object.entries(second.studParents).map(([id,parent])=>[rename(id),rename(parent)])):{},newSpacerIds=second?second.spacerIds.map(rename):[];
        const mounts=C1.mounts.concat(newParts),pins=C1.pins.concat(newPins),spacerIds=C1.spacerIds.concat(newSpacerIds),studParents={...C1.studParents,...newStudParents},pp=mounts.map(C.place),solid=pp.flatMap(x=>x.cells);
        if(second&&C1.mounts.map(C.place).flatMap(x=>x.cells).some(c=>newParts.map(C.place).flatMap(x=>x.cells).some(d=>C.cellOverlap(c,d))))return;
-       const scene2={...sc,solid:sc.solid.concat(solid)},hi=lo+n-1,y=C1.A.studs[0].center[1]+offset,z=C1.A.studs[0].center[2]+.4;
+       const scene2={...sc,solid:appendSolid(sc.solid,solid)},hi=lo+n-1,y=C1.A.studs[0].center[1]+offset,z=C1.A.studs[0].center[2]+.4;
        const a=raw(tag+'-a-flank',part,[hi,y,z],Y,mul(X,-1)),b=raw(tag+'-b-flank',part,[lo,y,-z],Y,X);
        if(!fits(a,scene2)||!fits(b,scene2))return;
        const u=C.place(a),v=C.place(b),A=second?[C1.A,C.place({...second.mounts.find(x=>x.id===second.A.id),id:rename(second.A.id)})]:[C1.A],B=second?[C1.B,C.place({...second.mounts.find(x=>x.id===second.B.id),id:rename(second.B.id)})]:[C1.B];
@@ -932,13 +943,13 @@
          if(!fits(a,sc)||!fits(b,sc))continue;
          const anchors=[a,b],pins=[h.center,q].flatMap((p,i)=>[-1,1].map(sign=>pin(tag+'-pin-'+sign+'-'+i,[p[0]+dir*.5,p[1],sign*p[2]],X)));
          let left=C.place(a),right=C.place(b);if(!left.studs.every(s=>s.normal[2]===1)||!right.studs.every(s=>s.normal[2]===-1))continue;
-         let mounts=anchors.slice(),spacerIds=[],studParents={},solid=sc.solid.concat(left.cells,right.cells);
+         let mounts=anchors.slice(),spacerIds=[],studParents={},solid=appendSolid(sc.solid,left.cells,right.cells);
          for(let depth=0;depth<=2;depth++){
            if(depth){
              const aa=raw(tag+'-a-spacer-'+depth,'32000',[xx,y,z+depth*1.2],X,Y),bb=raw(tag+'-b-spacer-'+depth,'32000',[xx,y,-z-depth*1.2],mul(X,-1),Y);
              const sr={...sc,solid};if(!fits(aa,sr)||!fits(bb,sr))break;
              const ll=C.place(aa),rr=C.place(bb);if(ll.cells.some(c=>rr.cells.some(d=>C.cellOverlap(c,d))))break;
-             studParents={...studParents,[aa.id]:left.id,[bb.id]:right.id};mounts=mounts.concat(aa,bb);spacerIds=spacerIds.concat(aa.id,bb.id);solid=solid.concat(ll.cells,rr.cells);left=ll;right=rr;
+             studParents={...studParents,[aa.id]:left.id,[bb.id]:right.id};mounts=mounts.concat(aa,bb);spacerIds=spacerIds.concat(aa.id,bb.id);solid=appendSolid(solid,ll.cells,rr.cells);left=ll;right=rr;
            }
            for(const [part,n,w] of specs)for(let offset=1-n;offset<=0;offset++){if(offset>0||offset+n-1<1||-offset>2||offset+n-2>2)continue;
              for(const off of w===2?[0,1]:[0]){
@@ -1075,6 +1086,6 @@
    if(r.addedParts){r.status='nominal-exterior-skin';out.placements=M.validate(parts);out.validation=v;out.bom=M.bom(parts);}else r.reason='No additional supported skin group improved the sampled outer body target within the part budget.';
    return out;
  }
- return Object.freeze({review,reviewArchArcs,compareArchArcs,refineArchArcs:(l,cues,options={})=>refine(l,cues,{maxGroups:1,...options,archArcOnly:true}),sectionPlan,reviewCrossSections,sectionPass,sectionEvaluator,refineCurvedLeaves,refineCrossSections:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,crossSectionOnly:true}),continuityEvaluator,continuityRaster,reviewRoof,reviewDecks,reviewContours,reviewQuarters,reviewTransitions,refine,refineTransitions:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,transitionOnly:true}),refineQuarters:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,quarterOnly:true}),refineSupportedContours:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,taperOnly:true,supportOnly:true}),refineTapered:(l,cues,options={})=>refine(l,cues,{maxGroups:3,...options,taperOnly:true}),refineWiderDecks:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,deckOnly:true}),refineWiderRoof:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,roofOnly:true}),refineArchSupports:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,archSupportOnly:true}),refineShaped:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,shapedOnly:true}),refineRelays:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,relayOnly:true}),refineExtensions:(l,cues,options={})=>refine(l,cues,{maxGroups:12,...options,overlayOnly:true}),refineHalfPins:(l,cues,options={})=>refine(l,cues,{maxGroups:8,...options,halfPinOnly:true}),refineFlanks:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,flankOnly:true}),isBodyPaint:bodyPaint});
+ return Object.freeze({review,reviewArchArcs,compareArchArcs,refineArchArcs:(l,cues,options={})=>refine(l,cues,{maxGroups:1,...options,archArcOnly:true}),sectionPlan,reviewCrossSections,sectionPass,sectionEvaluator,refineCurvedLeaves,refineCrossSections:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,crossSectionOnly:true}),continuityEvaluator,continuityRaster,reviewRoof,reviewDecks,reviewContours,reviewQuarters,reviewTransitions,refine,refineTransitions:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,transitionOnly:true}),refineQuarters:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,quarterOnly:true}),refineSupportedContours:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,taperOnly:true,supportOnly:true}),refineTapered:(l,cues,options={})=>refine(l,cues,{maxGroups:3,...options,taperOnly:true}),refineWiderDecks:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,deckOnly:true}),refineWiderRoof:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,roofOnly:true}),refineArchSupports:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,archSupportOnly:true}),refineShaped:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,shapedOnly:true}),refineRelays:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,relayOnly:true}),refineExtensions:(l,cues,options={})=>refine(l,cues,{maxGroups:12,...options,overlayOnly:true}),refineHalfPins:(l,cues,options={})=>refine(l,cues,{maxGroups:8,...options,halfPinOnly:true}),refineFlanks:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,flankOnly:true}),isBodyPaint:bodyPaint,_solidIndex:solidIndex,_solidHit:solidHit});
 });
 
