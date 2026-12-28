@@ -4,7 +4,7 @@
  if(typeof module==='object'&&module.exports)module.exports=model;else root.TechnicEditorModel=model;
 })(typeof globalThis!=='undefined'?globalThis:this,function(P,C,I,Tooth){
  'use strict';
- const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],AXES=[X,Y,Z],MAX=500;
+ const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],AXES=[X,Y,Z],MAX=500,CAPACITY=C.MAX; // MAX preserves the existing automatic-generation budget.
  const add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,n)=>a.map(v=>v*n), sub=(a,b)=>add(a,mul(b,-1)), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
  const norm=a=>mul(a,1/(Math.hypot(...a)||1));
@@ -20,7 +20,7 @@
    return {id:p.id,part:p.part,position:p.position,axis:p.axis,along:p.along||defaultAlong(p.axis),colour_key:colourKey,...(p.shockSpanStuds!==undefined?{shockSpanStuds:p.shockSpanStuds}:{})};
  }
  function validate(raw){
-   if(!Array.isArray(raw)||raw.length>MAX)throw Error('Use up to '+MAX+' pieces per assembly.');
+   if(!Array.isArray(raw)||raw.length>CAPACITY)throw Error('Use up to '+CAPACITY+' pieces per assembly.');
    const cleaned=raw.map(clean);
    if(cleaned.filter(p=>P.byId[p.part].kind==='ldraw').length>20)throw Error('Use no more than 20 visual LDraw parts per assembly for responsive editing.');
    if(new Set(cleaned.map(p=>p.id)).size!==cleaned.length)throw Error('Duplicate piece IDs.');
@@ -312,5 +312,5 @@
    else throw Error('No nominal mesh for '+def.id);
    return {positions:new Float32Array(vs),normals:new Float32Array(ns)};
  }
- return Object.freeze({nominal,placeable,MAX,AXES,add,sub,mul,dot,cross,norm,copy,clean,validate,create,rotate,move,snap,bom,snapshot,restore,bounds,mesh,example});
+ return Object.freeze({nominal,placeable,MAX,CAPACITY,AXES,add,sub,mul,dot,cross,norm,copy,clean,validate,create,rotate,move,snap,bom,snapshot,restore,bounds,mesh,example});
 });

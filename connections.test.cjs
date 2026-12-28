@@ -69,7 +69,7 @@ test('unsupported geometry and invalid inputs fail closed',()=>{
  assert.throws(()=>C.validateAssembly([{id:'b',part:'32524',position:[0,0,0],along:[0,0,1]}]),/perpendicular/);
  assert.throws(()=>C.validateAssembly([{id:'b',part:'32524',position:[0,0,0],axis:[1,1,0]}]),/axis/);
  const raw=C.beamCoupon().placements;raw.push(raw[0]);assert.throws(()=>C.validateAssembly(raw),/Duplicate/);
- assert.throws(()=>C.validateAssembly([]),/1–500/);
+ assert.throws(()=>C.validateAssembly([]),/1–1000/);
 });
 console.log(n+' connection and catalogue tests passed.');
 
@@ -86,3 +86,4 @@ test('single fully seated half pins expose genuine stud planes for two-point pla
  const reverse={...b,axis:[0,-1,0]}, opposite=raw('lower','3023',[0,-.9,0],[0,0,-1],X);
  assert(C.validateAssembly([a,reverse,opposite]).ok);
 });
+

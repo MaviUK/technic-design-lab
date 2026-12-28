@@ -9,7 +9,7 @@
  'use strict';
  function create(hash){
  if(typeof hash!=='function')throw Error('A bound SHA-256 fingerprint provider is required.');
-const schema='technic-cad-vehicle-sequence-v1',EPS=1e-8,policy=Object.freeze({maxParts:500,chapterMaxParts:8,maxHotspots:24});
+const schema='technic-cad-vehicle-sequence-v1',EPS=1e-8,policy=Object.freeze({maxParts:500,chapterMaxParts:8,maxHotspots:24}),largePolicy=Object.freeze({...policy,maxParts:C.MAX});
 const scope='Fixed-orientation cardinal translations of nominal envelopes (gear pitch is not a supporting attachment), fixed final mate geometry and conditional preassembled concentric rim/tyre pairs. No real pin deformation, clutch force, interference fit, protrusion, tooth phase, tool/finger access, gravity, flexible/rotating or multi-module insertion, mechanical function or physical assembly validation.';
 const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),same=(a,b)=>Math.abs(dot(a,b))>1-EPS,sub=(a,b)=>a.map((v,i)=>v-b[i]),reverse=a=>a.map(v=>-v||0),label=a=>(a.find(v=>v)!==1?'-':'+')+'XYZ'[a.findIndex(v=>v)],axisIndex=a=>a.findIndex(v=>v),near=(a,b)=>Math.abs(a-b)<EPS,
  cells=p=>p.rod?[{box:p.rod.box}]:p.cells,
@@ -84,8 +84,8 @@ function pairTest(p,h,a,sc,pairMates){
  return null;
 }
 function prepare(raw,allDirections=false){
- if(!Array.isArray(raw)||!raw.length||raw.length>policy.maxParts)throw Error('Review 1–'+policy.maxParts+' mapped placements.');
- const audit=B.audit(raw),validation=C.validateAssembly(raw),base={schema,scope,policy,designHash:fingerprint(raw),physicalFitCertified:false,partCount:raw.length,bom:C.billOfMaterials(raw),nativeInventory:audit.inventory,nativeMapped:audit.complete,staticValid:validation.ok};
+ if(!Array.isArray(raw)||!raw.length||raw.length>largePolicy.maxParts)throw Error('Review 1–'+largePolicy.maxParts+' mapped placements.');
+ const audit=B.audit(raw),validation=C.validateAssembly(raw),base={schema,scope,policy:raw.length<=policy.maxParts?policy:largePolicy,designHash:fingerprint(raw),physicalFitCertified:false,partCount:raw.length,bom:C.billOfMaterials(raw),nativeInventory:audit.inventory,nativeMapped:audit.complete,staticValid:validation.ok};
  if(!audit.complete||!validation.ok)return {base,issues:[...audit.issues,...validation.issues]};
  const model=raw.map(C.place),groups=groupsFor(model,validation.mates),byGroup=new Map(groups.flatMap(g=>g.ids.map(id=>[id,g.id]))),pairMap=new Map(),edges=new Map(groups.map(g=>[g.id,new Set()])),supportEdges=new Map(groups.map(g=>[g.id,new Set()]));
  for(const m of validation.mates){
@@ -123,6 +123,28 @@ function components(remaining,edges){
  }
  return out;
 }
+// Exact number of residual connected components after removing each
+// active group. A low-link DFS distinguishes articulation branches from
+// subtrees that remain joined to an ancestor. Disconnected graphs are
+// included; removing an isolated group decreases the count by one.
+// This replaces a full graph traversal for every ready candidate.
+function removalComponentCounts(remaining,edges){
+ const discovered=new Map(),low=new Map(),splits=new Map(),result=new Map();let tick=0,roots=0;
+ function visit(u,parent){
+  const du=++tick;discovered.set(u,du);low.set(u,du);let children=0,cut=0;
+  for(const v of edges.get(u)||[]){
+   if(!remaining.has(v)||v===parent)continue;
+   if(!discovered.has(v)){
+    children++;visit(v,u);low.set(u,Math.min(low.get(u),low.get(v)));
+    if(low.get(v)>=du)cut++;
+   }else low.set(u,Math.min(low.get(u),discovered.get(v)));
+  }
+  splits.set(u,parent===null?children:cut+1);
+ }
+ for(const u of remaining)if(!discovered.has(u)){roots++;visit(u,null);}
+ for(const [u,n] of splits)result.set(u,roots-1+n);
+ return result;
+}
 function rank(g){
  if(g.conditional)return 0;
  const k=g.parts[0].def.kind;
@@ -140,12 +162,11 @@ function planPrepared(p){
  // is necessary to determine existence in this finite monotone path model.
  // Prefer choices keeping the residual assembly in fewer connected groups.
  while(remaining.size){
-  const ready=[];
+  const ready=[],counts=removalComponentCounts(remaining,supportEdges);
   for(const g of groups){if(!remaining.has(g.id))continue;
    const open=paths.get(g.id).filter(q=>q.blockers.every(b=>!remaining.has(b.groupId)));
    if(!open.length)continue;
-   const next=new Set(remaining);next.delete(g.id);
-   ready.push({g,open,componentCount:components(next,supportEdges).length});
+   ready.push({g,open,componentCount:counts.get(g.id)});
   }
   if(!ready.length)break;
   ready.sort((a,b)=>a.componentCount-b.componentCount||rank(a.g)-rank(b.g)||a.g.id.localeCompare(b.g.id));
@@ -214,7 +235,7 @@ function compareReports(parent,after,oldReport,newReport){
  return {ok,beforeResidualParts:beforeCore.size,afterResidualParts:afterCore.size,residualChange:loss,newlyTrappedRetainedIds:stranded,newTrappedIds:newTrapped,releasedRetainedIds:released,reason:ok?null:loss>0?'Restricted assembly residual grew.':'Previously removable retained placement became trapped.',physicalFitCertified:false};
 }
 function compare(parent,after){return compareReports(parent,after,analyse(parent),analyse(after));}
-return Object.freeze({schema,policy,scope,analyse,verify,compare,compareReports,rigidGraph:raw=>prepare(raw,true),singleDirections:g=>groupDirections(g),connectedGroups:components});
+return Object.freeze({schema,policy,largePolicy,scope,analyse,verify,compare,compareReports,rigidGraph:raw=>prepare(raw,true),singleDirections:g=>groupDirections(g),connectedGroups:components,removalComponentCounts});
  }
  return Object.freeze({create});
 });
