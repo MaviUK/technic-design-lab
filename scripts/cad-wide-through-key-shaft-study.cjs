@@ -3,6 +3,13 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const [folder,t,out]=process.argv.slice(2),q=S.assess(+t),pin={root:'c21ee0b9cca30230140f0301a6c9553590209beb1266d97fb3ad8e956d68db1b',bundle:'c8ae473afbb306e004ac4690aad2713e52f358343631f0cfabaa63c2c3666f6d'},b=Source.bundle(folder,'6538a'),h=x=>crypto.createHash('sha256').update(x).digest('hex');A.equal(h(b.files[b.root]),pin.root);A.equal(h(JSON.stringify([b.root,Object.entries(b.files).sort(([a],[b])=>a.localeCompare(b))])),pin.bundle);const joiner=L.parse(b);A.deepEqual(Source.bounds(Source.triangles(joiner,{matrix:[1,0,0,0,1,0,0,0,1],position:[0,0,0]})),{min:[-10,-10,-20],max:[10,10,20]});
 A.equal(q.sourceOnlyThroughKeyMates,4);A.equal(q.records.length,q.nominalParts+9);A.equal(q.ordinaryAssemblyAccepted,false);
 const oldMesh=F.meshLoader(folder),mesh=r=>r.modelId==='6538a'&&r.sourceOnlyThroughKey===true?joiner:oldMesh(r),transformed=new Map(),samples=[],seed=S.pose(q),test=d=>{const v=F.finite(d,mesh,transformed),result={pose:d.pose,seat:d.seat,nonMating:v.nonMating,minimumGround:v.minimumActualStaticGroundMarginLdu,wheelStops:v.wheelStopProofs,boundaries:v.boundaryPairs.length,interfacePairs:v.counts['nominal-mate:through-key-source-research']?.pairs};samples.push(result);return !v.nonMating.length&&v.wheelStopProofs.length===4&&v.wheelStopProofs.every(x=>!x.intrusion)&&v.minimumActualStaticGroundMarginLdu>=.5&&result.interfacePairs===4;};
+// Native 6538a is Z-bore; the source shaft's native X-bore
+// permutation is not the sleeve orientation. Check actual transformed
+// source bounds and coaxiality in every complete finite sample.
+for(const [name,sign] of [['left',-1],['right',1]]){
+ const rec=seed.records.find(x=>x.id===name+'-drive-coupler'),shaft=seed.records.find(x=>x.id===name+'-input'),b=Source.bounds(Source.triangles(joiner,rec)),span=b.max.map((v,i)=>v-b.min[i]);
+ A.deepEqual(span,[20,20,40]);A.equal(rec.position[0],shaft.position[0]);A.equal(rec.position[1],shaft.position[1]);A.deepEqual([rec.matrix[2],rec.matrix[5],rec.matrix[8]],[0,0,-sign]);
+} 
 const neutralClear=test(seed);console.log('WIDE_THROUGH_NEUTRAL '+JSON.stringify({fixture:q.fixture,records:q.records.length,nominalParts:q.nominalParts,neutralClear,sample:samples[0]}));
 if(neutralClear){for(const p of D.poses)for(const a of [-.5,.5])for(const b of [-.5,.5])for(const x of ['minimum','maximum'])for(const y of ['minimum','maximum'])test(S.pose(q,p,[a,b],[x,y]));
  for(let mask=0;mask<16;mask++)test(S.pose(q,'neutral',[0,0],['neutral','neutral'],Array.from({length:4},(_,i)=>mask&(1<<i)?.5:-.5)));
