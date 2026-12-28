@@ -1,0 +1,4 @@
+'use strict';
+const A=require('node:assert/strict'),crypto=require('node:crypto'),H=require('./car-access-sha256'),L=require('./car-local-fascia-access'),C=require('./connections');for(const s of ['', 'abc','a'.repeat(55),'a'.repeat(56),'a'.repeat(63),'a'.repeat(64),'a'.repeat(65),'original – café 🚙','z'.repeat(150000)])A.equal(H.hash(s),crypto.createHash('sha256').update(s).digest('hex'));
+A.throws(()=>H.hash(4));
+const a={id:'a',part:'32523',position:[0,0,0],axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'},b={id:'b',part:'2780',position:[0,0,.5],axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'},c={...a,id:'c',position:[0,0,1]};const raw=[a,b,c],v=C.validateAssembly(raw);A(v.ok);A(L.check(raw,v,new Set(['b','c']),['b','c']));A(!L.check(raw,v,new Set(['missing']),['missing']));console.log('PASS synchronous SHA-256 known lengths and UTF8 against Node crypto; local bounded independent fascia access accept and fail closed.');
