@@ -37,6 +37,7 @@ jobs:
           node car-photo-ui.test.cjs
           node scripts/coloured-feature-benchmark.cjs hatchback "$RUNNER_TEMP/original"
           node scripts/direct-instruction-evidence.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/evidence"
+          DIRECT_REFINEMENT="$RUNNER_TEMP/prior.json" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" DIRECT_EVIDENCE="$RUNNER_TEMP/evidence/source-evidence.json" node car-direct-photo-ui.test.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
