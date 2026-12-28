@@ -146,9 +146,12 @@
    throw Error('Unknown example.');
  }
  function bounds(raw){
-   const boxes=raw.map(C.place).flatMap(p=>p.rod?[p.rod.box,...p.cells.map(c=>c.box)]:p.cells.map(c=>c.box));
-   if(!boxes.length)return {center:[0,0,0],size:[7,7,7],floor:-.5};
-   const lo=AXES.map((_,i)=>Math.min(...boxes.map(b=>b.min[i]))),hi=AXES.map((_,i)=>Math.max(...boxes.map(b=>b.max[i])));
+   // Streaming extent reduction avoids allocating every solid box at once and
+   // passing a very large array into Math.min/max on detailed assemblies.
+   const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];let count=0;
+   const include=b=>{count++;for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],b.min[i]);hi[i]=Math.max(hi[i],b.max[i]);}};
+   for(const item of raw){const p=C.place(item);if(p.rod)include(p.rod.box);for(const c of p.cells)include(c.box);}
+   if(!count)return {center:[0,0,0],size:[7,7,7],floor:-.5};
    return {center:lo.map((v,i)=>(v+hi[i])/2),size:sub(hi,lo),floor:lo[1]};
  }
  // Generate original simplified triangular solids in local coordinates (Z = bore/shaft axis).

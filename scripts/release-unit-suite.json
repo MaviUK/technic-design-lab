@@ -207,6 +207,7 @@
     "car-reference-ui.test.cjs",
     "editor-mechanics.test.cjs",
     "editor-renderer.test.cjs",
+    "editor-renderer-indexed.test.cjs",
     "ldraw-preview.test.cjs",
     "ldraw-ports.test.cjs",
     "ldraw-interfaces.test.cjs",
