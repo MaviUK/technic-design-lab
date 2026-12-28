@@ -1,0 +1,36 @@
+name: Full v2.84 browser-global depth and instruction preflight
+on:
+  push:
+    branches: [research/v284-release-preflight]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact unit and static publish gates
+        run: |
+          node car-hull-surface-depth.test.cjs
+          node car-large-body-refinement.test.cjs
+          node car-instruction-illustrator.test.cjs
+          node car-photo-ui.test.cjs
+          node scripts/check-package-lock.cjs
+          node scripts/build.cjs
+      - name: Actual uploaded synthetic views in browser-global worker
+        run: |
+          node scripts/coloured-feature-benchmark.cjs hatchback "$RUNNER_TEMP/original"
+          node scripts/coloured-feature-worker.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence"
+          node -e 'const a=JSON.parse(require("fs").readFileSync(process.argv[1]));require("assert/strict").equal(a.summary.final,579);require("assert/strict")(a.summary.depth?.eligible&&a.summary.depth.gain>0&&a.access.report.stats.residualParts===0)' "$RUNNER_TEMP/evidence/refinement.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v284-preflight
+          path: ${{ runner.temp }}/evidence/*.json
+          if-no-files-found: warn

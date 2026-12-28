@@ -284,7 +284,8 @@
     "car-native-bundle-rebuild.test.cjs",
     "car-fascia-visibility.test.cjs",
     "car-visual-cad.test.cjs",
-    "car-exterior-solid-index.test.cjs"
+    "car-exterior-solid-index.test.cjs",
+    "car-hull-surface-depth.test.cjs"
   ],
   "smoke": [
     "scripts/check-package-lock.cjs",
@@ -316,6 +317,7 @@
     "car-fascia-visibility.test.cjs",
     "car-visual-cad.test.cjs",
     "car-exterior-solid-index.test.cjs",
+    "car-hull-surface-depth.test.cjs",
     "scripts/build.cjs"
   ]
 }

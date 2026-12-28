@@ -1,5 +1,5 @@
 /* Local opt-in refinement, based on four explicitly assigned uploaded views. */
-(function(root,f){const local=typeof module==='object'&&module.exports,api=f(local?require('./car-large-body-donor'):root.TechnicLargeBodyDonor,local?require('./car-body-graft'):root.TechnicBodyGraft,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation,local?require('./car-accuracy'):root.TechnicCarAccuracy,local?require('./car-large-body-late'):root.TechnicLargeBodyLate,local?require('./car-large-body-repeat'):root.TechnicLargeBodyRepeat,local?require('./car-fascia-visibility'):root.TechnicFasciaVisibility);if(local)module.exports=api;else root.TechnicLargeBodyRefinement=api;})(typeof globalThis!=='undefined'?globalThis:this,function(D,G,N,A,L,R,FV){'use strict';
+(function(root,f){const local=typeof module==='object'&&module.exports,api=f(local?require('./car-large-body-donor'):root.TechnicLargeBodyDonor,local?require('./car-body-graft'):root.TechnicBodyGraft,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation,local?require('./car-accuracy'):root.TechnicCarAccuracy,local?require('./car-large-body-late'):root.TechnicLargeBodyLate,local?require('./car-large-body-repeat'):root.TechnicLargeBodyRepeat,local?require('./car-fascia-visibility'):root.TechnicFasciaVisibility,local?require('./car-hull-surface-depth'):root.TechnicHullSurfaceDepth);if(local)module.exports=api;else root.TechnicLargeBodyRefinement=api;})(typeof globalThis!=='undefined'?globalThis:this,function(D,G,N,A,L,R,FV,Depth){'use strict';
  const schema='technic-large-body-local-refinement-v1',required=['front','left','rear','overhead'];
  function eligible(prepared){return required.every(id=>prepared?.frames?.some((f,i)=>f.pose.id===id&&prepared.refs[i]?.basis==='uploaded-photo'&&prepared.registered[i]&&!prepared.registered[i].clipped&&prepared.registered[i].mask.some(Boolean)));}
  async function run(job,meshes,progress=()=>{}){
@@ -37,8 +37,19 @@
      alternatives.push({route:nextRoute,parts:q.candidate?.placements.length??null,meanGain:gain(q),source:q.summary.exactSource,increment:q.summary.repeatSource});
      if(gain(q)>gain(prior)){result={...q,summary:{...q.summary,donor:prior.summary.donor,groups:(prior.summary.groups??0)+q.summary.groups,accepted:[...(prior.candidate?prior.summary.accepted??[]:[]),...q.summary.accepted],stats:{initial:prior.summary.stats??{},repeat:q.summary.stats}}};route=nextRoute;}
    }catch(e){alternatives.push({route:'repeat-source',parts:null,reason:e.message});}
+   // An extra bounded pass only on a complete first candidate. Its score
+   // concerns an estimated maximal silhouette hull, NOT observed photo depth.
+   if(result.candidate){
+     progress('Checking additional connected surfaces against the estimated fixed-view hull…');
+     try{const prior=result,depth=Depth.ranker(fixed,meshes,incumbent.mount.groundPlaneStuds??0),q=await R.run(incumbent,prior.candidate,fixed,meshes,source,progress,featureGuard,depth),nextRoute=route+'+depth-source';
+       alternatives.push({route:nextRoute,parts:q.candidate?.placements.length??null,meanGain:gain(q),source:q.summary.exactSource,increment:q.summary.repeatSource,depth:q.summary.depth});
+       if(q.candidate&&gain(q)>=gain(prior)-1e-8&&q.summary.depth?.eligible&&q.summary.depth.gain>1e-6){
+         result={...q,summary:{...q.summary,donor:prior.summary.donor,groups:(prior.summary.groups??0)+q.summary.groups,accepted:[...prior.summary.accepted,...q.summary.accepted],stats:{initial:prior.summary.stats??{},depth:q.summary.stats}}};route=nextRoute;
+       }
+     }catch(e){alternatives.push({route:route+'+depth-source',parts:null,reason:e.message});}
+   }
    const retainedFeatures=featureGuard.compare(result.candidate??incumbent);if(!retainedFeatures.eligible)throw Error('Final retained fascia visibility failed.');
-   result.summary={...result.summary,retainedFeatures,selectedRoute:route,alternatives,selection:'Mean exact silhouette gain among completed candidates, each independently non-regressive against the same original.'};
+   result.summary={...result.summary,retainedFeatures,selectedRoute:route,alternatives,selection:'Mean exact silhouette gain among completed candidates, each source-guarded against the same original; a further optional estimated hull-depth pass retains all previous geometry and non-regressive assigned silhouettes.'};
    return {...result,schema,physicalFitCertified:false,independentCADAccepted:false};
  }
  return Object.freeze({schema,eligible,run});
