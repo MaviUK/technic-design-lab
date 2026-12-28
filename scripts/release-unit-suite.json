@@ -165,6 +165,7 @@
     "car-rear-drive.test.cjs",
     "cad-body-parts.test.cjs",
     "cad-bridge.test.cjs",
+    "car-browser-native-assets.test.cjs",
     "cad-worker.test.cjs",
     "cad-fixed-frame.test.cjs",
     "cad-repair-loop.test.cjs",

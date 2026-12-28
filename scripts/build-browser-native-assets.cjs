@@ -6,9 +6,14 @@ const fs=require('node:fs'),path=require('node:path'),z=require('node:zlib'),cry
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 function build(input,out){
  const meshes=G.loadNative(input),ids=[...meshes.keys()].sort();if(ids.length!==Object.keys(Native.parts).length)throw Error('Native source catalogue coverage differs.');
+ // Preserve the already pinned legacy chunk membership; append a separate
+ // deterministic studded source group so unchanged public assets stay exact.
+ const extension=new Set(require('./ldraw-cad-studded.json').models),legacy=require('../cad-native-bundles/manifest.json'),groups=legacy.chunks.map(c=>c.models.filter(id=>!extension.has(id))).filter(g=>g.length);
+ const old=groups.flat(),expected=ids.filter(id=>!extension.has(id));if(old.length!==expected.length||new Set(old).size!==old.length||expected.some(id=>!old.includes(id)))throw Error('Existing pinned native chunk membership differs.');
+ const extra=ids.filter(id=>extension.has(id));for(let i=0;i<extra.length;i+=8)groups.push(extra.slice(i,i+8));
  const chunks=[];fs.mkdirSync(out,{recursive:true});
- for(let i=0;i<ids.length;i+=8){
-   const models=ids.slice(i,i+8),bundles=Object.fromEntries(models.map(id=>{
+ for(const models of groups){
+   const bundles=Object.fromEntries(models.map(id=>{
      const file=path.join(input,id+'.json.gz'),bundle=fs.existsSync(file)?JSON.parse(z.gunzipSync(fs.readFileSync(file))):fallback[id];
      // Keep the original DAT headers, authors, license and complete dependencies.
      return [id,{root:bundle.root,files:bundle.files}];
