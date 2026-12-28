@@ -1,0 +1,41 @@
+name: Full source silhouette and exact lamp pixel recovery for wide van fascia
+on:
+  push:
+    branches: [research/v285-van-wide-source-repair]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  repair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify prior wide fascia van candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/18063983446/zip" > "$RUNNER_TEMP/prior.zip"
+          printf '%s  %s\n' '3b0f9b9f8788efe6a7973a999ba63175f04d042e736fdb9de0a5651ca98afa82' "$RUNNER_TEMP/prior.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/prior.zip" "$RUNNER_TEMP" <<'PY'
+          import sys,zipfile
+          from pathlib import Path
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for name in ['control','candidate']:
+                  wanted=[i for i in z.infolist() if i.filename.endswith(name+'/model.json')]
+                  assert len(wanted)==1 and wanted[0].file_size<50000000
+                  (Path(sys.argv[2])/(name+'.json')).write_bytes(z.read(wanted[0]))
+          PY
+      - name: Try supported connected contour recovery while protecting exact role pixels
+        run: node scripts/van-wide-source-repair.cjs "$RUNNER_TEMP/control.json" "$RUNNER_TEMP/candidate.json" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: van-wide-source-repair
+          path: ${{ runner.temp }}/evidence/*.json
+          if-no-files-found: warn
