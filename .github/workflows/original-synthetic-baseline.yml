@@ -1,8 +1,8 @@
-name: Original synthetic estate side-first large contour research
+name: Original synthetic diversified source-ranked contour research
 on:
   push:
     branches:
-      - 'research/v278-estate-side-first'
+      - 'research/v278-source-ranked-contours'
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [estate]
+        profile: [coupe, utility, estate]
         scale: ['1:8']
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
