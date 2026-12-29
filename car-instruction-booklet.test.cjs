@@ -1,0 +1,26 @@
+/* Actual exact source 190-part fixture. Complete sequence, all diagrams,
+ * PNG bytes, chapter membership, HTML scope, tamper/cancel/size withholding. */
+'use strict';
+const A=require('node:assert/strict'),fs=require('node:fs'),P=require('node:path'),Z=require('node:zlib'),B=require('./cad-bridge'),N=require('./car-nine-view-evaluation'),R=require('./cad-native-raster'),V=require('./car-fixed-view-visuals'),Access=require('./car-candidate-access'),I=require('./car-instruction-illustrator'),Book=require('./car-instruction-booklet'),Assets=require('./car-browser-native-assets'),F=require('./scripts/cad-fixed-frame.cjs'),fixture=require('./scripts/cad-portfolio-fixture.cjs'),Bench=require('./scripts/cad-feedback-benchmark.cjs');
+function decodePng(bytes){const b=Buffer.from(bytes);A.deepEqual([...b.subarray(0,8)],[137,80,78,71,13,10,26,10]);let i=8,w=0,h=0;const data=[];while(i<b.length){const n=b.readUInt32BE(i),type=b.toString('ascii',i+4,i+8),payload=b.subarray(i+8,i+8+n);A(i+12+n<=b.length);if(type==='IHDR'){w=payload.readUInt32BE(0);h=payload.readUInt32BE(4);A.deepEqual([...payload.subarray(8)],[8,6,0,0,0]);}if(type==='IDAT')data.push(payload);i+=n+12;}A.equal(i,b.length);return {w,h,raw:Z.inflateSync(Buffer.concat(data))};}
+(async()=>{
+ const p=await Book.png({width:2,height:1,data:Uint8Array.of(1,2,3,255,4,5,6,255)}),q=decodePng(p);A.deepEqual([q.w,q.h,...q.raw],[2,1,0,1,2,3,255,4,5,6,255]);
+ const frozen=require('./scripts/fixtures/access-projected-coupe-synthetic.json'),removed=new Set(frozen.removedIds),placements=[...frozen.parent.filter(p=>!removed.has(p.id)),...frozen.added],design={id:'original-coupe-190',ground:0,placements};
+ const prepared=Bench.syntheticPrepared(fixture('coupe').target),reference=F.pack(prepared),meshes=await Assets.load(async url=>new Response(fs.readFileSync(url))),source=R.createRasters(prepared,meshes).raster(placements),visuals=V.pack(prepared.frames,source,source),access=await Access.review(design);A.equal(access.report.status,Access.complete);
+ const input={design,access,reference,visuals},session=await I.prepare(input,meshes),book=Book.plan(input,session.summary);
+ A.equal(book.total,190);A.equal(book.operations,session.summary.operations.length);A.equal(book.chapters.length,access.report.chapters.length);A.deepEqual(book.chapters.flatMap(c=>c.ids),access.report.chapters.flat());A.equal(book.chapters.flatMap(c=>c.operations).filter(x=>x.checkpoint).length,book.chapters.length);
+ const x=book.chapters.flatMap(c=>c.operations).find(x=>!x.checkpoint),ordinary=session.render(x.row.key),focused=session.renderFocused(x.row.key);A.deepEqual(focused.views,ordinary.views.slice(2));A.deepEqual(Book.checkRender(focused,x,book,design),focused);
+ const bad=structuredClone(session.summary);bad.operations[0].addedCount++;A.throws(()=>Book.plan(input,bad),/manifest/);
+ const tampered=structuredClone(input);tampered.access.report.chapters[0].pop();A.throws(()=>Book.plan(tampered,session.summary),/Chapter placement order/);
+ const r=structuredClone(focused);r.addedIds[0]='forged';A.throws(()=>Book.checkRender(r,x,book,design),/membership/);
+ const masked=structuredClone(focused);masked.views[0].image.width--;A.throws(()=>Book.checkRender(masked,x,book,design),/dimensions/);
+ await A.rejects(Book.create(input,session,{maxBytes:100}),/size budget/);
+ await A.rejects(Book.create(input,session,{cancelled:()=>true}),/cancelled/);
+ let calls=0;const result=await Book.create(input,session,{progress:progress=>{calls++;A.equal(progress.done,calls);if(calls%24===0||calls===progress.total)console.log('BOOKLET_PROGRESS '+JSON.stringify(progress));}});
+ A.equal(result.parts,190);A.equal(result.chapters,book.chapters.length);A.equal(result.operations,book.operations);A.equal(result.diagrams,result.operations*2+result.chapters*2);A.equal(calls,result.operations);A.equal(result.bytes,Buffer.byteLength(result.html));A.equal(result.physicalFitCertified,false);A.equal(result.independentCADAccepted,false);
+ A.equal((result.html.match(/<section id="chapter-/g)||[]).length,result.chapters);A.equal((result.html.match(/<article class="operation/g)||[]).length,result.operations);A.equal((result.html.match(/data:image\/png;base64,/g)||[]).length,result.diagrams);
+ A(result.html.includes('CAD-derived provisional guide — not physically verified')&&result.html.includes(access.placementHash)&&result.html.includes("default-src 'none'")&&!/<script\b|https?:\/\//i.test(result.html));
+ const first=result.html.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)"/);A(first);const v=decodePng(Buffer.from(first[1],'base64'));A.equal(v.w,I.width);A.equal(v.h,I.height);A.equal(v.raw.length,v.h*(v.w*4+1));
+ if(process.argv[2]){fs.mkdirSync(process.argv[2],{recursive:true});fs.writeFileSync(P.join(process.argv[2],'original-provisional-vehicle-guide.html'),result.html);const {html,...summary}=result;fs.writeFileSync(P.join(process.argv[2],'booklet-report.json'),JSON.stringify(summary));}
+ console.log('BOOKLET_COMPLETE '+JSON.stringify({parts:result.parts,chapters:result.chapters,operations:result.operations,diagrams:result.diagrams,bytes:result.bytes,physicalFitCertified:false,independentCADAccepted:false}));
+})().catch(e=>{console.error(e);process.exitCode=1});
