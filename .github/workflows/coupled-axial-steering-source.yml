@@ -1,0 +1,31 @@
+name: Continuous coupled rear axial and front steering source research
+on:
+  push:
+    branches: [research/coupled-axial-steering]
+permissions:
+  contents: read
+jobs:
+  source-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact interval separation and crossing-between-endpoints coupons
+        run: node scripts/coupled-axial-steering-source.test.cjs
+      - name: Retain selected registered chassis and all source mate identities
+        run: node scripts/coupled-axial-steering-source-study.cjs "${{ matrix.fixture }}" "$RUNNER_TEMP/coupled-source"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-coupled-axial-steering-source-${{ matrix.fixture }}
+          path: ${{ runner.temp }}/coupled-source
+          if-no-files-found: warn
