@@ -1,0 +1,30 @@
+name: Exact differential source tooth contact diagnostic
+on:
+  push:
+    branches: [research/differential-exact-tooth-contact]
+permissions:
+  contents: read
+jobs:
+  exact-contact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact transformed triangle arithmetic and synthetic witnesses
+        run: |
+          node --check cad-exact-triangle-source-contact.js
+          node --check scripts/differential-exact-tooth-contact-study.cjs
+          node scripts/exact-triangle-source-contact.test.cjs
+      - name: Authenticate actual stock source and preserve all prior positive tests
+        run: node scripts/differential-exact-tooth-contact-study.cjs "$RUNNER_TEMP/diff-study"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-differential-tooth-contact
+          path: ${{ runner.temp }}/diff-study
+          if-no-files-found: warn

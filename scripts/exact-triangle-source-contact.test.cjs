@@ -1,0 +1,10 @@
+'use strict';
+const A=require('node:assert/strict'),Q=require('../cad-exact-triangle-source-contact'),classify=(a,b)=>Q.classify(Q.xyz(a),Q.xyz(b)).status;
+const a=[[0,0,0],[2,0,0],[0,2,0]];
+A.equal(classify(a,[[0,0,2**-45],[2,0,2**-45],[0,2,2**-45]]),'strict-exact-separation');
+A.equal(classify(a,[[0,0,0],[2,0,0],[1,0,2]]),'exact-support-touch');
+A.equal(classify(a,[[.25,.25,-1],[.75,.75,1],[.25,.75,1]]),'both-plane-straddling-unresolved');
+A.equal(classify(a,[[.25,.25,0],[.5,.25,0],[.25,.5,0]]),'coplanar-unresolved');
+A.equal(classify(a,[[3,3,0],[4,3,0],[3,4,0]]),'strict-exact-separation');
+const r={matrix:[1,0,0,0,1,0,0,0,1],position:[0,0,2**-45]},mesh={faces:[...a.flat(),0,0,1]};A.equal(Q.classify(Q.xyz(a),Q.fromRecord(r,mesh)(0)).status,'strict-exact-separation');
+console.log('PASS exact transformed binary64 SAT, support touch, coplanar and strict plane-straddling withheld');
