@@ -19,6 +19,7 @@ jobs:
           node car-feature.test.cjs
           node car-photo-multiview.test.cjs
           node car-dark-paint-window-cues.test.cjs
+          node car-observed-window-intake.test.cjs
   actual-upload:
     runs-on: ubuntu-24.04
     timeout-minutes: 80
