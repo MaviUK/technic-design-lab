@@ -9,7 +9,7 @@
  else root.TechnicConnections=C;
 })(typeof globalThis!=='undefined'?globalThis:this,function(Parts){
  'use strict';
- const MAX=1000,EPS=1e-8, X=[1,0,0], Y=[0,1,0], Z=[0,0,1];
+ const MAX=1300,EPS=1e-8, X=[1,0,0], Y=[0,1,0], Z=[0,0,1];
  const near=(a,b)=>Math.abs(a-b)<EPS;
  const add=(a,b)=>a.map((v,i)=>v+b[i]);
  const mul=(a,k)=>a.map(v=>v*k);

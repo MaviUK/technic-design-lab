@@ -1,0 +1,104 @@
+// Research-only replacement of a static 5x7 wheel-mount frame. Preserve each
+// previously seated retained pin at the exact 3D position and direction. The
+// two outer rails have a missing centre cell for the rotating wheel axle.
+'use strict';
+const C=require('../connections'),B=require('../cad-bridge'),Clash=require('../cad-frame-replacement-clash');
+const E=1e-7,eq=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<E),axis=(a,b)=>Math.abs(a.reduce((s,x,i)=>s+x*b[i],0))>1-E,key=m=>JSON.stringify(Object.entries(m).sort(([a],[b])=>a.localeCompare(b))),raw=(id,part,position,along=[1,0,0],axis=[0,1,0])=>({id,part,position,axis,along,colour_key:'unspecified'}),pin=(id,position)=>raw(id,'2780',position),pointKey=p=>p.center.join('/')+'|'+p.axis.map(Math.abs).join('/');
+function replace(retained,front,meshes){
+ const old=C.validateAssembly(retained),ids=front.map(q=>'mount-frame-'+q.id),frames=ids.map(id=>retained.find(p=>p.id===id)),diag={frames:[],attempted:0,nominal:0,sourceClean:0,rejected:{},sourceBlockers:[],nominalBlockers:[]};
+ const reject=k=>diag.rejected[k]=(diag.rejected[k]??0)+1;if(!old.ok||frames.some(p=>p?.part!=='64179')||frames.length!==2)return {options:[],diag,reason:'Expected two paired native 5x7 frames.'};
+ const stationary=retained.filter(p=>!ids.includes(p.id)),by=new Map(retained.map(p=>[p.id,C.place(p)])),wanted=old.mates.filter(m=>ids.includes(m.host)).map(m=>({mate:m,port:by.get(m.host).ports[m.port]})),kept=old.mates.filter(m=>!ids.includes(m.host)&&!ids.includes(m.shaft));
+ if(old.mates.some(m=>ids.includes(m.shaft)))return {options:[],diag,reason:'Unsupported retained frame-as-shaft interface.'};
+ const fixed=stationary.filter(p=>!C.place(p).rod).map(C.place),screen=Clash.create(meshes),match=(a,b)=>a.type===b.type&&Math.abs(a.depth-b.depth)<E&&eq(a.center,b.center)&&axis(a.axis,b.axis), templates=[];
+ for(const frame of frames){
+   const p=by.get(frame.id),[fx,y,cz]=frame.position,sign=Math.sign(cz),outer=sign*Math.max(...p.ports.map(q=>Math.abs(q.center[2]))),inner=sign*Math.min(...p.ports.map(q=>Math.abs(q.center[2]))),required=wanted.filter(q=>q.mate.host===frame.id);
+   if(Math.abs(outer-inner)!==4||p.ports.some(q=>q.center[1]!==y)){return {options:[],diag,reason:'Unexpected source frame plane.'};}
+   const r=frame.id+'-clear-',long=raw(r+'inner','32524',[fx-3,y,inner]),left=raw(r+'outer-a','32523',[fx-3,y,outer]),right=raw(r+'outer-b','32523',[fx+1,y,outer]),base=[long,left,right],extra=[];
+   // Optional original short-edge retained X-axis seats have their own
+   // narrow three-hole beam; no replacement beam crosses the wheel axle gap.
+   for(const offset of [-3,3]){
+     const req=required.filter(q=>q.port.center[0]===fx+offset&&Math.abs(q.port.axis[0])===1);
+     if(req.length)extra.push(raw(r+'end-'+offset,'32523',[fx+offset,y,inner+sign],[0,0,sign],[1,0,0]));
+   }
+   const beams=base.concat(extra),placed=beams.map(C.place),miss=required.filter(s=>!placed.some(h=>h.ports.some(q=>match(q,s.port))));
+   diag.frames.push({id:frame.id,position:frame.position,inner,outer,required:required.map(s=>({shaft:s.mate.shaft,port:s.port.center,axis:s.port.axis})),missing:miss.map(s=>({shaft:s.mate.shaft,center:s.port.center,axis:s.port.axis}))});
+   if(miss.length)return {options:[],diag,reason:'No stock outer split/inner rail preserves all fixed contact directions.'};
+   const requiredKeys=new Set(required.map(s=>pointKey(s.port))),rows=[];
+   // A pair of transversely spanning beams in adjacent layers links both
+   // outer halves to the continuous inner rail with independent pin paths.
+   for(const xa of [-3,-2,-1])for(const xb of [1,2,3])for(const da of [-1,1])for(const db of [-1,1]){
+     const additions=beams.slice();let ok=true;
+     for(const [i,x,dy] of [[0,xa,da],[1,xb,db]]){
+       const px=fx+x,cross=raw(r+'bridge-'+i,'32316',[px,y+dy,inner],[0,0,sign]);additions.push(cross);
+       for(const [j,z] of [inner,outer].entries()){
+         const k=pointKey({center:[px,y,z],axis:[0,1,0]});if(requiredKeys.has(k)){ok=false;break;}
+         additions.push(pin(r+'bridge-pin-'+i+'-'+j,[px,y+dy/2,z]));
+       }
+       if(!ok)break;
+     }
+     if(!ok)continue;
+     const solids=additions.filter(p=>!C.place(p).rod).map(C.place);
+     if(solids.some((q,i)=>[...fixed,...solids.slice(0,i)].some(a=>q.cells.some(c=>a.cells.some(b=>C.cellOverlap(c,b))))))continue;
+     rows.push({settings:[xa,xb,da,db],additions});
+   }
+   // Where one retained side pin is exact and a full bridge would hit an
+   // original bonnet support, take that support as a separate relay root.
+   // All original body/rail pins remain. The side pin's orthogonal seat is
+   // connected by the existing native 6536 round/key connector and a 2L
+   // keyed axle to the opposite bridge. No strength or retention claim.
+   const side=required.filter(s=>Math.abs(s.port.axis[0])===1);
+   if(side.length===1&&Math.abs(side[0].port.center[0]-fx)===3&&side[0].port.center[2]===inner+sign&&required.every(s=>Math.abs(s.port.axis[1])===1||s===side[0])){
+     const dx=Math.sign(side[0].port.center[0]-fx),leftX=fx-2*dx,rightX=fx+2*dx,relayZ=outer-sign,rootPorts=stationary.flatMap(p=>C.place(p).ports).filter(p=>p.type==='round'&&Math.abs(p.axis[1])===1&&p.depth===1&&eq(p.center,[leftX,y+1,relayZ])&&!old.mates.some(m=>m.host===p.owner&&m.port===p.index));
+     if(rootPorts.length===1){
+       const b=(id,part,x,yy,z)=>raw(r+id,part,[x,yy,z],[0,0,sign]),additions=base.slice();
+       additions.push(b('bridge-1','32316',rightX,y+1,inner),pin(r+'bridge-pin-1-0',[rightX,y+.5,inner]),pin(r+'bridge-pin-1-1',[rightX,y+.5,outer]),b('left-relay','32523',leftX,y,inner+sign),b('left-bridge','32523',leftX,y+1,inner));
+       for(let k=0;k<=3;k++)additions.push(pin(r+'left-pin-'+k,[leftX,y+.5,inner+k*sign]));
+       additions.push(raw(r+'side-seat','43857',[fx+3*dx,y,inner+sign],[0,0,sign],[dx,0,0]),raw(r+'side-turn','6536',[rightX,y,inner+sign],[0,0,sign],[dx,0,0]),raw(r+'side-pin','2780',[fx+2.5*dx,y,inner+2*sign],[0,1,0],[dx,0,0]),raw(r+'side-key','32062',[rightX,y+.5,inner+sign],[1,0,0],[0,1,0]));
+       const solids=additions.filter(p=>!C.place(p).rod).map(C.place);
+       if(!solids.some((q,i)=>[...fixed,...solids.slice(0,i)].some(a=>q.cells.some(c=>a.cells.some(b=>C.cellOverlap(c,b)))))){
+         // Restore a braced end course where the native frame's former
+         // front edge was omitted. It is a genuine two-root offset bridge,
+         // not silhouette-only filler. Two pins link the overlapping 3L
+         // courses, and separate pins seat in the inner rail and original
+         // bonnet body root. Keep the steering axle's central gap empty.
+         const ex=fx-3*dx,rootZ=outer-sign,free=stationary.flatMap(p=>C.place(p).ports).filter(q=>q.type==='round'&&q.depth===1&&Math.abs(q.axis[1])===1&&eq(q.center,[ex,y+1,rootZ])&&!old.mates.some(m=>m.host===q.owner&&m.port===q.index));
+         if(free.length===1){const plus=additions.concat([b('end-upper-bridge','32523',ex,y+1,inner),b('end-lower-bridge','32523',ex,y,inner+sign),pin(r+'end-brace-inner-pin',[ex,y+.5,inner]),pin(r+'end-brace-overlap-a',[ex,y+.5,inner+sign]),pin(r+'end-brace-overlap-b',[ex,y+.5,inner+2*sign]),pin(r+'end-brace-root-pin',[ex,y+.5,rootZ])]),ps=plus.filter(p=>!C.place(p).rod).map(C.place);if(!ps.some((q,i)=>[...fixed,...ps.slice(0,i)].some(a=>q.cells.some(c=>a.cells.some(b=>C.cellOverlap(c,b))))))rows.push({settings:['side-seat-relay-end-brace',dx],additions:plus});}
+         rows.push({settings:['side-seat-relay',dx],additions});
+       }
+     }
+   }
+   // Full-body end detailing occupies both front-edge X seats. Preserve
+   // every original side pin. Relay the remaining third seat through a
+   // perpendicular round/key connector to a separate upper bonnet root.
+   // The opposite end retains its separate bridge and round/key seat.
+   if(side.length===3&&required.length===7)for(const dx of [-1,1]){
+     const lx=fx-2*dx,rx=fx+2*dx,le=fx-3*dx,re=fx+3*dx,iz=inner+sign,mz=inner+2*sign,oz=outer-sign;
+     if(![[le,iz],[le,mz],[re,iz]].every(([x,z])=>side.some(q=>eq(q.port.center,[x,y,z]))))continue;
+     const free=(pos)=>stationary.flatMap(p=>C.place(p).ports).filter(q=>q.type==='round'&&q.depth===1&&Math.abs(q.axis[1])===1&&eq(q.center,pos)&&!old.mates.some(m=>m.host===q.owner&&m.port===q.index));
+     if(free([lx,y+1,oz]).length!==1||free([lx,y-1,outer]).length!==1)continue;
+     const b=(id,part,x,yy,z)=>raw(r+id,part,[x,yy,z],[0,0,sign]),additions=base.concat([
+       b('bridge-1','32316',rx,y+1,inner),pin(r+'bridge-pin-1-0',[rx,y+.5,inner]),pin(r+'bridge-pin-1-1',[rx,y+.5,outer]),
+       raw(r+'right-side-seat','43857',[re,y,iz],[0,0,sign],[dx,0,0]),raw(r+'right-side-turn','6536',[rx,y,iz],[0,0,sign],[dx,0,0]),raw(r+'right-side-pin','2780',[fx+2.5*dx,y,mz],[0,1,0],[dx,0,0]),raw(r+'right-side-key','32062',[rx,y+.5,iz],[1,0,0],[0,1,0]),
+       raw(r+'left-side-seat','32523',[le,y,iz],[0,0,sign],[-dx,0,0]),raw(r+'left-side-turn','6536',[lx,y,mz],[0,0,sign],[-dx,0,0]),raw(r+'left-side-pin','2780',[fx-2.5*dx,y,oz],[0,1,0],[-dx,0,0]),raw(r+'left-side-key','32062',[lx,y+.5,mz],[1,0,0],[0,1,0]),b('left-key-bridge','32523',lx,y+1,inner),pin(r+'left-root-pin',[lx,y+.5,inner]),
+       b('left-over-bridge','32523',lx,y+2,iz),pin(r+'left-over-pin',[lx,y+1.5,iz]),pin(r+'left-bonnet-root',[lx,y+1.5,oz]),pin(r+'left-chassis-root',[lx,y-.5,outer])]);
+     const solids=additions.filter(p=>!C.place(p).rod).map(C.place);
+     if(!solids.some((q,i)=>[...fixed,...solids.slice(0,i)].some(a=>q.cells.some(c=>a.cells.some(b=>C.cellOverlap(c,b))))))rows.push({settings:['full-double-side-seat-relay',dx],additions});
+   }
+   templates.push(rows);diag.frames.at(-1).variants=rows.length;
+ }
+ const options=[];
+ for(const a of templates[0])for(const b of templates[1]){
+   if(JSON.stringify(a.settings)!==JSON.stringify(b.settings))continue;
+   diag.attempted++;const additions=a.additions.concat(b.additions),raw=stationary.concat(additions),v=C.validateAssembly(raw);
+   if(!v.ok||v.components.length!==1){reject(v.issues[0]?.code??'disconnected');if(diag.nominalBlockers.length<4)diag.nominalBlockers.push(v.issues.slice(0,4));continue;}
+   const placed=new Map(additions.map(p=>[p.id,C.place(p)])),actual=new Set(v.mates.map(key));
+   if(!kept.every(m=>actual.has(key(m)))||!wanted.every(s=>v.mates.some(m=>m.shaft===s.mate.shaft&&m.type===s.mate.type&&placed.get(m.host)?.ports[m.port]&&match(placed.get(m.host).ports[m.port],s.port)))){reject('original exact retained seat');continue;}
+   const bridgePins=additions.filter(p=>p.part==='2780').map(p=>p.id),sideKeys=additions.filter(p=>p.part==='32062').map(p=>p.id);
+   if(bridgePins.some(id=>v.mates.filter(m=>m.shaft===id&&m.type==='pin-joint').length!==2)||sideKeys.some(id=>{const m=v.mates.filter(q=>q.shaft===id);return m.length!==2||!m.some(q=>q.type==='keyed'&&q.host.endsWith('side-turn'))||!m.some(q=>q.type==='free-rotation'&&(q.host.endsWith('bridge-1')||q.host.endsWith('left-key-bridge')));})||v.mates.length!==kept.length+wanted.length+2*(bridgePins.length+sideKeys.length)){reject('unexpected nominal contact');continue;}
+   if(!B.audit(raw).complete||!B.verifyRoundTrip(raw).unchanged){reject('native geometry');continue;}diag.nominal++;
+   const source=screen.screen(raw,additions.map(p=>p.id));if(!source.eligible){reject('positive source intersection');if(diag.sourceBlockers.length<5)diag.sourceBlockers.push(source.nonMatingPositiveSurfaceIntersections.slice(0,6));continue;}
+   diag.sourceClean++;options.push({placements:raw,validation:v,removed:ids,additions,settings:a.settings,source});
+ }
+ return {options,diag,reason:options.length?null:'No connected source-safe split course preserved the original frame ports.'};
+}
+module.exports={replace};
