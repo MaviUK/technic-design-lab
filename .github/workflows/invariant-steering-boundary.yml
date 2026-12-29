@@ -1,0 +1,50 @@
+name: Exact invariant source support and sampled steering boundary contacts
+on:
+  push:
+    branches: [research/invariant-steering-boundary]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  invariant-boundary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact plane, concave triangle and dyadic invariant support fixtures
+        run: |
+          node scripts/continuous-source-steering-planes.test.cjs
+          node scripts/continuous-source-steering-bvh.test.cjs
+          node scripts/invariant-steering-boundary.test.cjs
+      - name: Retrieve exact repaired photo-derived van chassis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          id=18125598593
+          digest=ecb3f8b376c8b1724c9f8e381181c8b7bb99d68332643fa6de81bc6f370ec4c9
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+          mkdir -p "$RUNNER_TEMP/steering"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/steering/meta.json"
+          jq -e --arg digest "sha256:$digest" '.id==18125598593 and .name=="original-photo-steering-hub-annulus-van" and .digest==$digest and .expired==false and .workflow_run.id==52475709753 and .workflow_run.head_sha=="d0e0a0b44f50ef36792022eb4842272aa95bce10"' "$RUNNER_TEMP/steering/meta.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/steering/original.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/steering/original.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/steering/archive"
+          unzip -q "$RUNNER_TEMP/steering/original.zip" -d "$RUNNER_TEMP/steering/archive"
+          mapfile -t found < <(find "$RUNNER_TEMP/steering/archive" -type f -name reinforced-actual-photo-van.json)
+          test "${#found[@]}" -eq 1
+          echo "STEERING_SOURCE=${found[0]}" >> "$GITHUB_ENV"
+      - name: Exact invariant half-space and sampled boundary area review
+        run: node scripts/invariant-steering-boundary-actual.cjs "$STEERING_SOURCE" "$RUNNER_TEMP/continuous"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-van-invariant-steering-boundary-diagnostic
+          path: ${{ runner.temp }}/continuous
+          if-no-files-found: warn
