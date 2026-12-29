@@ -51,12 +51,12 @@
  // Each tower option has an odd longitudinal width. A frame supplies several
  // vertical levels efficiently; flat beam courses handle shallow decks and
  // height quantisation. Actual free vertical ports are checked on every layer.
- function recipes(n,maxHeight){
+ function recipes(n,maxHeight,endStyle=null){
    const beam={part:beamIds[n],height:1,along:X,frame:false},f=frames[n],out=[];
-   for(let k=1;k<=Math.min(4,maxHeight);k++)out.push(Array(k).fill(beam));
+   for(let k=1;k<=Math.min(endStyle?12:4,maxHeight);k++)out.push(Array(k).fill(beam));
    const fs=f?[{...f,frame:true}]:[];
    if(n===7)fs.push({part:'39794',height:11,along:Y,frame:true});
-   for(const frame of fs)for(let count=1;count<=2;count++)for(let extra=0;extra<=3;extra++)if(count*frame.height+extra<=maxHeight)out.push([...Array(count).fill(frame),...Array(extra).fill(beam)]);
+   for(const frame of fs)for(let count=1;count<=(endStyle==='open-courses'?0:endStyle==='single-frame'?1:2);count++)for(let extra=0;extra<=(endStyle?8:3);extra++)if(count*frame.height+extra<=maxHeight)out.push([...Array(count).fill(frame),...Array(extra).fill(beam)]);
    return out;
  }
  function vertical(p,y){return p.ports.filter(t=>t.type==='round'&&Math.abs(t.axis[1])===1&&Math.abs(t.center[1]-y)<EPS);}
@@ -90,7 +90,8 @@
    let parts=base.slice(),review=C.validateAssembly(base);
    if(!review.ok)throw Error('The scale chassis has unresolved nominal geometry.');
    if(!Number.isInteger(maxParts)||maxParts<base.length||maxParts>(largeContours?M.CAPACITY:M.MAX))throw Error('Invalid upper-body part budget.');
-   const plan=regions(layout),limit=largeContours?maxParts:Math.min(maxParts,base.length+(preferPeak||maxParts>BASE_MAX?128:96), reserveSide&&!layout.scaleBodywork?Math.max(base.length,maxParts-(maxParts>BASE_MAX?70:preferPeak?18:30)):maxParts);
+   const endStyle=['single-frame','open-courses'].includes(layout.constructionRecovery?.endSupportStyle)?layout.constructionRecovery.endSupportStyle:null;
+   const plan=regions(layout),limit=largeContours?maxParts:Math.min(maxParts,base.length+(endStyle?220:preferPeak||maxParts>BASE_MAX?128:96), reserveSide&&!layout.scaleBodywork?Math.max(base.length,maxParts-(maxParts>BASE_MAX?70:preferPeak?18:30)):maxParts);
    const result=[],appearance={},skips=[],addedIds=new Set();
    const raw=(id,part,position,axis=Y,along=X)=>({id,part,position,axis,along,colour_key:'unspecified'});
    const moduleLimit=largeContours?12:3;
@@ -227,11 +228,12 @@
      // all on the highest cabin. One band may still be withheld if it lacks
      // enough supported coordinates or parts.
      const remainingBands=bandOrder.length-bandIndex-1,available=limit-parts.length,
-       bandBudget=largeContours?Math.min(available,Math.max(24,available-remainingBands*34),90):Math.min(available,Math.max(21,available-remainingBands*29),band.role==='cabin'?(preferPeak?58:40):36);
+       bandStyle=band.role!=='cabin'?endStyle:null,
+       bandBudget=largeContours?Math.min(available,Math.max(24,available-remainingBands*34),bandStyle?110:90):Math.min(available,Math.max(21,available-remainingBands*29),band.role==='cabin'?(preferPeak?58:40):bandStyle?91:36);
      for(const n of widths)for(let start=band.start;start+n-1<=band.end;start++)for(const offset of [false,true]){
        const end=start+n-1,stations=s.slice(Math.max(0,start-1),Math.min(s.length,end+2)),minTop=Math.min(...stations.map(t=>t.top))+g,maxHeight=Math.floor(minTop-railY-2.5-(offset?1:0)+EPS),target=stations.reduce((sum,t)=>sum+t.top+g,0)/stations.length;
        if(maxHeight<1||stations.some(t=>t.planWidth<d.railWidthStuds-EPS))continue;
-       for(const recipe of recipes(n,Math.min(maxHeight,18))){
+       for(const recipe of recipes(n,Math.min(maxHeight,18),bandStyle)){
          // Research only: leave an outward attachment face inside the estimated
          // body length rather than placing the closed structural frame at x=1.
          const setback=[2,3].includes(layout.constructionRecovery?.endFrameSetback)?layout.constructionRecovery.endFrameSetback:0;
@@ -294,7 +296,7 @@
  // upper modules compete for the same rail holes and 250-piece limit.
  // A connected combined body is preferred to a larger incomplete stage.
  function assemble(layout,{preferPanels=false,preferPeak=false,bodyFirst=false}={}){
-   const budget=BASE_MAX,upperFirst=Body.refine(refine(layout,{preferPanels,preferPeak,maxParts:budget}),{bodyFirst,maxParts:budget});
+   const budget=layout.constructionRecovery?.endSupportStyle?340:BASE_MAX,upperFirst=Body.refine(refine(layout,{preferPanels,preferPeak,maxParts:budget}),{bodyFirst,maxParts:budget});
    if(layout.mount?.status!=='nominal-mounted'){if(preferPanels)upperFirst.panelBodywork={status:'withheld',panelIds:[],count:0,flatFaceAreaStuds:0,sections:[],physicalFitCertified:false,staticOnly:true,scope:'Mounted wheels and validated upper contours are required before panels can be placed.'};return upperFirst;}
    const sideBudget=Math.min(budget,Math.max(layout.placements.length+14,budget-84));
    const sideFirst=refine(Body.refine(layout,{maxParts:sideBudget,bodyFirst}),{reserveSide:false,preferPanels,preferPeak,maxParts:budget});
@@ -319,7 +321,7 @@
    if(layout.mount?.status!=='nominal-mounted'||layout.placements.length>220)return null;
    const led=Body.refinePanelLed(layout,{maxParts:220,maxGroups:5});
    if(!led.panelLed.groups.length)return null;
-   const out=refine(Body.refine(led,{maxParts:235,bodyFirst:true}),{reserveSide:false,preferPanels:true,maxParts:360});
+   const out=refine(Body.refine(led,{maxParts:235,bodyFirst:true}),{reserveSide:false,preferPanels:true,maxParts:layout.constructionRecovery?.endSupportStyle?420:360});
    const side=led.panelLed.groups.flatMap(g=>g.ids),upper=out.upperBodywork.modules.flatMap(m=>m.panelIds||[]),ids=side.concat(upper),actual=out.placements.filter(p=>ids.includes(p.id)),area=p=>p.part==='64782'?55:p.part==='15458'?33:21;
    out.panelBodywork={status:'nominal-panelled',panelIds:ids,count:ids.length,flatFaceAreaStuds:actual.reduce((n,p)=>n+area(p),0),sections:[{role:'doors and quarter panels',count:side.length},...out.upperBodywork.modules.map(m=>({role:m.role,count:m.panelIds?.length||0}))],sourceRelease:'LDraw official 2026-11',physicalFitCertified:false,staticOnly:true,scope:led.panelLed.scope+' Upper nominal panel envelopes are not exact moulds.'};
    return out;
