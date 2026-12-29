@@ -1,0 +1,3 @@
+# Research: motion-aware body completion
+
+Checks twelve fixed approximate diagonal silhouettes created by the conservative half-stud intersection of the same four actual uploaded masks. No known diagonal or calibrated holdout is consulted during candidate ranking. Requires exact four-source foreground, protected feature, native geometry, nominal steering envelope of at least ±8°, seat/role/assembly replay, and estimated non-regression before independent held-out and LeoCAD checks. This is research only; the visual hull can overfill hidden concavities. A nominal sweep and sampled source clearance do not certify continuous source clearance, physical fit or clutch. Failed studies produce diagnostics without promoting a candidate.
