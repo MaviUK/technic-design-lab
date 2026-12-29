@@ -67,13 +67,13 @@
  // An uploaded end only receives a fixed camera after the user explicitly
  // labels it front or rear. An unassigned end withholds both. Replaced sides
  // likewise disable the old opposite/oblique sheet references.
- function references({side,front,top,oppositeEnd=null,review=null,tiles=null,frontDirection='left',topReversed=false,tolerance=55,uploadedEndRole=null}={}){
+ function references({side,front,top,oppositeEnd=null,review=null,tiles=null,frontDirection='left',topReversed=false,tolerance=55,uploadedEndRole=null}={},occupancy=false){
    const out=Array.from({length:9},()=>({reason:'No assigned source view.'})),sel=review?.evidence.selection;
-   function assign(i,p,basis,mirror=false){try{const m=contour(p);out[i]={mask:mirror?flip(m):m,basis,reason:null};}catch(e){out[i]={reason:e.message};}}
+   function assign(i,p,basis,mirror=false){if(occupancy&&(basis!=='uploaded-photo'||!p?.foregroundRuns))return;try{const m=occupancy?Core.foregroundRuns.decode(p):contour(p);out[i]={mask:mirror?flip(m):m,basis,reason:null};}catch(e){if(occupancy)throw e;out[i]={reason:e.message};}}
    if(side?.profile)assign(2,side.profile,side.basis,frontDirection==='right');
    if(top?.profile)assign(8,top.profile,top.basis,(frontDirection==='right')!==!!topReversed);
    const sameSheet=!!(sel&&tiles&&side?.basis!=='uploaded-photo');
-   if(sameSheet){
+   if(sameSheet&&!occupancy){
      if(review.profiles.otherSide)assign(6,review.profiles.otherSide,side.basis,sel.otherSideDirection!=='right');
      // If the user selected a rear photograph as the primary end, score that
      // source against the rear camera, not the front camera.
@@ -163,7 +163,8 @@
  function prepare(target,source){
    if(target?.schema!=='technic-vehicle-target-v1')throw Error('Invalid target for fixed camera preparation.');
    const points=hullPoints(target),refs=references(source),frames=poses.map((p,i)=>frame(target,p,refs[i].mask,points)),registered=refs.map((r,i)=>r.mask?register(r.mask,frames[i]):null);
-   return {target,refs,frames,registered};
+   const rawRefs=references(source,true),foregroundRegistered=rawRefs.map((r,i)=>{if(!r.mask||frames[i].pose.oblique)return null;const q=register(r.mask,frames[i]),prior=registered[i];if(!prior||prior.clipped||q.clipped||!q.mask.some(Boolean)||q.mask.some((v,j)=>v&&!prior.mask[j]))throw Error('Uploaded foreground evidence does not match its fixed reviewed contour.');return q;});
+   return {target,refs,frames,registered,...(foregroundRegistered.some(Boolean)?{foregroundRegistered}: {})};
  }
  function evaluate(target,candidates,source,prepared=null){
    if(target?.schema!=='technic-vehicle-target-v1'||!Array.isArray(candidates)||!candidates.length||candidates.length>5||new Set(candidates.map(c=>c.id)).size!==candidates.length)throw Error('Invalid nine-angle review candidates.');
@@ -234,7 +235,9 @@
      if(!a.advisory&&a.overlapPixels!==null&&(!valid||!nonRegression))reasons.push(a.id+' straight-on view regressed or became unavailable');
    }
    const comparable=hard.filter(v=>v.overlapPixels!==null).length,missing=hard.filter(v=>v.overlapPixels===null).length;
-   return {status:comparable?'compared':'withheld',eligible:reasons.length===0,guardedViews:comparable,unscoreableStraightOnViews:missing,views,reasons,physicalFitCertified:false,scope:before.scope};
+   let foreground;
+   if(before.foreground||after.foreground){if(!before.foreground||!after.foreground)reasons.push('Exact uploaded foreground evidence became unavailable or changed.');else{foreground=compareSourceScores(before.foreground,after.foreground);if(!foreground.eligible)reasons.push(...foreground.reasons.map(x=>'Preserved foreground: '+x));}}
+   return {status:comparable?'compared':'withheld',eligible:reasons.length===0,guardedViews:comparable,unscoreableStraightOnViews:missing,views,reasons,physicalFitCertified:false,scope:before.scope,...(foreground?{foreground}: {})};
  }
  return Object.freeze({evaluate,prepare,references,contour,registration,register,camera,frame,geometry,raster,compare,poses,WIDTH,HEIGHT,sourceEvaluator,compareSourceScores});
 });
