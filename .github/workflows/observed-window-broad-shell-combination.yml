@@ -1,0 +1,124 @@
+name: Original observed-window estate followed by broad shell with independent protection
+on:
+  push:
+    branches: [research/observed-window-broad-shell-combination]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  refine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify fixed camera gate and independently authored references
+        run: |
+          node car-calibrated-holdout-projection.test.cjs
+          node car-browser-native-assets.test.cjs
+          node car-two-rail-shell.test.cjs
+          node car-direct-broad-shell.test.cjs
+      - name: Verify exact prior original estate window refinement artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/frozen" "$RUNNER_TEMP/original-portfolio"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18115333078"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e '.id == 18115333078 and .expired == false and .name == "actual-uploaded-window-insert-evidence" and .workflow_run.id == 52449890064 and .workflow_run.head_sha == "68553dbeef75150e0cee636b75821810db829215" and .digest == "sha256:be26c692385ebcd47d594d340de1c02fb696f44a5599e57b3c345e45bbaad76f"' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/window.zip"
+          printf '%s  %s\n' 'be26c692385ebcd47d594d340de1c02fb696f44a5599e57b3c345e45bbaad76f' "$RUNNER_TEMP/window.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/window.zip" -d "$RUNNER_TEMP/frozen"
+          src="$RUNNER_TEMP/frozen/window"
+          out="$RUNNER_TEMP/original-portfolio"
+          cp "$src/model.json" "$out/model.json"
+          cp "$src/refinement-job.json" "$out/job.json"
+          cp "$src/worker-result.json" "$out/archived-worker-result.json"
+          cp "$src/independent-known-camera-review.json" "$out/accepted-parent-known-camera-review.json"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18119780082"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/interface.json"
+          jq -e '.id == 18119780082 and .expired == false and .name == "exact-window-insert-interface" and .workflow_run.id == 52458432653 and .workflow_run.head_sha == "d75800501ca830c69bcf4194d55eebf46bdf5c5f" and .digest == "sha256:2e8b7f4bee64ac11dac0093dca9f3d6cd99e1d5af677b80eb0a2ccc43977e86a"' "$RUNNER_TEMP/interface.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/interface.zip"
+          printf '%s  %s\n' '2e8b7f4bee64ac11dac0093dca9f3d6cd99e1d5af677b80eb0a2ccc43977e86a' "$RUNNER_TEMP/interface.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/interface.zip" -d "$RUNNER_TEMP/interface"
+          mapfile -t result < <(find "$RUNNER_TEMP/interface" -type f -name interface-worker-result.json)
+          test "${#result[@]}" -eq 1
+          cp "${result[0]}" "$out/initial-worker-result.json"
+      - name: Apply isolated broad shell to actual selected model without frozen research geometry
+        run: node scripts/combined-window-broad-parent.cjs "$RUNNER_TEMP/original-portfolio"
+      - name: Independent frozen known-camera geometry and visible feature retention
+        id: review
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/broad-shell-actual-review.cjs "$RUNNER_TEMP/original-portfolio"
+          if test -f "$RUNNER_TEMP/original-portfolio/large-study.json"; then
+            echo "selected=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "selected=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Prepare CAD runner
+        if: steps.review.outputs.selected == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact LDraw archive
+        if: steps.review.outputs.selected == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          # Authenticate only to the public GitHub metadata endpoint to avoid
+          # shared anonymous-runner rate limits. Never send the token to the
+          # release asset host or LDraw. Keep the official digest check.
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          # Only the official x86 Linux release asset; require its GitHub SHA-256.
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o library.zip
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          unzip -q library.zip -d "$RUNNER_TEMP/leocad"
+          echo "LEOCAD_LIB=$RUNNER_TEMP/leocad/ldraw" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+          sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
+      - name: Independent exact native source CAD and provisional assembly
+        if: steps.review.outputs.selected == 'true'
+        run: node scripts/actual-four-input-cad.cjs "$RUNNER_TEMP/original-portfolio" "$RUNNER_TEMP/portfolio-cad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-estate-window-then-broad-shell
+          path: |
+            ${{ runner.temp }}/original-portfolio
+            ${{ runner.temp }}/portfolio-cad
+          if-no-files-found: warn
