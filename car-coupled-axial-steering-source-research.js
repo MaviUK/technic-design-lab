@@ -16,14 +16,14 @@ function axialInput(c,records){
  const vectors=p.vertices.map(v=>[v.caseShiftLdu-p.nominalCaseOffsetLdu,v.negativeShaftShiftLdu,v.positiveShaftShiftLdu]);if(vectors.some(v=>!v.every(Number.isFinite))||new Set(vectors.map(v=>JSON.stringify(v))).size!==8)throw Error('Invalid retention polytope');
  const vertices=vectors.flatMap(v=>[-.5,.5].flatMap(a=>[-.5,.5].map(b=>v.concat(a,b))));vertices.push(zero.slice());
  const rear=new Map(q.records.map(r=>[r.id,r])),by=new Map(records.map(r=>[r.id,r]));if(rear.size!==q.records.length||q.records.some(r=>!same([r.modelId,r.position,r.matrix],[by.get(r.id)?.modelId,by.get(r.id)?.position,by.get(r.id)?.matrix])))throw Error('Exact retained axle records changed');
- const coeff=new Map(records.map(r=>[r.id,rear.has(r.id)?coefficients(r.id):zero.slice()]));
+ const coeff=new Map(records.map(r=>[r.id,rear.has(r.id)?coefficients(r.id):zero.slice()]));let exactReplay=true;
  // Replay every previously verified finite configuration, including wheel
  // float extremes. The affine rule is identical to the source dispatcher;
  // any changed identity, axis, record matrix or motion invalidates the study.
  for(const pose of D.poses){const a=D.poseRecords(q,pose),v=pose==='neutral'?zero:vectors[+pose.split('-').at(-1)].concat(a.wheelFloatLdu,a.wheelFloatLdu);if(!v?.every(Number.isFinite)||a.records.length!==rear.size)throw Error('Axial source sample identity changed');
-  for(const r of a.records){const base=rear.get(r.id),k=coeff.get(r.id);if(!base||!k||r.modelId!==base.modelId||!same(r.matrix,base.matrix)||r.position[0]!==base.position[0]||r.position[1]!==base.position[1]||Math.abs(r.position[2]-base.position[2]-dot(k,v))>2e-6)throw Error('Source axial transform is not the declared affine rule: '+r.id);}
+  for(const r of a.records){const base=rear.get(r.id),k=coeff.get(r.id);if(!base||!k||r.modelId!==base.modelId||!same(r.matrix,base.matrix)||r.position[0]!==base.position[0]||r.position[1]!==base.position[1]||Math.abs(r.position[2]-base.position[2]-dot(k,v))>2e-6)throw Error('Source axial transform is not the declared affine rule: '+r.id);if(ec(ex(r.position[2]),ea(ex(base.position[2]),exactDot(k,v)))!==0)exactReplay=false;}
  }
- return {coeff,vertices,polytopeVertices:vectors.length,expandedVertices:vertices.length,sourcePoseChecks:D.poses.length};
+ return {coeff,vertices,polytopeVertices:vectors.length,expandedVertices:vertices.length,sourcePoseChecks:D.poses.length,exactReplay};
 }
 function relativeRange(a,b,vertices){const k=sub(b,a),r=range(vertices.map(v=>dot(k,v)));return [r[0]-5e-6,r[1]+5e-6];}
 function pairSweep(a,b,ta,tb,lo,hi,spend){
@@ -42,6 +42,35 @@ function pairSweep(a,b,ta,tb,lo,hi,spend){
  }
  const out=visit(ta,tb);return {...out,nodeChecks:checks,leafChecks:leaves};
 }
+
+// Exact dyadic source support along Z. This fallback proves opposing
+// CLOSED half-spaces, not positive clearance or which surfaces contact.
+const ex=Boundary.exact,ea=Boundary.add,es=Boundary.sub,em=Boundary.mul,ec=Boundary.cmp,ez=ex(0);
+function exactDot(a,b){return a.reduce((s,x,i)=>ea(s,em(ex(x),ex(b[i]))),ez);}
+function exactExtrema(x){return x.reduce((r,t)=>[ec(t,r[0])<0?t:r[0],ec(t,r[1])>0?t:r[1]],[x[0],x[0]]);}
+function exactRange(a,b,vertices){return exactExtrema(vertices.map(v=>exactDot(sub(b,a),v)));}
+function exactZ(r,t){const axis=r.matrix.slice(6,9),offset=ex(r.position[2]);if(t.triangle)return exactExtrema(t.triangle.points.map(p=>ea(offset,exactDot(axis,p))));let lo=offset,hi=offset;for(let i=0;i<3;i++){const a=em(ex(axis[i]),ex(t.min[i])),b=em(ex(axis[i]),ex(t.max[i]));lo=ea(lo,ec(a,b)<0?a:b);hi=ea(hi,ec(a,b)>0?a:b);}return [lo,hi];}
+function closedSweep(a,b,ta,tb,bounds,spend){
+ const [lo,hi]=bounds;let checks=0,exactPlanes=0,closedPlanes=0,strictPlanes=0;const x=new Map(),y=new Map(),gets=(m,r,t)=>{if(!m.has(t))m.set(t,exactZ(r,t));return m.get(t);};
+ function visit(u,v){
+  if(!spend())return {ok:false,reason:'bounded exact closed source node budget'};checks++;
+  const sa=gets(x,a,u),sb=gets(y,b,v),d1=es(ea(sb[0],lo),sa[1]),d2=es(sa[0],ea(sb[1],hi)),d=ec(d1,d2)>=0?d1:d2,sign=ec(d,ez);if(sign>=0){exactPlanes++;if(sign===0)closedPlanes++;else strictPlanes++;return {ok:true};}
+  // Y and X are both translation-invariant, independent of the signed
+  // axial parameter; floating checks use a strict positive guard band.
+  for(const n of world.slice(0,2))if(gap(BVH.boxSupport(a,u,n),BVH.boxSupport(b,v,n))>EPS){strictPlanes++;return {ok:true};}
+  if(u.triangle&&v.triangle){
+   const p=u.triangle.points.map(t=>transform(a,t)),q=v.triangle.points.map(t=>transform(b,t));let best=-Infinity;
+   // Conservative padded range only for non-Z supporting axes. This
+   // never turns a near boundary into an exact equality.
+   const approx=t=>Number(t.n)*2**t.e,l=approx(lo)-5e-6,h=approx(hi)+5e-6;
+   for(const raw of BVH.triangleAxes(p,q)){const n=unit(raw);if(!n)continue;const m=gap(range(p.map(v=>dot(v,n))),shifted(range(q.map(v=>dot(v,n))),n,l,h));best=Math.max(best,m);if(m>EPS){strictPlanes++;return {ok:true};}}
+   return {ok:false,reason:'no exact closed Z plane or strict swept triangle plane',triangles:[u.triangle.index,v.triangle.index],bestMarginLdu:Number.isFinite(best)?best:null};
+  }
+  const split=!!u.children&&(!v.children||u.count>=v.count),c=split?u.children:v.children,l=split?visit(c[0],v):visit(u,c[0]);if(!l.ok)return l;return split?visit(c[1],v):visit(u,c[1]);
+ }
+ const q=visit(ta,tb);return {...q,nodeChecks:checks,exactPlanes,strictPlanes,closedPlanes};
+}
+
 function frontStatuses(q){const m=new Map();for(const r of q.source.initialPlanes.rows){if(r.status==='strict')m.set(pair(...r.ids),'strict');}
  for(const r of q.source.rows)if(r.status==='strict-source-surface-separation')m.set(pair(...r.ids),'strict');
  for(const r of q.rows)m.set(pair(...r.ids),r.status==='strict-invariant-plane'?'strict':r.status==='exact-shared-invariant-plane'?'shared':'unresolved');
@@ -49,7 +78,7 @@ function frontStatuses(q){const m=new Map();for(const r of q.source.initialPlane
 }
 function review(c,a,frozen,meshes,{nodeLimit=12000000,pairLimit=350000}={}){
  if(!(meshes instanceof Map)||!Number.isSafeInteger(nodeLimit)||nodeLimit<1||nodeLimit>30000000||!Number.isSafeInteger(pairLimit)||pairLimit<1||pairLimit>1000000)throw Error('Invalid bounded source study');
- const input=Front.prepare(c,a,frozen),records=input.records;records.forEach(checkR);const axial=axialInput(c,records),front=Boundary.review({...input,meshes}),prior=frontStatuses(front),mates=new Set(input.mates.map(m=>pair(m.host,m.shaft))),trees=new Map(),exactY=new Map(),rows=[],counts={sameRigidMotion:0,exactMatingPairs:0,strictFrontOnly:0,sharedFrontOnly:0,strictAxialOnly:0,sharedAxialOnly:0,strictCoupled:0,sharedCoupled:0,unresolved:0};let nodeChecks=0;
+ const input=Front.prepare(c,a,frozen),records=input.records;records.forEach(checkR);const axial=axialInput(c,records),front=Boundary.review({...input,meshes}),prior=frontStatuses(front),mates=new Set(input.mates.map(m=>pair(m.host,m.shaft))),trees=new Map(),exactY=new Map(),rows=[],counts={sameRigidMotion:0,exactMatingPairs:0,strictFrontOnly:0,sharedFrontOnly:0,strictAxialOnly:0,sharedAxialOnly:0,closedAxialOnly:0,strictCoupled:0,sharedCoupled:0,unresolved:0};let nodeChecks=0;
  const group=r=>input.kinematics.groups[r.id]||'fixed',motion=r=>group(r)!=='fixed',movingAxial=r=>!same(axial.coeff.get(r.id),zero),tree=r=>{const k=r.modelId;if(!trees.has(k))trees.set(k,BVH.build(meshes.get(k)));return trees.get(k);},support=r=>{if(!exactY.has(r.id))exactY.set(r.id,Boundary.support(r,meshes.get(r.modelId)));return exactY.get(r.id);};
  const add=(x,y,status,details={})=>{counts[status]++;rows.push({ids:[x.id,y.id],status,...details});};
  function maxXTravel(r){if(group(r)==='fixed')return 0;const t=tree(r),k=input.kinematics,p=group(r)==='tie'?null:k.pivots[group(r)]?.map((x,i)=>x*20*(i===0?1:-1));if(group(r)!=='tie'&&!p)throw Error('Missing steering pivot');const speed=group(r)==='tie'?Math.abs(k.lever)*20:Math.max(...[t.min[0],t.max[0]].flatMap(x=>[t.min[1],t.max[1]].flatMap(y=>[t.min[2],t.max[2]].map(z=>{const q=transform(r,[x,y,z]);return Math.hypot(q[0]-p[0],q[2]-p[2]);}))));return speed*Math.max(-input.motion.minDegrees,input.motion.maxDegrees)*RAD;}
@@ -62,13 +91,13 @@ function review(c,a,frozen,meshes,{nodeLimit=12000000,pairLimit=350000}={}){
   // Rear axial shifts preserve world X and Y; front yaw has a conservative
   // maximum X-displacement, so this plane covers simultaneous motion.
   if(coupled){const d=gap(BVH.boxSupport(x,tree(x),world[0]),BVH.boxSupport(y,tree(y),world[0]))-maxXTravel(x)-maxXTravel(y);if(d>EPS){add(x,y,'strictCoupled',{method:'whole simultaneous longitudinal separating plane',marginLdu:d});continue;}}
-  else{let per=0;const result=pairSweep(x,y,tree(x),tree(y),interval[0],interval[1],()=>{if(per>=pairLimit||nodeChecks>=nodeLimit)return false;per++;nodeChecks++;return true;});if(result.ok){add(x,y,'strictAxialOnly',{method:'complete swept native triangle tree Cartesian product',relativeShiftLdu:interval,minMarginLdu:result.margin,nodeChecks:result.nodeChecks});continue;}}
+  else{let per=0;const result=pairSweep(x,y,tree(x),tree(y),interval[0],interval[1],()=>{if(per>=pairLimit||nodeChecks>=nodeLimit)return false;per++;nodeChecks++;return true;});if(result.ok){add(x,y,'strictAxialOnly',{method:'complete swept native triangle tree Cartesian product',relativeShiftLdu:interval,minMarginLdu:result.margin,nodeChecks:result.nodeChecks});continue;}if(axial.exactReplay){let extra=0;const q=closedSweep(x,y,tree(x),tree(y),exactRange(cx,cy,axial.vertices),()=>{if(extra>=pairLimit||nodeChecks>=nodeLimit)return false;extra++;nodeChecks++;return true;});if(q.ok){add(x,y,q.closedPlanes>0?'closedAxialOnly':'strictAxialOnly',{method:'complete exact closed axial or strict separating source tree',relativeShiftLdu:interval,closedPlanes:q.closedPlanes,exactPlanes:q.exactPlanes,strictPlanes:q.strictPlanes,nodeChecks:q.nodeChecks});continue;}}}
   // Exact stored Y supporting half-spaces are invariant under BOTH
   // transformations. Zero width is classified separately, not clearance.
   const b=Boundary.pairBoundary(support(x),support(y));if(b.status==='strict-invariant-plane'){add(x,y,coupled?'strictCoupled':'strictAxialOnly',{method:'exact invariant vertical source plane',gap:Boundary.describe(b.gap)});continue;}if(b.status==='exact-shared-invariant-plane'){add(x,y,coupled?'sharedCoupled':'sharedAxialOnly',{method:'exact shared invariant Y plane',gap:Boundary.describe(b.gap)});continue;}
   add(x,y,'unresolved',{method:coupled?'no simultaneous longitudinal or invariant vertical plane':'no full conservative axial separation',relativeShiftLdu:interval});
  }
  const total=records.length*(records.length-1)/2;if(Object.values(counts).reduce((a,b)=>a+b,0)!==total||rows.length!==total-counts.sameRigidMotion-counts.exactMatingPairs)throw Error('Coupled source pair coverage mismatch');
- return {schema:'technic-coupled-axial-steering-source-research-v1',records:records.length,nominalMates:input.mates.length,totalPairs:total,polytopeVertices:axial.polytopeVertices,expandedVertices:axial.expandedVertices,existingFiniteAxialChecks:axial.sourcePoseChecks,frontDegrees:[input.motion.minDegrees,input.motion.maxDegrees],nodeChecks,counts,rows,scope:'Continuous front steering plus affine rear shaft/case axial shifts over the retained eight-vertex polytope and independent conservative wheel float. Exact mates and same relative rigid motion excluded; unresolved is not collision; shared boundary is not positive clearance. No shaft/tooth rotation, load, solid noncontainment, physical or vehicle acceptance.',...flags};
+ return {schema:'technic-coupled-axial-steering-source-research-v1',records:records.length,nominalMates:input.mates.length,totalPairs:total,polytopeVertices:axial.polytopeVertices,expandedVertices:axial.expandedVertices,existingFiniteAxialChecks:axial.sourcePoseChecks,exactReplay:axial.exactReplay,frontDegrees:[input.motion.minDegrees,input.motion.maxDegrees],nodeChecks,counts,rows,scope:'Continuous front steering plus affine rear shaft/case axial shifts over the retained eight-vertex polytope and independent conservative wheel float. Exact mates and same relative rigid motion excluded; unresolved is not collision; shared boundary is not positive clearance. No shaft/tooth rotation, load, solid noncontainment, physical or vehicle acceptance.',...flags};
 }
-module.exports=Object.freeze({coefficients,relativeRange,pairSweep,axialInput,review,flags});
+module.exports=Object.freeze({coefficients,relativeRange,pairSweep,closedSweep,exactRange,axialInput,review,flags});
