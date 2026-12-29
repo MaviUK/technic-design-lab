@@ -1,15 +1,19 @@
 /* Approximate image-space cues, not a semantic recogniser or measurements.
  * Only sample within validated orthogonal silhouettes; retain normalized
  * boxes and RGB summaries, never source pixels. */
-(function(root,factory){const out=factory();if(typeof module==='object'&&module.exports)module.exports=out;else root.TechnicCarFeatures=out;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+(function(root,factory){const local=typeof module==='object'&&module.exports,out=factory(local?require('./car-photo-model'):root.TechnicCarPhoto);if(local)module.exports=out;else root.TechnicCarFeatures=out;})(typeof globalThis!=='undefined'?globalThis:this,function(Core){
  'use strict';
  const W=80,H=64,round=n=>Math.round(n*1000)/1000,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lum=c=>.2126*c[0]+.7152*c[1]+.0722*c[2],dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
  function raster(p,profile,paint){
    const b=profile?.bounds;if(!b||!p?.data||p.data.length!==p.width*p.height*4||!Array.isArray(paint)||b.width<32||b.height<20)return null;
+   // Prefer the exact extracted occupancy when available. Silhouette spans
+   // include open air between tyres and in holes, which must never become
+   // neutral lamp or bumper evidence. Malformed supplied runs fail closed.
+   let exact=null;if(profile.foregroundRuns){try{exact=Core.foregroundRuns.decode(profile).data;}catch{return null;}}
    const keys=['n','l','r','g','b','dark','red','neutral','diff'],s=Object.fromEntries(keys.map(k=>[k,new Float64Array((W+1)*(H+1))])),level=lum(paint),paintRed=paint[0]>paint[1]+30&&paint[0]>paint[2]+25;
    for(let j=0;j<H;j++)for(let i=0;i<W;i++){
      const x=clamp(Math.floor(b.left+(i+.5)*b.width/W),0,p.width-1),y=clamp(Math.floor(b.top+(j+.5)*b.height/H),0,p.height-1),c=Array.from(p.data.subarray((y*p.width+x)*4,(y*p.width+x)*4+3)),xx=x-b.left,yy=y-b.top;
-     const valid=p.data[(y*p.width+x)*4+3]>=32&&(profile.view==='front'||profile.view==='top'?profile.rows?.[yy]?.min<=xx&&profile.rows?.[yy]?.max>=xx:profile.top?.[xx]<=y&&profile.bottom?.[xx]>=y),l=lum(c),difference=dist(c,paint);
+     const valid=p.data[(y*p.width+x)*4+3]>=32&&(exact?exact[yy*b.width+xx]===1:profile.view==='front'||profile.view==='top'?profile.rows?.[yy]?.min<=xx&&profile.rows?.[yy]?.max>=xx:profile.top?.[xx]<=y&&profile.bottom?.[xx]>=y),l=lum(c),difference=dist(c,paint);
      const v=valid?{n:1,l,r:c[0],g:c[1],b:c[2],dark:l<Math.min(120,level-24)?1:0,red:c[0]>75&&c[0]-c[1]>27&&c[0]-c[2]>23&&(!paintRed||difference>65)?1:0,neutral:Math.max(...c)-Math.min(...c)<60&&l>48?1:0,diff:difference}:Object.fromEntries(keys.map(k=>[k,0]));
      const at=(j+1)*(W+1)+i+1;for(const k of keys)s[k][at]=v[k]+s[k][at-1]+s[k][at-W-1]-s[k][at-W-2];
    }
