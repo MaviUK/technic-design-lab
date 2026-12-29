@@ -1,7 +1,7 @@
 /* Exact streaming parity, boundary/error controls and an actual >150 MB
  * valid OBJ byte stream. Large-model geometry itself is exercised by CI. */
 'use strict';
-const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),P=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),S=require('./cad-streamed-obj-pieces.cjs'),Legacy=require('./cad-independent-wheel-repair-role-depth.cjs'),Proj=require('../cad-fixed-projection'),N=require('../car-nine-view-evaluation');
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),P=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),S=require('./cad-streamed-obj-pieces.cjs'),Legacy=require('./cad-independent-role-depth.cjs'),Proj=require('../cad-fixed-projection'),N=require('../car-nine-view-evaluation');
 const fixture=['# exact original test geometry ☘','v 0 0 0','v 20 0 0','v 20 0 20','v 0 0 20','v 0 -10 0','v 20 -10 0','v 0 -10 20','g Piece001','f 1/1 2/2 3/3 4/4','g Piece002','f 1 2 3','g Piece003','f 5 6 7'].join('\r\n');
 const withFile=(fn)=>{const dir=fs.mkdtempSync(P.join(os.tmpdir(),'streamed-piece-'));try{const file=P.join(dir,'mesh.obj');fs.writeFileSync(file,fixture);fn(file);}finally{fs.rmSync(dir,{recursive:true,force:true});}};
 test('streamed piece identities, triangulation and owner order exactly equal legacy small parser',()=>withFile(file=>{
