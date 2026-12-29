@@ -1,0 +1,24 @@
+name: Actual observed cabin colour and registered native owners
+on:
+  push:
+    branches: [research/actual-window-owners]
+permissions:
+  contents: read
+jobs:
+  diverse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, van, pickup]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          node car-calibrated-holdout-projection.test.cjs
+          node scripts/actual-window-role-study.cjs "${{ matrix.profile }}"
