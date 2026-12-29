@@ -1,0 +1,34 @@
+name: Exact pickup cross-panel native clash evidence
+on:
+  push:
+    branches: [research/pickup-cross-panel-clash-evidence]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Inspect exact archived native source intersections
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/frozen"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18118410701"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e '.id == 18118410701 and .expired == false and .name == "pickup-cross-panel-repair-evidence" and .workflow_run.id == 52456214480 and .workflow_run.head_sha == "ba35899e29504cae09ac231a2eab2aec347a6827" and .digest == "sha256:7ef220bddd3f218b1c0d60164dba0b3d3f7571dbe236c2f5a3fbafff10e9178d"' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/frozen.zip"
+          printf '%s  %s\n' '7ef220bddd3f218b1c0d60164dba0b3d3f7571dbe236c2f5a3fbafff10e9178d' "$RUNNER_TEMP/frozen.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/frozen.zip" -d "$RUNNER_TEMP/frozen"
+          mapfile -t reports < <(find "$RUNNER_TEMP/frozen" -type f -name pickup-cross-panel-report.json)
+          test "${#reports[@]}" = 1
+          node - "${reports[0]}" <<'JS'
+          const A=require('node:assert/strict'),fs=require('node:fs'),r=JSON.parse(fs.readFileSync(process.argv[2]));
+          A.equal(r.stats.visited,42);A.equal(r.stats.nominalAssemblyPassed,42);A.equal(r.stats.clashPassed,0);const pairs=new Map();
+          for(const row of r.rows)for(const c of row.clash.nonMatingPositiveSurfaceIntersections){if(!pairs.has(c.pair))pairs.set(c.pair,{count:0,source:c.sourceParts,spans:[],plans:[]});const p=pairs.get(c.pair);p.count++;const s=c.spansLdu.map(x=>+x.toFixed(4));if(!p.spans.some(v=>JSON.stringify(v)===JSON.stringify(s)))p.spans.push(s);if(p.plans.length<2)p.plans.push({rows:row.rows,joins:row.joins});}
+          console.log('PICKUP_CROSS_PANEL_CLASH_PAIRS '+JSON.stringify([...pairs].map(([pair,v])=>({pair,count:v.count,source:v.source,spans:v.spans,plans:v.plans}))));
+          console.log('PICKUP_CROSS_PANEL_COUNTS '+JSON.stringify(r.rows.map(x=>({panel:x.panel,n:x.clash.nonMatingPositiveSurfaceIntersections.length}))));
+          JS
