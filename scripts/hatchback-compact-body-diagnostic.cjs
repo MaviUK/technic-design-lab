@@ -1,0 +1,11 @@
+/* Exact body mount conflict diagnosis only; no candidate is accepted. */
+'use strict';
+const fs=require('node:fs'),P=require('node:path'),A=require('node:assert/strict'),C=require('../connections'),J=require('../car-compact-rear-jackshaft');
+const dir=process.argv[2],b=JSON.parse(fs.readFileSync(P.join(dir,'model.json'))),prior=b.result,base=b.base;
+A.equal(b.profile,'hatchback');const v=C.validateAssembly(prior.placements),bv=C.validateAssembly(base.placements),n=J.generate(base);A(v.ok&&bv.ok&&n.placements.length>0);
+const before=new Map(prior.placements.map(p=>[p.id,p])),chassis=new Map(base.placements.map(p=>[p.id,p])),add=new Set(n.additions.map(p=>p.id)),unchangedBaseIds=[],changedBaseIds=[],removedBaseIds=[];
+for(const p of base.placements){const old=before.get(p.id);if(!old)removedBaseIds.push(p.id);else if(JSON.stringify(old)===JSON.stringify(p))unchangedBaseIds.push(p.id);else changedBaseIds.push(p.id);}
+const expectedPorts=n.validation.mates.filter(m=>add.has(m.shaft)&&chassis.has(m.host)&&Number.isInteger(m.port)),occupied=expectedPorts.map(m=>({expected:m,existing:v.mates.filter(a=>a.host===m.host&&a.port===m.port&&!add.has(a.shaft)),host:before.get(m.host)??null})).filter(q=>q.existing.length);
+const combined=C.validateAssembly([...prior.placements,...n.additions]),newIssues=combined.issues.filter(i=>i.parts.some(id=>add.has(id))),affected=new Set([...occupied.flatMap(q=>q.existing.map(e=>e.shaft)),...newIssues.flatMap(i=>i.parts).filter(id=>before.has(id))]),affectedRecords=[...affected].sort().map(id=>({id,body:!chassis.has(id),placement:before.get(id),mates:v.mates.filter(m=>m.shaft===id||m.host===id)}));
+const report={schema:'technic-compact-body-mount-diagnostic-v1',profile:b.profile,priorParts:prior.placements.length,baseParts:base.placements.length,additions:n.additions,unchangedBaseIds,changedBaseIds,removedBaseIds,occupied,combinedValid:combined.ok,newIssues,affectedRecords,physicalFitCertified:false,releaseEligible:false};
+fs.writeFileSync(P.join(dir,'hatchback-compact-body-diagnostic.json'),JSON.stringify(report,null,2));console.log('HATCH_COMPACT_MOUNT_DIAGNOSTIC '+JSON.stringify({profile:b.profile,priorParts:report.priorParts,baseParts:report.baseParts,changedBaseIds,removedBaseIds,occupied,combinedValid:combined.ok,newIssues,affectedRecords,physicalFitCertified:false}));
