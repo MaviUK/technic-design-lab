@@ -1,7 +1,7 @@
-name: Exact closed axial endpoints and coupled steering source research
+name: Exact swept-triangle interface support and coupled steering research
 on:
   push:
-    branches: [research/coupled-axial-closed-boundaries]
+    branches: [research/coupled-axial-exact-triangle-interfaces]
 permissions:
   contents: read
 jobs:
@@ -26,6 +26,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-coupled-axial-closed-boundaries-${{ matrix.fixture }}
+          name: original-coupled-axial-exact-triangle-interfaces-${{ matrix.fixture }}
           path: ${{ runner.temp }}/coupled-source
           if-no-files-found: warn

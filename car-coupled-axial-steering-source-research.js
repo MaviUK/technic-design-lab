@@ -50,8 +50,19 @@ function exactDot(a,b){return a.reduce((s,x,i)=>ea(s,em(ex(x),ex(b[i]))),ez);}
 function exactExtrema(x){return x.reduce((r,t)=>[ec(t,r[0])<0?t:r[0],ec(t,r[1])>0?t:r[1]],[x[0],x[0]]);}
 function exactRange(a,b,vertices){return exactExtrema(vertices.map(v=>exactDot(sub(b,a),v)));}
 function exactZ(r,t){const axis=r.matrix.slice(6,9),offset=ex(r.position[2]);if(t.triangle)return exactExtrema(t.triangle.points.map(p=>ea(offset,exactDot(axis,p))));let lo=offset,hi=offset;for(let i=0;i<3;i++){const a=em(ex(axis[i]),ex(t.min[i])),b=em(ex(axis[i]),ex(t.max[i]));lo=ea(lo,ec(a,b)<0?a:b);hi=ea(hi,ec(a,b)>0?a:b);}return [lo,hi];}
+
+function exactV(v){return v.map(ex);}
+const evsub=(a,b)=>a.map((v,i)=>es(v,b[i])),evcross=(a,b)=>[es(em(a[1],b[2]),em(a[2],b[1])),es(em(a[2],b[0]),em(a[0],b[2])),es(em(a[0],b[1]),em(a[1],b[0]))],evdot=(a,b)=>a.reduce((n,x,i)=>ea(n,em(x,b[i])),ez),evzero=a=>a.every(x=>!x.n);
+function exactWorld(r,p){return [0,1,2].map(i=>ea(ex(r.position[i]),evdot(exactV(r.matrix.slice(i*3,i*3+3)),exactV(p))));}
+function exactTriangleSweep(a,b,lo,hi){
+ const edges=t=>[evsub(t[1],t[0]),evsub(t[2],t[1]),evsub(t[0],t[2])],x=edges(a),y=edges(b),nx=evcross(x[0],x[1]),ny=evcross(y[0],y[1]),z=exactV([0,0,1]),swept=y.concat([z]),nSwept=[ny,...y.map(v=>evcross(v,z))],axes=[nx,...nSwept,...x.flatMap(e=>swept.map(f=>evcross(e,f))),...x.map(e=>evcross(nx,e)),...y.map(e=>evcross(ny,e)),...world.map(exactV)];
+ let closed=false,tested=0;
+ for(const n of axes){if(evzero(n))continue;tested++;const j=exactExtrema(a.map(p=>evdot(p,n))),k=exactExtrema(b.map(p=>evdot(p,n))),u=exactExtrema([em(lo,n[2]),em(hi,n[2])]),d1=es(ea(k[0],u[0]),j[1]),d2=es(j[0],ea(k[1],u[1])),d=ec(d1,d2)>=0?d1:d2,s=ec(d,ez);if(s>0)return {ok:true,closed:false,tested};if(s===0)closed=true;}
+ return {ok:closed,closed,tested};
+}
+
 function closedSweep(a,b,ta,tb,bounds,spend){
- const [lo,hi]=bounds;let checks=0,exactPlanes=0,closedPlanes=0,strictPlanes=0;const x=new Map(),y=new Map(),gets=(m,r,t)=>{if(!m.has(t))m.set(t,exactZ(r,t));return m.get(t);};
+ const [lo,hi]=bounds;let checks=0,exactPlanes=0,closedPlanes=0,strictPlanes=0,exactTriangleTests=0;const x=new Map(),y=new Map(),px=new Map(),py=new Map(),points=(m,r,t)=>{if(!m.has(t))m.set(t,t.triangle.points.map(p=>exactWorld(r,p)));return m.get(t);},gets=(m,r,t)=>{if(!m.has(t))m.set(t,exactZ(r,t));return m.get(t);};
  function visit(u,v){
   if(!spend())return {ok:false,reason:'bounded exact closed source node budget'};checks++;
   const sa=gets(x,a,u),sb=gets(y,b,v),d1=es(ea(sb[0],lo),sa[1]),d2=es(sa[0],ea(sb[1],hi)),d=ec(d1,d2)>=0?d1:d2,sign=ec(d,ez);if(sign>=0){exactPlanes++;if(sign===0)closedPlanes++;else strictPlanes++;return {ok:true};}
@@ -64,11 +75,12 @@ function closedSweep(a,b,ta,tb,bounds,spend){
    // never turns a near boundary into an exact equality.
    const approx=t=>Number(t.n)*2**t.e,l=approx(lo)-5e-6,h=approx(hi)+5e-6;
    for(const raw of BVH.triangleAxes(p,q)){const n=unit(raw);if(!n)continue;const m=gap(range(p.map(v=>dot(v,n))),shifted(range(q.map(v=>dot(v,n))),n,l,h));best=Math.max(best,m);if(m>EPS){strictPlanes++;return {ok:true};}}
-   return {ok:false,reason:'no exact closed Z plane or strict swept triangle plane',triangles:[u.triangle.index,v.triangle.index],bestMarginLdu:Number.isFinite(best)?best:null};
+   const sat=exactTriangleSweep(points(px,a,u),points(py,b,v),lo,hi);exactTriangleTests+=sat.tested;if(sat.ok){exactPlanes++;if(sat.closed)closedPlanes++;else strictPlanes++;return {ok:true};}
+   return {ok:false,reason:'no exact closed axis or strict swept triangle plane',triangles:[u.triangle.index,v.triangle.index],bestMarginLdu:Number.isFinite(best)?best:null};
   }
   const split=!!u.children&&(!v.children||u.count>=v.count),c=split?u.children:v.children,l=split?visit(c[0],v):visit(u,c[0]);if(!l.ok)return l;return split?visit(c[1],v):visit(u,c[1]);
  }
- const q=visit(ta,tb);return {...q,nodeChecks:checks,exactPlanes,strictPlanes,closedPlanes};
+ const q=visit(ta,tb);return {...q,nodeChecks:checks,exactPlanes,strictPlanes,closedPlanes,exactTriangleTests};
 }
 
 function frontStatuses(q){const m=new Map();for(const r of q.source.initialPlanes.rows){if(r.status==='strict')m.set(pair(...r.ids),'strict');}
@@ -91,7 +103,7 @@ function review(c,a,frozen,meshes,{nodeLimit=12000000,pairLimit=350000}={}){
   // Rear axial shifts preserve world X and Y; front yaw has a conservative
   // maximum X-displacement, so this plane covers simultaneous motion.
   if(coupled){const d=gap(BVH.boxSupport(x,tree(x),world[0]),BVH.boxSupport(y,tree(y),world[0]))-maxXTravel(x)-maxXTravel(y);if(d>EPS){add(x,y,'strictCoupled',{method:'whole simultaneous longitudinal separating plane',marginLdu:d});continue;}}
-  else{let per=0;const result=pairSweep(x,y,tree(x),tree(y),interval[0],interval[1],()=>{if(per>=pairLimit||nodeChecks>=nodeLimit)return false;per++;nodeChecks++;return true;});if(result.ok){add(x,y,'strictAxialOnly',{method:'complete swept native triangle tree Cartesian product',relativeShiftLdu:interval,minMarginLdu:result.margin,nodeChecks:result.nodeChecks});continue;}if(axial.exactReplay){let extra=0;const q=closedSweep(x,y,tree(x),tree(y),exactRange(cx,cy,axial.vertices),()=>{if(extra>=pairLimit||nodeChecks>=nodeLimit)return false;extra++;nodeChecks++;return true;});if(q.ok){add(x,y,q.closedPlanes>0?'closedAxialOnly':'strictAxialOnly',{method:'complete exact closed axial or strict separating source tree',relativeShiftLdu:interval,closedPlanes:q.closedPlanes,exactPlanes:q.exactPlanes,strictPlanes:q.strictPlanes,nodeChecks:q.nodeChecks});continue;}}}
+  else{let per=0;const result=pairSweep(x,y,tree(x),tree(y),interval[0],interval[1],()=>{if(per>=pairLimit||nodeChecks>=nodeLimit)return false;per++;nodeChecks++;return true;});if(result.ok){add(x,y,'strictAxialOnly',{method:'complete swept native triangle tree Cartesian product',relativeShiftLdu:interval,minMarginLdu:result.margin,nodeChecks:result.nodeChecks});continue;}if(axial.exactReplay){let extra=0;const q=closedSweep(x,y,tree(x),tree(y),exactRange(cx,cy,axial.vertices),()=>{if(extra>=pairLimit||nodeChecks>=nodeLimit)return false;extra++;nodeChecks++;return true;});if(q.ok){add(x,y,q.closedPlanes>0?'closedAxialOnly':'strictAxialOnly',{method:'complete exact closed support or strict separating source tree',relativeShiftLdu:interval,closedPlanes:q.closedPlanes,exactPlanes:q.exactPlanes,strictPlanes:q.strictPlanes,exactTriangleTests:q.exactTriangleTests,nodeChecks:q.nodeChecks});continue;}}}
   // Exact stored Y supporting half-spaces are invariant under BOTH
   // transformations. Zero width is classified separately, not clearance.
   const b=Boundary.pairBoundary(support(x),support(y));if(b.status==='strict-invariant-plane'){add(x,y,coupled?'strictCoupled':'strictAxialOnly',{method:'exact invariant vertical source plane',gap:Boundary.describe(b.gap)});continue;}if(b.status==='exact-shared-invariant-plane'){add(x,y,coupled?'sharedCoupled':'sharedAxialOnly',{method:'exact shared invariant Y plane',gap:Boundary.describe(b.gap)});continue;}
