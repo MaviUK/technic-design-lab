@@ -2,8 +2,7 @@
  * separating projection of the convex hull of every checked native vertex
  * is a closed-solid conservative envelope separation, not physical fit.
  * This refines only independently proven non-mating pair constraints. */
-'use strict';
-const C=require('./connections'), B=require('./cad-bridge'), H=require('./car-access-sha256');
+(function(root,f){const local=typeof module==='object'&&module.exports,api=f(local?require('./connections'):root.TechnicConnections,local?require('./cad-bridge'):root.TechnicCadBridge,local?require('./car-access-sha256'):root.TechnicAccessSHA256);if(local)module.exports=api;else root.TechnicSteeringSourceHullMotion=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,B,H){'use strict';
 const EPS=0.0002, RAD=Math.PI/180;
 const pair=(a,b)=>[a,b].sort().join('/');
 const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
@@ -93,4 +92,5 @@ function create(placements,k,meshes){
  function prove(ids,limit){if(!Array.isArray(ids)||ids.length!==2||mates.has(pair(...ids)))return {eligible:false,reason:'Relative exact mating pairs are not exempted as whole-part hulls.'};const a=get(ids[0]),b=get(ids[1]),whole=proveShapes(a,b,k,limit);if(whole.eligible)return {...whole,placementHash};const sliced=proveSlabs(a,b,k,limit);return {...sliced,initialWholeHull:whole,placementHash};}
  return {prove,placementHash};
 }
-module.exports={hull,shape,projectionGap,proveShapes,slabShape,proveSlabs,create};
+return Object.freeze({hull,shape,projectionGap,proveShapes,slabShape,proveSlabs,create});
+});

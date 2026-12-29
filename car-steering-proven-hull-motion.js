@@ -2,9 +2,9 @@
  * Between sampled angles, bound every point's displacement by radius*angle.
  * Not a CAD running-clearance, strength, interference-tolerance or fit claim. */
 (function(root,factory){
- const local=typeof module==='object'&&module.exports,api=factory(local?require('./connections'):root.TechnicConnections);
+ const local=typeof module==='object'&&module.exports,api=factory(local?require('./connections'):root.TechnicConnections,local?require('./car-steering-source-hull-motion'):root.TechnicSteeringSourceHullMotion);
  if(local)module.exports=api;else root.TechnicSteeringProvenHullNominalMotion=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(C){
+})(typeof globalThis!=='undefined'?globalThis:this,function(C,SourceHull){
  'use strict';
  const E=1e-7,rad=Math.PI/180,round=n=>Math.round(n*1000)/1000||0,
    rot=(v,a)=>[Math.cos(a)*v[0]+Math.sin(a)*v[1],-Math.sin(a)*v[0]+Math.cos(a)*v[1]],
@@ -89,7 +89,7 @@
  /* Exclusions cannot be supplied externally: each nonmating pair is
   independently re-derived from the exact checked source hull. */
  function sweep(placements,k,meshes,limit=8,zones=[]){
-   const hull=require('./car-steering-source-hull-motion').create(placements,k,meshes),proofs=[],withheld=[];
+   const hull=SourceHull.create(placements,k,meshes),proofs=[],withheld=[];
    let m=sweepNominal(placements,k,zones,limit,proofs),original=m;
    for(let i=0;i<8&&Math.min(-m.minDegrees,m.maxDegrees)<limit;i++){
      if(!m.neutral)break;
