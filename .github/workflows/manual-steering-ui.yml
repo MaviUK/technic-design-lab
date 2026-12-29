@@ -67,6 +67,7 @@ jobs:
       - name: Build complete application and exercise actual manual steering and inspection UI
         id: steering
         run: |
+          node car-registered-front-steering.test.cjs
           node scripts/source-steering-hull.test.cjs
           node scripts/build.cjs
           node --check dist/car-photo-ui.js
