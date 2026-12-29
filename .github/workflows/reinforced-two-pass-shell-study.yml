@@ -120,10 +120,10 @@ jobs:
         run: |
           for profile in roadster crossover estate; do
             if test -f "$RUNNER_TEMP/reinforced-two-pass-shell-study/$profile/large-study.json"; then
-              node scripts/actual-four-input-support-cad.cjs "$RUNNER_TEMP/reinforced-two-pass-shell-study/$profile" "$RUNNER_TEMP/reinforced-two-pass-shell-study-cad/$profile/final"
+              node scripts/actual-four-input-refinement-cad.cjs "$RUNNER_TEMP/reinforced-two-pass-shell-study/$profile" "$RUNNER_TEMP/reinforced-two-pass-shell-study-cad/$profile/final"
               for stage in 1 2; do
                 if test -f "$RUNNER_TEMP/reinforced-two-pass-shell-study/$profile/stage-$stage/large-study.json"; then
-                  node scripts/actual-four-input-support-cad.cjs "$RUNNER_TEMP/reinforced-two-pass-shell-study/$profile/stage-$stage" "$RUNNER_TEMP/reinforced-two-pass-shell-study-cad/$profile/stage-$stage"
+                  node scripts/actual-four-input-refinement-cad.cjs "$RUNNER_TEMP/reinforced-two-pass-shell-study/$profile/stage-$stage" "$RUNNER_TEMP/reinforced-two-pass-shell-study-cad/$profile/stage-$stage"
                 fi
               done
             fi
