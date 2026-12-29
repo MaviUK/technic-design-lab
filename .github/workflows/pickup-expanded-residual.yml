@@ -1,0 +1,46 @@
+name: Expanded exact residual construction search on frozen original pickup
+on:
+  push:
+    branches: [research/pickup-expanded-residual]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pickup-residual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node cad-rigid-access-expanded-research.test.cjs
+      - name: Reuse the exact previous pickup photograph-to-body artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/frozen" "$RUNNER_TEMP/pickup"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18110410001"
+          curl --fail --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e '.id == 18110410001 and .expired == false and .name == "pickup-continuation-source-holdout" and .workflow_run.id == 52436913222 and .workflow_run.head_sha == "fbcd1000c509979349e737b77d9ee1c35e7ed0a2" and .digest == "sha256:dcca247ec18c2e13a6140a9fe769e9a9ca589cd062ec834178248b349e2e2dd2"' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/frozen.zip"
+          printf '%s  %s\n' 'dcca247ec18c2e13a6140a9fe769e9a9ca589cd062ec834178248b349e2e2dd2' "$RUNNER_TEMP/frozen.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/frozen.zip" -d "$RUNNER_TEMP/frozen"
+          mapfile -t models < <(find "$RUNNER_TEMP/frozen" -type f -name model.json)
+          test "${#models[@]}" = 1
+          cp "${models[0]}" "$RUNNER_TEMP/pickup/model.json"
+      - name: Reproduce ordinary residual and search wider without changing any path or part
+        run: node scripts/pickup-expanded-residual-study.cjs "$RUNNER_TEMP/pickup"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pickup-expanded-residual-evidence
+          path: |
+            ${{ runner.temp }}/pickup/pickup-front-residual-topology.json
+            ${{ runner.temp }}/pickup/pickup-expanded-residual-report.json
+            ${{ runner.temp }}/pickup/pickup-expanded-provisional-chapters.ldr
+          if-no-files-found: warn
