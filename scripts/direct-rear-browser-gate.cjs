@@ -6,7 +6,7 @@ async function browserWorker(job){
  const root=P.resolve(__dirname,'..'),fetchLog=[],messages=[],ctx=vm.createContext({console,crypto:require('node:crypto').webcrypto,Response,DecompressionStream,TextDecoder,TextEncoder,URL,btoa,atob,structuredClone,setTimeout,clearTimeout,fetch:async name=>{A.match(name,/^cad-native-bundles\/(?:manifest\.json|source-[0-9]{2}\.json\.gz)$/);fetchLog.push(name);return new Response(fs.readFileSync(P.resolve(root,name)));}});
  ctx.self=ctx;ctx.postMessage=value=>messages.push(JSON.parse(JSON.stringify(value)));ctx.importScripts=(...files)=>{for(const file of files){A.match(file,/^[a-z0-9.-]+\.js$/);vm.runInContext(fs.readFileSync(P.join(root,file),'utf8'),ctx,{filename:file});}};
  vm.runInContext(fs.readFileSync(P.join(root,'car-direct-rear-axle-worker.js'),'utf8'),ctx,{filename:'car-direct-rear-axle-worker.js'});ctx.jobJson=JSON.stringify(job);await vm.runInContext('self.onmessage({data:JSON.parse(jobJson)})',ctx);
- const final=messages.at(-1);A.equal(final.type,'result',JSON.stringify(final));A.equal(fetchLog.length,15);A(fetchLog.every(n=>n.startsWith('cad-native-bundles/')));return final.result;
+ const final=messages.at(-1);A.equal(final.type,'result',JSON.stringify(final));A.deepEqual(fetchLog,['cad-native-bundles/manifest.json',...require('../cad-native-bundles/manifest.json').chunks.map(c=>'cad-native-bundles/'+c.file)]);A(fetchLog.every(n=>n.startsWith('cad-native-bundles/')));return final.result;
 }
 (async()=>{
 const mesh=await Assets.load(async name=>new Response(fs.readFileSync(P.resolve(__dirname,'../cad-native-bundles',name.split('/').at(-1))))),requested=process.argv.slice(2),classes=requested.length?requested:['hatchback','van','pickup'];

@@ -1,0 +1,28 @@
+/* Repeat the accepted source-only 770 -> 806 exact geometry using the
+ * real isolated browser worker and combined axle + broad plate source assets.
+ * The independent frozen reference and previous candidate are only compared
+ * after the worker has returned. They are never provided to the worker. */
+'use strict';
+const A=require('node:assert/strict'),fs=require('node:fs'),P=require('node:path'),vm=require('node:vm'),B=require('../cad-bridge'),C=require('../connections'),N=require('../car-nine-view-evaluation'),H=require('../car-access-sha256');
+const Evidence=require('../car-broad-shell-evidence');
+const root=P.resolve(__dirname,'..');
+async function worker(job){
+ const messages=[],fetched=[],ctx=vm.createContext({console,crypto:require('node:crypto').webcrypto,Response,DecompressionStream,TextDecoder,TextEncoder,URL,btoa,atob,structuredClone,setTimeout,clearTimeout,fetch:async name=>{A.match(name,/^cad-native-bundles\/(?:manifest\.json|source-[0-9]{2}\.json\.gz)$/);fetched.push(name);return new Response(fs.readFileSync(P.resolve(root,name)));}});
+ ctx.self=ctx;ctx.postMessage=value=>{messages.push(JSON.parse(JSON.stringify(value)));if(value.type==='progress')console.log(value.message);};ctx.importScripts=(...files)=>{for(const name of files){A.match(name,/^[a-z0-9.-]+\.js$/);vm.runInContext(fs.readFileSync(P.join(root,name),'utf8'),ctx,{filename:name});}};
+ vm.runInContext(fs.readFileSync(P.join(root,'car-broad-shell-worker.js'),'utf8'),ctx,{filename:'car-broad-shell-worker.js'});ctx.jobJson=JSON.stringify(job);await vm.runInContext('self.onmessage({data:JSON.parse(jobJson)})',ctx);
+ const manifest=require('../cad-native-bundles/manifest.json');A.equal(manifest.models,92);A.deepEqual(fetched,['cad-native-bundles/manifest.json',...manifest.chunks.map(c=>'cad-native-bundles/'+c.file)]);return messages.at(-1);
+}
+(async()=>{
+ const [dir,approvedFile,out]=process.argv.slice(2),read=n=>JSON.parse(fs.readFileSync(P.join(dir,n+'.json'))),seed=read('calibrated-mirrored-window-study'),oldJob=read('refinement-job'),approved=JSON.parse(fs.readFileSync(approvedFile)),parent=seed.candidate,job={parent,incumbent:parent,target:oldJob.target,source:oldJob.source,strategy:'two-rail'};
+ A.equal(parent.placements.length,770);A.equal(approved.incumbent.placements.length,770);A.deepEqual(parent.placements,approved.incumbent.placements);A.equal(approved.candidate.placements.length,806);A.equal(approved.access.report.stats.residualParts,0);A.equal(approved.access.report.chapters.length,34);
+ const parentIdentity=JSON.stringify(parent),result=await worker(job);A.equal(result.type,'result',JSON.stringify(result));const r=result.result;A.equal(r.schema,'technic-selected-broad-shell-v1');A(r.candidate,JSON.stringify(r.summary));A.equal(r.physicalFitCertified,false);A.equal(r.independentCADAccepted,false);A.equal(JSON.stringify(parent),parentIdentity);
+ A(Evidence.verify(job,r));
+ const forged=structuredClone(r);forged.summary.source.foreground.views[0].after-=1;A.throws(()=>Evidence.verify(job,forged));const moved=structuredClone(r);moved.candidate.placements[0].position[0]++;A.throws(()=>Evidence.verify(job,moved));const roots=structuredClone(r);roots.candidate.exteriorSkin.groups.at(-1).roots[0].stud='forged';A.throws(()=>Evidence.verify(job,roots));
+ A.deepEqual(r.candidate.placements,approved.candidate.placements,'Browser worker changed previously independently accepted geometry');A.deepEqual(r.candidate.placements.slice(0,770),parent.placements);A.deepEqual(r.candidate.mount,parent.mount);A.deepEqual(r.candidate.featureCues,parent.featureCues);A(C.validateAssembly(r.candidate.placements).ok&&B.audit(r.candidate.placements).complete&&B.verifyRoundTrip(r.candidate.placements).unchanged);
+ A(r.summary.source.eligible&&r.summary.source.foreground.eligible&&r.summary.source.foreground.guardedViews===4&&r.summary.source.foreground.views.every(v=>v.nonRegression===true));A(r.summary.gap.eligible&&r.summary.gap.deepRecovered===425);A(r.summary.depth.eligible&&r.summary.glass.eligible&&r.summary.role.eligible);A.equal(r.summary.accepted.length,2);A(r.summary.accepted.every(x=>x.part==='3036'&&x.route==='two-rail'&&x.added===18&&x.sourceClash.eligible));
+ A.equal(r.access.report.stats.residualParts,0);A.equal(r.access.report.chapters.length,34);A.equal(r.access.report.stats.removedParts,806);A.deepEqual(B.parseLdr(r.access.chaptersLdr).inventory,r.access.report.nativeInventory);A.deepEqual(r.access.placements,r.candidate.placements);A.equal(r.access.placementHash,H.hash(JSON.stringify(r.candidate.placements)));A.equal(r.instructionEvidence.placementHash,r.access.placementHash);A.equal(r.instructionEvidence.reference.views.length,9);A.equal(r.instructionEvidence.visuals.source.length,9);
+ const lacking=structuredClone(job);delete lacking.source.side.profile.foregroundRuns;const withheld=await worker(lacking);A.equal(withheld.type,'result');A.equal(withheld.result.candidate,null);A.equal(withheld.result.access,null);A.match(withheld.result.summary.reason,/Four actual/);A(Evidence.withheld(lacking,withheld.result));
+ const bad=structuredClone(job);bad.source.side.profile.foregroundRuns.count++;const tampered=await worker(bad);A.equal(tampered.type,'error');A.match(tampered.message,/foreground/i);
+ fs.mkdirSync(out,{recursive:true});fs.writeFileSync(P.join(out,'worker-result.json'),JSON.stringify(r));fs.writeFileSync(P.join(out,'worker-steps.ldr'),r.access.chaptersLdr);
+ console.log('BROAD_SHELL_BROWSER_GATE '+JSON.stringify({starting:770,final:806,deepRecovered:425,chapters:34,exactApprovedGeometry:true,checkedFourActualForeground:true,missingAndTamperedWithheld:true,physicalFitCertified:false,independentCADAccepted:false}));
+})().catch(e=>{console.error(e);process.exitCode=1});
