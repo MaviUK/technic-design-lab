@@ -1,0 +1,41 @@
+name: Novel original crossover and roadster four-photo native benchmark
+on:
+  push:
+    branches: [research/novel-original-vehicle-classes]
+permissions:
+  contents: read
+jobs:
+  exact-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [crossover, roadster]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Preserve the prior five original reference classes byte-for-byte
+        run: |
+          git show HEAD^:scripts/original-mesh-vehicle-fixtures.js > "$RUNNER_TEMP/prior-fixture.cjs"
+          node scripts/novel-original-fixtures.test.cjs "$RUNNER_TEMP/prior-fixture.cjs"
+      - name: Four actual full-colour source rasters and native baseline
+        env:
+          FOREGROUND_WORKER_JOB: ${{ runner.temp }}/foreground-job.json
+        run: node scripts/actual-foreground-release-gate.cjs "${{ matrix.profile }}"
+      - name: Execute exact recovery and refinement, retaining safe fallback
+        run: node scripts/actual-foreground-initial-worker.cjs "$RUNNER_TEMP/foreground-job.json" "$RUNNER_TEMP/foreground-result.json" "${{ matrix.profile }}" "$RUNNER_TEMP/foreground-trace.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: novel-original-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/foreground-job.json
+            ${{ runner.temp }}/foreground-result.json
+            ${{ runner.temp }}/foreground-trace.json
+          if-no-files-found: warn
