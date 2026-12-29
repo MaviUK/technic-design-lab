@@ -76,10 +76,10 @@ function independent(name,base,candidate,mesh){
    const key=route==='broad-shell'?(current.researchCrossSpanDeck?'post-deck-broad':'broad'):route;A(!seen.has(key),'Unexpected duplicate route '+key);seen.add(key);
    const r=o.message.result;A.equal(r.physicalFitCertified,false);A.equal(r.independentCADAccepted,false);
    if(route==='direct-rear-axle'){
-     const e=require('../car-direct-rear-axle-evidence');A(retained&&seen.has('construction-recovery'),'Axle must be checked only after a retained exact construction');A.equal(id,Math.max(...results.keys()),'Mechanical replacement is terminal');
+     const e=require('../car-rear-coupling-evidence');A(retained&&seen.has('construction-recovery'),'Axle must be checked only after a retained exact construction');A.equal(id,Math.max(...results.keys()),'Mechanical replacement is terminal');
      if(!r.candidate){A(e.withheld(current,r));rows.push({route:key,starting:current.placements.length,accepted:false,reason:r.summary.reason});continue;}
      A(e.verify(current,r));const q=r.candidate,old=current,removed=r.summary.removedShaftIds,baseRoots=frozen.base.placements.filter(p=>!removed.includes(p.id)).map(p=>p.id);
-     A.equal(q.placements.length,old.placements.length-1);A(same(q.placements.slice(0,-1),old.placements.filter(p=>!removed.includes(p.id))));
+     const additions=r.summary.segmented?q.mechanicalResearch.shafts.length+q.mechanicalResearch.joiners.length:1;A.equal(q.placements.length,old.placements.length-2+additions);A(same(q.placements.slice(0,-additions),old.placements.filter(p=>!removed.includes(p.id))));
      const ba=Support.graph(old.placements,baseRoots),bb=Support.graph(q.placements,baseRoots,ba.targets),risk=Support.compare(ba,bb);A(risk.nonRegression);
      const comp=exact.compare(old,q);A(comp.eligible&&comp.foreground.eligible&&comp.guardedViews===4&&comp.foreground.guardedViews===4);
      preMechanical=old;rearRemoved=removed;rows.push({route:key,starting:old.placements.length,ending:q.placements.length,accepted:true,mechanical:true,source:comp.foreground.views,chapters:r.access.report.chapters.length,rotor:r.summary.rotor});current=q;retained=r;models.push({route:key,candidate:q});continue;

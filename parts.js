@@ -201,7 +201,8 @@
     for(const row of skinRows)Object.freeze(row);Object.freeze(skinRows);
     return {id,name,kind:'curved-panel',cadSkin:'v316-research',cadCompactPanel:true,...(mate?{cadHandedMate:mate}:{}),skinRows,ports,bodyBoxes:reserveOutsidePorts(ports,boxes),geometryStatus:'nominal',source:'https://library.ldraw.org/parts/list?tableSearch='+id+'.dat',referenceRelease:'2026-11'};
   });
-  const catalog=[...compactPanels,...handedSkins,...shapedSkins,...paletteArms,bentLiftarm('32271',6,2),bentLiftarm('6629',5,3),...gears,...beams,...studded,...bodywork,...panels,
+  // LDraw 59443, Philippe Hurbain (CC BY 4.0): two separate blind keyed seats; no through bore.
+  const catalog=[{"id":"59443","kind":"connector","name":"Inline 2L keyed joiner (two distinct seats, nominal)","ports":[{"center":[0,0,-0.5],"axis":[0,0,1],"type":"cross","depth":1},{"center":[0,0,0.5],"axis":[0,0,1],"type":"cross","depth":1}],"geometryStatus":"nominal","source":"https://library.ldraw.org/parts/list?tableSearch=59443.dat","referenceRelease":"2026-11","cadInlineJoinerResearch":true,"sourceCentralKeyStop":true},...compactPanels,...handedSkins,...shapedSkins,...paletteArms,bentLiftarm('32271',6,2),bentLiftarm('6629',5,3),...gears,...beams,...studded,...bodywork,...panels,
     {id:'60483',kind:'beam',name:'2-hole liftarm (round + cross)',holes:2,portTypes:['round','cross'],geometryStatus:'nominal',source:source.mixed},
     // LDraw 6536 (James Jessiman, CC BY 4.0): perpendicular bores, centres 20 LDU apart.
     // Original conservative one-stud cells, not the source mesh or measured mould.
