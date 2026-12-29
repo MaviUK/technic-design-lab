@@ -1,0 +1,72 @@
+name: Exact original finished vehicle body gear corridor packaging
+on:
+  push:
+    branches: [research/offset-rear-body-packaging]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: van
+            artifact: '18114647339'
+            name: 'original-broad-shell-van'
+            digest: '458b815cd5fff085ad3a951142e4e26a610709c82d1e8f9a26070299e18da51c'
+            run: '52444804558'
+            head: 'f85439b3e8ba88cee239f8e56500638ba5baa26d'
+          - profile: hatchback
+            artifact: '18113838888'
+            name: 'original-broad-shell-hatchback'
+            digest: '802fff48839a19c7fe2689c6706ea3aa84611fcf285078554114e2e17d1f7701'
+            run: '52444804558'
+            head: 'f85439b3e8ba88cee239f8e56500638ba5baa26d'
+          - profile: coupe
+            artifact: '18115201414'
+            name: 'original-refined-coupe'
+            digest: 'ed02881bb68606eea92fa56dfa6ef482954aab638c4e740f22c1cf7c78e62c6c'
+            run: '52443379950'
+            head: '471899d56481d1c85222540c57e0588fb2149379'
+          - profile: estate
+            artifact: '18114441538'
+            name: 'original-refined-estate'
+            digest: '77a45c381d08a4e4b3366a7f686267c941d5476db39226c0917082689323ceec'
+            run: '52443379950'
+            head: '471899d56481d1c85222540c57e0588fb2149379'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify exact prior accepted original photo design artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          ARTIFACT_NAME: ${{ matrix.name }}
+          DIGEST: ${{ matrix.digest }}
+          RUN_ID: ${{ matrix.run }}
+          HEAD: ${{ matrix.head }}
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT"
+          curl --fail --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e --argjson id "$ARTIFACT" --arg name "$ARTIFACT_NAME" --arg digest "sha256:$DIGEST" --argjson run "$RUN_ID" --arg head "$HEAD" '.id==$id and .name==$name and .expired==false and .digest==$digest and .workflow_run.id==$run and .workflow_run.head_sha==$head' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/body.zip"
+          printf '%s  %s\n' "$DIGEST" "$RUNNER_TEMP/body.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/body.zip" -d "$RUNNER_TEMP/body"
+          test -f "$RUNNER_TEMP/body/original-portfolio/worker-result.json"
+      - name: Diagnose original body fit without changing any accepted placement
+        run: node scripts/offset-rear-body-packaging.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/body/original-portfolio" "$RUNNER_TEMP/packaging"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rear-body-packaging-${{ matrix.profile }}
+          path: ${{ runner.temp }}/packaging
+          if-no-files-found: warn
