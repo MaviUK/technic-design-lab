@@ -21,8 +21,21 @@ function segmentedTie(outer,px,ty,lever,spliceSide,add,mate){
  }
  return {left:{host:first,port:0},right:{host:last,port:4}};
 }
+// Research only: a continuous central stock beam in an adjacent layer,
+// with two exact friction seats into each same-layer tie end. The offset
+// avoids covering the original photo's visible grille while retaining rigid
+// parallel-crank closure. No loaded movement or strength claim.
+function offsetCentreTie(outer,px,ty,lever,course,add,mate){
+ if(![8,9,10].includes(outer)||![-1,1].includes(course))return null;
+ const half=Math.min(7,outer-2),span=2*half+1,stock=beam[span];if(!stock||outer-half>3)return null;
+ const x=px+lever,l=-outer,r=outer,first=add('tie',part('front-tie-left','32316',[x,ty,l],[0,1,0],[0,0,1])),middle=add('tie',part('front-tie-centre',stock,[x,ty+course,-half],[0,1,0],[0,0,1])),last=add('tie',part('front-tie-right','32316',[x,ty,r-4],[0,1,0],[0,0,1]));
+ for(const [side,host,start,zs] of [['left',first,l,[-half,-half+1]],['right',last,r-4,[half-1,half]]])for(const [i,z] of zs.entries()){
+  const pin=add('tie',part('front-tie-offset-'+side+'-'+i,'2780',[x,ty+course*.5,z]));mate(pin,host,z-start,'pin-joint',true);mate(pin,middle,z+half,'pin-joint',true);
+ }
+ return {left:{host:first,port:0},right:{host:last,port:4}};
+}
 function construct(fx,y,centre,w,a,b,armY,lever,tieSide,support=null){const outer=b.center[2],px=b.center[0],bearingY=b.center[1],ty=armY+tieSide,tiePart=beam[2*outer+1],dir=fx-px,lo=Math.min(y,bearingY,armY,...(support?.secondBearingY===undefined?[]:[support.secondBearingY])),hi=Math.max(y,bearingY,armY,...(support?.secondBearingY===undefined?[]:[support.secondBearingY]));if((!tiePart&&!support?.extended)||new Set([y,bearingY,armY,...(support?.secondBearingY===undefined?[]:[support.secondBearingY])]).size!==(support?.extended?4:3)||hi-lo>3||Math.abs(dir)!==1)return null;const king=bestShaft((lo-1.025)*20,(hi+1.025)*20);if(!king)return null;const groups={},pivots={},expected=[],joints=[],extra=[],wheels=[],keyMargins=[],add=(g,p)=>{groups[p.id]=g;extra.push(p);return p.id;},mate=(shaft,host,port,type,friction,joint=false)=>{const m={shaft,host,port,type,...(friction===undefined?{}:{friction})};expected.push(m);if(joint)joints.push(m);};
- const standard=tiePart?add('tie',part('front-tie',tiePart,[px+lever,ty,-outer],[0,1,0],[0,0,1])):null,ties=standard?{left:{host:standard,port:0},right:{host:standard,port:2*outer}}:segmentedTie(outer,px,ty,lever,support?.spliceSide,add,mate);if(!ties)return null;for(const [sign,h] of [[-1,a],[1,b]]){const g=sign<0?'left':'right',z=sign*outer,prefix='front-'+g+'-',pivot=[px,y,z];pivots[g]=pivot;
+ const standard=tiePart?add('tie',part('front-tie',tiePart,[px+lever,ty,-outer],[0,1,0],[0,0,1])):null,ties=standard?{left:{host:standard,port:0},right:{host:standard,port:2*outer}}:(support?.tieCourse?offsetCentreTie(outer,px,ty,lever,support.tieCourse,add,mate):segmentedTie(outer,px,ty,lever,support?.spliceSide,add,mate));if(!ties)return null;for(const [sign,h] of [[-1,a],[1,b]]){const g=sign<0?'left':'right',z=sign*outer,prefix='front-'+g+'-',pivot=[px,y,z];pivots[g]=pivot;
  const carrier=add(g,part(prefix+'carrier','6536',pivot,[0,0,1],[dir,0,0])),arm=add(g,part(prefix+'arm','60483',[px+lever,armY,z],[0,1,0],[-lever,0,0])),shaft=add(g,part(prefix+'kingpin',king.part,[px,king.centerLdu/20,z])),low=add(g,part(prefix+'low-stop','4265c',[px,lo-.775,z],[0,1,0])),high=add(g,part(prefix+'high-stop','4265c',[px,hi+.775,z],[0,1,0])),pin=add('tie',part(prefix+'tie-pin','3673',[px+lever,armY+tieSide*.5,z]));
  mate(shaft,h.host,h.port,'free-rotation',undefined,true);if(support?.extended){const h2=sign<0?support.a2:support.b2;if(!h2)return null;mate(shaft,h2.host,h2.port,'free-rotation',undefined,true);}mate(shaft,carrier,0,'keyed');mate(shaft,arm,1,'keyed');mate(shaft,low,0,'keyed');mate(shaft,high,0,'keyed');mate(pin,arm,0,'pin-joint',false,true);mate(pin,ties[g].host,ties[g].port,'pin-joint',false);
  const stack=exactWheelStack(prefix,sign,fx,y,outer,centre,w,!!support?.extended);if(!stack)return null;for(const p of stack.parts)add(g,p);mate(stack.axle,carrier,1,'free-rotation');for(const host of [stack.rim,...stack.stops])mate(stack.axle,host,0,'keyed');wheels.push(stack);keyMargins.push(king.minimumKeyMarginLdu,stack.shaft.minimumKeyMarginLdu);}

@@ -55,7 +55,16 @@ function replace(retained,front,meshes){
        for(let k=0;k<=3;k++)additions.push(pin(r+'left-pin-'+k,[leftX,y+.5,inner+k*sign]));
        additions.push(raw(r+'side-seat','43857',[fx+3*dx,y,inner+sign],[0,0,sign],[dx,0,0]),raw(r+'side-turn','6536',[rightX,y,inner+sign],[0,0,sign],[dx,0,0]),raw(r+'side-pin','2780',[fx+2.5*dx,y,inner+2*sign],[0,1,0],[dx,0,0]),raw(r+'side-key','32062',[rightX,y+.5,inner+sign],[1,0,0],[0,1,0]));
        const solids=additions.filter(p=>!C.place(p).rod).map(C.place);
-       if(!solids.some((q,i)=>[...fixed,...solids.slice(0,i)].some(a=>q.cells.some(c=>a.cells.some(b=>C.cellOverlap(c,b))))))rows.push({settings:['side-seat-relay',dx],additions});
+       if(!solids.some((q,i)=>[...fixed,...solids.slice(0,i)].some(a=>q.cells.some(c=>a.cells.some(b=>C.cellOverlap(c,b)))))){
+         // Restore a braced end course where the native frame's former
+         // front edge was omitted. It is a genuine two-root offset bridge,
+         // not silhouette-only filler. Two pins link the overlapping 3L
+         // courses, and separate pins seat in the inner rail and original
+         // bonnet body root. Keep the steering axle's central gap empty.
+         const ex=fx-3*dx,rootZ=outer-sign,free=stationary.flatMap(p=>C.place(p).ports).filter(q=>q.type==='round'&&q.depth===1&&Math.abs(q.axis[1])===1&&eq(q.center,[ex,y+1,rootZ])&&!old.mates.some(m=>m.host===q.owner&&m.port===q.index));
+         if(free.length===1){const plus=additions.concat([b('end-upper-bridge','32523',ex,y+1,inner),b('end-lower-bridge','32523',ex,y,inner+sign),pin(r+'end-brace-inner-pin',[ex,y+.5,inner]),pin(r+'end-brace-overlap-a',[ex,y+.5,inner+sign]),pin(r+'end-brace-overlap-b',[ex,y+.5,inner+2*sign]),pin(r+'end-brace-root-pin',[ex,y+.5,rootZ])]),ps=plus.filter(p=>!C.place(p).rod).map(C.place);if(!ps.some((q,i)=>[...fixed,...ps.slice(0,i)].some(a=>q.cells.some(c=>a.cells.some(b=>C.cellOverlap(c,b))))))rows.push({settings:['side-seat-relay-end-brace',dx],additions:plus});}
+         rows.push({settings:['side-seat-relay',dx],additions});
+       }
      }
    }
    templates.push(rows);diag.frames.at(-1).variants=rows.length;
