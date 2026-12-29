@@ -1,0 +1,8 @@
+'use strict';
+const fs=require('node:fs'),crypto=require('node:crypto'),A=require('node:assert/strict'),L=require('../ldraw-preview'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const bundle=JSON.parse(fs.readFileSync(process.argv[2])),m=L.parse(bundle),raw=bundle.files[bundle.root];
+A.equal(bundle.root,'parts/10928.dat');A(/8\s*(?:Tooth|Teeth)/i.test(raw.split(/\r?\n/)[0]));A(m.center.every(Number.isFinite)&&m.size.every(n=>Number.isFinite(n)&&n>0));
+const dimensions=m.size.slice().sort((a,b)=>a-b),axis=m.size.indexOf(dimensions[0]),radius=Math.max(...Array.from({length:m.faces.length/12},(_,i)=>[0,3,6].map(j=>Math.hypot(m.faces[i*12+j+(axis+1)%3]-m.center[(axis+1)%3],m.faces[i*12+j+(axis+2)%3]-m.center[(axis+2)%3]))).flat());
+A(dimensions[0]<=20&&dimensions[1]>=20&&Math.abs(dimensions[1]-dimensions[2])<.01&&radius<13.5);
+const result={schema:'technic-official-8t-gear-source-evidence-v1',archiveSha256:JSON.parse(fs.readFileSync('scripts/ldraw-matched.json')).archive_sha256,modelId:'10928',rootTitle:raw.split(/\r?\n/)[0],rootSha256:sha(raw),bundleSha256:sha(JSON.stringify([bundle.root,Object.entries(bundle.files).sort(([a],[b])=>a.localeCompare(b))])),boundsLdu:{center:m.center,size:m.size},axis,triangles:m.faces.length/12,maximumRadialLdu:radius,facesSha256:sha(JSON.stringify(Array.from(m.faces))),dependencies:Object.keys(bundle.files).sort(),physicalFitCertified:false,releaseEligible:false};
+fs.writeFileSync(process.argv[3],JSON.stringify(result,null,2));console.log('EXACT_SMALL_GEAR_SOURCE '+JSON.stringify(result));console.log('CHECKED_SMALL_GEAR_BUNDLE_BASE64 '+Buffer.from(JSON.stringify(bundle)).toString('base64'));
