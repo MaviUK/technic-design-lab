@@ -18,7 +18,13 @@ function truthMesh(m){return m.triangles.map(t=>({role:t.role,vertices:t.p,trian
    const native=R.recordMesh(r,mesh.get(r.modelId),l.mount.groundPlaneStuds??0),role=roleOf(l,l.placements[i]);
    for(const [j,renderer] of renderers.entries())renderer.draw(native,transform,source[j].ref.roleNames.indexOf(role));}
   const views=source.map(({meta,ref},i)=>{const model=renderers[i].result(),v=Camera.compare(ref,model),roles=['glass','headlight','rear-lamp','grille'].map(role=>{const k=ref.roleNames.indexOf(role);let target=0,observed=0,match=0,uncertain=0;for(let i=0;i<ref.mask.length;i++){target+=ref.roleMap[i]===k?1:0;if(model.roles[i]!==k)continue;if(model.ambiguous[i]){uncertain++;continue;}observed++;if(ref.roleMap[i]===k)match++;}return {role,target,observed,match,uncertain,precision:observed?match/observed:null,coverage:target?match/target:null};});
-   fs.writeFileSync(P.join(dir,'calibrated-'+id+'-'+meta.view+'.mask'),model.mask);return {view:meta.view,usedForBuild:meta.usedForBuild,projection:meta.camera.projection,...v,roles,triangles:model.triangles};});
+   fs.writeFileSync(P.join(dir,'calibrated-'+id+'-'+meta.view+'.mask'),model.mask);
+   const glass=ref.roleNames.indexOf('glass'),observedGlass=new Uint8Array(model.mask.length),matchedGlass=new Uint8Array(model.mask.length);let observedCount=0,matchedCount=0;
+   for(let i=0;i<model.mask.length;i++)if(!model.ambiguous[i]&&model.roles[i]===glass){observedGlass[i]=1;observedCount++;if(ref.roleMap[i]===glass){matchedGlass[i]=1;matchedCount++;}}
+   A.equal(observedCount,roles.find(r=>r.role==='glass').observed);A.equal(matchedCount,roles.find(r=>r.role==='glass').match);
+   const stem='calibrated-'+id+'-'+meta.view+'-glass';fs.writeFileSync(P.join(dir,stem+'-observed.mask'),observedGlass);fs.writeFileSync(P.join(dir,stem+'-matched.mask'),matchedGlass);
+   const glassEvidence={observedSha256:sha(observedGlass),matchedSha256:sha(matchedGlass),observedCount,matchedCount,pixels:model.mask.length};
+   return {view:meta.view,usedForBuild:meta.usedForBuild,projection:meta.camera.projection,...v,roles,glassEvidence,triangles:model.triangles};});
   const row={id,parts:l.placements.length,views};results.push(row);console.log('CALIBRATED_NATIVE_HOLDOUT '+JSON.stringify(row));
  }
  const change=(a,b)=>a.views.map((v,i)=>{const q=b.views[i];A.equal(q.view,v.view);return {view:v.view,usedForBuild:v.usedForBuild,before:v.iouPercent,after:q.iouPercent,nonRegression:q.iouPercent>=v.iouPercent&&!q.clipped,missedChange:q.missed-v.missed,extraChange:q.extra-v.extra};}),accept=rows=>rows.every(v=>v.nonRegression)&&rows.some(v=>v.after>v.before),selected=results.find(v=>v.id==='refined'),changes=selected?change(results[0],selected):[],incrementalChanges=selected&&prior?change(results.find(v=>v.id==='prior'),selected):[],candidateEligible=!!candidate&&accept(changes)&&(!prior||accept(incrementalChanges));

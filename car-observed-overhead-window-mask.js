@@ -1,0 +1,41 @@
+/* Research only: cross-view RGB support in an already observed overhead
+ * source. Selection uses no mesh truth, target role map, CAD or unseen view.
+ * The output is a colour candidate, not evidence of transparent material. */
+'use strict';
+const Core=require('./car-photo-model');
+const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i])),chroma=c=>{const sum=c.reduce((a,b)=>a+b,0);return sum>0?c.map(v=>v/sum):[0,0,0];},validRGB=c=>Array.isArray(c)&&c.length===3&&c.every(v=>Number.isFinite(v)&&v>=0&&v<=255);
+function derive({pixels,profile,paint,side,windows}){
+ const reject=reason=>({accepted:false,view:'top',reason,semanticRecognitionCertified:false,physicalFitCertified:false});
+ const b=profile?.bounds,w=pixels?.width,h=pixels?.height,data=pixels?.data,s=side?.evidence,sp=side?.profile;
+ if(!b||profile.view!=='top'||!Number.isInteger(w)||!Number.isInteger(h)||data?.length!==4*w*h||profile.imageSize?.[0]!==w||profile.imageSize?.[1]!==h||!validRGB(paint))return reject('missing-overhead-source');
+ if(!s?.accepted||!sp?.bounds||sp.imageSize?.[0]!==s.width||sp.imageSize?.[1]!==s.height||!(s.mask instanceof Uint8Array)||s.mask.length!==s.width*s.height||s.mask.reduce((a,b)=>a+b,0)!==s.count||!validRGB(s.rgb))return reject('missing-confirmed-side-colour');
+ const candidates=Array.isArray(windows)?windows.filter(x=>x?.accepted&&['side','front','rear'].includes(x.view)&&validRGB(x.rgb)):[];
+ // Require at least one independently observed end corroboration. Two
+ // views with the same paint-shading ambiguity do not establish glazing.
+ if(!candidates.some(x=>x.view==='front'||x.view==='rear'))return reject('missing-end-colour-corroboration');
+ const paintChroma=chroma(paint),seed=chroma(s.rgb),colours=candidates.filter(x=>dist(x.rgb,paint)>=24&&dist(chroma(x.rgb),paintChroma)>=.055&&dist(chroma(x.rgb),seed)<=.045).map(x=>x.rgb);
+ if(colours.length<2||!candidates.some(x=>x.view!=='side'&&colours.some(c=>c===x.rgb)))return reject('inconsistent-cross-view-colour');
+ let exact;try{exact=Core.foregroundRuns.decode(profile).data;}catch{return reject('missing-exact-overhead-foreground');}
+ let lo=1,hi=0;
+ for(let i=0;i<s.mask.length;i++)if(s.mask[i]){const t=((i%s.width)+.5-sp.bounds.left)/sp.bounds.width;lo=Math.min(lo,t);hi=Math.max(hi,t);}
+ if(!(lo>=0&&hi<=1&&hi-lo>.02))return reject('invalid-observed-side-span');
+ // These are normalized observed image extents for already axis-aligned
+ // side/top inputs. Padding covers the separately visible transition glass,
+ // never tyres or the full body. No candidate-dependent image fit.
+ const bounds={left:Math.max(0,lo-.20),right:Math.min(1,hi+.20)},bw=b.width,bh=b.height,eligible=new Uint8Array(bw*bh);
+ for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){
+  const i=y*bw+x,u=(x+.5)/bw,v=(y+.5)/bh;if(!exact[i]||u<bounds.left||u>bounds.right||v<.07||v>.93)continue;
+  const j=4*((b.top+y)*w+b.left+x),rgb=[data[j],data[j+1],data[j+2]],c=chroma(rgb);
+  if(data[j+3]<32||dist(c,paintChroma)<.055||!colours.some(a=>dist(a,rgb)<=19&&dist(chroma(a),c)<=.04))continue;eligible[i]=1;
+ }
+ // Reject isolated lookalike details; recover complete connected colour
+ // regions rather than selecting native parts by an approximate role box.
+ const seen=new Uint8Array(eligible.length),queue=new Int32Array(eligible.length),mask=new Uint8Array(w*h);let count=0,components=0;
+ for(let i=0;i<eligible.length;i++)if(eligible[i]&&!seen[i]){
+  let head=0,tail=1;queue[0]=i;seen[i]=1;while(head<tail){const j=queue[head++],x=j%bw,y=Math.floor(j/bw);for(const k of [x?j-1:-1,x+1<bw?j+1:-1,y?j-bw:-1,y+1<bh?j+bw:-1])if(k>=0&&eligible[k]&&!seen[k]){seen[k]=1;queue[tail++]=k;}}
+  if(tail<Math.max(24,bw*bh*.0015))continue;count+=tail;components++;for(let k=0;k<tail;k++){const j=queue[k];mask[(b.top+Math.floor(j/bw))*w+b.left+j%bw]=1;}
+ }
+ if(!count)return reject('no-coherent-overhead-colour');
+ return {accepted:true,view:'top',role:'overhead-window-colour',width:w,height:h,mask,count,components,sideSpan:[lo,hi],bounds,semanticRecognitionCertified:false,physicalFitCertified:false};
+}
+module.exports=Object.freeze({derive});
