@@ -27,6 +27,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Build the actual Netlify static runtime and verify new worker files
+        run: |
+          node scripts/build.cjs
+          for entry in car-native-contour-root-bridge.js car-selected-native-root-bridge.js car-native-root-bridge-evidence.js car-native-root-bridge-worker.js car-photo-ui.js index.html; do
+            cmp "$entry" "dist/$entry"
+          done
       - name: Exact mirrored multi-host bridge seat coupons
         run: |
           node scripts/native-root-bridge.test.cjs
