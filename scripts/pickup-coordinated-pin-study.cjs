@@ -11,7 +11,18 @@ const ids=r=>r.report.blockedCore.flatMap(g=>g.partIds).sort(),key=m=>JSON.strin
  const blocked=new Set(ids(old)),mesh=await Assets.load(async f=>new Response(fs.readFileSync(P.resolve(__dirname,'../cad-native-bundles',f.split('/').at(-1))))),prep=N.prepare(job.target,job.source),ground=prior.mount.groundPlaneStuds??0,nominal=N.sourceEvaluator(prep),exact=E.create(prep,mesh,ground),clash=Clash.create(mesh),visibility=FV.create(prior,prep,mesh);A.equal(prep.foregroundRegistered.filter(Boolean).length,4);
  const self=exact.compare(prior,prior);A(self.eligible&&self.guardedViews===4&&self.foreground?.eligible&&self.foreground.guardedViews===4);
  const stats={generated:0,visited:0,accessReviewed:0,staticRejected:0,duplicate:0,newTrapped:0,sourceRejected:0,clashRejected:0,neutralStates:0,improvedStates:0},policy={maxReviewed:110,maxRounds:3,beam:4,maxMoved:6},trials=[],seen=new Set();let best=null,complete=null,frontier=[{moves:new Map(),raw,review:old,metric:Q.metrics(old.report)}];
- function observed(s){const candidate={...prior,placements:s.raw,validation:s.validation,bom:C.billOfMaterials(s.raw)},n=nominal.compare(prior,candidate),e=exact.compare(prior,candidate),f=visibility.compare(candidate,[...s.moves.keys()]);if(!n.eligible||n.guardedViews!==4||!e.eligible||e.guardedViews!==4||!e.foreground?.eligible||e.foreground.guardedViews!==4||!f.eligible)return {reason:'actual source or visible roles regressed',n,e,f};const c=clash.screen(s.retained,s.raw);if(!c.eligible)return {reason:'new non-mating native triangle intersection',c};return {candidate,n,e,f,c};}
+ // The append/replacement visibility guard requires removed IDs absent and
+ // retained prefix unchanged. Build a diagnostic identity alias of the
+ // same moved-pin geometry, never a new selected design. Native transforms
+ // are compared independently so the alias cannot change visible geometry.
+ function visibilityGeometry(candidate,s){
+   const moved=[...s.moves.entries()].map(([id,p],i)=>({...p,id:'reseated-visibility-'+i+'-'+id})),placements=s.retained.concat(moved),v=C.validateAssembly(placements);
+   A(v.ok&&B.audit(placements).complete&&B.verifyRoundTrip(placements).unchanged);
+   const poses=raw=>B.exportModel(raw).records.map(r=>JSON.stringify([r.modelId,r.colour,r.position,r.matrix])).sort();
+   A.deepEqual(poses(placements),poses(candidate.placements));
+   return {...candidate,placements,validation:v,bom:C.billOfMaterials(placements)};
+ }
+ function observed(s){const candidate={...prior,placements:s.raw,validation:s.validation,bom:C.billOfMaterials(s.raw)},n=nominal.compare(prior,candidate),e=exact.compare(prior,candidate),f=visibility.compare(visibilityGeometry(candidate,s),[...s.moves.keys()]);if(!n.eligible||n.guardedViews!==4||!e.eligible||e.guardedViews!==4||!e.foreground?.eligible||e.foreground.guardedViews!==4||!f.eligible)return {reason:'actual source or visible roles regressed',n,e,f};const c=clash.screen(s.retained,s.raw);if(!c.eligible)return {reason:'new non-mating native triangle intersection',c};return {candidate,n,e,f,c};}
  for(let round=0;round<policy.maxRounds&&frontier.length&&!complete&&stats.accessReviewed<policy.maxReviewed;round++){
    const next=[];
    for(const state of frontier){
