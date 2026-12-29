@@ -1,0 +1,61 @@
+name: Original photo steering source planes and exact outer retainer research
+on:
+  push:
+    branches: [research/steering-source-planes]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: van
+            artifact: '18122771331'
+            digest: '42fc3dca40ea15f3fc5a667bf57fdb5b19f1a1f0682627972e77ca19ea903e44'
+            run: '52464439679'
+            head: 'be520c9b98109c33bcdefde7fa77f86e4e4afbfb'
+          - name: roadster
+            artifact: '18122832450'
+            digest: 'f53843426651179e923f07dd696fa7446af39aa793611f6e7657c51694d94bcf'
+            run: '52465476131'
+            head: '785467e9f89b064b678ee78b50214ff89ccdc7d3'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify and retrieve exact independent original steering investigation artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ART_ID: ${{ matrix.artifact }}
+          ART_SHA: ${{ matrix.digest }}
+          ART_RUN: ${{ matrix.run }}
+          ART_HEAD: ${{ matrix.head }}
+          ART_NAME: original-photo-mounted-${{ matrix.name }}-steering
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$ART_ID"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e --arg id "$ART_ID" --arg name "$ART_NAME" --arg sha "sha256:$ART_SHA" --arg run "$ART_RUN" --arg head "$ART_HEAD" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/steering.zip"
+          printf '%s  %s\n' "$ART_SHA" "$RUNNER_TEMP/steering.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/steering"
+          unzip -q "$RUNNER_TEMP/steering.zip" -d "$RUNNER_TEMP/steering"
+          mapfile -t report < <(find "$RUNNER_TEMP/steering" -type f -name summary.json)
+          test "${#report[@]}" -eq 1
+          echo "STEERING_REPLAY_DIR=$(dirname "${report[0]}")" >> "$GITHUB_ENV"
+      - name: Reproduce prior source hits and classify exact oriented projections
+        run: node scripts/steering-source-planes.cjs "${{ matrix.name }}" "$STEERING_REPLAY_DIR" "$RUNNER_TEMP/source-planes"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-photo-steering-source-planes-${{ matrix.name }}
+          path: ${{ runner.temp }}/source-planes
+          if-no-files-found: warn
