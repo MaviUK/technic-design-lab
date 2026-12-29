@@ -64,7 +64,7 @@ jobs:
             *) exit 1 ;;
           esac
           cp "$(cat "$RUNNER_TEMP/finished/path")/result.json" "$RUNNER_TEMP/finished-result.json"
-          get 18178272714 actual-manual-steering-ui-roadster a60f6893cfb8e1283cf2299b8edefeef25dd5684d5b5538519cd5314207eb85d 52599044487 8cb11f29696ca96605ec4693b89eb8edcc724b79 "$RUNNER_TEMP/validated-front" '*/automatic-steering/result.json'
+          get 18182831444 combined-front-rear-mechanics-roadster 1cbe2c8bc2f19ae6cb7aa53ac4868a96ef648ff10e21b9d748332672244f4396 52609589786 b0ef1a7e4aba57cd2cb1bd4e7e2b5ef26df009e3 "$RUNNER_TEMP/validated-front" '*/revalidated-front/result.json'
           cp "$(cat "$RUNNER_TEMP/validated-front/path")/result.json" "$RUNNER_TEMP/validated-front.json"
           get 18180330477 actual-full-primary-photo-roadster 752b7ef134b8473fdbf72ed9ec3eec7653ab8932f53c2e6f571ce0615a48dcaa 52599704744 0cfcc14045291478e6f2a9f3b9b09d767da02f36 "$RUNNER_TEMP/current" '*/full-auto/actual-browser-stages.json'
           cur="$(cat "$RUNNER_TEMP/current/path")"
