@@ -1,0 +1,30 @@
+'use strict';
+/* Research-only inline axle joiners on one unchanged original-photo roadster.
+ * Exact source core and central tip clearance; no physical fit or load claim.
+ * Temporary source definitions are never installed in release files. */
+const A=require('node:assert/strict'),fs=require('node:fs'),P=require('node:path'),C=require('../connections'),B=require('../cad-bridge'),Parts=require('../parts'),N=require('../car-nine-view-evaluation'),Exact=require('../car-exact-source-evaluator'),Assets=require('../car-browser-native-assets'),R=require('../cad-native-raster'),Camera=require('../car-calibrated-holdout-projection'),F=require('./original-mesh-vehicle-fixtures'),H=require('../car-access-sha256'),Route=require('../car-nominal-wheel-power-routes'),Rotor=require('../car-inline-rear-rotor-research'),Access=require('../car-candidate-access'),FV=require('../car-fascia-visibility');
+const flags={physicalFitCertified:false,heldOutUsedForSelection:false,independentCADAccepted:false,sourceContinuousMotionAccepted:false,transparentGlassVerified:false},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const role=(layout,p)=>{const a={...layout.featureBodywork?.appearance,...layout.fascia?.appearance,...layout.cabinGlazing?.appearance,...layout.endGlazing?.appearance},r=a[p.id];if(['glass','side-window','windscreen','rear-window'].includes(r))return 'glass';if(['headlight','rear-lamp','grille'].includes(r))return r;const k=C.place(p).def.kind;return k==='tyre'?'tyre':k==='wheel'?'hub':'paint';},roles=['glass','headlight','rear-lamp','grille'];
+function independent(name,base,candidate,mesh){
+ const g=F.mesh(name),truth=Object.fromEntries(F.cameraNames.map(v=>[v,F.render(g,v,{background:'studio'})])),ground=base.mount.groundPlaneStuds,L=base.dimensions.lengthStuds,transform=v=>[(v[0]-L/2)*.064,v[2]*.064,v[1]*.064];
+ function score(l){const ds=F.cameraNames.map(v=>Camera.create(truth[v].camera,truth[v].width,truth[v].height));for(const [i,q] of B.exportModel(l.placements).records.entries()){const m=R.recordMesh(q,mesh.get(q.modelId),ground),label=role(l,l.placements[i]);for(const [j,d] of ds.entries())d.draw(m,transform,truth[F.cameraNames[j]].roleNames.indexOf(label));}
+  return F.cameraNames.map((view,j)=>{const t=truth[view],m=ds[j].result(),geometry=Camera.compare(t,m),details=roles.map(role=>{const k=t.roleNames.indexOf(role);let expected=0,observed=0,match=0,ambiguous=0;for(let i=0;i<t.mask.length;i++){expected+=t.roleMap[i]===k?1:0;if(m.roles[i]===k){if(m.ambiguous[i])ambiguous++;else{observed++;match+=t.roleMap[i]===k?1:0;}}}return {role,expected,observed,match,ambiguous};});return {view,...geometry,roles:details};});}
+ const a=score(base),b=score(candidate),rows=a.map((p,i)=>{const q=b[i];return {view:p.view,before:p.iouPercent,after:q.iouPercent,geometryNonRegression:!q.clipped&&q.hit*(p.target+p.model-p.hit)>=p.hit*(q.target+q.model-q.hit),roleNonRegression:p.roles.every((x,j)=>{const y=q.roles[j];return x.role===y.role&&x.expected===y.expected&&y.match>=x.match&&y.observed-y.match<=x.observed-x.match&&y.ambiguous<=x.ambiguous;})};});
+ return {rows,eligible:rows.every(x=>x.geometryNonRegression&&x.roleNonRegression),...flags};
+}
+
+
+const D=require('../car-native-segmented-rear-axle'),Selected=require('../car-selected-segmented-rear-axle'),Support=require('../car-nominal-support-paths');
+(async()=>{
+ const [dir,origPath,finalPath,kind]=process.argv.slice(2),job=JSON.parse(fs.readFileSync(origPath)),prior=JSON.parse(fs.readFileSync(finalPath)),parent=prior.candidate,mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'..',n))));
+ A.equal(mesh.size,104);A.equal(parent.placements.length,{body:542,full:806}[kind]);A(same(parent.placements,prior.access.placements)&&H.hash(JSON.stringify(parent.placements))===prior.access.placementHash);
+ const result=await Selected.run({parent,target:job.target,source:job.source},mesh,console.log),c=result.candidate;
+ A(result.schema===Selected.schema&&result.physicalFitCertified===false&&result.independentCADAccepted===false);
+ if(!c){console.log('GENERIC_SEGMENTED_REAR '+JSON.stringify({kind,eligible:false,summary:result.summary}));throw Error(result.summary.reason);}
+ const removed=result.summary.removedShaftIds,meta=c.mechanicalResearch,joins=meta.joiners,shafts=meta.shafts,old=parent.placements;A.equal(removed.length,2);A.equal(joins.length,shafts.length-1);A(same(old.filter(p=>!removed.includes(p.id)),c.placements.slice(0,-joins.length-shafts.length)));
+ A(result.access.report.stats.residualParts===0&&result.access.chaptersLdr&&result.instructionEvidence?.placementHash===result.access.placementHash);
+ const roots=job.base.placements.filter(p=>!removed.includes(p.id)).map(p=>p.id),targets=Support.graph(old,roots).targets.filter(id=>!removed.includes(id)),risk=Support.compare(Support.graph(old,roots,targets),Support.graph(c.placements,roots,targets));A(risk.nonRegression,'Original target nominal path cuts regressed');
+ const holdout=independent('roadster',parent,c,mesh);A(holdout.eligible,'Independent original holdout regressed');
+ const s=job.source;fs.writeFileSync(P.join(dir,'model.json'),JSON.stringify({profile:'roadster-'+kind,profiles:{side:s.side.profile,top:s.top.profile,endProfiles:{front:s.uploadedEndRole==='front'?s.front.profile:s.oppositeEnd.profile,rear:s.uploadedEndRole==='front'?s.oppositeEnd.profile:s.front.profile}},result:parent,target:job.target}));fs.writeFileSync(P.join(dir,'large-study.json'),JSON.stringify({candidate:c,incumbent:parent}));fs.writeFileSync(P.join(dir,'provisional-chapters.ldr'),result.access.chaptersLdr);fs.writeFileSync(P.join(dir,'generic-result.json'),JSON.stringify(result));
+ console.log('GENERIC_SEGMENTED_REAR '+JSON.stringify({kind,starting:old.length,ending:c.placements.length,shafts:shafts.map(p=>p.part),seams:joins.map(p=>p.position[2]),chapters:result.access.report.chapters.length,nominalPaths:risk.nonRegression,holdout:holdout.eligible,summary:result.summary.diagnostics,physicalFitCertified:false,eligible:true}));
+})().catch(e=>{console.error(e);process.exitCode=1;});
