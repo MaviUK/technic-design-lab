@@ -74,7 +74,7 @@ jobs:
           printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-cad-source.json)" "$RUNNER_TEMP/stock-source/library.zip" | sha256sum -c -
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/stock-source/library.zip" --manifest scripts/ldraw-cad-source.json --output "$RUNNER_TEMP/stock-source/bundles"
           node scripts/build-browser-native-assets.cjs "$RUNNER_TEMP/stock-source/bundles" "$RUNNER_TEMP/rebuilt"
-          diff -r cad-native-bundles "$RUNNER_TEMP/rebuilt"
+          node scripts/check-native-bundle-rebuild.cjs cad-native-bundles "$RUNNER_TEMP/rebuilt"
           node car-browser-native-assets.test.cjs
           node scripts/inline-joiner-central-stop.test.cjs
           node scripts/native-segmented-rear-study.cjs "$RUNNER_TEMP/inline" "$ORIGINAL" "$FINISHED" "${{ matrix.model }}"
