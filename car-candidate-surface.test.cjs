@@ -20,7 +20,7 @@ const wrong=structuredClone(input);wrong.visuals.source[0].bits=V.packMask(new U
 const moved=structuredClone(input);moved.design.placements[0].position[0]+=3;assert.throws(()=>S.render(moved,meshes),/does not match/);
 const camera=structuredClone(input);camera.reference.views[0].u=[0,0,0];assert.throws(()=>S.render(camera,meshes),/camera evidence differs/);
 assert.throws(()=>S.render(input,new Map()),/Missing/);
-assert.throws(()=>S.render({...input,design:{...design,placements:Array.from({length:1001},()=>({}))}},meshes),/candidate/i);
+assert.throws(()=>S.render({...input,design:{...design,placements:Array.from({length:1301},()=>({}))}},meshes),/candidate/i);
 const messages=[],fetched=[],ctx=vm.createContext({console,btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary'),postMessage:(m,transfer)=>messages.push({m,transfer}),fetch:async url=>{assert(/^cad-native-bundles\/(manifest\.json|source-\d\d\.json\.gz)$/.test(url));fetched.push(url);return new Response(fs.readFileSync(url));},crypto:require('node:crypto').webcrypto,Response,TextEncoder,TextDecoder,DecompressionStream});
 ctx.self=ctx;ctx.importScripts=(...names)=>names.forEach(n=>vm.runInContext(fs.readFileSync(path.join(__dirname,n),'utf8'),ctx,{filename:n}));
 vm.runInContext(fs.readFileSync('car-candidate-surface-worker.js','utf8'),ctx);

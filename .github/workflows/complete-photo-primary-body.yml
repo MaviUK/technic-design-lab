@@ -1,7 +1,7 @@
 name: Complete primary four-photo construction and finishing in actual Chromium and independent CAD
 on:
   push:
-    branches: [release/v3.18-full-photo-construction, release/v3.19-perpendicular-frame-panels, release/v3.20-automatic-rear-coupling, release/v3.21-segmented-rear-coupling]
+    branches: [release/v3.18-full-photo-construction, release/v3.19-perpendicular-frame-panels, release/v3.20-automatic-rear-coupling, release/v3.21-segmented-rear-coupling, release/v3.22-expanded-construction-capacity]
   pull_request:
     paths:
       - 'car-selected-detail-surface.js'
@@ -15,6 +15,8 @@ on:
       - 'car-rear-coupling-evidence.js'
       - 'car-direct-rear-axle-worker.js'
       - 'car-photo-ui.js'
+      - 'connections.js'
+      - 'scripts/expanded-capacity-release-gate.cjs'
       - 'car-photo-finish-auto-ui.test.cjs'
       - 'scripts/complete-photo-primary-browser.cjs'
       - '.github/workflows/complete-photo-primary-body.yml'
@@ -78,6 +80,17 @@ jobs:
             *) exit 1 ;;
           esac
           cp "$(cat "$RUNNER_TEMP/frozen/path")/$job" "$RUNNER_TEMP/frozen-job.json"
+          case "${{ matrix.profile }}" in
+            roadster) get 18164090614 actual-full-primary-photo-roadster d744ba20442331b467b6cec8efbe0820d077622bf4ccfce623e2baea1cfe2805 52557791309 6e1e9c0180e47b20be8a1e915f678046a94d90a6 "$RUNNER_TEMP/previous" '*/full-auto/result.json' ;;
+            van) get 18164061736 actual-full-primary-photo-van 12757a4e89c96240a72398f3004bc88e95fe8f971970c2c750dfd8bc93c073b5 52557791309 6e1e9c0180e47b20be8a1e915f678046a94d90a6 "$RUNNER_TEMP/previous" '*/full-auto/result.json' ;;
+            estate) get 18164033046 actual-full-primary-photo-estate 010ac53d91dd23ef0e76847fe542f346d6af53a7890a4ab66cffc5ce49cf7d87 52557791309 6e1e9c0180e47b20be8a1e915f678046a94d90a6 "$RUNNER_TEMP/previous" '*/full-auto/result.json' ;;
+            crossover) get 18163031050 actual-full-primary-photo-crossover c4e3893f7028636009d9aff5ae54c176ab19a452fe62e310fbf044aaa466f59d 52557791309 6e1e9c0180e47b20be8a1e915f678046a94d90a6 "$RUNNER_TEMP/previous" '*/full-auto/result.json' ;;
+            *) exit 1 ;;
+          esac
+          cp "$(cat "$RUNNER_TEMP/previous/path")/result.json" "$RUNNER_TEMP/previous-result.json"
+          mapfile -t previous_cads < <(find "$RUNNER_TEMP/previous/archive" -type f -name actual-four-input-summary.json)
+          test "${#previous_cads[@]}" -eq 1
+          cp "${previous_cads[0]}" "$RUNNER_TEMP/previous-cad.json"
       - name: Actual Chromium original photo inputs, complete native workers, cancel and history
         run: node scripts/complete-photo-primary-browser.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/frozen-job.json" "$RUNNER_TEMP/full-auto"
       - name: Fetch official pinned catalogue archive
@@ -130,6 +143,8 @@ jobs:
           sha256sum "$RUNNER_TEMP/native-library/library.zip" > "$RUNNER_TEMP/cad-evidence/library.sha256"
       - name: Independent original and final actual CAD registration and provisional sequence replay
         run: node scripts/complete-photo-primary-cad.cjs "$RUNNER_TEMP/full-auto" "$RUNNER_TEMP/full-auto-cad"
+      - name: Compare exact previous validated full body (source, seven angles and independent CAD)
+        run: node scripts/expanded-capacity-release-gate.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/frozen-job.json" "$RUNNER_TEMP/previous-result.json" "$RUNNER_TEMP/previous-cad.json" "$RUNNER_TEMP/full-auto" "$RUNNER_TEMP/full-auto-cad/actual-four-input-summary.json" "$RUNNER_TEMP/full-auto/capacity-previous-release-gate.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
