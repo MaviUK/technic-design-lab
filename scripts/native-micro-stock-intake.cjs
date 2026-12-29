@@ -19,7 +19,9 @@ function mapping(id,mesh,b){
  const maxY=mesh.center[1]+mesh.size[1]/2,sz=mesh.size,options=[];
  for(const m of matrices){
    const mid=mul(m,mesh.center),offset=[(id==='3710'?30:0)-mid[0],maxY-(id==='3710'?8:0),-mid[2]].map(round),tri=localTriangles(mesh,m,offset),span=[0,1,2].map(i=>[Math.min(...tri.flatMap(t=>t.map(p=>p[i]))),Math.max(...tri.flatMap(t=>t.map(p=>p[i]))) ]);
-   const expected=id==='3710'?[[-10,70],[-8,4],[-10,10]]:[[-10,10],[0,16],[-10,10]];
+   // The pinned 54200 source has a measured 15.6 LDU height; retain
+   // the conservative nominal 16 LDU envelope in the connection engine.
+   const expected=id==='3710'?[[-10,70],[-8,4],[-10,10]]:[[-10,10],[0,15.6],[-10,10]];
    if(!span.every((v,i)=>v.every((n,j)=>Math.abs(n-expected[i][j])<.0001)))continue;
    if(id==='54200'){
      const a=heights(tri,-8,5).at(-1),b=heights(tri,8,5).at(-1),c=heights(tri,-8,-5).at(-1),d=heights(tri,8,-5).at(-1);
