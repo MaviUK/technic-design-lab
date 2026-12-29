@@ -1,0 +1,34 @@
+/* Source-gated open boot frame substitute on exact original estate. */
+'use strict';
+const A=require('node:assert/strict'),fs=require('node:fs'),P=require('node:path'),C=require('../connections'),B=require('../cad-bridge'),G=require('../car-offset-stock-rear-gear-coupling'),Motion=require('../car-offset-rear-full-motion'),Open=require('../car-estate-open-gear-support'),Assets=require('../car-browser-native-assets'),Clash=require('../cad-graft-source-clash'),N=require('../car-nine-view-evaluation'),Exact=require('../car-exact-source-evaluator'),Role=require('../car-fascia-visibility'),Accuracy=require('../car-accuracy'),Skin=require('../car-exterior-skin'),Shape=require('../car-shape-review'),Access=require('../car-candidate-access');
+const [dir,out]=process.argv.slice(2),flags=Open.flags,four=r=>r?.eligible&&r.guardedViews===4&&r.views?.filter(v=>!v.advisory&&v.nonRegression&&v.basis==='uploaded-photo').length===4,guard=r=>four(r)&&four(r.foreground),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+(async()=>{
+ const read=n=>JSON.parse(fs.readFileSync(P.join(dir,n+'.json'))),old=read('worker-result'),review=read('independent-known-camera-review'),job=read(fs.existsSync(P.join(dir,'original-job.json'))?'original-job':'job'),body=old.candidate,base=job.base;
+ A(review.knownCameraGatePassed&&review.selectedParts===699);A.equal(body.placements.length,699);A.deepEqual(old.access.placements,body.placements);A.equal(old.access.report.stats.residualParts,0);A(C.validateAssembly(body.placements).ok&&Accuracy.preservesSeed(base,body));const frozen=JSON.stringify(body),gear=G.build(base);A(gear?.added.length===27);const g=Open.prepare(body,gear);
+ const columns=g.definitions.map(q=>Open.enumerateColumn(q,g.zs));const stats={columns:columns.map(x=>({...x.stats,eligiblePlans:x.results.length})),visited:0,nominalPassed:0,staticPassed:0,photoPassed:0,accessReviewed:0,complete:0,motionReviewed:0};console.log('ESTATE_OPEN_COLUMNS '+JSON.stringify(stats.columns));
+ const rows=[],survivors=[],combinations=[];for(const [i,x] of columns[0].results.entries())for(const [j,y] of columns[1].results.entries())combinations.push({i,j,x,y,score:x.score+y.score});combinations.sort((a,b)=>a.score-b.score||a.i-b.i||a.j-b.j);
+ fs.mkdirSync(out,{recursive:true});const summary={schema:'technic-estate-open-support-gear-corridor-v1',original:699,stats,rows,...flags};const save=()=>{A.equal(JSON.stringify(body),frozen);fs.writeFileSync(P.join(out,'open-support-study.json'),JSON.stringify(summary,null,2));console.log('ESTATE_OPEN_SUPPORT_RESULT '+JSON.stringify({stats,selected:summary.selected??null,reason:summary.reason??null,failures:Object.fromEntries([...new Set(rows.map(r=>r.reason??'passed'))].map(s=>[s,rows.filter(r=>(r.reason??'passed')===s).length])),...flags}));};
+ if(!combinations.length){summary.reason='No full mirrored two-pin beam-course column with all original joints and clear nominal gear body geometry.';return save();}
+ const meshes=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'..',n)))),clash=Clash.create(meshes),prep=N.prepare(job.target,job.source),exact=Exact.create(prep,meshes,body.mount.groundPlaneStuds??0),nominal=N.sourceEvaluator(prep),role=Role.create(body,prep,meshes),regions=Shape.regionalReview(body).regions;
+ A.equal(prep.foregroundRegistered.filter(Boolean).length,4);A(guard(exact.compare(body,body)));
+ // Explore diverse distinct row patterns rather than all minor variants
+ // of the same pin-position solution.
+ const seen=new Set(),diverse=[],rest=[];for(const q of combinations){const id=JSON.stringify([q.x.rows,q.y.rows]);if(seen.has(id))rest.push(q);else{seen.add(id);diverse.push(q);}}
+ for(const q of diverse.concat(rest).slice(0,64)){
+  const row={forward:q.i,aft:q.j,forwardRows:q.x.rows,aftRows:q.y.rows,joins:[q.x.joins,q.y.joins],...flags};rows.push(row);stats.visited++;
+  const candidate=Open.apply(g,q.x,q.y);if(!candidate){row.reason='Exact nominal assembly or original mate preservation failed.';continue;}stats.nominalPassed++;row.parts=candidate.placements.length;A(Accuracy.preservesSeed(base,candidate)&&same(candidate.mount,body.mount)&&same(candidate.featureCues,body.featureCues));A.deepEqual(candidate.placements.slice(0,g.fixedBody.length),g.fixedBody);
+  row.clash=clash.screen(base.placements,candidate.placements);if(!row.clash.eligible){row.reason='Unresolved positive native surface intersections.';continue;}stats.staticPassed++;
+  row.source=exact.compare(body,candidate);row.nominal=nominal.compare(body,candidate);row.role=role.compare(candidate);row.region=Shape.preservesRegions(regions,Shape.regionalReview(candidate).regions);row.exterior=Accuracy.protectExterior(body,candidate,Skin);
+  if(!guard(row.source)||!four(row.nominal)||!row.role.eligible||!row.region||!row.exterior){row.reason='Original uploaded source or protected appearance regression.';continue;}stats.photoPassed++;survivors.push({row,candidate});
+ }
+ survivors.sort((a,b)=>a.row.parts-b.row.parts||a.row.forward-b.row.forward||a.row.aft-b.row.aft);
+ let best=null;
+ for(const q of survivors.slice(0,8)){const {row,candidate}=q;stats.accessReviewed++;let access=await Access.review({id:'estate-open-support-'+row.forward+'-'+row.aft,placements:candidate.placements},console.log);row.access={complete:access.report.status===Access.complete&&access.report.stats.residualParts===0&&!!access.chaptersLdr,residual:access.report.stats.residualParts,chapters:access.report.chapters.length};
+  if(!best||row.access.residual<best.row.access.residual)best={row,candidate,access};if(row.access.complete){stats.complete++;A.deepEqual(B.parseLdr(access.chaptersLdr).inventory,access.report.nativeInventory);break;}row.reason='Complete provisional assembly sequence not found.';
+ }
+ if(!best){summary.reason='No replacement cleared exact native geometry and source appearance checks.';return save();}
+ const {row,candidate,access}=best,prepared=Motion.prepare(base,{...gear,placements:candidate.placements});stats.motionReviewed++;row.motion=Motion.source(prepared,meshes,{frames:73});
+ summary.selected={forward:row.forward,aft:row.aft,parts:row.parts,access:row.access,sampledMotion:{frames:row.motion.frames,nonMating:row.motion.nonMatingSurfaceIntersections,gear:row.motion.gearSurfaceIntersections,bearing:row.motion.freeBearingSurfaceIntersections.map(x=>({pair:x.pair,frames:x.frames}))}};
+ summary.reason='Research only. Sampled geared source geometry, ordinary interchange phase and physical/contact/strength remain separate.';
+ fs.writeFileSync(P.join(out,'research-candidate.json'),JSON.stringify({candidate,access,summary:row,...flags}));if(access.chaptersLdr)fs.writeFileSync(P.join(out,'research-provisional-chapters.ldr'),access.chaptersLdr);save();
+})().catch(e=>{console.error(e);process.exitCode=1});
