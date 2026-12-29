@@ -8,7 +8,7 @@
  'use strict';
  const half=n=>Math.round(n*2)/2,round=n=>Math.round(n*100)/100,small=n=>Math.round(n*20)/20,copy=o=>JSON.parse(JSON.stringify(o)),EPS=1e-7;
  const beams={5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'};
- const shafts=P.catalog.filter(p=>p.kind==='axle').sort((a,b)=>a.length-b.length);
+ const shafts=P.catalog.filter(p=>p.kind==='axle'&&p.id!=='50450').sort((a,b)=>a.length-b.length);
  const axisY=[0,1,0],axisZ=[0,0,1],alongX=[1,0,0],alongZ=[0,0,1];
  // Splices sit under the rails. Avoid every mount-pin bore, including when
  // a joint is close to a frame, rather than inventing two pins in one hole.

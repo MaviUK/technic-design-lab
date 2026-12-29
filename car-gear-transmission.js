@@ -13,7 +13,8 @@
  gap=(a,b)=>Math.max(...a.min.map((n,i)=>Math.max(n-b.max[i],b.min[i]-a.max[i]))),hit=(a,b)=>gap(a,b)<-E,
  expand=(b,f)=>({min:[b.min[0]-f,...b.min.slice(1)],max:[b.max[0]+f,...b.max.slice(1)]}),fixed=(c,id)=>!c.kinematics.front.groups[id]&&!c.kinematics.rear.groups[id]&&!c.pairs.some(q=>q.id===id),
  between=(v,l,h)=>v>=l-E&&v<=h+E, key=m=>JSON.stringify(m);
- const axleDefs=P.catalog.filter(p=>p.kind==='axle').sort((a,b)=>a.length-b.length),phaseMemo=new Map();
+ const /* Keep the validated longitudinal drivetrain search separate from the dedicated transverse 32L rear-axle solver. */
+ axleDefs=P.catalog.filter(p=>p.kind==='axle'&&p.id!=='50450').sort((a,b)=>a.length-b.length),phaseMemo=new Map();
  function phase(dy){
    if(phaseMemo.has(dy))return phaseMemo.get(dy);
    let best=null;const gear=P.byId['4019'],period=360/gear.teeth;

@@ -2312,6 +2312,7 @@
         ]
       }
     },
+    "50450": {"modelId":"50450","matrix":[0,1,0,0,0,1,1,0,0],"offset":[0,0,0],"anchor":"Exact source centred X-axis 32L shaft; cross profile and bounds checked from official archive","source":"https://library.ldraw.org/parts/list?tableSearch=50450.dat","sourceRootSha256":"046ad7ba8c920b10205f878a5432996fab97c3fb423a625fe28760673954a9e9","sourceBundleSha256":"5b3d77e7864195bf55d7829591cb9668ef92b1a266cd8cc9f06deaa2dbb5ed73","boundsLdu":{"center":[0,0,0],"size":[639,12,12]}},
     "50451": {
       "modelId": "50451",
       "matrix": [

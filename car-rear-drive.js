@@ -17,7 +17,8 @@
  mk=(id,part,x,y,z)=>({id,part,position:[x,y,z],axis:X,along:Z,colour_key:'unspecified'}),cells=p=>p.rod?[{box:p.rod.box}]:p.cells,boxes=p=>cells(C.place(p)).map(c=>c.box),key=m=>JSON.stringify(m),
  gap=(a,b)=>Math.max(...a.min.map((n,i)=>Math.max(n-b.max[i],b.min[i]-a.max[i]))),hit=(a,b)=>gap(a,b)<-E,
  box=(centre,half)=>({min:centre.map((v,i)=>v-half[i]),max:centre.map((v,i)=>v+half[i])}),expandX=(b,f)=>({min:[b.min[0]-f,...b.min.slice(1)],max:[b.max[0]+f,...b.max.slice(1)]}),
- axleDefs=P.catalog.filter(p=>p.kind==='axle').sort((a,b)=>a.length-b.length),
+ /* Keep the validated longitudinal drivetrain search separate from the dedicated transverse 32L rear-axle solver. */
+ axleDefs=P.catalog.filter(p=>p.kind==='axle'&&p.id!=='50450').sort((a,b)=>a.length-b.length),
  finiteVec=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite),down=n=>Math.floor(n*1e6)/1e6,up=n=>Math.ceil(n*1e6)/1e6;
  function context(c,target,sourceAware=false){
    const validation=C.validateAssembly(c.placements),by=new Map(c.placements.map(p=>[p.id,C.place(p)])),bounds=SS.envelopes(c.placements,c.kinematics,c.pairs,c.summary.motion,sourceAware),d=target.dimensions,limits={min:[0,0,-d.widthStuds/2],max:[d.lengthStuds,d.heightStuds,d.widthStuds/2]},zones=c.summary.remainingZones.filter(z=>z.id!=='rear-drive'&&z.status!=='withheld');
