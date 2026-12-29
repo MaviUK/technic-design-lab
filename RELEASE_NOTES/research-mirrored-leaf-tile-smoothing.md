@@ -1,0 +1,3 @@
+# Mirrored native leaf tile smoothing (research)
+
+Identify visible studded body leaf plates responsible for actual uploaded foreground excess, excluding any supporting or protected part. Try only exact mirrored equal-footprint 1×1 or 1×2 groove tiles at the same nominal socket locations. All prior mates, original base placements, exact four-source raw and outline scores, role visibility, fixed shape regions, wheel reservations, estimated depth, source triangle clash screens and complete provisional extraction remain guarded. A selected result must improve the seven independent original camera comparisons and LeoCAD before promotion; inability to improve results in withholding. No physical fit, strength or transparent-material claim.
