@@ -28,12 +28,22 @@ function decode(entry,info,view){
 function observationIdentity(report){return hash([report.schema,report.sourceIdentity,report.status,report.cues,report.views]);}
 function capture({source,images,cues,paint}){
  const map=assigned(source);if(!rgb(paint))throw Error('Original sampled paint colour required.');
- const raw={},results=[],features=Array.isArray(cues?.features)?cues.features:[];
+ const raw={},results=[],selected={},features=Array.isArray(cues?.features)?cues.features:[];
  for(const view of labels.slice(0,3)){
-   const info=map[view],c=features.filter(c=>validateCue(c,view));const r=c.length===1?Mask.expand({view,pixels:images[info.key],profile:info.p,paint,cue:c[0]}):{accepted:false,view,reason:'no single matching colour cue'};raw[view]=r;
-   results.push(r.accepted?encoded(r,info,c[0]):{view,role:roles[view],key:info.key,accepted:false,reason:String(r.reason||'colour region withheld'),...flags});
+   const info=map[view],c=features.filter(c=>validateCue(c,view));selected[view]=c[0];raw[view]=c.length===1?Mask.expand({view,pixels:images[info.key],profile:info.p,paint,cue:c[0]}):{accepted:false,view,reason:'no single matching colour cue'};
  }
- const t=map.top,top=Top.derive({pixels:images[t.key],profile:t.p,paint,side:{evidence:raw.side,profile:map.side.p},windows:Object.values(raw),reverseSideSpan:source.topReversed===true});
+ // An isolated dark patch (e.g. exposed cockpit trim) must not become a
+ // retained construction colour region. Require a compatible normalised
+ // colour in another independently uploaded view. Different real tint or
+ // reflections may cause withholding; this is not semantic classification.
+ const chroma=c=>{const n=c.reduce((a,b)=>a+b,0);return n>0?c.map(v=>v/n):[0,0,0];},distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+ const observed=Object.values(raw).filter(r=>r.accepted);
+ for(const view of labels.slice(0,3)){
+   const info=map[view];let r=raw[view];
+   if(r.accepted&&!observed.some(other=>other.view!==view&&distance(chroma(other.rgb),chroma(r.rgb))<=.065))r=raw[view]={accepted:false,view,reason:'no compatible independently observed colour region'};
+   results.push(r.accepted?encoded(r,info,selected[view]):{view,role:roles[view],key:info.key,accepted:false,reason:String(r.reason||'colour region withheld'),...flags});
+ }
+ const t=map.top,top=Top.derive({pixels:images[t.key],profile:t.p,paint,side:{evidence:raw.side,profile:map.side.p},windows:Object.values(raw),reverseSideSpan:source.topReversed===true,frontDirection:source.frontDirection,endProfiles:{front:map.front.p,rear:map.rear.p}});
  results.push(top.accepted?encoded(top,t,null):{view:'top',role:roles.top,key:t.key,accepted:false,reason:String(top.reason||'colour region withheld'),...flags});
  const report={schema,sourceIdentity:identity(source,map),status:results.some(v=>v.accepted)?'observed-colour-regions':'no-corroborated-colour-region',cues:results.filter(v=>v.accepted&&v.cue).map(v=>v.cue),views:results,...flags};report.observationIdentity=observationIdentity(report);verify(source,report);return report;
 }

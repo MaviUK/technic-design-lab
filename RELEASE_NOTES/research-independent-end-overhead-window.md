@@ -1,0 +1,3 @@
+# Independently observed distal overhead colour
+
+Original van overhead glass recall was 4,912/6,630 pixels at 100% precision; the rear strip was outside the side-window span. Search a distal overhead strip only when an explicitly assigned end has an independently observed matching colour, central cross-width extent and compatible side height. Retain previously observed masks; withhold uncorroborated dark patches and ambiguous same-hue paint. The retained material cue is not semantic or transparent-material recognition. Do not offer an additional model unless exact source, native connection, assembly and independent camera gates pass. Physical fit remains unverified.
