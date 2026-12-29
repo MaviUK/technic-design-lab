@@ -1,7 +1,7 @@
 name: Original four-photo oblique two-root native stock feasibility (research)
 on:
   push:
-    branches: [research/oblique-native-stock-frontier]
+    branches: [research/oblique-native-root-half-seat]
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [roadster, crossover, estate, van]
+        profile: [estate]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
