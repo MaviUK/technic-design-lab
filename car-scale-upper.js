@@ -296,7 +296,7 @@
  // upper modules compete for the same rail holes and 250-piece limit.
  // A connected combined body is preferred to a larger incomplete stage.
  function assemble(layout,{preferPanels=false,preferPeak=false,bodyFirst=false}={}){
-   const budget=layout.constructionRecovery?.endSupportStyle?340:BASE_MAX,upperFirst=Body.refine(refine(layout,{preferPanels,preferPeak,maxParts:budget}),{bodyFirst,maxParts:budget});
+   const budget=BASE_MAX,upperFirst=Body.refine(refine(layout,{preferPanels,preferPeak,maxParts:budget}),{bodyFirst,maxParts:budget});
    if(layout.mount?.status!=='nominal-mounted'){if(preferPanels)upperFirst.panelBodywork={status:'withheld',panelIds:[],count:0,flatFaceAreaStuds:0,sections:[],physicalFitCertified:false,staticOnly:true,scope:'Mounted wheels and validated upper contours are required before panels can be placed.'};return upperFirst;}
    const sideBudget=Math.min(budget,Math.max(layout.placements.length+14,budget-84));
    const sideFirst=refine(Body.refine(layout,{maxParts:sideBudget,bodyFirst}),{reserveSide:false,preferPanels,preferPeak,maxParts:budget});
@@ -321,7 +321,7 @@
    if(layout.mount?.status!=='nominal-mounted'||layout.placements.length>220)return null;
    const led=Body.refinePanelLed(layout,{maxParts:220,maxGroups:5});
    if(!led.panelLed.groups.length)return null;
-   const out=refine(Body.refine(led,{maxParts:235,bodyFirst:true}),{reserveSide:false,preferPanels:true,maxParts:layout.constructionRecovery?.endSupportStyle?420:360});
+   const out=refine(Body.refine(led,{maxParts:235,bodyFirst:true}),{reserveSide:false,preferPanels:true,maxParts:360});
    const side=led.panelLed.groups.flatMap(g=>g.ids),upper=out.upperBodywork.modules.flatMap(m=>m.panelIds||[]),ids=side.concat(upper),actual=out.placements.filter(p=>ids.includes(p.id)),area=p=>p.part==='64782'?55:p.part==='15458'?33:21;
    out.panelBodywork={status:'nominal-panelled',panelIds:ids,count:ids.length,flatFaceAreaStuds:actual.reduce((n,p)=>n+area(p),0),sections:[{role:'doors and quarter panels',count:side.length},...out.upperBodywork.modules.map(m=>({role:m.role,count:m.panelIds?.length||0}))],sourceRelease:'LDraw official 2026-11',physicalFitCertified:false,staticOnly:true,scope:led.panelLed.scope+' Upper nominal panel envelopes are not exact moulds.'};
    return out;
