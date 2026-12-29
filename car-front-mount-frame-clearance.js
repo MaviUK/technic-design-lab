@@ -59,11 +59,21 @@ function staggeredCourses(frame,base,requiredKeys,fixed,stationary,inner,outer,s
    const choices=[...done.values()].sort(order),groups=new Map();for(const q of choices){const k=q.rootId+'|'+q.targetId,l=groups.get(k)??[];l.push(q);groups.set(k,l);}
    const lists=[...groups.values()].sort((a,b)=>order(a[0],b[0])),out=[];for(let i=0;out.length<80&&lists.some(a=>a.length>i);i++)for(const a of lists)if(a[i]&&out.length<80)out.push(a[i]);statsSide.retained=out.length;return out;
  }
- const left=sidePaths(-1,1),right=sidePaths(1,2),pairs=[];
+ const left=sidePaths(-1,1),right=sidePaths(1,2),pairs=[];stats.singleRelayCandidates=0;
  for(const a of left)for(const b of right){
    stats.pairs++;
    if(Math.abs(a.root[0]-fx)===1&&Math.abs(b.root[0]-fx)===1||a.rootId===b.rootId||a.targetId===b.targetId||a.solids.some(x=>b.solids.some(y=>C.cellOverlap(x,y)))||a.rods.some(x=>b.rods.some(y=>boxHit(x.box,y.box)))||a.solids.some(c=>b.rods.some(q=>boxHit(c.box,q.box)))||b.solids.some(c=>a.rods.some(q=>boxHit(c.box,q.box)))){stats.collisionPairs++;continue;}
    pairs.push({settings:['staggered-native-beam-relay',a.signature,b.signature],additions:base.concat(a.added,b.added)});
+ }
+ // A blocked outer half may already be positively pinned into the retained
+ // original stationary assembly at two separated seats. Preserve those
+ // exact seats; do not invent a new bridge through occupied material.
+ // This option still requires a connected whole assembly, all original
+ // mates and full downstream retained-support path comparison.
+ if(!pairs.length)for(const [routes,other,side] of [[left,2,-1],[right,1,1]]){
+   const occupied=placed[other].ports.filter(p=>requiredKeys.has(pointKey(p)));
+   if(occupied.length<2||!occupied.some(a=>occupied.some(b=>dist(a.center,b.center)>=2)))continue;
+   for(const q of routes){pairs.push({settings:['staggered-native-anchored-single-relay',side,q.signature],additions:base.concat(q.added)});stats.singleRelayCandidates++;}
  }
  pairs.sort((a,b)=>a.additions.length-b.additions.length||JSON.stringify(a.settings).localeCompare(JSON.stringify(b.settings)));
  return {rows:pairs.slice(0,120),stats};

@@ -8,3 +8,9 @@ test('staggered courses bridge around both blocked straight cross courses with e
  A(findings[0].rows.some(a=>findings[1].rows.some(b=>JSON.stringify(a.settings)===JSON.stringify(b.settings))),'No deterministic mirrored combination');
 });
 test('existing body overlap with replacement base is withheld',()=>{const {frame,base,fixed}=coupon(1),block=raw('blocked-base','32523',[-3,0,3]);const q=Frame.staggeredCourses(frame,base,new Set(),[...fixed,block].map(C.place),[...fixed,block],3,7,1);A(q.stats.baseCollision);A.equal(q.rows.length,0);});
+test('an otherwise blocked outer half may use two original fixed seat anchors only',()=>{
+ const {frame,base,fixed}=coupon(1),obstacles=[raw('right-up','32523',[1,1,7]),raw('right-down','32523',[1,-1,7])];
+ const w=fixed.concat(obstacles),ports=C.place(base[2]).ports,required=new Set([ports[0],ports[2]].map(p=>p.center.join('/')+'|'+p.axis.map(Math.abs).join('/')));
+ const q=Frame.staggeredCourses(frame,base,required,w.map(C.place),w,3,7,1);A(q.rows.length>0);A(q.stats.singleRelayCandidates>0);A(q.rows.every(r=>r.settings[0]==='staggered-native-anchored-single-relay'&&r.settings[1]===-1));
+ const no=Frame.staggeredCourses(frame,base,new Set(),w.map(C.place),w,3,7,1);A.equal(no.stats.singleRelayCandidates,0);A.equal(no.rows.length,0);
+});
