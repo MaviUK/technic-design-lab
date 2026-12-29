@@ -1,0 +1,14 @@
+'use strict';
+const A=require('node:assert/strict'),R=require('../car-rear-rotating-source-review');
+A.deepEqual(R.axialOutside(-9,9,[[-4,-2],[2,4]]),[[-9,-4],[-2,2],[4,9]]);
+A.deepEqual(R.axialOutside(-9,9,[[-10,-8],[-9,-6],[7,10]]),[[-6,7]]);
+const rotor={id:'rotor',speed:1,pivot:[0,0],radius:6,box:{min:[-6,-6,-1],max:[6,6,1]}};
+const stationary=(x,z0,z1)=>({id:'fixed',speed:0,box:{min:[x,0,z0],max:[x+1,1,z1]},triangles:[[[x,0,z0],[x+1,1,z0],[x,1,z1]]]});
+A.equal(R.nonmating(rotor,stationary(8,-1,1)).status,'continuous-swept-radial-separation');
+A.equal(R.nonmating(rotor,stationary(2,-1,1)).status,'radial-proof-withheld');
+A.equal(R.nonmating(rotor,stationary(2,1,2)).status,'unresolved-axial-face-contact');
+const other={...rotor,id:'other',pivot:[13,0],speed:-1};
+A.equal(R.nonmating(rotor,other).status,'continuous-disjoint-swept-disks');
+A.equal(R.nonmating(rotor,{...other,pivot:[11,0]}).status,'coupled-swept-proof-withheld');
+A(!R.audit({placements:[]},new Map()).eligible);
+console.log('PASS conservative continuous radial proof distinguishes unresolved axial face contacts and positive overlap; malformed input withheld.');
