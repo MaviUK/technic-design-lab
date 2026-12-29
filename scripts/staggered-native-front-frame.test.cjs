@@ -14,3 +14,11 @@ test('an otherwise blocked outer half may use two original fixed seat anchors on
  const q=Frame.staggeredCourses(frame,base,required,w.map(C.place),w,3,7,1);A(q.rows.length>0);A(q.stats.singleRelayCandidates>0);A(q.rows.every(r=>r.settings[0]==='staggered-native-anchored-single-relay'&&r.settings[1]===-1));
  const no=Frame.staggeredCourses(frame,base,new Set(),w.map(C.place),w,3,7,1);A.equal(no.stats.singleRelayCandidates,0);A.equal(no.rows.length,0);
 });
+test('native keyed corner relay attaches perpendicular retained round seats in mirrored exact configurations',()=>{
+ const signatures=[];
+ for(const sign of [-1,1]){
+   const a=raw('end'+sign,'43857',[0,0,0],[0,0,sign],[1,0,0]),b=raw('main'+sign,'43857',[2,-2,sign],[1,0,0],[0,1,0]),frame=raw('frame'+sign,'64179',[0,0,0]);
+   const q=Frame.keyedEndRelays(frame,{settings:[],additions:[a,b]},a,new Set(),[],0,sign);A.equal(q.stats.accepted,1);A.equal(q.rows.length,1);const r=q.rows[0],v=C.validateAssembly(r.additions);A(v.ok&&v.components.length===1&&B.verifyRoundTrip(r.additions).unchanged);A.equal(v.mates.length,6);A.equal(v.mates.filter(m=>m.type==='keyed').length,2);A.equal(v.mates.filter(m=>m.type==='pin-joint').length,4);signatures.push(r.settings);
+ }
+ A.deepEqual(signatures[0],signatures[1]);
+});
