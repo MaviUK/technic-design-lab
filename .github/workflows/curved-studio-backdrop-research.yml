@@ -1,7 +1,9 @@
-name: Research curved studio backdrop silhouette exact differential
+name: Curved studio backdrop exact original silhouette and source regression
 on:
   push:
-    branches: [research/curved-studio-backdrop]
+    branches: [research/curved-studio-backdrop, release/v3.00-curved-backdrop]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -11,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -30,3 +32,5 @@ jobs:
           node car-user-traced-outline.test.cjs
           node car-source-aspect-closure.test.cjs
           node scripts/original-curved-backdrop.test.cjs
+          rm .prior-photo-model.cjs
+          node scripts/build.cjs
