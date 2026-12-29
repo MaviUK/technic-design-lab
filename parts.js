@@ -70,7 +70,7 @@
   const studded=[
     {id:'3700',kind:'technic-brick',name:'Technic 1×2 brick, single central hole',holeXs:[0],studXs:[-.5,.5],source:'https://library.ldraw.org/parts/6755'},
     {id:'32000',kind:'technic-brick',name:'Technic 1×2 brick, two stud-aligned holes',holeXs:[0,1],studXs:[0,1],source:'https://library.ldraw.org/parts/5489'},
-    ...[['3034',8,2,'4321'],['3832',10,2,'7216'],['2445',12,2,'2423'],['4282',16,2,'8476'],['3666',6,1,null],['4477',10,1,'8805'],['78329',5,1,'12620'],['11212',3,3,null]]
+    ...[['3034',8,2,'4321'],['3832',10,2,'7216'],['2445',12,2,'2423'],['4282',16,2,'8476'],['3666',6,1,null],['4477',10,1,'8805'],['78329',5,1,'12620'],['11212',3,3,null],['3031',4,4,null],['3032',6,4,null],['3035',8,4,null],['3958',6,6,null],['3036',8,6,null]]
       .map(([id,length,width,ref])=>({id,kind:'plate',name:'Plate '+width+' × '+length,length,width,source:ref?'https://library.ldraw.org/parts/'+ref:'https://library.ldraw.org/parts/list?tableSearch='+id+'.dat'}))
   ].map(p=>({...p,geometryStatus:'nominal'}));
   // Original nominal cladding pieces. Part identities cross-checked against

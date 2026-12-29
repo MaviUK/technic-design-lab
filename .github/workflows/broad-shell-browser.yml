@@ -1,0 +1,67 @@
+name: Exact browser replay of independently verified broad shell
+on:
+  push:
+    branches: [research/broad-shell-browser]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify 92 source meshes and all prior byte pins plus exact broad sockets
+        run: |
+          node car-browser-native-assets.test.cjs
+          node car-two-rail-shell.test.cjs
+          node car-direct-broad-shell.test.cjs
+      - name: Recover the previously hash-verified original 770-part input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/frozen" "$RUNNER_TEMP/reuse"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18104044411"
+          curl --fail --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e '.id == 18104044411 and .expired == false and .name == "calibrated-symmetric-window-hatchback" and .workflow_run.id == 52421699304 and .workflow_run.head_sha == "33aa113c8d1e9fed0ccb1e27e316e75f1830b99a" and .digest == "sha256:102e96e0edd82bbebc1ddc85a3e4367e19612e8b4d5f1ea6ba1b32766fb66cc1"' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/frozen.zip"
+          printf '%s  %s\n' '102e96e0edd82bbebc1ddc85a3e4367e19612e8b4d5f1ea6ba1b32766fb66cc1' "$RUNNER_TEMP/frozen.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/frozen.zip" -d "$RUNNER_TEMP/frozen"
+          for n in model mesh-source-report refinement-job calibrated-mirrored-window-study; do
+            cp "$RUNNER_TEMP/frozen/mirror/$n.json" "$RUNNER_TEMP/reuse/$n.json"
+          done
+          for view in left right front rear top front-three-quarter rear-three-quarter; do
+            cp "$RUNNER_TEMP/frozen/mirror/$view.mask" "$RUNNER_TEMP/reuse/$view.mask"
+            cp "$RUNNER_TEMP/frozen/mesh/$view.roles" "$RUNNER_TEMP/reuse/$view.roles"
+          done
+      - name: Recover exact independently CAD-verified 806-part result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/approved"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18112227091"
+          curl --fail --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/approved-meta.json"
+          jq -e '.id == 18112227091 and .expired == false and .name == "original-hatch-two-rail-shell-study" and .workflow_run.id == 52441676494 and .workflow_run.head_sha == "682a0bfa4e20581a0d5bd137d86e5f72057cb459" and .digest == "sha256:1cc5d4154c40b0f660fa9d10a987fe6550c37c0e74c4eb69695a5e39b2a05041"' "$RUNNER_TEMP/approved-meta.json"
+          curl --fail --location --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/approved.zip"
+          printf '%s  %s\n' '1cc5d4154c40b0f660fa9d10a987fe6550c37c0e74c4eb69695a5e39b2a05041' "$RUNNER_TEMP/approved.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/approved.zip" -d "$RUNNER_TEMP/approved"
+          mapfile -t candidate < <(find "$RUNNER_TEMP/approved" -type f -name two-rail-candidate.json)
+          test "${#candidate[@]}" -eq 1
+          cp "${candidate[0]}" "$RUNNER_TEMP/approved-candidate.json"
+      - name: Execute actual isolated browser worker and compare exact accepted native geometry
+        run: node scripts/broad-shell-browser-preflight.cjs "$RUNNER_TEMP/reuse" "$RUNNER_TEMP/approved-candidate.json" "$RUNNER_TEMP/browser"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: broad-shell-browser-exact-proof
+          path: ${{ runner.temp }}/browser
+          if-no-files-found: warn
