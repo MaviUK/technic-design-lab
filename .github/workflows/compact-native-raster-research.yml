@@ -1,0 +1,30 @@
+name: Research exact compact source raster cache
+on:
+  push:
+    branches: [research/compact-native-raster]
+permissions:
+  contents: read
+jobs:
+  exact-raster:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: c99b8ae4f1cd63ef498ec393109e0d2bd378244d
+          path: .native-cache-predecessor
+          persist-credentials: false
+      - name: Unmodified previous raster differential
+        run: |
+          cp .native-cache-predecessor/cad-native-raster.js .prior-native-raster.cjs
+          test "$(git hash-object .prior-native-raster.cjs)" = 2c7e09f5e7d8a8d1b736769055a045445f796161
+          rm -rf .native-cache-predecessor
+          node cad-source-guide.test.cjs
+          node scripts/native-raster-compact-evidence.cjs

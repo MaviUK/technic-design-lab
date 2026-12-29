@@ -19,6 +19,20 @@ function recordMesh(record,mesh,ground){
 function union(a,b){
  return a.map((r,i)=>{const mask=new Uint8Array(r.mask);const t=b[i];for(let j=0;j<mask.length;j++)mask[j]|=t.mask[j];return {mask,clipped:r.clipped||t.clipped};});
 }
+// Select the exact smaller representation per pose and view. Long runs
+// are contiguous flattened mask indices, including runs across row seams.
+// Endpoints are exclusive and fit because PIXELS <= 65535.
+function encode(r){
+ const indices=[],runs=[];let start=-1;
+ for(let j=0;j<=r.mask.length;j++){
+   if(j<r.mask.length&&r.mask[j]){indices.push(j);if(start<0)start=j;}
+   else if(start>=0){runs.push(start,j);start=-1;}
+ }
+ // Prefer runs only with at least four pixels per pair of endpoints;
+ // very sparse parts keep the original zero-fill direct pixel path.
+ const packed=runs.length*2<=indices.length&&runs.length>0;
+ return {data:Uint16Array.from(packed?runs:indices),runEncoded:packed,clipped:r.clipped};
+}
 function createRasters(prepared,meshes,ground=0,{cacheBytes=MAX_CACHE_BYTES,cacheEntries=MAX_CACHE_ENTRIES}={}){
  if(!Number.isFinite(ground)||Math.abs(ground)>100||PIXELS>65535||!Number.isInteger(cacheBytes)||cacheBytes<0||cacheBytes>MAX_CACHE_BYTES||!Number.isInteger(cacheEntries)||cacheEntries<0||cacheEntries>MAX_CACHE_ENTRIES)throw Error('Invalid source raster budget.');
  const cache=new Map(),stats={hits:0,misses:0,evictions:0,bytes:0,entries:0,triangleProjections:0};
@@ -28,9 +42,9 @@ function createRasters(prepared,meshes,ground=0,{cacheBytes=MAX_CACHE_BYTES,cach
    const key=JSON.stringify([record.modelId,record.position,record.matrix]);
    if(cache.has(key)){stats.hits++;const entry=cache.get(key);cache.delete(key);cache.set(key,entry);return entry.views;}
    stats.misses++;const mesh=recordMesh(record,meshes.get(record.modelId),ground);
-   const views=prepared.frames.map(f=>{const r=Projection.project(mesh,f),indices=[];for(let j=0;j<r.mask.length;j++)if(r.mask[j])indices.push(j);return {indices:Uint16Array.from(indices),clipped:r.clipped};});
+   const views=prepared.frames.map(f=>encode(Projection.project(mesh,f)));
    stats.triangleProjections+=mesh.triangles.length/3*prepared.frames.length;
-   const bytes=views.reduce((s,v)=>s+v.indices.byteLength,0);
+   const bytes=views.reduce((s,v)=>s+v.data.byteLength,0);
    if(cacheEntries&&bytes<=cacheBytes){
      while(cache.size&&(cache.size>=cacheEntries||stats.bytes+bytes>cacheBytes)){const k=cache.keys().next().value;stats.bytes-=cache.get(k).bytes;cache.delete(k);stats.evictions++;}
      cache.set(key,{views,bytes});stats.bytes+=bytes;stats.entries=cache.size;
@@ -41,7 +55,8 @@ function createRasters(prepared,meshes,ground=0,{cacheBytes=MAX_CACHE_BYTES,cach
    const result=prepared.frames.map(()=>({mask:new Uint8Array(PIXELS),clipped:false}));
    const records=placements.length?B.exportModel(placements).records:[];
    for(const r of records)for(const [i,v] of part(r).entries()){
-     for(const j of v.indices)result[i].mask[j]=1;
+     if(v.runEncoded){for(let j=0;j<v.data.length;j+=2)result[i].mask.fill(1,v.data[j],v.data[j+1]);}
+     else for(const j of v.data)result[i].mask[j]=1;
      result[i].clipped||=v.clipped;
    }
    return result;
