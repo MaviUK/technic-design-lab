@@ -68,11 +68,13 @@ const complete=A.analyse(raw,{...fake,...bushMeshes});
 assert.equal(complete.counts.checkedPairs,171);assert.equal(complete.counts.uncheckedPairs,0);
 assert.equal(complete.counts.extentChecks,17);assert.equal(complete.counts.uncheckedExtentChecks,0);
 assert.equal(complete.missing.length,0);
-// The larger car chassis adds a nominal 16L axle, not a validated CAD
-// axial-envelope reference. Keep coverage of all nominal shafts explicit.
+// The 16L and dedicated 32L stock shafts are native-mapped but this
+// legacy axial-envelope tool has no validated slab references for them.
+// Dedicated 32L placement/source/rotation checks are separate.
 const nominalAxles=P.catalog.filter(p=>p.kind==='axle'&&p.geometryStatus==='nominal');
 const axleDefs=nominalAxles.filter(p=>A.supportedIds.includes(p.id));
-assert.deepEqual(nominalAxles.filter(p=>!A.supportedIds.includes(p.id)).map(p=>p.id),['50451']);
+assert.deepEqual(nominalAxles.filter(p=>!A.supportedIds.includes(p.id)).map(p=>p.id).sort(),['50450','50451']);
+assert.deepEqual(A.sourceIds('50450'),[]);assert.throws(()=>A.extract('50450',box([639,12,12])),/Exact CAD variant/);
 assert.deepEqual(A.sourceIds('50451'),[]);
 assert.throws(()=>A.extract('50451',box([319,12,12])),/Exact CAD variant/);
 assert.equal(axleDefs.length,11);
