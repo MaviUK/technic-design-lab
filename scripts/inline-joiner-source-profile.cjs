@@ -13,6 +13,6 @@ for(const id of ids){
  const eligible=g.center.every(x=>Math.abs(x)<1e-5)&&Math.abs(g.size[2]-40)<1e-5&&g.size.slice(0,2).every(x=>x<=20)&&maxRad<=10.001&&a.slabTriangles>0&&b.slabTriangles>0&&a.coreIntersections===0&&b.coreIntersections===0&&stop.coreIntersections>0;
  const report={id,header,native,maxRad,negativeSocket:a,positiveSocket:b,centralStop:stop,eligible,physicalFitCertified:false};rows.push(report);console.log('INLINE_JOINER_SOURCE '+JSON.stringify(report));
  if(!eligible)continue;
- definitions.push({id,kind:'connector',name:'Inline 2L keyed joiner — research only',ports:[-.5,.5].map(z=>({center:[0,0,z],axis:[0,0,1],type:'cross',depth:1})),geometryStatus:'nominal',source:native.source,referenceRelease:'2026-11',cadInlineJoinerResearch:true});maps[id]=native;bundles[id]=bundle;
+ definitions.push({id,kind:'connector',name:'Inline 2L keyed joiner — research only',ports:[-.5,.5].map(z=>({center:[0,0,z],axis:[0,0,1],type:'cross',depth:1})),geometryStatus:'nominal',source:native.source,referenceRelease:'2026-11',cadInlineJoinerResearch:true,sourceCentralKeyStop:true});maps[id]=native;bundles[id]=bundle;
 }
 const bytes=Z.gzipSync(Buffer.from(JSON.stringify(bundles)),{level:9}),chunk={file:'source-19.json.gz',models:definitions.map(q=>q.id),compressedBytes:bytes.length,sha256:sha(bytes)};fs.writeFileSync(P.join(out,'profile.json'),JSON.stringify({rows,definitions,mappings:maps,chunk,physicalFitCertified:false},null,2));if(definitions.length)fs.writeFileSync(P.join(out,chunk.file),bytes);

@@ -1,7 +1,7 @@
-name: Original roadster four-shaft three-seam rear coupling through frame apertures
+name: Exact source inline central stop validation and preserved roadster construction
 on:
   push:
-    branches: [research/roadster-three-seam-rotor]
+    branches: [research/inline-joiner-stop-validator]
 permissions:
   contents: read
   actions: read
@@ -57,6 +57,8 @@ jobs:
       - name: Temporary research-only catalogue and exact distinct two-sided axle seams
         run: |
           node scripts/inline-joiner-temporary-catalogue.cjs "$RUNNER_TEMP/inline"
+          node scripts/inline-joiner-central-stop.test.cjs
+          node connections.test.cjs
           node scripts/inline-joiner-roadster-study.cjs "$RUNNER_TEMP/inline" "$ORIGINAL" "$FINISHED"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
