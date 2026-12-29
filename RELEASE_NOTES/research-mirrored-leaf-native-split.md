@@ -1,0 +1,5 @@
+# Mirrored two-piece leaf contour alternatives
+
+Single smaller plate variants failed to preserve all occupied input pixels on the same original roadster, crossover and estate. This follow-up partitions an original exterior leaf footprint into two smaller disjoint native rectangles. Each piece must retain at least one original stud-clutch root, and the union must exactly preserve every old contact location, stud and connected support graph. No existing dependent placement, new extra mate, disconnected part, or removed chassis element is allowed. The candidate remains reversible, and new skin identities and exact seat records are retained with original proposal provenance.
+
+Use the same four actual source silhouette and raw-pixel nonregression gates, visible role and shape/depth protection, source triangle checks, exact native inventory and full provisional access. Compare the frozen original three vehicles with independent seven known-camera views after selection, followed by independent LeoCAD only for eligible alternatives. No physical fit, mechanical clearance, stock colour or structural strength certification.
