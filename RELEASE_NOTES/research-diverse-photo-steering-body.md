@@ -1,0 +1,4 @@
+# Diverse original-source steering and body dependency study
+Research, not a release. Exact four-view original crossover and roofless roadster inputs, derived in same generator as existing van gate.
+Direct nominal crossover: 143 chassis parts -> 152, single ±15.5° -> dual ±23.875°. Roadster 127 -> 136, single ±15.5° -> dual ±20.875°. Every retained original mate preserved; four independently supported kingpin bores, eight brace-pin mates. 
+The conservative bounded body dependency diagnostic removes conflicting or unsupported original body pieces only; it never moves pieces, invents attachments, changes the accepted chassis or grants source clearance. Exact original four-view source and provisional access gates must both pass before finite native triangle contact diagnostics of a retained body are attempted. No release, running-fit, Ackermann, load, stiffness or physical certification.

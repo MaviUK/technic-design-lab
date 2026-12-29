@@ -1,0 +1,35 @@
+name: Diverse original chassis steering and connected body dependency investigation
+on:
+  push:
+    branches: [research/actual-photo-mounted-steering-diverse]
+permissions:
+  contents: read
+jobs:
+  actual-chassis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    strategy:
+      fail-fast: false
+      matrix:
+        vehicle: [crossover, roadster]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Derive exact actual four-view original chassis and body
+        env:
+          FOREGROUND_WORKER_JOB: ${{ runner.temp }}/foreground-job.json
+        run: node scripts/actual-foreground-release-gate.cjs ${{ matrix.vehicle }}
+      - name: Exact retained pivot contacts, native finite sweep, access and body compatibility
+        run: node scripts/photo-mounted-steering-research.cjs "$RUNNER_TEMP/foreground-job.json" "$RUNNER_TEMP/steering" ${{ matrix.vehicle }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-photo-mounted-${{ matrix.vehicle }}-steering
+          path: |
+            ${{ runner.temp }}/foreground-job.json
+            ${{ runner.temp }}/steering
+          if-no-files-found: warn
