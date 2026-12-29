@@ -1,0 +1,38 @@
+name: Compact perpendicular connector source geometry and actual full-pin coupons
+on:
+  push:
+    branches: [research/perpendicular-connector-source]
+permissions:
+  contents: read
+jobs:
+  stock-coupons:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Download pinned licensed original part geometry
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stock-source"
+          curl --fail --location --retry 3 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/stock-source/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-perpendicular-research.json)" "$RUNNER_TEMP/stock-source/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/stock-source/library.zip" --manifest scripts/ldraw-perpendicular-research.json --output "$RUNNER_TEMP/stock-source/bundles"
+          jq -e '.models|length==2' "$RUNNER_TEMP/stock-source/bundles/available.json"
+      - name: Source-port core, bounded body volume and original native map
+        run: node scripts/perpendicular-connector-source-profile.cjs "$RUNNER_TEMP/stock-source/bundles" "$RUNNER_TEMP/perpendicular"
+      - name: Ephemeral nominal research catalogue with exact pinned source chunk
+        run: node scripts/perpendicular-temporary-catalogue.cjs "$RUNNER_TEMP/perpendicular"
+      - name: Reconcile actual exact stock pins, all bore sides and perpendicular two-root coupons
+        run: node scripts/perpendicular-connector-coupons.cjs "$RUNNER_TEMP/perpendicular"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: compact-perpendicular-source-coupons
+          path: ${{ runner.temp }}/perpendicular
+          if-no-files-found: warn
