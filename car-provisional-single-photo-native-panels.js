@@ -44,7 +44,8 @@ async function run(job={},mesh,progress=()=>{}){
  const roots=base.placements.map(p=>p.id),oldGraph=Support.graph(start.placements,roots),support=Support.compare(oldGraph,Support.graph(current.placements,roots,oldGraph.targets));if(!support.nonRegression)return withheld('Original nominal target connectivity regressed.',diagnostics);
  const whole=clash.screen(start.placements,current.placements),a=await Access.review({id:'single-photo-native-panels-'+ids.parentHash.slice(0,16),placements:current.placements},progress);const summary={...ids,starting:start.placements.length,ending:current.placements.length,diagnostics,accepted,whole,support,access:{status:a.report.status,residual:a.report.stats.residualParts,chapters:a.report.chapters.length},source:exact.compare(start,current),gap:gap.compare(start,current),chapterCount:a.report.chapters.length,...flags};
  if(!whole.eligible||a.report.status!==Access.complete||a.report.stats.residualParts!==0||a.report.stats.removedParts!==current.placements.length||!a.chaptersLdr||!same(B.parseLdr(a.chaptersLdr).inventory,a.report.nativeInventory)||a.placementHash!==H.hash(JSON.stringify(current.placements)))return withheld('Whole native source or provisional extraction gate failed.',diagnostics);
- return {schema,candidate:current,access:a,summary,...flags};
+ const instructionEvidence=I.build(current,a,p,mesh),parentSourceViews=V.packViews(p.frames,R.createRasters(p,mesh,ground).raster(start.placements));
+ return {schema,candidate:current,access:a,summary,instructionEvidence,parentSourceViews,...flags};
 }
 
 return Object.freeze({schema,flags,identity,validIdentity,canAttempt,run,gated,gain});
