@@ -1,0 +1,66 @@
+name: Actual traced source guard integrated into fresh native vehicle search
+on:
+  push:
+    branches: [research/traced-preview-protected-search]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - vehicle: hatchback
+            artifact: 18121899777
+            digest: 4d8a066f51e5d315e74a994eabb2a1e42670fa4d631a556a2d486a67809be45b
+          - vehicle: van
+            artifact: 18122512621
+            digest: a8c0ed9bc50aacd474c935d3467d057f2b79c51c52dfbf0ce22187b1de494cb2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify exact earlier UI and independent original camera evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ART_ID: ${{ matrix.artifact }}
+          ART_SHA: ${{ matrix.digest }}
+          ART_NAME: traced-native-provenance-${{ matrix.vehicle }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$ART_ID"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e --arg id "$ART_ID" --arg name "$ART_NAME" --arg sha "sha256:$ART_SHA" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == 52466518168 and .workflow_run.head_sha == "076941029e0e10b1bf9946a69bdf8569f983b3e4"' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/trace.zip"
+          printf '%s  %s\n' "$ART_SHA" "$RUNNER_TEMP/trace.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/archive"
+          unzip -q "$RUNNER_TEMP/trace.zip" -d "$RUNNER_TEMP/archive"
+          mapfile -t job < <(find "$RUNNER_TEMP/archive" -type f -name job.json)
+          test "${#job[@]}" -eq 1
+          test -f "$(dirname "${job[0]}")/result.json"
+          echo "TRACED_NATIVE_REPLAY_DIR=$(dirname "${job[0]}")" >> "$GITHUB_ENV"
+      - name: Verify source-only guard catches old rejected rear lamp and retains positive control
+        run: node scripts/traced-preview-guard-regression.cjs preflight "${{ matrix.vehicle }}" "$TRACED_NATIVE_REPLAY_DIR"
+      - name: Fresh actual four traced uploads and guarded worker search
+        run: env -u TRACED_NATIVE_REPLAY_DIR node car-user-traced-guarded-native.test.cjs "${{ matrix.vehicle }}" "$RUNNER_TEMP/guarded"
+      - name: Exact prior accepted source comparison and independent known cameras
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/traced-preview-guard-regression.cjs fresh "${{ matrix.vehicle }}" "$TRACED_NATIVE_REPLAY_DIR" "$RUNNER_TEMP/guarded"
+          if jq -e '.candidate != null' "$RUNNER_TEMP/guarded/result.json" >/dev/null; then
+            node scripts/traced-native-independent.cjs "${{ matrix.vehicle }}" "$RUNNER_TEMP/guarded"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: traced-preview-guarded-search-${{ matrix.vehicle }}
+          path: ${{ runner.temp }}/guarded
+          if-no-files-found: warn
