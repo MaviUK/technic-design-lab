@@ -16,7 +16,7 @@ function independent(name,base,candidate,mesh){
 const eps=1e-7,raw=(id,part,x,y,z)=>({id,part,position:[x,y,z],axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'}),key=m=>JSON.stringify(Object.entries(m).sort(([a],[b])=>a.localeCompare(b))),norm=x=>Math.round(x*1e6)/1e6||0;
 function seamProof(all,joiners,shafts,mesh,profile){
  const v=C.validateAssembly(all),by=new Map(all.map(p=>[p.id,C.place(p)])),records=new Map(B.exportModel(all).records.map(r=>[r.id,r])),rows=[];
- if(!v.ok||v.components.length!==1||!B.audit(all).complete||!B.verifyRoundTrip(all).unchanged){console.log('INLINE_SEAM_DIAG '+JSON.stringify({reason:'nominal validation or complete CAD identity',issues:v.issues,components:v.components.map(c=>({length:c.length,ids:c.length<=12?c:undefined})),joiners,shafts,mates:v.mates.filter(m=>joiners.some(j=>m.host===j.id||m.shaft===j.id)),audit:B.audit(all),roundTrip:B.verifyRoundTrip(all).unchanged}));return null;}
+ if(!v.ok||v.components.length!==1||!B.audit(all).complete||!B.verifyRoundTrip(all).unchanged){console.log('INLINE_SEAM_DIAG '+JSON.stringify({reason:'nominal validation or complete CAD identity',issues:v.issues,components:v.components.map(c=>({length:c.length,ids:c.length<=12?c:undefined})),joiners,shafts,mates:v.mates.filter(m=>joiners.some(j=>m.host===j.id||m.shaft===j.id)),audit:{complete:B.audit(all).complete,issues:B.audit(all).issues},roundTrip:B.verifyRoundTrip(all).unchanged}));return null;}
  for(const j of joiners){const p=by.get(j.id),m=v.mates.filter(q=>q.host===j.id);if(m.length!==2||m.some(q=>q.type!=='keyed'||!shafts.some(s=>s.id===q.shaft))||new Set(m.map(q=>q.shaft)).size!==2||new Set(m.map(q=>q.port)).size!==2){console.log('INLINE_SEAM_DIAG '+JSON.stringify({reason:'distinct keyed mate identities',joiner:j,m,shafts}));return null;}
   const source=profile.rows.find(r=>r.id===j.part);if(!source?.eligible)return null;
   const tips=[];
@@ -42,25 +42,31 @@ function seamProof(all,joiners,shafts,mesh,profile){
  const limits=old.map((p,i)=>{const mates=v.mates.filter(m=>m.shaft===p.id),ports=mates.map(m=>{const h=oldPlaced.get(m.host),t=h.ports[m.port];return [t.center[2]-t.depth/2,t.center[2]+t.depth/2];});return {mount:rear[i].id,shaft:p.id,part:p.part,z:p.position[2],len:p.rod.length,lo:p.position[2]-p.rod.length/2,hi:p.position[2]+p.rod.length/2,requiredLo:Math.min(...ports.map(q=>q[0])),requiredHi:Math.max(...ports.map(q=>q[1])),mates};});
  console.log('ROADSTER_SEAT_ATLAS '+JSON.stringify(limits.flatMap(l=>l.mates.map(m=>({mount:l.mount,host:oldPlaced.get(m.host),mate:m}))).map(q=>({mount:q.mount,host:{id:q.host.id,part:q.host.part,position:q.host.position,axis:q.host.axis,along:q.host.along,port:q.host.ports[q.mate.port]},type:q.mate.type}))));
  console.log('ROADSTER_SHAFT_GEOMETRY '+JSON.stringify({x,y,limits,stock:available,...flags}));
- const stock=Object.values(Parts.byId).filter(p=>p.kind==='axle'&&p.length>=2&&p.length<=16&&mesh.has(p.id)).sort((a,b)=>a.length-b.length||a.id.localeCompare(b.id)),spanOptions=[];
- // A single seam or two separated seams with a middle stock shaft.
- for(let z=-8;z<=8;z+=.5)for(const mid of [null,...stock.filter(p=>p.length<=8)]){
-  const l=norm(z-(mid?.length??0)/2),r=norm(z+(mid?.length??0)/2);
-  for(const a of stock)for(const b of stock){const lo=l-a.length,hi=r+b.length;if(lo<limits[0].lo-eps||hi>limits[1].hi+eps||lo>limits[0].requiredLo+eps||l<limits[0].requiredHi-eps||r>limits[1].requiredLo+eps||hi<limits[1].requiredHi-eps)continue;
-   spanOptions.push({a,b,mid,l,r,lo,hi,score:Math.abs(lo-limits[0].lo)+Math.abs(hi-limits[1].hi)});
-  }
+ // Four stock shaft segments: locate three exact connector seams within
+ // the two frame apertures and the centre gap rather than at end bearings.
+ const stock=Object.values(Parts.byId).filter(p=>p.kind==='axle'&&p.length>=2&&p.length<=16&&mesh.has(p.id)).sort((a,b)=>a.length-b.length||a.id.localeCompare(b.id)),spanOptions=[],byLength=new Map(stock.map(q=>[q.length,q]));
+ const seats=limits.flatMap(q=>q.mates.map(m=>{const port=oldPlaced.get(m.host).ports[m.port];return {m,lo:port.center[2]-port.depth/2,hi:port.center[2]+port.depth/2};}));
+ const lo=limits[0].lo,hi=limits[1].hi;
+ for(let l=-7;l<=-3;l++)for(let m=-1;m<=1;m++)for(let r=3;r<=7;r++){
+  const ends=[lo,l,m,r,hi],ss=ends.slice(0,-1).map((p,i)=>({part:byLength.get(ends[i+1]-p),lo:p,hi:ends[i+1]}));if(ss.some(q=>!q.part))continue;
+  if(seats.some(s=>!ss.some(t=>t.lo<=s.lo+eps&&t.hi>=s.hi-eps)))continue;
+  spanOptions.push({seams:[l,m,r],segments:ss,score:Math.abs(l+5)+Math.abs(m)+Math.abs(r-5)});
  }
- spanOptions.sort((a,b)=>Number(!!a.mid)-Number(!!b.mid)||a.score-b.score||Math.abs(a.l+a.r)-Math.abs(b.l+b.r)||a.l-b.l);console.log('INLINE_AXLE_SPAN_OPTIONS '+JSON.stringify({count:spanOptions.length,best:spanOptions.slice(0,12).map(q=>({left:q.a.id,right:q.b.id,middle:q.mid?.id??null,l:q.l,r:q.r,lo:q.lo,hi:q.hi,score:q.score})),...flags}));
+ spanOptions.sort((a,b)=>a.score-b.score||a.seams[0]-b.seams[0]||a.seams[1]-b.seams[1]||a.seams[2]-b.seams[2]);console.log('INLINE_AXLE_SPAN_OPTIONS '+JSON.stringify({count:spanOptions.length,best:spanOptions.slice(0,12).map(q=>({seams:q.seams,segments:q.segments.map(s=>({part:s.part.id,lo:s.lo,hi:s.hi})),score:q.score})),...flags}));
  const retained=parent.placements.filter(p=>!oldIds.includes(p.id)),prep=N.prepare(job.target,job.source),exact=Exact.create(prep,mesh,parent.mount.groundPlaneStuds),guard=FV.create(parent,prep,mesh,{protectEstimated:true}),count={},reject=k=>count[k]=(count[k]??0)+1;let choice=null;
  for(const q of spanOptions.slice(0,160))for(const part of available){
   if(choice)break;
-  const left=raw('inline-rear-left',q.a.id,x,y,norm(q.l-q.a.length/2)),right=raw('inline-rear-right',q.b.id,x,y,norm(q.r+q.b.length/2)),shafts=[left,right],joiners=[raw('inline-rear-joiner-0',part,x,y,q.l)];if(q.mid){shafts.push(raw('inline-rear-middle',q.mid.id,x,y,norm((q.l+q.r)/2)));joiners.push(raw('inline-rear-joiner-1',part,x,y,q.r));}
+  const shafts=q.segments.map((p,i)=>raw(['inline-rear-left','inline-rear-inner-left','inline-rear-inner-right','inline-rear-right'][i],p.part.id,x,y,norm((p.lo+p.hi)/2))),joiners=q.seams.map((z,i)=>raw('inline-rear-joiner-'+i,part,x,y,z));
   const added=shafts.concat(joiners),placements=retained.concat(added),proof=seamProof(placements,joiners,shafts,mesh,profile);if(!proof){reject('nominal/source seam');continue;}
-  const after=C.validateAssembly(placements),replacement=new Map(oldIds.map((id,i)=>[id,shafts[i].id])),expected=v.mates.map(m=>key({...m,shaft:replacement.get(m.shaft)??m.shaft,host:replacement.get(m.host)??m.host})),actual=after.mates.map(key);if(!expected.every(k=>actual.includes(k))||actual.length!==expected.length+2*joiners.length){reject('original bearing/other mate identity');continue;}
-  const routes=Route.inspect(placements);if(routes.nominalBearingSupportedWheels!==4||routes.nominalWheelCoupledPairs!==1||routes.gearPitchPairs.length){reject('nominal mechanical route');continue;}
+  const after=C.validateAssembly(placements),expected=v.mates.map(m=>{
+   if(!oldIds.includes(m.shaft)&&!oldIds.includes(m.host))return key(m);
+   const seat=seats.find(s=>key(s.m)===key(m));if(!seat)return null;const k=q.segments.findIndex(t=>t.lo<=seat.lo+eps&&t.hi>=seat.hi-eps);if(k<0)return null;
+   return key({...m,shaft:oldIds.includes(m.shaft)?shafts[k].id:m.shaft,host:oldIds.includes(m.host)?shafts[k].id:m.host});
+  }),actual=after.mates.map(key);if(expected.some(k=>!k||!actual.includes(k))||actual.length!==expected.length+2*joiners.length){reject('original bearing/other mate identity');continue;}
+  const routes=Route.inspect(placements);if(routes.nominalBearingSupportedWheels!==4||routes.nominalWheelCoupledPairs!==1||routes.gearPitchPairs.length||after.mates.filter(m=>shafts.some(p=>p.id===m.shaft)&&m.type==='free-rotation').length!==4){reject('nominal mechanical route');continue;}
   const rotor=Rotor.audit({schema:'technic-inline-rear-joiner-research-v1',placements,shafts,additions:added,rearWheelIds:rear.map(t=>t.rimId)},mesh);
   if(!rotor.eligible||rotor.added.unresolvedPositiveOrOtherPairs||rotor.added.axialBoundaryPairs){reject('continuous swept source outside localized bearings');if(!count.firstRotor)count.firstRotor=rotor.rows?.filter(r=>r.changed&&r.status!=='continuous-swept-radial-separation'&&r.status!=='conditional-round-bore-local-contact-only').slice(0,10);continue;}
-  const mount=structuredClone(parent.mount);mount.architecture='Research-only coaxial two/three-shaft rear coupling';mount.partsAddedNet+=added.length-oldIds.length;mount.mounts=mount.mounts.map(m=>{const i=rear.findIndex(q=>q.id===m.id);return i<0?m:{...m,axleId:shafts[i].id,shaftPart:shafts[i].part,shaftLengthStuds:C.place(shafts[i]).rod.length};});
+  const mount=structuredClone(parent.mount);mount.architecture='Research-only coaxial four-shaft rear coupling in existing frame apertures';mount.partsAddedNet+=added.length-oldIds.length;mount.mounts=mount.mounts.map(m=>{const i=rear.findIndex(q=>q.id===m.id);if(i<0)return m;const p=shafts[i?shafts.length-1:0];return {...m,axleId:p.id,shaftPart:p.part,shaftLengthStuds:C.place(p).rod.length,roundBearingCount:after.mates.filter(a=>a.shaft===p.id&&a.type==='free-rotation').length,bearingCentresStuds:after.mates.filter(a=>a.shaft===p.id&&a.type==='free-rotation').map(a=>oldPlaced.get(a.host).ports[a.port].center[2]),researchSegmentedBearingShafts:shafts.filter(t=>Math.sign(t.position[2])===Math.sign(m.centre[2])).map(t=>t.id)};});
   const candidate={...parent,placements,mount,validation:after,bom:C.billOfMaterials(placements),mechanicalResearch:{architecture:'inline-joiner-research',removed:oldIds,added,proof,rotor,physicalFitCertified:false}};
   const source=exact.compare(parent,candidate);if(!source.eligible||!source.foreground?.eligible||!guard.compare(candidate,oldIds).eligible){reject('source silhouette/detail protection');continue;}
   const a=await Access.review({id:'inline-roadster-study',placements},()=>{});if(a.report.status!==Access.complete||a.report.stats.residualParts!==0||!a.chaptersLdr){reject('complete provisional sequence');continue;}

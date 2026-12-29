@@ -1,7 +1,7 @@
-name: Narrow roadster inline stock axle seam source and complete provisional coupling research
+name: Original roadster four-shaft three-seam rear coupling through frame apertures
 on:
   push:
-    branches: [research/inline-roadster-axle-joiner]
+    branches: [research/roadster-three-seam-rotor]
 permissions:
   contents: read
   actions: read
