@@ -7,7 +7,8 @@
  if(local)module.exports=api;else root.TechnicCadRigidAccess=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(C,B,Assembly){
  'use strict';
- function create(hash){
+ function create(hash,{continuationRounds=0}={}){
+ if(!Number.isInteger(continuationRounds)||continuationRounds<0||continuationRounds>4)throw Error('Research continuation rounds must be 0–4.');
  if(typeof hash!=='function')throw Error('A bound SHA-256 fingerprint provider is required.');
  const A=Assembly.create(hash);
 const schema='technic-cad-rigid-sequence-v1',policy=Object.freeze({maxClusterParts:24,maxClusterGroups:24,maxDepth:3,maxStates:24,maxInnerStates:8,maxClosuresPerState:36,maxChildren:6,maxEvaluatedClusters:180,chapterMaxParts:24});
@@ -149,8 +150,20 @@ function replay(ctx,initial,removals){
 function analyse(raw){
  const ctx=setup(raw),base=ctx.graph.base,report={schema,scope,policy,designHash:base.designHash,partCount:base.partCount,staticValid:base.staticValid,nativeMapped:base.nativeMapped,bom:base.bom,nativeInventory:base.nativeInventory,physicalFitCertified:false,issues:ctx.graph.issues??[],status:'review-needed',steps:[],chapters:[],removals:[],blockedCore:[]};
  if(ctx.graph.issues){report.status='static-or-native-rejected';return report;}
- const initial=ctx.peel(ctx.all),stats={closureHypotheses:0,clusterSizeWithheld:0,uniqueClosures:0,shortlistWithheld:0,staticClusterRejected:0,evaluatedClusters:0,internalBlocked:0,constructibleClusters:0,states:0,innerStates:0,branchWithheld:0,depthLimitWithheld:0,budgetLimited:false};
- const solved=initial.remaining.size?solve(ctx,ctx.all,stats):initial,active=replay(ctx,ctx.all,solved.removed);
+ const initial=ctx.peel(ctx.all),newStats=()=>({closureHypotheses:0,clusterSizeWithheld:0,uniqueClosures:0,shortlistWithheld:0,staticClusterRejected:0,evaluatedClusters:0,internalBlocked:0,constructibleClusters:0,states:0,innerStates:0,branchWithheld:0,depthLimitWithheld:0,budgetLimited:false}),stats=newStats();
+ let solved=initial.remaining.size?solve(ctx,ctx.all,stats):initial;
+ const residualRounds=[];
+ // Each bounded continuation works from the verified prefix, never discards
+ // the previous operations and never changes geometry, closure or seat rules.
+ for(let i=0;i<continuationRounds&&solved.remaining.size;i++){
+   const before=ctx.parts(solved.remaining),local=newStats(),tail=solve(ctx,solved.remaining,local),after=ctx.parts(tail.remaining);
+   residualRounds.push({round:i+1,before,after,stats:local});
+   for(const k of Object.keys(stats))stats[k]=typeof stats[k]==='boolean'?(stats[k]||local[k]):stats[k]+local[k];
+   if(after>=before)break;
+   solved={remaining:tail.remaining,removed:[...solved.removed,...tail.removed]};
+ }
+ if(continuationRounds)report.continuation={requested:continuationRounds,rounds:residualRounds,physicalFitCertified:false};
+ const active=replay(ctx,ctx.all,solved.removed);
  if(key(active)!==key(solved.remaining))throw Error('Internal replay residual differs.');
  const counts=moves=>moves.reduce((n,m)=>n+(m.internalRemoval?1+counts(m.internalRemoval):0),0);
  report.stats={...stats,scopeLimitsApplied:stats.budgetLimited||stats.clusterSizeWithheld>0||stats.shortlistWithheld>0||stats.branchWithheld>0||stats.depthLimitWithheld>0,singletonResidualParts:ctx.parts(initial.remaining),residualParts:ctx.parts(active),removedParts:raw.length-ctx.parts(active),rigidOperations:counts(solved.removed),topLevelOperations:solved.removed.length};
