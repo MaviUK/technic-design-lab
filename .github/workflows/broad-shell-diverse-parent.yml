@@ -1,4 +1,4 @@
-name: Additional original vehicle classes: exact accepted parent and deeper broad shell
+name: Additional original vehicle classes with exact accepted parent and deeper broad shell
 on:
   push:
     branches: [research/broad-shell-diverse-parent]
