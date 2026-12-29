@@ -15,12 +15,12 @@ const fs=require('node:fs'),path=require('node:path'),A=require('node:assert/str
    let access;try{const r=await Access.review(design,console.log);const complete=r.report.status===Access.complete&&r.report.stats.residualParts===0&&new Set(r.report.chapters.flat()).size===c.placements.length;access={complete,chapters:r.report.chapters.length,residual:r.report.stats.residualParts};if(complete){A.deepEqual(B.parseLdr(r.chaptersLdr).inventory,r.report.nativeInventory);fs.writeFileSync(path.join(out,id+'-steps.ldr'),r.chaptersLdr);}}catch(e){access={complete:false,reason:e.message};}
    const s={id,parts:c.placements.length,views,weightedCAD:ext.comparison.actual.weightedIoUPercent,externalCAD:evidence.status,nineViews:true,access,physicalFitCertified:false};summaries.push(s);console.log('ACTUAL_FOUR_CAD '+JSON.stringify(s));
  }
- if(selected){const [a,bScore]=summaries;A(bScore.access.complete,'Selected support-loop candidate must have a complete replayed provisional sequence');A(bScore.views.every(v=>v.independent+.03>=a.views.find(w=>w.id===v.id).independent));
-   // The research objective is alternate exact nominal paths, not adding
-   // visible area. Independently recompute the complete graph sensitivity
-   // and enforce unchanged original placement identity instead.
-   const proof=JSON.parse(fs.readFileSync(path.join(dir,'support-cuts.json'))),S=require('./nominal-support-paths.cjs');A.deepEqual(selected.placements.slice(0,b.result.placements.length),b.result.placements);const x=S.graph(b.result.placements,proof.roots,proof.targets),y=S.graph(selected.placements,proof.roots,proof.targets),v=S.compare(x,y);A(v.eligible);A.deepEqual(v,proof.summary);
-   console.log('SUPPORT_LOOP_INDEPENDENT_CAD '+JSON.stringify({parts:bScore.parts,gain:v.gain,partLossBefore:v.before.partLossSum,partLossAfter:v.after.partLossSum,mateLossBefore:v.before.mateLossSum,mateLossAfter:v.after.mateLossSum,physicalFitCertified:false}));
+ if(selected){const [a,bScore]=summaries;A(bScore.access.complete,'Selected source refinement must have a complete replayed provisional sequence');A(bScore.views.every(v=>v.independent+.03>=a.views.find(w=>w.id===v.id).independent));
+   // Each contour refinement must improve independent CAD overlap and retain
+   // the previously reviewed nominal paths of all original targets.
+   A(bScore.weightedCAD>a.weightedCAD,'Independent CAD overlap did not improve');
+   const proof=JSON.parse(fs.readFileSync(path.join(dir,'support-cuts.json'))),S=require('../car-nominal-support-paths');A.deepEqual(selected.placements.slice(0,b.result.placements.length),b.result.placements);const x=S.graph(b.result.placements,proof.roots,proof.targets),y=S.graph(selected.placements,proof.roots,proof.targets),v=S.compare(x,y);A(v.nonRegression,'Retained target nominal reachability regressed');A.deepEqual(v,proof.summary);
+   console.log('REFINEMENT_INDEPENDENT_CAD '+JSON.stringify({parts:bScore.parts,gain:v.gain,partLossBefore:v.before.partLossSum,partLossAfter:v.after.partLossSum,mateLossBefore:v.before.mateLossSum,mateLossAfter:v.after.mateLossSum,physicalFitCertified:false}));
  }
  fs.writeFileSync(path.join(out,'actual-four-input-summary.json'),JSON.stringify({profile:b.profile,summaries,physicalFitCertified:false}));
 })().catch(e=>{console.error(e);process.exitCode=1});
