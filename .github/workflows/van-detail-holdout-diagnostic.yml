@@ -1,0 +1,52 @@
+name: Actual full-photo van withheld detail stage audit
+on:
+  push:
+    branches: [research/van-detail-holdout-diagnostic]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  van-detail-stage-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact original photo input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          get() {
+            local id="$1" name="$2" sha="$3" run="$4" head="$5" dir="$6" file="$7"
+            local api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+            mkdir -p "$dir"
+            curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$dir/meta.json"
+            jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" --arg run "$run" --arg head "$head" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$dir/meta.json"
+            curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$dir/original.zip"
+            printf '%s  %s\n' "$sha" "$dir/original.zip" | sha256sum -c -
+            mkdir "$dir/archive"
+            unzip -q "$dir/original.zip" -d "$dir/archive"
+            if [[ "$file" == */* ]]; then
+              mapfile -t found < <(find "$dir/archive" -type f -path "$file")
+            else
+              mapfile -t found < <(find "$dir/archive" -type f -name "$file")
+            fi
+            test "${#found[@]}" -eq 1
+            printf '%s\n' "$(dirname "${found[0]}")" > "$dir/path"
+          }
+          get 18156674317 actual-full-primary-photo-van 21d350a6fbe9b61839998220e0bffa650e09bad85fccb44c06d27546b848a5ad 52547444211 023f41180cc72bce879262bb8844bcd6c389c797 "$RUNNER_TEMP/original" '*/full-auto/actual-browser-stages.json'
+          echo "ORIGINAL=$(cat "$RUNNER_TEMP/original/path")" >> "$GITHUB_ENV"
+      - name: Examine source-only accepted detail and independent rejection without changing selection
+        run: node scripts/van-detail-holdout-diagnostic.cjs "$ORIGINAL" "$RUNNER_TEMP/study"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: van-detail-holdout-diagnostic
+          path: ${{ runner.temp }}/study
+          if-no-files-found: warn
