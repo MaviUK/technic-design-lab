@@ -3,7 +3,7 @@
  * completed photo body. Retain every body part and neutral wheel transform.
  * Continuous nonmating source surface review is not running fit. */
 const A=require('node:assert/strict'),fs=require('node:fs'),P=require('node:path'),C=require('../connections'),B=require('../cad-bridge'),N=require('../car-nine-view-evaluation'),Exact=require('../car-exact-source-evaluator'),Assets=require('../car-browser-native-assets'),R=require('../cad-native-raster'),Camera=require('../car-calibrated-holdout-projection'),F=require('./original-mesh-vehicle-fixtures'),H=require('../car-access-sha256'),S=require('../car-nominal-support-paths'),Steer=require('../car-registered-front-steering'),Motion=require('../car-steering-motion'),Boundary=require('../car-source-invariant-boundary'),J=require('../car-articulated-joint-source-profile'),FV=require('../car-fascia-visibility'),Clash=require('../cad-graft-source-clash'),Access=require('../car-candidate-access'),Accuracy=require('../car-accuracy'),Skin=require('../car-exterior-skin'),Shape=require('../car-shape-review');
-const Frame=require('./front-split-frame-clearance.cjs');
+const Frame=require('./front-split-frame-clearance.cjs'),Refined=require('../car-steering-proven-hull-motion');
 const flags={physicalFitCertified:false,heldOutUsedForSelection:false,independentCADAccepted:false,sourceContinuousMotionAccepted:false,transparentGlassVerified:false},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const role=(layout,p)=>{const a={...layout.featureBodywork?.appearance,...layout.fascia?.appearance,...layout.cabinGlazing?.appearance,...layout.endGlazing?.appearance},r=a[p.id];if(['glass','side-window','windscreen','rear-window'].includes(r))return 'glass';if(['headlight','rear-lamp','grille'].includes(r))return r;const k=C.place(p).def.kind;return k==='tyre'?'tyre':k==='wheel'?'hub':'paint';},roles=['glass','headlight','rear-lamp','grille'];
 function independent(name,base,candidate,mesh){
@@ -20,13 +20,13 @@ function candidates(retained,v,fx,y){
  const keep=new Set(v.mates.map(mateKey)),pin=(id,pos)=>part(id,'2780',pos),m=(shaft,host,port)=>({shaft,host,port,type:'pin-joint',friction:true});
  for(const a of ports.filter(q=>q.center[2]<0))for(const b of ports.filter(q=>q.center[2]>0&&eq(q.center,[a.center[0],a.center[1],-a.center[2]]))){
   const [px,py,z]=b.center;if(Math.abs(py-y)>E||z!==3)continue;
-  for(const dy of [-1,1])for(const outer of [8,9,10])for(const anchorZ of [5,6])for(const spliceSide of [-1,1]){
-   const cy=py+dy,by=py+2*dy,cross=part('front-support-crossmember','32278',[px,cy,-7],[0,1,0],[0,0,1]),extra=[cross],expected=[],support={a:null,b:null,a2:null,b2:null,extended:true,secondBearingY:by,spliceSide,settings:{px,cy,by,outer,anchorZ,spliceSide}};
+  for(const dy of [-1,1])for(const outer of [8,9,10])for(const style of ['inward-ended','outward-overhang'])for(const anchorZ of style==='inward-ended'?[outer-4]:[5,6])for(const spliceSide of [-1,1]){
+   const cy=py+dy,by=py+2*dy,crossHalf=style==='inward-ended'?outer-3:7,cross=part('front-support-crossmember',beam[2*crossHalf+1],[px,cy,-crossHalf],[0,1,0],[0,0,1]),extra=[cross],expected=[],support={a:null,b:null,a2:null,b2:null,extended:true,secondBearingY:by,spliceSide,settings:{px,cy,by,outer,anchorZ,spliceSide,style}};
    for(const [sg,p,name] of [[-1,a,'left'],[1,b,'right']]){
-    const n='front-support-'+name,root=pin(n+'-root-pin',[px,py+dy*.5,sg*z]),outerSpan=outer===10?9:7,longStart=outer===10?4:4,long=part(n+'-long',beam[outerSpan],[px,by,sg*longStart],[0,1,0],[0,0,sg]),shortStart=outer===10?9:8,short=part(n+'-short','32523',[px,cy,sg*shortStart],[0,1,0],[0,0,sg]);
-    extra.push(root,long,short);expected.push(m(root.id,p.host,p.port),m(root.id,cross.id,7+sg*z));
+    const n='front-support-'+name,root=pin(n+'-root-pin',[px,py+dy*.5,sg*z]),outerSpan=style==='inward-ended'?5:outer===10?9:7,longStart=style==='inward-ended'?outer-4:4,long=part(n+'-long',beam[outerSpan],[px,by,sg*longStart],[0,1,0],[0,0,sg]),shortStart=style==='inward-ended'?outer-2:outer===10?9:8,short=part(n+'-short','32523',[px,cy,sg*shortStart],[0,1,0],[0,0,sg]);
+    extra.push(root,long,short);expected.push(m(root.id,p.host,p.port),m(root.id,cross.id,crossHalf+sg*z));
     for(const [i,k] of [anchorZ,anchorZ+1].entries()){
-     const q=pin(n+'-long-pin-'+i,[px,cy+dy*.5,sg*k]);extra.push(q);expected.push(m(q.id,cross.id,7+sg*k),m(q.id,long.id,k-longStart));
+     const q=pin(n+'-long-pin-'+i,[px,cy+dy*.5,sg*k]);extra.push(q);expected.push(m(q.id,cross.id,crossHalf+sg*k),m(q.id,long.id,k-longStart));
     }
     for(const [i,k] of [shortStart,shortStart+1,shortStart+2].filter(k=>k!==outer).entries()){
      const q=pin(n+'-short-pin-'+i,[px,cy+dy*.5,sg*k]);extra.push(q);expected.push(m(q.id,short.id,k-shortStart),m(q.id,long.id,k-longStart));
@@ -41,7 +41,7 @@ function candidates(retained,v,fx,y){
    out.push({...support,extra,expected});
   }
  }
- return {supports:out.slice(0,48),ports,variants,issues};
+ return {supports:out.slice(0,96),ports,variants,issues};
 }
 function transformKey(r){return JSON.stringify([r.modelId,r.position,r.matrix]);}
 function makeMount(parent,front,c){
@@ -72,12 +72,15 @@ function makeMount(parent,front,c){
  }
  rows.sort((a,b)=>Math.min(...b.bearings)-Math.min(...a.bearings)||b.bearings.reduce((n,x)=>n+x,0)-a.bearings.reduce((n,x)=>n+x,0)||a.placements.length-b.placements.length);
  let chosen=null;
- for(const q of rows.slice(0,24)){
+ for(const q of rows.slice(0,64)){
   const {c,placements,validation,bearings}=q,neutral=clash.screen(retained,placements);if(!neutral.eligible){no('neutral nonmating actual source intersections');if(diag.sourceBlockers.length<8)diag.sourceBlockers.push({settings:c.settings,clashes:neutral.nonMatingPositiveSurfaceIntersections.slice(0,8)});continue;}diag.sourceNeutral++;
-  diag.motionTested++;const motion=Motion.sweep(placements,c.k,[],12);if(!motion.neutral||Math.min(-motion.minDegrees,motion.maxDegrees)<8){no('nominal body movement clearance');if(diag.motionBlockers.length<12)diag.motionBlockers.push({settings:c.settings,bearings,motion:{neutral:motion.neutral,min:motion.minDegrees,max:motion.maxDegrees,negative:motion.negativeBlocker,positive:motion.positiveBlocker}});continue;}diag.motionQualified++;
+  diag.motionTested++;const nominalMotion=Motion.sweep(placements,c.k,[],12);let motion=nominalMotion;if(nominalMotion.neutral&&Math.min(-nominalMotion.minDegrees,nominalMotion.maxDegrees)>=4&&Math.min(-nominalMotion.minDegrees,nominalMotion.maxDegrees)<8){motion=Refined.sweep(placements,c.k,mesh,8);console.log('PROVEN_HULL_STEERING '+JSON.stringify({name,settings:c.settings,initial:[nominalMotion.minDegrees,nominalMotion.maxDegrees],refined:[motion.minDegrees,motion.maxDegrees],proofs:motion.sourceHullProofs,withheld:motion.withheldSourceProofs}));}if(!motion.neutral||Math.min(-motion.minDegrees,motion.maxDegrees)<8){no('nominal body movement clearance');if(diag.motionBlockers.length<12)diag.motionBlockers.push({settings:c.settings,bearings,motion:{neutral:motion.neutral,min:motion.minDegrees,max:motion.maxDegrees,negative:motion.negativeBlocker,positive:motion.positiveBlocker}});continue;}diag.motionQualified++;
   if(Math.min(...bearings)<2){no('two separate stationary kingpin bearings required');continue;}
-  const candidate={...parent,placements,validation,bom:C.billOfMaterials(placements),mount:makeMount(parent,front,c),researchSteering:{settings:c.settings,kinematics:c.k,removed:[...removed],bearings,motion,physicalFitCertified:false,releaseEligible:false}};
-  const sources=exact.compare(parent,candidate);if(!sources.eligible||!sources.foreground?.eligible||!guard.compare(candidate,[...removed]).eligible||!Accuracy.protectExterior(parent,candidate,Skin)||!Shape.preservesRegions(Shape.regionalReview(parent).regions,Shape.regionalReview(candidate).regions)){no('retained original exterior/source roles');continue;}
+  const candidate={...parent,placements,validation,bom:C.billOfMaterials(placements),mount:makeMount(parent,front,c),researchSteering:{settings:c.settings,kinematics:c.k,removed:[...removed],bearings,motion,nominalMotion,physicalFitCertified:false,releaseEligible:false}};
+  const arch=candidate.mount.staticArchReservations.map(r=>{const i=c.wheels.findIndex(w=>w.tyre===r.wheelId);return i<0?r:{...r,wheelId:front[i].tyreId};});A(same(arch,parent.mount.staticArchReservations),'Exact neutral wheel reservations changed');
+  // Section comparators key the original reservation IDs. Canonicalize
+  // only those IDs after verifying all geometry unchanged, not the model.
+  const compareCandidate={...candidate,mount:{...candidate.mount,staticArchReservations:arch}},sources=exact.compare(parent,candidate),visibility=guard.compare(candidate,[...removed]),exterior=Accuracy.protectExterior(parent,compareCandidate,Skin),regions=Shape.preservesRegions(Shape.regionalReview(parent).regions,Shape.regionalReview(compareCandidate).regions);if(!sources.eligible||!sources.foreground?.eligible||!visibility.eligible||!exterior||!regions){if(diag.exteriorBlockers===undefined)diag.exteriorBlockers=[];const view=v=>v?.views?.map(x=>({id:x.id,before:x.before,after:x.after,nonRegression:x.nonRegression}));diag.exteriorBlockers.push({settings:c.settings,source:sources.eligible,sourceView:view(sources),foreground:sources.foreground?.eligible,foregroundView:view(sources.foreground),visibility:visibility.eligible,visibilityRows:visibility.rows?.filter(x=>!x.eligible).slice(0,6),exterior,regions});if(diag.exteriorBlockers.length===1)fs.writeFileSync(P.join(out,'first-motion-qualified.json'),JSON.stringify({candidate,source:sources,visibility,exterior,regions,refinedMotion:motion}));no('retained original exterior/source roles');continue;}
   const roots=job.base.placements.filter(p=>!removed.has(p.id)).map(p=>p.id),targets=S.graph(full,roots).targets.filter(id=>!removed.has(id)),risk=S.compare(S.graph(full,roots,targets),S.graph(placements,roots,targets));if(!risk.nonRegression){no('retained body support paths');continue;}
   diag.sourceMotionTested++;const source=Boundary.review({records:B.exportModel(placements).records,kinematics:c.k,motion,mates:validation.mates,meshes:mesh});
   if(source.remainingUnclassifiedPairs!==0){no('continuous nonmating source surfaces withheld');if(diag.sourceBlockers.length<8)diag.sourceBlockers.push({settings:c.settings,unclassified:source.rows.filter(r=>!['strict-invariant-plane','exact-shared-invariant-plane'].includes(r.status)).slice(0,12)});continue;}
@@ -87,5 +90,5 @@ function makeMount(parent,front,c){
  const holdout=chosen?independent(name,parent,chosen.candidate,mesh):null,eligible=!!chosen&&holdout.eligible,report={name,starting:full.length,ending:chosen?.candidate.placements.length??full.length,selected:!!chosen,eligible,diag,holdout,physicalFitCertified:false,independentCADAccepted:false,sourceRunningFitCertified:false,releaseEligible:false};
  fs.writeFileSync(P.join(out,'steering-study.json'),JSON.stringify(report));
  if(chosen){fs.writeFileSync(P.join(out,'steering-candidate.json'),JSON.stringify(chosen));if(eligible){const s=job.source;fs.writeFileSync(P.join(out,'model.json'),JSON.stringify({profile:name,profiles:{side:s.side.profile,top:s.top.profile,endProfiles:{front:s.uploadedEndRole==='front'?s.front.profile:s.oppositeEnd.profile,rear:s.uploadedEndRole==='front'?s.oppositeEnd.profile:s.front.profile}},result:parent,target:job.target}));fs.writeFileSync(P.join(out,'large-study.json'),JSON.stringify({candidate:chosen.candidate,incumbent:parent}));fs.writeFileSync(P.join(out,'provisional-chapters.ldr'),chosen.access.chaptersLdr);}}
- console.log('OUTBOARD_STEERING_STUDY '+JSON.stringify({name,starting:report.starting,ending:report.ending,selected:report.selected,eligible,diag:{...diag,ports:diag.ports.length},holdout,physicalFitCertified:false}));
+ console.log('FRAME_CLEARANCE_STEERING_STUDY '+JSON.stringify({name,starting:report.starting,ending:report.ending,selected:report.selected,eligible,diag:{...diag,ports:diag.ports.length},holdout,physicalFitCertified:false}));
 })().catch(e=>{console.error(e);process.exitCode=1;});

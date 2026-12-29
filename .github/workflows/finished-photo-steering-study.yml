@@ -1,7 +1,7 @@
-name: Original vehicle split static frame clearance with exact retained interfaces and dual kingpin support
+name: Exact source-hull and invariant-slab steering clearance with retained body gates
 on:
   push:
-    branches: [research/frame-centre-clearance-steering]
+    branches: [research/source-hull-steering-clearance]
 permissions:
   contents: read
   actions: read
@@ -67,6 +67,7 @@ jobs:
       - name: Check retained body, precise front wheels and actual source steering motion
         id: steering
         run: |
+          node scripts/source-steering-hull.test.cjs
           node scripts/finished-photo-steering-study.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/frozen-job.json" "$RUNNER_TEMP/finished-result.json" "$RUNNER_TEMP/finished-steering"
           if test -f "$RUNNER_TEMP/finished-steering/large-study.json"; then echo "selected=true" >> "$GITHUB_OUTPUT"; else echo "selected=false" >> "$GITHUB_OUTPUT"; fi
       - name: Fetch official pinned catalogue archive
@@ -126,7 +127,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: frame-centre-clearance-steering-${{ matrix.profile }}
+          name: source-hull-steering-clearance-${{ matrix.profile }}
           path: |
             ${{ runner.temp }}/finished-steering
             ${{ runner.temp }}/finished-steering-cad

@@ -41,17 +41,34 @@ function replace(retained,front,meshes){
      if(solids.some((q,i)=>[...fixed,...solids.slice(0,i)].some(a=>q.cells.some(c=>a.cells.some(b=>C.cellOverlap(c,b))))))continue;
      rows.push({settings:[xa,xb,da,db],additions});
    }
+   // Where one retained side pin is exact and a full bridge would hit an
+   // original bonnet support, take that support as a separate relay root.
+   // All original body/rail pins remain. The side pin's orthogonal seat is
+   // connected by the existing native 6536 round/key connector and a 2L
+   // keyed axle to the opposite bridge. No strength or retention claim.
+   const side=required.filter(s=>Math.abs(s.port.axis[0])===1);
+   if(side.length===1&&Math.abs(side[0].port.center[0]-fx)===3&&side[0].port.center[2]===inner+sign&&required.every(s=>Math.abs(s.port.axis[1])===1||s===side[0])){
+     const dx=Math.sign(side[0].port.center[0]-fx),leftX=fx-2*dx,rightX=fx+2*dx,relayZ=outer-sign,rootPorts=stationary.flatMap(p=>C.place(p).ports).filter(p=>p.type==='round'&&Math.abs(p.axis[1])===1&&p.depth===1&&eq(p.center,[leftX,y+1,relayZ])&&!old.mates.some(m=>m.host===p.owner&&m.port===p.index));
+     if(rootPorts.length===1){
+       const b=(id,part,x,yy,z)=>raw(r+id,part,[x,yy,z],[0,0,sign]),additions=base.slice();
+       additions.push(b('bridge-1','32316',rightX,y+1,inner),pin(r+'bridge-pin-1-0',[rightX,y+.5,inner]),pin(r+'bridge-pin-1-1',[rightX,y+.5,outer]),b('left-relay','32523',leftX,y,inner+sign),b('left-bridge','32523',leftX,y+1,inner));
+       for(let k=0;k<=3;k++)additions.push(pin(r+'left-pin-'+k,[leftX,y+.5,inner+k*sign]));
+       additions.push(raw(r+'side-seat','43857',[fx+3*dx,y,inner+sign],[0,0,sign],[dx,0,0]),raw(r+'side-turn','6536',[rightX,y,inner+sign],[0,0,sign],[dx,0,0]),raw(r+'side-pin','2780',[fx+2.5*dx,y,inner+2*sign],[0,1,0],[dx,0,0]),raw(r+'side-key','32062',[rightX,y+.5,inner+sign],[1,0,0],[0,1,0]));
+       const solids=additions.filter(p=>!C.place(p).rod).map(C.place);
+       if(!solids.some((q,i)=>[...fixed,...solids.slice(0,i)].some(a=>q.cells.some(c=>a.cells.some(b=>C.cellOverlap(c,b))))))rows.push({settings:['side-seat-relay',dx],additions});
+     }
+   }
    templates.push(rows);diag.frames.at(-1).variants=rows.length;
  }
  const options=[];
  for(const a of templates[0])for(const b of templates[1]){
-   if(!eq(a.settings,b.settings))continue;
+   if(JSON.stringify(a.settings)!==JSON.stringify(b.settings))continue;
    diag.attempted++;const additions=a.additions.concat(b.additions),raw=stationary.concat(additions),v=C.validateAssembly(raw);
    if(!v.ok||v.components.length!==1){reject(v.issues[0]?.code??'disconnected');if(diag.nominalBlockers.length<4)diag.nominalBlockers.push(v.issues.slice(0,4));continue;}
    const placed=new Map(additions.map(p=>[p.id,C.place(p)])),actual=new Set(v.mates.map(key));
    if(!kept.every(m=>actual.has(key(m)))||!wanted.every(s=>v.mates.some(m=>m.shaft===s.mate.shaft&&m.type===s.mate.type&&placed.get(m.host)?.ports[m.port]&&match(placed.get(m.host).ports[m.port],s.port)))){reject('original exact retained seat');continue;}
-   const bridgePins=additions.filter(p=>p.part==='2780').map(p=>p.id);
-   if(bridgePins.some(id=>v.mates.filter(m=>m.shaft===id&&m.type==='pin-joint').length!==2)||v.mates.length!==kept.length+wanted.length+2*bridgePins.length){reject('unexpected nominal contact');continue;}
+   const bridgePins=additions.filter(p=>p.part==='2780').map(p=>p.id),sideKeys=additions.filter(p=>p.part==='32062').map(p=>p.id);
+   if(bridgePins.some(id=>v.mates.filter(m=>m.shaft===id&&m.type==='pin-joint').length!==2)||sideKeys.some(id=>{const m=v.mates.filter(q=>q.shaft===id);return m.length!==2||!m.some(q=>q.type==='keyed'&&q.host.endsWith('side-turn'))||!m.some(q=>q.type==='free-rotation'&&q.host.endsWith('bridge-1'));})||v.mates.length!==kept.length+wanted.length+2*(bridgePins.length+sideKeys.length)){reject('unexpected nominal contact');continue;}
    if(!B.audit(raw).complete||!B.verifyRoundTrip(raw).unchanged){reject('native geometry');continue;}diag.nominal++;
    const source=screen.screen(raw,additions.map(p=>p.id));if(!source.eligible){reject('positive source intersection');if(diag.sourceBlockers.length<5)diag.sourceBlockers.push(source.nonMatingPositiveSurfaceIntersections.slice(0,6));continue;}
    diag.sourceClean++;options.push({placements:raw,validation:v,removed:ids,additions,settings:a.settings,source});
