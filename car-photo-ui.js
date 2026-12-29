@@ -448,42 +448,38 @@
    function startBroadPortfolio(){
      if(!largeBodyBroadStart||largeBodyBroadStart.disabled||largeBodyBroadActive)return;
      const job=largeBodyJob,selected=largeBodySelection,parent=selected?.candidate??job.incumbent;
-     let worker;try{worker=new root.Worker('car-broad-shell-portfolio-worker.js');}catch(e){largeBodyBroadStatus.textContent='Local broad panel comparison unavailable: '+e.message;return;}
-     largeBodyWorker=worker;largeBodyBroadActive=true;largeBodyBroadStatus.textContent='Comparing body panels against the same four uploaded views. You can cancel.';largeBodyControls();
+     let worker;try{worker=new root.Worker('car-broad-shell-worker.js');}catch(e){largeBodyBroadStatus.textContent='Local broad panel search unavailable: '+e.message;return;}
+     largeBodyWorker=worker;largeBodyBroadActive=true;largeBodyBroadStatus.textContent='Searching for body panel supports against the same four uploaded views. You can cancel.';largeBodyControls();
      const current=()=>largeBodyWorker===worker&&largeBodyJob===job&&largeBodySelection===selected;
      const finish=()=>{worker.terminate();if(largeBodyWorker===worker){largeBodyWorker=null;largeBodyBroadActive=false;}largeBodyControls();};
      const fail=message=>{if(current()){largeBodyBroadStatus.textContent=message+' The selected model is unchanged.';finish();}};
      worker.onmessage=({data})=>{
        if(!current())return;
        if(data.type==='progress'){largeBodyBroadStatus.textContent=data.message;return;}
-       if(data.type!=='result'){fail(data.message||'Local broad panel comparison failed.');return;}
+       if(data.type!=='result'){fail(data.message||'Local broad panel search failed.');return;}
        try{
-         const results=data.results,strategies=['portfolio','two-rail','direct'];
-         if(!Array.isArray(results)||results.length!==3||new Set(results.map(v=>v.strategy)).size!==3||!strategies.every(s=>results.some(v=>v.strategy===s))||results.some(v=>typeof v.error==='string'?(!v.error.length||!!v.result):!v.result))throw Error('Unexpected body panel comparison results.');
-         const matches=BroadPortfolio.compare({...job,parent},results.filter(v=>!v.error));
-         if(matches.status!=='local-alternatives-checked'){fail(matches.reason);return;}
-         const alternatives=matches.alternatives,preferred=alternatives.find(v=>v.key===matches.recommended);
-         if(!preferred||!alternatives.every(v=>v.result?.candidate&&v.result?.access&&v.result?.instructionEvidence))throw Error('A checked broad body alternative is incomplete.');
-         // Commit history only after all alternatives have been checked.
-         const found=[];
-         for(const v of alternatives){const label=v.key===matches.recommended&&v.key===matches.fewestPieces?'Broad body · best coverage / fewest added':v.key===matches.recommended?'Broad body · best coverage':v.key===matches.fewestPieces?'Broad body · fewest added':'Broad body · source trade-off';
-           largeBodyBroadLabels.set(v.result,label);found.push(v.result);}
-         largeBodyHistory.push(...found.filter(r=>r!==preferred.result),preferred.result);largeBodyBroadSources.add(parent);
+         // The combined strategy internally ranks both native direct seats
+         // and independent rails. Avoid running all three complete searches
+         // on a phone when only one checked improvement is needed.
+         const matches=BroadPortfolio.compare({...job,parent},[{strategy:'portfolio',result:data.result}]);
+         if(matches.status!=='local-alternatives-checked'){fail(matches.rejected[0]?.reason||matches.reason);return;}
+         const v=matches.alternatives.find(v=>v.key===matches.recommended);
+         if(!v?.result?.candidate||!v.result.access||!v.result.instructionEvidence)throw Error('A checked broad body result is incomplete.');
+         largeBodyBroadLabels.set(v.result,'Broad body · refined');largeBodyHistory.push(v.result);largeBodyBroadSources.add(parent);
          if(!largeBodyAccepted)largeBodyRefined.textContent='Show latest retained candidate';
-         largeBodySummary.replaceChildren(el('p','Checked body panel alternatives · same original source photos and same selected parent.','note'),...alternatives.flatMap(v=>[el('p',largeBodyBroadLabels.get(v.result)+' · '+v.stats.parts+' parts (+'+v.stats.added+') · '+v.stats.chapters+' provisional chapters · '+v.stats.deepRecovered+' deep source pixels recovered.','note'),el('p',['Front','Side','Rear','Overhead'].map((name,i)=>name+' '+v.stats.raw[i].toFixed(2)+'%').join(' · ')+' fixed foreground overlap.','note')]),el('p','Part count does not establish purchase cost or build difficulty; no physical fit or independent per-design CAD certification.','note'));
+         largeBodySummary.replaceChildren(el('p','Checked bodywork refinement · '+v.stats.parts+' parts (+'+v.stats.added+') · '+v.stats.chapters+' provisional chapters · '+v.stats.deepRecovered+' deep source pixels recovered.','note'),el('p',['Front','Side','Rear','Overhead'].map((name,i)=>name+' '+v.stats.raw[i].toFixed(2)+'%').join(' · ')+' fixed foreground overlap.','note'),el('p','Local source and provisional assembly checks only; no physical fit or independent per-design CAD certification.','note'));
          largeBodyResult.classList.remove('hidden');
-         const failed=matches.rejected.length+results.filter(v=>!!v.error).length;
-         largeBodyBroadStatus.textContent='Retained '+found.length+' checked body panel alternative'+(found.length===1?'':'s')+'. '+(failed?failed+' route'+(failed===1?' was':'s were')+' withheld or unavailable. ':'')+'Original and earlier candidates remain available.';
-         finish();try{selectLargeBody(largeBodyHistory.indexOf(preferred.result));}catch(e){largeBodyBroadStatus.textContent='Checked alternatives retained, but preview could not be displayed: '+e.message+'. Choose a model from history.';largeBodyControls();}
+         largeBodyBroadStatus.textContent='Retained a checked body panel refinement. Original and earlier candidates remain available.';
+         finish();try{selectLargeBody(largeBodyHistory.indexOf(v.result));}catch(e){largeBodyBroadStatus.textContent='Checked refinement retained, but preview could not be displayed: '+e.message+'. Choose a model from history.';largeBodyControls();}
        }catch(e){fail(e.message);}
      };
      worker.onerror=e=>fail(e.message||'Local broad panel worker failed.');worker.onmessageerror=()=>fail('Local broad panel response could not be decoded.');
-     try{worker.postMessage({parent,target:job.target,source:job.source});}catch(e){fail(e.message);}
+     try{worker.postMessage({parent,target:job.target,source:job.source,strategy:'portfolio'});}catch(e){fail(e.message);}
    }
    if(largeBodyBroadStart)largeBodyBroadStart.onclick=startBroadPortfolio;
    if(largeBodyAxleStart)largeBodyAxleStart.onclick=startRearAxle;
    if(largeBodyAutoStart)largeBodyAutoStart.onclick=()=>{if(largeBodyAutoStart.disabled||largeBodyAuto||!largeBodyJob)return;largeBodyAuto={job:largeBodyJob};if(!(largeBodyAccepted?(largeBodyAccepted.summary.endSurface?startSearch(false,false,false,true):largeBodyAccepted.summary.deeper?startSearch(false,false,true):startSearch(false,true,false)):startSearch(true))){largeBodyAuto=null;largeBodyControls();}};largeBodyStart.onclick=()=>{if(!largeBodyAuto)startSearch(false);};if(largeBodyRecoveryStart)largeBodyRecoveryStart.onclick=()=>{if(!largeBodyAuto)startSearch(true);};if(largeBodyDeeperStart)largeBodyDeeperStart.onclick=()=>{if(!largeBodyAuto)startSearch(false,true);};if(largeBodyEndStart)largeBodyEndStart.onclick=()=>{if(!largeBodyAuto)startSearch(false,false,true);};if(largeBodyFirst)largeBodyFirst.onclick=()=>{if(!largeBodyAuto)selectLargeBody('first');};if(largeBodyPrevious)largeBodyPrevious.onclick=()=>{if(!largeBodyAuto)selectLargeBody('prior');};
-   if(largeBodyDetailStart)largeBodyDetailStart.onclick=()=>{if(!largeBodyAuto)startSearch(false,false,false,true);};if(largeBodyHistoryChoice)largeBodyHistoryChoice.onchange=()=>{if(largeBodyAuto)return;const value=largeBodyHistoryChoice.value;if(value==='original')selectLargeBody(false);else if(/^\d+$/.test(value))selectLargeBody(Number(value));};largeBodyCancel.onclick=()=>{if(largeBodyBroadActive&&largeBodyBroadStatus)largeBodyBroadStatus.textContent='Body panel comparison cancelled; selected model retained.';largeBodyBroadActive=false;if(largeBodyAxleActive&&largeBodyAxleStatus)largeBodyAxleStatus.textContent='Rear axle search cancelled; selected model retained.';largeBodyAxleActive=false;largeBodyAuto=null;largeBodyWorker?.terminate();largeBodyWorker=null;largeBodyStatus.textContent='Search cancelled; original and accepted models retained.';largeBodyControls();};
+   if(largeBodyDetailStart)largeBodyDetailStart.onclick=()=>{if(!largeBodyAuto)startSearch(false,false,false,true);};if(largeBodyHistoryChoice)largeBodyHistoryChoice.onchange=()=>{if(largeBodyAuto)return;const value=largeBodyHistoryChoice.value;if(value==='original')selectLargeBody(false);else if(/^\d+$/.test(value))selectLargeBody(Number(value));};largeBodyCancel.onclick=()=>{if(largeBodyBroadActive&&largeBodyBroadStatus)largeBodyBroadStatus.textContent='Body panel search cancelled; selected model retained.';largeBodyBroadActive=false;if(largeBodyAxleActive&&largeBodyAxleStatus)largeBodyAxleStatus.textContent='Rear axle search cancelled; selected model retained.';largeBodyAxleActive=false;largeBodyAuto=null;largeBodyWorker?.terminate();largeBodyWorker=null;largeBodyStatus.textContent='Search cancelled; original and accepted models retained.';largeBodyControls();};
    largeBodyOriginal.onclick=()=>{if(!largeBodyAuto)selectLargeBody(false);};largeBodyRefined.onclick=()=>{if(!largeBodyAuto)selectLargeBody(true);};
    largeBodySteps.onclick=()=>{if(largeBodySelection)root.download('technic-refined-provisional-chapters.ldr',largeBodySelection.access.chaptersLdr,'text/plain');};
    largeBodyAccess.onclick=()=>{if(largeBodySelection)root.download('technic-refined-provisional-access.json',JSON.stringify(largeBodySelection.access,null,2),'application/json');};
