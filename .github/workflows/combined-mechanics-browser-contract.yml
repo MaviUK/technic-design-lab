@@ -65,7 +65,14 @@ jobs:
           esac
           cp "$(cat "$RUNNER_TEMP/finished/path")/result.json" "$RUNNER_TEMP/finished-result.json"
           get 18178272714 actual-manual-steering-ui-roadster a60f6893cfb8e1283cf2299b8edefeef25dd5684d5b5538519cd5314207eb85d 52599044487 8cb11f29696ca96605ec4693b89eb8edcc724b79 "$RUNNER_TEMP/validated-front" '*/automatic-steering/result.json'
-          cp "$(cat "$RUNNER_TEMP/validated-front/path")/result.json" "$RUNNER_TEMP/validated-front.json"
+          cp "$(cat "$RUNNER_TEMP/validated-front/path")/result.json" "$RUNNER_TEMP/previous-browser-front.json"
+      - name: Re-create front steering proof for the exact original source job
+        run: |
+          set -euo pipefail
+          node scripts/reauthenticate-steering-browser.cjs "$RUNNER_TEMP/frozen-job.json" "$RUNNER_TEMP/finished-result.json" "$RUNNER_TEMP/revalidated-front"
+          test -f "$RUNNER_TEMP/revalidated-front/result.json"
+          node -e 'const A=require("node:assert/strict"),fs=require("node:fs"),B=require("./cad-bridge"),read=p=>JSON.parse(fs.readFileSync(p)),[previous,next]=process.argv.slice(1).map(read); A.deepEqual(next.candidate.placements,previous.candidate.placements); A.deepEqual(B.exportModel(next.candidate.placements).records,B.exportModel(previous.candidate.placements).records); A.deepEqual(next.access.report.chapters,previous.access.report.chapters); A.deepEqual(next.instructionEvidence.reference,previous.instructionEvidence.reference); A.equal(next.candidate.placements.length,878); A.equal(next.physicalFitCertified,false); console.log("Exact independent geometry retained; raw source proof generated afresh.");' "$RUNNER_TEMP/previous-browser-front.json" "$RUNNER_TEMP/revalidated-front/result.json"
+          cp "$RUNNER_TEMP/revalidated-front/result.json" "$RUNNER_TEMP/validated-front.json"
       - name: Same complete native assembly, exact original body plus separately checked front and rear motions
         id: steering
         run: |
@@ -139,6 +146,7 @@ jobs:
         with:
           name: combined-front-rear-mechanics-${{ matrix.profile }}
           path: |
+            ${{ runner.temp }}/revalidated-front
             ${{ runner.temp }}/combined-mechanics
             ${{ runner.temp }}/combined-original
             ${{ runner.temp }}/combined-front
