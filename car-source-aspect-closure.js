@@ -1,0 +1,19 @@
+/* Cross-view aspect closure from independently uploaded outlines only.
+ * Diagnostic, never a calibrated-camera or same-vehicle identity claim. */
+(function(root,f){const n=typeof module==='object'&&module.exports,api=f(n?require('./car-photo-model'):root.TechnicCarPhoto);if(n)module.exports=api;else root.TechnicSourceAspectClosure=api;})(typeof globalThis!=='undefined'?globalThis:this,function(Core){'use strict';
+const schema='technic-source-aspect-closure-v1',flags={calibrated:false,semanticIdentityVerified:false,physicalFitCertified:false,sourceCertification:false},limits=Object.freeze({reviewRatio:1.12,severeRatio:1.25}),r=n=>Math.round(n*1e6)/1e6,finite=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
+function diagnose(source,measurements={}){
+ const completeRoles=source?.uploadedEndRole==='front'||source?.uploadedEndRole==='rear',roles={side:source?.side,top:source?.top,front:completeRoles?(source.uploadedEndRole==='front'?source.front:source.oppositeEnd):null,rear:completeRoles?(source.uploadedEndRole==='rear'?source.front:source.oppositeEnd):null};
+ if(completeRoles&&source?.oppositeEnd&&source.oppositeEnd.role===source.uploadedEndRole)throw Error('Opposite-end role duplicates the assigned end.');
+ const views=Object.entries(roles).map(([id,ref])=>{const p=ref?.profile;if(ref?.basis!=='uploaded-photo'||!p?.foregroundRuns)return {id,available:false,basis:ref?.basis??null,reason:'Independent actual uploaded foreground unavailable.'};const exact=Core.foregroundRuns.decode(p);if(!exact.data.some(Boolean)||!(finite(exact.width)&&finite(exact.height))||p.view!==(id==='side'?'side':id==='top'?'top':'front'))throw Error('Exact foreground has the wrong assigned camera role: '+id);return {id,basis:'uploaded-photo',available:true,outlineMethod:p.outlineEvidence?.method??'automatic-extracted-foreground',width:exact.width,height:exact.height,aspect:r(exact.width/exact.height)};});
+ const v=Object.fromEntries(views.map(x=>[x.id,x])),value=id=>v[id]?.available?v[id].width/v[id].height:null,side=value('side'),top=value('top'),front=value('front'),rear=value('rear'),expected=side&&top?side/top:null,rows=[];
+ function check(id,observed,expected,description){if(!finite(observed)||!finite(expected))return;const ratio=Math.max(observed/expected,expected/observed),status=ratio>=limits.severeRatio?'large-disagreement':ratio>=limits.reviewRatio?'review':'consistent';rows.push({id,observed:r(observed),expected:r(expected),mismatchPercent:r((ratio-1)*100),status,description});}
+ check('front-aspect-closure',front,expected,'Front width/height versus side length/height ÷ overhead length/width.');
+ check('rear-aspect-closure',rear,expected,'Rear width/height versus side length/height ÷ overhead length/width.');
+ check('end-aspect-agreement',front,rear,'Front and rear outline width/height should be similar for comparable camera placement.');
+ const L=measurements.lengthMm,W=measurements.widthMm;if(finite(L)&&finite(W))check('measured-top-ratio',top,L/W,'Overhead length/width versus the supplied real dimensions.');
+ const partial=views.some(x=>!x.available),status=rows.some(x=>x.status==='large-disagreement')?'large-disagreement':rows.some(x=>x.status==='review')?'review':partial?'incomplete':'consistent';
+ return {schema,scope:'Aspect-ratio consistency only. True vehicle overhangs, perspective, camera height, crops, tyres and an inaccurate user trace or dimension can differ. Similar ratios do not identify the same vehicle; never stretch or correct a photo automatically from this diagnosis.',limits,views,checks:rows,status,allFourActual:!partial,...flags};
+}
+return Object.freeze({schema,limits,diagnose});
+});
