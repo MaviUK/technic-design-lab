@@ -16,7 +16,9 @@ function heights(tr,x,z){const ys=[];for(const [a,b,c] of tr){const u=b.map((v,i
   }
   for(const dir of [1,-1]){
    const raw=(name,part,x,y)=>({id:name,part,position:[3+dir*x,y,7],axis:[0,0,dir],along:[dir,0,0],colour_key:'unspecified'}),hosts=plate?[raw('first','32000',0,5),raw('second','32000',2,5)]:[raw('first','32000',0,5)],parts=plate?[raw('stock','3710',0,5.9)]:[raw('stock-a','54200',0,5.5),raw('stock-b','54200',1,5.5)],rows=hosts.concat(parts),v=C.validateAssembly(rows);
-   A(v.ok&&v.components.length===1,JSON.stringify(v.issues));A.equal(v.mates.filter(m=>m.type==='stud-clutch').length,plate?4:2);A(B.audit(rows).complete&&B.verifyRoundTrip(rows).unchanged);const native=clash.screen(hosts,rows);A(native.eligible,JSON.stringify(native.nonMatingPositiveSurfaceIntersections));
+   A(v.ok&&v.components.length===1,JSON.stringify(v.issues));A.equal(v.mates.filter(m=>m.type==='stud-clutch').length,plate?4:2);A(B.audit(rows).complete&&B.verifyRoundTrip(rows).unchanged);// The single original host is connected. The second carrier (for the
+   // 1x4 plate) is part of the tested graft; all affected pairs are screened.
+   const native=clash.screen(hosts.slice(0,1),rows);A(native.eligible,JSON.stringify(native.nonMatingPositiveSurfaceIntersections));
    const access=await Access.review({id:'stock-shape-'+id+'-'+dir,placements:rows});A.equal(access.report.status,Access.complete);A.equal(access.report.stats.residualParts,0);A(same(B.parseLdr(access.chaptersLdr).inventory,access.report.nativeInventory));coupons.push({id,dir,parts:rows.length,studMates:v.mates.length,nonMatingSourceIntersections:native.nonMatingPositiveSurfaceIntersections.length,chapters:access.report.chapters.length});
   }
  }
