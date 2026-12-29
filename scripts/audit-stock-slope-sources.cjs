@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+/* Research only; inspect stock contours against the same pinned official LDraw library.
+ * Original headers are retained. Nominal clutch is not verified by this report. */
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),zlib=require('node:zlib'),L=require('../ldraw-preview'),N=require('../cad-native-parts');
+const [dir,out]=process.argv.slice(2);
+if(!dir||!out)throw Error('Usage: audit-stock-slope-sources.cjs library-dir output-dir');
+const ids=['3040b','54200','3710','3039','3298','3037','15068','11477'],sha=x=>crypto.createHash('sha256').update(x).digest('hex'),catalog=require('./ldraw-matched.json');
+const files=new Map();
+function scan(d){for(const e of fs.readdirSync(path.join(dir,d),{withFileTypes:true})){const f=path.posix.join(d,e.name);if(e.isDirectory())scan(f);else if(e.isFile()&&/\.dat$/i.test(e.name)){const k=f.toLowerCase();if(files.has(k))throw Error('Ambiguous case-insensitive path '+k);files.set(k,f);}}}
+scan('parts');scan('p');
+function read(name,mode){const f=files.get(name);if(!f)throw Error('Unresolved DAT '+name);let s=fs.readFileSync(path.join(dir,f),'utf8');if(mode==='lf')s=s.replace(/\r\n?/g,'\n');return s;}
+function refs(source){return source.split(/\r?\n/).flatMap(line=>{const p=line.trim().split(/\s+/);if(p[0]!=='1'||p.length<15)return [];const n=p.slice(2,14).map(Number);if(n.some(x=>!Number.isFinite(x)))throw Error('Invalid transform');return [{name:p.slice(14).join(' ').replace(/\\/g,'/').toLowerCase(),t:n.slice(0,3),m:n.slice(3)}];});}
+function resolve(parent,name){if(name.includes('..')||name.startsWith('/'))throw Error('Invalid reference');const base=parent.slice(0,parent.lastIndexOf('/')+1);const p=[base+name,'parts/'+name,'p/'+name].find(x=>files.has(x));if(!p)throw Error('Missing '+name+' from '+parent);return p;}
+function bundle(id,mode){let root='parts/'+id+'.dat',data={},active=new Set();function visit(p){if(active.has(p))throw Error('Cycle '+p);if(Object.hasOwn(data,p))return;active.add(p);data[p]=read(p,mode);for(const r of refs(data[p]))visit(resolve(p,r.name));active.delete(p);}visit(root);return{root,files:data};}
+const digest=b=>sha(JSON.stringify([b.root,Object.entries(b.files).sort(([a],[b])=>a.localeCompare(b))]));
+const mode=['raw','lf'].find(m=>['3040b','54200','3710'].every(id=>{const b=bundle(id,m),n=N.parts[id];return sha(b.files[b.root])===n.sourceRootSha256&&digest(b)===n.sourceBundleSha256;}));
+if(!mode)throw Error('Could not reproduce three existing independent native source hashes');
+const I=[1,0,0,0,1,0,0,0,1],mul=(m,p)=>[0,1,2].map(i=>m[i*3]*p[0]+m[i*3+1]*p[1]+m[i*3+2]*p[2]),compose=(a,b)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>a[i*3]*b[j]+a[i*3+1]*b[j+3]+a[i*3+2]*b[j+6])),add=(a,b)=>a.map((x,i)=>x+b[i]);
+function studRefs(b){const hits=[];function walk(p,m,t,chain){if(chain.length>48)throw Error('Deep nesting');for(const r of refs(b.files[p])){const name=r.name.split('/').at(-1),next=resolve(p,r.name),mm=compose(m,r.m),tt=add(t,mul(m,r.t));if(/^(?:stud|stug)[a-z0-9-]*\.dat$/.test(name)){hits.push({primitive:name,translation:tt,matrix:mm,parent:p,chain:chain.slice()});continue;}walk(next,mm,tt,[...chain,next]);}}walk(b.root,I,[0,0,0],[b.root]);return hits;}
+function topAt(f,x,z){let min=Infinity,max=-Infinity;for(let i=0;i<f.length;i+=12){const ax=f[i],az=f[i+2],bx=f[i+3]-ax,bz=f[i+5]-az,cx=f[i+6]-ax,cz=f[i+8]-az,det=bx*cz-bz*cx;if(Math.abs(det)<1e-8)continue;const dx=x-ax,dz=z-az,u=(dx*cz-dz*cx)/det,v=(bx*dz-bz*dx)/det;if(u>=-1e-7&&v>=-1e-7&&u+v<=1+1e-7){const y=f[i]+u*(f[i+4]-f[i])+v*(f[i+7]-f[i]);min=Math.min(min,y);max=Math.max(max,y);}}const round=n=>Number(n.toFixed(4));return Number.isFinite(min)?[round(min),round(max)]:null;}
+fs.mkdirSync(out,{recursive:true});const results=[];
+for(const id of ids){if(!catalog.models.includes(id))throw Error('Model absent from pinned catalogue: '+id);const b=bundle(id,mode),s=b.files[b.root],m=L.parse(b),low=m.center.map((p,i)=>p-m.size[i]/2),high=m.center.map((p,i)=>p+m.size[i]/2),known=N.parts[id];
+ const samples=[];for(let x=Math.ceil(low[0]/5)*5;x<=high[0];x+=5)for(let zz=Math.ceil(low[2]/5)*5;zz<=high[2];zz+=5)samples.push({x,z:zz,vertical:topAt(m.faces,x,zz)});
+ const item={id,header:s.split(/\r?\n/).filter(l=>/^0 (?:!?LICENSE|Author:|Name:|!?LDRAW_ORG)/i.test(l)).map(l=>l.trim()),description:s.split(/\r?\n/)[0],sourceRootSha256:sha(s),sourceBundleSha256:digest(b),boundsLdu:{center:m.center,size:m.size},low,high,triangles:m.faces.length/12,dependencies:Object.keys(b.files).length,rootReferences:refs(s),studPrimitiveReferences:studRefs(b),sourceVerticalSamples:samples,knownMapping:known?{matrix:known.matrix,offset:known.offset,anchor:known.anchor}:null,physicalFitCertified:false};
+ if(!item.header.some(x=>/license/i.test(x)))throw Error('Missing source licence header '+id);
+ fs.writeFileSync(path.join(out,id+'.json.gz'),zlib.gzipSync(Buffer.from(JSON.stringify(b)),{level:9}));fs.writeFileSync(path.join(out,id+'.json'),JSON.stringify(item,null,2)+'\n');results.push(item);
+ console.log('STOCK_SOURCE '+JSON.stringify({id,description:item.description,root:item.sourceRootSha256,bundle:item.sourceBundleSha256,bounds:item.boundsLdu,studs:item.studPrimitiveReferences.map(x=>({n:x.primitive,t:x.translation,m:x.matrix})),license:item.header.filter(x=>/license/i.test(x)),verticalCenterline:samples.filter(x=>Math.abs(x.x-m.center[0])<.1||Math.abs(x.z-m.center[2])<.1)}));
+}
+fs.writeFileSync(path.join(out,'result.json'),JSON.stringify({release:catalog.release,archiveSha256:catalog.archive_sha256,mode,existingNativeControlHashesReproduced:true,models:results,scope:'Exact original official source geometry inspection only; no new nominal port, clutch, strength, or physical fit approval.'},null,2)+'\n');
