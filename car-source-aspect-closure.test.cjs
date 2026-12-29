@@ -9,4 +9,6 @@ const missing=structuredClone(profiles.hatchback);missing.oppositeEnd=null;A.equ
 const estimated=structuredClone(profiles.hatchback);estimated.top.basis='ai-generated-sheet';A.equal(D.diagnose(estimated).allFourActual,false);A.equal(D.diagnose(estimated).views.find(v=>v.id==='top').available,false);
 const swapped={...profiles.hatchback,front:profiles.hatchback.oppositeEnd,oppositeEnd:{...profiles.hatchback.front,role:'front'},uploadedEndRole:'rear'};A.deepEqual(D.diagnose(swapped).checks,D.diagnose(profiles.hatchback).checks);
 const bad=structuredClone(profiles.hatchback);bad.oppositeEnd.role='front';A.throws(()=>D.diagnose(bad),/duplicates/);
+const wrong=structuredClone(profiles.hatchback);wrong.side=wrong.top;A.throws(()=>D.diagnose(wrong),/wrong assigned camera role/);
+const wrongTop=structuredClone(profiles.hatchback);wrongTop.top=wrongTop.front;A.throws(()=>D.diagnose(wrongTop),/wrong assigned camera role/);
 console.log('ORIGINAL_ASPECT_CLOSURE '+JSON.stringify({valid,controls,missingAndEstimatedWithheld:true,semanticIdentityVerified:false,calibrated:false,physicalFitCertified:false}));
