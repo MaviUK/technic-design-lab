@@ -4,6 +4,10 @@ on:
     branches: [release/v3.18-full-photo-construction, release/v3.19-perpendicular-frame-panels]
   pull_request:
     paths:
+      - 'car-selected-detail-surface.js'
+      - 'car-directed-surface-cladding.js'
+      - 'car-missing-lamp-recovery.js'
+      - 'car-fascia-visibility.js'
       - 'car-photo-finish-policy.js'
       - 'car-photo-finish-policy.test.cjs'
       - 'car-photo-ui.js'
