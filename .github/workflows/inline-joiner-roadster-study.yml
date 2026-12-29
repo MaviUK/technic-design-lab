@@ -1,0 +1,66 @@
+name: Narrow roadster inline stock axle seam source and complete provisional coupling research
+on:
+  push:
+    branches: [research/inline-roadster-axle-joiner]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inline-stock-axle-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact original roadster photographs and completed body
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          get() {
+            local id="$1" name="$2" sha="$3" run="$4" head="$5" dir="$6" file="$7"
+            local api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+            mkdir -p "$dir"
+            curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$dir/meta.json"
+            jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" --arg run "$run" --arg head "$head" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$dir/meta.json"
+            curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$dir/original.zip"
+            printf '%s  %s\n' "$sha" "$dir/original.zip" | sha256sum -c -
+            mkdir "$dir/archive"
+            unzip -q "$dir/original.zip" -d "$dir/archive"
+            if [[ "$file" == */* ]]; then
+              mapfile -t found < <(find "$dir/archive" -type f -path "$file")
+            else
+              mapfile -t found < <(find "$dir/archive" -type f -name "$file")
+            fi
+            test "${#found[@]}" -eq 1
+            printf '%s\n' "$(dirname "${found[0]}")" > "$dir/path"
+          }
+          get 18122162053 colour-specific-native-roadster 14a4b5fb632941b44ee535351b6b97bf28725abce31abf7d8ece0d9f256263a2 52462966222 cb03c551d553beb0ecb8b7bbe61654ba17869c71 "$RUNNER_TEMP/original" foreground-job.json
+          get 18153227206 actual-complete-auto-photo-roadster 622857210f8205a8e6df16c8eeba3632c68baba4d7fe58144f26c38d622bc480 52539252702 01a0bff82dc609f03457391b96f20cb5e2c9b15f "$RUNNER_TEMP/finished" '*/full-auto/result.json'
+          echo "ORIGINAL=$(cat "$RUNNER_TEMP/original/path")/foreground-job.json" >> "$GITHUB_ENV"
+          echo "FINISHED=$(cat "$RUNNER_TEMP/finished/path")/result.json" >> "$GITHUB_ENV"
+      - name: Exact pinned public source stock joiner geometry
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stock-source"
+          curl --fail --location --retry 3 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/stock-source/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-inline-joiner-research.json)" "$RUNNER_TEMP/stock-source/library.zip" | sha256sum -c -
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/stock-source/library.zip" --manifest scripts/ldraw-inline-joiner-research.json --output "$RUNNER_TEMP/stock-source/bundles"
+          jq -e '.models|length==2' "$RUNNER_TEMP/stock-source/bundles/available.json"
+          node scripts/inline-joiner-source-profile.cjs "$RUNNER_TEMP/stock-source/bundles" "$RUNNER_TEMP/inline"
+      - name: Temporary research-only catalogue and exact distinct two-sided axle seams
+        run: |
+          node scripts/inline-joiner-temporary-catalogue.cjs "$RUNNER_TEMP/inline"
+          node scripts/inline-joiner-roadster-study.cjs "$RUNNER_TEMP/inline" "$ORIGINAL" "$FINISHED"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: inline-roadster-source-coupling-research
+          path: ${{ runner.temp }}/inline
+          if-no-files-found: warn
