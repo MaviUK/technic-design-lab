@@ -1,0 +1,83 @@
+name: Narrow and upright stock window inserts with strict original source masks
+on:
+  push:
+    branches: [research/narrow-native-window]
+permissions:
+  contents: read
+jobs:
+  narrow-window-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact frozen original foreground job
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          get() {
+            local id="$1" name="$2" sha="$3" run="$4" head="$5" dir="$6" file="$7"
+            local api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+            mkdir -p "$dir"
+            curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$dir/meta.json"
+            jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" --arg run "$run" --arg head "$head" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$dir/meta.json"
+            curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$dir/original.zip"
+            printf '%s  %s\n' "$sha" "$dir/original.zip" | sha256sum -c -
+            mkdir "$dir/archive"
+            unzip -q "$dir/original.zip" -d "$dir/archive"
+            if [[ "$file" == */* ]]; then
+              mapfile -t found < <(find "$dir/archive" -type f -path "$file")
+            else
+              mapfile -t found < <(find "$dir/archive" -type f -name "$file")
+            fi
+            test "${#found[@]}" -eq 1
+            printf '%s\n' "$(dirname "${found[0]}")" > "$dir/path"
+          }
+          case "${{ matrix.profile }}" in
+            hatchback) get 18143597360 untraced-full-body-hatchback 8c8abf436b2fdf3fbb176516f29f79051acf8d3c6ebfb351bf742a7dfbc90488 52513079484 b1cd8476cd57ad5cf33ed14e48b8bff4faf73019 "$RUNNER_TEMP/original" foreground-job.json ;;
+            van) get 18143829805 untraced-full-body-van 2b4f05cd9caf30e366fe8c2b0cd0b426a6cb17d7adf3a00fe5ba58ac6222983d 52513079484 b1cd8476cd57ad5cf33ed14e48b8bff4faf73019 "$RUNNER_TEMP/original" foreground-job.json ;;
+            *) exit 1 ;;
+          esac
+          cp "$(cat "$RUNNER_TEMP/original/path")/foreground-job.json" "$RUNNER_TEMP/foreground-job.json"
+      - name: Authenticate earlier exact independently assessed initial model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api=https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18150456491
+          mkdir -p "$RUNNER_TEMP/prior"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/prior/meta.json"
+          jq -e '.id == 18150456491 and .name == "estimated-role-retention-hatchback" and .digest == "sha256:ba23d017df7913e05376b80974091acccbd10e334fc23d4d770d108e34b7c88b" and .expired == false and .workflow_run.id == 52526761355 and .workflow_run.head_sha == "d1bf1f46b72e6c7d57abba8e49fa57d210f3eada"' "$RUNNER_TEMP/prior/meta.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/prior/original.zip"
+          printf '%s  %s\n' ba23d017df7913e05376b80974091acccbd10e334fc23d4d770d108e34b7c88b "$RUNNER_TEMP/prior/original.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/prior/original.zip" -d "$RUNNER_TEMP/prior/archive"
+          mapfile -t jobs < <(find "$RUNNER_TEMP/prior/archive" -type f -name foreground-job.json)
+          mapfile -t results < <(find "$RUNNER_TEMP/prior/archive" -type f -name foreground-result.json)
+          test "${#jobs[@]}" -eq 1 && test "${#results[@]}" -eq 1
+          cmp "${jobs[0]}" "$RUNNER_TEMP/foreground-job.json"
+          cp "${results[0]}" "$RUNNER_TEMP/foreground-result.json"
+          jq -e '.candidate.placements|length==701' "$RUNNER_TEMP/foreground-result.json"
+
+      - name: Re-rank upright and narrow native window plates from original source only
+        run: node scripts/narrow-native-window-study.cjs "$RUNNER_TEMP/foreground-job.json" "$RUNNER_TEMP/foreground-result.json" "$RUNNER_TEMP/narrow"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: narrow-native-window-hatchback
+          path: ${{ runner.temp }}/narrow
+          if-no-files-found: warn

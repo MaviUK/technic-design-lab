@@ -55,11 +55,11 @@ function colourProof(obs,colour,after){
   require(row.id===v.id&&proof.id===v.id&&m&&row.clipped===false&&['match','spill','near','uncertain','priorLoss','visible'].every(k=>int(row[k])),'window proof view or counts changed.');
   const masks=Object.fromEntries(['match','spill','near','uncertain','priorLoss'].map(k=>[k,V.unpackMask(proof[k])]));require(Object.keys(masks).every(k=>sum(masks[k])===row[k]),'packed window pixel count changed.');
   for(let j=0;j<m.length;j++)require((!masks.match[j]||v.mask[j]&&m[j])&&(!masks.spill[j]||!v.mask[j]&&m[j])&&(!masks.near[j]||masks.match[j])&&!(masks.match[j]&&masks.spill[j]),'visible insert pixels do not match the exact uploaded observation or native silhouette.');
-  require(row.uncertain===0&&row.priorLoss===0&&row.visible===row.match+row.spill&&row.match<=v.count&&row.spill<=Math.floor(row.visible*.05)&&row.near<=row.match,'window uncertainty, prior loss or spill changed.');
-  if(v.id===colour.primary)require(row.match>=12&&row.near>=.9*row.match,'primary estimated depth/colour evidence incomplete.');
+  require(row.uncertain===0&&row.priorLoss===0&&row.visible===row.match+row.spill&&row.match<=v.count&&row.spill===0&&row.near===row.match,'window uncertainty, prior loss or spill changed.');
+  if(v.id===colour.primary)require(row.match>=12&&row.near===row.match,'primary estimated depth/colour evidence incomplete.');
   matched+=row.match;
  }
- require(matched===colour.match&&matched>=12&&typeof colour.depthScope==='string'&&colour.depthScope.includes('intended outward-facing view only'),'window colour aggregate or depth scope changed.');
+ require(matched===colour.match&&matched>=12&&typeof colour.depthScope==='string'&&colour.depthScope.includes('All observed-view visible glass owner samples'),'window colour aggregate or depth scope changed.');
 }
 function verify(job,r){
  const {p,prep,obs}=identity(job,r),q=r.candidate,s=r.summary,a=r.access;require(q&&a&&scope(s)&&obs.views[0].count&&obs.views.slice(1,3).some(v=>v.count),'corroborated actual window source or result absent.');geometry(p,q,s);
