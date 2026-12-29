@@ -1,0 +1,26 @@
+name: Exact native window owner, depth and occluding carrier regression
+on:
+  push:
+    branches: [research/v358-native-window-owners]
+permissions:
+  contents: read
+jobs:
+  native-owners:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Source window, native owners and exact add-only projection
+        run: |
+          node car-observed-window-mask.test.cjs
+          node car-calibrated-holdout-projection.test.cjs
+          node car-calibrated-glass-ownership.test.cjs
+          node -e 'for(const p of ["car-cabin-native-courses-precise","car-cabin-overlay-courses","car-cabin-window-edge-caps","car-calibrated-append-ranker","car-fixed-source-gap-study"])require("./"+p);'
+          node --check scripts/calibrated-native-window-study.cjs
+          node --check scripts/calibrated-window-select-for-holdout.cjs
+          node --check scripts/calibrated-window-holdout-gate.cjs
