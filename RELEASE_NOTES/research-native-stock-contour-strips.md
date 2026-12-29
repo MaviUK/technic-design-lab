@@ -1,0 +1,3 @@
+# Native contour stock portfolio (research)
+
+Replay exact source seat coupons for native 3710 and 54200. Search symmetric 1×4 four-seat strips and 1×1 bevels across exterior regions and orientations of the previous original roadster and crossover models. Gate all candidates on four source masks, conservative nominal envelope, estimated source hull depth, protected roles and regional shape, exact mate preservation, native source triangle screening, provisional assembly extraction, all seven previously withheld original cameras and independent LeoCAD. Rank only against actual assigned sources. Report each rejection cause separately. No physical fit or unknown-view certification.
