@@ -1,0 +1,21 @@
+name: Actual local cluttered original photo outline controls
+on:
+  push:
+    branches: ['research/**']
+  pull_request:
+    paths:
+      - 'car-photo-ui.js'
+      - 'car-photo-model.js'
+      - 'car-user-traced-outline-ui.test.cjs'
+      - '.github/workflows/user-traced-outline-ui.yml'
+      - 'index.html'
+jobs:
+  outline-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node car-user-traced-outline-ui.test.cjs
