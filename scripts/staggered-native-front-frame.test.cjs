@@ -1,0 +1,10 @@
+'use strict';
+const A=require('node:assert/strict'),test=require('node:test'),C=require('../connections'),B=require('../cad-bridge'),Frame=require('../car-front-mount-frame-clearance');
+const raw=(id,part,position,along=[1,0,0],axis=[0,1,0])=>({id,part,position,axis,along,colour_key:'unspecified'});
+function coupon(sign){const frame=raw('mount-frame-coupon-'+sign,'64179',[0,0,5*sign]),base=[raw('inner-'+sign,'32524',[-3,0,3*sign]),raw('outer-a-'+sign,'32523',[-3,0,7*sign]),raw('outer-b-'+sign,'32523',[1,0,7*sign])],fixed=[raw('block-up-'+sign,'32524',[-3,1,5*sign]),raw('block-down-'+sign,'32524',[-3,-1,5*sign])];return {frame,base,fixed};}
+test('staggered courses bridge around both blocked straight cross courses with exact native pin mates',()=>{
+ const findings=[];
+ for(const sign of [-1,1]){const {frame,base,fixed}=coupon(sign),q=Frame.staggeredCourses(frame,base,new Set(),fixed.map(C.place),fixed,3*sign,7*sign,sign);A(q.rows.length>0);A(!q.stats.baseCollision);const r=q.rows[0],v=C.validateAssembly(r.additions);A(v.ok&&v.components.length===1);A(r.additions.length>=13);A(B.verifyRoundTrip(r.additions).unchanged);A(r.additions.filter(x=>x.part==='2780').every(p=>v.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length===2));A(C.validateAssembly(r.additions.concat(fixed)).issues.every(i=>i.code==='DISCONNECTED'));A(r.additions.filter(p=>p.id.includes('relay')&&p.part!=='2780').every(p=>p.position[0]!==0));findings.push(q);}
+ A(findings[0].rows.some(a=>findings[1].rows.some(b=>JSON.stringify(a.settings)===JSON.stringify(b.settings))),'No deterministic mirrored combination');
+});
+test('existing body overlap with replacement base is withheld',()=>{const {frame,base,fixed}=coupon(1),block=raw('blocked-base','32523',[-3,0,3]);const q=Frame.staggeredCourses(frame,base,new Set(),[...fixed,block].map(C.place),[...fixed,block],3,7,1);A(q.stats.baseCollision);A.equal(q.rows.length,0);});
