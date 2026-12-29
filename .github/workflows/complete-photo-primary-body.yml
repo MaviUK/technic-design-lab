@@ -1,7 +1,7 @@
 name: Complete primary four-photo construction and finishing in actual Chromium and independent CAD
 on:
   push:
-    branches: [release/v3.18-full-photo-construction, release/v3.19-perpendicular-frame-panels, release/v3.20-automatic-rear-coupling, release/v3.21-segmented-rear-coupling, release/v3.22-expanded-construction-capacity, release/v3.23-expanded-native-portfolio]
+    branches: [release/v3.18-full-photo-construction, release/v3.19-perpendicular-frame-panels, release/v3.20-automatic-rear-coupling, release/v3.21-segmented-rear-coupling, release/v3.22-expanded-construction-capacity, release/v3.23-expanded-native-portfolio, release/v3.24-three-bore-native-portfolio]
   pull_request:
     paths:
       - 'car-selected-detail-surface.js'
@@ -19,6 +19,11 @@ on:
       - 'car-selected-expanded-native-portfolio.js'
       - 'car-expanded-native-portfolio-evidence.js'
       - 'car-expanded-native-portfolio-worker.js'
+      - 'car-three-hole-native-portfolio.js'
+      - 'car-selected-three-hole-native-portfolio.js'
+      - 'car-three-hole-native-portfolio-evidence.js'
+      - 'car-three-hole-native-portfolio-worker.js'
+      - 'scripts/three-hole-native-portfolio-evidence.test.cjs'
       - 'connections.js'
       - 'scripts/expanded-capacity-release-gate.cjs'
       - 'car-photo-finish-auto-ui.test.cjs'
@@ -85,10 +90,10 @@ jobs:
           esac
           cp "$(cat "$RUNNER_TEMP/frozen/path")/$job" "$RUNNER_TEMP/frozen-job.json"
           case "${{ matrix.profile }}" in
-            roadster) get 18173082658 actual-full-primary-photo-roadster a23d38df119d1436c5170215069fc636d65ad152c631634050185bbe0c6cc459 52585708018 60d9ff674e927db7e40fa6c41b4e7b8b87e0af64 "$RUNNER_TEMP/previous" '*/full-auto/result.json' ;;
-            van) get 18174233858 actual-full-primary-photo-van 6f57064d421d7fd3a9966a5be50b66bbd50da8e59ddec1428c8845f3acf0106d 52585708018 60d9ff674e927db7e40fa6c41b4e7b8b87e0af64 "$RUNNER_TEMP/previous" '*/full-auto/result.json' ;;
-            estate) get 18173453314 actual-full-primary-photo-estate 2aaab172ff737f3667b34e3dc056a5ea6f66abc81a7ec85d85052254403cd61f 52585708018 60d9ff674e927db7e40fa6c41b4e7b8b87e0af64 "$RUNNER_TEMP/previous" '*/full-auto/result.json' ;;
-            crossover) get 18173892235 actual-full-primary-photo-crossover 85c3a33aff5aaaa935ab58ea300e956e98a03673a34c1ead9a9582e38a1c7a43 52585708018 60d9ff674e927db7e40fa6c41b4e7b8b87e0af64 "$RUNNER_TEMP/previous" '*/full-auto/result.json' ;;
+            roadster) get 18178095399 actual-full-primary-photo-roadster a86e1f90649530be3df5c7c86bf6fe45a97df89bd849569d2568146244c9f0b8 52592487654 0342021637f539e8a8172a1135bb4044eddfe053 "$RUNNER_TEMP/previous" '*/full-auto/result.json' ;;
+            van) get 18176744177 actual-full-primary-photo-van 4e4f119d7e812dd48fb94a637da2b13c23c19f425fdbeba45b90e34db227cc7f 52592487654 0342021637f539e8a8172a1135bb4044eddfe053 "$RUNNER_TEMP/previous" '*/full-auto/result.json' ;;
+            estate) get 18178615544 actual-full-primary-photo-estate 3a4c480163a7772a5d1e3af5f79659e1d27b1e89f9fc5fa6079c9c61c871d1e3 52592487654 0342021637f539e8a8172a1135bb4044eddfe053 "$RUNNER_TEMP/previous" '*/full-auto/result.json' ;;
+            crossover) get 18176208953 actual-full-primary-photo-crossover 02bcf79902d58a37535c8867d49d8e54169afd856a8c7f3817ff129081762ea1 52592487654 0342021637f539e8a8172a1135bb4044eddfe053 "$RUNNER_TEMP/previous" '*/full-auto/result.json' ;;
             *) exit 1 ;;
           esac
           cp "$(cat "$RUNNER_TEMP/previous/path")/result.json" "$RUNNER_TEMP/previous-result.json"
