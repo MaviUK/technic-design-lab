@@ -40,7 +40,7 @@ async function runWorker(job){
  const msgs=[],fetched=[],context=vm.createContext({console,crypto:require('node:crypto').webcrypto,Response,DecompressionStream,TextDecoder,TextEncoder,URL:globalThis.URL,btoa,atob,structuredClone,setTimeout,clearTimeout,fetch:async n=>{assert.match(n,/^cad-native-bundles\/(?:manifest\.json|source-[0-9]{2}\.json\.gz)$/);fetched.push(n);return new Response(fs.readFileSync(P.resolve(__dirname,n)));}});
  context.self=context;context.postMessage=value=>{msgs.push(JSON.parse(JSON.stringify(value)));if(value.type==='progress')console.log(value.message);};context.importScripts=(...files)=>{for(const n of files){assert.match(n,/^[a-z0-9.-]+\.js$/);vm.runInContext(fs.readFileSync(P.join(__dirname,n),'utf8'),context,{filename:n});}};
  vm.runInContext(fs.readFileSync(P.join(__dirname,'car-uploaded-window-insert-worker.js'),'utf8'),context,{filename:'car-uploaded-window-insert-worker.js'});context.jobJson=JSON.stringify(job);await vm.runInContext('self.onmessage({data:JSON.parse(jobJson)})',context);
- const manifest=require('./cad-native-bundles/manifest.json');assert.equal(manifest.models,87);assert.deepEqual(fetched,['cad-native-bundles/manifest.json',...manifest.chunks.map(c=>'cad-native-bundles/'+c.file)]);return msgs.at(-1);
+ const manifest=require('./cad-native-bundles/manifest.json');assert.equal(manifest.models,92);assert.deepEqual(manifest.chunks.at(-1).models,['3031','3032','3035','3036','3958']);assert.deepEqual(fetched,['cad-native-bundles/manifest.json',...manifest.chunks.map(c=>'cad-native-bundles/'+c.file)]);return msgs.at(-1);
 }
 const EVID=root.TechnicWindowInsertEvidence,same=(a,b)=>assert.equal(JSON.stringify(a),JSON.stringify(b));
 (async()=>{
