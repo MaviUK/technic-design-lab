@@ -13,7 +13,7 @@ function truthMesh(m){return m.triangles.map(t=>({role:t.role,vertices:t.p,trian
  const mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'../cad-native-bundles',n.split('/').at(-1))))),candidate=fs.existsSync(P.join(dir,'large-study.json'))?read('large-study').candidate:null,prior=fs.existsSync(P.join(dir,'calibrated-prior-selection.json'))?read('calibrated-prior-selection').candidate:null,results=[];
  const transform=v=>[(v[0]-L/2)*scale,v[2]*scale,v[1]*scale];
  for(const [id,l] of [['baseline',b.result],...(prior?[['prior',prior]]:[]),...(candidate?[['refined',candidate]]:[])]){
-  A(C.validateAssembly(l.placements).ok&&B.audit(l.placements).complete&&B.verifyRoundTrip(l.placements).unchanged);A.deepEqual(l.dimensions,b.result.dimensions);A.deepEqual(l.mount,b.result.mount);A.equal(l.source.frontEnd,'left');
+  A(C.validateAssembly(l.placements).ok&&B.audit(l.placements).complete&&B.verifyRoundTrip(l.placements).unchanged);A.deepEqual(l.dimensions,b.result.dimensions);if(id==='refined'&&process.argv.includes('--direct-rear-research'))A(require('../car-native-long-rear-axle').verifyMount(b.result,l),'Exact two rear axle metadata replacements required');else A.deepEqual(l.mount,b.result.mount);A.equal(l.source.frontEnd,'left');
   const renderers=source.map(({meta})=>Camera.create(meta.camera,meta.width,meta.height)),record=B.exportModel(l.placements).records;for(const [i,r] of record.entries()){
    const native=R.recordMesh(r,mesh.get(r.modelId),l.mount.groundPlaneStuds??0),role=roleOf(l,l.placements[i]);
    for(const [j,renderer] of renderers.entries())renderer.draw(native,transform,source[j].ref.roleNames.indexOf(role));}

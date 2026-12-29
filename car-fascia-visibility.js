@@ -32,9 +32,9 @@ function create(original,prepared,meshes){
    const key=JSON.stringify([record.modelId,record.position,record.matrix,v.view]);if(cache.has(key))return cache.get(key);const depth=new Float64Array(SIZE).fill(-Infinity),data=new Uint8ClampedArray(SIZE*4);
    const p=P.project(R.recordMesh(record,meshes.get(record.modelId),ground),v.f,{depth,data,colour:[160,170,180]});const q={clipped:p.clipped,pixels:depthLoss(v.depth,depth,v.protectedPixels)};if(cache.size>=MAX_CACHE)cache.delete(cache.keys().next().value);cache.set(key,q);return q;
  }
- function compare(candidate){
-   const nextPaint=paint(candidate);if(!Array.isArray(candidate?.placements)||candidate.placements.length<original.placements.length||!original.placements.every((p,i)=>same(p,candidate.placements[i]))||[...protectedIds].some(id=>appearance[id]!==nextPaint[id])||!same(original.featureCues,candidate.featureCues))return {status:'retained-fascia-identity-changed',eligible:false,cues:[],physicalFitCertified:false,scope};
-   const added=candidate.placements.slice(original.placements.length),extra=added.length?B.exportModel(added).records:[],cues=[];let clipping=false;
+ function compare(candidate,replaceIds=[]){
+   const nextPaint=paint(candidate),removed=new Set(replaceIds);if(!Array.isArray(replaceIds)||removed.size!==replaceIds.length||replaceIds.some(id=>protectedIds.has(id)||!original.placements.some(p=>p.id===id)))return {status:'unapproved-fascia-replacement-identity',eligible:false,cues:[],physicalFitCertified:false,scope};const retained=original.placements.filter(p=>!removed.has(p.id));if(!Array.isArray(candidate?.placements)||candidate.placements.length<retained.length||!retained.every((p,i)=>same(p,candidate.placements[i]))||candidate.placements.some(p=>removed.has(p.id))||[...protectedIds].some(id=>appearance[id]!==nextPaint[id])||!same(original.featureCues,candidate.featureCues))return {status:'retained-fascia-identity-changed',eligible:false,cues:[],physicalFitCertified:false,scope};
+   const added=candidate.placements.slice(retained.length),extra=added.length?B.exportModel(added).records:[],cues=[];let clipping=false;
    for(const v of views){const lost=new Set();for(const p of extra){const q=loss(p,v);clipping||=q.clipped;for(const i of q.pixels)lost.add(i);}
      for(const c of v.cues){const occluded=c.indices.filter(i=>lost.has(i)).length;cues.push({id:c.id,view:v.view,role:c.role,pair:c.pair,baselinePixels:c.indices.length,occludedPixels:occluded,retainedPixels:c.indices.length-occluded,visiblePlacementIds:c.ids,scoreable:c.indices.length>0});}
    }

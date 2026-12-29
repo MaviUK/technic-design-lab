@@ -7,10 +7,12 @@ const E=1e-7,guard=.0002,flags=Object.freeze({physicalFitCertified:false,wholeMe
 function bounds(tris){const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(const t of tris)for(const v of t)for(let i=0;i<3;i++){min[i]=Math.min(v[i],min[i]);max[i]=Math.max(v[i],max[i]);}return {min,max};}
 function triangles(r,mesh){if(!mesh?.faces?.length||mesh.faces.length%12)throw Error('Missing checked source mesh '+r.modelId);const ts=[];for(let i=0;i<mesh.faces.length;i+=12)ts.push([0,3,6].map(j=>r.position.map((x,k)=>x+mesh.faces.slice(i+j,i+j+3).reduce((s,n,l)=>s+n*r.matrix[k*3+l],0))));return ts;}
 function specs(study,meshes){
- const raw=study.placements,v=C.validateAssembly(raw),route=Route.inspect(raw),gear=Motion.auditCandidate(study,meshes.get('4019'));if(!v.ok||!gear.eligible)return null;
- const records=B.exportModel(raw).records,by=new Map(records.map(r=>[r.id,r])),placed=new Map(raw.map(r=>[r.id,C.place(r)])),groups=new Map(),groupSpecs=[],rear=route.wheels.filter(w=>study.rearWheelIds.includes(w.rim)),jack=route.rotorGroups.find(q=>q.parts.includes(gear.sharedJackshaftId));
- if(rear.length!==2||rear.some(w=>w.shafts.length!==1)||!jack)return null;
- for(const [g,shaft,speed,phase] of [...rear.map(w=>[route.rotorGroups.find(q=>q.id===w.group),w.shafts[0],1,0]),[jack,gear.sharedJackshaftId,-1,-study.phaseModel.jackshaftPhaseDegrees]]){
+ const raw=study.placements,v=C.validateAssembly(raw),route=Route.inspect(raw),direct=study.schema==='technic-native-long-rear-axle-study-v1',gear=direct?{eligible:route.gearPitchPairs.length===0,meshes:[]}:Motion.auditCandidate(study,meshes.get('4019'));if(!v.ok||!gear.eligible)return null;
+ const records=B.exportModel(raw).records,by=new Map(records.map(r=>[r.id,r])),placed=new Map(raw.map(r=>[r.id,C.place(r)])),groups=new Map(),groupSpecs=[],rear=route.wheels.filter(w=>study.rearWheelIds.includes(w.rim)),jack=direct?null:route.rotorGroups.find(q=>q.parts.includes(gear.sharedJackshaftId));
+ if(rear.length!==2||rear.some(w=>w.shafts.length!==1)||(!direct&&!jack))return null;
+ if(direct&&!(rear[0].group===rear[1].group&&rear[0].shafts[0]===rear[1].shafts[0]&&rear[0].shafts[0]===study.shaft.id&&route.nominalWheelCoupledPairs===1))return null;
+ const groupInputs=direct?[[route.rotorGroups.find(q=>q.id===rear[0].group),study.shaft.id,1,0]]:[...rear.map(w=>[route.rotorGroups.find(q=>q.id===w.group),w.shafts[0],1,0]),[jack,gear.sharedJackshaftId,-1,-study.phaseModel.jackshaftPhaseDegrees]];
+ for(const [g,shaft,speed,phase] of groupInputs){
    const p=by.get(shaft),q=placed.get(shaft);if(!g||!q?.rod||Math.abs(q.rod.axis[2])!==1)return null;
    const group={id:g.id,shaft,pivot:[p.position[0],p.position[1]],speed,phase};groupSpecs.push(group);
    for(const id of g.parts){if(groups.has(id)||!by.has(id)||!by.get(id).position.slice(0,2).every((v,i)=>Math.abs(v-group.pivot[i])<E))return null;groups.set(id,group);}

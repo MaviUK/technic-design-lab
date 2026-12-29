@@ -17,7 +17,7 @@
   };
   const beams=[['43857',2],['32523',3],['32316',5],['32524',7],['40490',9],['32525',11],['41239',13],['32278',15]]
     .map(([id,n])=>({id,kind:'beam',name:n+'-hole thick liftarm',holes:n,portTypes:Array(n).fill('round'),geometryStatus:'nominal',source:source.beams}));
-  const shafts=[['32062',2],['4519',3],['3705',4],['32073',5],['3706',6],['44294',7],['3707',8],['60485',9],['3737',10],['23948',11],['3708',12]]
+  const shafts=[['32062',2],['4519',3],['3705',4],['32073',5],['3706',6],['44294',7],['3707',8],['60485',9],['3737',10],['23948',11],['3708',12],['50450',32]]
     .map(([id,n])=>({id,kind:'axle',name:n+'L axle',length:n,geometryStatus:'nominal',source:source.axles}));
   // Preserve the four legacy planner IDs; model only canonical variants in the builder.
   const bricklink=id=>'https://www.bricklink.com/v2/catalog/catalogitem.page?P='+id;
