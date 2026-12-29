@@ -1,4 +1,4 @@
-name: Three compact stock panels: native mapping and seated source coupons
+name: "Three compact stock panels: native mapping and seated source coupons"
 on:
   push:
     branches: [research/compact-panel-native-mapping]
