@@ -1,0 +1,26 @@
+name: Actual traced original four photos through complete local native refinement
+on:
+  push:
+    branches: ['research/user-traced-native-worker']
+  pull_request:
+    branches: [main]
+jobs:
+  native-outline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node car-user-traced-outline-large.test.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/traced-native"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: traced-native-${{ matrix.profile }}
+          path: ${{ runner.temp }}/traced-native
+          if-no-files-found: warn
