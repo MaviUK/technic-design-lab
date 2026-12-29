@@ -1,0 +1,52 @@
+name: Compact native panel actual bore and clipped source envelopes
+on:
+  push:
+    branches: [research/compact-panel-port-profiles]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-panel-profiles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact pinned original compact source bundle study
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          get() {
+            local id="$1" name="$2" sha="$3" run="$4" head="$5" dir="$6" file="$7"
+            local api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+            mkdir -p "$dir"
+            curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$dir/meta.json"
+            jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" --arg run "$run" --arg head "$head" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$dir/meta.json"
+            curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$dir/original.zip"
+            printf '%s  %s\n' "$sha" "$dir/original.zip" | sha256sum -c -
+            mkdir "$dir/archive"
+            unzip -q "$dir/original.zip" -d "$dir/archive"
+            if [[ "$file" == */* ]]; then
+              mapfile -t found < <(find "$dir/archive" -type f -path "$file")
+            else
+              mapfile -t found < <(find "$dir/archive" -type f -name "$file")
+            fi
+            test "${#found[@]}" -eq 1
+            printf '%s\n' "$(dirname "${found[0]}")" > "$dir/path"
+          }
+          get 18143887841 original-compact-native-panel-catalogue 714afaf94fd55824abe01d888bbdb883b7ea9a4986205fdba34c0ea69350c071 52518756249 27f559b856b6f35d4594245d65379ad4774995f8 "$RUNNER_TEMP/panels" 2459.json.gz
+          echo "PANEL_DIR=$(cat "$RUNNER_TEMP/panels/path")" >> "$GITHUB_ENV"
+      - name: Independent actual stock bore profiles and conservative mesh-column surface reservations
+        run: node scripts/compact-panel-source-port-profile.cjs "$PANEL_DIR" "$RUNNER_TEMP/compact-profiles"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: compact-panel-native-port-profiles
+          path: ${{ runner.temp }}/compact-profiles
+          if-no-files-found: warn
