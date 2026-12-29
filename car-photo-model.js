@@ -24,15 +24,16 @@
    // transition cannot sneak through a high pooled inlier fraction.
    const edges=[i=>Math.floor(i/w)===0,i=>Math.floor(i/w)===h-1,i=>i%w===0,i=>i%w===w-1];
    if(edges.some(edge=>{const ids=opaque.filter(edge);return ids.filter(i=>dist(rgb(i),predict(c,i))<=cutoff).length/ids.length<.90;}))return null;
-   return {predict:i=>predict(c,i),inlierFraction:round(inlier),medianBorderResidual:round(median(errors))};
+   const residual=errors.slice().sort((a,b)=>a-b)[Math.floor((errors.length-1)*.995)];
+   return {predict:i=>predict(c,i),inlierFraction:round(inlier),medianBorderResidual:round(median(errors)),adaptiveThreshold:Math.max(7,Math.ceil(residual+5))};
  }
  // Isolate only thin, nearly chromatically neutral attenuation below an
  // otherwise strong connected vehicle. Never remove interior gray panels or
  // guess a floor in an arbitrary scene. The extracted outline is still an
  // estimate, and the full original photo remains visible to the user.
- function groundShadow(w,h,d,mask,predict){
+ function groundShadow(w,h,d,mask,predict,adaptive=false){
    const attenuation=new Uint8Array(w*h),strong=new Uint8Array(w*h),queue=new Int32Array(w*h);let count=0,risk=0;
-   for(let i=0;i<mask.length;i++)if(mask[i]){count++;const b=predict(i),p=[d[i*4],d[i*4+1],d[i*4+2]],den=b.reduce((n,x)=>n+x*x,0),scale=den?p.reduce((n,x,j)=>n+x*b[j],0)/den:0,err=dist(p,b.map(x=>x*scale));if(den>=14000&&scale>=.52&&scale<=.91&&err<=7.5){attenuation[i]=1;risk++;}else strong[i]=1;}
+   for(let i=0;i<mask.length;i++)if(mask[i]){count++;const b=predict(i),p=[d[i*4],d[i*4+1],d[i*4+2]],den=b.reduce((n,x)=>n+x*x,0),scale=den?p.reduce((n,x,j)=>n+x*b[j],0)/den:0,err=dist(p,b.map(x=>x*scale));if(den>=14000&&scale>=.52&&scale<=(adaptive?.985:.91)&&err<=7.5){attenuation[i]=1;risk++;}else strong[i]=1;}
    if(!risk||risk>count*.35)return null;
    const flood=(arr,seed)=>{let a=0,b=1,l=w,r=0,t=h,bottom=0;queue[0]=seed;arr[seed]=2;while(a<b){const i=queue[a++],x=i%w,y=Math.floor(i/w);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);bottom=Math.max(bottom,y);for(const n of [x?i-1:-1,x<w-1?i+1:-1,y?i-w:-1,y<h-1?i+w:-1])if(n>=0&&arr[n]===1){arr[n]=2;queue[b++]=n;}}return {l,r,t,b:bottom,n:b,indices:queue.subarray(0,b)};};
    let core=null,solid=0;for(let i=0;i<mask.length;i++)if(strong[i]===1){const c=flood(strong,i);solid+=c.n;if(!core||c.n>core.n)core={l:c.l,r:c.r,t:c.t,b:c.b,n:c.n};}
@@ -51,10 +52,25 @@
    for(let y=1;y<h-1;y+=Math.max(1,Math.floor(h/150)))border.push(y*w,y*w+w-1);
    const transparent=border.filter(i=>d[i*4+3]<32).length/border.length>.8;
    const bg=[0,1,2].map(c=>median(border.map(i=>d[i*4+c])));
-   let smooth=null;if(!transparent&&border.filter(i=>d[i*4+3]>=32&&dist(pix(i),bg)<tolerance).length/border.length<.85){smooth=smoothBackground(w,h,d,border,tolerance);if(!smooth)throw Error('The background is too varied. Use an entire orthogonal car view on a plain or smoothly lit studio background, or a transparent cutout.');}
-   const mask=new Uint8Array(w*h);
-   for(let i=0;i<mask.length;i++)if(d[i*4+3]>=32&&(transparent||dist(pix(i),smooth?smooth.predict(i):bg)>=tolerance))mask[i]=1;
-   const shadow=!transparent&&view!=='top'?groundShadow(w,h,d,mask,smooth?smooth.predict:()=>bg):null;
+   let smooth=null,model=null,adaptiveTolerance=tolerance,adaptive=false;
+   if(!transparent){
+     const plain=border.filter(i=>d[i*4+3]>=32&&dist(pix(i),bg)<tolerance).length/border.length>=.85;
+     model=smoothBackground(w,h,d,border,tolerance);
+     if(!plain&&!model)throw Error('The background is too varied. Use an entire orthogonal car view on a plain or smoothly lit studio background, or a transparent cutout.');
+     smooth=plain?null:model;
+   }
+   // A reliable, low-residual border fit permits a lower local contrast
+   // threshold. Keep the original classification when the difference is
+   // insignificant. Neither comparison establishes semantic segmentation.
+   const candidate=model&&model.adaptiveThreshold<=Math.min(28,tolerance)?new Uint8Array(w*h):null,mask=new Uint8Array(w*h);
+   let changed=0;
+   for(let i=0;i<mask.length;i++)if(d[i*4+3]>=32){
+     if(transparent){mask[i]=1;continue;}
+     const p=pix(i),old=dist(p,smooth?smooth.predict(i):bg);mask[i]=old>=tolerance?1:0;
+     if(candidate){const local=smooth===model?old:dist(p,model.predict(i));candidate[i]=local>=model.adaptiveThreshold?1:0;if(mask[i]!==candidate[i])changed++;}
+   }
+   if(candidate&&changed>Math.max(4,w*h*.00003)){mask.set(candidate);smooth=model;adaptiveTolerance=model.adaptiveThreshold;adaptive=true;}
+   const shadow=!transparent&&view!=='top'?groundShadow(w,h,d,mask,smooth?smooth.predict:()=>bg,adaptive):null;
    // Largest 4-connected foreground object. Do not mistake a cluttered or clipped scene for a confident car.
    const queue=new Int32Array(w*h);let best=[],foreground=0;
    for(let i=0;i<mask.length;i++)if(mask[i]===1){
@@ -82,7 +98,7 @@
    const bw=r-l+1,bh=b-t+1;
    const ratio=bw/bh,range=view==='front'?[.85,3.4]:view==='top'?[1.35,6]:[1.6,6];
    if(l<1||r>w-2||t<1||b>h-2||ratio<range[0]||ratio>range[1]||bw<32)throw Error('The silhouette is clipped or has unsuitable '+view+'-view proportions. Leave a margin around the whole car.');
-   const backdrop=smooth?{backgroundEvidence:{method:'smooth-border-bilinear',inlierFraction:smooth.inlierFraction,medianBorderResidual:smooth.medianBorderResidual,notSemanticSegmentation:true}}:{},silhouette=includeMask?{foregroundMask:new Uint8Array(mask.length)}:{};if(includeMask)for(const i of best)silhouette.foregroundMask[i]=1;
+   const backdrop=smooth?{backgroundEvidence:{method:'smooth-border-bilinear',inlierFraction:smooth.inlierFraction,medianBorderResidual:smooth.medianBorderResidual,...(adaptive?{foregroundThreshold:adaptiveTolerance,adaptiveContrast:true}:{}),notSemanticSegmentation:true}}:{},silhouette=includeMask?{foregroundMask:new Uint8Array(mask.length)}:{};if(includeMask)for(const i of best)silhouette.foregroundMask[i]=1;
    if(view!=='side'){
      const columns=upper.slice(l,r+1).map((y,i)=>({min:y-t,max:lower[l+i]-t})),
        rows=Array.from({length:bh},()=>({min:bw,max:-1}));
