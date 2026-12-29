@@ -1,0 +1,49 @@
+name: Exact steering inspection diagrams from independently accepted original model
+on:
+  push:
+    branches: [research/steering-instruction-inspection]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  steering-checkpoints:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact independently accepted full roadster assembly
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api=https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18174055487
+          sha=2d6cab15a0a12079b589409404891de7abfbf77ca92bb4bc545456fee1c8949a
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/meta.json"
+          jq -e --arg sha "sha256:$sha" '.id == 18174055487 and .name == "full-roadster-steering-relay-roadster" and .digest == $sha and .expired == false and .workflow_run.id == 52587716407 and .workflow_run.head_sha == "d21f89166f7d88e89a16173d7558d85de85a7608"' "$RUNNER_TEMP/meta.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/original.zip"
+          printf '%s  %s\n' "$sha" "$RUNNER_TEMP/original.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/original"
+          unzip -q "$RUNNER_TEMP/original.zip" -d "$RUNNER_TEMP/original"
+          mapfile -t found < <(find "$RUNNER_TEMP/original" -type f -path '*/relay-result/result.json')
+          test "${#found[@]}" -eq 1
+          cp "${found[0]}" "$RUNNER_TEMP/result.json"
+          node -e 'const fs=require("node:fs"),H=require("./car-access-sha256"),A=require("node:assert/strict"),r=JSON.parse(fs.readFileSync(process.argv[1]));A.equal(H.hash(JSON.stringify(r.candidate.placements)),"8b20a65022ec65ffef58e44110dab01763b015b9ce496ad69374122ed1fa3c89");' "$RUNNER_TEMP/result.json"
+      - name: Exact step, chapter, native inventory, interface and tamper gates
+        run: |
+          mkdir -p "$RUNNER_TEMP/steering-inspection"
+          node scripts/steering-instruction-checkpoints.test.cjs "$RUNNER_TEMP/result.json" "$RUNNER_TEMP/steering-inspection/checkpoints.json"
+          node scripts/steering-checkpoint-visuals.test.cjs "$RUNNER_TEMP/result.json" "$RUNNER_TEMP/steering-inspection/visuals"
+          jq -e '.physicalFitCertified == false and .parts == 878 and (.jointRows|length) == 6 and (.checkpoints|length) == 3' "$RUNNER_TEMP/steering-inspection/checkpoints.json"
+          jq -e '.physicalFitCertified == false and (.checkpoints|length) == 5 and all(.checkpoints[];.hiddenInAllViews|length == 0)' "$RUNNER_TEMP/steering-inspection/visuals/manifest.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-steering-inspection-roadster
+          path: ${{ runner.temp }}/steering-inspection
+          if-no-files-found: error
