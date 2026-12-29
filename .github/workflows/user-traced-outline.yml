@@ -1,0 +1,21 @@
+name: Exact user traced outline on original cluttered photo references
+on:
+  push:
+    branches: [research/user-traced-cluttered-photo-intake]
+permissions:
+  contents: read
+jobs:
+  intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          node car-photo-model.test.cjs
+          node car-photo-adaptive-contrast.test.cjs
+          node car-user-traced-outline.test.cjs

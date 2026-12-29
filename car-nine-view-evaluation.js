@@ -60,7 +60,7 @@
        const row=p.rows?.[y];if(!row||x>=row.min&&x<=row.max)data[y*b.width+x]=1;
      }
    }
-   return {width:b.width,height:b.height,data,method:'reviewed source contour; interior gaps may be filled'};
+   return {width:b.width,height:b.height,data,method:p.outlineEvidence?'user-traced uploaded contour; interior gaps may be filled':'reviewed source contour; interior gaps may be filled'};
  }
  function flip(mask){const data=new Uint8Array(mask.data.length);for(let y=0;y<mask.height;y++)for(let x=0;x<mask.width;x++)data[y*mask.width+x]=mask.data[y*mask.width+mask.width-1-x];return {...mask,data};}
  // References are assigned by reviewed role, never by arbitrary tile index.
@@ -163,7 +163,7 @@
  function prepare(target,source){
    if(target?.schema!=='technic-vehicle-target-v1')throw Error('Invalid target for fixed camera preparation.');
    const points=hullPoints(target),refs=references(source),frames=poses.map((p,i)=>frame(target,p,refs[i].mask,points)),registered=refs.map((r,i)=>r.mask?register(r.mask,frames[i]):null);
-   const rawRefs=references(source,true),foregroundRegistered=rawRefs.map((r,i)=>{if(!r.mask||frames[i].pose.oblique)return null;const q=register(r.mask,frames[i]),prior=registered[i];if(!prior||prior.clipped||q.clipped||!q.mask.some(Boolean)||q.mask.some((v,j)=>v&&!prior.mask[j]))throw Error('Uploaded foreground evidence does not match its fixed reviewed contour.');return q;});
+   const rawRefs=references(source,true),foregroundRegistered=rawRefs.map((r,i)=>{if(!r.mask||frames[i].pose.oblique)return null;const q=register(r.mask,frames[i]),prior=registered[i];if(!prior||prior.clipped||q.clipped||!q.mask.some(Boolean)||q.mask.some((v,j)=>v&&!prior.mask[j]))throw Error('Uploaded foreground evidence does not match its fixed reviewed contour.');return r.mask.method?.startsWith('user-traced')?{...q,sourceMethod:r.mask.method}:q;});
    return {target,refs,frames,registered,...(foregroundRegistered.some(Boolean)?{foregroundRegistered}: {})};
  }
  function evaluate(target,candidates,source,prepared=null){
@@ -192,7 +192,7 @@
    const hardSpecs=viewSpecs.filter(x=>!x.f.pose.oblique);
    const scope='Fixed approximate source silhouettes, not photorealistic or measured surface agreement. Straight-on reviewed views are guarded independently; oblique views remain advisory because their poses are estimates. Generated views are not independent measurements.';
    function measure(f,ref,r,model){
-     const base={id:f.pose.id,basis:ref.basis??null,advisory:f.pose.oblique,referencePixels:0,overlapPixels:null,modelPixels:null,iouPercent:null,reason:null};
+     const base={id:f.pose.id,basis:ref.basis??null,...(ref.mask?.method?.startsWith('user-traced')?{sourceMethod:ref.mask.method}:{}),advisory:f.pose.oblique,referencePixels:0,overlapPixels:null,modelPixels:null,iouPercent:null,reason:null};
      let t=0,m=0,o=0;for(let i=0;i<r.mask.length;i++){if(r.mask[i])t++;if(model.mask[i])m++;if(r.mask[i]&&model.mask[i])o++;}base.referencePixels=t;
      if(model.clipped){base.reason='Model exceeds the fixed camera frame.';return base;}
      return {...base,overlapPixels:o,modelPixels:m,iouPercent:round(100*o/(t+m-o))};
@@ -228,8 +228,8 @@
  }
  function compareSourceScores(before,after){
    const views=[],hard=before.views.filter(v=>!v.advisory),reasons=[];
-   for(const a of before.views){const b=after.views.find(v=>v.id===a.id),matched=!!b&&a.referencePixels===b.referencePixels&&a.basis===b.basis&&a.advisory===b.advisory,valid=matched&&a.overlapPixels!==null&&b.overlapPixels!==null,nonRegression=valid&&b.overlapPixels*(a.referencePixels+a.modelPixels-a.overlapPixels)>=a.overlapPixels*(b.referencePixels+b.modelPixels-b.overlapPixels);
-     views.push({id:a.id,basis:a.basis,advisory:a.advisory,before:a.iouPercent,after:b?.iouPercent??null,nonRegression:valid?nonRegression:null});
+   for(const a of before.views){const b=after.views.find(v=>v.id===a.id),matched=!!b&&a.referencePixels===b.referencePixels&&a.basis===b.basis&&a.sourceMethod===b.sourceMethod&&a.advisory===b.advisory,valid=matched&&a.overlapPixels!==null&&b.overlapPixels!==null,nonRegression=valid&&b.overlapPixels*(a.referencePixels+a.modelPixels-a.overlapPixels)>=a.overlapPixels*(b.referencePixels+b.modelPixels-b.overlapPixels);
+     views.push({id:a.id,basis:a.basis,...(a.sourceMethod?{sourceMethod:a.sourceMethod}:{}),advisory:a.advisory,before:a.iouPercent,after:b?.iouPercent??null,nonRegression:valid?nonRegression:null});
      // A previously scoreable view must never be hidden by clipping or
      // incompatible registration. Already unscoreable views are reported.
      if(!a.advisory&&a.overlapPixels!==null&&(!valid||!nonRegression))reasons.push(a.id+' straight-on view regressed or became unavailable');
