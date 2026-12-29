@@ -1,10 +1,10 @@
 'use strict';
-const fs=require('node:fs'),P=require('node:path'),A=require('node:assert/strict'),F=require('../car-native-rear-jackshaft-fixture.cjs'),J=require('../car-native-rear-jackshaft'),B=require('../cad-bridge'),Access=require('../car-candidate-access'),W=require('./leocad-worker.cjs');
+const fs=require('node:fs'),P=require('node:path'),A=require('node:assert/strict'),F=require('../car-native-rear-jackshaft-fixture.cjs'),J=require('../car-native-rear-jackshaft'),R=require('../car-raised-rear-jackshaft'),B=require('../cad-bridge'),Access=require('../car-candidate-access'),W=require('./leocad-worker.cjs');
 (async()=>{
  const [name,out]=process.argv.slice(2);A(['control','van','pickup','hatchback'].includes(name)&&out);fs.mkdirSync(out,{recursive:true});
- const b=name==='control'?F.control():F.original(name),r=J.generate(b),report={schema:'technic-native-rear-jackshaft-cad-research-v1',name,baselineParts:b.placements.length,candidateStatus:r.status,reason:r.reason??null,nominalCandidateParts:r.placements.length,physicalFitCertified:false,runningDriveAccepted:false,releaseEligible:false};
- fs.writeFileSync(P.join(out,'study.json'),JSON.stringify(r,null,2));if(name==='hatchback'){A.equal(r.status,'withheld');fs.writeFileSync(P.join(out,'report.json'),JSON.stringify(report,null,2));return;}
- A.equal(r.status,'nominal-coupled-rear-study');A.equal(r.placements.length,name==='control'?141:156);A(B.audit(r.placements).complete&&B.verifyRoundTrip(r.placements).unchanged);
+ const b=name==='control'?F.control():F.original(name),low=J.generate(b),r=low.placements.length?low:R.generate(b),report={schema:'technic-native-rear-jackshaft-cad-research-v1',name,baselineParts:b.placements.length,candidateStatus:r.status,reason:r.reason??null,nominalCandidateParts:r.placements.length,physicalFitCertified:false,runningDriveAccepted:false,releaseEligible:false};
+ fs.writeFileSync(P.join(out,'study.json'),JSON.stringify(r,null,2));
+ A.equal(r.status,'nominal-coupled-rear-study');A.equal(r.placements.length,name==='control'?141:name==='hatchback'?162:156);A(B.audit(r.placements).complete&&B.verifyRoundTrip(r.placements).unchanged);
  const design={id:'original-rear-jackshaft-'+name,frontEnd:b.source.frontEnd,ground:b.mount.groundPlaneStuds,placements:r.placements,physicalFitCertified:false};
  const access=await Access.review(design,console.log);A.equal(access.report.stats.residualParts,0);A(access.chaptersLdr&&access.report.status===Access.complete);A.deepEqual(B.parseLdr(access.chaptersLdr).inventory,access.report.nativeInventory);fs.writeFileSync(P.join(out,'provisional-steps.ldr'),access.chaptersLdr);
  fs.writeFileSync(P.join(out,'design.json'),JSON.stringify(design));const evidence=W.run(P.join(out,'design.json'),P.join(out,'cad'));A.equal(evidence.status,'external-cad-evidence-verified');A.equal(evidence.artifactEvidence.geometry.matchedPieces,r.placements.length);A.equal(evidence.artifactEvidence.images.length,9);

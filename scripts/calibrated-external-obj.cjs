@@ -14,8 +14,9 @@ function project(file,index,ground,cameras,length,scale){
  S.visit(file,ground,index,m=>{for(const r of renderers)r.draw(m,transform);});return renderers.map(r=>r.result());
 }
 function run(dir,out){
- const read=n=>JSON.parse(fs.readFileSync(P.join(dir,n+'.json'))),baseline=read('model'),candidate=read('large-study').candidate,manifest=read('mesh-source-report').manifest,local=read('calibrated-holdout-report'),length=baseline.plan.dimensions.lengthStuds,scale=baseline.plan.scale.requestedRatio*.008;
- A(candidate&&local.candidateEligible&&local.heldOutViews.length===3&&manifest.length===7);A.equal(scale,.064);A.deepEqual(local.registration,{metresPerStud:scale,originAtFixedRequestedLengthCentre:length/2,axisMap:'native x-length and z-lateral, y-height relative to mounted ground',cameraFit:false,scaleFit:false,candidateFit:false});
+ const mechanical=process.argv.includes('--mechanical-nonregression'),read=n=>JSON.parse(fs.readFileSync(P.join(dir,n+'.json'))),baseline=read('model'),candidate=read('large-study').candidate,manifest=read('mesh-source-report').manifest,local=read('calibrated-holdout-report'),length=baseline.plan.dimensions.lengthStuds,scale=baseline.plan.scale.requestedRatio*.008;
+ if(mechanical){const g=read('calibrated-mechanical-gate');A(g.schema==='technic-independent-calibrated-mechanical-gate-v1'&&g.eligible&&g.nominalWheelCoupledPairsBefore===0&&g.nominalWheelCoupledPairsAfter===1);A.equal(g.holdoutSha256,hash(fs.readFileSync(P.join(dir,'calibrated-holdout-report.json'))));A.equal(g.selectionSha256,hash(fs.readFileSync(P.join(dir,'large-study.json'))));}
+ A(candidate&&(mechanical||local.candidateEligible)&&local.heldOutViews.length===3&&manifest.length===7);A.equal(scale,.064);A.deepEqual(local.registration,{metresPerStud:scale,originAtFixedRequestedLengthCentre:length/2,axisMap:'native x-length and z-lateral, y-height relative to mounted ground',cameraFit:false,scaleFit:false,candidateFit:false});
  A.deepEqual(manifest.filter(m=>!m.usedForBuild).map(m=>m.view),local.heldOutViews);
  const refs=manifest.map(m=>{const v=fs.readFileSync(P.join(dir,m.view+'.mask'));A.equal(hash(v),m.foregroundSha256);A.equal(v.length,m.width*m.height);return v;});
  const prior=fs.existsSync(P.join(dir,'calibrated-prior-selection.json'))?read('calibrated-prior-selection').candidate:null;const rows=[];
@@ -34,9 +35,9 @@ function run(dir,out){
   const row={id,parts:l.placements.length,matchedPieces:matched.length,maxErrorLdu:Math.max(...matched.map(m=>m.error)),objHash:index.sha256,objBytes:index.bytes,objTriangles:index.triangles,views};
   rows.push(row);console.log('EXTERNAL_CALIBRATED '+JSON.stringify(row));
  }
- const change=(x,y)=>x.views.map((v,i)=>{const q=y.views[i],a=v.independent,b=q.independent;return {view:v.view,usedForBuild:v.usedForBuild,before:a.iouPercent,after:b.iouPercent,nonRegression:!b.clipped&&b.hit*(a.target+a.extra)>=a.hit*(b.target+b.extra)};}),accept=a=>a.every(v=>v.nonRegression)&&a.some(v=>v.after>v.before),refined=rows.find(r=>r.id==='refined'),changes=change(rows[0],refined),incrementalChanges=prior?change(rows.find(r=>r.id==='prior'),refined):[];
+ const change=(x,y)=>x.views.map((v,i)=>{const q=y.views[i],a=v.independent,b=q.independent;return {view:v.view,usedForBuild:v.usedForBuild,before:a.iouPercent,after:b.iouPercent,nonRegression:!b.clipped&&b.hit*(a.target+a.extra)>=a.hit*(b.target+b.extra)};}),accept=a=>a.every(v=>v.nonRegression)&&(mechanical||a.some(v=>v.after>v.before)),refined=rows.find(r=>r.id==='refined'),changes=change(rows[0],refined),incrementalChanges=prior?change(rows.find(r=>r.id==='prior'),refined):[];
  const eligible=rows.every(r=>r.views.every(v=>v.parity))&&accept(changes)&&(!prior||accept(incrementalChanges));
- const report={schema:'technic-independent-calibrated-source-v1',profile:baseline.profile,registration:local.registration,heldOutViews:local.heldOutViews,rows,changes,incrementalChanges,eligible,physicalFitCertified:false,realCameraCalibrated:false,releaseEligible:false};
+ const report={schema:'technic-independent-calibrated-source-v1',...(mechanical?{selectionMode:'mechanical-nonregression'}:{}),profile:baseline.profile,registration:local.registration,heldOutViews:local.heldOutViews,rows,changes,incrementalChanges,eligible,physicalFitCertified:false,realCameraCalibrated:false,releaseEligible:false};
  fs.writeFileSync(P.join(dir,'external-calibrated-report.json'),JSON.stringify(report,null,2));console.log('EXTERNAL_CALIBRATED_SUMMARY '+JSON.stringify({...report,rows:undefined}));A(eligible,'Independent CAD calibrated source/holdout regression or parity failure');
 }
 if(require.main===module){try{run(process.argv[2],process.argv[3]);}catch(e){console.error(e);process.exitCode=1;}}

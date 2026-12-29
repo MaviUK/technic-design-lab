@@ -3,7 +3,7 @@
  * No fit per candidate, no generated photo or physical assembly claim. */
 'use strict';
 const fs=require('node:fs'),P=require('node:path'),A=require('node:assert/strict'),crypto=require('node:crypto'),F=require('./original-mesh-vehicle-fixtures'),Camera=require('../car-calibrated-holdout-projection'),B=require('../cad-bridge'),C=require('../connections'),R=require('../cad-native-raster'),Assets=require('../car-browser-native-assets'),sha=x=>crypto.createHash('sha256').update(x).digest('hex');
-const dir=process.argv[2],read=n=>JSON.parse(fs.readFileSync(P.join(dir,n+'.json'))),flags={synthetic:true,physicalFitCertified:false,semanticRecognitionCertified:false,independentCADAccepted:false,releaseEligible:false};
+const allRoleEvidence=process.argv.includes('--all-role-pixel-evidence'),dir=process.argv[2],read=n=>JSON.parse(fs.readFileSync(P.join(dir,n+'.json'))),flags={synthetic:true,physicalFitCertified:false,semanticRecognitionCertified:false,independentCADAccepted:false,releaseEligible:false};
 function roleOf(l,p){const a={...l.featureBodywork?.appearance,...l.fascia?.appearance,...l.cabinGlazing?.appearance,...l.endGlazing?.appearance},r=a[p.id];if(['glass','side-window','windscreen','rear-window'].includes(r))return 'glass';if(['headlight','rear-lamp','grille'].includes(r))return r;const kind=C.place(p).def.kind;return kind==='tyre'?'tyre':kind==='wheel'?'hub':'paint';}
 function truthMesh(m){return m.triangles.map(t=>({role:t.role,vertices:t.p,triangles:[0,1,2]}));}
 (async()=>{
@@ -24,7 +24,13 @@ function truthMesh(m){return m.triangles.map(t=>({role:t.role,vertices:t.p,trian
    A.equal(observedCount,roles.find(r=>r.role==='glass').observed);A.equal(matchedCount,roles.find(r=>r.role==='glass').match);
    const stem='calibrated-'+id+'-'+meta.view+'-glass';fs.writeFileSync(P.join(dir,stem+'-observed.mask'),observedGlass);fs.writeFileSync(P.join(dir,stem+'-matched.mask'),matchedGlass);
    const glassEvidence={observedSha256:sha(observedGlass),matchedSha256:sha(matchedGlass),observedCount,matchedCount,pixels:model.mask.length};
-   return {view:meta.view,usedForBuild:meta.usedForBuild,projection:meta.camera.projection,...v,roles,glassEvidence,triangles:model.triangles};});
+   const roleEvidence=allRoleEvidence?Object.fromEntries(roles.map(row=>{
+     const role=row.role,k=ref.roleNames.indexOf(role),observed=new Uint8Array(model.mask.length),matched=new Uint8Array(model.mask.length);
+     let observedCount=0,matchedCount=0;for(let i=0;i<observed.length;i++)if(!model.ambiguous[i]&&model.roles[i]===k){observed[i]=1;observedCount++;if(ref.roleMap[i]===k){matched[i]=1;matchedCount++;}}
+     A.equal(observedCount,row.observed);A.equal(matchedCount,row.match);const path=P.join(dir,'calibrated-'+id+'-'+meta.view+'-'+role);fs.writeFileSync(path+'-observed.mask',observed);fs.writeFileSync(path+'-matched.mask',matched);
+     return [role,{observedSha256:sha(observed),matchedSha256:sha(matched),observedCount,matchedCount,pixels:model.mask.length}];
+   })):null;
+   return {view:meta.view,usedForBuild:meta.usedForBuild,projection:meta.camera.projection,...v,roles,glassEvidence,...(roleEvidence?{roleEvidence}:{}),triangles:model.triangles};});
   const row={id,parts:l.placements.length,views};results.push(row);console.log('CALIBRATED_NATIVE_HOLDOUT '+JSON.stringify(row));
  }
  const change=(a,b)=>a.views.map((v,i)=>{const q=b.views[i];A.equal(q.view,v.view);return {view:v.view,usedForBuild:v.usedForBuild,before:v.iouPercent,after:q.iouPercent,nonRegression:q.iouPercent>=v.iouPercent&&!q.clipped,missedChange:q.missed-v.missed,extraChange:q.extra-v.extra};}),accept=rows=>rows.every(v=>v.nonRegression)&&rows.some(v=>v.after>v.before),selected=results.find(v=>v.id==='refined'),changes=selected?change(results[0],selected):[],incrementalChanges=selected&&prior?change(results.find(v=>v.id==='prior'),selected):[],candidateEligible=!!candidate&&accept(changes)&&(!prior||accept(incrementalChanges));
