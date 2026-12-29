@@ -3,6 +3,9 @@
  * boxes and RGB summaries, never source pixels. */
 (function(root,factory){const local=typeof module==='object'&&module.exports,out=factory(local?require('./car-photo-model'):root.TechnicCarPhoto);if(local)module.exports=out;else root.TechnicCarFeatures=out;})(typeof globalThis!=='undefined'?globalThis:this,function(Core){
  'use strict';
+ // All extra colour gates operate only on exact foreground-supported pixels.
+ // Normalised RGB comparisons reject same-hue paint shading without making
+ // a semantic / same-vehicle or transparent-glass claim.
  const W=80,H=64,round=n=>Math.round(n*1000)/1000,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lum=c=>.2126*c[0]+.7152*c[1]+.0722*c[2],dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
  function raster(p,profile,paint){
    const b=profile?.bounds;if(!b||!p?.data||p.data.length!==p.width*p.height*4||!Array.isArray(paint)||b.width<32||b.height<20)return null;
@@ -10,14 +13,14 @@
    // include open air between tyres and in holes, which must never become
    // neutral lamp or bumper evidence. Malformed supplied runs fail closed.
    let exact=null;if(profile.foregroundRuns){try{exact=Core.foregroundRuns.decode(profile).data;}catch{return null;}}
-   const keys=['n','l','r','g','b','dark','red','neutral','quiet','diff'],s=Object.fromEntries(keys.map(k=>[k,new Float64Array((W+1)*(H+1))])),level=lum(paint),paintRed=paint[0]>paint[1]+30&&paint[0]>paint[2]+25;
+   const keys=['n','l','r','g','b','dark','strongDark','distinctNeutral','red','neutral','quiet','diff'],s=Object.fromEntries(keys.map(k=>[k,new Float64Array((W+1)*(H+1))])),level=lum(paint),paintRed=paint[0]>paint[1]+30&&paint[0]>paint[2]+25,paintChroma=chroma(paint);
    for(let j=0;j<H;j++)for(let i=0;i<W;i++){
      const x=clamp(Math.floor(b.left+(i+.5)*b.width/W),0,p.width-1),y=clamp(Math.floor(b.top+(j+.5)*b.height/H),0,p.height-1),c=Array.from(p.data.subarray((y*p.width+x)*4,(y*p.width+x)*4+3)),xx=x-b.left,yy=y-b.top;
-     const valid=p.data[(y*p.width+x)*4+3]>=32&&(exact?exact[yy*b.width+xx]===1:profile.view==='front'||profile.view==='top'?profile.rows?.[yy]?.min<=xx&&profile.rows?.[yy]?.max>=xx:profile.top?.[xx]<=y&&profile.bottom?.[xx]>=y),l=lum(c),difference=dist(c,paint);
+     const valid=p.data[(y*p.width+x)*4+3]>=32&&(exact?exact[yy*b.width+xx]===1:profile.view==='front'||profile.view==='top'?profile.rows?.[yy]?.min<=xx&&profile.rows?.[yy]?.max>=xx:profile.top?.[xx]<=y&&profile.bottom?.[xx]>=y),l=lum(c),difference=dist(c,paint),hueDistance=dist(chroma(c),paintChroma),neutral=Math.max(...c)-Math.min(...c)<60&&l>48,distinctNeutral=neutral&&difference>=28&&(hueDistance>=.075||l>=level*1.35&&l-level>=30||l<=level*.58&&level-l>=38);
      // Red-on-red lamps: compare scale-invariant channel ratios, not
      // brightness alone. For exact supplied occupancy, reject same-hue
      // shading of red paint; very similar reds remain explicitly uncertain.
-     const v=valid?{n:1,l,r:c[0],g:c[1],b:c[2],dark:l<Math.min(120,level-24)?1:0,red:c[0]>75&&c[0]-c[1]>27&&c[0]-c[2]>23&&(!paintRed||(exact?c[1]/c[0]<=paint[1]/paint[0]-.12&&(c[2]-c[1])/c[0]>=(paint[2]-paint[1])/paint[0]+.12:difference>65))?1:0,neutral:Math.max(...c)-Math.min(...c)<60&&l>48?1:0,quiet:Math.max(...c)-Math.min(...c)<=36&&l>=12?1:0,diff:difference}:Object.fromEntries(keys.map(k=>[k,0]));
+     const v=valid?{n:1,l,r:c[0],g:c[1],b:c[2],dark:l<Math.min(120,level-24)?1:0,strongDark:l<Math.min(90,level*.62)&&difference>=25?1:0,distinctNeutral:distinctNeutral?1:0,red:c[0]>75&&c[0]-c[1]>27&&c[0]-c[2]>23&&(!paintRed||(exact?c[1]/c[0]<=paint[1]/paint[0]-.12&&(c[2]-c[1])/c[0]>=(paint[2]-paint[1])/paint[0]+.12:difference>65))?1:0,neutral:neutral?1:0,quiet:Math.max(...c)-Math.min(...c)<=36&&l>=12?1:0,diff:difference}:Object.fromEntries(keys.map(k=>[k,0]));
      const at=(j+1)*(W+1)+i+1;for(const k of keys)s[k][at]=v[k]+s[k][at-1]+s[k][at-W-1]-s[k][at-W-2];
    }
    const sum=(k,x,y,w,h)=>{const a=s[k],r=x+w,t=y+h,str=W+1;return a[t*str+r]-a[t*str+x]-a[y*str+r]+a[y*str+x];};
@@ -25,7 +28,7 @@
      const n=sum('n',x,y,w,h);if(n<w*h*.85)return null;
      const a=Math.max(0,x-2),b=Math.max(0,y-2),r=Math.min(W,x+w+2),t=Math.min(H,y+h+2),n2=sum('n',a,b,r-a,t-b)-n,read=k=>sum(k,x,y,w,h)/n,l=read('l'),ring=n2>5?(sum('l',a,b,r-a,t-b)-l*n)/n2:l;
      const ringDark=n2>5?(sum('dark',a,b,r-a,t-b)-read('dark')*n)/n2:0,ringRGB=['r','g','b'].map(k=>n2>5?(sum(k,a,b,r-a,t-b)-read(k)*n)/n2:read(k));
-     return {x,y,w,h,l,ring,ringDark,ringRGB,contrast:Math.abs(l-ring),dark:read('dark'),red:read('red'),neutral:read('neutral'),quiet:read('quiet'),diff:read('diff'),rgb:['r','g','b'].map(k=>Math.round(read(k)))};
+     return {x,y,w,h,l,ring,ringDark,ringRGB,contrast:Math.abs(l-ring),dark:read('dark'),strongDark:read('strongDark'),distinctNeutral:read('distinctNeutral'),red:read('red'),neutral:read('neutral'),quiet:read('quiet'),diff:read('diff'),rgb:['r','g','b'].map(k=>Math.round(read(k)))};
    }
    return {patch,level,paint,exact:!!exact};
  }
@@ -33,8 +36,8 @@
    let best=null;for(const w of widths)for(const h of heights)for(let x=xs[0];x+w<=xs[1];x+=2)for(let y=ys[0];y+h<=ys[1];y+=2){const a=r.patch(x,y,w,h);if(!a)continue;const v=score(a);if(v>0&&(!best||v>best.score))best={...a,score:v};}return best;
  }
  const feature=(role,view,p,extra={})=>({role,view,box:{left:round(p.x/W),top:round(p.y/H),width:round(p.w/W),height:round(p.h/H)},rgb:p.rgb,evidence:'contrast/colour cue; review required',...extra});
- function darkBand(r,view,role,region){
-   const p=bestRect(r,{...region,score:a=>a.dark>=.72&&r.level-a.l>=25&&a.ring-a.l>=7?(a.dark*20+(r.level-a.l)*.15+(a.ring-a.l)*.45+Math.sqrt(a.w*a.h)*.65):0});return p?feature(role,view,p):null;
+ function darkBand(r,view,role,region,windowReference=null){
+   const p=bestRect(r,{...region,score:a=>a.dark>=.72&&r.level-a.l>=25&&a.ring-a.l>=7&&(!r.exact||role!=='grille'||a.strongDark>=.9)&&(!windowReference||dist(chroma(a.rgb),chroma(windowReference))<=.065)?(a.dark*20+(r.level-a.l)*.15+(a.ring-a.l)*.45+Math.sqrt(a.w*a.h)*.65+(r.exact&&role==='grille'?a.strongDark*30:0)):0});return p?feature(role,view,p):null;
  }
  // Dark saturated paint can be nearly as dim as its glazing. A fallback
  // requires exact foreground, a coherent quiet-colour patch, strong
@@ -42,8 +45,8 @@
  // whose ring trends toward the actual body colour. Brightness alone
  // cannot trigger it, and the ordinary cue always takes priority.
  const chroma=c=>{const n=c.reduce((a,b)=>a+b,0);return n>0?c.map(v=>v/n):[0,0,0];};
- function chromaWindow(r,view,role,region){if(!r.exact||Math.max(...r.paint)-Math.min(...r.paint)<50)return null;
-   const paint=chroma(r.paint),p=bestRect(r,{...region,score:a=>{const colour=chroma(a.rgb),ring=chroma(a.ringRGB),separation=dist(colour,paint),boundary=dist(colour,ring);return a.quiet>=.9&&a.diff>=35&&a.l>=20&&a.l<=115&&separation>=.13&&boundary>=.045&&dist(a.rgb,a.ringRGB)>=12&&dist(ring,paint)+.03<separation?(separation*40+boundary*50+a.quiet*10+Math.sqrt(a.w*a.h)*1.2):0;}});
+ function chromaWindow(r,view,role,region,windowReference=null){if(!r.exact||Math.max(...r.paint)-Math.min(...r.paint)<50)return null;
+   const paint=chroma(r.paint),p=bestRect(r,{...region,score:a=>{const colour=chroma(a.rgb),ring=chroma(a.ringRGB),separation=dist(colour,paint),boundary=dist(colour,ring);return (!windowReference||dist(chroma(a.rgb),chroma(windowReference))<=.065)&&a.quiet>=.9&&a.diff>=35&&a.l>=20&&a.l<=115&&separation>=.13&&boundary>=.045&&dist(a.rgb,a.ringRGB)>=12&&dist(ring,paint)+.03<separation?(separation*40+boundary*50+a.quiet*10+Math.sqrt(a.w*a.h)*1.2):0;}});
    return p?feature(role,view,p,{signature:'isolated-upper-chromatic-colour'}):null;
  }
  function pair(r,view,role,grille=null,thin=false){
@@ -64,8 +67,8 @@
      }else{
        // Neutral lamp-like patches must differ from body paint and their
        // surrounding fascia on both sides. No brightness-only assumption.
-       if(Math.min(a.neutral,b.neutral)<(thin?.85:.68)||Math.min(a.diff,b.diff)<24||Math.min(a.contrast,b.contrast)<9||Math.abs(a.l-b.l)>55||Math.min(a.l,b.l)<58)continue;
-       score=(a.neutral+b.neutral)*18+Math.min(a.contrast,b.contrast)*.8+Math.min(a.diff,b.diff)*.08+Math.sqrt(w*h)*.6-Math.abs(a.l-b.l)*.3;
+       if(Math.min(a.neutral,b.neutral)<(thin?.85:.68)||Math.min(a.diff,b.diff)<24||Math.min(a.contrast,b.contrast)<9||Math.abs(a.l-b.l)>55||Math.min(a.l,b.l)<58||(r.exact&&Math.min(a.distinctNeutral,b.distinctNeutral)<.88))continue;
+       score=(a.neutral+b.neutral)*18+(r.exact?(a.distinctNeutral+b.distinctNeutral)*15:0)+Math.min(a.contrast,b.contrast)*.8+Math.min(a.diff,b.diff)*.08+Math.sqrt(w*h)*.6-Math.abs(a.l-b.l)*.3;
      }
      if(!best||score>best.score)best={a,b,score};
    }
@@ -99,7 +102,7 @@
  // bumper from a bright uniform body or from a single asymmetric patch.
  function bumper(r,view,lamps){
    const ymin=lamps.length?Math.max(43,Math.ceil(Math.max(...lamps.map(f=>f.box.top+f.box.height))*H)):43;
-   const p=bestRect(r,{xs:[4,76],ys:[ymin,60],widths:[36,44,52,60,68],heights:[2,3,4,5],score:a=>Math.abs(a.x+a.w/2-W/2)<=3&&a.neutral>=.90&&a.diff>=26&&a.contrast>=14&&(a.l>=85||a.dark>=.85)?a.contrast*.8+a.diff*.12+a.w*.3:0});
+   const p=bestRect(r,{xs:[4,76],ys:[ymin,60],widths:[36,44,52,60,68],heights:[2,3,4,5],score:a=>Math.abs(a.x+a.w/2-W/2)<=3&&a.neutral>=.90&&(!r.exact||a.distinctNeutral>=.92)&&a.diff>=26&&a.contrast>=14&&(a.l>=85||a.dark>=.85)?a.contrast*.8+a.diff*.12+a.w*.3:0});
    return p?feature(view+'-bumper',view,p):null;
  }
  function inspect({side=null,front=null,rear=null,paint}={}){
@@ -119,7 +122,12 @@
    for(const [view,img] of [['front',f],['rear',r]]){
      const window=view==='front'?'windscreen':'rear-window',lamp=view==='front'?'headlight':'rear-lamp';
      if(!img){missing.push(window,lamp,view+'-bumper');if(view==='front')missing.push('grille');continue;}
-     const windowRegion={xs:[12,68],ys:[3,28],widths:[16,22,30,38,46],heights:[6,9,12,15]},a=darkBand(img,view,window,windowRegion)||chromaWindow(img,view,window,{...windowRegion,widths:[10,16,22,30,38,46],heights:[4,6,9,12,15]});
+     // Rear dark trim can resemble glass. With two independent exact masks,
+     // demand colour-ratio compatibility with the observed front cue. This
+     // is conservative: genuine differently tinted/reflected glass may be
+     // withheld instead of being guessed.
+     const windowReference=view==='rear'&&img.exact&&f?.exact?records.find(x=>x.role==='windscreen')?.rgb:null;
+     const windowRegion={xs:[12,68],ys:[3,28],widths:[16,22,30,38,46],heights:[6,9,12,15]},a=darkBand(img,view,window,windowRegion,windowReference)||chromaWindow(img,view,window,{...windowRegion,widths:[10,16,22,30,38,46],heights:[4,6,9,12,15]},windowReference);
      if(a)records.push(a);else missing.push(window);
      const grille=view==='front'?darkBand(img,view,'grille',{xs:[15,65],ys:[24,48],widths:[18,26,34,42],heights:[4,6,9,12]}):null;
      const bar=view==='rear'?rearLightBar(img):[],thin=bar.length?[]:pair(img,view,lamp,grille,true),lamps=bar.length?bar:thin.length?thin:pair(img,view,lamp,grille);if(lamps.length)records.push(...lamps);else missing.push(lamp);
@@ -131,7 +139,7 @@
  // Revisit the two end-window cues only after the cabin silhouette is
  // established. A dark stripe below the actual transition is not glass.
  function endWindows(layout,{front=null,rear=null,paint}={}){
-   const d=layout.dimensions,g=layout.mount?.groundPlaneStuds,plan=layout.cabinBodywork?.plan,features=[],missing=[];
+   const d=layout.dimensions,g=layout.mount?.groundPlaneStuds,plan=layout.cabinBodywork?.plan,features=[],missing=[];let frontColour=null;
    for(const [view,img] of [['front',front],['rear',rear]]){
      const role=view==='front'?'windscreen':'rear-window',reg=plan?.regions?.find(r=>r.role===role);
      if(!reg||reg.cabinWidth?.sourceView!==view||!plan.widthEvidence?.sourceViews?.includes(view)||!img||!Number.isFinite(g)||!Number.isFinite(d?.heightStuds)||d.heightStuds<=0){missing.push(role);continue;}
@@ -139,12 +147,12 @@
      const lo=clamp(Math.floor((1-(reg.crest[1]-g)/d.heightStuds)*H),0,27),hi=clamp(Math.ceil((1-(reg.foot[1]-g)/d.heightStuds)*H),0,35);
      if(hi-lo<4){missing.push(role);continue;}
      const p=bestRect(r,{xs:[8,72],ys:[lo,hi],widths:[20,26,32,38,44,50,56],heights:[4,6,8,10,12,14,16],score:a=>{
-       if(Math.abs(a.x+a.w/2-W/2)>5||a.diff<25)return 0;
+       if(Math.abs(a.x+a.w/2-W/2)>5||a.diff<25||(view==='rear'&&r.exact&&frontColour&&dist(chroma(a.rgb),chroma(frontColour))>.065))return 0;
        const dark=a.dark>=.65&&r.level-a.l>=19,neutral=a.neutral>=.82&&Math.max(...a.rgb)-Math.min(...a.rgb)<=35&&Math.abs(a.l-r.level)>=18;
        if((!dark&&!neutral)||a.contrast<5)return 0;
        return Math.sqrt(a.w*a.h)*2.8+a.contrast*.45+a.diff*.15-Math.abs(a.x+a.w/2-W/2)*2;
      }});
-     if(p)features.push(feature(role,view,p,{basis:'contrast within accepted side-derived cabin height'}));else missing.push(role);
+     if(p){if(view==='front'&&r.exact)frontColour=p.rgb;features.push(feature(role,view,p,{basis:'contrast within accepted side-derived cabin height'}));}else missing.push(role);
    }
    return {schema:'technic-car-end-window-cues-v1',features,missing,physicalFitCertified:false};
  }
