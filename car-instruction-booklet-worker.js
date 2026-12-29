@@ -9,7 +9,7 @@ self.onmessage=async({data})=>{
   busy=true;self.postMessage({type:'progress',message:'Loading checked public LDraw source geometry…'});
   const meshes=await self.TechnicBrowserNativeAssets.load();
   const session=await self.TechnicInstructionIllustrator.prepare(data.input,meshes,message=>self.postMessage({type:'progress',message}));
-  const result=await self.TechnicInstructionBooklet.create(data.input,session,{progress:p=>self.postMessage({type:'progress',message:'Preparing chapter '+p.chapter+' of '+p.chapters+' · operation '+p.done+' of '+p.total+'.',...p})});
+  const result=await self.TechnicInstructionBooklet.create(data.input,session,{includePartGallery:data.includePartGallery===true,progress:p=>self.postMessage({type:'progress',message:'Preparing chapter '+p.chapter+' of '+p.chapters+' · operation '+p.done+' of '+p.total+'.',...p})});
   self.postMessage({type:'result',result});
  }catch(e){self.postMessage({type:'error',message:e?.message||'Local printable guide withheld.'});}
  finally{busy=false;}
