@@ -55,9 +55,9 @@ function sourceRanks(l,views,mesh){
   for(const [j,v] of views.entries()){
    const depth=states[j].depth.slice(),owner=new Int32Array(S).fill(-1),ambiguous=new Uint8Array(S),data=new Uint8ClampedArray(S*4);let clipped=false;
    for(const [i,r] of rs.entries())clipped||=P.project(R.recordMesh(r,mesh.get(r.modelId),ground),v.frame,{depth,owner,ambiguous,ownerId:i,data,colour:[160,170,180]}).clipped;
-   let match=0,spill=0,near=0,uncertain=0;const masks=proof?Object.fromEntries(['match','spill','near','uncertain','priorLoss'].map(k=>[k,new Uint8Array(S)])):null,mark=(k,i)=>{if(masks)masks[k][i]=1;};
-   for(let i=0;i<S;i++){const o=owner[i];if(o<0||!labelled[o])continue;if(ambiguous[i]||depth[i]<=states[j].depth[i]+1e-6){uncertain++;mark('uncertain',i);continue;}if(v.mask[i]){match++;mark('match',i);if(Number.isFinite(v.hull[i])&&Math.abs(depth[i]-v.hull[i])<=1.25){near++;mark('near',i);}}else{spill++;mark('spill',i);}}
-   const lost=states[j].protectedPixels.filter(i=>owner[i]>=0&&depth[i]>=states[j].depth[i]-1e-6),priorLoss=lost.length;for(const i of lost)mark('priorLoss',i);rows.push({id:v.id,match,spill,near,uncertain,clipped,visible:match+spill,priorLoss});
+   let match=0,spill=0,near=0,uncertain=0,depthBehind=0,depthOutside=0,unmappedDepth=0;const masks=proof?Object.fromEntries(['match','spill','near','uncertain','priorLoss'].map(k=>[k,new Uint8Array(S)])):null,mark=(k,i)=>{if(masks)masks[k][i]=1;};
+   for(let i=0;i<S;i++){const o=owner[i];if(o<0||!labelled[o])continue;if(ambiguous[i]||depth[i]<=states[j].depth[i]+1e-6){uncertain++;mark('uncertain',i);continue;}if(v.mask[i]){match++;mark('match',i);if(!Number.isFinite(v.hull[i]))unmappedDepth++;else if(Math.abs(depth[i]-v.hull[i])<=1.25){near++;mark('near',i);}else if(v.hull[i]>depth[i])depthBehind++;else depthOutside++;}else{spill++;mark('spill',i);}}
+   const lost=states[j].protectedPixels.filter(i=>owner[i]>=0&&depth[i]>=states[j].depth[i]-1e-6),priorLoss=lost.length;for(const i of lost)mark('priorLoss',i);rows.push({id:v.id,match,spill,near,uncertain,clipped,visible:match+spill,priorLoss,depthBehind,depthOutside,unmappedDepth});
    if(masks)proofs.push({id:v.id,...Object.fromEntries(Object.entries(masks).map(([k,m])=>[k,V.packMask(m)]))});
   }
   const primary=rows.find(r=>r.id===o.primary),eligible=primary?.match>=12&&rows.every(r=>!r.clipped&&!r.uncertain&&!r.priorLoss&&r.spill===0&&r.near===r.match);
