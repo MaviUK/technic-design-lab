@@ -1,0 +1,29 @@
+name: Native keyed rear shaft phase and exact source surface diagnostic
+on:
+  push:
+    branches: [research/offset-keyed-rear-shaft-phase]
+permissions:
+  contents: read
+jobs:
+  phased-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, van, pickup, coupe, estate]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check exact native rotated shaft, gear phases, keyed fittings and surrounding source surfaces
+        run: node scripts/offset-keyed-rear-shaft-phase.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/phased-source"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: research-native-keyed-phase-${{ matrix.profile }}
+          path: ${{ runner.temp }}/phased-source
+          if-no-files-found: warn
