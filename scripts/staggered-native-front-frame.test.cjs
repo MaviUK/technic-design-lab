@@ -14,3 +14,12 @@ test('an otherwise blocked outer half may use two original fixed seat anchors on
  const q=Frame.staggeredCourses(frame,base,required,w.map(C.place),w,3,7,1);A(q.rows.length>0);A(q.stats.singleRelayCandidates>0);A(q.rows.every(r=>r.settings[0]==='staggered-native-anchored-single-relay'&&r.settings[1]===-1));
  const no=Frame.staggeredCourses(frame,base,new Set(),w.map(C.place),w,3,7,1);A.equal(no.stats.singleRelayCandidates,0);A.equal(no.rows.length,0);
 });
+test('both blocked split outer courses may retain two fixed seat anchors and connect inner rail directly to an independent stationary part',()=>{
+ const {frame,base,fixed}=coupon(1),obstacles=[raw('left-up','32523',[-3,1,7]),raw('left-down','32523',[-3,-1,7]),raw('right-up','32523',[1,1,7]),raw('right-down','32523',[1,-1,7])],host=raw('retained-inner-host','43857',[-2,1,3]),all=fixed.concat(obstacles,host);
+ const required=new Set(base.slice(1,3).flatMap(x=>{const a=C.place(x).ports;return [a[0],a[2]];}).map(p=>p.center.join('/')+'|'+p.axis.map(Math.abs).join('/')));
+ const q=Frame.staggeredCourses(frame,base,required,all.map(C.place),all,3,7,1);
+ A(q.stats.stationaryRelayCandidates>0&&q.rows.length>0);A(q.rows.every(x=>x.settings[0]==='staggered-native-stationary-root-relay'));
+ const direct=q.rows.find(x=>x.additions.some(p=>p.id.includes('relay')&&p.id.endsWith('-direct')));A(direct,'Expected direct adjacent native retained host seat');
+ const pin=direct.additions.find(p=>p.id.endsWith('-direct')),v=C.validateAssembly(direct.additions.concat(all)),mates=v.mates.filter(m=>m.shaft===pin.id);A.equal(mates.length,2);A(mates.some(m=>m.host==='retained-inner-host')&&mates.some(m=>m.host===base[0].id));
+ const no=Frame.staggeredCourses(frame,base,new Set(),all.map(C.place),all,3,7,1);A.equal(no.stats.stationaryRelayCandidates,0);
+});

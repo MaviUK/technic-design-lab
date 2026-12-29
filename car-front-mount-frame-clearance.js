@@ -20,12 +20,13 @@ function staggeredCourses(frame,base,requiredKeys,fixed,stationary,inner,outer,s
    const touched=new Set();for(const c of cells){if(!C.cellOverlap(c,{box:q.box}))continue;if(!c.port||c.port.id!==a.id&&c.port.id!==b.id)return false;touched.add(c.port.id);}
    return touched.size===2&&touched.has(a.id)&&touched.has(b.id);
  }
- function sidePaths(side,idx){
-   const lab=side<0?'a':'b',targets=placed[idx].ports.filter(free),roots=placed[0].ports.filter(p=>free(p)&&side*(p.center[0]-fx)>=1),targetMap=new Map(targets.map(p=>[p.center[0]+'/'+p.center[2],p])),statsSide={side,roots:roots.length,targets:targets.length,beamTrials:0,freeBeams:0,pinSeats:0,completions:0,states:[],retained:0};
-   stats.sides.push(statsSide);if(!targets.length||!roots.length)return [];
+ function sidePaths(side,idx,targetOverride=null){
+   const lab=side<0?'a':'b',targets=targetOverride??placed[idx].ports.filter(free),roots=placed[0].ports.filter(p=>free(p)&&side*(p.center[0]-fx)>=1),targetMap=new Map(),statsSide={side,roots:roots.length,targets:targets.length,beamTrials:0,freeBeams:0,pinSeats:0,completions:0,states:[],retained:0};
+   for(const p of targets){const k=p.center[0]+'/'+p.center[2],a=targetMap.get(k)??[];a.push(p);targetMap.set(k,a);}stats.sides.push(statsSide);if(!targets.length||!roots.length)return [];
    const within=c=>c.box.min[1]>=y-2.5-E&&c.box.max[1]<=y+2.5+E&&c.box.min[2]>=nearBox.min[2]+.5-E&&c.box.max[2]<=nearBox.max[2]-.5+E&&(side<0?c.box.max[0]<=fx-.5+E&&c.box.min[0]>=fx-4.5-E:c.box.min[0]>=fx+.5-E&&c.box.max[0]<=fx+4.5+E);
    let states=roots.map(root=>({root,tip:root,added:[],solids:[],rods:[],used:new Set([root.id]),poses:[]}));
    const done=new Map();
+   if(targetOverride)for(const root of roots)for(const t of targetMap.get(root.center[0]+'/'+root.center[2])??[]){if(Math.abs(root.center[1]-t.center[1])!==1)continue;const p=pin(r+'relay-'+lab+'-direct',mid(root.center,t.center));if(!pinClear(p,root,t,common,existingRods))continue;const signature=[portSig(root),'direct',portSig(t)].join('>');done.set(signature,{signature,added:[p],solids:[],rods:[C.place(p).rod],rootId:root.id,targetId:t.id,root:root.center,target:t.center});statsSide.completions++;}
    for(let depth=0;depth<4;depth++){
      const next=[],seen=new Set();
      for(const st of states)for(const dy of [-1,1])for(const along of [[1,0,0],[0,0,sign]])for(const [len,part] of stock)for(let offset=0;offset<len;offset++){
@@ -38,8 +39,8 @@ function staggeredCourses(frame,base,requiredKeys,fixed,stationary,inner,outer,s
        const added=st.added.concat(bar,p),solid=st.solids.concat(q.cells),shaft=st.rods.concat(C.place(p).rod),used=new Set(st.used);used.add(seat.id);const poses=st.poses.concat(sig);
        for(const tip of q.ports){
          if(used.has(tip.id)||!free(tip))continue;
-         const t=targetMap.get(tip.center[0]+'/'+tip.center[2]);
-         if(t&&Math.abs(t.center[1]-tip.center[1])===1){
+         for(const t of targetMap.get(tip.center[0]+'/'+tip.center[2])??[]){
+         if(Math.abs(t.center[1]-tip.center[1])!==1)continue;
            const end=pin(r+'relay-'+lab+'-end',mid(tip.center,t.center)),allRods=existingRods.concat(shaft);
            if(pinClear(end,tip,t,cells,allRods)){
              const signature=[portSig(st.root),poses,portSig(t)].join('>'),route={signature,added:added.concat(end),solids:solid,rods:shaft.concat(C.place(end).rod),rootId:st.root.id,targetId:t.id,root:st.root.center,target:t.center};
@@ -74,6 +75,18 @@ function staggeredCourses(frame,base,requiredKeys,fixed,stationary,inner,outer,s
    const occupied=placed[other].ports.filter(p=>requiredKeys.has(pointKey(p)));
    if(occupied.length<2||!occupied.some(a=>occupied.some(b=>dist(a.center,b.center)>=2)))continue;
    for(const q of routes){pairs.push({settings:['staggered-native-anchored-single-relay',side,q.signature],additions:base.concat(q.added)});stats.singleRelayCandidates++;}
+ }
+ // If both split outer rails already preserve two independent fixed
+ // source seats, the inner rail may connect to an *existing* stationary
+ // seat instead of forcing a course to either blocked outside rail.
+ // Exact whole-assembly connectivity and all retained mates are still gates.
+ const anchored=idx=>{const a=placed[idx].ports.filter(p=>requiredKeys.has(pointKey(p)));return a.length>=2&&a.some(p=>a.some(q=>dist(p.center,q.center)>=2));};
+ stats.stationaryRelayCandidates=0;
+ if(!pairs.length&&anchored(1)&&anchored(2)){
+   for(const side of [-1,1]){
+     const targets=fixed.flatMap(p=>p.ports.filter(q=>free(q)&&side*(q.center[0]-fx)>=1&&Math.abs(q.center[0]-fx)<=4&&Math.abs(q.center[1]-y)<=2&&q.center[2]>=nearBox.min[2]+.5&&q.center[2]<=nearBox.max[2]-.5));
+     const routes=sidePaths(side,side<0?1:2,targets);for(const q of routes){pairs.push({settings:['staggered-native-stationary-root-relay',side,q.signature],additions:base.concat(q.added)});stats.stationaryRelayCandidates++;}
+   }
  }
  pairs.sort((a,b)=>a.additions.length-b.additions.length||JSON.stringify(a.settings).localeCompare(JSON.stringify(b.settings)));
  return {rows:pairs.slice(0,120),stats};
