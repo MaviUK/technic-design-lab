@@ -23,14 +23,28 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Check out immutable predecessor for differential regression
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 979419444b82c2621ae1bd293f1e86b2bf5c3345
+          path: .v298-regression-baseline
+          persist-credentials: false
+      - name: Copy and verify exact baseline source fixtures
+        run: |
+          cp .v298-regression-baseline/scripts/original-mesh-vehicle-fixtures.js scripts/.v298-baseline-fixtures.cjs
+          cp .v298-regression-baseline/car-feature-reference.js .v298-baseline-features.cjs
+          test "$(git hash-object scripts/.v298-baseline-fixtures.cjs)" = ab75ffd57f594585fa6efa458a093990b7221807
+          test "$(git hash-object .v298-baseline-features.cjs)" = b4a8a2adb1a0b8b23aa797461c97b96ec8be8ab1
+          rm -rf .v298-regression-baseline
       - name: Exact source asset integrity and direct mirrored stock slope seats
         run: |
           node car-browser-native-assets.test.cjs
           node scripts/native-slope-carrier.cjs
           node car-feature.test.cjs
           node cad-source-guide.test.cjs
-          node scripts/novel-original-fixtures.test.cjs
-          node scripts/original-colour-feature-specificity.test.cjs
+          node scripts/novel-original-fixtures.test.cjs "$GITHUB_WORKSPACE/scripts/.v298-baseline-fixtures.cjs"
+          node scripts/original-colour-feature-specificity.test.cjs "$GITHUB_WORKSPACE/.v298-baseline-features.cjs"
+          rm scripts/.v298-baseline-fixtures.cjs .v298-baseline-features.cjs
           node scripts/build.cjs
       - name: Actual original four-photo crossover and native candidate
         env:
