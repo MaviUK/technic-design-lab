@@ -31,7 +31,7 @@ function seamProof(all,joiners,shafts,mesh,profile){
 }
 (async()=>{
  const [dir,origPath,finalPath]=process.argv.slice(2),profile=JSON.parse(fs.readFileSync(P.join(dir,'profile.json'))),job=JSON.parse(fs.readFileSync(origPath)),prior=JSON.parse(fs.readFileSync(finalPath)),parent=prior.candidate,mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'..',n))));
- A.equal(mesh.size,103+profile.definitions.length);A.equal(parent.placements.length,542);A(same(parent.placements,prior.access.placements)&&H.hash(JSON.stringify(parent.placements))===prior.access.placementHash&&same(parent.placements.slice(0,job.base.placements.length),job.base.placements));
+ A.equal(mesh.size,103+profile.definitions.length);A.equal(parent.placements.length,{body:542,full:806}[process.argv[5]]);A(same(parent.placements,prior.access.placements)&&H.hash(JSON.stringify(parent.placements))===prior.access.placementHash&&same(parent.placements.slice(0,job.base.placements.length),job.base.placements));
  const available=[];
  for(const d of profile.definitions){
   const shafts=[raw('coupon-left','3705',0,0,-2),raw('coupon-right','3705',0,0,2)],j=raw('coupon-joiner',d.id,0,0,0),all=shafts.concat(j),proof=seamProof(all,[j],shafts,mesh,profile);
@@ -74,5 +74,7 @@ function seamProof(all,joiners,shafts,mesh,profile){
  }
  let holdout=null;if(choice)holdout=independent('roadster',parent,choice.candidate,mesh);
  const report={available,spanOptions:spanOptions.length,rejections:count,selected:choice?{parts:choice.parts,joiner:choice.joiner,source:choice.source,proof:choice.proof,rotor:choice.rotor,chapters:choice.access.report.chapters.length}:null,holdout,eligible:!!choice&&holdout.eligible,...flags};
- fs.writeFileSync(P.join(dir,'roadster-research.json'),JSON.stringify(report));if(choice){fs.writeFileSync(P.join(dir,'roadster-candidate.json'),JSON.stringify(choice));}console.log('INLINE_ROADSTER_RESEARCH '+JSON.stringify(report));
+ fs.writeFileSync(P.join(dir,'roadster-research.json'),JSON.stringify(report));if(choice){fs.writeFileSync(P.join(dir,'roadster-candidate.json'),JSON.stringify(choice));if(report.eligible){
+  const s=job.source;fs.writeFileSync(P.join(dir,'model.json'),JSON.stringify({profile:'roadster-'+process.argv[5],profiles:{side:s.side.profile,top:s.top.profile,endProfiles:{front:s.uploadedEndRole==='front'?s.front.profile:s.oppositeEnd.profile,rear:s.uploadedEndRole==='front'?s.oppositeEnd.profile:s.front.profile}},result:parent,target:job.target}));fs.writeFileSync(P.join(dir,'large-study.json'),JSON.stringify({candidate:choice.candidate,incumbent:parent}));fs.writeFileSync(P.join(dir,'provisional-chapters.ldr'),choice.access.chaptersLdr);
+ }}console.log('INLINE_ROADSTER_RESEARCH '+JSON.stringify(report));A(report.eligible,'No independently non-regressing exact three-seam rotor candidate for this frozen body');
 })().catch(e=>{console.error(e);process.exitCode=1;});
