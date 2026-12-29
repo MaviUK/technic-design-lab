@@ -1,0 +1,5 @@
+# Steering-first full construction research
+
+The exact independently checked original roadster and crossover steering seeds (612 parts at ±12° and 611 parts at ±8°, respectively) are retained byte-for-byte. Each eligible source-only additive body stage uses a conservative swept motion reserve before ranking; it also checks reconstructed full neutral mates, protected geometry, exact source masks, native triangle clearance and complete provisional assembly. The accelerated far-envelope rejection uses an enlarged enclosing box; an unaccelerated continuous motion check of every accepted stage independently checks this shortcut. Full source hull and invariant plane review is repeated on the final construction.
+
+Known seven independent camera directions are scored only after the whole source-only queue. Earlier completed v3.20 vehicles and external CAD are replayed as independent comparators, with shortfalls disclosed rather than treating improvement over a small steering seed as sufficient. No physical/running fit, meaningful stiffness, differential, suspension, transparency or production release certification. This research branch does not alter the live site.
