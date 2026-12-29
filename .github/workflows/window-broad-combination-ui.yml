@@ -1,0 +1,63 @@
+name: Actual observed window then broad body browser selection
+on:
+  push:
+    branches: [release/v2.97-window-broad]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          node car-broad-shell-evidence.test.cjs
+          node car-broad-shell-portfolio.test.cjs
+          node car-broad-shell-portfolio-ui.test.cjs
+          node car-photo-ui.test.cjs
+          node scripts/build.cjs
+  actual-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Retrieve exact independently checked original four-photo window and broad model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18122283029"
+          digest="f85b8140d36187e9fbae940904057c5047bd85507a12d7b5d3ffd8872beefee9"
+          curl --fail --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e --arg digest "sha256:$digest" '.id==18122283029 and .name=="original-estate-window-then-broad-shell" and .expired==false and .digest==$digest and .workflow_run.id==52464775230 and .workflow_run.head_sha=="93da7a29288ef104809cfe0c0cbff99c8ef70b4d"' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/frozen.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/frozen.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/frozen"
+          unzip -q "$RUNNER_TEMP/frozen.zip" -d "$RUNNER_TEMP/frozen"
+          mapfile -t models < <(find "$RUNNER_TEMP/frozen" -type f -name original-model.json)
+          test "${#models[@]}" = 1
+          dir="$(dirname "${models[0]}")"
+          for file in original-model original-job initial-worker-result worker-result independent-known-camera-review; do test -s "$dir/$file.json"; done
+          echo "COMBINED_FROZEN_DIR=$dir" >> "$GITHUB_ENV"
+      - name: Actual four uploaded original images, preserved window insert, fresh shell worker and history
+        run: node car-window-broad-combination-ui.test.cjs "$COMBINED_FROZEN_DIR" "$RUNNER_TEMP/combined-ui"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: actual-window-broad-browser-evidence
+          path: ${{ runner.temp }}/combined-ui
+          if-no-files-found: warn
