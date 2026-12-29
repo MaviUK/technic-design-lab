@@ -1,7 +1,7 @@
 name: Actual Chromium rational native panel source and exact CAD replay (research)
 on:
   push:
-    branches: [research/angled-native-panel-browser]
+    branches: [research/angled-native-panel-browser-generalization]
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [estate]
+        profile: [crossover, van]
     env:
       LIBGL_ALWAYS_SOFTWARE: 1
       QT_QPA_PLATFORM: xcb
@@ -152,7 +152,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: angled-native-panel-browser-${{ matrix.profile }}
+          name: angled-native-panel-browser-generalization-${{ matrix.profile }}
           path: |
             ${{ runner.temp }}/rational-panel
             ${{ runner.temp }}/rational-panel-holdout
