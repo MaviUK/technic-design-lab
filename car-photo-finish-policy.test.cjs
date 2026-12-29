@@ -2,13 +2,13 @@
 const A=require('node:assert/strict'),P=require('./car-photo-finish-policy'),copy=structuredClone;
 const parent={bodyFirstStudy:{},mount:{status:'nominal-mounted'},placements:[{id:'fixture'}]},job={target:{},source:Object.fromEntries(['side','front','oppositeEnd','top'].map(k=>[k,{basis:'uploaded-photo',profile:{foregroundRuns:{}}}]))};
 const next=(p,a=[],v=P.routes)=>P.next(job,p,a,v);
-A.equal(P.routes.length,11);A.equal(new Set(P.routes).size,11);A(Object.isFrozen(P.routes)&&Object.isFrozen(P.advancedRoutes));A(P.sourceReady(job,parent));A.equal(next(parent),'broad');A.equal(next(parent,['broad']),null);
+A.equal(P.routes.length,12);A.equal(new Set(P.routes).size,12);A(Object.isFrozen(P.routes)&&Object.isFrozen(P.advancedRoutes));A(P.sourceReady(job,parent));A.equal(next(parent),'broad');A.equal(next(parent,['broad']),null);
 const broad={...parent,researchDirectBroadShell:{groups:[{}]}};A(P.foundation(broad));A.equal(next(broad),'deck');A.equal(next(broad,['deck']),'stepped');
 const deck={...broad,researchCrossSpanDeck:{groups:[{}]}};A.equal(next(deck),'post-deck-broad');A.equal(next(deck,['post-deck-broad']),'stepped');A.equal(next(deck,['post-deck-broad','stepped']),'support');
 const stepped={...deck,researchSteppedSeatSkin:{groups:[{}]}},support={...stepped,researchSupportLoops:{groups:[{}]}},wide={...support,researchWideNativeSlopes:{groups:[{}]}},mixed={...wide,researchMixedSlopeSeats:{groups:[{}]}},compact={...mixed,researchCompactNativePanels:{groups:[{}]}};
-A.equal(next(stepped),'support');A.equal(next(support),'wide');A.equal(next(wide),'mixed');A.equal(next(mixed),'repeat');A.equal(next(mixed,['repeat']),'compact');A.equal(next(compact),null);A.equal(next(mixed,[],['deck','stepped','support','wide','compact']),'compact');
-A.equal(next(deck,['post-deck-broad','stepped','support','wide','mixed','repeat','compact']),null);
+A.equal(next(stepped),'support');A.equal(next(support),'wide');A.equal(next(wide),'mixed');A.equal(next(mixed),'repeat');A.equal(next(mixed,['repeat']),'compact');A.equal(next(compact),'frame');A.equal(next({...compact,researchPerpendicularFrame:{groups:[{}]}}),null);A.equal(next(mixed,[],['deck','stepped','support','wide','compact']),'compact');
+A.equal(next(deck,['post-deck-broad','stepped','support','wide','mixed','repeat','compact','frame']),null);
 A.equal(next(deck,['post-deck-broad','post-deck-broad']),null);A.equal(next(deck,['unknown']),null);A.equal(next(deck,[],['unknown']),null);
 const traced=copy(job);traced.source.side.profile.outlineEvidence={method:'user-traced-manual'};A.equal(P.next(traced,deck),null);const generated=copy(job);generated.source.top.basis='generated-sheet';A.equal(P.next(generated,deck),null);
 A.equal(P.next({...job,source:{...job.source,oppositeEnd:null}},deck),null);A.equal(next({...deck,mount:{status:'withheld'}}),null);
-console.log('PASS bounded eleven-route photo queue, later-stage floors, withheld fallback, source eligibility and no duplicate attempt.');
+console.log('PASS bounded twelve-route photo queue, later-stage floors, withheld fallback, source eligibility and no duplicate attempt.');

@@ -1,7 +1,7 @@
 name: Complete primary four-photo construction and finishing in actual Chromium and independent CAD
 on:
   push:
-    branches: [release/v3.18-full-photo-construction]
+    branches: [release/v3.18-full-photo-construction, release/v3.19-perpendicular-frame-panels]
   pull_request:
     paths:
       - 'car-photo-finish-policy.js'
