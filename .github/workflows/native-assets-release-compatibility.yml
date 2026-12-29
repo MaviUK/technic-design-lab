@@ -1,0 +1,19 @@
+name: Native asset manifest integration compatibility inventory
+on:
+  push:
+    branches: [research/native-assets-release-compatibility]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Find old exact manifest counts and other frozen chunk expectations
+        shell: bash
+        run: |
+          set -euo pipefail
+          git grep -nE '(manifest|bundle|chunks|models|mesh|assets).{0,65}(87|source-13\.json\.gz)|(87|source-13\.json\.gz).{0,65}(manifest|bundle|chunks|models|mesh|assets)' -- '*.js' '*.cjs' '*.yml' ':!cad-native-parts.js' | cut -c1-260 | head -150 || true
