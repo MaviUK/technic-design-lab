@@ -1,0 +1,62 @@
+name: Exact raw foreground revalidation of pinned historical photo candidates
+on:
+  push:
+    branches: [research/v2.90-raw-history-preflight]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  raw-history:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, pickup, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Same original synthetic photos and actual raw foreground
+        run: node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
+      - name: Fetch exact previously independently checked history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.profile }}" = hatchback ]; then id=18079623069; digest=443d30008171c9d25e44d83367c9f6249c5231e113a0cd5f65c0c695afdb4f8e; elif [ "${{ matrix.profile }}" = pickup ]; then id=18078394046; digest=7b061c9cc17fe188fde49cf1f229a3d931414c86d0619becc9fd27e008f1f1e9; else id=18078099847; digest=5f211392ec56e1680df6c55fc72a55dd29ec41db7baca58765b0017280fafd00; fi
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/prior.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/prior.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP/prior.zip" "$RUNNER_TEMP" <<'PY'
+          import sys,zipfile
+          from pathlib import PurePosixPath,Path
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for name in ['prior.json','deeper.json','end.json']:
+                  items=[i for i in z.infolist() if PurePosixPath(i.filename).name==name]
+                  assert len(items)==1 and items[0].file_size<70000000
+                  (Path(sys.argv[2])/name).write_bytes(z.read(items[0]))
+          PY
+      - name: Recreate actual browser job
+        run: RECOVERY_PROFILE="${{ matrix.profile }}" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" INITIAL_RESULT="$RUNNER_TEMP/prior.json" DEEPER_RESULT="$RUNNER_TEMP/deeper.json" END_RESULT="$RUNNER_TEMP/end.json" RECOVERY_JOB_OUT="$RUNNER_TEMP/auto-job.json" node car-selected-all-photo-ui.test.cjs
+      - name: Actual original access check for hatchback
+        if: matrix.profile == 'hatchback'
+        run: node scripts/actual-auto-original-access-worker.cjs "$RUNNER_TEMP/auto-job.json" "$RUNNER_TEMP/auto-recovery.json" hatchback
+      - name: Revalidate exact archived candidates with current four raw masks and replay actual history
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.profile }}" = hatchback ]; then export RECOVERY_RESULT="$RUNNER_TEMP/auto-recovery.json"; fi
+          RECOVERY_PROFILE="${{ matrix.profile }}" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" INITIAL_RESULT="$RUNNER_TEMP/prior.json" DEEPER_RESULT="$RUNNER_TEMP/deeper.json" END_RESULT="$RUNNER_TEMP/end.json" ORIGINAL_JOB_OUT="$RUNNER_TEMP/original-job.json" DETAIL_JOB_OUT="$RUNNER_TEMP/detail-job.json" node car-selected-all-photo-ui.test.cjs
+          test -s "$RUNNER_TEMP/detail-job.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: actual-raw-history-preflight-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/original-job.json
+            ${{ runner.temp }}/detail-job.json
+          if-no-files-found: warn
