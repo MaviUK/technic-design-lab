@@ -1,0 +1,112 @@
+name: Pinned stock slope mapping, original crossover source and independent CAD
+on:
+  push:
+    branches: [release/v2.98-native-slope-crossover]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-crossover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check out immutable predecessor for differential regression
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 979419444b82c2621ae1bd293f1e86b2bf5c3345
+          path: .v298-regression-baseline
+          persist-credentials: false
+      - name: Copy and verify exact baseline source fixtures
+        run: |
+          cp .v298-regression-baseline/scripts/original-mesh-vehicle-fixtures.js scripts/.v298-baseline-fixtures.cjs
+          cp .v298-regression-baseline/car-feature-reference.js .v298-baseline-features.cjs
+          test "$(git hash-object scripts/.v298-baseline-fixtures.cjs)" = ab75ffd57f594585fa6efa458a093990b7221807
+          test "$(git hash-object .v298-baseline-features.cjs)" = b4a8a2adb1a0b8b23aa797461c97b96ec8be8ab1
+          rm -rf .v298-regression-baseline
+      - name: Exact source asset integrity and direct mirrored stock slope seats
+        run: |
+          node car-browser-native-assets.test.cjs
+          node scripts/native-slope-carrier.cjs
+          node car-feature.test.cjs
+          node cad-source-guide.test.cjs
+          node scripts/novel-original-fixtures.test.cjs "$GITHUB_WORKSPACE/scripts/.v298-baseline-fixtures.cjs"
+          node scripts/original-colour-feature-specificity.test.cjs "$GITHUB_WORKSPACE/.v298-baseline-features.cjs"
+          rm scripts/.v298-baseline-fixtures.cjs .v298-baseline-features.cjs
+          node scripts/build.cjs
+      - name: Actual original four-photo crossover and native candidate
+        env:
+          FOREGROUND_WORKER_JOB: ${{ runner.temp }}/foreground-job.json
+        run: |
+          node scripts/actual-foreground-release-gate.cjs crossover
+          node scripts/actual-foreground-initial-worker.cjs "$RUNNER_TEMP/foreground-job.json" "$RUNNER_TEMP/foreground-result.json" crossover "$RUNNER_TEMP/foreground-trace.json"
+          node scripts/native-slope-crossover.cjs "$RUNNER_TEMP/foreground-job.json" "$RUNNER_TEMP/foreground-result.json" "$RUNNER_TEMP/native-crossover"
+      - name: Prepare CAD runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact LDraw archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          # Authenticate only to the public GitHub metadata endpoint to avoid
+          # shared anonymous-runner rate limits. Never send the token to the
+          # release asset host or LDraw. Keep the official digest check.
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          # Only the official x86 Linux release asset; require its GitHub SHA-256.
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o library.zip
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          unzip -q library.zip -d "$RUNNER_TEMP/leocad"
+          echo "LEOCAD_LIB=$RUNNER_TEMP/leocad/ldraw" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+          sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
+      - name: Independently compare all slope source dependencies to official pinned archive
+        run: node scripts/native-slope-carrier.cjs "$LEOCAD_LIB"
+      - name: Independent exact CAD and provisional assembly evidence
+        run: node scripts/actual-four-input-cad.cjs "$RUNNER_TEMP/native-crossover" "$RUNNER_TEMP/native-crossover-cad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-native-crossover-slope-evidence
+          path: |
+            ${{ runner.temp }}/foreground-job.json
+            ${{ runner.temp }}/foreground-result.json
+            ${{ runner.temp }}/foreground-trace.json
+            ${{ runner.temp }}/native-crossover
+            ${{ runner.temp }}/native-crossover-cad
+          if-no-files-found: warn
