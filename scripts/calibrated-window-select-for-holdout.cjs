@@ -2,7 +2,7 @@
  * instruction-replay candidate, before independent unseen evaluation. */
 'use strict';
 const A=require('node:assert/strict'),fs=require('node:fs'),P=require('node:path'),dir=process.argv[2],mode=process.argv[3]||'overlay',read=n=>JSON.parse(fs.readFileSync(P.join(dir,n+'.json')));
-A(['overlay','direct'].includes(mode));const q=read('calibrated-window-'+mode+'-study'),base=read('calibrated-large-append-study'),prior=base.candidate,n=q.candidate;
+A(['overlay','direct','overhead-overlay','overhead-direct'].includes(mode));const q=read('calibrated-window-'+mode+'-study'),base=read('calibrated-large-append-study'),prior=base.candidate,n=q.candidate;
 A(q.candidate&&q.comparison.eligible&&q.comparison.gain>0&&q.sourceComparison.eligible&&q.heldOutUsedForSelection===false&&q.independentCADAccepted===false&&q.releaseEligible===false);
 A.deepEqual(prior,q.start);A(prior.placements.every((p,i)=>JSON.stringify(p)===JSON.stringify(n.placements[i]))&&n.placements.length>prior.placements.length&&Object.keys(q.appearance).length>0);
 A.equal(q.access.report.stats.removedParts,n.placements.length);A.equal(q.access.report.stats.residualParts,0);A(q.access.chaptersLdr);

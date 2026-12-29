@@ -2,11 +2,11 @@
  * and depth. Whole-part opaque preview labels, never physical glazing. */
 'use strict';
 const Camera=require('./car-calibrated-holdout-projection'),B=require('./cad-bridge'),R=require('./cad-native-raster'),C=require('./connections'),Cabin=require('./car-cabin-bodywork');
-const expected=['left','front','rear'],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),kinds=new Set(['plate','tile','panel','curved-panel']);
+const expected=['left','front','rear','top'],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),kinds=new Set(['plate','tile','panel','curved-panel']);
 function create(layout,views,meshes,scale){
  const L=layout.dimensions.lengthStuds,g=layout.mount.groundPlaneStuds,plan=structuredClone(layout.bodyFirstCabin?.plan),region=Object.fromEntries((plan?.regions??[]).map(r=>[r.role==='windscreen'?'front':'rear',r]));
- if(!Number.isFinite(scale)||scale<=0||!Number.isFinite(g)||!Number.isFinite(L)||L<=0||layout.source.frontEnd!=='left'||!region.front||!region.rear||views.length!==3||expected.some((v,i)=>views[i].id!==v||views[i].camera.projection!=='orthographic'||!views[i].usedForBuild))throw Error('Exact three observed, assigned calibrated views and cabin plan required.');
- const specs=views.map(s=>{const r=s.evidence;if(r?.accepted&&(r.width!==s.width||r.height!==s.height||!(r.mask instanceof Uint8Array)||r.mask.length!==s.width*s.height||r.mask.some(v=>v!==0&&v!==1)||r.mask.reduce((a,b)=>a+b,0)!==r.count))throw Error('Observed window dimensions or inventory changed.');return {...s,camera:structuredClone(s.camera),evidence:r?.accepted?{...r,mask:r.mask.slice()}:null};});
+ if(!Number.isFinite(scale)||scale<=0||!Number.isFinite(g)||!Number.isFinite(L)||L<=0||layout.source.frontEnd!=='left'||!region.front||!region.rear||views.length!==4||expected.some((v,i)=>views[i].id!==v||views[i].camera.projection!=='orthographic'||!views[i].usedForBuild))throw Error('Exact four observed, assigned calibrated views and cabin plan required.');
+ const specs=views.map(s=>{const r=s.evidence;if(s.id==='top'&&r?.accepted)throw Error('Overhead glass cannot yet be classified safely.');if(r?.accepted&&(r.width!==s.width||r.height!==s.height||!(r.mask instanceof Uint8Array)||r.mask.length!==s.width*s.height||r.mask.some(v=>v!==0&&v!==1)||r.mask.reduce((a,b)=>a+b,0)!==r.count))throw Error('Observed window dimensions or inventory changed.');return {...s,camera:structuredClone(s.camera),evidence:r?.accepted?{...r,mask:r.mask.slice()}:null};});
  const transform=v=>[(v[0]-L/2)*scale,v[2]*scale,v[1]*scale],point=(s,i,depth)=>{const c=s.camera,u=((i%s.width)+.5-s.width/2)/c.scale,v=(s.height/2-Math.floor(i/s.width)-.5)/c.scale,p=c.centre.map((x,k)=>x+u*c.right[k]+v*c.vertical[k]+depth*c.forward[k]);return [p[0]/scale+L/2,p[2]/scale+g,p[1]/scale];};
  // Precompute side half-width by fixed, observed camera column. No source
  // truth roles or camera fitting. Reject interior components behind glazing.
@@ -17,8 +17,11 @@ function create(layout,views,meshes,scale){
   const t=clamp((p[1]-lo)/(hi-lo),0,1);return Math.abs(p[0]-(r.foot[0]+t*(r.crest[0]-r.foot[0])))<=2.25;
  }
  const geometry=new Map();
- function orientation(p,id){const key=JSON.stringify([p.part,p.axis,p.along]),old=geometry.get(key);let d=old;if(!d){const q=C.place(p);if(!kinds.has(q.def.kind))return false;d=[0,1,2].map(k=>Math.max(...q.cells.map(c=>c.box.max[k]))-Math.min(...q.cells.map(c=>c.box.min[k])));geometry.set(key,d);}
+ function orientation(p,id){if(id==='top')return false;const key=JSON.stringify([p.part,p.axis,p.along]),old=geometry.get(key);let d=old;if(!d){const q=C.place(p);if(!kinds.has(q.def.kind))return false;d=[0,1,2].map(k=>Math.max(...q.cells.map(c=>c.box.max[k]))-Math.min(...q.cells.map(c=>c.box.min[k])));geometry.set(key,d);}
   if(d[1]<.95)return false;
+  // An exposed top-facing pixel is not supported by the three upright
+  // window cues. Withhold that whole-part label until an overhead glazing
+  // orientation and colour cue have been independently validated.
   // Thin upright native surface. Cross members, horizontal roof panels,
   // connectors, and thick solid blocks cannot become glazing by colour.
   return id==='left'?d[2]<=.82*d[1]&&d[0]>=1.25:d[0]<=.82*d[1]&&d[2]>=1.25;
