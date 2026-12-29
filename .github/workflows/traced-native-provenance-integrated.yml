@@ -1,0 +1,74 @@
+name: Actual traced photo native proof replay with preserved annotation provenance and independent original cameras
+on:
+  push:
+    branches: [research/traced-native-provenance-integrated]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-trace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          node car-user-traced-outline.test.cjs
+          node car-user-traced-outline-ui.test.cjs
+          node car-source-aspect-closure.test.cjs
+          node car-source-aspect-closure-ui.test.cjs
+          node scripts/build.cjs
+  native-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - vehicle: hatchback
+            artifact: 18121791122
+            digest: a4da60449a5a4f9bc644362725084dad62261fb62c15ca933af5b9a70feec9ac
+          - vehicle: van
+            artifact: 18120063965
+            digest: 8602840e46d247393a3e697f63e949b84724928769eb7821fe76cda7e900272a
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify the precise native research output archived before the provenance failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ART_ID: ${{ matrix.artifact }}
+          ART_SHA: ${{ matrix.digest }}
+          ART_NAME: traced-native-${{ matrix.vehicle }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$ART_ID"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e --arg id "$ART_ID" --arg name "$ART_NAME" --arg sha "sha256:$ART_SHA" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == 52462087774 and .workflow_run.head_sha == "20741048021faafb261aec70d38cb6963fc55fd5"' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/trace.zip"
+          printf '%s  %s\n' "$ART_SHA" "$RUNNER_TEMP/trace.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/archive"
+          unzip -q "$RUNNER_TEMP/trace.zip" -d "$RUNNER_TEMP/archive"
+          mapfile -t job < <(find "$RUNNER_TEMP/archive" -type f -name job.json)
+          test "${#job[@]}" -eq 1
+          test -f "$(dirname "${job[0]}")/result.json"
+          echo "TRACED_NATIVE_REPLAY_DIR=$(dirname "${job[0]}")" >> "$GITHUB_ENV"
+      - name: Recreate all four traced uploads and replay exact original worker artifact through fixed UI
+        run: node car-user-traced-outline-large.test.cjs "${{ matrix.vehicle }}" "$RUNNER_TEMP/traced-replay"
+      - name: Independent known-camera geometry, colour role and exact source non-regression
+        run: node scripts/traced-native-independent.cjs "${{ matrix.vehicle }}" "$RUNNER_TEMP/traced-replay"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: traced-native-provenance-${{ matrix.vehicle }}
+          path: ${{ runner.temp }}/traced-replay
+          if-no-files-found: warn
