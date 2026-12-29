@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),A=require('node:assert/strict'),C=require('../connections'),B=require('../cad-bridge'),R=require('../cad-rigid-access'),H=require('../car-access-sha256');
+const test=require('node:test'),A=require('node:assert/strict'),C=require('../connections'),B=require('../cad-bridge'),R=require('../cad-rigid-access'),M=require('../editor-model'),Mount=require('../car-wheel-mount'),H=require('../car-access-sha256');
 const coupon=[
   {
     "id": "hostA",
@@ -174,3 +174,4 @@ test('reject unmarked, malformed, unsupported and partially seated angled parts'
  const moved=C.validateAssembly([...base,{...p,position:[0,1,1]}]);A(!moved.ok);const block={id:'blocking-beam',part:'32523',position:[-1,0,1],axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'};A(C.validateAssembly(coupon.concat(block)).issues.some(x=>x.code==='BODY_OVERLAP'));
 });
 test('legacy cardinal assemblies and explicit CAD markers are unchanged',()=>{const old=C.beamCoupon();A(old.validation.ok);A(B.verifyRoundTrip(old.placements).unchanged);const l=B.exportModel(old.placements).ldr;A(!l.includes('!TECHNIC_OBLIQUE_PANEL_RESEARCH'));A.throws(()=>B.importModel(l.replace(/(0 !TECHNIC_ID beam-a\r?\n)/,(_,line)=>line+'0 !TECHNIC_OBLIQUE_PANEL_RESEARCH beam-a\n')),/Unsupported|Invalid/);});
+test('explicit marker survives the same normalized wheel-arch screening path used in full vehicles',()=>{const p=coupon.at(-1);A.equal(M.validate([p])[0].sourceObliquePanelResearch,true);A(C.validateAssembly(M.validate(coupon)).ok);const mount={status:'nominal-mounted',staticArchReservations:Array.from({length:4},(_,i)=>({wheelId:'far-'+i,centre:[100,100,100],radiusStuds:5,halfWidthStuds:2}))};A(Mount.screenCladding({mount},[p]).ok);});
