@@ -1,7 +1,7 @@
-name: Original pickup localized exact-stock separated-pin course replacement
+name: Original pickup repaired lower courses and exact pinned panel substitution
 on:
   push:
-    branches: [research/pickup-separated-pin-courses]
+    branches: [research/pickup-lower-courses-panel-substitution]
 permissions:
   contents: read
   actions: read
