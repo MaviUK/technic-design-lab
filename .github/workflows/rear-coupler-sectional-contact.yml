@@ -1,0 +1,39 @@
+name: Exact source coupler sectional contact and positive-overlap diagnostic
+on:
+  push:
+    branches: [research/rear-coupler-sectional-contact]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sectional-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node car-coupler-section-overlap.test.cjs
+      - name: Retrieve previous exact official source bundle and proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/coupler" "$RUNNER_TEMP/section"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18115535333"
+          curl --fail --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e '.id == 18115535333 and .expired == false and .name == "rear-coupler-source-evidence" and .workflow_run.id == 52447602795 and .workflow_run.head_sha == "a587bb8f0202ab14984335fe6d60cc467b56bb27" and .digest == "sha256:a10286294421650db5670727e9e7dfcee83f6cbc432696df0078f2f413bc9aa0"' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/coupler.zip"
+          printf '%s  %s\n' 'a10286294421650db5670727e9e7dfcee83f6cbc432696df0078f2f413bc9aa0' "$RUNNER_TEMP/coupler.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/coupler.zip" -d "$RUNNER_TEMP/coupler"
+          node scripts/rear-coupler-sectional-contact.cjs "$RUNNER_TEMP/coupler" "$RUNNER_TEMP/section"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rear-coupler-section-evidence
+          path: ${{ runner.temp }}/section
+          if-no-files-found: warn
