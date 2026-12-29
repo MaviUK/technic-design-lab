@@ -1,0 +1,34 @@
+name: Exact official 32L axle source discovery
+on:
+  push:
+    branches: [research/official-32l-axle-source]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Hash verify exact archive before extracting source
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/official-source"
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/official-source/library.zip"
+          printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-matched.json)" "$RUNNER_TEMP/official-source/library.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/official-source/library.zip" -d "$RUNNER_TEMP/official-source"
+      - name: Extract actual dependency graph and verify source axis, bounds and radius
+        run: |
+          python3 scripts/extract-long-axle-source.py "$RUNNER_TEMP/official-source/ldraw" "$RUNNER_TEMP/long-axle-source/bundle.json"
+          node scripts/inspect-long-axle-source.cjs "$RUNNER_TEMP/long-axle-source/bundle.json" "$RUNNER_TEMP/long-axle-source/evidence.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-32l-shaft-source
+          path: ${{ runner.temp }}/long-axle-source
+          if-no-files-found: warn
