@@ -1,0 +1,133 @@
+name: Exact support-loop reinforcement across three original vehicle classes
+on:
+  push:
+    branches: [research/nominal-support-loops]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  post-deck-shell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact support-path single and double pin coupons
+        run: node scripts/nominal-support-paths.test.cjs
+      - name: Verify exact original roadster, crossover and estate prior source studies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          get() {
+            local id="$1" name="$2" sha="$3" run="$4" head="$5" dir="$6" file="$7"
+            local api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+            mkdir -p "$dir"
+            curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$dir/meta.json"
+            jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" --arg run "$run" --arg head "$head" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$dir/meta.json"
+            curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$dir/original.zip"
+            printf '%s  %s\n' "$sha" "$dir/original.zip" | sha256sum -c -
+            mkdir "$dir/archive"
+            unzip -q "$dir/original.zip" -d "$dir/archive"
+            if [[ "$file" == */* ]]; then
+              mapfile -t found < <(find "$dir/archive" -type f -path "$file")
+            else
+              mapfile -t found < <(find "$dir/archive" -type f -name "$file")
+            fi
+            test "${#found[@]}" -eq 1
+            printf '%s\n' "$(dirname "${found[0]}")" > "$dir/path"
+          }
+          get 18122162053 colour-specific-native-roadster 14a4b5fb632941b44ee535351b6b97bf28725abce31abf7d8ece0d9f256263a2 52462966222 cb03c551d553beb0ecb8b7bbe61654ba17869c71 "$RUNNER_TEMP/road" foreground-job.json
+          get 18127626248 original-native-crossover-slope-evidence 6d2f7bcc00373eba0b5c979ea91dc59dc7e2f03f2c9eaf7657c909ab9da14548 52476115762 7ab31cd687f7bf064ce385f05b280603c8c82e35 "$RUNNER_TEMP/cross" foreground-job.json
+          get 18122283029 original-estate-window-then-broad-shell f85b8140d36187e9fbae940904057c5047bd85507a12d7b5d3ffd8872beefee9 52464775230 93da7a29288ef104809cfe0c0cbff99c8ef70b4d "$RUNNER_TEMP/estate" original-job.json
+          get 18135361272 original-post-deck-broad-shell-evidence 2b3c0ac39d55a975f662b8d83452b5d4f2216af349bfc5d149dba5070fb2ac55 52496868070 c4ce67030fc93b6741ab7dc785d185b932a47839 "$RUNNER_TEMP/post" '*/estate/result.json'
+          echo "POST_DIR=$(dirname "$(cat "$RUNNER_TEMP/post/path")")" >> "$GITHUB_ENV"
+          echo "ESTATE_DIR=$(cat "$RUNNER_TEMP/estate/path")" >> "$GITHUB_ENV"
+          echo "ROAD_DIR=$(cat "$RUNNER_TEMP/road/path")" >> "$GITHUB_ENV"
+          echo "CROSS_DIR=$(cat "$RUNNER_TEMP/cross/path")" >> "$GITHUB_ENV"
+      - name: Fetch official pinned catalogue archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-library"
+          cd "$RUNNER_TEMP/native-library"
+          curl --fail --location --retry 3 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o library.zip
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          unzip -q library.zip
+          echo "LEOCAD_LIB=$RUNNER_TEMP/native-library/ldraw" >> "$GITHUB_ENV"
+      - name: Exact root-path audit and stock reinforcement with four original source guards
+        id: crest
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/nominal-support-loop-study.cjs "$ROAD_DIR" "$CROSS_DIR" "$ESTATE_DIR" "$POST_DIR" "$RUNNER_TEMP/nominal-support-loop-study"
+          if find "$RUNNER_TEMP/nominal-support-loop-study" -type f -name large-study.json | grep -q .; then
+            echo "selected=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "selected=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Prepare CAD runner
+        if: steps.crest.outputs.selected == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact LDraw archive
+        if: steps.crest.outputs.selected == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          # Authenticate only to the public GitHub metadata endpoint to avoid
+          # shared anonymous-runner rate limits. Never send the token to the
+          # release asset host or LDraw. Keep the official digest check.
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          # Only the official x86 Linux release asset; require its GitHub SHA-256.
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+          sha256sum "$RUNNER_TEMP/native-library/library.zip" > "$RUNNER_TEMP/cad-evidence/library.sha256"
+      - name: Independent exact native CAD and complete provisional replay
+        if: steps.crest.outputs.selected == 'true'
+        run: |
+          for profile in roadster crossover estate; do
+            if test -f "$RUNNER_TEMP/nominal-support-loop-study/$profile/large-study.json"; then
+              node scripts/actual-four-input-support-cad.cjs "$RUNNER_TEMP/nominal-support-loop-study/$profile" "$RUNNER_TEMP/nominal-support-loop-study-cad/$profile"
+            fi
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-nominal-support-loop-evidence
+          path: |
+            ${{ runner.temp }}/nominal-support-loop-study
+            ${{ runner.temp }}/nominal-support-loop-study-cad
+          if-no-files-found: warn
