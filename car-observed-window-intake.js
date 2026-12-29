@@ -14,12 +14,15 @@ function encoded(r,{p,decoded,key},cue){
  const rows=[];let count=0;
  for(let y=0;y<b.height;y++){let start=-1;const row=[];for(let x=0;x<=b.width;x++){const on=x<b.width&&m[(b.top+y)*w+b.left+x]===1;if(on){if(!decoded.data[y*b.width+x])throw Error('Colour observation exceeds actual occupied foreground.');count++;if(start<0)start=x;}else if(start>=0){row.push(start,x-1);start=-1;}}rows.push(row);}
  if(m.some(v=>v!==0&&v!==1)||m.reduce((a,b)=>a+b,0)!==count||r.count!==count)throw Error('Colour observation inventory changed.');
- return {view:r.view,role:r.role,key,accepted:true,imageSize:p.imageSize.slice(),bounds:copy(b),count,rows,rgb:r.rgb??null,cue:cue?copy(cue):null,components:r.components,...flags};
+ return {view:r.view,role:r.role,key,accepted:true,imageSize:p.imageSize.slice(),bounds:copy(b),count,rows,rgb:r.rgb??null,cue:cue?copy(cue):null,components:r.components,...(r.contrast?{contrast:copy(r.contrast)}:{}),...flags};
 }
 function validateCue(c,view){const b=c?.box;return c?.view===view&&c.role===roles[view]&&b&&[b.left,b.top,b.width,b.height].every(Number.isFinite)&&b.left>=0&&b.top>=0&&b.width>0&&b.height>0&&b.left+b.width<=1.001&&b.top+b.height<=.49;}
+function contrastValid(c,view){if(!c||typeof c!=='object')return false;
+ if(view==='top')return c.method==='corroborated-three-view-contrast'&&Object.keys(c).length===1;
+ return c.method==='sharp-occupied-boundary-requires-three-independent-views'&&Object.keys(c).length===6&&[c.boundary,c.occupied,c.strong].every(Number.isInteger)&&c.boundary>=24&&c.occupied<=c.boundary&&c.occupied>=.85*c.boundary&&c.strong<=c.occupied&&c.strong>=.88*c.occupied&&Number.isFinite(c.medianBoundaryRatio)&&c.medianBoundaryRatio>=1.65&&Number.isFinite(c.intensityRatio)&&c.intensityRatio>0&&c.intensityRatio<=.55;}
 function decode(entry,info,view){
  const {p,decoded,key}=info,b=p.bounds,[w,h]=p.imageSize;
- if(entry.view!==view||entry.role!==roles[view]||entry.key!==key||entry.accepted!==true||!same(entry.imageSize,p.imageSize)||!same(entry.bounds,b)||!Object.entries(flags).every(([k,v])=>entry[k]===v)||!Number.isInteger(entry.count)||entry.count<=0||entry.count>decoded.data.length||!Number.isInteger(entry.components)||entry.components<1||!Array.isArray(entry.rows)||entry.rows.length!==b.height||(view==='top'?(entry.cue!==null||entry.rgb!==null):(!validateCue(entry.cue,view)||!rgb(entry.rgb))))throw Error('Observed colour region metadata changed.');
+ if(entry.view!==view||entry.role!==roles[view]||entry.key!==key||entry.accepted!==true||!same(entry.imageSize,p.imageSize)||!same(entry.bounds,b)||!Object.entries(flags).every(([k,v])=>entry[k]===v)||!Number.isInteger(entry.count)||entry.count<=0||entry.count>decoded.data.length||!Number.isInteger(entry.components)||entry.components<1||('contrast'in entry&&!contrastValid(entry.contrast,view))||!Array.isArray(entry.rows)||entry.rows.length!==b.height||(view==='top'?(entry.cue!==null||entry.rgb!==null):(!validateCue(entry.cue,view)||!rgb(entry.rgb))))throw Error('Observed colour region metadata changed.');
  const mask=new Uint8Array(w*h);let count=0;
  for(let y=0;y<b.height;y++){const row=entry.rows[y];if(!Array.isArray(row)||row.length%2||row.length>2*b.width)throw Error('Malformed observed colour row.');let last=-2;for(let j=0;j<row.length;j+=2){const x=row[j],z=row[j+1];if(!Number.isInteger(x)||!Number.isInteger(z)||x<=last+1||x<0||z<x||z>=b.width)throw Error('Invalid observed colour interval.');for(let k=x;k<=z;k++){if(!decoded.data[y*b.width+k])throw Error('Observed colour outside actual foreground.');mask[(b.top+y)*w+b.left+k]=1;count++;}last=z;}}
  if(count!==entry.count)throw Error('Observed colour pixel inventory changed.');
@@ -28,19 +31,33 @@ function decode(entry,info,view){
 function observationIdentity(report){return hash([report.schema,report.sourceIdentity,report.status,report.cues,report.views]);}
 function capture({source,images,cues,paint}){
  const map=assigned(source);if(!rgb(paint))throw Error('Original sampled paint colour required.');
- const raw={},results=[],features=Array.isArray(cues?.features)?cues.features:[];
+ const raw={},results=[],selected={},features=Array.isArray(cues?.features)?cues.features:[];
  for(const view of labels.slice(0,3)){
-   const info=map[view],c=features.filter(c=>validateCue(c,view));const r=c.length===1?Mask.expand({view,pixels:images[info.key],profile:info.p,paint,cue:c[0]}):{accepted:false,view,reason:'no single matching colour cue'};raw[view]=r;
-   results.push(r.accepted?encoded(r,info,c[0]):{view,role:roles[view],key:info.key,accepted:false,reason:String(r.reason||'colour region withheld'),...flags});
+   const info=map[view],c=features.filter(c=>validateCue(c,view));selected[view]=c[0];raw[view]=c.length===1?Mask.expand({view,pixels:images[info.key],profile:info.p,paint,cue:c[0],allowPaintAmbiguous:true}):{accepted:false,view,reason:'no single matching colour cue'};
  }
- const t=map.top,top=Top.derive({pixels:images[t.key],profile:t.p,paint,side:{evidence:raw.side,profile:map.side.p},windows:Object.values(raw),reverseSideSpan:source.topReversed===true});
+ // An isolated dark patch (e.g. exposed cockpit trim) must not become a
+ // retained construction colour region. Require a compatible normalised
+ // colour in another independently uploaded view. Different real tint or
+ // reflections may cause withholding; this is not semantic classification.
+ const chroma=c=>{const n=c.reduce((a,b)=>a+b,0);return n>0?c.map(v=>v/n):[0,0,0];},distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+ const observed=Object.values(raw).filter(r=>r.accepted),contrastTrio=observed.length===3&&observed.every(r=>r.contrast&&observed.every(q=>distance(chroma(q.rgb),chroma(r.rgb))<=.045));
+ for(const view of labels.slice(0,3)){
+   const info=map[view];let r=raw[view];
+   if(r.accepted&&((r.contrast&&!contrastTrio)||!observed.some(other=>other.view!==view&&distance(chroma(other.rgb),chroma(r.rgb))<=.065&&(!other.contrast||contrastTrio))))r=raw[view]={accepted:false,view,reason:'no compatible independently observed colour region'};
+   results.push(r.accepted?encoded(r,info,selected[view]):{view,role:roles[view],key:info.key,accepted:false,reason:String(r.reason||'colour region withheld'),...flags});
+ }
+ const t=map.top,top=Top.derive({pixels:images[t.key],profile:t.p,paint,side:{evidence:raw.side,profile:map.side.p},windows:Object.values(raw),reverseSideSpan:source.topReversed===true,frontDirection:source.frontDirection,endProfiles:{front:map.front.p,rear:map.rear.p}});
  results.push(top.accepted?encoded(top,t,null):{view:'top',role:roles.top,key:t.key,accepted:false,reason:String(top.reason||'colour region withheld'),...flags});
  const report={schema,sourceIdentity:identity(source,map),status:results.some(v=>v.accepted)?'observed-colour-regions':'no-corroborated-colour-region',cues:results.filter(v=>v.accepted&&v.cue).map(v=>v.cue),views:results,...flags};report.observationIdentity=observationIdentity(report);verify(source,report);return report;
 }
 function verify(source,report){
  const map=assigned(source);if(report?.schema!==schema||report.sourceIdentity!==identity(source,map)||!Object.entries(flags).every(([k,v])=>report[k]===v)||!Array.isArray(report.views)||report.views.length!==4)throw Error('Observation source identity or scope changed.');
- const views=labels.map((view,i)=>{const row=report.views[i],info=map[view];if(row?.accepted===true)return decode(row,info,view);if(row?.accepted!==false||row.view!==view||row.role!==roles[view]||row.key!==info.key||typeof row.reason!=='string'||!row.reason.length||!Object.entries(flags).every(([k,v])=>row[k]===v)||['rows','count','mask','cue','rgb'].some(k=>k in row))throw Error('Withheld observation contains unverified colour geometry.');return row;});
+ const views=labels.map((view,i)=>{const row=report.views[i],info=map[view];if(row?.accepted===true)return decode(row,info,view);if(row?.accepted!==false||row.view!==view||row.role!==roles[view]||row.key!==info.key||typeof row.reason!=='string'||!row.reason.length||!Object.entries(flags).every(([k,v])=>row[k]===v)||['rows','count','mask','cue','rgb','contrast'].some(k=>k in row))throw Error('Withheld observation contains unverified colour geometry.');return row;});
  if(!same(report.cues,views.filter(v=>v.accepted&&v.cue).map(v=>v.cue))||report.status!==(views.some(v=>v.accepted)?'observed-colour-regions':'no-corroborated-colour-region')||views[3].accepted&&!(views[0].accepted&&(views[1].accepted||views[2].accepted)))throw Error('Colour cue or overhead corroboration changed.');
+ const contrastRows=views.slice(0,3).filter(v=>v.accepted&&v.contrast);if(contrastRows.length){
+   const chroma=c=>c.map(v=>v/(c[0]+c[1]+c[2])),distance=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+   if(contrastRows.length!==3||!contrastRows.every(v=>contrastRows.every(q=>distance(chroma(v.rgb),chroma(q.rgb))<=.045))||views[3].accepted&&!views[3].contrast)throw Error('Ambiguous paint region lost three independent colour observations.');
+ }else if(views[3].contrast)throw Error('Overhead contrast lacks independently corroborated source.');
  if(report.observationIdentity!==observationIdentity(report))throw Error('Observed colour evidence content changed.');
  return views;
 }

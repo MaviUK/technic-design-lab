@@ -4,7 +4,7 @@
 const ROLES={side:'side-window',front:'windscreen',rear:'rear-window'};
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
-function expand({pixels,profile,paint,cue,view}){
+function expand({pixels,profile,paint,cue,view,allowPaintAmbiguous=false}){
  const withheld=reason=>({accepted:false,reason,view,semanticRecognitionCertified:false});
  const b=profile?.bounds,w=pixels?.width,h=pixels?.height,d=pixels?.data,box=cue?.box;
  if(!b||!Number.isInteger(w)||!Number.isInteger(h)||d?.length!==4*w*h||profile.imageSize?.[0]!==w||profile.imageSize?.[1]!==h||!Array.isArray(paint)||paint.length!==3||!paint.every(Number.isFinite))return withheld('missing-source');
@@ -23,7 +23,8 @@ function expand({pixels,profile,paint,cue,view}){
  // near paint, then limit recovery to connected upper-cabin neighbourhood.
  if(distance(rgb,paint)<24)return withheld('seed-too-close-to-paint');
  const chroma=c=>{const sum=c.reduce((a,b)=>a+b,0);return sum>0?c.map(v=>v/sum):[0,0,0];};
- if(distance(chroma(rgb),chroma(paint))<.055)return withheld('seed-compatible-with-paint-shading');
+ const ambiguous=distance(chroma(rgb),chroma(paint))<.055,luminance=c=>c[0]+c[1]+c[2],intensityRatio=luminance(rgb)/Math.max(1,luminance(paint));
+ if(ambiguous&&(!allowPaintAmbiguous||intensityRatio>.55))return withheld('seed-compatible-with-paint-shading');
  const eligible=new Uint8Array(n);let seedMatched=0;
  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){
   const i=y*bw+x,u=(x+.5)/bw,v=(y+.5)/bh;
@@ -42,7 +43,22 @@ function expand({pixels,profile,paint,cue,view}){
   for(let z=0;z<tail;z++){const j=queue[z];mask[(b.top+Math.floor(j/bw))*w+b.left+j%bw]=1;}
  }
  if(matched<.75*seedForeground||count<seedForeground)return withheld('insufficient-connected-colour');
- return {accepted:true,view,role:cue.role,width:w,height:h,mask,rgb,count,seedCount,seedForeground,seedMatched:matched,components,semanticRecognitionCertified:false,physicalFitCertified:false};
+ let contrast=null;
+ if(ambiguous){
+   let boundary=0,occupied=0,strong=0;const ratios=[];
+   for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){
+     if(!mask[(b.top+y)*w+b.left+x])continue;const src=colourAt(x,y),l=luminance(src);
+     for(const [nx,ny] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){
+       if(nx>=0&&nx<bw&&ny>=0&&ny<bh&&mask[(b.top+ny)*w+b.left+nx])continue;boundary++;
+       if(nx<0||nx>=bw||ny<0||ny>=bh||!exact[ny*bw+nx])continue;occupied++;
+       const dst=colourAt(nx,ny),ratio=luminance(dst)/Math.max(1,l);ratios.push(ratio);if(ratio>=1.4&&distance(src,dst)>=25)strong++;
+     }
+   }
+   const medianBoundaryRatio=ratios.length?median(ratios):0;
+   if(boundary<24||occupied<.85*boundary||strong<.88*occupied||medianBoundaryRatio<1.65)return withheld('ambiguous-colour-without-sharp-occupied-contrast');
+   contrast={method:'sharp-occupied-boundary-requires-three-independent-views',boundary,occupied,strong,medianBoundaryRatio,intensityRatio};
+ }
+ return {accepted:true,view,role:cue.role,width:w,height:h,mask,rgb,count,seedCount,seedForeground,seedMatched:matched,components,...(contrast?{contrast}:{}),semanticRecognitionCertified:false,physicalFitCertified:false};
 }
 return Object.freeze({expand});
 });
