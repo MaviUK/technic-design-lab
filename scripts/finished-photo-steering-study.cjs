@@ -57,7 +57,7 @@ function makeMount(parent,front,c){
  const atlas=candidates(retained,v,fx,y),diag={name,frame:frame.diag,frameOptions:frame.options.length,frameSelection:replacement.settings,start:full.length,retained:retained.length,removed:[...removed],front:front.map(m=>({id:m.id,centre:m.centre,wheel:by.get(m.rimId).part,tyre:by.get(m.tyreId).part})),ports:atlas.ports,supports:atlas.supports.length,supportVariants:atlas.variants,supportIssues:atlas.issues,settingsTested:0,nominal:0,sourceNeutral:0,motionTested:0,motionQualified:0,sourceMotionTested:0,rejected:{},motionBlockers:[],sourceBlockers:[],nominalBlockers:[]},no=k=>diag.rejected[k]=(diag.rejected[k]??0)+1;
  console.log('OUTBOARD_STEERING_ATLAS '+JSON.stringify({name,start:diag.start,removed:removed.size,front:diag.front,ports:atlas.ports,supports:diag.supports,supportVariants:atlas.variants,supportIssues:atlas.issues,physicalFitCertified:false}));
  const prep=N.prepare(job.target,job.source),exact=Exact.create(prep,mesh,parent.mount.groundPlaneStuds),guard=FV.create(parent,prep,mesh,{protectEstimated:true}),clash=Clash.create(mesh),keepers=new Set(v.mates.map(mateKey)),rows=[];
- for(const support of atlas.supports)for(const armY of [y-2,y-1,y+1,y+2])for(const lever of [-1,1])for(const tieSide of [-1,1]){
+ for(const support of atlas.supports)for(const armY of [y+3,y+2,y+1,y-1,y-2,y-3])for(const lever of [-1,1])for(const tieSide of [-1,1]){
   diag.settingsTested++;const c=Steer.constructSupported(fx,y,centre,w,support,armY,lever,tieSide);if(!c){no('stock steering geometry');continue;}const placements=retained.concat(c.extra);if(placements.length>C.MAX){no('capacity');continue;}let validation;try{validation=C.validateAssembly(placements);}catch(e){no('mapped grid');continue;}
   if(!validation.ok||validation.components.length!==1){no(validation.issues[0]?.code??'disconnected');if(diag.nominalBlockers.length<12)diag.nominalBlockers.push({settings:c.settings,issues:validation.issues.slice(0,5)});continue;}
   if(!v.mates.every(m=>has(validation,m))||!c.expected.every(m=>has(validation,m))||c.wheels.some(w=>!validation.mates.some(m=>m.type==='rim-tyre'&&[m.shaft,m.host].includes(w.rim)&&[m.shaft,m.host].includes(w.tyre)))){no('nominal exact attachment');continue;}
@@ -70,7 +70,7 @@ function makeMount(parent,front,c){
   const bearings=['left','right'].map(side=>validation.mates.filter(m=>m.shaft==='front-'+side+'-kingpin'&&m.type==='free-rotation'&&(!c.k.groups[m.host]||c.k.groups[m.host]==='fixed')).length);
   rows.push({c,placements,validation,bearings});
  }
- rows.sort((a,b)=>Math.min(...b.bearings)-Math.min(...a.bearings)||b.bearings.reduce((n,x)=>n+x,0)-a.bearings.reduce((n,x)=>n+x,0)||a.placements.length-b.placements.length);
+ rows.sort((a,b)=>Math.min(...b.bearings)-Math.min(...a.bearings)||b.bearings.reduce((n,x)=>n+x,0)-a.bearings.reduce((n,x)=>n+x,0)||b.c.settings.armY-a.c.settings.armY||a.placements.length-b.placements.length);
  let chosen=null;
  for(const q of rows.slice(0,64)){
   const {c,placements,validation,bearings}=q,neutral=clash.screen(retained,placements);if(!neutral.eligible){no('neutral nonmating actual source intersections');if(diag.sourceBlockers.length<8)diag.sourceBlockers.push({settings:c.settings,clashes:neutral.nonMatingPositiveSurfaceIntersections.slice(0,8)});continue;}diag.sourceNeutral++;
