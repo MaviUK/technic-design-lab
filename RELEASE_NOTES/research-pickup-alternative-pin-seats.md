@@ -1,0 +1,3 @@
+# Original pickup pin-seat alternatives
+
+The fixed original and coupled pickup share the same 38 trapped bonnet/fascia IDs. Try at most 24 initial and two bounded 12-candidate follow-up searches for alternative free round seats on the exact same two existing hosts. All untouched records and unaltered nominal mates must remain exact; no parts removed, no connectivity or collision rules relaxed. Accept only source-preserved access improvement with no newly trapped parts, not a nominal strength or real buildability claim. Recompute the direct rear axle on any fully recovered candidate. Independent holdouts and CAD still required before promotion.

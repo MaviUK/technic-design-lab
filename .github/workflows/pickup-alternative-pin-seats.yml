@@ -1,0 +1,27 @@
+name: Pickup exact alternate pin seating research
+on:
+  push:
+    branches: [research/pickup-alternative-pin-seats]
+permissions:
+  contents: read
+jobs:
+  pickup-pin-seats:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      HYBRID_SURFACE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/mesh-photo-holdout-benchmark.cjs pickup "$RUNNER_TEMP/pickup"
+      - run: node scripts/pickup-alternative-pin-seats.cjs "$RUNNER_TEMP/pickup"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pickup-pin-seat-evidence
+          path: ${{ runner.temp }}/pickup/pickup-pin-seat*.json
+          if-no-files-found: warn
