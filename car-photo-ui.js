@@ -474,7 +474,7 @@
  function validForegroundGate(g){return g?.foreground?.eligible===true&&g.foreground.guardedViews===4&&['front','left','rear','overhead'].every(id=>g.foreground.views?.some(v=>v.id===id&&v.basis==='uploaded-photo'&&v.nonRegression===true&&Number.isFinite(v.before)&&Number.isFinite(v.after)&&v.after>=v.before));}
  function sourceReferenceBasis(source=null){
    const p=source?{side:source.side?.profile,front:source.front?.profile,top:source.top?.profile,opposite:source.oppositeEnd?.profile}:{side:profile,front:refs.front.profile,top:refs.top.profile,opposite:refs.opposite.profile};
-   return {side:source?(source.side?.basis??null):sideBasis,front:source?(source.front?.profile?source.front.basis:null):refs.front.profile?refs.front.basis:null,top:source?(source.top?.profile?source.top.basis:null):refs.top.profile?refs.top.basis:null,oppositeEnd:source?(source.oppositeEnd?.role??null):oppositeSource()?.role??null,calibrated:false,outlineMethods:Object.fromEntries(outlineKeys.map(k=>[k,p[k]?.outlineEvidence?.method||null])),sourceNote:'Sheet-derived angles are estimates, not independent measurements. User-traced outlines are annotations, not automatic recognition. Real photos can replace estimates.'};
+   return {side:source?(source.side?.basis??null):sideBasis,front:source?(source.front?.profile?source.front.basis:null):refs.front.profile?refs.front.basis:null,top:source?(source.top?.profile?source.top.basis:null):refs.top.profile?refs.top.basis:null,oppositeEnd:source?(source.oppositeEnd?.role??null):oppositeSource()?.role??null,uploadedEndRole:source?(source.uploadedEndRole??null):refs.front.basis==='uploaded-photo'?(manualEndRole?.value||null):null,calibrated:false,outlineMethods:Object.fromEntries(outlineKeys.map(k=>[k,p[k]?.outlineEvidence?.method||null])),sourceNote:'Sheet-derived angles are estimates, not independent measurements. User-traced outlines are annotations, not automatic recognition. Real photos can replace estimates.'};
  }
  function prepareLargeBody(base,incumbent,target,source,observedCues=null){if(!largeBodyStart)return;const f=Nine.prepare(target,source),ids=['front','left','rear','overhead'];if(!ids.every(id=>f.frames.some((p,i)=>p.pose.id===id&&f.refs[i]?.basis==='uploaded-photo'&&f.registered[i]&&!f.registered[i].clipped&&f.registered[i].mask.some(Boolean))))return;if(f.foregroundRegistered&&f.foregroundRegistered.some(Boolean)&&!ids.every(id=>f.frames.some((p,i)=>p.pose.id===id&&f.foregroundRegistered[i]&&!f.foregroundRegistered[i].clipped&&f.foregroundRegistered[i].mask.some(Boolean))))return;
    // Retain the measured typed-array grid and metadata; local constraint closures are not worker-serializable.
@@ -1532,31 +1532,43 @@
  root.addEventListener('resize',()=>renderer?.fit());
  root.TechnicCarPhotoUI={
    show(){renderer?.fit();},
-   applySheet({side,front,top,tiles=null,selection=null,basis='imported-sheet',frontDirection='left',topReversed=false}){
+   applySheet({side,front,top,tiles=null,selection=null,basis='imported-sheet',frontDirection='left',topReversed=false,originalEvidence=null}){
      if(!root.TechnicCarReferenceSheet||!['ai-generated-sheet','imported-sheet'].includes(basis))throw Error('Invalid sheet basis.');
+     // Only the original raw upload may be assigned this evidence. Never
+     // promote a generated cell (or imported sheet) to an uploaded photo.
+     let actual=null;if(originalEvidence!==null){
+       const {role,direction,pixels:raster}=originalEvidence;
+       if(basis!=='ai-generated-sheet'||!['side','front','rear','top'].includes(role)||(['side','top'].includes(role)?!['left','right'].includes(direction):direction!=null)||!raster)throw Error('Invalid original-photo assignment.');
+       const key=role==='rear'?'front':role;
+       const profile=Core.foregroundRuns.attach(Core.analyse(raster,{view:key,tolerance:Number(tolerance.value),includeMask:true}));
+       // Decode now so a malformed occupancy profile cannot become real evidence.
+       Core.foregroundRuns.decode(profile);
+       actual={role,key,direction,pixels:raster,profile};
+     }
+     const sheetDirection=frontDirection==='right'?'right':'left',sheetTopDirection=topReversed?(sheetDirection==='right'?'left':'right'):sheetDirection,effectiveDirection=actual?.key==='side'?actual.direction:sheetDirection,effectiveTopDirection=actual?.key==='top'?actual.direction:sheetTopDirection;
      const reviewed=tiles&&root.TechnicCarReferenceReview?root.TechnicCarReferenceReview.inspect(tiles,selection,Number(tolerance.value)):null;
-     const a=reviewed?.profiles.side?{profile:reviewed.profiles.side,method:reviewed.evidence.views[reviewed.evidence.selection.side].method}:root.TechnicCarReferenceSheet.analyse(side,'side',Core,Number(tolerance.value)),refProfiles={},skips=[];
+     const a=actual?.key==='side'?{profile:actual.profile,method:'original locally extracted foreground'}:reviewed?.profiles.side?{profile:reviewed.profiles.side,method:reviewed.evidence.views[reviewed.evidence.selection.side].method}:root.TechnicCarReferenceSheet.analyse(side,'side',Core,Number(tolerance.value)),refProfiles={},skips=[];
      for(const [key,value] of Object.entries({front,top})){
-       try{refProfiles[key]={pixels:value,profile:reviewed?.profiles[key]||root.TechnicCarReferenceSheet.analyse(value,key,Core,Number(tolerance.value)).profile};}
+       try{refProfiles[key]=actual?.key===key?{pixels:actual.pixels,profile:actual.profile,basis:'uploaded-photo'}:{pixels:value,profile:reviewed?.profiles[key]||root.TechnicCarReferenceSheet.analyse(value,key,Core,Number(tolerance.value)).profile,basis};}
        catch(e){skips.push(key+': '+e.message);}
      }
      if(pixels&&!root.confirm('Replace the current car reference with the selected sheet views? Actual photo references can be uploaded again afterward.'))return {cancelled:true};
      revision++;outlineForget('side');file.value='';for(const r of Object.values(refs))clearRef(r);
-     actualLength.value=actualWidth.value='';sideBasis=basis;pixels=side;profile=a.profile;manual=false;mark=null;marking=false;
+     actualLength.value=actualWidth.value='';sideBasis=actual?.key==='side'?'uploaded-photo':basis;pixels=actual?.key==='side'?actual.pixels:side;profile=a.profile;manual=false;mark=null;marking=false;
      featureEnds=null;
-     if(reviewed&&tiles){
+     if(reviewed&&tiles&&actual?.key!=='front'){
        const sel=reviewed.evidence.selection,sources={};
        for(const key of ['front','otherEnd']){const index=sel[key],view=index===0?'front':index===4?'rear':null;if(view&&reviewed.profiles[key])sources[view]={pixels:tiles[index].pixels,profile:reviewed.profiles[key]};}
        const primaryView=sel.front===0?'front':sel.front===4?'rear':null;
        if(primaryView&&sources[primaryView])featureEnds={sources,primaryView,primaryPixels:front};
      }
-     referenceReview=reviewed;referenceTiles=reviewed?tiles:null;referencePaint=reviewed?root.TechnicCarReferenceReview.paintSuggestion(reviewed,profile):null;
-     image.classList.remove('hidden');colour.value=rgbHex(referencePaint?.colour||profile.colour);setFields(profile.wheels);frontEnd.value=frontDirection==='right'?'right':'left';
+     referenceReview=reviewed;referenceTiles=reviewed?tiles:null;referencePaint=actual?.key==='side'?{colour:null,used:[],reason:'Original side photo paint takes precedence.'}:reviewed?root.TechnicCarReferenceReview.paintSuggestion(reviewed,profile):null;
+     image.classList.remove('hidden');colour.value=rgbHex(referencePaint?.colour||profile.colour);setFields(profile.wheels);frontEnd.value=effectiveDirection;
      for(const [key,v] of Object.entries(refProfiles)){
-       const r=refs[key];r.pixels=v.pixels;r.profile=v.profile;r.basis=basis;r.state='ready';refMessage(r,'Estimated reference from reviewed sheet. Replace with a real photo if available.');paintRef(r);
+       const r=refs[key];r.pixels=v.pixels;r.profile=v.profile;r.basis=v.basis;r.state='ready';refMessage(r,r.basis==='uploaded-photo'?'Original uploaded '+(key==='top'?'overhead':actual.role)+' photo. Review the extracted foreground.':'Estimated reference from reviewed sheet. Replace with a real photo if available.');if(key==='front'&&r.basis==='uploaded-photo'&&manualEndRole)manualEndRole.value=actual.role;paintRef(r);
      }
-     reverse.checked=!!topReversed&&refs.top.state==='ready';discard();if(profile.wheels)build();else{say('Sheet side profile extracted. Mark both wheel centres and set diameter before generating.');paint();controls();}
-     return {applied:true,wheelEstimate:!!profile.wheels,skips,generated:!!concept,method:a.method};
+     reverse.checked=effectiveTopDirection!==effectiveDirection&&refs.top.state==='ready';discard();if(profile.wheels)build();else{say((actual?.key==='side'?'Original side profile extracted.':'Sheet side profile extracted.')+' Mark both wheel centres and set diameter before generating.');paint();controls();}
+     return {applied:true,wheelEstimate:!!profile.wheels,skips,generated:!!concept,method:a.method,originalRole:actual?.role??null};
    }
  };
  controls();
