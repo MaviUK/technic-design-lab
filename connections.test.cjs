@@ -3,13 +3,14 @@ const assert=require('node:assert/strict'), P=require('./parts.js'), C=require('
 const has=(v,code)=>v.issues.some(i=>i.code===code);
 let n=0;
 function test(name,fn){fn();n++;console.log('PASS',name);}
-test('106 unique IDs, source metadata, 102 nominal, 2 visual-only and 1 explicit research-only part',()=>{
- assert.equal(P.catalog.length,106);
- assert.equal(new Set(P.catalog.map(x=>x.id)).size,106);
- assert.equal(P.catalog.filter(x=>x.geometryStatus==="nominal").length,102);
+test('107 unique IDs, source metadata, 103 nominal, 2 visual-only and 1 explicit research-only part',()=>{
+ assert.equal(P.catalog.length,107);
+ assert.equal(new Set(P.catalog.map(x=>x.id)).size,107);
+ assert.equal(P.catalog.filter(x=>x.geometryStatus==="nominal").length,103);
  assert.equal(P.catalog.filter(x=>x.geometryStatus==='preview').length,2);
  assert.equal(P.catalog.filter(x=>x.geometryStatus==='research').length,1);
  assert.ok(P.catalog.every(x=>x.source.startsWith('https://')));
+ assert.equal(P.byId['50450'].kind,'axle');assert.equal(P.byId['50450'].length,32);assert.equal(P.byId['50450'].geometryStatus,'nominal');
 });
 test('valid two-pin beam coupon',()=>{
  const {validation:v,bom}=C.beamCoupon();assert.equal(v.ok,true);assert.equal(v.mates.length,4);assert.equal(v.components.length,1);assert.equal(v.partCount,4);assert.equal(v.portCount,14);assert.equal(bom.reduce((s,x)=>s+x.quantity,0),4);
