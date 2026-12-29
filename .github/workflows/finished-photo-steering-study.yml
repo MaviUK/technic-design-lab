@@ -1,7 +1,7 @@
-name: Original full-photo neutral steering transplant and complete source clearance research
+name: Original finished body dual outboard kingpin support and segmented steering tie research
 on:
   push:
-    branches: [research/finished-photo-steering]
+    branches: [research/finished-outboard-supported-steering]
 permissions:
   contents: read
   actions: read
