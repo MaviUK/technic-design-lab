@@ -1,0 +1,72 @@
+name: Exact original assigned source residual anatomy
+on:
+  push:
+    branches: [research/source-residual-atlas]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-residual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Residual atlas arithmetic and component tests
+        run: |
+          node scripts/source-residual-atlas.test.cjs
+      - name: Verify exact original roadster, crossover and estate prior source studies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          get() {
+            local id="$1" name="$2" sha="$3" run="$4" head="$5" dir="$6" file="$7"
+            local api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+            mkdir -p "$dir"
+            curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$dir/meta.json"
+            jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" --arg run "$run" --arg head "$head" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$dir/meta.json"
+            curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$dir/original.zip"
+            printf '%s  %s\n' "$sha" "$dir/original.zip" | sha256sum -c -
+            mkdir "$dir/archive"
+            unzip -q "$dir/original.zip" -d "$dir/archive"
+            if [[ "$file" == */* ]]; then
+              mapfile -t found < <(find "$dir/archive" -type f -path "$file")
+            else
+              mapfile -t found < <(find "$dir/archive" -type f -name "$file")
+            fi
+            test "${#found[@]}" -eq 1
+            printf '%s\n' "$(dirname "${found[0]}")" > "$dir/path"
+          }
+          get 18122162053 colour-specific-native-roadster 14a4b5fb632941b44ee535351b6b97bf28725abce31abf7d8ece0d9f256263a2 52462966222 cb03c551d553beb0ecb8b7bbe61654ba17869c71 "$RUNNER_TEMP/road" foreground-job.json
+          get 18125204334 selected-short-crest-original-photo-evidence 6f765714f55ccf8d2500302f2024c2c2bc3b0c1308ded06ea5e5f98044787bf0 52477488860 9a511e16efb12252c963546242b0f6ff845cc243 "$RUNNER_TEMP/crest" selected-result.json
+          get 18127626248 original-native-crossover-slope-evidence 6d2f7bcc00373eba0b5c979ea91dc59dc7e2f03f2c9eaf7657c909ab9da14548 52476115762 7ab31cd687f7bf064ce385f05b280603c8c82e35 "$RUNNER_TEMP/cross" foreground-job.json
+          get 18129675724 pinned-native-stock-contour-study c4ce050e88a83d7d46a720b5c7b2ca4f5676292d0ca80ebcb20ee64826e4ccff 52483017024 037f3aa77c3de15f8900a4318c594416818cb8d3 "$RUNNER_TEMP/stock" result.json
+          get 18122283029 original-estate-window-then-broad-shell f85b8140d36187e9fbae940904057c5047bd85507a12d7b5d3ffd8872beefee9 52464775230 93da7a29288ef104809cfe0c0cbff99c8ef70b4d "$RUNNER_TEMP/estate" original-job.json
+          get 18131388523 original-native-root-bridge d4bbecff340a582d8fab264131e4dfe543d70477e7df64a60a1a46fbec1d4945 52489626531 4676f172c053ddb092bb48fc9981e8e8d90adc7e "$RUNNER_TEMP/approved" '*/crossover/result.json'
+          echo "APPROVED_DIR=$(cat "$RUNNER_TEMP/approved/path")" >> "$GITHUB_ENV"
+          echo "STOCK_DIR=$(cat "$RUNNER_TEMP/stock/path")" >> "$GITHUB_ENV"
+          echo "ESTATE_DIR=$(cat "$RUNNER_TEMP/estate/path")" >> "$GITHUB_ENV"
+          echo "ROAD_DIR=$(cat "$RUNNER_TEMP/road/path")" >> "$GITHUB_ENV"
+          echo "CREST_DIR=$(cat "$RUNNER_TEMP/crest/path")" >> "$GITHUB_ENV"
+          echo "CROSS_DIR=$(cat "$RUNNER_TEMP/cross/path")" >> "$GITHUB_ENV"
+      - name: Source raster union, residual component and per-part attribution across original classes
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/source-residual-atlas-study.cjs "$ROAD_DIR" "$CREST_DIR" "$CROSS_DIR" "$STOCK_DIR" "$ESTATE_DIR" "$APPROVED_DIR" "$RUNNER_TEMP/source-residual-atlas"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-source-residual-atlas
+          path: ${{ runner.temp }}/source-residual-atlas
+          if-no-files-found: warn
