@@ -69,7 +69,7 @@ function proposals(layout,g,tag,{limit=180}={}){
      const serial=tag+'-'+stats.nominalEnvelopeClear+'-'+d+'-'+t+'-'+sign+'-'+offset+'-'+n,first=beam(a,b,d,t,sign,n,offset,serial+'-a');if(!first)continue;
      const second=self?null:beam(ma,mb,d,t,d===2?-sign:sign,n,t===2?n-distance-1-offset:offset,serial+'-b');if(!self&&!second)continue;
      const group=[first,...(second?[second]:[])],added=group.flatMap(x=>x.added),roots=group.flatMap(x=>x.roots),shape=added.map(p=>[p.part,key(p.position),axis(p.axis),axis(p.along)]).sort().join('|');
-     if(seen.has(shape)||!B.audit(added).complete||layout.placements.length+added.length>C.MAX)continue;seen.add(shape);stats.nominalEnvelopeClear++;
+     if(seen.has(shape)||!B.audit(added).complete||layout.placements.length+added.length>C.LEGACY_GENERATION_MAX)continue;seen.add(shape);stats.nominalEnvelopeClear++;
      output.push({added,roots,hosts:group.flatMap(x=>x.hosts),braces:group.map(x=>x.added[0].id),risk:{count:risk.count+mirrorRisk.count,part:risk.part+mirrorRisk.part,mate:risk.mate+mirrorRisk.mate},d,t,n,region:Math.floor(4*(a.center[0]+b.center[0])/2/L)});
    }
   }}
@@ -82,7 +82,7 @@ function proposals(layout,g,tag,{limit=180}={}){
    if(!self&&(new Set([a.id,b.id,ma.id,mb.id]).size!==4||[a.id,b.id].sort().join('|')>[ma.id,mb.id].sort().join('|')))continue;
    const other=self?{count:0,part:0,mate:0}:cross(g,ma.owner,mb.owner);if(!self&&!other.count)continue;
    const id=tag+'-direct-'+stats.nominalEnvelopeClear,make=(u,v,suffix)=>{const pos=u.center.map((x,i)=>(x+v.center[i])/2),p=raw(id+suffix,'2780',pos,axes[d],axes[(d+1)%3]);return {p,r:[u,v].map(q=>({type:'pin-joint',shaft:p.id,host:q.owner,port:q.index}))};},one=make(a,b,'-a'),two=self?null:make(ma,mb,'-b'),z=[one,...(two?[two]:[])],added=z.map(q=>q.p),roots=z.flatMap(q=>q.r),shape=added.map(p=>[p.part,key(p.position),d].join('/')).sort().join('|');
-   if(seen.has(shape)||!B.audit(added).complete||layout.placements.length+added.length>C.MAX)continue;seen.add(shape);stats.nominalEnvelopeClear++;
+   if(seen.has(shape)||!B.audit(added).complete||layout.placements.length+added.length>C.LEGACY_GENERATION_MAX)continue;seen.add(shape);stats.nominalEnvelopeClear++;
    output.push({added,roots,hosts:roots.map(r=>r.host),braces:[],risk:{count:risk.count+other.count,part:risk.part+other.part,mate:risk.mate+other.mate},d,t:d,n:0,region:Math.floor(4*(a.center[0]+b.center[0])/2/L)});
  }
  const bins=new Map();for(const o of output){const k=[o.d,o.t,o.region].join('/');if(!bins.has(k))bins.set(k,[]);bins.get(k).push(o);}

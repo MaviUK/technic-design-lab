@@ -67,7 +67,7 @@ function proposals(layout,tag,{limit=420}={}){
   }
  }
  const by=new Map();for(const q of found){const old=by.get(q.signature);if(!old||q.cost<old.cost)by.set(q.signature,q);}const selected=[],seen=new Set();
- for(const a of by.values()){if(seen.has(a.signature))continue;const b=by.get(a.reflected);if(!b)continue;seen.add(a.signature);seen.add(b.signature);const q=a.signature===b.signature?[a]:[a,b],added=q.flatMap(o=>o.added),roots=q.flatMap(o=>o.roots),seatIds=q.flatMap(o=>o.seats.map(t=>t.id));if(new Set(seatIds).size!==seatIds.length||new Set(added.map(t=>t.id)).size!==added.length||layout.placements.length+added.length>C.MAX)continue;
+ for(const a of by.values()){if(seen.has(a.signature))continue;const b=by.get(a.reflected);if(!b)continue;seen.add(a.signature);seen.add(b.signature);const q=a.signature===b.signature?[a]:[a,b],added=q.flatMap(o=>o.added),roots=q.flatMap(o=>o.roots),seatIds=q.flatMap(o=>o.seats.map(t=>t.id));if(new Set(seatIds).size!==seatIds.length||new Set(added.map(t=>t.id)).size!==added.length||layout.placements.length+added.length>C.LEGACY_GENERATION_MAX)continue;
   if(q.length>1&&a.added.flatMap(p=>C.place(p).cells).some(c=>b.added.flatMap(p=>C.place(p).cells).some(t=>C.cellOverlap(c,t))))continue;
   selected.push({part:a.part,added,roots,skins:q.map(o=>o.plate.id),seats:q.flatMap(o=>o.seats),span:q.length*a.span,cost:q.reduce((n,o)=>n+o.cost,0),supportLevels:q.map(o=>[...new Set(o.seats.map(t=>t.steps))].sort()),normal:a.normal,...flags});
  }

@@ -70,7 +70,7 @@ async function run(job={},mesh,progress=()=>{}){
   const counts=new Map(),full=ranked.filter(q=>{const n=counts.get(q.o.part)??0;counts.set(q.o.part,n+1);return n<48;});
   for(const {o} of full){
    const rows=prior.placements.concat(o.added),v=C.validateAssembly(rows),mates=new Set(v.mates.map(m=>JSON.stringify(m)));
-   if(!v.ok||v.components.length!==1||!old.mates.every(m=>mates.has(JSON.stringify(m)))||rows.length>C.MAX||!B.audit(rows).complete||!B.verifyRoundTrip(rows).unchanged){reject('nominal/native assembly');continue;}
+   if(!v.ok||v.components.length!==1||!old.mates.every(m=>mates.has(JSON.stringify(m)))||rows.length>C.LEGACY_GENERATION_MAX||!B.audit(rows).complete||!B.verifyRoundTrip(rows).unchanged){reject('nominal/native assembly');continue;}
    if(!o.added.every(p=>{const expected=o.roots.filter(r=>r.id===p.id),m=v.mates.filter(q=>q.host===p.id||q.shaft===p.id);return expected.length===(p.part==='3710'?4:1)&&m.length===expected.length&&expected.every(r=>m.some(q=>q.host===p.id&&q.type==='stud-clutch'&&q.shaft===r.host&&q.stud===r.stud));})){reject('exact stock seat roots');continue;}
    const c=merge(prior,o,pass,v),s=exact.compare(prior,c),combined=exact.compare(start,c);
    if(!gated(s)||gain(s)<=0||!gated(combined)){reject('full raw/outline source');continue;}

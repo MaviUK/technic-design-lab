@@ -51,7 +51,7 @@ function proposals(layout,tag,{limit=360,barLimit=160,pairLimit=300}={}){
    if(caps.some((q,i)=>caps.slice(i+1).some(p=>q.cells.some(c=>p.cells.some(e=>C.cellOverlap(c,e))))))continue;
    const seatKeys=caps.flatMap(c=>c.seats.map(x=>x.join('/')));if(new Set(seatKeys).size!==seatKeys.length)continue;
    const added=[...barParts(a),...barParts(b),...caps.flatMap(c=>[...c.pins,c.plate])],roots=a.roots.concat(b.roots,...caps.map(c=>c.roots)),skins=caps.map(q=>q.plate.id),carrierIds=[a,b].filter(q=>!q.existing).map(q=>q.bar.id);diagnostics.nominalFree++;
-   if(layout.placements.length+added.length>C.MAX||!B.audit(added).complete)continue;
+   if(layout.placements.length+added.length>C.LEGACY_GENERATION_MAX||!B.audit(added).complete)continue;
    groups.push({part,added,roots,skins,carrierIds,span:2*n*w+(caps.length===3?n:0),support:{x:[a.x,b.x],y:a.y,mountWidths:[a.r,b.r],originalHosts:a.hostIds.concat(b.hostIds),centreFilled:caps.length===3},physicalFitCertified:false});diagnostics.supportedGroups++;
   }}
  }
@@ -67,7 +67,7 @@ function proposals(layout,tag,{limit=360,barLimit=160,pairLimit=300}={}){
      for(const [i,row] of [a,b].entries()){const t=row.ports.get(zz),seat=pp.ports.find(q=>same(q.center,[row.x,row.y+1,zz]));if(!seat)throw Error('Longitudinal beam seat missing.');const pin=raw(id+'-pin-'+i,'2780',[row.x,row.y+.5,zz],Y,X);pins.push(pin);roots.push({type:'pin-joint',shaft:pin.id,host:row.bar.id,port:t.index},{type:'pin-joint',shaft:pin.id,host:id,port:seat.index});}
     }if(!rails.length)continue;usedZ.add(z);candidates.push({z,rails,pins,roots});
    }
-   const addOptions=sets=>{const rails=sets.flatMap(q=>q.rails),pins=sets.flatMap(q=>q.pins),extra=barParts(a).concat(barParts(b),pins,rails),rootMates=a.roots.concat(b.roots,...sets.map(q=>q.roots));if(!sets.length||extra.length+layout.placements.length>C.MAX||!B.audit(extra).complete)return;const k=['long',a.bar.id,b.bar.id,n,x0,...sets.map(q=>q.z).sort((x,y)=>x-y)].join('/');if(seen.has(k))return;seen.add(k);groups.push({part:'longitudinal-'+lengths[n],added:extra,roots:rootMates,skins:rails.map(p=>p.id),carrierIds:[a,b].filter(q=>!q.existing).map(q=>q.bar.id),span:n*rails.length,support:{x:[a.x,b.x],y:a.y,mountWidths:[a.r,b.r],originalHosts:a.hostIds.concat(b.hostIds),centreFilled:sets.some(q=>q.z===0),longitudinalZ:sets.map(q=>q.z)},physicalFitCertified:false});diagnostics.longitudinalGroups++;};
+   const addOptions=sets=>{const rails=sets.flatMap(q=>q.rails),pins=sets.flatMap(q=>q.pins),extra=barParts(a).concat(barParts(b),pins,rails),rootMates=a.roots.concat(b.roots,...sets.map(q=>q.roots));if(!sets.length||extra.length+layout.placements.length>C.LEGACY_GENERATION_MAX||!B.audit(extra).complete)return;const k=['long',a.bar.id,b.bar.id,n,x0,...sets.map(q=>q.z).sort((x,y)=>x-y)].join('/');if(seen.has(k))return;seen.add(k);groups.push({part:'longitudinal-'+lengths[n],added:extra,roots:rootMates,skins:rails.map(p=>p.id),carrierIds:[a,b].filter(q=>!q.existing).map(q=>q.bar.id),span:n*rails.length,support:{x:[a.x,b.x],y:a.y,mountWidths:[a.r,b.r],originalHosts:a.hostIds.concat(b.hostIds),centreFilled:sets.some(q=>q.z===0),longitudinalZ:sets.map(q=>q.z)},physicalFitCertified:false});diagnostics.longitudinalGroups++;};
    candidates.sort((a,b)=>a.z-b.z);for(const q of candidates)addOptions([q]);if(candidates.length>1)addOptions(candidates.slice(0,4));
   }
  }
