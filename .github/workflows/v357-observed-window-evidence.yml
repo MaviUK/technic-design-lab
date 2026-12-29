@@ -1,0 +1,21 @@
+name: Exact observed window color evidence and part-owner projection
+on:
+  push:
+    branches: [research/v357-observed-window-evidence]
+jobs:
+  independently-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node car-observed-window-mask.test.cjs
+      - run: node car-calibrated-holdout-projection.test.cjs
+      - run: node scripts/mesh-observed-window-evidence.cjs evidence/observed-window-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: observed-window-evidence
+          path: evidence/
