@@ -3,6 +3,8 @@
    No real photographs, copied sets, calibrated depth or physical acceptance. */
 'use strict';
 const A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),Core=require('../car-photo-model'),Scale=require('../car-scale-model'),Target=require('../car-vehicle-target'),Mount=require('../car-wheel-mount'),Accuracy=require('../car-accuracy'),Skin=require('../car-exterior-skin'),N=require('../car-nine-view-evaluation'),C=require('../connections'),B=require('../cad-bridge');
+const E=require('../car-exact-source-evaluator'),Assets=require('../car-browser-native-assets');
+(async()=>{
 const Fixture=require('./original-four-view-fixtures'),name=process.argv[2],dir=process.argv[3];A(dir);fs.mkdirSync(dir,{recursive:true});
 const {p,sidePixels,topPixels,endPixels}=Fixture.create(name),profile=(pixels,view)=>Core.foregroundRuns.attach(Core.analyse(pixels,{view,includeMask:true}));
 const side=profile(sidePixels,'side'),top=profile(topPixels,'top'),endProfiles=Object.fromEntries(Object.entries(endPixels).map(([role,pixels])=>[role,profile(pixels,'front')]));
@@ -19,6 +21,15 @@ const Features=require('../car-feature-reference'),Fascia=require('../car-fascia
 const result=Accuracy.assembleBodyFirst(base,Skin,cues,Fascia,{photoEvaluator:active,regionalRepair:true,continuityRepair:true,endProfiles:{...endProfiles,primary:'front'},archArcRepair:true});
 console.log('COLOURED_FEATURE_BASELINE '+JSON.stringify({profile:name,cues:cues.features.map(f=>({role:f.role,view:f.view,pair:f.pair,box:f.box})),accepted:result.fascia?.roles?.map(q=>({role:q.role,status:q.status,matched:q.after.matchedSamples,coverage:q.after.coveragePercent})),appearanceIds:Object.keys(result.fascia?.appearance??{}).length,physicalFitCertified:false}));
 A(C.validateAssembly(result.placements).ok);A.deepEqual(result.placements.slice(0,base.placements.length),base.placements);A.deepEqual(result.mount,base.mount);const audit=B.audit(result.placements),roundtrip=audit.complete?B.verifyRoundTrip(result.placements):null;console.log('COLOURED_FEATURE_NATIVE '+JSON.stringify({profile:name,parts:result.placements.length,complete:audit.complete,issues:audit.issues,roundtrip}));A(audit.complete&&roundtrip.unchanged);
-const sourceScores=active.score(result),study=result.sourceViewStudy,guard=N.compareSourceScores(study.initial,study.final);A(guard.eligible&&guard.guardedViews===4&&guard.foreground?.eligible&&guard.foreground.guardedViews===4);A.deepEqual(study.final,sourceScores);
-fs.writeFileSync(path.join(dir,'model.json'),JSON.stringify({schema:'original-synthetic-vehicle-four-view-baseline-v1',profile:name,profiles:{side,top,endProfiles},plan,target,prepared,base,result,sourceScores,diagnostic,cues,physicalFitCertified:false}));
-console.log('ACTUAL_FOUR_BASELINE '+JSON.stringify({profile:name,parts:result.placements.length,mount:result.mount.status,nominalFromChassis:active.compare(base,result),guard,physicalFitCertified:false}));
+const sourceScores=active.score(result),study=result.sourceViewStudy,guard=N.compareSourceScores(study.initial,study.final);A(guard.eligible&&guard.guardedViews===4);A.deepEqual(study.final,sourceScores);
+// The baseline generator intentionally uses the fast nominal envelope scorer.
+// Do not pretend that a nominal score contains exact native occupied-pixel
+// evidence; establish that proof against pinned source meshes independently.
+const meshes=await Assets.load(async n=>new Response(fs.readFileSync(path.resolve(__dirname,'../cad-native-bundles',n.split('/').at(-1))))),exact=E.create(prepared,meshes,base.mount.groundPlaneStuds??0),exactSourceScores=exact.score(result),exactBaselineGuard=exact.compare(result,result),exactBaselineFromChassis=exact.compare(base,result);
+A(exactBaselineGuard.eligible&&exactBaselineGuard.guardedViews===4&&exactBaselineGuard.foreground?.eligible&&exactBaselineGuard.foreground.guardedViews===4&&exactBaselineGuard.foreground.views.every(v=>v.nonRegression===true));
+A.equal(exactSourceScores.foreground.views.length,4);for(const v of exactSourceScores.foreground.views){const i=prepared.frames.findIndex(f=>f.pose.id===v.id);A.equal(v.referencePixels,prepared.foregroundRegistered[i].mask.reduce((a,b)=>a+b,0));A(v.overlapPixels>0);}
+const {foreground,...missing}=exactSourceScores;A(!N.compareSourceScores(exactSourceScores,missing).eligible);const tampered=structuredClone(exactSourceScores);tampered.foreground.views[0].overlapPixels--;A(!N.compareSourceScores(exactSourceScores,tampered).eligible);
+console.log('COLOURED_EXACT_BASELINE '+JSON.stringify({profile:name,guard:exactBaselineGuard,fromChassisDiagnostic:exactBaselineFromChassis,physicalFitCertified:false}));
+fs.writeFileSync(path.join(dir,'model.json'),JSON.stringify({schema:'original-synthetic-vehicle-four-view-baseline-v1',profile:name,profiles:{side,top,endProfiles},plan,target,prepared,base,result,sourceScores,exactSourceScores,exactBaselineGuard,diagnostic,cues,physicalFitCertified:false}));
+console.log('ACTUAL_FOUR_BASELINE '+JSON.stringify({profile:name,parts:result.placements.length,mount:result.mount.status,nominalFromChassis:active.compare(base,result),guard,exactBaselineGuard,physicalFitCertified:false}));
+})().catch(e=>{console.error(e);process.exitCode=1});
