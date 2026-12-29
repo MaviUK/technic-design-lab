@@ -1,0 +1,13 @@
+'use strict';
+const A=require('node:assert/strict'),C=require('./car-calibrated-holdout-projection');
+const camera={projection:'orthographic',forward:[0,0,1],right:[1,0,0],vertical:[0,1,0],centre:[0,0,0],scale:10,distance:null},square={vertices:[[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0]],triangles:[0,1,2,0,2,3]},identity=v=>v;
+const q=C.create(camera,100,100);q.draw(square,identity,1);const r=q.result();A.equal(r.mask.reduce((n,v)=>n+v,0),400);A(!r.clipped);A.equal(C.compare(r,r).iouPercent,100);
+const shifted=C.create(camera,100,100);shifted.draw(square,v=>[v[0]+1,v[1],v[2]]);const diff=C.compare(r,shifted.result());A.equal(diff.hit,200);A.equal(diff.extra,200);A.equal(diff.missed,200);
+const far=C.create({...camera,projection:'pinhole',distance:9},100,100);far.draw(square,identity);A.deepEqual(r.mask,far.result().mask);
+const near=C.create({...camera,projection:'pinhole',distance:9},100,100);near.draw(square,v=>[v[0],v[1],v[2]+4.5]);A.equal(near.result().mask.reduce((n,v)=>n+v,0),1600);
+const clip=C.create(camera,100,100);clip.draw(square,v=>[v[0]+5,v[1],v[2]]);A(clip.result().clipped);A.throws(()=>near.draw(square,v=>[v[0],v[1],10]));
+A.throws(()=>C.create({...camera,right:[1,0,1]},100,100));
+const owner=C.create(camera,100,100);owner.draw(square,identity,1);owner.draw(square,identity,2);A.equal(owner.result().ambiguous.reduce((n,v)=>n+v,0),400);owner.draw(square,v=>[v[0],v[1],v[2]+1],3);A.equal(owner.result().ambiguous.reduce((n,v)=>n+v,0),0);A.equal(owner.result().roles.filter(v=>v===3).length,400);
+console.log('PASS calibrated fixed camera, perspective foreshortening, clipping, no fit, and depth role ambiguity.');
+const partIds=C.create(camera,100,100,{ownerIds:true});partIds.draw(square,identity,600);const seed=partIds.result();A(seed.roles instanceof Uint16Array&&seed.depth instanceof Float64Array);A.equal(seed.roles.filter(v=>v===600).length,400);
+const next=C.create(camera,100,100,{ownerIds:true,seed});next.draw(square,v=>[v[0],v[1],v[2]+1],741);A.equal(next.result().roles.filter(v=>v===741).length,400);A.equal(seed.roles.filter(v=>v===600).length,400);A.throws(()=>C.create(camera,100,100,{seed}));A.throws(()=>q.draw(square,identity,600));console.log('PASS exact owner identity beyond 254 parts and append snapshot isolation.');
