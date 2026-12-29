@@ -1,0 +1,49 @@
+name: Verify five native slope origins, seat cavities and reproducible asset chunk
+on:
+  push:
+    branches: [research/native-stock-slope-mapping]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stock-mapping:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Fetch exact corrected official source audit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          id=18136108113
+          sha=99323d81894dd0904d546cf5a8f98ae76c010e847f03ca79a5f98d5b91419ac7
+          mkdir -p "$RUNNER_TEMP/slope-source"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/slope-source/meta.json"
+          jq -e --arg id "$id" --arg sha "sha256:$sha" '.id == ($id|tonumber) and .name == "pinned-stock-slope-source-audit" and .digest == $sha and .expired == false and .workflow_run.id == 52501072891 and .workflow_run.head_sha == "021a38f84472af611ada2621ba1729a035090ede"' "$RUNNER_TEMP/slope-source/meta.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/slope-source/original.zip"
+          printf '%s  %s\n' "$sha" "$RUNNER_TEMP/slope-source/original.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/slope-source/original.zip" -d "$RUNNER_TEMP/slope-source/archive"
+          mapfile -t found < <(find "$RUNNER_TEMP/slope-source/archive" -type f -name result.json)
+          test "${#found[@]}" -eq 1
+          echo "SLOPE_DIR=$(dirname "${found[0]}")" >> "$GITHUB_ENV"
+      - name: Exact source transform, primitive, sampled underside cavity and orientation coupons
+        run: node scripts/prepare-stock-slope-assets.cjs "$SLOPE_DIR" "$RUNNER_TEMP/slope-mapping"
+      - name: Verify full extended static source asset runtime
+        run: |
+          node scripts/build.cjs
+          cmp cad-native-bundles/manifest.json dist/cad-native-bundles/manifest.json
+          cmp cad-native-bundles/source-17.json.gz dist/cad-native-bundles/source-17.json.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-verified-stock-slope-mapping
+          path: ${{ runner.temp }}/slope-mapping
+          if-no-files-found: warn
