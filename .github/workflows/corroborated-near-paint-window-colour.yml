@@ -1,0 +1,42 @@
+name: Three independently corroborated near-paint window colour regions and original crossover native build
+on:
+  push:
+    branches: [research/corroborated-near-paint-window-colour]
+permissions:
+  contents: read
+jobs:
+  colour:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Original four-view mask accuracy, exact regression, missing regions, paint variants and integrity
+        run: |
+          git show HEAD^:car-observed-window-intake.js > .original-window-intake.cjs
+          node scripts/original-corroborated-paint-contrast.test.cjs .original-window-intake.cjs
+          rm .original-window-intake.cjs
+          node car-observed-window-intake.test.cjs
+  crossover-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Actual four local uploads, independently checked native insertion and fallback
+        run: node car-crossover-corroborated-window-interface.test.cjs "$RUNNER_TEMP/crossover-window"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: crossover-corroborated-window-native
+          path: ${{ runner.temp }}/crossover-window
+          if-no-files-found: warn

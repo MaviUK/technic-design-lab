@@ -12,7 +12,7 @@ function derive({pixels,profile,paint,side,windows,reverseSideSpan=false,frontDi
  // Require at least one independently observed end corroboration. Two
  // views with the same paint-shading ambiguity do not establish glazing.
  if(!candidates.some(x=>x.view==='front'||x.view==='rear'))return reject('missing-end-colour-corroboration');
- const paintChroma=chroma(paint),seed=chroma(s.rgb),colours=candidates.filter(x=>dist(x.rgb,paint)>=24&&dist(chroma(x.rgb),paintChroma)>=.055&&dist(chroma(x.rgb),seed)<=.045).map(x=>x.rgb);
+ const paintChroma=chroma(paint),seed=chroma(s.rgb),contrastTrio=candidates.length===3&&candidates.every(x=>x.contrast?.method==='sharp-occupied-boundary-requires-three-independent-views'&&dist(chroma(x.rgb),seed)<=.045),colours=candidates.filter(x=>dist(x.rgb,paint)>=24&&(contrastTrio||dist(chroma(x.rgb),paintChroma)>=.055)&&dist(chroma(x.rgb),seed)<=.045).map(x=>x.rgb);
  if(colours.length<2||!candidates.some(x=>x.view!=='side'&&colours.some(c=>c===x.rgb)))return reject('inconsistent-cross-view-colour');
  let exact;try{exact=Core.foregroundRuns.decode(profile).data;}catch{return reject('missing-exact-overhead-foreground');}
  let lo=1,hi=0;
@@ -47,7 +47,7 @@ function derive({pixels,profile,paint,side,windows,reverseSideSpan=false,frontDi
  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){
   const i=y*bw+x,u=(x+.5)/bw,v=(y+.5)/bh;if(!exact[i]||v<.07||v>.93)continue;const supported=u>=bounds.left&&u<=bounds.right?colours:extensionColours(u,v);if(!supported.length)continue;
   const j=4*((b.top+y)*w+b.left+x),rgb=[data[j],data[j+1],data[j+2]],c=chroma(rgb);
-  if(data[j+3]<32||dist(c,paintChroma)<.055||!supported.some(a=>dist(a,rgb)<=19&&dist(chroma(a),c)<=.04))continue;eligible[i]=1;
+  if(data[j+3]<32||(!contrastTrio&&dist(c,paintChroma)<.055)||(contrastTrio&&rgb.reduce((a,b)=>a+b,0)>.60*paint.reduce((a,b)=>a+b,0))||!supported.some(a=>dist(a,rgb)<=19&&dist(chroma(a),c)<=.04))continue;eligible[i]=1;
  }
  // Reject isolated lookalike details; recover complete connected colour
  // regions rather than selecting native parts by an approximate role box.
@@ -57,7 +57,7 @@ function derive({pixels,profile,paint,side,windows,reverseSideSpan=false,frontDi
   if(tail<Math.max(24,bw*bh*.0015))continue;count+=tail;components++;for(let k=0;k<tail;k++){const j=queue[k];mask[(b.top+Math.floor(j/bw))*w+b.left+j%bw]=1;}
  }
  if(!count)return reject('no-coherent-overhead-colour');
- return {accepted:true,view:'top',role:'overhead-window-colour',width:w,height:h,mask,count,components,sideSpan:[lo,hi],bounds,semanticRecognitionCertified:false,physicalFitCertified:false};
+ return {accepted:true,view:'top',role:'overhead-window-colour',width:w,height:h,mask,count,components,sideSpan:[lo,hi],bounds,...(contrastTrio?{contrast:{method:'corroborated-three-view-contrast'}}:{}),semanticRecognitionCertified:false,physicalFitCertified:false};
 }
 return Object.freeze({derive});
 });
