@@ -76,12 +76,10 @@ jobs:
           unzip -q "$RUNNER_TEMP/stock-source/library.zip" -d "$RUNNER_TEMP/native-library"
           echo "LEOCAD_LIB=$RUNNER_TEMP/native-library/ldraw" >> "$GITHUB_ENV"
       - name: Prepare CAD runner
-        if: steps.axle.outputs.selected == 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
       - name: Prepare official LeoCAD v26.09 and exact LDraw archive
-        if: steps.axle.outputs.selected == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
