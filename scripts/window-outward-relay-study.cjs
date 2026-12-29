@@ -52,7 +52,9 @@ function relayOptions(start,seed,tag,solid){
  const rootsByCarrier=bases.map(b=>seed.roots.filter(r=>r.type==='stud-clutch'&&r.host===b.id).map(r=>seed.roots.find(q=>q.type==='stud-pin-joint'&&q.shaft===r.shaft)?.host??r.shaft));
  if(rootsByCarrier.some(r=>new Set(r).size<2))return [];
  const result=[],fits=p=>C.place(p).cells.every(c=>Body.reserveFits(start,c.box)&&!Skin._solidHit(c,solid));
- for(const [k,pattern] of patterns(ps[0],bases.length===1).slice(0,4).entries())for(const tiers of [1,2,3]){
+ const sequences=[['32000','3023'],['32000','3023','3023'],['32000','32000'],['32000','32000','3023'],['32000','3023','32000'],['32000','32000','3023','3023'],['32000','3023','32000','3023'],['32000','32000','32000']];
+ for(const [k,pattern] of patterns(ps[0],bases.length===1).slice(0,4).entries())for(const [seqId,sequence] of sequences.entries()){
+  const tiers=sequence.length,height=sequence.reduce((n,p)=>n+(p==='32000'?1.2:.4),0);
   const added=seed.added.slice(),roots=seed.roots.slice(),skins=[],relays=[],ok={value:true};
   for(const [j,base] of bases.entries()){
    const p=ps[j],n=p.studs[0].normal,anchorPairs=j===0?pattern.pairs:pattern.pairs.map(a=>a.map(mirror)),allStuds=new Set(p.studs.map(s=>key(s.center))),chains=[];
@@ -62,20 +64,21 @@ function relayOptions(start,seed,tag,solid){
     // Use a deterministic positive along axis. Keep the original pair
     // of world stud centres; the other cardinal axis preserves outward normal.
     if(d.some(x=>x<0)){origin=a[1];d=neg(d);}
-    const axis=cross(d,n),chain=[];let prev=base;
+    const axis=cross(d,n),chain=[];let prev=base,offset=0;
     for(let t=0;t<tiers;t++){
-      const brick=raw(tag+'-'+k+'-'+tiers+'-'+j+'-brick-'+q+'-'+t,'32000',add(origin,n,t*1.2+.7),axis,d),points=a.map(c=>add(c,n,t*1.2)),mates=exactRoots(prev,brick,points);
-      if(mates.length!==2||!fits(brick)){ok.value=false;break;}added.push(brick);roots.push(...mates);chain.push(brick.id);prev=brick;
+      const kind=sequence[t],stockHeight=kind==='32000'?1.2:.4,id=tag+'-'+k+'-'+seqId+'-'+j+'-layer-'+q+'-'+t,template=C.place(raw(id,kind,[0,0,0],axis,d)),sockets=template.sockets.slice().sort((a,b)=>dot(a.center,d)-dot(b.center,d)),points=a.map(c=>add(c,n,offset)),seatOrigin=add(add(origin,n,offset),sockets[0].center,-1),brick=raw(id,kind,seatOrigin,axis,d),mates=exactRoots(prev,brick,points);
+      const mounted=C.place(brick),tops=points.map(c=>add(c,n,stockHeight));
+      if(sockets.length!==2||mates.length!==2||!tops.every(p=>mounted.studs.some(s=>eq(s.center,p)&&eq(s.normal,n)))||!fits(brick)){ok.value=false;break;}added.push(brick);roots.push(...mates);chain.push(brick.id);prev=brick;offset+=stockHeight;
     }
-    if(!ok.value)break;chains.push({ids:chain,ultimate:prev,points:a.map(c=>add(c,n,tiers*1.2))});
+    if(!ok.value)break;chains.push({ids:chain,ultimate:prev,points:a.map(c=>add(c,n,height))});
    }
    if(!ok.value)break;
-   const cap=raw(tag+'-'+k+'-'+tiers+'-'+j+'-glass',base.part,add(base.position,n,tiers*1.2+.4),base.axis,base.along);
+   const cap=raw(tag+'-'+k+'-'+seqId+'-'+j+'-glass',base.part,add(base.position,n,height+.4),base.axis,base.along);
    if(!fits(cap)||chains.some(c=>exactRoots(c.ultimate,cap,c.points).length!==2)){ok.value=false;break;}
    added.push(cap);skins.push(cap.id);for(const c of chains)roots.push(...exactRoots(c.ultimate,cap,c.points));
-   relays.push({carrier:base.id,cap:cap.id,chains:chains.map(c=>c.ids),tiers,originalHosts:[...new Set(rootsByCarrier[j])].sort(),nominalOutwardStuds:tiers*1.2+.4});
+   relays.push({carrier:base.id,cap:cap.id,chains:chains.map(c=>c.ids),tiers,sequence,originalHosts:[...new Set(rootsByCarrier[j])].sort(),nominalOutwardStuds:height+.4});
   }
-  if(ok.value&&added.length+start.placements.length<=C.MAX&&B.audit(added).complete)result.push({...seed,added,roots,skins,relays,tiers,part:seed.part+'+32000',relay:true});
+  if(ok.value&&added.length+start.placements.length<=C.MAX&&B.audit(added).complete)result.push({...seed,added,roots,skins,relays,tiers,sequence,height,part:seed.part+'+brick-plate-stack',relay:true});
  }
  return result;
 }
@@ -87,7 +90,7 @@ function verifyRelay(start,o,c){
  for(const q of o.relays){
   A(q.originalHosts.length>=2&&q.chains.length===2&&q.chains.every(a=>a.length===q.tiers));const cap=by.get(q.cap),carrier=by.get(q.carrier);A(cap.part===carrier.part&&same(cap.axis,carrier.axis)&&same(cap.along,carrier.along));
   const oldIds=new Set(start.placements.map(p=>p.id)),anchors=actual.filter(m=>m.host===carrier.id&&m.type==='stud-clutch').map(m=>actual.find(t=>t.type==='stud-pin-joint'&&t.shaft===m.shaft)?.host??m.shaft);A(anchors.every(id=>oldIds.has(id))&&same([...new Set(anchors)].sort(),q.originalHosts));
-  for(const chain of q.chains){let prev=q.carrier;for(const id of chain){A.equal(by.get(id).part,'32000');A.equal(actual.filter(m=>m.type==='stud-clutch'&&m.shaft===prev&&m.host===id).length,2);prev=id;}A.equal(actual.filter(m=>m.type==='stud-clutch'&&m.shaft===prev&&m.host===q.cap).length,2);}
+  for(const chain of q.chains){let prev=q.carrier;for(const [k,id] of chain.entries()){A.equal(by.get(id).part,q.sequence[k]);A.equal(actual.filter(m=>m.type==='stud-clutch'&&m.shaft===prev&&m.host===id).length,2);prev=id;}A.equal(actual.filter(m=>m.type==='stud-clutch'&&m.shaft===prev&&m.host===q.cap).length,2);}
   A.equal(c.cabinGlazing.appearance[q.cap],'glass');A(!['glass','side-window','windscreen','rear-window'].includes(c.cabinGlazing.appearance[q.carrier]));
  }
  if(o.relays.length===2){const x=o.relays[0],y=o.relays[1],roleCells=q=>[q.carrier,q.cap,...q.chains.flat()].flatMap(id=>C.place(by.get(id)).cells.map(c=>key(c.box.min)+'|'+key(c.box.max))).sort(),mirCells=q=>[q.carrier,q.cap,...q.chains.flat()].flatMap(id=>C.place(by.get(id)).cells.map(c=>key([c.box.min[0],c.box.min[1],-c.box.max[2]])+'|'+key([c.box.max[0],c.box.max[1],-c.box.min[2]]))).sort();A(same(roleCells(x),mirCells(y)));}
@@ -101,17 +104,17 @@ function verifyRelay(start,o,c){
  const exact=Exact.create(prep,mesh,start.mount.groundPlaneStuds),depth=D.ranker(prep,mesh,start.mount.groundPlaneStuds),nominal=N.sourceEvaluator(prep),guard=FV.create(start,prep,mesh,{protectEstimated:true}),clash=Clash.create(mesh),rows=[];
  for(const [i,q] of seeds.slice(0,40).entries())opts.push(...relayOptions(start,q.o,'window-relay-'+i,solid));
  diagnostic.relayProposals=opts.length;
- for(const o of opts){diagnostic.byTier[o.tiers]=(diagnostic.byTier[o.tiers]??0)+1;const s=rank(o);if(!s.eligible){no('strict all-view visible colour/depth');diagnostic.closest.push({part:o.part,tiers:o.tiers,match:s.match,rows:s.rows});continue;}const e=exact.rankAdditions(start,o.added);if(!e.eligible||!e.foreground?.eligible){no('actual foreground');continue;}rows.push({o,s,e});}
+ for(const o of opts){diagnostic.byTier[o.height.toFixed(1)]=(diagnostic.byTier[o.height.toFixed(1)]??0)+1;const s=rank(o);if(!s.eligible){no('strict all-view visible colour/depth');diagnostic.closest.push({part:o.part,tiers:o.tiers,height:o.height,sequence:o.sequence,match:s.match,rows:s.rows});continue;}const e=exact.rankAdditions(start,o.added);if(!e.eligible||!e.foreground?.eligible){no('actual foreground');continue;}rows.push({o,s,e});}
  diagnostic.sourceRanked=rows.length;diagnostic.closest.sort((a,b)=>b.rows.reduce((n,x)=>n+x.near,0)-a.rows.reduce((n,x)=>n+x.near,0)||a.rows.reduce((n,x)=>n+x.spill,0)-b.rows.reduce((n,x)=>n+x.spill,0));diagnostic.closest=diagnostic.closest.slice(0,5);
- console.log('WINDOW_RELAY_SOURCE_DIAGNOSTIC '+JSON.stringify(diagnostic));rows.sort((a,b)=>b.s.match-a.s.match||b.e.gain-a.e.gain||a.o.added.length-b.o.added.length);
+ console.log('WINDOW_FINE_RELAY_SOURCE_DIAGNOSTIC '+JSON.stringify(diagnostic));rows.sort((a,b)=>b.s.match-a.s.match||b.e.gain-a.e.gain||a.o.added.length-b.o.added.length);
  let chosen=null;
  for(const {o,s} of rows.slice(0,36)){
   const c=Insert.merge(start,o);if(!c||!B.audit(c.placements).complete||!B.verifyRoundTrip(c.placements).unchanged||!Accuracy.protectExterior(start,c,Skin)||!Shape.preservesRegions(Shape.regionalReview(start).regions,Shape.regionalReview(c).regions)||!guard.compare(c).eligible||!nominal.compare(start,c).eligible||!depth.compare(start,c).eligible||!exact.compare(start,c).eligible||!clash.screen(start.placements,c.placements).eligible){no('full source/nominal/roles');continue;}
   try{verifyRelay(start,o,c);}catch(e){no('exact relay attachment replay');continue;}
-  const access=await Access.review({id:'window-brick-relay',placements:c.placements},console.log);if(access.report.stats.residualParts!==0||!access.chaptersLdr){no('provisional access');continue;}
+  const access=await Access.review({id:'window-brick-plate-fine-relay',placements:c.placements},console.log);if(access.report.stats.residualParts!==0||!access.chaptersLdr){no('provisional access');continue;}
   const proof=Insert.selectedProof(start,c,prep,obs,mesh,o.primary);chosen={candidate:c,access,proof,relay:o.relays,physicalFitCertified:false,independentCADAccepted:false};break;
  }
  const final=chosen?.candidate??start,holdout=independent('hatchback',start,final,mesh),eligible=!!chosen&&holdout.nonRegression,report={starting:start.placements.length,ending:final.placements.length,selected:!!chosen,eligible,diagnostic,holdout,physicalFitCertified:false,independentCADAccepted:false,heldOutUsedForSelection:false,transparentGlassVerified:false,releaseEligible:false};
  fs.writeFileSync(P.join(out,'window-relay-report.json'),JSON.stringify(report));if(chosen)fs.writeFileSync(P.join(out,'window-relay-candidate.json'),JSON.stringify({...chosen,report}));
- console.log('WINDOW_RELAY_RESULT '+JSON.stringify({starting:report.starting,ending:report.ending,selected:report.selected,eligible,diagnostic:{...diagnostic,closest:diagnostic.closest.slice(0,2)},holdout:holdout.rows.map(x=>({...x,roleDeltas:x.roleDeltas.filter(q=>!same(q.before,q.after))})),physicalFitCertified:false}));
+ console.log('WINDOW_FINE_RELAY_RESULT '+JSON.stringify({starting:report.starting,ending:report.ending,selected:report.selected,eligible,diagnostic:{...diagnostic,closest:diagnostic.closest.slice(0,2)},holdout:holdout.rows.map(x=>({...x,roleDeltas:x.roleDeltas.filter(q=>!same(q.before,q.after))})),physicalFitCertified:false}));
 })().catch(e=>{console.error(e);process.exitCode=1;});

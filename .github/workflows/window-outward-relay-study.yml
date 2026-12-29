@@ -1,7 +1,7 @@
-name: Original hatchback outward stock-brick window relay
+name: Original hatchback exact stock brick-and-plate fine-depth window relay
 on:
   push:
-    branches: [research/window-outward-relay]
+    branches: [research/window-fine-depth-relay]
 permissions:
   contents: read
 jobs:
