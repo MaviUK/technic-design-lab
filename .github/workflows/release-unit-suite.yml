@@ -1,7 +1,7 @@
 name: Complete release unit suite
 on:
   push:
-    branches: [release/v3.24-three-bore-native-portfolio]
+    branches: [release/v3.24-three-bore-native-portfolio, release/v3.25-checked-photo-steering]
   pull_request:
     branches: [main]
   workflow_dispatch:

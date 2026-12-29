@@ -1,7 +1,20 @@
-name: Actual full photo construction, preserved latest body and separate steering/inspection (research)
+name: Actual full photo construction, retained steering alternative and inspection guide
 on:
   push:
-    branches: [research/full-photo-manual-steering-integration]
+    branches: [release/v3.25-checked-photo-steering]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'car-photo-ui.js'
+      - 'index.html'
+      - 'car-finished-front-steering-*.js'
+      - 'car-selected-finished-front-steering.js'
+      - 'car-steered-retained-socket-relays.js'
+      - 'car-steering-*-motion.js'
+      - 'car-steering-inspection-*.js'
+      - 'car-steering-instruction-checkpoints.js'
+      - 'scripts/full-photo-manual-steering-browser.cjs'
+      - '.github/workflows/full-photo-manual-steering.yml'
 permissions:
   contents: read
   actions: read

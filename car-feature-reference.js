@@ -127,7 +127,12 @@
      // is conservative: genuine differently tinted/reflected glass may be
      // withheld instead of being guessed.
      const windowReference=view==='rear'&&img.exact&&f?.exact?records.find(x=>x.role==='windscreen')?.rgb:null;
-     const windowRegion={xs:[12,68],ys:[3,28],widths:[16,22,30,38,46],heights:[6,9,12,15]},a=darkBand(img,view,window,windowRegion,windowReference)||chromaWindow(img,view,window,{...windowRegion,widths:[10,16,22,30,38,46],heights:[4,6,9,12,15]},windowReference);
+     // A weak rear-only chromatic fallback can be open-cabin trim. If another
+     // exact observed view is present, require its independently extracted
+     // cabin colour, and preserve the existing front-colour preference.
+     const needsCorroboration=view==='rear'&&img.exact&&(f?.exact||s?.exact);
+     const fallbackReference=windowReference||(view==='rear'&&img.exact&&s?.exact?records.find(x=>x.role==='side-window')?.rgb:null);
+     const windowRegion={xs:[12,68],ys:[3,28],widths:[16,22,30,38,46],heights:[6,9,12,15]},a=darkBand(img,view,window,windowRegion,windowReference)||((!needsCorroboration||fallbackReference)?chromaWindow(img,view,window,{...windowRegion,widths:[10,16,22,30,38,46],heights:[4,6,9,12,15]},fallbackReference):null);
      if(a)records.push(a);else missing.push(window);
      const grille=view==='front'?darkBand(img,view,'grille',{xs:[15,65],ys:[24,48],widths:[18,26,34,42],heights:[4,6,9,12]}):null;
      const bar=view==='rear'?rearLightBar(img):[],thin=bar.length?[]:pair(img,view,lamp,grille,true),lamps=bar.length?bar:thin.length?thin:pair(img,view,lamp,grille);if(lamps.length)records.push(...lamps);else missing.push(lamp);
