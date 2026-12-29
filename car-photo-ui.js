@@ -459,9 +459,9 @@
      if(largeBodyDeckStart&&DeckEvidence?.canAttempt(largeBodyJob,parent)&&foundation&&!largeBodyDeckSources.has(parent))q.push('deck');
    }
    if(foundation){
-     const floor=FinishPolicy.advancedFloor(parent),common=SteppedEvidence?.canAttempt(largeBodyJob,parent)||SupportEvidence?.canAttempt(largeBodyJob,parent);
+     const floor=FinishPolicy.advancedFloor(parent);
      const entries=[['stepped',largeBodySteppedStart,SteppedEvidence,largeBodySteppedSources],['support',largeBodySupportStart,SupportEvidence,largeBodySupportSources],['wide',largeBodyWideStart,WideEvidence,largeBodyWideSources],['mixed',largeBodyMixedStart,MixedEvidence,largeBodyMixedSources],['repeat',largeBodyRepeatStart,RepeatEvidence,largeBodyRepeatSources],['compact',largeBodyCompactStart,CompactEvidence,largeBodyCompactSources]];
-     for(const [i,[route,button,evidence,sources]] of entries.entries())if(i>floor&&button&&evidence&&!sources.has(parent)&&(route==='repeat'?evidence.canAttempt(largeBodyJob,parent):common))q.push(route);
+     for(const [i,[route,button,evidence,sources]] of entries.entries())if(i>floor&&button&&evidence&&!sources.has(parent)&&evidence.canAttempt?.(largeBodyJob,parent))q.push(route);
    }
    return q;
  }
