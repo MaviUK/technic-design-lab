@@ -31,7 +31,7 @@ class Image{set src(u){this.pixels=images[u]||pixels;this.naturalWidth=this.pixe
 root.TechnicDirectRearAxleEvidence=require('./car-direct-rear-axle-evidence');
 root.TechnicObservedWindowIntake=require('./car-observed-window-intake');
 root.TechnicWindowInsertEvidence=require('./car-window-insert-evidence');
-root.TechnicShortCrestEvidence=require('./car-short-crest-evidence');root.TechnicNativeStockContourEvidence=require('./car-native-stock-contour-evidence');root.TechnicPhotoFinishPolicy=require('./car-photo-finish-policy');
+root.TechnicShortCrestEvidence=require('./car-short-crest-evidence');root.TechnicNativeStockContourEvidence=require('./car-native-stock-contour-evidence');root.TechnicNativeRootBridgeEvidence=require('./car-native-root-bridge-evidence');root.TechnicPhotoFinishPolicy=require('./car-photo-finish-policy');
 root.TechnicBroadShellPortfolio=require('./car-broad-shell-portfolio');
 root.TechnicCandidateAccess=require('./car-candidate-access');
 root.TechnicDirectInstructionEvidence=require('./car-direct-instruction-evidence');
@@ -70,6 +70,10 @@ const EVID=root.TechnicWindowInsertEvidence,same=(a,b)=>assert.equal(JSON.string
  stock.click();const sw=workers.at(-1);assert.equal(sw.url,'car-native-stock-contour-worker.js');same(sw.job.parent.placements,r.candidate.placements);assert(history.disabled&&finish.disabled&&stock.disabled&&!cancel.disabled);sw.emit({type:'progress',message:'Testing native contours'});assert.equal(stockStatus.textContent,'Testing native contours');
  cancel.click();assert(sw.terminated&&!history.disabled&&!stock.disabled);const stoppedStock=stockStatus.textContent;sw.emit({type:'result',result:r});assert.equal(stockStatus.textContent,stoppedStock);assert.equal(history.children.length,3);same(scenes.at(-1),r.candidate.placements);
  stock.click();const forgedStock=workers.at(-1);forgedStock.emit({type:'result',result:r});assert(forgedStock.terminated&&!history.disabled);assert.match(stockStatus.textContent,/selected model is unchanged/);assert.equal(history.children.length,3);same(scenes.at(-1),r.candidate.placements);
+ const bridge=q('car-large-body-root-start'),bridgeStatus=q('car-large-body-root-status');assert(!bridge.disabled);
+ bridge.click();const bw=workers.at(-1);assert.equal(bw.url,'car-native-root-bridge-worker.js');same(bw.job.parent.placements,r.candidate.placements);assert(history.disabled&&finish.disabled&&bridge.disabled&&stock.disabled&&!cancel.disabled);bw.emit({type:'progress',message:'Testing multi-support stock bridges'});assert.equal(bridgeStatus.textContent,'Testing multi-support stock bridges');
+ cancel.click();assert(bw.terminated&&!history.disabled&&!bridge.disabled);const stoppedBridge=bridgeStatus.textContent;bw.emit({type:'result',result:r});assert.equal(bridgeStatus.textContent,stoppedBridge);assert.equal(history.children.length,3);same(scenes.at(-1),r.candidate.placements);
+ bridge.click();const forgedBridge=workers.at(-1);forgedBridge.emit({type:'result',result:r});assert(forgedBridge.terminated&&!history.disabled);assert.match(bridgeStatus.textContent,/selected model is unchanged/);assert.equal(history.children.length,3);same(scenes.at(-1),r.candidate.placements);
  // Starting another optional pass and changing the photo destroys the old
  // job, even if a stale worker returns afterward.
  finish.click();const last=workers.at(-1);assert.equal(last.url,'car-broad-shell-worker.js');await upload('car-photo-file','left');assert(last.terminated&&history.children.length===1);last.emit({type:'result',result:r});assert.equal(history.children.length,1);
