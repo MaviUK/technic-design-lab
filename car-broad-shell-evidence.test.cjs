@@ -31,3 +31,10 @@ tamper(q=>q.parentSourceViews[0].id='counterfeit',/reordered/);
 tamper(q=>q.instructionEvidence.reference.views[0].scale++,/reference changed/);
 tamper(q=>q.summary.depth.views[0].gain=.2,/depth guard/);
 console.log('BROAD_SOURCE_ARITHMETIC_UNIT retained four actual foreground masks; rejected changed source scores, gap, depth, view and reference proofs. Synthetic math fixture only.');
+
+// Insert-specific proof arithmetic only; real pixel-owner evidence is tested
+// independently by the actual original estate window + shell browser gate.
+const windowJob={...job,parent:{researchWindowInsert:{skinIds:['opaque-skin']}}},wr=structuredClone(r);wr.summary.glass.insertIds=['opaque-skin'];wr.summary.glass.views.forEach((v,i)=>Object.assign(v,{protected:i===0?2:0,insertProtected:i===0?2:0,insertLost:0}));A(E._verifySource(windowJob,wr));
+for(const edit of [q=>q.summary.glass.insertIds.pop(),q=>q.summary.glass.views.forEach(v=>v.insertProtected=0),q=>q.summary.glass.views[0].insertProtected=3,q=>q.summary.glass.views[0].insertLost=1]){const q=structuredClone(wr);edit(q);A.throws(()=>E._verifySource(windowJob,q),/insert visibility/);}
+A.throws(()=>E._verifySource(job,wr),/unexpected observed insert evidence/);
+console.log('BROAD_WINDOW_INSERT_PROOF_ARITHMETIC_UNIT exact parent insert identity, nonzero visible subset and zero loss; no physical fit claim.');

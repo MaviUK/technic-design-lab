@@ -5,20 +5,21 @@
 const schema='technic-selected-broad-shell-v1',same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),flags={physicalFitCertified:false,independentCADAccepted:false,calibratedCameraUsedForSelection:false,heldOutUsedForSelection:false},guard=s=>s?.eligible&&s.guardedViews===4&&s.unscoreableStraightOnViews===0&&s.foreground?.eligible&&s.foreground.guardedViews===4&&s.foreground.unscoreableStraightOnViews===0,rawGain=s=>s.foreground.views.reduce((n,v)=>n+v.after-v.before,0)/4;
 const roles=l=>({...l.featureBodywork?.appearance,...l.fascia?.appearance,...l.cabinGlazing?.appearance,...l.endGlazing?.appearance}),isGlass=r=>['glass','side-window','windscreen','rear-window'].includes(r);
 function makeGlassGuard(start,prep,meshes){
- const prior=roles(start),ids=new Set(Object.keys(prior).filter(id=>isGlass(prior[id]))),records=B.exportModel(start.placements).records,ground=start.mount.groundPlaneStuds??0,S=N.WIDTH*N.HEIGHT,specs=[];
+ const prior=roles(start),ids=new Set(Object.keys(prior).filter(id=>isGlass(prior[id]))),records=B.exportModel(start.placements).records,ground=start.mount.groundPlaneStuds??0,S=N.WIDTH*N.HEIGHT,specs=[],insertIds=start.researchWindowInsert?.skinIds??[],insertSet=new Set(insertIds);
+ if(start.researchWindowInsert&&(!Array.isArray(insertIds)||!insertIds.length||insertSet.size!==insertIds.length||insertIds.some(id=>!ids.has(id)||!records.some(r=>r.id===id))))throw Error('Observed insert identities do not match retained window roles.');
  for(const [i,f] of prep.frames.entries()){if(f.pose.oblique||!prep.foregroundRegistered?.[i]||prep.refs[i]?.basis!=='uploaded-photo')continue;
   const depth=new Float64Array(S).fill(-Infinity),owner=new Int32Array(S).fill(-1),ambiguous=new Uint8Array(S),data=new Uint8ClampedArray(S*4);
   for(const [j,r] of records.entries())if(Projection.project(R.recordMesh(r,meshes.get(r.modelId),ground),f,{depth,owner,ambiguous,data,ownerId:j,colour:[150,160,175]}).clipped)throw Error('Existing window owner projection clips.');
-  const protectedPixels=[];for(let k=0;k<S;k++)if(owner[k]>=0&&!ambiguous[k]&&ids.has(records[owner[k]].id))protectedPixels.push(k);
-  specs.push({id:f.pose.id,f,depth,protectedPixels});
+  const protectedPixels=[],insertPixels=[];for(let k=0;k<S;k++)if(owner[k]>=0&&!ambiguous[k]&&ids.has(records[owner[k]].id)){protectedPixels.push(k);if(insertSet.has(records[owner[k]].id))insertPixels.push(k);}
+  specs.push({id:f.pose.id,f,depth,protectedPixels,insertPixels});
  }
  if(specs.length!==4)throw Error('Four exact uploaded window owner frames required.');
  return candidate=>{
   if(!start.placements.every((p,i)=>same(p,candidate.placements[i]))||[...ids].some(id=>roles(candidate)[id]!==prior[id]))return {eligible:false,reason:'prior label identity changed'};
   const extra=B.exportModel(candidate.placements.slice(start.placements.length)).records,views=[];
   for(const s of specs){const depth=new Float64Array(S).fill(-Infinity),data=new Uint8ClampedArray(S*4);for(const r of extra)if(Projection.project(R.recordMesh(r,meshes.get(r.modelId),ground),s.f,{depth,data,colour:[150,160,175]}).clipped)return {eligible:false,reason:'source clipping'};
-   const loss=s.protectedPixels.filter(i=>depth[i]>=s.depth[i]-1e-6).length;views.push({id:s.id,protected:s.protectedPixels.length,lost:loss});}
-  return {eligible:views.every(v=>v.lost===0),views,physicalFitCertified:false};
+   const loss=s.protectedPixels.filter(i=>depth[i]>=s.depth[i]-1e-6).length;views.push({id:s.id,protected:s.protectedPixels.length,lost:loss,...(insertIds.length?{insertProtected:s.insertPixels.length,insertLost:s.insertPixels.filter(i=>depth[i]>=s.depth[i]-1e-6).length}:{})});}
+  return {eligible:views.every(v=>v.lost===0)&&(!insertIds.length||views.some(v=>v.insertProtected>0)&&views.every(v=>v.insertLost===0)),views,...(insertIds.length?{insertIds:insertIds.slice()}:{}),physicalFitCertified:false};
  };
 }
 
