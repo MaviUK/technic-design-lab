@@ -1,0 +1,35 @@
+name: Single original photo uncertainty versus four measured views (research)
+on:
+  push:
+    branches: [research/single-photo-uncertainty]
+permissions:
+  contents: read
+jobs:
+  known-vehicle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [roadster, crossover, estate, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build identical app and measure actual source intake
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          node scripts/build.cjs
+          google-chrome --version
+          node scripts/single-photo-uncertainty-browser.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/uncertainty"
+          jq -e '.actualChromium and .onePhotoActualViews == 1 and .fourPhotoActualViews == 4 and .knownDimensionsSupplied and .noAIGeneratedViews and .knownHeldOutUsedForSelection == false and .physicalFitCertified == false and .metrics.onePartCount > 0 and .metrics.fourPartCount > 0' "$RUNNER_TEMP/uncertainty/report.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: single-photo-uncertainty-${{ matrix.profile }}
+          path: ${{ runner.temp }}/uncertainty
+          if-no-files-found: warn
