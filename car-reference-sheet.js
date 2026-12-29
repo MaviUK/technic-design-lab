@@ -138,7 +138,7 @@
        try{
          const profile=Core.analyse(candidate.image,{view,tolerance});
          if(profile.bounds.width>local.width*.96&&profile.bounds.height>local.height*.9)continue;
-         const result={profile:restore(profile,region,p),method:prefix+candidate.method};
+         const result={profile:restore(profile,region,p),method:prefix+(candidate.image===local&&profile.backgroundEvidence?.adaptiveContrast===true?'adaptive studio backdrop; review silhouette':candidate.method)};
          if(view!=='side'||profile.wheels)return result;
          if(!bestSide)bestSide={...result,method:result.method+'; wheels need review'};
          const wheels=wheelPair(local,profile.bounds);if(!wheels)continue;
@@ -173,7 +173,7 @@
        profile=Core.analyse(candidate.image,{view,tolerance});local=region.pixels;
        if(profile.bounds.width>local.width*.96&&profile.bounds.height>local.height*.9){profile=null;continue;}
        mask=candidate.image===local?rowMask(local,30):candidate.image;
-       method=(region.x||region.y?'inset background recovery; ':'')+candidate.method;break outer;
+       method=(region.x||region.y?'inset background recovery; ':'')+(candidate.image===local&&profile.backgroundEvidence?.adaptiveContrast===true?'adaptive studio backdrop; review silhouette':candidate.method);break outer;
      }catch{}
    }
    if(!profile)throw Error('Perspective foreground uncertain.');

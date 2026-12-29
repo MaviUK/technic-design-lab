@@ -1,0 +1,38 @@
+/* Research only; inspect stock contours against the same pinned official LDraw library.
+ * Original headers are retained. Nominal clutch is not verified by this report. */
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),zlib=require('node:zlib'),L=require('../ldraw-preview'),N=require('../cad-native-parts');
+const [dir,out]=process.argv.slice(2);
+if(!dir||!out)throw Error('Usage: audit-stock-slope-sources.cjs library-dir output-dir');
+const sha=x=>crypto.createHash('sha256').update(x).digest('hex'),catalog=require('./ldraw-matched.json');
+const files=new Map();
+function scan(d){for(const e of fs.readdirSync(path.join(dir,d),{withFileTypes:true})){const f=path.posix.join(d,e.name);if(e.isDirectory())scan(f);else if(e.isFile()&&/\.dat$/i.test(e.name)){const k=f.toLowerCase();if(files.has(k))throw Error('Ambiguous case-insensitive path '+k);files.set(k,f);}}}
+scan('parts');scan('p');
+function read(name,mode){const f=files.get(name);if(!f)throw Error('Unresolved DAT '+name);let s=fs.readFileSync(path.join(dir,f),'utf8');if(mode==='lf')s=s.replace(/\r\n?/g,'\n');return s;}
+function refs(source){return source.split(/\r?\n/).flatMap(line=>{const p=line.trim().split(/\s+/);if(p[0]!=='1'||p.length<15)return [];const n=p.slice(2,14).map(Number);if(n.some(x=>!Number.isFinite(x)))throw Error('Invalid transform');return [{name:p.slice(14).join(' ').replace(/\\/g,'/').toLowerCase(),t:n.slice(0,3),m:n.slice(3)}];});}
+function resolve(parent,name){if(name.includes('..')||name.startsWith('/'))throw Error('Invalid reference');const base=parent.slice(0,parent.lastIndexOf('/')+1);const p=[base+name,'parts/'+name,'p/'+name].find(x=>files.has(x));if(!p)throw Error('Missing '+name+' from '+parent);return p;}
+function bundle(id,mode){let root='parts/'+id+'.dat',data={},active=new Set();function visit(p){if(active.has(p))throw Error('Cycle '+p);if(Object.hasOwn(data,p))return;active.add(p);data[p]=read(p,mode);for(const r of refs(data[p]))visit(resolve(p,r.name));active.delete(p);}visit(root);return{root,files:data};}
+const digest=b=>sha(JSON.stringify([b.root,Object.entries(b.files).sort(([a],[b])=>a.localeCompare(b))]));
+const mode=['raw','lf'].find(m=>['3040b','54200','3710'].every(id=>{const b=bundle(id,m),n=N.parts[id];return sha(b.files[b.root])===n.sourceRootSha256&&digest(b)===n.sourceBundleSha256;}));
+if(!mode)throw Error('Could not reproduce three existing independent native source hashes');
+const I=[1,0,0,0,1,0,0,0,1],mul=(m,p)=>[0,1,2].map(i=>m[i*3]*p[0]+m[i*3+1]*p[1]+m[i*3+2]*p[2]),compose=(a,b)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>a[i*3]*b[j]+a[i*3+1]*b[j+3]+a[i*3+2]*b[j+6])),add=(a,b)=>a.map((x,i)=>x+b[i]);
+
+// Primitive locations are observations, not verified complete shaft corridors.
+const near=(a,b,t=.001)=>Math.abs(a-b)<=t;
+function boreRefs(b){const hits=[];function walk(p,m,t,chain){if(chain.length>48)throw Error('Deep nesting');for(const r of refs(b.files[p])){const name=r.name.split('/').at(-1),next=resolve(p,r.name),mm=compose(m,r.m),tt=add(t,mul(m,r.t));if(/(?:conn|peg|pin|axle)[a-z0-9_-]*hol[a-z0-9_-]*\.dat$/i.test(name)){hits.push({primitive:name,translation:tt,matrix:mm,parent:p,chain:chain.slice()});continue;}walk(next,mm,tt,[...chain,next]);}}walk(b.root,I,[0,0,0],[b.root]);return hits;}
+const descriptions=[];
+for(const id of catalog.models){if(!files.has('parts/'+id+'.dat')||N.parts[id]||!/^[0-9]+[a-z]?$/.test(id))continue;const s=read('parts/'+id+'.dat',mode),description=s.split(/\r?\n/)[0].replace(/^0\s*/,'').trim();
+ if(!/^Technic\s+Panel\b/i.test(description)||/Sticker|Pattern|Print|Transparent|Shortcut|with (?:Logo|Design)|\(Obsolete\)|\(Complete\)/i.test(description)||description.startsWith('~'))continue;descriptions.push({id,description});}
+const order=d=>/Fairing|Curved|Taper|Mudguard|Wheel Arch|Wing/i.test(d.description)?0:1;
+descriptions.sort((a,b)=>order(a)-order(b)||a.description.localeCompare(b.description));
+fs.mkdirSync(out,{recursive:true});const results=[],failures=[];
+for(const d of descriptions){try{const b=bundle(d.id,mode),s=b.files[b.root],m=L.parse(b),low=m.center.map((p,i)=>p-m.size[i]/2),high=m.center.map((p,i)=>p+m.size[i]/2),header=s.split(/\r?\n/).filter(l=>/^0 (?:!?LICENSE|Author:|Name:|!?LDRAW_ORG)/i.test(l));if(!header.some(x=>/CC BY 4\.0/i.test(x)))continue;
+ const primitive=boreRefs(b),full=primitive.filter(q=>q.primitive==='connhole.dat'),unique=new Map();for(const p of full){const axis=mul(p.matrix,[0,1,0]);const k=p.translation.map(x=>Math.round(x*1000)).join('/')+'|'+p.matrix.join('/');if(!unique.has(k))unique.set(k,{centre:p.translation,axisCandidateFromPrimitiveY:axis,primitive:p.primitive,matrix:p.matrix});}
+ const row={...d,header,rootSha256:sha(s),bundleSha256:digest(b),center:m.center,size:m.size,low,high,triangles:m.faces.length/12,observedFullPrimitiveCenters:[...unique.values()],otherBorePrimitives:[...new Set(primitive.map(q=>q.primitive))].sort(),dependencies:Object.keys(b.files).length,physicalFitCertified:false};
+ results.push(row);if(unique.size>=2&&Math.max(...m.size)<=202&&Math.min(...m.size)>0){fs.writeFileSync(path.join(out,d.id+'.json.gz'),zlib.gzipSync(Buffer.from(JSON.stringify(b)),{level:9}));fs.writeFileSync(path.join(out,d.id+'.json'),JSON.stringify(row,null,2)+'\n');}
+}catch(e){failures.push({...d,reason:e.message});}}
+const compact=results.filter(q=>q.observedFullPrimitiveCenters.length>=2&&Math.max(...q.size)<=202).sort((a,b)=>Math.max(...a.size)-Math.max(...b.size)||b.observedFullPrimitiveCenters.length-a.observedFullPrimitiveCenters.length);
+const control=['11954','24119','4500','5427','61071','61070','4527','5426'].map(id=>{const b=bundle(id,mode),m=N.parts[id];if(sha(b.files[b.root])!==m.sourceRootSha256||digest(b)!==m.sourceBundleSha256)throw Error('Existing control source changed '+id);return {id,borePrimitives:boreRefs(b).map(p=>({name:p.primitive,centre:p.translation,axis:mul(p.matrix,[0,1,0])})).slice(0,24)};});
+const primitiveName=[...files.keys()].find(k=>k==='p/connhole.dat');if(!primitiveName)throw Error('Pinned connhole primitive absent');const primitiveBundle={root:primitiveName,files:{}};function primitiveVisit(p){if(Object.hasOwn(primitiveBundle.files,p))return;primitiveBundle.files[p]=read(p,mode);for(const r of refs(primitiveBundle.files[p]))primitiveVisit(resolve(p,r.name));}primitiveVisit(primitiveName);const primitiveMesh=L.parse(primitiveBundle),primitiveProfile={description:primitiveBundle.files[primitiveName].split(/\r?\n/)[0],center:primitiveMesh.center,size:primitiveMesh.size,refs:refs(primitiveBundle.files[primitiveName])};console.log('CONNHOLE_SOURCE_PRIMITIVE '+JSON.stringify(primitiveProfile));console.log('PANEL_SOURCE_CONTROL '+JSON.stringify(control));
+for(const q of compact)console.log('COMPACT_PANEL_SOURCE '+JSON.stringify({id:q.id,description:q.description,center:q.center,size:q.size,triangles:q.triangles,root:q.rootSha256,bundle:q.bundleSha256,ports:q.observedFullPrimitiveCenters.map(p=>({centre:p.centre,matrix:p.matrix}))}));
+console.log('PANEL_SOURCE_SCAN '+JSON.stringify({descriptions:descriptions.length,parsed:results.length,compact:compact.length,failed:failures,otherPrimitiveCounts:results.reduce((m,p)=>{for(const k of p.otherBorePrimitives)m[k]=(m[k]||0)+1;return m;},{})}));
+fs.writeFileSync(path.join(out,'result.json'),JSON.stringify({release:catalog.release,archiveSha256:catalog.archive_sha256,mode,existingNativeControlHashesReproduced:true,descriptions,results,compact:compact.map(q=>q.id),failures,control,primitiveProfile,scope:'Primitive locations, exact preserved source hashes and parsed geometry bounds, not verified bore depth, nominal interface or physical fit.'},null,2)+'\n');
