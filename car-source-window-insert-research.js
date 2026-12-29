@@ -60,7 +60,7 @@ function sourceRanks(l,views,mesh){
    const lost=states[j].protectedPixels.filter(i=>owner[i]>=0&&depth[i]>=states[j].depth[i]-1e-6),priorLoss=lost.length;for(const i of lost)mark('priorLoss',i);rows.push({id:v.id,match,spill,near,uncertain,clipped,visible:match+spill,priorLoss});
    if(masks)proofs.push({id:v.id,...Object.fromEntries(Object.entries(masks).map(([k,m])=>[k,V.packMask(m)]))});
   }
-  const primary=rows.find(r=>r.id===o.primary),eligible=primary?.match>=12&&primary.near>=.9*primary.match&&rows.every(r=>!r.clipped&&!r.uncertain&&!r.priorLoss&&r.spill<=Math.floor(r.visible*.05));
+  const primary=rows.find(r=>r.id===o.primary),eligible=primary?.match>=12&&primary.near>=.9*primary.match&&rows.every(r=>!r.clipped&&!r.uncertain&&!r.priorLoss&&r.spill===0);
   return {eligible,rows,primary:o.primary,depthScope:'Estimated visual-hull proximity guarded for the intended outward-facing view only; secondary projections are colour/owner evidence, not recovered observed surface depth.',match:rows.reduce((n,r)=>n+r.match,0),...(proof?{proofs}:{}),...flags};
  };
 }
