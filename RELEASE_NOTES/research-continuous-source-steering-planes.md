@@ -1,0 +1,3 @@
+# Continuous source steering plane diagnostic
+
+For the previous exact original repaired van chassis, exhaustively enumerate relative moving-group pairs. For each nonmating pair, prove strict separation across the complete nominal interval when possible using actual native source vertex support and a conservative angular displacement bound; adaptively subdivide unresolved intervals. Record invariant near boundaries, exact mating pairs and same group geometry separately. The test includes a tiny collision missed by endpoint sampling, plus a translating tie rod. An unresolved plane proof does not indicate a collision; mating running clearances, mould fit and physical operation remain unverified. Research only; no design is promoted by this workflow.
