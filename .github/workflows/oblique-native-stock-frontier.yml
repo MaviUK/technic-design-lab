@@ -1,0 +1,60 @@
+name: Original four-photo oblique two-root native stock feasibility (research)
+on:
+  push:
+    branches: [research/oblique-native-stock-frontier]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagonal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [roadster, crossover, estate, van]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exactly the original v3.24 full photo benchmark and source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ matrix.profile }}" in
+            roadster) id=18180330477; sha=752b7ef134b8473fdbf72ed9ec3eec7653ab8932f53c2e6f571ce0615a48dcaa ;;
+            crossover) id=18178972475; sha=436b882536887db38db71460454f3ec2695c0537a82e7d30e6c976620a732ef7 ;;
+            estate) id=18179788606; sha=893527fc86c1ad7a675e29e4836efe85faed98d950b6b0df9bbf3dc3f82c8343 ;;
+            van) id=18180681750; sha=097f377a702c25ac5e9b0615e01d40a2cefc00562e698b7677b5fd9140bdfa13 ;;
+            *) exit 1 ;;
+          esac
+          name="actual-full-primary-photo-${{ matrix.profile }}"
+          url="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+          mkdir -p "$RUNNER_TEMP/reference"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$url" -o "$RUNNER_TEMP/meta.json"
+          jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == 52599704744 and .workflow_run.head_sha == "0cfcc14045291478e6f2a9f3b9b09d767da02f36"' "$RUNNER_TEMP/meta.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$url/zip" -o "$RUNNER_TEMP/reference.zip"
+          printf '%s  %s\n' "$sha" "$RUNNER_TEMP/reference.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/reference.zip" -d "$RUNNER_TEMP/reference"
+          mapfile -t source < <(find "$RUNNER_TEMP/reference" -type f -name actual-browser-baseline.json)
+          mapfile -t result < <(find "$RUNNER_TEMP/reference" -type f -path '*/full-auto/result.json')
+          test "${#source[@]}" -eq 1
+          test "${#result[@]}" -eq 1
+          cp "${source[0]}" "$RUNNER_TEMP/source.json"
+          cp "${result[0]}" "$RUNNER_TEMP/result.json"
+      - name: Exact geometric screening of prospective rotated stock and source-only masks
+        run: |
+          node --check scripts/oblique-native-stock-frontier.cjs
+          node scripts/oblique-native-stock-frontier.cjs "$RUNNER_TEMP/source.json" "$RUNNER_TEMP/result.json" "$RUNNER_TEMP/oblique"
+          jq -e '.schema == "technic-oblique-stock-source-feasibility-v1" and .sourceOnly == true and .physicalFitCertified == false and .canonicalPlacementSupported == false and .assemblyCertified == false and .heldOutUsedForSelection == false and .releaseEligible == false' "$RUNNER_TEMP/oblique/report.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: oblique-native-stock-${{ matrix.profile }}
+          path: ${{ runner.temp }}/oblique
+          if-no-files-found: warn
