@@ -1,0 +1,134 @@
+name: Retained original vehicle history steering frontier with actual browser and independent CAD (research)
+on:
+  push:
+    branches: [research/original-history-steering-frontier]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  steering-frontier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [crossover, estate, van]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact original v3.24 Chromium stages and uploaded source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ matrix.profile }}" in
+            crossover) id=18178972475; sha=436b882536887db38db71460454f3ec2695c0537a82e7d30e6c976620a732ef7 ;;
+            estate) id=18179788606; sha=893527fc86c1ad7a675e29e4836efe85faed98d950b6b0df9bbf3dc3f82c8343 ;;
+            van) id=18180681750; sha=097f377a702c25ac5e9b0615e01d40a2cefc00562e698b7677b5fd9140bdfa13 ;;
+            *) exit 1 ;;
+          esac
+          name="actual-full-primary-photo-${{ matrix.profile }}"
+          url="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+          mkdir -p "$RUNNER_TEMP/reference"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$url" -o "$RUNNER_TEMP/meta.json"
+          jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == 52599704744 and .workflow_run.head_sha == "0cfcc14045291478e6f2a9f3b9b09d767da02f36"' "$RUNNER_TEMP/meta.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$url/zip" -o "$RUNNER_TEMP/reference.zip"
+          printf '%s  %s\n' "$sha" "$RUNNER_TEMP/reference.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/reference.zip" -d "$RUNNER_TEMP/reference"
+          mapfile -t source < <(find "$RUNNER_TEMP/reference" -type f -name actual-browser-baseline.json)
+          mapfile -t stages < <(find "$RUNNER_TEMP/reference" -type f -name actual-browser-stages.json)
+          test "${#source[@]}" -eq 1
+          test "${#stages[@]}" -eq 1
+          cp "${source[0]}" "$RUNNER_TEMP/source.json"
+          cp "${stages[0]}" "$RUNNER_TEMP/stages.json"
+      - name: Source-only history frontier, actual Chromium replay and frozen holdouts
+        id: steering
+        run: |
+          node scripts/original-history-steering-frontier.cjs "$RUNNER_TEMP/source.json" "$RUNNER_TEMP/stages.json" "$RUNNER_TEMP/frontier"
+          jq -e '.sourceOnlySelection == true and .heldOutUsedForSelection == false and .releaseEligible == false and .physicalFitCertified == false' "$RUNNER_TEMP/frontier/frontier.json"
+          if ! jq -e '.selected != null' "$RUNNER_TEMP/frontier/frontier.json"; then
+            echo "No genuine retained neutral stage passed the exact front steering source contract."
+            exit 0
+          fi
+          node scripts/reauthenticate-steering-browser.cjs "$RUNNER_TEMP/source.json" "$RUNNER_TEMP/frontier/selected-parent.json" "$RUNNER_TEMP/browser-replay"
+          test -f "$RUNNER_TEMP/browser-replay/result.json"
+          node -e 'const A=require("node:assert/strict"),fs=require("node:fs"),B=require("./cad-bridge"),read=p=>JSON.parse(fs.readFileSync(p)),[a,b]=process.argv.slice(1).map(read); A.deepEqual(a.candidate.placements,b.candidate.placements); A.deepEqual(B.exportModel(a.candidate.placements).records,B.exportModel(b.candidate.placements).records); A.deepEqual(a.access.report.chapters,b.access.report.chapters); A.deepEqual(a.instructionEvidence.reference,b.instructionEvidence.reference);' "$RUNNER_TEMP/frontier/source-worker-result.json" "$RUNNER_TEMP/browser-replay/result.json"
+          node scripts/combined-mechanics-fixed-holdout.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/source.json" "$RUNNER_TEMP/frontier/selected-parent.json" "$RUNNER_TEMP/browser-replay/result.json" "$RUNNER_TEMP/holdout"
+          if ! jq -e '.eligible == true and .heldOutUsedForSelection == false' "$RUNNER_TEMP/holdout/holdout.json"; then
+            echo "Research withheld: independent comparison rejected the source-selected stage. No backtracking or selection using the holdout."
+            exit 0
+          fi
+          echo "selected=true" >> "$GITHUB_OUTPUT"
+      - name: Fetch official pinned catalogue archive
+        if: steps.steering.outputs.selected == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-library"
+          cd "$RUNNER_TEMP/native-library"
+          curl --fail --location --retry 3 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o library.zip
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          unzip -q library.zip
+          echo "LEOCAD_LIB=$RUNNER_TEMP/native-library/ldraw" >> "$GITHUB_ENV"
+      - name: Prepare CAD runner
+        if: steps.steering.outputs.selected == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact LDraw archive
+        if: steps.steering.outputs.selected == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          # Authenticate only to the public GitHub metadata endpoint to avoid
+          # shared anonymous-runner rate limits. Never send the token to the
+          # release asset host or LDraw. Keep the official digest check.
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          # Only the official x86 Linux release asset; require its GitHub SHA-256.
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+          sha256sum "$RUNNER_TEMP/native-library/library.zip" > "$RUNNER_TEMP/cad-evidence/library.sha256"
+      - name: Independent CAD and complete provisional chapter replay
+        if: steps.steering.outputs.selected == 'true'
+        run: node scripts/finished-photo-steering-cad.cjs "$RUNNER_TEMP/holdout" "$RUNNER_TEMP/holdout-cad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-history-steering-frontier-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/frontier
+            ${{ runner.temp }}/browser-replay
+            ${{ runner.temp }}/holdout
+            ${{ runner.temp }}/holdout-cad
+          if-no-files-found: warn
