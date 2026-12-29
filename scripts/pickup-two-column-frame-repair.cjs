@@ -20,35 +20,32 @@ const flags2={physicalFitCertified:false,heldOutUsedForSelection:false,independe
 const pair=(a,b)=>[a,b].sort().join('/'),pt=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<1e-7);
 const key=m=>JSON.stringify(Object.entries(m).sort(([a],[b])=>a.localeCompare(b)));
 const raw=(id,part,x,y,z)=>({id,part,position:[x,y,z],axis:[0,1,0],along:[1,0,0],colour_key:'unspecified'});
-function towerOptions(frame,placed,required,stationary,side,max=20){
- const minX=Math.min(...placed.ports.map(p=>p.center[0])),maxX=Math.max(...placed.ports.map(p=>p.center[0])),minY=Math.min(...placed.ports.map(p=>p.center[1])),maxY=Math.max(...placed.ports.map(p=>p.center[1])),cx=frame.position[0],z=frame.position[2];
- const lo=side<0?minX:cx+1,hi=side<0?cx-1:maxX,rows=[];
- const requiredAt=y=>required.filter(q=>q.port.center[1]===y&&q.port.center[0]>=lo&&q.port.center[0]<=hi).map(q=>q.port.center[0]);
- const outside=stationary.filter(p=>!p.rod).flatMap(p=>p.cells);
- if(required.some(q=>q.port.center[0]===cx||Math.abs(q.port.axis[1])!==1||q.port.center[2]!==z))return [];
+function courseOptions(frame,placed,required,stationary,max=350){
+ const lo=Math.min(...placed.ports.map(p=>p.center[0]))-1,hi=Math.max(...placed.ports.map(p=>p.center[0]))+1,minY=Math.min(...placed.ports.map(p=>p.center[1])),maxY=Math.max(...placed.ports.map(p=>p.center[1])),z=frame.position[2],cx=frame.position[0];
+ if(required.some(q=>Math.abs(q.port.axis[1])!==1||q.port.center[2]!==z))return {options:[],atlas:[],reason:'unsupported source port orientation'};
+ const requiredAt=y=>required.filter(q=>Math.abs(q.port.center[1]-y)<1e-7).map(q=>q.port.center[0]),outside=stationary.filter(p=>!p.rod).flatMap(p=>p.cells),rows=[],atlas=[];
  for(let y=minY;y<=maxY;y++){
-  const must=requiredAt(y),opts=[];
-  for(const [part,len] of [['32523',3],['43857',2]])for(let start=lo;start+len-1<=hi;start++){
-   const p=raw(frame.id+'-tower-'+side+'-'+y,part,start,y,z),q=C.place(p),holes=q.ports.map(t=>t.center[0]);
-   if(!must.every(n=>holes.includes(n))||q.cells.some(a=>outside.some(b=>C.cellOverlap(a,b))))continue;
+  const must=requiredAt(y),opts=[],blocked={};for(const [part,len] of [['43857',2],['32523',3],['32316',5],['32524',7]])for(let x=lo;x+len-1<=hi;x++){
+   const p=raw(frame.id+'-course-'+y,part,x,y,z),q=C.place(p),holes=q.ports.map(t=>t.center[0]);
+   if(!must.every(a=>holes.includes(a)))continue;
+   const hits=stationary.filter(a=>!a.rod&&q.cells.some(c=>a.cells.some(b=>C.cellOverlap(c,b)))).map(a=>a.id);if(hits.length){for(const h of hits)blocked[h]=(blocked[h]??0)+1;continue;}
    opts.push({p,holes,must});
   }
-  if(!opts.length)return [];rows.push(opts);
+  opts.sort((a,b)=>a.holes.length-b.holes.length||Math.abs(a.holes.reduce((a,b)=>a+b,0)/a.holes.length-cx)-Math.abs(b.holes.reduce((a,b)=>a+b,0)/b.holes.length-cx));
+  atlas.push({y,must,options:opts.map(q=>[q.p.part,q.p.position[0]]),blocked});if(!opts.length)return {options:[],atlas,reason:'no clear course'};rows.push(opts);
  }
- const choices=[],seen=new Set();
- function go(i,sequence,pins,prevX){
-  if(choices.length>=max)return;
-  if(i===rows.length){const k=JSON.stringify([sequence.map(q=>q.p.part+':'+q.p.position[0]),pins.map(p=>p.position[0])]);if(!seen.has(k)){seen.add(k);choices.push(sequence.map(q=>q.p).concat(pins));}return;}
+ const options=[],visited={count:0},seen=new Set();function go(i,seq,pins,previousPins){
+  if(options.length>=max||visited.count>=100000)return;visited.count++;
+  if(i===rows.length){const k=JSON.stringify([seq.map(q=>[q.p.part,q.p.position]),pins.map(q=>q.position)]);if(!seen.has(k)){seen.add(k);options.push(seq.map(q=>q.p).concat(pins));}return;}
   for(const q of rows[i]){
-   if(!i){go(i+1,[q],[],null);continue;}
-   const prev=sequence.at(-1),available=q.holes.filter(a=>prev.holes.includes(a)&&!q.must.includes(a)&&!prev.must.includes(a)&&a!==prevX);
-   for(const x of available){const pin=raw(frame.id+'-tower-pin-'+side+'-'+i,'2780',x,q.p.position[1]-.5,z);go(i+1,sequence.concat(q),pins.concat(pin),x);}
+   if(!i){go(i+1,[q],[],[]);continue;}
+   const prev=seq.at(-1),holes=q.holes.filter(a=>prev.holes.includes(a)&&!q.must.includes(a)&&!prev.must.includes(a)&&!previousPins.includes(a)),pairs=[];
+   for(let a=0;a<holes.length;a++)for(let b=a+1;b<holes.length;b++)if(Math.abs(holes[a]-holes[b])>=1)pairs.push([holes[a],holes[b]]);
+   pairs.sort((a,b)=>Math.abs(b[0]-b[1])-Math.abs(a[0]-a[1]));
+   for(const xs of pairs){const extra=xs.map((x,j)=>raw(frame.id+'-course-pin-'+i+'-'+j,'2780',x,q.p.position[1]-.5,z));go(i+1,seq.concat(q),pins.concat(extra),xs);}
   }
  }
- // Each column must preserve a separate existing root at its lower AND
- // upper boundary; no new unattached or one-ended tower is allowed.
- if(!requiredAt(minY).length||!requiredAt(maxY).length)return [];
- go(0,[],[],null);return choices;
+ go(0,[],[],[]);return {options,atlas,visited:visited.count,reason:options.length?null:'no continuous two separated pin courses'};
 }
 (async()=>{
  const [file,out]=process.argv.slice(2),job=JSON.parse(fs.readFileSync(file)),original=job.incumbent,base=job.base.placements,mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(root,n))));A.equal(original.placements.length,457);A.equal(mesh.size,103);fs.mkdirSync(out,{recursive:true});
@@ -57,31 +54,31 @@ function towerOptions(frame,placed,required,stationary,side,max=20){
  const protectedIds=new Set(base.map(p=>p.id));for(const q of [original.featureBodywork,original.fascia,original.cabinGlazing,original.endGlazing])for(const id of Object.keys(q?.appearance??{}))protectedIds.add(id);A(frameIds.every(id=>!protectedIds.has(id)));
  let current=original.placements.slice(),remaining=initial.nonMatingPositiveSurfaceIntersections;
  for(const id of frameIds){
-  const old=C.validateAssembly(current),frame=current.find(p=>p.id===id),placed=C.place(frame),stationary=current.filter(p=>p.id!==id).map(C.place),required=old.mates.filter(m=>m.host===id).map(m=>({mate:m,port:placed.ports[m.port]})),originalPairs=remaining.filter(q=>q.pair.split('/').includes(id)),otherPairs=new Set(remaining.filter(q=>!q.pair.split('/').includes(id)).map(q=>q.pair)),left=towerOptions(frame,placed,required,stationary,-1),right=towerOptions(frame,placed,required,stationary,1),row={id,frame,required:required.map(q=>({shaft:q.mate.shaft,center:q.port.center,axis:q.port.axis})),left:left.length,right:right.length,attempted:0,nominal:0,source:0,issues:{},selected:null};
-  rows.push(row);console.log('PICKUP_TOWER_ATLAS '+JSON.stringify(row));let selected=null;
-  for(const a of left){for(const b of right){
-   if(row.attempted>=200||selected)break;row.attempted++;
-   const add=a.concat(b),next=current.filter(p=>p.id!==id).concat(add),v=C.validateAssembly(next);
+  const old=C.validateAssembly(current),frame=current.find(p=>p.id===id),placed=C.place(frame),stationary=current.filter(p=>p.id!==id).map(C.place),required=old.mates.filter(m=>m.host===id).map(m=>({mate:m,port:placed.ports[m.port]})),originalPairs=remaining.filter(q=>q.pair.split('/').includes(id)),otherPairs=new Set(remaining.filter(q=>!q.pair.split('/').includes(id)).map(q=>q.pair)),courses=courseOptions(frame,placed,required,stationary),row={id,frame,required:required.map(q=>({shaft:q.mate.shaft,center:q.port.center,axis:q.port.axis})),courses:courses.options.length,atlas:courses.atlas,visited:courses.visited,reason:courses.reason,attempted:0,nominal:0,source:0,issues:{},selected:null};
+  rows.push(row);console.log('PICKUP_COURSE_ATLAS '+JSON.stringify(row));let selected=null;
+  for(const add of courses.options){
+   if(row.attempted>=350||selected)break;row.attempted++;
+   const next=current.filter(p=>p.id!==id).concat(add),v=C.validateAssembly(next);
    if(!v.ok){for(const x of v.issues)row.issues[x.code]=(row.issues[x.code]??0)+1;continue;}
    const addMap=new Map(add.map(p=>[p.id,C.place(p)])),oldOther=old.mates.filter(m=>m.host!==id&&m.shaft!==id),afterSet=new Set(v.mates.map(key)),restored=required.every(q=>v.mates.some(m=>m.shaft===q.mate.shaft&&m.type===q.mate.type&&addMap.has(m.host)&&pt(addMap.get(m.host).ports[m.port].center,q.port.center)));
    if(!restored||!oldOther.every(m=>afterSet.has(key(m)))){row.issues.retainedInterface=(row.issues.retainedInterface??0)+1;continue;}
    if(!B.audit(next).complete||!B.verifyRoundTrip(next).unchanged)continue;row.nominal++;
    const cl=clash.screen(base,next);if(cl.nonMatingPositiveSurfaceIntersections.some(q=>!otherPairs.has(q.pair))){row.firstSourceFailures??=cl.nonMatingPositiveSurfaceIntersections.filter(q=>!otherPairs.has(q.pair)).slice(0,8);continue;}
    row.source++;selected={next,add,cl};break;
-  }if(selected||row.attempted>=200)break;}
-  if(!selected){console.log('PICKUP_TOWER_WITHHELD '+JSON.stringify(row));break;}
-  remaining=selected.cl.nonMatingPositiveSurfaceIntersections;current=selected.next;replaced.push({id,newIds:selected.add.map(p=>p.id)});row.selected={added:selected.add,remaining:remaining.length,originalPairs:originalPairs.length};console.log('PICKUP_TOWER_SOURCE '+JSON.stringify(row));
+  }
+  if(!selected){console.log('PICKUP_COURSE_WITHHELD '+JSON.stringify(row));break;}
+  remaining=selected.cl.nonMatingPositiveSurfaceIntersections;current=selected.next;replaced.push({id,newIds:selected.add.map(p=>p.id)});row.selected={added:selected.add,remaining:remaining.length,originalPairs:originalPairs.length};console.log('PICKUP_COURSE_SOURCE '+JSON.stringify(row));
  }
  const complete=replaced.length===4&&remaining.length===0;report.replaced=replaced;report.remaining=remaining;
  if(complete){
   const v=C.validateAssembly(current),candidate={...original,placements:current,validation:v,bom:C.billOfMaterials(current)},sources=exact.compare(original,candidate),roles=roleguard.compare(candidate),front=preview.full(candidate),regions=Shape.preservesRegions(Shape.regionalReview(original).regions,Shape.regionalReview(candidate).regions),exterior=Accuracy.protectExterior(original,candidate,Skin);
   const roots=base.map(p=>p.id),retained=new Set(current.map(p=>p.id)),targets=Support.graph(original.placements,roots).targets.filter(id=>retained.has(id)),support=Support.compare(Support.graph(original.placements,roots,targets),Support.graph(current,roots,targets));
   A(original.placements.filter(p=>!frameIds.includes(p.id)).every(p=>current.some(q=>same(p,q))));A(current.filter(p=>protectedIds.has(p.id)).every(p=>original.placements.some(q=>same(p,q))));A(Accuracy.preservesSeed(job.base,candidate));
-  const access=await Access.review({id:'pickup-exact-retained-two-column-frame-study',placements:current},()=>{}),accessOK=access.report.status===Access.complete&&access.report.stats.residualParts===0&&!!access.chaptersLdr;
+  const access=await Access.review({id:'pickup-exact-retained-two-pin-course-frame-study',placements:current},()=>{}),accessOK=access.report.status===Access.complete&&access.report.stats.residualParts===0&&!!access.chaptersLdr;
   const sourceEligible=sources.eligible&&sources.foreground?.eligible&&sources.guardedViews===4&&roles.eligible&&front.eligible&&regions&&exterior&&support.nonRegression&&accessOK;
   const holdout=sourceEligible?independent('pickup',original,candidate,mesh):null;
   report.final={parts:current.length,source:sources.views,foreground:sources.foreground?.views,roles:roles.eligible,preview:front.eligible,regions,exterior,support:support.nonRegression,access:{status:access.report.status,residual:access.report.stats.residualParts,chapters:access.report.chapters.length},sourceEligible,holdout,eligible:sourceEligible&&!!holdout?.nonRegression};
   fs.writeFileSync(P.join(out,'candidate.json'),JSON.stringify({candidate,access,report,...flags2}));
  }
- fs.writeFileSync(P.join(out,'study.json'),JSON.stringify(report));console.log('PICKUP_TOWER_RESULT '+JSON.stringify({replaced:replaced.length,remaining:remaining.length,final:report.final,eligible:!!report.final?.eligible,...flags2}));
+ fs.writeFileSync(P.join(out,'study.json'),JSON.stringify(report));console.log('PICKUP_COURSE_RESULT '+JSON.stringify({replaced:replaced.length,remaining:remaining.length,final:report.final,eligible:!!report.final?.eligible,...flags2}));
 })().catch(e=>{console.error(e);process.exitCode=1;});

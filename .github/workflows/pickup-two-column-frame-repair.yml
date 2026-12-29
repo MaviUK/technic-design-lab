@@ -1,7 +1,7 @@
-name: Original pickup localized exact-stock two-column frame replacement
+name: Original pickup localized exact-stock separated-pin course replacement
 on:
   push:
-    branches: [research/pickup-two-column-frame-repair]
+    branches: [research/pickup-separated-pin-courses]
 permissions:
   contents: read
   actions: read
