@@ -1,0 +1,68 @@
+name: Original estate exact same-rotor and bearing contact geometry
+on:
+  push:
+    branches: [research/estate-rotor-contact-diagnostic]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: estate
+            artifact: '18114441538'
+            name: 'original-refined-estate'
+            digest: '77a45c381d08a4e4b3366a7f686267c941d5476db39226c0917082689323ceec'
+            run: '52443379950'
+            head: '471899d56481d1c85222540c57e0588fb2149379'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify exact prior accepted original photo design artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          ARTIFACT_NAME: ${{ matrix.name }}
+          DIGEST: ${{ matrix.digest }}
+          RUN_ID: ${{ matrix.run }}
+          HEAD: ${{ matrix.head }}
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT"
+          curl --fail --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e --argjson id "$ARTIFACT" --arg name "$ARTIFACT_NAME" --arg digest "sha256:$DIGEST" --argjson run "$RUN_ID" --arg head "$HEAD" '.id==$id and .name==$name and .expired==false and .digest==$digest and .workflow_run.id==$run and .workflow_run.head_sha==$head' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/body.zip"
+          printf '%s  %s\n' "$DIGEST" "$RUNNER_TEMP/body.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/body.zip" -d "$RUNNER_TEMP/body"
+          test -f "$RUNNER_TEMP/body/original-portfolio/worker-result.json"
+      - name: Retrieve exact pinned 788-part geared research candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/geared" "$RUNNER_TEMP/contact"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18118087928"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/geared.json"
+          jq -e '.id == 18118087928 and .expired==false and .name == "estate-mixed-pin-gear-corridor" and .digest == "sha256:4e43bd9170cda686054ffc948009aa9c9f97d56e6b1936888d53e830d9bfeb6e" and .workflow_run.id == 52458778389 and .workflow_run.head_sha == "c06f2b44c2b84c448ee241806933072bf03fde1e"' "$RUNNER_TEMP/geared.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/geared.zip"
+          printf '%s  %s\n' '4e43bd9170cda686054ffc948009aa9c9f97d56e6b1936888d53e830d9bfeb6e' "$RUNNER_TEMP/geared.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/geared.zip" -d "$RUNNER_TEMP/geared"
+          mapfile -t models < <(find "$RUNNER_TEMP/geared" -name research-candidate.json)
+          test "${#models[@]}" -eq 1
+          echo "GEARED_CANDIDATE=${models[0]}" >> "$GITHUB_ENV"
+      - name: Inspect exact pinned source triangle intersections
+        run: node scripts/estate-rotor-contact-diagnostic.cjs "$RUNNER_TEMP/body/original-portfolio" "$GEARED_CANDIDATE" "$RUNNER_TEMP/contact"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: estate-rotor-contact-diagnostic
+          path: ${{ runner.temp }}/contact
