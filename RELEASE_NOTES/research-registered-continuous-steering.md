@@ -1,0 +1,3 @@
+# Registered continuous front-steering research
+
+Separate optional diagnostic, pending the original source fixtures. The already screened registered rear frame remains neutral throughout. All exact identities, complete nominal mate graph, and fifteen distinct frozen states are required. Exact source-triangle continuous nonmating surface separation and invariant boundaries are separate findings. No coupled rear motion, physical running fit, independent CAD or vehicle installation is certified. Do not ship before fixture and actual browser checks.
