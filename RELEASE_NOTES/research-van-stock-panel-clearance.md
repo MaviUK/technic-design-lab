@@ -1,0 +1,3 @@
+# Research: mirrored stock panel clearance
+
+Start from the exact original 499-, 745- and 777-part van stages and the repaired steering chassis. Enumerate at most twelve actual smaller mirrored plate pairs retaining every original contact location on unaffected parts. Require unchanged protected mates, nominal connected assembly, continuous nominal ±8° envelope, source and foreground non-regression in each uploaded view, unchanged protected feature visibility, five sampled source checks, complete extraction proof, seven independent known cameras and official LeoCAD checks. This experiment may withhold all candidates; no fit or production claim.
