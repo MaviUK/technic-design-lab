@@ -93,23 +93,59 @@ function verifyRelay(start,o,c){
  if(o.relays.length===2){const x=o.relays[0],y=o.relays[1],roleCells=q=>[q.carrier,q.cap,...q.chains.flat()].flatMap(id=>C.place(by.get(id)).cells.map(c=>key(c.box.min)+'|'+key(c.box.max))).sort(),mirCells=q=>[q.carrier,q.cap,...q.chains.flat()].flatMap(id=>C.place(by.get(id)).cells.map(c=>key([c.box.min[0],c.box.min[1],-c.box.max[2]])+'|'+key([c.box.max[0],c.box.max[1],-c.box.min[2]]))).sort();A(same(roleCells(x),mirCells(y)));}
  return true;
 }
+// Source-derived repair targets: only visible material spill in the actual
+// assigned end foreground, never an independent truth image or hidden camera.
+const Masks=require('../car-fixed-view-visuals');
+function paintViews(prep,views,proof){
+ const stride=N.WIDTH+1,out=[];
+ for(const v of views){
+  const pixels=new Uint8Array(N.WIDTH*N.HEIGHT),p=proof.proofs.find(q=>q.id===v.id),raw=prep.foregroundRegistered[v.frameIndex];
+  if(['front','rear'].includes(v.id)&&p&&raw?.mask){const spill=Masks.unpackMask(p.spill);for(let i=0;i<pixels.length;i++)pixels[i]=Number(spill[i]&&raw.mask[i]&&!v.mask[i]);}
+  const sat=new Int32Array(stride*(N.HEIGHT+1));let count=0;
+  for(let y=0;y<N.HEIGHT;y++){let row=0;for(let x=0;x<N.WIDTH;x++){row+=pixels[y*N.WIDTH+x];sat[(y+1)*stride+x+1]=sat[y*stride+x+1]+row;}count+=row;}
+  out.push({...v,mask:pixels,sat,count});
+ }
+ return out;
+}
+function withCaps(o,caps){
+ const added=o.added.concat(caps.flatMap(q=>q.added)),roots=o.roots.concat(caps.flatMap(q=>q.roots));
+ if(new Set(added.map(p=>p.id)).size!==added.length||new Set(roots.filter(p=>p.type==='stud-pin-joint').map(p=>p.host+':'+p.port)).size!==roots.filter(p=>p.type==='stud-pin-joint').length)return null;
+ return {...o,added,roots,paintCaps:caps.flatMap(q=>q.skins),capParts:caps.map(q=>q.part),part:o.part+'+paint-jambs'};
+}
+function repairCandidates(start,o,rank,prep,views,diagnostic,serial){
+ const proof=rank(o,true),source=proof.rows;
+ if(!source.every(q=>!q.clipped&&!q.uncertain&&!q.priorLoss&&q.near===q.match&&(['front','rear'].includes(q.id)||!q.spill))||!source.some(q=>q.spill>0))return [];
+ const base=Insert.merge(start,o);if(!base){diagnostic.nominalRelayRejected++;return [];}try{verifyRelay(start,o,base);}catch(e){diagnostic.nominalRelayRejected++;return [];}
+ diagnostic.nominalRelays++;const target=paintViews(prep,views,proof);if(!target.some(v=>v.count>=8))return [];
+ const p=Insert.proposals(base,target,'paint-jamb-'+serial,{limit:120}),sol={front:[],rear:[]};diagnostic.paintProposals+=p.groups.length;
+ for(const cap of p.groups){
+  const combined=withCaps(o,[cap]);if(!combined||start.placements.length+combined.added.length>C.MAX)continue;const q=rank(combined),a=source.find(v=>v.id===cap.primary),b=q.rows.find(v=>v.id===cap.primary);
+  if(!a||!b||a.spill<=b.spill||!q.rows.every(v=>!v.clipped&&!v.uncertain&&!v.priorLoss&&v.near===v.match&&v.spill<=source.find(x=>x.id===v.id).spill)||q.rows.find(x=>x.id===o.primary).match<12)continue;
+  sol[cap.primary].push({cap,q,reduction:a.spill-b.spill});diagnostic.paintReduced++;
+ }
+ for(const id of ['front','rear'])sol[id].sort((a,b)=>b.reduction-a.reduction||b.q.match-a.q.match||a.cap.added.length-b.cap.added.length);
+ const out=[];const f=source.find(x=>x.id==='front').spill?sol.front.slice(0,12).map(q=>q.cap):[null],r=source.find(x=>x.id==='rear').spill?sol.rear.slice(0,12).map(q=>q.cap):[null];
+ for(const a of f)for(const b of r){const x=withCaps(o,[a,b].filter(Boolean));if(!x||x.added.length+start.placements.length>C.MAX)continue;diagnostic.paintPairs++;const s=rank(x);if(s.eligible){diagnostic.paintSourcePass++;out.push({o:x,s});}else{const spill=s.rows.reduce((n,q)=>n+q.spill,0);diagnostic.bestPairSpill=Math.min(diagnostic.bestPairSpill??Infinity,spill);}}
+ return out;
+}
 (async()=>{
  const [jobFile,priorFile,out]=process.argv.slice(2),job=JSON.parse(fs.readFileSync(jobFile)),prior=JSON.parse(fs.readFileSync(priorFile)),start=prior.candidate;A.equal(start.placements.length,701);A(prior.access.report.stats.residualParts===0&&H.hash(JSON.stringify(start.placements))===prior.access.placementHash);fs.mkdirSync(out,{recursive:true});
  const mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(root,n))));A.equal(mesh.size,100);A(mesh.has('32000'));
  const prep=N.prepare(job.target,job.source),obs=Window.fromIntake(job.source,job.observedWindows,prep),views=Insert.validateEvidence(prep,obs),rank=Insert.sourceRanks(start,views,mesh),solid=Skin._solidIndex(start.placements.map(C.place).flatMap(p=>p.cells)),portfolio=Insert.proposals(start,views,'relay-direct',{limit:700});
  const seeds=portfolio.groups.flatMap(o=>{const s=rank(o),p=s.rows.find(q=>q.id===o.primary);return p&&p.match>=12&&p.spill===0&&p.depthBehind>0&&p.depthOutside===0&&!p.unmappedDepth&&s.rows.every(q=>!q.clipped&&!q.uncertain&&!q.priorLoss)?[{o,s}]:[];}).sort((a,b)=>b.s.match-a.s.match||a.o.added.length-b.o.added.length),opts=[],diagnostic={initial:portfolio.stats,seeds:seeds.length,relayProposals:0,byTier:{},sourceRanked:0,rejected:{},closest:[]},no=k=>diagnostic.rejected[k]=(diagnostic.rejected[k]??0)+1;
- const exact=Exact.create(prep,mesh,start.mount.groundPlaneStuds),depth=D.ranker(prep,mesh,start.mount.groundPlaneStuds),nominal=N.sourceEvaluator(prep),guard=FV.create(start,prep,mesh,{protectEstimated:true}),clash=Clash.create(mesh),rows=[];
+ const capStats={nominalRelays:0,nominalRelayRejected:0,paintProposals:0,paintReduced:0,paintPairs:0,paintSourcePass:0,bestPairSpill:null},capSeeds=[];const exact=Exact.create(prep,mesh,start.mount.groundPlaneStuds),depth=D.ranker(prep,mesh,start.mount.groundPlaneStuds),nominal=N.sourceEvaluator(prep),guard=FV.create(start,prep,mesh,{protectEstimated:true}),clash=Clash.create(mesh),rows=[];
  for(const [i,q] of seeds.slice(0,40).entries())opts.push(...relayOptions(start,q.o,'window-relay-'+i,solid));
  diagnostic.relayProposals=opts.length;
- for(const o of opts){diagnostic.byTier[o.tiers]=(diagnostic.byTier[o.tiers]??0)+1;const s=rank(o);if(!s.eligible){no('strict all-view visible colour/depth');diagnostic.closest.push({part:o.part,tiers:o.tiers,match:s.match,rows:s.rows});continue;}const e=exact.rankAdditions(start,o.added);if(!e.eligible||!e.foreground?.eligible){no('actual foreground');continue;}rows.push({o,s,e});}
- diagnostic.sourceRanked=rows.length;diagnostic.closest.sort((a,b)=>b.rows.reduce((n,x)=>n+x.near,0)-a.rows.reduce((n,x)=>n+x.near,0)||a.rows.reduce((n,x)=>n+x.spill,0)-b.rows.reduce((n,x)=>n+x.spill,0));diagnostic.closest=diagnostic.closest.slice(0,5);
+ for(const o of opts){diagnostic.byTier[o.tiers]=(diagnostic.byTier[o.tiers]??0)+1;const s=rank(o);if(!s.eligible){no('strict all-view visible colour/depth');diagnostic.closest.push({part:o.part,tiers:o.tiers,match:s.match,rows:s.rows});if(s.rows.every(q=>!q.clipped&&!q.uncertain&&!q.priorLoss&&q.near===q.match&&(['front','rear'].includes(q.id)||!q.spill))&&s.rows.find(q=>q.id===o.primary)?.match>=12)capSeeds.push({o,s});continue;}const e=exact.rankAdditions(start,o.added);if(!e.eligible||!e.foreground?.eligible){no('actual foreground');continue;}rows.push({o,s,e});}
+ capSeeds.sort((a,b)=>b.s.match-a.s.match||a.s.rows.reduce((n,q)=>n+q.spill,0)-b.s.rows.reduce((n,q)=>n+q.spill,0));const seenCaps=new Set();let capSerial=0;for(const {o} of capSeeds){const token=JSON.stringify(o.skins.map(id=>{const p=o.added.find(q=>q.id===id);return [p.part,p.position,p.axis,p.along];}));if(seenCaps.has(token))continue;seenCaps.add(token);if(capSerial>=10)break;for(const x of repairCandidates(start,o,rank,prep,views,capStats,capSerial++)){const e=exact.rankAdditions(start,x.o.added);if(e.eligible&&e.foreground?.eligible)rows.push({...x,e});else no('paint jamb exact actual foreground');}}
+ diagnostic.paintJambs={eligibleRelaySeeds:capSeeds.length,distinctAttempts:capSerial,...capStats};console.log('WINDOW_PAINT_JAMB_DIAGNOSTIC '+JSON.stringify(diagnostic.paintJambs));diagnostic.sourceRanked=rows.length;diagnostic.closest.sort((a,b)=>b.rows.reduce((n,x)=>n+x.near,0)-a.rows.reduce((n,x)=>n+x.near,0)||a.rows.reduce((n,x)=>n+x.spill,0)-b.rows.reduce((n,x)=>n+x.spill,0));diagnostic.closest=diagnostic.closest.slice(0,5);
  console.log('WINDOW_RELAY_SOURCE_DIAGNOSTIC '+JSON.stringify(diagnostic));rows.sort((a,b)=>b.s.match-a.s.match||b.e.gain-a.e.gain||a.o.added.length-b.o.added.length);
  let chosen=null;
  for(const {o,s} of rows.slice(0,36)){
   const c=Insert.merge(start,o);if(!c||!B.audit(c.placements).complete||!B.verifyRoundTrip(c.placements).unchanged||!Accuracy.protectExterior(start,c,Skin)||!Shape.preservesRegions(Shape.regionalReview(start).regions,Shape.regionalReview(c).regions)||!guard.compare(c).eligible||!nominal.compare(start,c).eligible||!depth.compare(start,c).eligible||!exact.compare(start,c).eligible||!clash.screen(start.placements,c.placements).eligible){no('full source/nominal/roles');continue;}
   try{verifyRelay(start,o,c);}catch(e){no('exact relay attachment replay');continue;}
-  const access=await Access.review({id:'window-brick-relay',placements:c.placements},console.log);if(access.report.stats.residualParts!==0||!access.chaptersLdr){no('provisional access');continue;}
-  const proof=Insert.selectedProof(start,c,prep,obs,mesh,o.primary);chosen={candidate:c,access,proof,relay:o.relays,physicalFitCertified:false,independentCADAccepted:false};break;
+  const access=await Access.review({id:'window-brick-relay-paint-jamb',placements:c.placements},console.log);if(access.report.stats.residualParts!==0||!access.chaptersLdr){no('provisional access');continue;}
+  const proof=Insert.selectedProof(start,c,prep,obs,mesh,o.primary);chosen={candidate:c,access,proof,relay:o.relays,paintJambs:o.paintCaps??[],physicalFitCertified:false,independentCADAccepted:false};break;
  }
  const final=chosen?.candidate??start,holdout=independent('hatchback',start,final,mesh),eligible=!!chosen&&holdout.nonRegression,report={starting:start.placements.length,ending:final.placements.length,selected:!!chosen,eligible,diagnostic,holdout,physicalFitCertified:false,independentCADAccepted:false,heldOutUsedForSelection:false,transparentGlassVerified:false,releaseEligible:false};
  fs.writeFileSync(P.join(out,'window-relay-report.json'),JSON.stringify(report));if(chosen)fs.writeFileSync(P.join(out,'window-relay-candidate.json'),JSON.stringify({...chosen,report}));

@@ -1,7 +1,7 @@
-name: Original hatchback outward stock-brick window relay
+name: Original hatchback source-only window relay with mounted paint jambs
 on:
   push:
-    branches: [research/window-outward-relay]
+    branches: [research/window-painted-jamb-relay]
 permissions:
   contents: read
 jobs:
