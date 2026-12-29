@@ -1,0 +1,43 @@
+name: Photo-colour-directed multi-seat window insert research
+on:
+  push:
+    branches: [research/source-window-inserts]
+permissions:
+  contents: read
+jobs:
+  exact-native-seat-unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node car-source-window-insert-research.test.cjs
+  original-photo-inserts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    needs: exact-native-seat-unit
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, van, coupe, estate, pickup]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Source-only selection, then fixed calibrated independent camera gate
+        env:
+          WINDOW_INSERT_DIR: ${{ runner.temp }}/window-insert
+        run: node scripts/source-window-insert-study.cjs "${{ matrix.profile }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-window-insert-${{ matrix.profile }}
+          path: ${{ runner.temp }}/window-insert
+          if-no-files-found: ignore
