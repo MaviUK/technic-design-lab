@@ -1,0 +1,12 @@
+'use strict';const A=require('node:assert/strict'),X=require('../car-source-invariant-boundary'),R=require('../car-independent-rear-rotor-source-review'),e=X.exact,p=(a)=>a.map(v=>v.map(e)),o=[e(0),e(0)];
+A(R.radialTriangleSeparated(p([[4,-2,0],[4,2,0],[5,0,0]]),o,e(9)));
+A(!R.radialTriangleSeparated(p([[3,-2,0],[3,2,0],[5,0,0]]),o,e(9)));
+A(!R.radialTriangleSeparated(p([[-5,-5,0],[5,-5,0],[0,5,0]]),o,e(.25)));
+A(!R.radialTriangleSeparated(p([[-5,0,0],[5,0,0],[0,0,0]]),o,e(.25)));
+A(R.radialTriangleSeparated(p([[4,4,0],[5,5,0],[6,6,0]]),o,e(30)));
+A(R.triangleSlabSeparated(p([[-5,-5,4],[5,-5,4],[0,5,4]]),o,e(1),[e(-3),e(3)]));
+A(!R.triangleSlabSeparated(p([[-5,-5,3],[5,-5,3],[0,5,3]]),o,e(1),[e(-3),e(3)]));
+A.equal(X.cmp(R.gap([e(-2),e(0)],[e(0),e(2)]),e(0)),0);
+A.equal(X.cmp(R.gap([e(-2),e(-.25)],[e(0),e(2)]),e(.25)),0);
+A(R.boxRadialSeparated([[e(4),e(5)],[e(-1),e(2)],[e(-2),e(2)]],o,e(9)));
+console.log('INDEPENDENT_REAR_EXACT_ROTATION_COUPONS_OK');

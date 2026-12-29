@@ -1,0 +1,60 @@
+name: Original independent rear wheel neutral axial continuous source sweep
+on:
+  push:
+    branches: [research/independent-rear-rotation]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  original-rear-rotation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [roadster, crossover, estate]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact projected triangle and axial boundary controls
+        run: node scripts/independent-rear-rotor-source-review.test.cjs
+      - name: Verify exact original roadster, crossover and estate prior source studies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          get() {
+            local id="$1" name="$2" sha="$3" run="$4" head="$5" dir="$6" file="$7"
+            local api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+            mkdir -p "$dir"
+            curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$dir/meta.json"
+            jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" --arg run "$run" --arg head "$head" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$dir/meta.json"
+            curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$dir/original.zip"
+            printf '%s  %s\n' "$sha" "$dir/original.zip" | sha256sum -c -
+            mkdir "$dir/archive"
+            unzip -q "$dir/original.zip" -d "$dir/archive"
+            if [[ "$file" == */* ]]; then
+              mapfile -t found < <(find "$dir/archive" -type f -path "$file")
+            else
+              mapfile -t found < <(find "$dir/archive" -type f -name "$file")
+            fi
+            test "${#found[@]}" -eq 1
+            printf '%s\n' "$(dirname "${found[0]}")" > "$dir/path"
+          }
+          get 18137699140 original-wide-native-slope-evidence 0e12d18b0a790dbf566223cf2711013583b6693f2dfcf3daf7dfd969ec75e8eb 52506394548 edcb8843a7cb54427e18d9b4c38d1d5f514b30d5 "$RUNNER_TEMP/wide" '*/estate/result.json'
+          get 18140311957 original-mixed-slope-seats-evidence 671efc07a769cc718c2a8e681bd1a5e9f417fe4dc71def8dd7fd2228c060dff9 52510497568 8d4df649a650ca795f3877b18fac0ecb98f66bb2 "$RUNNER_TEMP/mixed" '*/estate/result.json'
+          echo "WIDE_DIR=$(dirname "$(cat "$RUNNER_TEMP/wide/path")")" >> "$GITHUB_ENV"
+          echo "MIXED_DIR=$(dirname "$(cat "$RUNNER_TEMP/mixed/path")")" >> "$GITHUB_ENV"
+      - name: Examine the latest original independent rear wheel assemblies
+        run: node scripts/independent-rear-rotor-source-review-study.cjs "${{ matrix.profile }}" "$WIDE_DIR" "$MIXED_DIR" "$RUNNER_TEMP/independent-rear"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-independent-rear-rotation-${{ matrix.profile }}
+          path: ${{ runner.temp }}/independent-rear
+          if-no-files-found: warn
