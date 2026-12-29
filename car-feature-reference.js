@@ -24,10 +24,10 @@
    function patch(x,y,w,h){
      const n=sum('n',x,y,w,h);if(n<w*h*.85)return null;
      const a=Math.max(0,x-2),b=Math.max(0,y-2),r=Math.min(W,x+w+2),t=Math.min(H,y+h+2),n2=sum('n',a,b,r-a,t-b)-n,read=k=>sum(k,x,y,w,h)/n,l=read('l'),ring=n2>5?(sum('l',a,b,r-a,t-b)-l*n)/n2:l;
-     const ringDark=n2>5?(sum('dark',a,b,r-a,t-b)-read('dark')*n)/n2:0;
-     return {x,y,w,h,l,ring,ringDark,contrast:Math.abs(l-ring),dark:read('dark'),red:read('red'),neutral:read('neutral'),quiet:read('quiet'),diff:read('diff'),rgb:['r','g','b'].map(k=>Math.round(read(k)))};
+     const ringDark=n2>5?(sum('dark',a,b,r-a,t-b)-read('dark')*n)/n2:0,ringRGB=['r','g','b'].map(k=>n2>5?(sum(k,a,b,r-a,t-b)-read(k)*n)/n2:read(k));
+     return {x,y,w,h,l,ring,ringDark,ringRGB,contrast:Math.abs(l-ring),dark:read('dark'),red:read('red'),neutral:read('neutral'),quiet:read('quiet'),diff:read('diff'),rgb:['r','g','b'].map(k=>Math.round(read(k)))};
    }
-   return {patch,level,exact:!!exact};
+   return {patch,level,paint,exact:!!exact};
  }
  function bestRect(r,{xs,ys,widths,heights,score}){
    let best=null;for(const w of widths)for(const h of heights)for(let x=xs[0];x+w<=xs[1];x+=2)for(let y=ys[0];y+h<=ys[1];y+=2){const a=r.patch(x,y,w,h);if(!a)continue;const v=score(a);if(v>0&&(!best||v>best.score))best={...a,score:v};}return best;
@@ -35,6 +35,16 @@
  const feature=(role,view,p,extra={})=>({role,view,box:{left:round(p.x/W),top:round(p.y/H),width:round(p.w/W),height:round(p.h/H)},rgb:p.rgb,evidence:'contrast/colour cue; review required',...extra});
  function darkBand(r,view,role,region){
    const p=bestRect(r,{...region,score:a=>a.dark>=.72&&r.level-a.l>=25&&a.ring-a.l>=7?(a.dark*20+(r.level-a.l)*.15+(a.ring-a.l)*.45+Math.sqrt(a.w*a.h)*.65):0});return p?feature(role,view,p):null;
+ }
+ // Dark saturated paint can be nearly as dim as its glazing. A fallback
+ // requires exact foreground, a coherent quiet-colour patch, strong
+ // scale-independent colour separation from paint and a local boundary
+ // whose ring trends toward the actual body colour. Brightness alone
+ // cannot trigger it, and the ordinary cue always takes priority.
+ const chroma=c=>{const n=c.reduce((a,b)=>a+b,0);return n>0?c.map(v=>v/n):[0,0,0];};
+ function chromaWindow(r,view,role,region){if(!r.exact||Math.max(...r.paint)-Math.min(...r.paint)<50)return null;
+   const paint=chroma(r.paint),p=bestRect(r,{...region,score:a=>{const colour=chroma(a.rgb),ring=chroma(a.ringRGB),separation=dist(colour,paint),boundary=dist(colour,ring);return a.quiet>=.9&&a.diff>=35&&a.l>=20&&a.l<=115&&separation>=.13&&boundary>=.045&&dist(a.rgb,a.ringRGB)>=12&&dist(ring,paint)+.03<separation?(separation*40+boundary*50+a.quiet*10+Math.sqrt(a.w*a.h)*1.2):0;}});
+   return p?feature(role,view,p,{signature:'isolated-upper-chromatic-colour'}):null;
  }
  function pair(r,view,role,grille=null,thin=false){
    let best=null;
@@ -104,12 +114,12 @@
      // outside the usual central search. Only try this if no existing cue,
      // an exact foreground is supplied, and painted body chroma is distinct.
      if(!box&&s.exact&&Math.max(...paint)-Math.min(...paint)>=50)box=bestRect(s,{xs:[9,39],ys:[3,28],widths:[6,8,10,12],heights:[6,8,10,12,14],score:a=>a.diff>=60&&s.level-a.l>=30&&a.dark>=.97&&a.ring-a.l>=8&&a.quiet>=.97?a.diff*.2+a.dark*10+(a.ring-a.l)*.4+Math.sqrt(a.w*a.h):0});
-     if(box)records.push(feature('side-window','side',box));else missing.push('side-window');}
+     if(box)records.push(feature('side-window','side',box));else {const cand=chromaWindow(s,'side','side-window',{xs:[12,70],ys:[2,27],widths:[8,12,16,20,24,28],heights:[6,8,11,14]});if(cand)records.push(cand);else missing.push('side-window');}}
    else missing.push('side-window');
    for(const [view,img] of [['front',f],['rear',r]]){
      const window=view==='front'?'windscreen':'rear-window',lamp=view==='front'?'headlight':'rear-lamp';
      if(!img){missing.push(window,lamp,view+'-bumper');if(view==='front')missing.push('grille');continue;}
-     const a=darkBand(img,view,window,{xs:[12,68],ys:[3,28],widths:[16,22,30,38,46],heights:[6,9,12,15]});
+     const windowRegion={xs:[12,68],ys:[3,28],widths:[16,22,30,38,46],heights:[6,9,12,15]},a=darkBand(img,view,window,windowRegion)||chromaWindow(img,view,window,{...windowRegion,widths:[10,16,22,30,38,46],heights:[4,6,9,12,15]});
      if(a)records.push(a);else missing.push(window);
      const grille=view==='front'?darkBand(img,view,'grille',{xs:[15,65],ys:[24,48],widths:[18,26,34,42],heights:[4,6,9,12]}):null;
      const bar=view==='rear'?rearLightBar(img):[],thin=bar.length?[]:pair(img,view,lamp,grille,true),lamps=bar.length?bar:thin.length?thin:pair(img,view,lamp,grille);if(lamps.length)records.push(...lamps);else missing.push(lamp);
