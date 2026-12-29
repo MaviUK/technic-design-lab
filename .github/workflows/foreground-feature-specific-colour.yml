@@ -1,0 +1,53 @@
+name: Exact photo colour support across seven distinct original vehicle classes
+on:
+  push:
+    branches: [research/foreground-feature-specific-colour]
+permissions:
+  contents: read
+jobs:
+  feature-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Compare previous and candidate exact image cues on original held-out meshes
+        run: |
+          git show HEAD^:car-feature-reference.js > .feature-baseline.cjs
+          node scripts/original-colour-feature-specificity.test.cjs .feature-baseline.cjs
+          rm .feature-baseline.cjs
+          node car-feature.test.cjs
+  native-vehicle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [crossover, roadster, pickup]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact four-source independent native benchmark baseline
+        env:
+          FOREGROUND_WORKER_JOB: ${{ runner.temp }}/foreground-job.json
+        run: node scripts/actual-foreground-release-gate.cjs "${{ matrix.profile }}"
+      - name: Exact native recovery and safe selection
+        run: node scripts/actual-foreground-initial-worker.cjs "$RUNNER_TEMP/foreground-job.json" "$RUNNER_TEMP/foreground-result.json" "${{ matrix.profile }}" "$RUNNER_TEMP/foreground-trace.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: colour-specific-native-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/foreground-job.json
+            ${{ runner.temp }}/foreground-result.json
+            ${{ runner.temp }}/foreground-trace.json
+          if-no-files-found: warn

@@ -1,0 +1,3 @@
+# Exact foreground colour specificity research
+
+New original crossover and open-roof roadster references exposed false low-contrast paint-shading bumper cues and a dark cockpit mislabelled as rear glass. Require pixel-supported neutral contrast and strongly dark grille support on exact masks; where both end photographs support a front-window cue, require comparable normalised rear-window colour. These are conservative image cues, not semantic classification. Different tint or reflection can cause withholding. The earlier source-render fixtures and the unmasked fallback remain unchanged. Full native candidate, CAD/assembly and deployment checks are still separate requirements.
