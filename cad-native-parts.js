@@ -2,6 +2,7 @@
 (function(root){const data={
   "release": "2026-11",
   "parts": {
+    "10928": {"modelId":"10928","matrix":[1,0,0,0,1,0,0,0,1],"offset":[0,0,0],"anchor":"Official centred Z-axis reinforced eight-tooth gear; exact pinned source tooth mesh and nominal pitch","source":"https://library.ldraw.org/parts/list?tableSearch=10928.dat","sourceRootSha256":"9c2af4f7128bbf5012f458a6cc63626ba65df2549c17f1445c66c17eeb2bc697","sourceBundleSha256":"c0ab01404fe3a90f0abdda75cf55310eb3eb7a4f4ab6a9a0446fefe1dad2f9a4","boundsLdu":{"center":[0,0,0],"size":[24.86,24.86,20]}},
     "50450": {"modelId":"50450","matrix":[0,1,0,0,0,1,1,0,0],"offset":[0,0,0],"anchor":"Exact source centred X-axis 32L shaft; cross profile and bounds checked from official archive","source":"https://library.ldraw.org/parts/list?tableSearch=50450.dat","sourceRootSha256":"046ad7ba8c920b10205f878a5432996fab97c3fb423a625fe28760673954a9e9","sourceBundleSha256":"5b3d77e7864195bf55d7829591cb9668ef92b1a266cd8cc9f06deaa2dbb5ed73","boundsLdu":{"center":[0,0,0],"size":[639,12,12]}},
     "2438": {
       "modelId": "2438",
