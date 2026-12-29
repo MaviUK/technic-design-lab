@@ -35,6 +35,13 @@ function build(layout,access){
  const perChapter=report.chapters.map((ids,i)=>({chapter:i+1,movingPartCount:ids.filter(id=>moving.includes(id)).length,stationarySteeringPartCount:ids.filter(id=>fixed.includes(id)).length,exactInterfaces:jointRows.filter(r=>r.introducedAtChapter===i+1),checkpoints:checkpoints.filter(r=>r.afterChapter===i+1).map(r=>r.id)})).filter(r=>r.movingPartCount||r.stationarySteeringPartCount||r.exactInterfaces.length||r.checkpoints.length);
  return {schema,placementHash:access.placementHash,chapterHash:hash(report.chapters),stepHash:hash(report.steps),parts:raw.length,totalChapters:report.chapters.length,nominalNeutralAccess:true,calculatedMotion:{minDegrees:steering.motion.minDegrees,maxDegrees:steering.motion.maxDegrees,scope:'Calculated nominal and nonmating source range only. Not a measured operating range.'},jointRows,checkpoints,perChapter,...flags};
 }
-function verify(layout,access,evidence){ensure(same(build(layout,access),evidence),'derived checkpoint identity changed');return true;}
+function difference(a,b,path='checkpoint'){
+ if(same(a,b))return null;
+ if(a===null||b===null||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return {path,expected:a??null,actual:b??null};
+ const x=Object.keys(a),y=Object.keys(b);if(x.length!==y.length||x.some(k=>!Object.hasOwn(b,k)))return {path,expectedKeys:x,actualKeys:y};
+ for(const k of x){const d=difference(a[k],b[k],path+'.'+k);if(d)return d;}
+ return {path,objectKeyOrder:true,expectedKeys:x,actualKeys:y};
+}
+function verify(layout,access,evidence){const expected=build(layout,access),d=difference(expected,evidence);ensure(!d,'derived checkpoint identity changed: '+JSON.stringify(d));return true;}
 return Object.freeze({schema,flags,build,verify});
 });
