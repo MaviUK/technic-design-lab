@@ -51,8 +51,16 @@
  // Each tower option has an odd longitudinal width. A frame supplies several
  // vertical levels efficiently; flat beam courses handle shallow decks and
  // height quantisation. Actual free vertical ports are checked on every layer.
- function recipes(n,maxHeight){
+ function recipes(n,maxHeight,mode='standard'){
    const beam={part:beamIds[n],height:1,along:X,frame:false},f=frames[n],out=[];
+   if(mode!=='standard'){
+     if(!['single-frame','beam-stack'].includes(mode))throw Error('Unknown open bonnet support architecture.');
+     // Tall stacks are built from independent open planar liftarm rows.
+     // They never stack a pair of closed vertical frames in the bonnet.
+     for(let k=1;k<=Math.min(10,maxHeight);k++)out.push(Array(k).fill(beam));
+     if(mode==='single-frame'&&f){const frame={...f,frame:true};for(let below=0;below<=5;below++)for(let above=0;above<=5;above++)if(below+above+frame.height<=maxHeight)out.push([...Array(below).fill(beam),frame,...Array(above).fill(beam)]);}
+     return out;
+   }
    for(let k=1;k<=Math.min(4,maxHeight);k++)out.push(Array(k).fill(beam));
    const fs=f?[{...f,frame:true}]:[];
    if(n===7)fs.push({part:'39794',height:11,along:Y,frame:true});
@@ -231,7 +239,8 @@
      for(const n of widths)for(let start=band.start;start+n-1<=band.end;start++)for(const offset of [false,true]){
        const end=start+n-1,stations=s.slice(Math.max(0,start-1),Math.min(s.length,end+2)),minTop=Math.min(...stations.map(t=>t.top))+g,maxHeight=Math.floor(minTop-railY-2.5-(offset?1:0)+EPS),target=stations.reduce((sum,t)=>sum+t.top+g,0)/stations.length;
        if(maxHeight<1||stations.some(t=>t.planWidth<d.railWidthStuds-EPS))continue;
-       for(const recipe of recipes(n,Math.min(maxHeight,18))){
+       const towerMode=band.role==='bonnet'?layout.constructionRecovery?.bonnetTowerMode??'standard':'standard';
+       for(const recipe of recipes(n,Math.min(maxHeight,18),towerMode)){
          // Research only: leave an outward attachment face inside the estimated
          // body length rather than placing the closed structural frame at x=1.
          const setback=[2,3].includes(layout.constructionRecovery?.endFrameSetback)?layout.constructionRecovery.endFrameSetback:0;
@@ -330,6 +339,6 @@
    const [x,y]=w.lower,[a,b]=w.upper,z=w.halfWidthStuds;
    return [{colour:[.46,.68,1],lines:[[[x,y,-z],[a,b,-z]],[[x,y,z],[a,b,z]],[[x,y,-z],[x,y,z]],[[a,b,-z],[a,b,z]]]}];
  }
- return Object.freeze({refine,assemble,assemblePanelLed,regions,guides});
+ return Object.freeze({refine,assemble,assemblePanelLed,regions,guides,_recipes:recipes});
 });
 
