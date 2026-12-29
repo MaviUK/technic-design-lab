@@ -29,7 +29,15 @@ jobs:
           curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/pickup.zip"
           printf '%s  %s\n' '2eb3508f6248f651f1606f5e279a744eafe7230bb493966045ae46937741a1ed' "$RUNNER_TEMP/pickup.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/pickup.zip" -d "$RUNNER_TEMP/pickup"
-          node scripts/pickup-local-gate-diagnostic.cjs "$RUNNER_TEMP/pickup"
+          mapfile -t reports < <(find "$RUNNER_TEMP/pickup" -type f -name pickup-local-bonnet-report.json)
+          test "${#reports[@]}" -eq 1
+          dir="$(dirname "${reports[0]}")"
+          test -f "$dir/model.json"
+          test -f "$dir/refinement-job.json"
+          node scripts/pickup-local-gate-diagnostic.cjs "$dir"
+          if test "$dir" != "$RUNNER_TEMP/pickup"; then
+            cp "$dir/pickup-local-gate-diagnostic.json" "$RUNNER_TEMP/pickup/pickup-local-gate-diagnostic.json"
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
