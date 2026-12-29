@@ -42,8 +42,11 @@ for(let i=0;i<9;i++){
  usable++;
 }
 assert.equal(usable,9);
-const low=S.analyse(studio(overhead,{frame:false,paint:[156,156,156]}),'top',Core);
-assert.equal(low.profile.bounds.width,270);assert(low.method.includes('fallback')||low.method.includes('studio'));
+const lowPixels=studio(overhead,{frame:false,paint:[156,156,156]}),low=S.analyse(lowPixels,'top',Core),directLow=Core.analyse(lowPixels,{view:'top',includeMask:true});
+assert.deepEqual(low.profile.bounds,{left:25,right:294,top:55,bottom:157,width:270,height:103});
+assert(low.method.includes('studio'));assert.equal(low.profile.backgroundEvidence.adaptiveContrast,true);assert.deepEqual(low.profile.backgroundEvidence,directLow.backgroundEvidence);
+assert(low.profile.columns.every(c=>c.min===0&&c.max===102)&&low.profile.rows.every(r=>r.min===0&&r.max===269));
+for(let y=0;y<lowPixels.height;y++)for(let x=0;x<lowPixels.width;x++)assert.equal(directLow.foregroundMask[y*lowPixels.width+x],overhead(x,y)?1:0);
 const noTires=S.analyse(studio(overhead),'side',Core);assert.equal(noTires.profile.bounds.width,270);assert.equal(noTires.profile.wheels,null);assert(noTires.method.includes('wheels need review'));
 for(const [fn,view] of [[()=>false,'side'],[(x,y)=>x<=270&&y>=70&&y<=158,'side'],[(x,y)=>x>=70&&x<=245&&y<160,'front'],[(x,y)=>(x>=25&&x<=125||x>=190&&x<=290)&&y>=70&&y<=130,'side']]){
  assert.throws(()=>S.analyse(studio(fn,{frame:false}),view,Core));
