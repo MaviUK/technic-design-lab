@@ -57,22 +57,51 @@
  const accessComplete='conditional-nominal-rigid-sequence-found';
  const instructionStart=q('car-instructions-start'),instructionClose=q('car-instructions-close'),instructionStatus=q('car-instructions-status'),instructionPanel=q('car-instructions-panel'),instructionChoice=q('car-instructions-choice'),instructionPrev=q('car-instructions-prev'),instructionNext=q('car-instructions-next'),instructionDetail=q('car-instructions-detail'),instructionGallery=q('car-instructions-gallery');
  const instructionSchema='technic-provisional-instruction-illustrations-v2';
- let instructionWorker=null,instructionSession=null,instructionBusy=false,instructionPending=null,directInstruction=null;
+ const instructionBookletStart=q('car-booklet-start'),instructionBookletCancel=q('car-booklet-cancel'),instructionBookletStatus=q('car-booklet-status');
+ let instructionWorker=null,instructionSession=null,instructionBusy=false,instructionPending=null,directInstruction=null,bookletWorker=null;
  const instructionHome=q('car-instructions-home'),instructionHost=q('car-large-body-instructions-host'),instructionShell=q('car-instructions-shell');
  function instructionContext(){if(directInstruction)return directInstruction;const c=selectedPortfolio();return c&&accessResult?{design:c.design,review:accessResult,reference:portfolioResult.reference,visuals:c.visuals}:null;}
  function clearDirectInstructions(){if(!directInstruction)return;directInstruction=null;clearInstructions();if(instructionHome&&instructionShell)instructionHome.append(instructionShell);instructionControls();}
+ function clearBooklet(message='Export a complete offline printable guide for the selected reviewed candidate.'){
+   bookletWorker?.terminate();bookletWorker=null;if(instructionBookletStatus)instructionBookletStatus.textContent=message;
+ }
  function clearInstructions(message='A complete nominal access review and checked source geometry are required.'){
-   instructionWorker?.terminate();instructionWorker=null;instructionSession=null;instructionBusy=false;instructionPending=null;
+   clearBooklet();instructionWorker?.terminate();instructionWorker=null;instructionSession=null;instructionBusy=false;instructionPending=null;
    if(!instructionStart)return;
    instructionPanel.classList.add('hidden');instructionChoice.replaceChildren();instructionDetail.replaceChildren();instructionGallery.replaceChildren();instructionStatus.textContent=message;
  }
  function instructionControls(){
    if(!instructionStart)return;
-   const c=instructionContext();instructionStart.disabled=!!instructionWorker||!c?.review?.chaptersLdr||!c?.visuals?.source||blocked()||typeof root.Worker!=='function';
+   const c=instructionContext();instructionStart.disabled=!!instructionWorker||!!bookletWorker||!c?.review?.chaptersLdr||!c?.visuals?.source||blocked()||typeof root.Worker!=='function';
+   if(instructionBookletStart){instructionBookletStart.disabled=!!instructionWorker||!!bookletWorker||!c?.review?.chaptersLdr||!c?.visuals?.source||blocked()||typeof root.Worker!=='function';instructionBookletCancel.disabled=!bookletWorker;}
    instructionClose.disabled=!instructionWorker;
    const rows=instructionSession?.operations??[],index=rows.findIndex(r=>r.key===instructionChoice.value),disabled=!instructionWorker||instructionBusy||!rows.length||blocked();
    instructionChoice.disabled=disabled;instructionPrev.disabled=disabled||index<=0;instructionNext.disabled=disabled||index<0||index>=rows.length-1;
  }
+ function startBooklet(){
+   const c=instructionContext(),review=c?.review;
+   if(!instructionBookletStart||instructionBookletStart.disabled||!c||!review||bookletWorker||instructionWorker)return;
+   let worker;try{worker=new root.Worker('car-instruction-booklet-worker.js');bookletWorker=worker;}catch(e){clearBooklet('Printable guide unavailable: '+e.message);instructionControls();return;}
+   const current=()=>bookletWorker===worker&&instructionContext()?.review===review&&instructionContext()?.design.id===c.design.id;
+   const finish=message=>{if(!current())return;clearBooklet(message);instructionControls();};
+   const fail=message=>finish('Printable guide withheld: '+message);
+   const count=(steps,level=0)=>{if(!Array.isArray(steps)||level>3)throw Error('Invalid provisional operation sequence.');return steps.reduce((n,s)=>n+1+(s.internalSteps?count(s.internalSteps,level+1):0),0);};
+   worker.onmessage=({data})=>{
+     if(!current())return;
+     if(data.type==='progress'){instructionBookletStatus.textContent=data.message;return;}
+     if(data.type!=='result')return fail(data.message||'Unexpected printable guide response.');
+     try{
+       const r=data.result,chapters=review.report.chapters.length,operations=count(review.report.steps),budget=48*1024*1024,html=r?.html;
+       if(r?.schema!=='technic-provisional-instruction-booklet-v1'||r.candidateId!==c.design.id||r.placementHash!==review.placementHash||r.physicalFitCertified!==false||r.independentCADAccepted!==false||r.parts!==c.design.placements.length||r.chapters!==chapters||r.operations!==operations||r.diagrams!==operations*2+chapters*2||!Number.isSafeInteger(r.bytes)||r.bytes<=0||r.bytes>budget||typeof html!=='string'||html.length>budget||new Blob([html]).size!==r.bytes||!html.startsWith('<!doctype html>')||!html.endsWith('</body></html>')||!html.includes(review.placementHash)||!html.includes('CAD-derived provisional guide — not physically verified')||!html.includes("default-src 'none'")||/<script\b|<iframe\b|<object\b|<embed\b|https?:\/\//i.test(html)||(html.match(/<section id="chapter-/g)||[]).length!==chapters||(html.match(/<article class="operation/g)||[]).length!==operations||(html.match(/data:image\/png;base64,/g)||[]).length!==r.diagrams)throw Error('Printable guide identity, completeness or offline scope changed.');
+       root.download('technic-provisional-construction-guide.html',html,'text/html');
+       finish('Downloaded '+chapters+' chapters · '+operations+' illustrated operations. Open the HTML offline or print to PDF. Physical buildability remains unverified.');
+     }catch(e){fail(e.message);}
+   };
+   worker.onerror=e=>{if(current())fail(e.message||'Worker error.');};worker.onmessageerror=()=>{if(current())fail('Worker response could not be decoded.');};
+   instructionBookletStatus.textContent='Preparing the complete local printable guide. You can cancel without changing the model…';instructionControls();
+   try{worker.postMessage({type:'create',input:{design:c.design,access:review,reference:c.reference,visuals:c.visuals}});}catch(e){fail(e.message);}
+ }
+
  function requestInstruction(){
    if(instructionChoice.disabled||!instructionSession||instructionBusy)return;
    instructionPending=instructionChoice.value;instructionBusy=true;instructionDetail.replaceChildren();instructionGallery.replaceChildren();
@@ -271,7 +300,7 @@
      accessChapters.onclick=()=>{if(accessChapters.disabled||!accessResult?.chaptersLdr)return;root.download('provisional-chapters-'+accessResult.candidateId+'.ldr',accessResult.chaptersLdr,'text/plain');};
    }
    if(instructionStart){
-     instructionStart.onclick=startInstructions;instructionClose.onclick=()=>{clearInstructions('Illustrations closed. Candidate and access review retained.');instructionControls();};
+     instructionStart.onclick=startInstructions;if(instructionBookletStart){instructionBookletStart.onclick=startBooklet;instructionBookletCancel.onclick=()=>{clearBooklet('Printable guide cancelled. Candidate and access review retained.');instructionControls();};}instructionClose.onclick=()=>{clearInstructions('Illustrations closed. Candidate and access review retained.');instructionControls();};
      instructionChoice.onchange=requestInstruction;instructionPrev.onclick=()=>{if(instructionPrev.disabled)return;const rows=instructionSession.operations,i=rows.findIndex(r=>r.key===instructionChoice.value);instructionChoice.value=rows[i-1].key;requestInstruction();};
      instructionNext.onclick=()=>{if(instructionNext.disabled)return;const rows=instructionSession.operations,i=rows.findIndex(r=>r.key===instructionChoice.value);instructionChoice.value=rows[i+1].key;requestInstruction();};
    }
