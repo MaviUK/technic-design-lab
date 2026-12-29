@@ -1,0 +1,29 @@
+name: Full-turn sampled native rear rotor source investigation
+on:
+  push:
+    branches: [research/offset-rear-full-motion]
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [hatchback, van, pickup, coupe, estate]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact source triangle checks on three rigid rotors across 73 full-turn poses
+        run: node scripts/offset-rear-full-motion.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/full-motion"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: full-rear-rotor-motion-${{ matrix.profile }}
+          path: ${{ runner.temp }}/full-motion
+          if-no-files-found: warn
