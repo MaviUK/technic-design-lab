@@ -1,7 +1,7 @@
-name: Original finished body dual outboard kingpin support and segmented steering tie research
+name: Original vehicle split static frame clearance with exact retained interfaces and dual kingpin support
 on:
   push:
-    branches: [research/finished-outboard-supported-steering]
+    branches: [research/frame-centre-clearance-steering]
 permissions:
   contents: read
   actions: read
@@ -126,7 +126,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: finished-photo-steering-${{ matrix.profile }}
+          name: frame-centre-clearance-steering-${{ matrix.profile }}
           path: |
             ${{ runner.temp }}/finished-steering
             ${{ runner.temp }}/finished-steering-cad

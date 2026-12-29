@@ -1,0 +1,61 @@
+// Research-only replacement of a static 5x7 wheel-mount frame. Preserve each
+// previously seated retained pin at the exact 3D position and direction. The
+// two outer rails have a missing centre cell for the rotating wheel axle.
+'use strict';
+const C=require('../connections'),B=require('../cad-bridge'),Clash=require('../cad-frame-replacement-clash');
+const E=1e-7,eq=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<E),axis=(a,b)=>Math.abs(a.reduce((s,x,i)=>s+x*b[i],0))>1-E,key=m=>JSON.stringify(Object.entries(m).sort(([a],[b])=>a.localeCompare(b))),raw=(id,part,position,along=[1,0,0],axis=[0,1,0])=>({id,part,position,axis,along,colour_key:'unspecified'}),pin=(id,position)=>raw(id,'2780',position),pointKey=p=>p.center.join('/')+'|'+p.axis.map(Math.abs).join('/');
+function replace(retained,front,meshes){
+ const old=C.validateAssembly(retained),ids=front.map(q=>'mount-frame-'+q.id),frames=ids.map(id=>retained.find(p=>p.id===id)),diag={frames:[],attempted:0,nominal:0,sourceClean:0,rejected:{},sourceBlockers:[],nominalBlockers:[]};
+ const reject=k=>diag.rejected[k]=(diag.rejected[k]??0)+1;if(!old.ok||frames.some(p=>p?.part!=='64179')||frames.length!==2)return {options:[],diag,reason:'Expected two paired native 5x7 frames.'};
+ const stationary=retained.filter(p=>!ids.includes(p.id)),by=new Map(retained.map(p=>[p.id,C.place(p)])),wanted=old.mates.filter(m=>ids.includes(m.host)).map(m=>({mate:m,port:by.get(m.host).ports[m.port]})),kept=old.mates.filter(m=>!ids.includes(m.host)&&!ids.includes(m.shaft));
+ if(old.mates.some(m=>ids.includes(m.shaft)))return {options:[],diag,reason:'Unsupported retained frame-as-shaft interface.'};
+ const fixed=stationary.filter(p=>!C.place(p).rod).map(C.place),screen=Clash.create(meshes),match=(a,b)=>a.type===b.type&&Math.abs(a.depth-b.depth)<E&&eq(a.center,b.center)&&axis(a.axis,b.axis), templates=[];
+ for(const frame of frames){
+   const p=by.get(frame.id),[fx,y,cz]=frame.position,sign=Math.sign(cz),outer=sign*Math.max(...p.ports.map(q=>Math.abs(q.center[2]))),inner=sign*Math.min(...p.ports.map(q=>Math.abs(q.center[2]))),required=wanted.filter(q=>q.mate.host===frame.id);
+   if(Math.abs(outer-inner)!==4||p.ports.some(q=>q.center[1]!==y)){return {options:[],diag,reason:'Unexpected source frame plane.'};}
+   const r=frame.id+'-clear-',long=raw(r+'inner','32524',[fx-3,y,inner]),left=raw(r+'outer-a','32523',[fx-3,y,outer]),right=raw(r+'outer-b','32523',[fx+1,y,outer]),base=[long,left,right],extra=[];
+   // Optional original short-edge retained X-axis seats have their own
+   // narrow three-hole beam; no replacement beam crosses the wheel axle gap.
+   for(const offset of [-3,3]){
+     const req=required.filter(q=>q.port.center[0]===fx+offset&&Math.abs(q.port.axis[0])===1);
+     if(req.length)extra.push(raw(r+'end-'+offset,'32523',[fx+offset,y,inner+sign],[0,0,sign],[1,0,0]));
+   }
+   const beams=base.concat(extra),placed=beams.map(C.place),miss=required.filter(s=>!placed.some(h=>h.ports.some(q=>match(q,s.port))));
+   diag.frames.push({id:frame.id,position:frame.position,inner,outer,required:required.map(s=>({shaft:s.mate.shaft,port:s.port.center,axis:s.port.axis})),missing:miss.map(s=>({shaft:s.mate.shaft,center:s.port.center,axis:s.port.axis}))});
+   if(miss.length)return {options:[],diag,reason:'No stock outer split/inner rail preserves all fixed contact directions.'};
+   const requiredKeys=new Set(required.map(s=>pointKey(s.port))),rows=[];
+   // A pair of transversely spanning beams in adjacent layers links both
+   // outer halves to the continuous inner rail with independent pin paths.
+   for(const xa of [-3,-2,-1])for(const xb of [1,2,3])for(const da of [-1,1])for(const db of [-1,1]){
+     const additions=beams.slice();let ok=true;
+     for(const [i,x,dy] of [[0,xa,da],[1,xb,db]]){
+       const px=fx+x,cross=raw(r+'bridge-'+i,'32316',[px,y+dy,inner],[0,0,sign]);additions.push(cross);
+       for(const [j,z] of [inner,outer].entries()){
+         const k=pointKey({center:[px,y,z],axis:[0,1,0]});if(requiredKeys.has(k)){ok=false;break;}
+         additions.push(pin(r+'bridge-pin-'+i+'-'+j,[px,y+dy/2,z]));
+       }
+       if(!ok)break;
+     }
+     if(!ok)continue;
+     const solids=additions.filter(p=>!C.place(p).rod).map(C.place);
+     if(solids.some((q,i)=>[...fixed,...solids.slice(0,i)].some(a=>q.cells.some(c=>a.cells.some(b=>C.cellOverlap(c,b))))))continue;
+     rows.push({settings:[xa,xb,da,db],additions});
+   }
+   templates.push(rows);diag.frames.at(-1).variants=rows.length;
+ }
+ const options=[];
+ for(const a of templates[0])for(const b of templates[1]){
+   if(!eq(a.settings,b.settings))continue;
+   diag.attempted++;const additions=a.additions.concat(b.additions),raw=stationary.concat(additions),v=C.validateAssembly(raw);
+   if(!v.ok||v.components.length!==1){reject(v.issues[0]?.code??'disconnected');if(diag.nominalBlockers.length<4)diag.nominalBlockers.push(v.issues.slice(0,4));continue;}
+   const placed=new Map(additions.map(p=>[p.id,C.place(p)])),actual=new Set(v.mates.map(key));
+   if(!kept.every(m=>actual.has(key(m)))||!wanted.every(s=>v.mates.some(m=>m.shaft===s.mate.shaft&&m.type===s.mate.type&&placed.get(m.host)?.ports[m.port]&&match(placed.get(m.host).ports[m.port],s.port)))){reject('original exact retained seat');continue;}
+   const bridgePins=additions.filter(p=>p.part==='2780').map(p=>p.id);
+   if(bridgePins.some(id=>v.mates.filter(m=>m.shaft===id&&m.type==='pin-joint').length!==2)||v.mates.length!==kept.length+wanted.length+2*bridgePins.length){reject('unexpected nominal contact');continue;}
+   if(!B.audit(raw).complete||!B.verifyRoundTrip(raw).unchanged){reject('native geometry');continue;}diag.nominal++;
+   const source=screen.screen(raw,additions.map(p=>p.id));if(!source.eligible){reject('positive source intersection');if(diag.sourceBlockers.length<5)diag.sourceBlockers.push(source.nonMatingPositiveSurfaceIntersections.slice(0,6));continue;}
+   diag.sourceClean++;options.push({placements:raw,validation:v,removed:ids,additions,settings:a.settings,source});
+ }
+ return {options,diag,reason:options.length?null:'No connected source-safe split course preserved the original frame ports.'};
+}
+module.exports={replace};
