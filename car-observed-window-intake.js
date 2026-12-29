@@ -25,6 +25,7 @@ function decode(entry,info,view){
  if(count!==entry.count)throw Error('Observed colour pixel inventory changed.');
  return {...entry,width:w,height:h,mask};
 }
+function observationIdentity(report){return hash([report.schema,report.sourceIdentity,report.status,report.cues,report.views]);}
 function capture({source,images,cues,paint}){
  const map=assigned(source);if(!rgb(paint))throw Error('Original sampled paint colour required.');
  const raw={},results=[],features=Array.isArray(cues?.features)?cues.features:[];
@@ -34,12 +35,13 @@ function capture({source,images,cues,paint}){
  }
  const t=map.top,top=Top.derive({pixels:images[t.key],profile:t.p,paint,side:{evidence:raw.side,profile:map.side.p},windows:Object.values(raw),reverseSideSpan:source.topReversed===true});
  results.push(top.accepted?encoded(top,t,null):{view:'top',role:roles.top,key:t.key,accepted:false,reason:String(top.reason||'colour region withheld'),...flags});
- const report={schema,sourceIdentity:identity(source,map),status:results.some(v=>v.accepted)?'observed-colour-regions':'no-corroborated-colour-region',cues:results.filter(v=>v.accepted&&v.cue).map(v=>v.cue),views:results,...flags};verify(source,report);return report;
+ const report={schema,sourceIdentity:identity(source,map),status:results.some(v=>v.accepted)?'observed-colour-regions':'no-corroborated-colour-region',cues:results.filter(v=>v.accepted&&v.cue).map(v=>v.cue),views:results,...flags};report.observationIdentity=observationIdentity(report);verify(source,report);return report;
 }
 function verify(source,report){
  const map=assigned(source);if(report?.schema!==schema||report.sourceIdentity!==identity(source,map)||!Object.entries(flags).every(([k,v])=>report[k]===v)||!Array.isArray(report.views)||report.views.length!==4)throw Error('Observation source identity or scope changed.');
  const views=labels.map((view,i)=>{const row=report.views[i],info=map[view];if(row?.accepted===true)return decode(row,info,view);if(row?.accepted!==false||row.view!==view||row.role!==roles[view]||row.key!==info.key||typeof row.reason!=='string'||!row.reason.length||!Object.entries(flags).every(([k,v])=>row[k]===v)||['rows','count','mask','cue','rgb'].some(k=>k in row))throw Error('Withheld observation contains unverified colour geometry.');return row;});
  if(!same(report.cues,views.filter(v=>v.accepted&&v.cue).map(v=>v.cue))||report.status!==(views.some(v=>v.accepted)?'observed-colour-regions':'no-corroborated-colour-region')||views[3].accepted&&!(views[0].accepted&&(views[1].accepted||views[2].accepted)))throw Error('Colour cue or overhead corroboration changed.');
+ if(report.observationIdentity!==observationIdentity(report))throw Error('Observed colour evidence content changed.');
  return views;
 }
 return Object.freeze({schema,capture,verify});

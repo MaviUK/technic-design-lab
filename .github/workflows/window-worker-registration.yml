@@ -1,0 +1,14 @@
+name: Exact uploaded colour run registration and tamper withholding
+on:
+  push:
+    branches: [research/window-worker-registration]
+jobs:
+  registration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node car-observed-window-intake.test.cjs && node car-window-worker-registration.test.cjs
