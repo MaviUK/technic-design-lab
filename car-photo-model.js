@@ -125,6 +125,32 @@
    const ranked=[...bins.values()].sort((a,b)=>b.n-a.n),colour=ranked.length?ranked[0].s.map(x=>Math.round(x/ranked[0].n)):[150,150,150];
    return {schema:'technic-car-side-photo-v1',imageSize:[w,h],bounds:{left:l,right:r,top:t,bottom:b,width:bw,height:bh},top,bottom,colour,wheels,scope,...backdrop,...(shadow?{shadowEvidence:shadow}:{}),...silhouette};
  }
+ /* A user traced edge is an explicit annotation of an actual image, not
+  * detected/semantic foreground or perspective calibration. Pixel centres
+  * are sampled with a deterministic even-odd scanline rule. */
+ function tracedMask(width,height,vertices){
+   if(!Number.isInteger(width)||!Number.isInteger(height)||width<40||height<30||width>900||height>900||!Array.isArray(vertices)||vertices.length<3||vertices.length>256||vertices.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isInteger)||p[0]<0||p[0]>width||p[1]<0||p[1]>height))throw Error('Trace a simple outline using 3–256 points inside the photo.');
+   const key=p=>p.join(','),cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),between=(x,a,b)=>x>=Math.min(a,b)&&x<=Math.max(a,b),on=(a,b,c)=>!cross(a,b,c)&&between(c[0],a[0],b[0])&&between(c[1],a[1],b[1]);
+   if(new Set(vertices.map(key)).size!==vertices.length)throw Error('The outline contains a duplicate point. Undo the duplicate before applying.');
+   const n=vertices.length,edges=vertices.map((a,i)=>[a,vertices[(i+1)%n]]),area=Math.abs(edges.reduce((v,[a,b])=>v+a[0]*b[1]-a[1]*b[0],0))/2;
+   if(area<width*height*.02)throw Error('Trace the complete vehicle outline, not a tiny region.');
+   function intersects(a,b,c,d){const x=cross(a,b,c),y=cross(a,b,d),u=cross(c,d,a),v=cross(c,d,b);return (x*y<0&&u*v<0)||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b);}
+   for(let i=0;i<n;i++){const [a,b]=edges[i],prev=vertices[(i+n-1)%n];if(!cross(prev,a,b)&&((a[0]-prev[0])*(b[0]-a[0])+(a[1]-prev[1])*(b[1]-a[1]))<0)throw Error('Do not reverse over an existing outline edge.');for(let j=i+1;j<n;j++){if(j===i+1||(i===0&&j===n-1))continue;if(intersects(a,b,...edges[j]))throw Error('The outline crosses or touches itself. Trace around the exterior in order.');}}
+   const mask=new Uint8Array(width*height);for(let y=0;y<height;y++){
+     const scan=y+.5,xs=[];for(const [a,b] of edges){if((a[1]>scan)===(b[1]>scan))continue;xs.push(a[0]+(scan-a[1])*(b[0]-a[0])/(b[1]-a[1]));}
+     xs.sort((a,b)=>a-b);if(xs.length%2)throw Error('The outline cannot be rasterised as a simple closed polygon.');for(let k=0;k<xs.length;k+=2){const a=Math.max(0,Math.ceil(xs[k]-.5)),b=Math.min(width,Math.ceil(xs[k+1]-.5));if(b>a)mask.fill(1,y*width+a,y*width+b);}
+   }
+   return mask;
+ }
+ function analyseWithOutline(image,vertices,{tolerance=55,view='side',includeMask=false}={}){
+   const {width,height,data}=image||{};if(!data||data.length!==width*height*4)throw Error('Use a valid original raster photo.');
+   const mask=tracedMask(width,height,vertices),pixels=new Uint8ClampedArray(data);
+   for(let i=0;i<mask.length;i++){if(mask[i]&&pixels[i*4+3]<32)throw Error('The outline includes transparent pixels. Trace the opaque car or use the automatic cutout.');pixels[i*4+3]=mask[i]?255:0;}
+   const p=analyse({width,height,data:pixels},{tolerance,view,includeMask:true});
+   if(p.foregroundMask.length!==mask.length||p.foregroundMask.some((v,i)=>v!==mask[i]))throw Error('The traced outline is not one connected complete vehicle silhouette.');
+   const outlineEvidence={schema:'technic-user-traced-outline-v1',method:'user-traced-uploaded-photo-polygon',imageSize:[width,height],vertices:vertices.map(p=>p.slice()),notSemanticSegmentation:true,calibrated:false};
+   const {foregroundMask,...profile}=p;return {...profile,outlineEvidence,...(includeMask?{foregroundMask}:{} )};
+ }
  const validWheels=(p,w)=>{
    if(!w||![w.leftX,w.rightX,w.diameter].every(Number.isFinite))throw Error('Mark both visible wheel centres and set their estimated diameter.');
    const b=p.bounds,span=w.rightX-w.leftX;
@@ -272,9 +298,9 @@ function encode(profile){const b=bounds(profile),[w,h]=profile.imageSize,m=profi
 }if(m.reduce((n,v)=>n+v,0)!==count)throw Error('Foreground occurs outside extracted bounds.');const result={schema:SCHEMA,width:b.width,height:b.height,count,rows};decode(profile,result);return result;}
 function decode(profile,e=profile?.foregroundRuns){const b=bounds(profile);if(e?.schema!==SCHEMA||e.width!==b.width||e.height!==b.height||!Array.isArray(e.rows)||e.rows.length!==b.height||!Number.isInteger(e.count)||e.count<1||e.count>b.width*b.height)throw Error('Malformed foreground runs.');const data=new Uint8Array(b.width*b.height),col=Array.from({length:b.width},()=>[b.height,-1]);let count=0;for(let y=0;y<b.height;y++){const runs=e.rows[y];if(!Array.isArray(runs)||runs.length<2||runs.length%2!==0||runs.length>2*b.width)throw Error('Malformed foreground row.');let last=-2;for(let j=0;j<runs.length;j+=2){const a=runs[j],z=runs[j+1];if(!Number.isInteger(a)||!Number.isInteger(z)||a<=last+1||a<0||z<a||z>=b.width)throw Error('Overlapping or invalid foreground runs.');for(let x=a;x<=z;x++){data[y*b.width+x]=1;col[x][0]=Math.min(col[x][0],y);col[x][1]=Math.max(col[x][1],y);count++;}last=z;}
  if(profile.rows&&(profile.rows[y]?.min!==runs[0]||profile.rows[y]?.max!==runs.at(-1)))throw Error('Foreground row differs from extracted contour.');
-}for(let x=0;x<b.width;x++){const lo=profile.columns?profile.columns[x]?.min:profile.top?.[x]-b.top,hi=profile.columns?profile.columns[x]?.max:profile.bottom?.[x]-b.top;if(!Number.isInteger(lo)||!Number.isInteger(hi)||lo!==col[x][0]||hi!==col[x][1])throw Error('Foreground column differs from extracted contour.');}if(count!==e.count)throw Error('Foreground pixel inventory differs.');return {width:b.width,height:b.height,data,method:'largest connected extracted foreground occupancy; preserves missing intervals, not semantic segmentation'};}
+}for(let x=0;x<b.width;x++){const lo=profile.columns?profile.columns[x]?.min:profile.top?.[x]-b.top,hi=profile.columns?profile.columns[x]?.max:profile.bottom?.[x]-b.top;if(!Number.isInteger(lo)||!Number.isInteger(hi)||lo!==col[x][0]||hi!==col[x][1])throw Error('Foreground column differs from extracted contour.');}if(count!==e.count)throw Error('Foreground pixel inventory differs.');let method='largest connected extracted foreground occupancy; preserves missing intervals, not semantic segmentation';if(profile.outlineEvidence){const q=profile.outlineEvidence,[w,h]=profile.imageSize;if(q.schema!=='technic-user-traced-outline-v1'||q.method!=='user-traced-uploaded-photo-polygon'||q.notSemanticSegmentation!==true||q.calibrated!==false||!Array.isArray(q.imageSize)||q.imageSize.length!==2||q.imageSize[0]!==w||q.imageSize[1]!==h)throw Error('Invalid traced outline evidence.');const raw=tracedMask(w,h,q.vertices);let total=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const inBox=x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom,actual=raw[y*w+x];total+=actual;if(actual!==(inBox?data[(y-b.top)*b.width+x-b.left]:0))throw Error('Traced outline evidence differs from exact foreground runs.');}if(total!==count)throw Error('Traced outline pixel inventory differs.');method='user-traced uploaded outline; exact annotated pixels, not automatic or semantic segmentation';}return {width:b.width,height:b.height,data,method};}
 function attach(profile){const {foregroundMask,...p}=profile;return {...p,foregroundRuns:encode(profile)};}
 return Object.freeze({encode,decode,attach,SCHEMA});
 })();
- return Object.freeze({analyse,proportions,generate,foregroundRuns});
+ return Object.freeze({analyse,analyseWithOutline,tracedMask,proportions,generate,foregroundRuns});
 });
