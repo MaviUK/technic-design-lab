@@ -1,7 +1,7 @@
 name: Actual uploaded window insertion interface and exact retained geometry
 on:
   push:
-    branches: [release/v2.94-window-inserts]
+    branches: [release/v2.94-window-inserts, release/v2.95-broad-bodywork]
   pull_request:
     branches: [main]
 permissions:
