@@ -1,0 +1,27 @@
+name: Reproduce exact v2.91 Netlify build smoke
+on:
+  push:
+    branches: [research/v291-netlify-smoke-diagnostic]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 08c3afedaa4018c52a298e4e6bed2f3f263bf94d
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and install locked dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = "08c3afedaa4018c52a298e4e6bed2f3f263bf94d"
+          node --version
+          npm --version
+          npm ci
+      - name: Execute identical Netlify build command
+        run: node scripts/run-release-tests.cjs --smoke
+      - name: Verify built app
+        run: |
+          test -s dist/index.html
+          test -s dist/cad-native-bundles/source-13.json.gz
