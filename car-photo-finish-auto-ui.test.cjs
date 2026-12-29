@@ -31,7 +31,7 @@ class Image{set src(u){this.pixels=images[u]||pixels;this.naturalWidth=this.pixe
 root.TechnicDirectRearAxleEvidence=require('./car-direct-rear-axle-evidence');
 root.TechnicObservedWindowIntake=require('./car-observed-window-intake');
 root.TechnicWindowInsertEvidence=require('./car-window-insert-evidence');
-root.TechnicShortCrestEvidence=require('./car-short-crest-evidence');root.TechnicNativeStockContourEvidence=require('./car-native-stock-contour-evidence');root.TechnicNativeRootBridgeEvidence=require('./car-native-root-bridge-evidence');root.TechnicPhotoFinishPolicy=require('./car-photo-finish-policy');
+root.TechnicShortCrestEvidence=require('./car-short-crest-evidence');root.TechnicNativeStockContourEvidence=require('./car-native-stock-contour-evidence');root.TechnicNativeRootBridgeEvidence=require('./car-native-root-bridge-evidence');root.TechnicCrossSpanDeckEvidence=require('./car-cross-span-deck-evidence');root.TechnicPhotoFinishPolicy=require('./car-photo-finish-policy');
 root.TechnicBroadShellPortfolio=require('./car-broad-shell-portfolio');
 root.TechnicCandidateAccess=require('./car-candidate-access');
 root.TechnicDirectInstructionEvidence=require('./car-direct-instruction-evidence');
@@ -46,7 +46,7 @@ async function runWorker(job,script){
 }
 const EVID=root.TechnicWindowInsertEvidence,same=(a,b)=>assert.equal(JSON.stringify(a),JSON.stringify(b));
 (async()=>{
- const [dir,out]=process.argv.slice(2),read=n=>JSON.parse(fs.readFileSync(P.join(dir,n+'.json'))),origin=read('original-model'),frozenJob=read('original-job'),window=read('initial-worker-result'),broad=read('worker-result'),known=read('independent-known-camera-review'),Policy=root.TechnicPhotoFinishPolicy,finish=q('car-large-body-finish-start'),history=q('car-large-body-history'),cancel=q('car-large-body-cancel'),status=q('car-large-body-status'),steps=q('car-large-body-steps'),access=q('car-large-body-access');
+ const [dir,out,deckApproved]=process.argv.slice(2),read=n=>JSON.parse(fs.readFileSync(P.join(dir,n+'.json'))),origin=read('original-model'),frozenJob=read('original-job'),window=read('initial-worker-result'),broad=read('worker-result'),known=read('independent-known-camera-review'),Policy=root.TechnicPhotoFinishPolicy,finish=q('car-large-body-finish-start'),history=q('car-large-body-history'),cancel=q('car-large-body-cancel'),status=q('car-large-body-status'),steps=q('car-large-body-steps'),access=q('car-large-body-access');
  assert.equal(origin.result.placements.length,499);assert.equal(window.candidate.placements.length,509);assert.equal(broad.candidate.placements.length,543);assert(known.knownCameraGatePassed);assert(finish.disabled);
  const g=F.mesh('estate');for(const v of ['left','front','rear','top'])images['estate-'+v]=F.render(g,v,{background:'studio'});
  const upload=async(id,v)=>{const n=q(id);n.files=[{name:'estate-'+v,type:'image/png',size:200}];await n.onchange();};
@@ -74,6 +74,16 @@ const EVID=root.TechnicWindowInsertEvidence,same=(a,b)=>assert.equal(JSON.string
  bridge.click();const bw=workers.at(-1);assert.equal(bw.url,'car-native-root-bridge-worker.js');same(bw.job.parent.placements,r.candidate.placements);assert(history.disabled&&finish.disabled&&bridge.disabled&&stock.disabled&&!cancel.disabled);bw.emit({type:'progress',message:'Testing multi-support stock bridges'});assert.equal(bridgeStatus.textContent,'Testing multi-support stock bridges');
  cancel.click();assert(bw.terminated&&!history.disabled&&!bridge.disabled);const stoppedBridge=bridgeStatus.textContent;bw.emit({type:'result',result:r});assert.equal(bridgeStatus.textContent,stoppedBridge);assert.equal(history.children.length,3);same(scenes.at(-1),r.candidate.placements);
  bridge.click();const forgedBridge=workers.at(-1);forgedBridge.emit({type:'result',result:r});assert(forgedBridge.terminated&&!history.disabled);assert.match(bridgeStatus.textContent,/selected model is unchanged/);assert.equal(history.children.length,3);same(scenes.at(-1),r.candidate.placements);
+ if(deckApproved){
+   const deck=q('car-large-body-deck-start'),ds=q('car-large-body-deck-status'),expected=JSON.parse(fs.readFileSync(deckApproved));assert(!deck.disabled);
+   deck.click();const dw=workers.at(-1);assert.equal(dw.url,'car-cross-span-deck-worker.js');same(dw.job.parent.placements,r.candidate.placements);assert(history.disabled&&finish.disabled&&deck.disabled&&stock.disabled&&bridge.disabled&&!cancel.disabled);
+   dw.emit({type:'progress',message:'Checking deck'});assert.equal(ds.textContent,'Checking deck');cancel.click();assert(dw.terminated&&!deck.disabled&&!history.disabled);const stopped=ds.textContent;dw.emit({type:'result',result:expected});assert.equal(ds.textContent,stopped);assert.equal(history.children.length,3);same(scenes.at(-1),r.candidate.placements);
+   deck.click();const f=workers.at(-1),job=f.job,actual=await runWorker(job,f.url);assert.equal(actual.type,'result',JSON.stringify(actual));const candidate=actual.result;assert(candidate.candidate,JSON.stringify(candidate.summary));same(candidate.candidate.placements,expected.candidate.placements);same(candidate.summary.source,expected.summary.source);same(candidate.summary.gap,expected.summary.gap);assert.equal(candidate.access.report.chapters.length,25);assert(root.TechnicCrossSpanDeckEvidence.verify(job,candidate));
+   const invalid=structuredClone(candidate);invalid.summary.gap.deepRecovered++;f.emit({type:'result',result:invalid});assert(f.terminated&&!history.disabled&&!deck.disabled);assert.match(ds.textContent,/selected model is unchanged/);assert.equal(history.children.length,3);
+   deck.click();const real=workers.at(-1);same(real.job,job);real.emit({type:'result',result:candidate});assert(real.terminated&&deck.disabled&&!history.disabled);assert.equal(history.children.length,4);assert.match(history.children.at(-1).textContent,/Cross-span roof\/deck/);same(scenes.at(-1),candidate.candidate.placements);
+   steps.click();assert.equal(downloads.at(-1)[1],candidate.access.chaptersLdr);access.click();same(JSON.parse(downloads.at(-1)[1]),candidate.access);history.value='original';history.onchange();same(scenes.at(-1),origin.result.placements);history.value='2';history.onchange();same(scenes.at(-1),candidate.candidate.placements);history.value='1';history.onchange();same(scenes.at(-1),r.candidate.placements);
+   console.log('CROSS_SPAN_DECK_UI '+JSON.stringify({starting:543,ending:580,chapters:25,sourceMaskProof:true,history:true,downloads:true,cancelAndForgeryWithheld:true,physicalFitCertified:false}));
+ }
  // Starting another optional pass and changing the photo destroys the old
  // job, even if a stale worker returns afterward.
  finish.click();const last=workers.at(-1);assert.equal(last.url,'car-broad-shell-worker.js');await upload('car-photo-file','left');assert(last.terminated&&history.children.length===1);last.emit({type:'result',result:r});assert.equal(history.children.length,1);
