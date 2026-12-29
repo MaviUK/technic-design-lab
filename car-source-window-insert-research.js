@@ -56,12 +56,12 @@ function sourceRanks(l,views,mesh){
    const depth=states[j].depth.slice(),owner=new Int32Array(S).fill(-1),ambiguous=new Uint8Array(S),data=new Uint8ClampedArray(S*4);let clipped=false;
    for(const [i,r] of rs.entries())clipped||=P.project(R.recordMesh(r,mesh.get(r.modelId),ground),v.frame,{depth,owner,ambiguous,ownerId:i,data,colour:[160,170,180]}).clipped;
    let match=0,spill=0,near=0,uncertain=0;const masks=proof?Object.fromEntries(['match','spill','near','uncertain','priorLoss'].map(k=>[k,new Uint8Array(S)])):null,mark=(k,i)=>{if(masks)masks[k][i]=1;};
-   for(let i=0;i<S;i++){const o=owner[i];if(o<0||!labelled[o])continue;if(ambiguous[i]||depth[i]<=states[j].depth[i]+1e-6){uncertain++;mark('uncertain',i);continue;}if(v.mask[i]){match++;mark('match',i);if(Number.isFinite(v.hull[i])&&Math.abs(depth[i]-v.hull[i])<=2.25){near++;mark('near',i);}}else{spill++;mark('spill',i);}}
+   for(let i=0;i<S;i++){const o=owner[i];if(o<0||!labelled[o])continue;if(ambiguous[i]||depth[i]<=states[j].depth[i]+1e-6){uncertain++;mark('uncertain',i);continue;}if(v.mask[i]){match++;mark('match',i);if(Number.isFinite(v.hull[i])&&Math.abs(depth[i]-v.hull[i])<=1.25){near++;mark('near',i);}}else{spill++;mark('spill',i);}}
    const lost=states[j].protectedPixels.filter(i=>owner[i]>=0&&depth[i]>=states[j].depth[i]-1e-6),priorLoss=lost.length;for(const i of lost)mark('priorLoss',i);rows.push({id:v.id,match,spill,near,uncertain,clipped,visible:match+spill,priorLoss});
    if(masks)proofs.push({id:v.id,...Object.fromEntries(Object.entries(masks).map(([k,m])=>[k,V.packMask(m)]))});
   }
-  const primary=rows.find(r=>r.id===o.primary),eligible=primary?.match>=12&&primary.near>=.9*primary.match&&rows.every(r=>!r.clipped&&!r.uncertain&&!r.priorLoss&&r.spill===0);
-  return {eligible,rows,primary:o.primary,depthScope:'Estimated visual-hull proximity guarded for the intended outward-facing view only; secondary projections are colour/owner evidence, not recovered observed surface depth.',match:rows.reduce((n,r)=>n+r.match,0),...(proof?{proofs}:{}),...flags};
+  const primary=rows.find(r=>r.id===o.primary),eligible=primary?.match>=12&&rows.every(r=>!r.clipped&&!r.uncertain&&!r.priorLoss&&r.spill===0&&r.near===r.match);
+  return {eligible,rows,primary:o.primary,depthScope:'All observed-view visible glass owner samples must be within 1.25 studs of the source-estimated visual hull, with zero registered spill. Estimated depths are not measured surface depth.',match:rows.reduce((n,r)=>n+r.match,0),...(proof?{proofs}:{}),...flags};
  };
 }
 function merge(l,o){
@@ -71,12 +71,12 @@ function merge(l,o){
 function selectedProof(start,n,prep,evidence,mesh,primary){
  const rec=n?.researchWindowInsert,old=start.placements,added=n?.placements?.slice(old.length);
  if(!rec||!Array.isArray(added)||!added.length||JSON.stringify(n.placements.slice(0,old.length))!==JSON.stringify(old)||JSON.stringify(rec.partIds)!==JSON.stringify(added.map(p=>p.id)))throw Error('Selected original window insert identity changed.');
- const views=validateEvidence(prep,evidence),score=sourceRanks(start,views,mesh)({added,skins:rec.skinIds,roots:rec.roots,primary},true),ground=start.mount.groundPlaneStuds??0,source=E.create(prep,mesh,ground).compare(start,n),nominalSource=N.sourceEvaluator(prep).compare(start,n),estimatedDepth=D.ranker(prep,mesh,ground).compare(start,n),retainedFeatures=FV.create(start,prep,mesh).compare(n),sourceClash=Clash.create(mesh).screen(old,n.placements),nominalExterior=Accuracy.protectExterior(start,n,Skin),nominalRegions=Shape.preservesRegions(Shape.regionalReview(start).regions,Shape.regionalReview(n).regions);
+ const views=validateEvidence(prep,evidence),score=sourceRanks(start,views,mesh)({added,skins:rec.skinIds,roots:rec.roots,primary},true),ground=start.mount.groundPlaneStuds??0,source=E.create(prep,mesh,ground).compare(start,n),nominalSource=N.sourceEvaluator(prep).compare(start,n),estimatedDepth=D.ranker(prep,mesh,ground).compare(start,n),retainedFeatures=FV.create(start,prep,mesh,{protectEstimated:true}).compare(n),sourceClash=Clash.create(mesh).screen(old,n.placements),nominalExterior=Accuracy.protectExterior(start,n,Skin),nominalRegions=Shape.preservesRegions(Shape.regionalReview(start).regions,Shape.regionalReview(n).regions);
  if(!score.eligible||!source.eligible||!source.foreground?.eligible||source.foreground.guardedViews!==4||!nominalSource.eligible||!estimatedDepth.eligible||!retainedFeatures.eligible||!sourceClash.eligible||!nominalExterior||!nominalRegions)throw Error('Exact selected window source or protection proof changed.');
  return {sourceColour:score,source,nominalSource,estimatedDepth,retainedFeatures,sourceClash,nominalExterior,nominalRegions};
 }
 async function run(start,prep,evidence,mesh,log=()=>{}){
- const views=validateEvidence(prep,evidence),{groups,stats}=proposals(start,views,'source-win'),rank=sourceRanks(start,views,mesh),exact=E.create(prep,mesh,start.mount.groundPlaneStuds??0),depth=D.ranker(prep,mesh,start.mount.groundPlaneStuds??0),nominal=N.sourceEvaluator(prep),fascia=FV.create(start,prep,mesh),clash=Clash.create(mesh),rows=[],reject={};
+ const views=validateEvidence(prep,evidence),{groups,stats}=proposals(start,views,'source-win'),rank=sourceRanks(start,views,mesh),exact=E.create(prep,mesh,start.mount.groundPlaneStuds??0),depth=D.ranker(prep,mesh,start.mount.groundPlaneStuds??0),nominal=N.sourceEvaluator(prep),fascia=FV.create(start,prep,mesh,{protectEstimated:true}),clash=Clash.create(mesh),rows=[],reject={};
  const no=k=>reject[k]=(reject[k]??0)+1;log('WINDOW_INSERT_PROPOSALS '+JSON.stringify(stats));
  for(const o of groups){const score=rank(o);if(!score.eligible){no('native observed colour / estimated depth');continue;}const e=exact.rankAdditions(start,o.added);if(!e.eligible||!e.foreground?.eligible||e.foreground.guardedViews!==4){no('foreground');continue;}rows.push({o,score,e});}
  rows.sort((a,b)=>b.score.match-a.score.match||b.e.gain-a.e.gain||a.o.added.length-b.o.added.length);
