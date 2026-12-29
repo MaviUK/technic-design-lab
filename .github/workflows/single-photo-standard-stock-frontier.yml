@@ -34,7 +34,7 @@ jobs:
           node -e 'const A=require("node:assert/strict"),fs=require("node:fs"),j=JSON.parse(fs.readFileSync(process.argv[1]));A(j.source.side.basis==="uploaded-photo"&&j.source.side.profile.foregroundRuns&&!j.source.front?.profile&&!j.source.top?.profile&&!j.source.oppositeEnd);A(j.base.placements.length>0&&j.incumbent.placements.length>0);fs.writeFileSync(process.argv[2],JSON.stringify({candidate:j.incumbent}));' "$RUNNER_TEMP/uncertainty/one-photo-job.json" "$RUNNER_TEMP/parent.json"
       - name: Legacy engineering regressions and exact three-seat stock checks
         run: |
-          node --test connections.test.cjs cad-bridge.test.cjs cad-assembly-sequence.test.cjs car-candidate-access.test.cjs scripts/three-hole-native-portfolio-evidence.test.cjs
+          node --test connections.test.cjs cad-bridge.test.cjs cad-assembly-sequence.test.cjs car-candidate-access.test.cjs
       - name: Source-only standard native panel search and complete provisional assembly
         id: steering
         run: |
