@@ -1,0 +1,61 @@
+name: Full provisional offline guide on independently checked 752 and 777 part original models
+on:
+  push:
+    branches: [release/v2.96-printable-guide]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  guides:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: hatchback
+            artifact: 18113838888
+            name: original-broad-shell-hatchback
+            digest: 802fff48839a19c7fe2689c6706ea3aa84611fcf285078554114e2e17d1f7701
+          - profile: van
+            artifact: 18114647339
+            name: original-broad-shell-van
+            digest: 458b815cd5fff085ad3a951142e4e26a610709c82d1e8f9a26070299e18da51c
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Retrieve exact prior original model and native evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          ARTIFACT_NAME: ${{ matrix.name }}
+          DIGEST: ${{ matrix.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/frozen" "$RUNNER_TEMP/guide"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e --arg id "$ARTIFACT" --arg name "$ARTIFACT_NAME" --arg digest "sha256:$DIGEST" '(.id|tostring)==$id and .name==$name and .expired==false and .digest==$digest and .workflow_run.id==52444804558 and .workflow_run.head_sha=="f85439b3e8ba88cee239f8e56500638ba5baa26d"' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/frozen.zip"
+          printf '%s  %s\n' "$DIGEST" "$RUNNER_TEMP/frozen.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/frozen.zip" -d "$RUNNER_TEMP/frozen"
+          mapfile -t models < <(find "$RUNNER_TEMP/frozen" -type f -name original-model.json)
+          test "${#models[@]}" = 1
+          dir="$(dirname "${models[0]}")"
+          for f in model job worker-result independent-known-camera-review; do test -s "$dir/$f.json"; done
+          echo "FROZEN_RESULT_DIR=$dir" >> "$GITHUB_ENV"
+      - name: Actual local guide worker complete large model operation and PNG output
+        run: node scripts/large-actual-instruction-booklet.cjs "${{ matrix.profile }}" "$FROZEN_RESULT_DIR" "$RUNNER_TEMP/guide"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-booklet-${{ matrix.profile }}
+          path: ${{ runner.temp }}/guide
+          if-no-files-found: warn

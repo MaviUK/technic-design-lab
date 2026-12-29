@@ -84,9 +84,9 @@
    visit(verified.report.steps,[],records.map(r=>r.id));
    if(operations.length>records.length*4)throw Error('Instruction operation budget exceeded.');
    const front=reference.views.find(f=>f.id==='front-left'),rear=reference.views.find(f=>f.id==='rear-right');
-   function render(key){
+   function render(key,{focused=false}={}){
      const entry=byKey.get(key);if(!entry)throw Error('Unknown replayed operation.');
-     const {row,step,prefix}=entry,added=new Set(step.placementIds),parts=prefix.map(id=>partById.get(id)),newParts=step.placementIds.map(id=>partById.get(id)),views=[image(parts,front,added,'Current assembly — front-left'),image(parts,rear,added,'Current assembly — rear-right'),image(newParts,front,added,'New components only — final seated positions')],seats=attachmentSeats(step,prefix,added,rawById,design.ground??0);
+     const {row,step,prefix}=entry,added=new Set(step.placementIds),parts=prefix.map(id=>partById.get(id)),newParts=step.placementIds.map(id=>partById.get(id)),views=focused?[image(newParts,front,added,'New components only — final seated positions')]:[image(parts,front,added,'Current assembly — front-left'),image(parts,rear,added,'Current assembly — rear-right'),image(newParts,front,added,'New components only — final seated positions')],seats=attachmentSeats(step,prefix,added,rawById,design.ground??0);
      const ids=new Set(step.placementIds);for(const s of seats){ids.add(s.shaft);ids.add(s.host);}
      const direction=step.insertionDirection;
      if(!Array.isArray(direction)||direction.length!==3||direction.filter(n=>Math.abs(n)===1).length!==1||direction.some(n=>![-1,0,1].includes(n)))throw Error('Invalid checked insertion direction.');
@@ -95,7 +95,7 @@
      views.push(image(detail,camera,added,seats.length?'Attachment close-up — rings mark nominal seats, arrows indicate approach':'No earlier seated attachment in this operation',seats.length?{seats,direction}:null));
      return {schema,candidateId:design.id,placementHash:verified.placementHash,operation:row,addedIds:step.placementIds,prefixIds:prefix,inventory:B.exportModel(step.placementIds.map(id=>rawById.get(id))).inventory,insertionDirectionLabel:step.insertionDirectionLabel,travelStuds:step.travelStuds,temporarySupportMayBeRequired:step.temporarySupportMayBeRequired,incompleteShaftSeats:step.incompleteShaftSeats,attachmentSeats:seats,attachmentPartIds:prefix.filter(id=>ids.has(id)),views,scope,independentCADAccepted:false,physicalFitCertified:false};
    }
-   return {summary:{schema,candidateId:design.id,placementHash:verified.placementHash,operations,scope,independentCADAccepted:false,physicalFitCertified:false},render};
+   return {summary:{schema,candidateId:design.id,placementHash:verified.placementHash,operations,scope,independentCADAccepted:false,physicalFitCertified:false},render,renderFocused:key=>render(key,{focused:true})};
  }
  return Object.freeze({schema,prepare,attachmentSeats,width:W,height:H,scope});
 });
