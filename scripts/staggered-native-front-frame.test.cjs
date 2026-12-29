@@ -22,3 +22,14 @@ test('native keyed corner relay attaches perpendicular retained round seats in m
  }
  A.deepEqual(signatures[0],signatures[1]);
 });
+
+test('longer exact native keyed relays span two, three and four stud bore separations',()=>{
+ const stock={2:'4519',3:'3705',4:'32073'};
+ for(const span of [2,3,4]){const choices=[];
+ for(const sign of [-1,1]){
+  const a=raw('end'+sign,'43857',[0,0,0],[0,0,sign],[1,0,0]),b=raw('main'+sign,'43857',[2,-2,sign*span],[1,0,0],[0,1,0]),frame=raw('frame'+sign,'64179',[0,0,0]);
+  const q=Frame.keyedEndRelays(frame,{settings:[],additions:[a,b]},a,new Set(),[],0,sign),r=q.rows.find(r=>r.additions.at(-1).part===stock[span]);A(r&&q.stats.byLength[span+1]>0);
+  const v=C.validateAssembly(r.additions);A(v.ok&&v.components.length===1&&B.audit(r.additions).complete&&B.verifyRoundTrip(r.additions).unchanged);A.equal(v.mates.length,6);A.equal(v.mates.filter(m=>m.type==='keyed').length,2);A.equal(v.mates.filter(m=>m.type==='pin-joint').length,4);choices.push(r.settings);
+ }
+ A.deepEqual(choices[0],choices[1]);}
+});
