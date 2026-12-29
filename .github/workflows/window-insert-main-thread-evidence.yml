@@ -1,0 +1,43 @@
+name: Exact native window insert main-thread evidence and pinned actual-photo revalidation
+on:
+  push:
+    branches: [research/window-insert-main-thread-evidence]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Existing observed-mask and insert controls
+        run: |
+          node car-window-worker-registration.test.cjs
+          node car-source-window-insert-research.test.cjs
+      - name: Revalidate exact independently checked uploaded-photo candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/window"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18115333078"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e '.id == 18115333078 and .expired == false and .name == "actual-uploaded-window-insert-evidence" and .workflow_run.id == 52449890064 and .workflow_run.head_sha == "68553dbeef75150e0cee636b75821810db829215" and .digest == "sha256:be26c692385ebcd47d594d340de1c02fb696f44a5599e57b3c345e45bbaad76f"' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/window.zip"
+          printf '%s  %s\n' 'be26c692385ebcd47d594d340de1c02fb696f44a5599e57b3c345e45bbaad76f' "$RUNNER_TEMP/window.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/window.zip" -d "$RUNNER_TEMP/window"
+          test -f "$RUNNER_TEMP/window/window/worker-result.json"
+          node scripts/window-insert-evidence-preflight.cjs "$RUNNER_TEMP/window/window"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: window-main-thread-evidence
+          path: ${{ runner.temp }}/window/window/window-evidence-revalidated.json
+          if-no-files-found: warn

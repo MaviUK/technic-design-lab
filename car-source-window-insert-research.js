@@ -2,7 +2,7 @@
  * free native seats. No distinct-cabin classification, synthetic truth,
  * calibrated camera or held-out image is used for selection.
  * Opaque appearance only; no glass stock/fit or mechanical certification. */
-(function(root,f){const local=typeof module==='object'&&module.exports,api=f(...(local?["connections","cad-bridge","car-exterior-skin","car-scale-bodywork","car-nine-view-evaluation","cad-native-raster","cad-fixed-projection","car-hull-surface-depth","car-exact-source-evaluator","car-fascia-visibility","cad-graft-source-clash","car-candidate-access","car-accuracy","car-shape-review"].map(n=>require('./'+n)):[root.TechnicConnections,root.TechnicCadBridge,root.TechnicCarExteriorSkin,root.TechnicCarScaleBodywork,root.TechnicNineViewEvaluation,root.TechnicCADNativeRaster,root.TechnicCADFixedProjection,root.TechnicHullSurfaceDepth,root.TechnicExactSourceEvaluator,root.TechnicFasciaVisibility,root.TechnicGraftSourceClash,root.TechnicCandidateAccess,root.TechnicCarAccuracy,root.TechnicCarShapeReview ]));if(local)module.exports=api;else root.TechnicSourceWindowInsert=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,B,Skin,Body,N,R,P,D,E,FV,Clash,Access,Accuracy,Shape){'use strict';
+(function(root,f){const local=typeof module==='object'&&module.exports,api=f(...(local?["connections","cad-bridge","car-exterior-skin","car-scale-bodywork","car-nine-view-evaluation","cad-native-raster","cad-fixed-projection","car-hull-surface-depth","car-exact-source-evaluator","car-fascia-visibility","cad-graft-source-clash","car-candidate-access","car-accuracy","car-shape-review","car-fixed-view-visuals"].map(n=>require('./'+n)):[root.TechnicConnections,root.TechnicCadBridge,root.TechnicCarExteriorSkin,root.TechnicCarScaleBodywork,root.TechnicNineViewEvaluation,root.TechnicCADNativeRaster,root.TechnicCADFixedProjection,root.TechnicHullSurfaceDepth,root.TechnicExactSourceEvaluator,root.TechnicFasciaVisibility,root.TechnicGraftSourceClash,root.TechnicCandidateAccess,root.TechnicCarAccuracy,root.TechnicCarShapeReview,root.TechnicFixedViewVisuals ]));if(local)module.exports=api;else root.TechnicSourceWindowInsert=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,B,Skin,Body,N,R,P,D,E,FV,Clash,Access,Accuracy,Shape,V){'use strict';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],neg=a=>a.map(v=>-v||0),mir=a=>[a[0],a[1],-a[2]||0],dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),key=a=>a.map(v=>Math.round(v*1e6)).join(','),same=(a,b)=>key(a)===key(b),add=(a,b,s=1)=>a.map((v,i)=>Math.round((v+b[i]*s)*1e6)/1e6||0),raw=(id,part,position,axis,along)=>({id,part,position,axis,along,colour_key:'unspecified'}),specs=[['3023',2,1],['3021',3,2],['3020',4,2],['11212',3,3],['78329',5,1],['3666',6,1]],W=N.WIDTH,H=N.HEIGHT,S=W*H,flags={physicalFitCertified:false,semanticRecognitionCertified:false,transparentGlassVerified:false,colourAvailabilityVerified:false,calibratedCameraUsedForSelection:false,heldOutUsedForSelection:false,independentCADAccepted:false,releaseEligible:false},sum=x=>x.reduce((n,v)=>n+v,0);
 function validateEvidence(prep,evidence){
  const keys=['left','front','rear','overhead'];if(!prep?.target?.grid||evidence?.schema!=='technic-registered-window-colour-v1'||evidence.views?.length!==4)throw Error('Four fixed uploaded window colour sources required.');
@@ -48,23 +48,32 @@ function proposals(l,views,tag,{limit=500}={}){
 }
 function sourceRanks(l,views,mesh){
  const ground=l.mount.groundPlaneStuds??0,base=B.exportModel(l.placements).records,priorRoles={...l.featureBodywork?.appearance,...l.fascia?.appearance,...l.cabinGlazing?.appearance,...l.endGlazing?.appearance},priorGlass=l.placements.map(p=>['glass','side-window','windscreen','rear-window'].includes(priorRoles[p.id])),states=views.map(v=>{const depth=new Float64Array(S).fill(-Infinity),owner=new Int32Array(S).fill(-1),ambiguous=new Uint8Array(S),data=new Uint8ClampedArray(S*4);for(const [i,r] of base.entries())if(P.project(R.recordMesh(r,mesh.get(r.modelId),ground),v.frame,{depth,owner,ambiguous,ownerId:i,data,colour:[160,170,180]}).clipped)throw Error('Existing source clips.');const protectedPixels=[];for(let k=0;k<S;k++)if(owner[k]>=0&&!ambiguous[k]&&priorGlass[owner[k]])protectedPixels.push(k);return {depth,protectedPixels};});
- return o=>{
-  const rs=B.exportModel(o.added).records,skins=new Set(o.skins),labelled=rs.map((r,i)=>skins.has(o.added[i].id)),rows=[];
+ return (o,proof=false)=>{
+  const proofs=[],rs=B.exportModel(o.added).records,skins=new Set(o.skins),labelled=rs.map((r,i)=>skins.has(o.added[i].id)),rows=[];
   // Use exact native owner buffers. A colour cue counts only when the
   // new skin is demonstrably in front of the old model, not tied.
   for(const [j,v] of views.entries()){
    const depth=states[j].depth.slice(),owner=new Int32Array(S).fill(-1),ambiguous=new Uint8Array(S),data=new Uint8ClampedArray(S*4);let clipped=false;
    for(const [i,r] of rs.entries())clipped||=P.project(R.recordMesh(r,mesh.get(r.modelId),ground),v.frame,{depth,owner,ambiguous,ownerId:i,data,colour:[160,170,180]}).clipped;
-   let match=0,spill=0,near=0,uncertain=0;for(let i=0;i<S;i++){const o=owner[i];if(o<0||!labelled[o])continue;if(ambiguous[i]||depth[i]<=states[j].depth[i]+1e-6){uncertain++;continue;}if(v.mask[i]){match++;if(Number.isFinite(v.hull[i])&&Math.abs(depth[i]-v.hull[i])<=2.25)near++;}else spill++;}
-   const priorLoss=states[j].protectedPixels.filter(i=>owner[i]>=0&&depth[i]>=states[j].depth[i]-1e-6).length;rows.push({id:v.id,match,spill,near,uncertain,clipped,visible:match+spill,priorLoss});
+   let match=0,spill=0,near=0,uncertain=0;const masks=proof?Object.fromEntries(['match','spill','near','uncertain','priorLoss'].map(k=>[k,new Uint8Array(S)])):null,mark=(k,i)=>{if(masks)masks[k][i]=1;};
+   for(let i=0;i<S;i++){const o=owner[i];if(o<0||!labelled[o])continue;if(ambiguous[i]||depth[i]<=states[j].depth[i]+1e-6){uncertain++;mark('uncertain',i);continue;}if(v.mask[i]){match++;mark('match',i);if(Number.isFinite(v.hull[i])&&Math.abs(depth[i]-v.hull[i])<=2.25){near++;mark('near',i);}}else{spill++;mark('spill',i);}}
+   const lost=states[j].protectedPixels.filter(i=>owner[i]>=0&&depth[i]>=states[j].depth[i]-1e-6),priorLoss=lost.length;for(const i of lost)mark('priorLoss',i);rows.push({id:v.id,match,spill,near,uncertain,clipped,visible:match+spill,priorLoss});
+   if(masks)proofs.push({id:v.id,...Object.fromEntries(Object.entries(masks).map(([k,m])=>[k,V.packMask(m)]))});
   }
   const primary=rows.find(r=>r.id===o.primary),eligible=primary?.match>=12&&primary.near>=.9*primary.match&&rows.every(r=>!r.clipped&&!r.uncertain&&!r.priorLoss&&r.spill<=Math.floor(r.visible*.05));
-  return {eligible,rows,primary:o.primary,depthScope:'Estimated visual-hull proximity guarded for the intended outward-facing view only; secondary projections are colour/owner evidence, not recovered observed surface depth.',match:rows.reduce((n,r)=>n+r.match,0),...flags};
+  return {eligible,rows,primary:o.primary,depthScope:'Estimated visual-hull proximity guarded for the intended outward-facing view only; secondary projections are colour/owner evidence, not recovered observed surface depth.',match:rows.reduce((n,r)=>n+r.match,0),...(proof?{proofs}:{}),...flags};
  };
 }
 function merge(l,o){
  const before=C.validateAssembly(l.placements),placements=l.placements.concat(o.added),v=C.validateAssembly(placements),k=m=>[m.type,m.shaft,m.host,m.port,m.stud,m.friction].join('|'),mates=new Set(v.mates?.map(k)),ids=new Set(l.placements.map(p=>p.id));if(!before.ok||!v.ok||v.components.length!==1||o.added.some(p=>ids.has(p.id))||before.mates.some(m=>!mates.has(k(m)))||o.roots.some(r=>!v.mates.some(m=>Object.entries(r).every(([k,v])=>m[k]===v))))return null;
  const cg=l.cabinGlazing??{},appearance={...cg.appearance,...Object.fromEntries(o.skins.map(id=>[id,'glass']))},rec={partIds:o.added.map(p=>p.id),skinIds:o.skins,roots:o.roots,...flags};return {...l,placements,validation:v,bom:C.billOfMaterials(placements),cabinGlazing:{...cg,appearance,actualObservedWindowInserts:[...(cg.actualObservedWindowInserts??[]),rec]},researchWindowInsert:rec};
+}
+function selectedProof(start,n,prep,evidence,mesh,primary){
+ const rec=n?.researchWindowInsert,old=start.placements,added=n?.placements?.slice(old.length);
+ if(!rec||!Array.isArray(added)||!added.length||JSON.stringify(n.placements.slice(0,old.length))!==JSON.stringify(old)||JSON.stringify(rec.partIds)!==JSON.stringify(added.map(p=>p.id)))throw Error('Selected original window insert identity changed.');
+ const views=validateEvidence(prep,evidence),score=sourceRanks(start,views,mesh)({added,skins:rec.skinIds,roots:rec.roots,primary},true),ground=start.mount.groundPlaneStuds??0,source=E.create(prep,mesh,ground).compare(start,n),nominalSource=N.sourceEvaluator(prep).compare(start,n),estimatedDepth=D.ranker(prep,mesh,ground).compare(start,n),retainedFeatures=FV.create(start,prep,mesh).compare(n),sourceClash=Clash.create(mesh).screen(old,n.placements),nominalExterior=Accuracy.protectExterior(start,n,Skin),nominalRegions=Shape.preservesRegions(Shape.regionalReview(start).regions,Shape.regionalReview(n).regions);
+ if(!score.eligible||!source.eligible||!source.foreground?.eligible||source.foreground.guardedViews!==4||!nominalSource.eligible||!estimatedDepth.eligible||!retainedFeatures.eligible||!sourceClash.eligible||!nominalExterior||!nominalRegions)throw Error('Exact selected window source or protection proof changed.');
+ return {sourceColour:score,source,nominalSource,estimatedDepth,retainedFeatures,sourceClash,nominalExterior,nominalRegions};
 }
 async function run(start,prep,evidence,mesh,log=()=>{}){
  const views=validateEvidence(prep,evidence),{groups,stats}=proposals(start,views,'source-win'),rank=sourceRanks(start,views,mesh),exact=E.create(prep,mesh,start.mount.groundPlaneStuds??0),depth=D.ranker(prep,mesh,start.mount.groundPlaneStuds??0),nominal=N.sourceEvaluator(prep),fascia=FV.create(start,prep,mesh),clash=Clash.create(mesh),rows=[],reject={};
@@ -73,9 +82,9 @@ async function run(start,prep,evidence,mesh,log=()=>{}){
  rows.sort((a,b)=>b.score.match-a.score.match||b.e.gain-a.e.gain||a.o.added.length-b.o.added.length);
  for(const q of rows.slice(0,36)){const n=merge(start,q.o);if(!n||!B.audit(n.placements).complete||!B.verifyRoundTrip(n.placements).unchanged||!Accuracy.protectExterior(start,n,Skin)||!Shape.preservesRegions(Shape.regionalReview(start).regions,Shape.regionalReview(n).regions)||!fascia.compare(n).eligible||!nominal.compare(start,n).eligible||!depth.compare(start,n).eligible||!exact.compare(start,n).eligible||!clash.screen(start.placements,n.placements).eligible){no('root, body, native source or protection');continue;}
   const access=await Access.review({id:'observed-window-insert',placements:n.placements},log);if(access.report.stats.residualParts!==0||!access.chaptersLdr){no('provisional access');continue;}
-  return {candidate:n,access,summary:{stats,ranked:rows.length,reject,sourceColour:q.score,source:exact.compare(start,n),starting:start.placements.length,ending:n.placements.length,...flags},...flags};
+  return {candidate:n,access,summary:{stats,ranked:rows.length,reject,...selectedProof(start,n,prep,evidence,mesh,q.o.primary),starting:start.placements.length,ending:n.placements.length,...flags},...flags};
  }
  return {candidate:null,access:null,summary:{stats,ranked:rows.length,reject,starting:start.placements.length,...flags},...flags};
 }
-return Object.freeze({validateEvidence,rectangle,proposals,sourceRanks,merge,run});
+return Object.freeze({validateEvidence,rectangle,proposals,sourceRanks,merge,selectedProof,run});
 });
