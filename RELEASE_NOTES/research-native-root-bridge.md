@@ -1,0 +1,3 @@
+# Multi-host native stock contour bridges research
+
+Different exact native part footprint search: preserve every original placement and mate; new plates span small missing contour cells with at least two original distinct hosts, at least 45% exact seats, every unsupported cell at most one orthogonal stud from an exact seat. Mirrored seats and exact connection graph required. Two-seat 45° native slopes tested as well. Strict original four-photo geometry, depth, feature, source clash, extraction and independent held-out camera plus LeoCAD gates are unchanged. The stud rules are nominal support heuristics, not structural strength or physical fit certification. Research branch only; no promotion unless all gates pass.

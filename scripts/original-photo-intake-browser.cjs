@@ -12,7 +12,7 @@ async function browserTest(){
   ctx.putImageData(img,0,0);return c;
  }
  const sheet=document.createElement('canvas');sheet.width=960;sheet.height=640;const s=sheet.getContext('2d');s.fillStyle='#fafafa';s.fillRect(0,0,960,640);
- for(let i=0;i<9;i++){const kind=[2,6].includes(i)?'side':[0,4].includes(i)?'end':i===8?'top':'persp',w=kind==='end'?165:304,h=kind==='side'?143:170,c=car(w,h,kind,[186,36,29]);s.drawImage(c,i%3*320+Math.floor((320-w)/2),Math.floor(i/3*640/3)+Math.floor((213-h)/2));}
+ for(let i=0;i<9;i++){const kind=[2,6].includes(i)?'side':[0,4].includes(i)?'end':i===8?'top':'persp',w=kind==='end'?250:304,h=kind==='side'?143:170,c=car(w,h,kind,[186,36,29]);s.drawImage(c,i%3*320+Math.floor((320-w)/2),Math.floor(Math.floor(i/3)*640/3)+Math.floor((213-h)/2));}
  const original=car(320,150,'side',[30,85,200]);const toFile=async(c,name)=>new File([await new Promise(r=>c.toBlob(r,'image/png'))],name,{type:'image/png'});
  function choose(input,f){const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;}
  const o=await toFile(original,'original-synthetic-side.png'),g=await toFile(sheet,'synthetic-nine-angle-sheet.png'),sheetData=sheet.toDataURL('image/png').split(',')[1];
@@ -23,14 +23,14 @@ async function browserTest(){
  q('car-scale-mode').value='compact';const ai=q('car-reference-ai-file'),role=q('car-reference-original-role'),use=q('car-reference-use'),panel=q('car-reference-original-role-panel'),save=q('car-photo-save');
  choose(ai,o);await ai.onchange();
  check(calls===1&&acks===1,'exactly one mocked authenticated original generation');check(!panel.classList.contains('hidden')&&!use.disabled,'original role and generated sheet available');check(role.value==='none','default no original measurement');
- use.click();check(!save.disabled,'initial estimate concept available');save.click();check(saved?.referenceBasis?.side==='ai-generated-sheet','default remains an estimate');
- role.value='side-right';role.dispatchEvent(new Event('change'));use.click();check(!save.disabled,'actual side concept available');save.click();
- check(saved?.referenceBasis?.side==='uploaded-photo'&&saved.referenceBasis.front==='ai-generated-sheet'&&saved.referenceBasis.top==='ai-generated-sheet'&&!saved.referenceBasis.calibrated,'only original side becomes actual');
+ use.click();check(!save.disabled,'initial estimate concept available: '+q('car-photo-status').textContent+' / '+q('car-reference-status').textContent);save.click();check(saved?.referenceBasis?.side==='ai-generated-sheet'&&saved.referenceBasis.front==='ai-generated-sheet'&&saved.referenceBasis.top==='ai-generated-sheet'&&!saved.referenceBasis.calibrated,'all three default reference roles remain estimates: '+JSON.stringify(saved?.referenceBasis));
+ role.value='side-right';role.dispatchEvent(new Event('change'));use.click();check(!save.disabled,'actual side concept available: '+q('car-photo-status').textContent+' / '+q('car-reference-status').textContent);save.click();
+ check(saved?.referenceBasis?.side==='uploaded-photo'&&saved.referenceBasis.front==='ai-generated-sheet'&&saved.referenceBasis.top==='ai-generated-sheet'&&!saved.referenceBasis.calibrated,'only original side becomes actual: '+JSON.stringify(saved?.referenceBasis)+' / '+q('car-reference-status').textContent);
  check(q('car-front-end').value==='right'&&q('car-top-reverse').checked,'actual side nose direction and generated overhead realigned');check(q('car-photo-source').width===320&&q('car-photo-source').height===150,'original raster dimensions preserved');
  const p=q('car-photo-source').getContext('2d').getImageData(160,88,1,1).data;check(p[2]>p[0]+70,'original blue body is used, not red generated side');
  check(q('car-reference-status').textContent.includes('Original side photo retained'),'explicit evidence status');check(calls===1,'choosing actual role does not trigger new AI call');
  const importer=q('car-reference-import-file');choose(importer,g);await importer.onchange();check(panel.classList.contains('hidden')&&role.value==='none','original evidence resets on unrelated imported sheet');
- use.click();save.click();check(saved?.referenceBasis?.side==='imported-sheet'&&saved.referenceBasis.front==='imported-sheet'&&saved.referenceBasis.top==='imported-sheet','import cannot inherit original-photo metadata');check(calls===1,'import uses no network AI call');
+ use.click();save.click();check(saved?.referenceBasis?.side==='imported-sheet'&&saved.referenceBasis.front==='imported-sheet'&&saved.referenceBasis.top==='imported-sheet','import cannot inherit original-photo metadata: '+JSON.stringify(saved?.referenceBasis));check(calls===1,'import uses no network AI call');
  return {passed:true,calls,acks,retainedActualRole:'side',staleEvidenceCleared:true,physicalFitCertified:false};
 }
 (async()=>{
