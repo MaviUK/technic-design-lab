@@ -1,0 +1,36 @@
+name: Dark saturated paint cabin cues and source-native owners
+on:
+  push:
+    branches: [research/dark-paint-window-cues]
+permissions:
+  contents: read
+jobs:
+  cue-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          node car-feature.test.cjs
+          node car-photo-multiview.test.cjs
+          node car-dark-paint-window-cues.test.cjs
+  diverse-body:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [coupe, estate]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/actual-window-role-study.cjs "${{ matrix.profile }}"
