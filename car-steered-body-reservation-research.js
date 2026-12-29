@@ -26,4 +26,12 @@ function create(parent){
  }
  return Object.freeze({group,full,limit,physicalFitCertified:false});
 }
-module.exports=Object.freeze({create});
+// The surviving original chassis-prefix is an identity/support-root witness,
+// NOT necessarily a valid standalone assembly after steering replacement.
+// All whole-addition source screens use the independently checked complete
+// steered seed, whose exact prefix is retained by every accepted stage.
+function sourceBaseline(job,start){
+ const base=job.steeringSourceBaseline;if(!Array.isArray(base)||!base.length||!same(start.placements.slice(0,base.length),base)||!C.validateAssembly(base).ok)throw Error('Invalid complete steering source baseline.');
+ return base;
+}
+module.exports=Object.freeze({create,sourceBaseline});

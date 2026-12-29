@@ -47,7 +47,7 @@ const stages=[
   if(current.placements.length>=C.MAX){row.reason='Bounded construction capacity';continue;}
   if((kind==='observed'||kind==='window')&&!job.observedWindows){row.reason='No exact assigned colour observation';continue;}
   if(route==='post-deck-broad'&&!current.researchCrossSpanDeck){row.reason='No selected cross-span deck';continue;}
-  const engine=require('../'+module),input={...job,base,parent:current,incumbent:kind==='prior'?parent:current,prior:retained};
+  const engine=require('../'+module),input={...job,base,steeringSourceBaseline:parent.placements,parent:current,incumbent:kind==='prior'?parent:current,prior:retained};
   if(engine.canAttempt&&!engine.canAttempt(input,current)){row.reason='Stage source or exact retained identity ineligible';continue;}
   console.log('STEERED_CONSTRUCTION_DISPATCH '+JSON.stringify({name,route,parts:current.placements.length,limit}));
   const result=await engine.run(input,mesh,progress=>console.log(route,progress));
@@ -57,11 +57,11 @@ const stages=[
   const source=exact.compare(current,next),whole=exact.compare(parent,next),priorSupport=S.graph(current.placements,roots),support=S.compare(priorSupport,S.graph(next.placements,roots,priorSupport.targets)),totalSupport=S.compare(supportBase,S.graph(next.placements,roots,supportBase.targets));
   const check={source:gate(source)&&gate(whole),reserve:reserve.full(next),role:roles.compare(next).eligible,exterior:Accuracy.protectExterior(parent,next,Skin)&&Accuracy.protectExterior(current,next,Skin),regional:Shape.preservesRegions(Shape.regionalReview(parent).regions,Shape.regionalReview(next).regions),support:support.nonRegression&&totalSupport.nonRegression,sourceClash:clash.screen(current.placements,next.placements).eligible,unacceleratedMotion:completeRange(Motion.sweep(moving.concat(next.placements.slice(parent.placements.length)),k,[],limit))};
   if(!Object.values(check).every(Boolean)){row.reason='Whole retained steering/body gate';row.check=check;console.log('STEERED_CONSTRUCTION_WITHHELD '+JSON.stringify(row));continue;}
-  Object.assign(row,{accepted:true,ending:next.placements.length,chapters:result.access.report.chapters.length,source:source.foreground.views,check});models.push({route,candidate:next});current=next;retained=result;console.log('STEERED_CONSTRUCTION_STAGE '+JSON.stringify(row));
+  Object.assign(row,{accepted:true,ending:next.placements.length,chapters:result.access.report.chapters.length,source:source.foreground.views,check});models.push({route,candidate:next});current=next;retained=result;fs.writeFileSync(P.join(out,'checkpoint.json'),JSON.stringify({candidate:current,access:retained.access,rows:log.map(({search,...r})=>r),releaseEligible:false,...flags}));console.log('STEERED_CONSTRUCTION_STAGE '+JSON.stringify(row));
  }
  A(current!==parent,'No source-selected steering-compatible body additions');
  const nominal=Motion.sweep(current.placements,k,[],limit),motion=completeRange(nominal)?nominal:Refined.sweep(current.placements,k,mesh,limit);A(completeRange(motion),'Whole continuous steering range regressed');
- const v=C.validateAssembly(current.placements),source=Boundary.review({records:B.exportModel(current.placements).records,kinematics:k,motion,mates:v.mates,meshes:mesh});A.equal(source.remainingUnclassifiedPairs,0);A(v.ok&&v.components.length===1);
+ const wholeSource=clash.screen(parent.placements,current.placements);A(wholeSource.eligible,'Whole additions against complete validated steering seed');const v=C.validateAssembly(current.placements),source=Boundary.review({records:B.exportModel(current.placements).records,kinematics:k,motion,mates:v.mates,meshes:mesh});A.equal(source.remainingUnclassifiedPairs,0);A(v.ok&&v.components.length===1);
  // The known geometry is never used to select any stage.
  const holdouts=models.slice(1).map((x,i)=>({route:x.route,...independent(name,models[i].candidate,x.candidate,mesh)})),holdout=independent(name,parent,current,mesh),previousHoldout=independent(name,previous,current,mesh),previousSource=exact.compare(previous,current);
  const fullNonRegression=gate(previousSource)&&previousHoldout.eligible,increment=holdout.eligible&&holdouts.every(x=>x.eligible)&&holdout.rows.some(x=>x.after>x.before);

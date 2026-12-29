@@ -86,7 +86,7 @@ function proofFull(layout,old,added,proposal){
 const keys=['front','left','rear','overhead'],guard=s=>s?.eligible===true&&s.guardedViews===4&&s.unscoreableStraightOnViews===0&&s.foreground?.eligible===true&&s.foreground.guardedViews===4&&s.foreground.unscoreableStraightOnViews===0,rawGain=s=>s.foreground.views.reduce((n,v)=>n+v.after-v.before,0)/4;
 const identity=({parent,base,target,source,observedWindows})=>({parentHash:SHA.hash(JSON.stringify(parent.placements)),baseHash:SHA.hash(JSON.stringify(base.placements)),inputHash:SHA.hash(JSON.stringify({target,source,observedWindows}))});
 const Reservation=require('./car-steered-body-reservation-research');
-async function run({parent,incumbent,base,target,source,observedWindows}={},meshes,progress=()=>{}){
+async function run({parent,incumbent,base,target,source,observedWindows,steeringSourceBaseline}={},meshes,progress=()=>{}){
  const start=parent??incumbent,old=C.validateAssembly(start?.placements??[]);
  if(!start?.bodyFirstStudy||!start.mount?.mounts||!base?.placements?.length||!target||!source||!old.ok||old.components.length!==1||!B.audit(start.placements).complete||!B.verifyRoundTrip(start.placements).unchanged||!same(start.placements.slice(0,base.placements.length),base.placements))throw Error('Select an exact complete mapped mounted body with its retained base.');
  const reserve=Reservation.create(start),ids=identity({parent:start,base,target,source,observedWindows}),parentRaw=JSON.stringify(start.placements),diagnostics=[],withheld=(reason,detail={})=>({schema,candidate:null,access:null,instructionEvidence:null,summary:{...ids,starting:start.placements.length,reason,diagnostics,...detail},...flags});
@@ -113,7 +113,7 @@ async function run({parent,incumbent,base,target,source,observedWindows}={},mesh
  for(const p of ranked.slice(0,6)){
    progress('Replaying stock-shaft access and retained body contacts…');
    try{const c=p.c,access=await Access.review({id:'short-crest-'+ids.parentHash.slice(0,16),placements:c.placements},progress);p.row.access={status:access.report.status,chapters:access.report.chapters.length,residual:access.report.stats.residualParts};if(access.report.status!==Access.complete||access.report.stats.residualParts!==0||access.report.stats.removedParts!==c.placements.length||!access.chaptersLdr||access.placementHash!==SHA.hash(JSON.stringify(c.placements))||!same(B.parseLdr(access.chaptersLdr).inventory,access.report.nativeInventory))continue;
-     const whole=clash.screen(base.placements,c.placements);p.row.whole=whole;if(!whole.eligible||parentRaw!==JSON.stringify(start.placements))continue;
+     const whole=clash.screen(Reservation.sourceBaseline({steeringSourceBaseline},start),c.placements);p.row.whole=whole;if(!whole.eligible||parentRaw!==JSON.stringify(start.placements))continue;
      const instructionEvidence=I.build(c,access,prep,meshes),parentSourceViews=V.packViews(prep.frames,R.createRasters(prep,meshes,ground).raster(start.placements));
      const summary={...ids,starting:start.placements.length,ending:c.placements.length,crest,config:p.row.config,shape:p.row.shape,source:p.row.source,nominal:p.row.nominal,depth:p.row.depth,region:p.row.region,exterior:p.row.exterior,roles:p.row.roles,glass:p.row.glass,sourceClash:p.row.clash,wholeSourceClash:whole,chapterCount:access.report.chapters.length,diagnostics,...flags};
      return {schema,candidate:c,access,instructionEvidence,parentSourceViews,summary,...flags};
