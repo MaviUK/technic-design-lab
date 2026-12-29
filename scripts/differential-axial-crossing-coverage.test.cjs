@@ -1,0 +1,3 @@
+'use strict';const A=require('node:assert/strict'),B=require('../car-source-invariant-boundary'),W=require('../car-differential-axial-crossing-coverage'),e=B.exact,p=t=>t.map(x=>x.map(e));
+const a=p([[0,0,-3],[0,0,3],[1,0,3]]),b=p([[-2,-2,0],[2,-2,0],[0,2,0]]);
+A(W.continuousWitness(a,b,[e(-2),e(2)],'fixed',0));A(!W.continuousWitness(a,b,[e(-3),e(2)],'fixed',0));A(!W.continuousWitness(a,b,[e(-4),e(2)],'fixed',0));A(!W.continuousWitness(a,a,[e(0),e(0)],'fixed',0));A(W.continuousWitness(b,a,[e(-2),e(2)],'moving',0));console.log('AXIAL_CROSSING_COVERAGE_COUPONS_OK');
