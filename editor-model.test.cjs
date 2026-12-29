@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const M=require('./editor-model.js'),C=require('./connections.js'),P=require('./parts.js');
-assert.equal(M.nominal.length,108);assert.equal(M.placeable.length,110);
+assert.equal(M.nominal.length,117);assert.equal(M.placeable.length,119);
 assert(M.nominal.some(p=>p.id==='50450'&&p.length===32));assert(M.placeable.some(p=>p.id==='50450'));for(const id of ['3031','3032','3035','3958','3036'])assert(M.nominal.some(p=>p.id===id&&p.kind==='plate'));
 for(const def of M.placeable){
  const mesh=M.mesh(def);assert(mesh.positions.length>0);assert.equal(mesh.positions.length,mesh.normals.length);
