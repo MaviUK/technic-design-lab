@@ -127,5 +127,6 @@ function verify(job,r){
  return verifySource(job,r);
 }
 function withheld(job,r){identity(job,r);ensure(r.candidate===null&&r.access===null&&!r.instructionEvidence&&!r.parentSourceViews&&typeof r.summary.reason==='string'&&r.summary.reason.length>0,'withheld result exposed unverified candidate data.');return true;}
-return Object.freeze({schema,verify,withheld});
+function canAttempt(job,parent=job?.parent??job?.incumbent){try{return !!parent?.bodyFirstStudy&&!!job?.base?.placements?.length&&!parent.shortRaisedContour&&same(parent.placements.slice(0,job.base.placements.length),job.base.placements)&&plan(parent,job.source,job.observedWindows).eligible===true;}catch{return false;}}
+return Object.freeze({schema,verify,withheld,canAttempt});
 });
