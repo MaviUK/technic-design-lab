@@ -1,0 +1,45 @@
+'use strict';
+/* Research only: adapt the existing steering generator to the exact original
+ * photo-mounted chassis, not a separate preset. No package, physical or
+ * steering-running-fit claim. The original body is never silently promoted. */
+const A=require('node:assert/strict'),fs=require('node:fs'),P=require('node:path'),Steering=require('../car-steering-integration'),Motion=require('../car-steering-motion'),SourcePose=require('../car-registered-front-steering'),C=require('../connections'),B=require('../cad-bridge'),N=require('../car-nine-view-evaluation'),Assets=require('../car-browser-native-assets'),Local=require('../car-registered-body-local-source'),Access=require('../car-candidate-access'),Exact=require('../car-exact-source-evaluator'),H=require('../car-access-sha256');
+const root=P.resolve(__dirname,'..'),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),pair=(a,b)=>[a,b].sort().join('/'),flags={physicalFitCertified:false,sourceContinuousMotionAccepted:false,sourceRunningFitCertified:false,independentCADAccepted:false,workingVehicleInstalled:false};
+function adapt(p,name){
+ A(p.mount?.status==='nominal-mounted'&&p.mount.staticOnly===true&&p.placements.length===C.validateAssembly(p.placements).partCount);
+ const old=C.validateAssembly(p.placements),ids=new Map(p.placements.map(p=>[p.id,p]));A(old.ok&&old.components.length===1);A(B.audit(p.placements).complete);
+ const frontX=(p.source.frontEnd==='left'?Math.min:Math.max)(...p.mount.mounts.map(m=>m.centre[0]));
+ const mounts=p.mount.mounts.map(m=>({...m,role:m.centre[0]===frontX?'front':'rear',station:Number(m.id.split('-')[0]),sign:Math.sign(m.centre[2]),frameId:'mount-frame-'+m.id,shaftId:m.axleId,inboardId:'mount-inboard-stop-'+m.id,outboardId:'mount-outboard-stop-'+m.id,spacerIds:p.placements.filter(x=>x.id.startsWith('mount-spacer-'+m.id+'-')).map(x=>x.id),outer:Math.max(...m.bearingCentresStuds.map(Math.abs)),inner:Math.min(...m.bearingCentresStuds.map(Math.abs)),bearings:m.roundBearingCount}));
+ A.equal(mounts.length,4);A.equal(mounts.filter(x=>x.role==='front').length,2);for(const m of mounts){A([m.frameId,m.shaftId,m.rimId,m.tyreId,m.inboardId,m.outboardId,...m.spacerIds].every(id=>ids.has(id)));A.equal(old.mates.filter(x=>x.shaft===m.shaftId&&x.type==='free-rotation').length,m.bearings);}
+ // This exact static photo layout has no separately claimed packaging bays.
+ // Empty zones do not imply clearance or acceptance of other mechanisms.
+ const c={id:'actual-photo-'+name,mountedPlacements:p.placements,pkg:{enginePosition:'front',zones:[]},summary:{packageId:'actual-photo-'+name,mounts,reallocatedBays:[]}},target={dimensions:{lengthStuds:p.dimensions.lengthStuds,widthStuds:p.dimensions.overallWidthStuds,heightStuds:p.dimensions.heightStuds}};
+ return {mechanical:{study:{target},candidates:[c]},mounts,old,ids};
+}
+function verifyNominal(p,a,c){const v=C.validateAssembly(c.placements);A(v.ok&&v.components.length===1&&B.audit(c.placements).complete&&B.verifyRoundTrip(c.placements).unchanged);
+ const ids=new Map(c.placements.map(x=>[x.id,x])),removed=new Set(p.placements.filter(x=>!ids.has(x.id)).map(x=>x.id));
+ A([...ids].filter(([id])=>a.ids.has(id)).every(([id,x])=>same(x,a.ids.get(id))),'Changed original retained placement');
+ A(a.old.mates.filter(x=>!removed.has(x.shaft)&&!removed.has(x.host)).every(x=>v.mates.some(y=>same(x,y))),'Changed retained exact mate');
+ for(const m of a.mounts){if(m.role==='rear'){A([m.frameId,m.shaftId,m.rimId,m.tyreId,m.inboardId,m.outboardId,...m.spacerIds].every(x=>ids.has(x)&&same(ids.get(x),a.ids.get(x))));}
+ else{A.deepEqual(ids.get('wheel-stack-'+m.id+'-rim').position,m.centre);A.deepEqual(ids.get('wheel-stack-'+m.id+'-tyre').position,m.centre);}}
+ A(c.summary.motion.minDegrees<=-8&&c.summary.motion.maxDegrees>=8);A(c.kinematics.joints.every(x=>v.mates.some(y=>same(x,y))));
+ if(c.summary.frontKingpinBearings===4){A.equal(c.summary.braceMates.length,8);A(c.summary.kingpinSupports.every(x=>x.contacts.length===2&&x.separationStuds===1));}
+ return {mates:v.mates,removed:[...removed],newIds:c.placements.filter(x=>!a.ids.has(x.id)).map(x=>x.id)};
+}
+function finite(p,c,proof,meshes){const records=B.exportModel(c.placements).records,group=c.kinematics.groups,moving=records.filter(x=>group[x.id]&&group[x.id]!=='fixed'),fixed=records.filter(x=>!moving.includes(x)),ids=new Set(proof.newIds),mates=new Set(proof.mates.map(x=>pair(x.shaft,x.host))),cache=Local.cache(meshes),motion=c.summary.motion,angles=[motion.minDegrees,-8,0,8,motion.maxDegrees],rows=[];
+ for(const angle of angles){const r=fixed.concat(SourcePose.sourcePose({frontSource:moving,motion,kinematics:c.kinematics},angle)),g=r.map(q=>({id:q.id,...cache.geometry(q)}));
+  const tyreIds=new Set(c.placements.filter(x=>require('../parts').byId[x.part]?.kind==='tyre').map(x=>x.id)),floor=Math.max(...g.filter(x=>tyreIds.has(x.id)).map(x=>x.b.max[1]));A.equal(tyreIds.size,4);
+  const wheelIds=new Set(c.placements.filter(x=>['tyre','wheel'].includes(require('../parts').byId[x.part]?.kind)).map(x=>x.id)),minimumGroundLdu=Math.min(...g.filter(x=>!wheelIds.has(x.id)).map(x=>floor-x.b.max[1]));let compared=0,positive=0,mateContacts=0;const nonMating=[],boundary=[];
+  for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){const a=g[i],b=g[j];if(!ids.has(a.id)&&!ids.has(b.id))continue;compared++;const name=pair(a.id,b.id),spans=a.b.min.map((x,k)=>Math.min(a.b.max[k],b.b.max[k])-Math.max(x,b.b.min[k]));if(spans.some(x=>x<-2e-6))continue;if(spans.some(x=>x<=2e-6)){if(!mates.has(name))boundary.push(name);continue;}positive++;if(cache.intersects(a,b)){if(mates.has(name))mateContacts++;else nonMating.push({pair:name,spans});}}
+  const n=g.length,z=ids.size;A.equal(compared,n*(n-1)/2-(n-z)*(n-z-1)/2);rows.push({angle,recordCount:n,minimumGroundLdu,compared,positive,mateContacts,nonMating,boundary});
+ }
+ return {angles,rows,nonMatingClear:rows.every(x=>x.minimumGroundLdu>=.5&&!x.nonMating.length),unresolvedMateSourceContacts:rows.reduce((n,x)=>n+x.mateContacts,0),stats:cache.stats(),...flags};
+}
+async function main(){const [file,out,name]=process.argv.slice(2),job=JSON.parse(fs.readFileSync(file)),p=job.base,a=adapt(p,name),single=Steering.generate(a.mechanical),dual=Steering.generateReinforced(a.mechanical,single),chosen=[single.candidates[0],dual.candidates[0]].filter(x=>x.placements.length),mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(root,n))));
+ A(chosen.length>=1,'No original photo-chassis steering candidate');A.deepEqual(job.incumbent.placements.slice(0,p.placements.length),p.placements);const report={name,originalChassisParts:p.placements.length,originalBodyParts:job.incumbent.placements.length,results:[],...flags};fs.mkdirSync(out,{recursive:true});
+ for(const c of chosen){const proof=verifyNominal(p,a,c);fs.writeFileSync(P.join(out,c.id+'-nominal.json'),JSON.stringify({candidate:c,proof}));let source,access;try{source=finite(p,c,proof,mesh);}catch(e){source={nonMatingClear:false,unresolvedMateSourceContacts:null,rows:[],reason:e.message,...flags};}try{access=await Access.review({id:c.id,placements:c.placements});}catch(e){access={report:{status:'withheld',stats:{residualParts:null},chapters:[],reason:e.message}};}const body=job.incumbent.placements.slice(p.placements.length),assembled=c.placements.concat(body),v=C.validateAssembly(assembled),bodyResult={nominalConnected:v.ok&&v.components.length===1,issues:v.issues,retainedBodyParts:body.length};
+  if(bodyResult.nominalConnected){const sweep=Motion.sweep(assembled,c.kinematics,[],Steering.policy.maximumAngleDegrees);bodyResult.sweep=sweep;const prep=N.prepare(job.target,job.source),exact=Exact.create(prep,mesh,p.mount.groundPlaneStuds??0);bodyResult.source=exact.compare(job.incumbent,{...job.incumbent,placements:assembled});bodyResult.replayable=false;}
+  const s={candidateId:c.id,parts:c.placements.length,kinematics:c.kinematics,config:c.config,motion:c.summary.motion,kingpinBearings:c.summary.frontKingpinBearings??2,proof,source,access:{status:access.report.status,residual:access.report.stats.residualParts,chapters:access.report.chapters.length},directBodyTransplant:bodyResult,...flags};report.results.push(s);fs.writeFileSync(P.join(out,c.id+'.json'),JSON.stringify({candidate:c,source,access,bodyResult}));console.log('PHOTO_MOUNTED_STEERING '+JSON.stringify({class:name,candidate:c.id,parts:c.placements.length,nominal:[c.summary.motion.minDegrees,c.summary.motion.maxDegrees],kingpinBearings:s.kingpinBearings,finiteSourceClear:source.nonMatingClear,mateContacts:source.unresolvedMateSourceContacts,sourceWithheldReason:source.reason??null,nonMating:source.rows.map(x=>[x.angle,x.nonMating]),access:s.access,bodyConnected:bodyResult.nominalConnected,bodyIssues:bodyResult.issues.slice(0,15),...flags}));
+ }
+ fs.writeFileSync(P.join(out,'summary.json'),JSON.stringify(report));
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});

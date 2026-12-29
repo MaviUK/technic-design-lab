@@ -1,0 +1,3 @@
+# Actual photo-mounted front steering investigation
+
+Adapt the existing original parallel-crank steering search to the exact wide ladder chassis created from actual original uploads. Direct nominal tests found 146-piece van and crossover and 130-piece roadster alternatives at ±15.5°. The van dual independently pinned kingpin layout uses 152 pieces and a nominal ±23.875° sweep. This does not establish actual source running clearance, real assembly, physical strength, Ackermann behaviour, load, actuation or fitted vehicle body. The experiment checks native finite source pairs, exact retained rear supports, assembly access, and a direct unchanged body transplant. Positive source contacts, insufficient access or affected body attachments remain explicit research findings.
