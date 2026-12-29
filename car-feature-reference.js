@@ -10,11 +10,14 @@
    // include open air between tyres and in holes, which must never become
    // neutral lamp or bumper evidence. Malformed supplied runs fail closed.
    let exact=null;if(profile.foregroundRuns){try{exact=Core.foregroundRuns.decode(profile).data;}catch{return null;}}
-   const keys=['n','l','r','g','b','dark','red','neutral','diff'],s=Object.fromEntries(keys.map(k=>[k,new Float64Array((W+1)*(H+1))])),level=lum(paint),paintRed=paint[0]>paint[1]+30&&paint[0]>paint[2]+25;
+   const keys=['n','l','r','g','b','dark','red','neutral','quiet','diff'],s=Object.fromEntries(keys.map(k=>[k,new Float64Array((W+1)*(H+1))])),level=lum(paint),paintRed=paint[0]>paint[1]+30&&paint[0]>paint[2]+25;
    for(let j=0;j<H;j++)for(let i=0;i<W;i++){
      const x=clamp(Math.floor(b.left+(i+.5)*b.width/W),0,p.width-1),y=clamp(Math.floor(b.top+(j+.5)*b.height/H),0,p.height-1),c=Array.from(p.data.subarray((y*p.width+x)*4,(y*p.width+x)*4+3)),xx=x-b.left,yy=y-b.top;
      const valid=p.data[(y*p.width+x)*4+3]>=32&&(exact?exact[yy*b.width+xx]===1:profile.view==='front'||profile.view==='top'?profile.rows?.[yy]?.min<=xx&&profile.rows?.[yy]?.max>=xx:profile.top?.[xx]<=y&&profile.bottom?.[xx]>=y),l=lum(c),difference=dist(c,paint);
-     const v=valid?{n:1,l,r:c[0],g:c[1],b:c[2],dark:l<Math.min(120,level-24)?1:0,red:c[0]>75&&c[0]-c[1]>27&&c[0]-c[2]>23&&(!paintRed||difference>65)?1:0,neutral:Math.max(...c)-Math.min(...c)<60&&l>48?1:0,diff:difference}:Object.fromEntries(keys.map(k=>[k,0]));
+     // Red-on-red lamps: compare scale-invariant channel ratios, not
+     // brightness alone. For exact supplied occupancy, reject same-hue
+     // shading of red paint; very similar reds remain explicitly uncertain.
+     const v=valid?{n:1,l,r:c[0],g:c[1],b:c[2],dark:l<Math.min(120,level-24)?1:0,red:c[0]>75&&c[0]-c[1]>27&&c[0]-c[2]>23&&(!paintRed||(exact?c[1]/c[0]<=paint[1]/paint[0]-.12&&(c[2]-c[1])/c[0]>=(paint[2]-paint[1])/paint[0]+.12:difference>65))?1:0,neutral:Math.max(...c)-Math.min(...c)<60&&l>48?1:0,quiet:Math.max(...c)-Math.min(...c)<=36&&l>=12?1:0,diff:difference}:Object.fromEntries(keys.map(k=>[k,0]));
      const at=(j+1)*(W+1)+i+1;for(const k of keys)s[k][at]=v[k]+s[k][at-1]+s[k][at-W-1]-s[k][at-W-2];
    }
    const sum=(k,x,y,w,h)=>{const a=s[k],r=x+w,t=y+h,str=W+1;return a[t*str+r]-a[t*str+x]-a[y*str+r]+a[y*str+x];};
@@ -22,9 +25,9 @@
      const n=sum('n',x,y,w,h);if(n<w*h*.85)return null;
      const a=Math.max(0,x-2),b=Math.max(0,y-2),r=Math.min(W,x+w+2),t=Math.min(H,y+h+2),n2=sum('n',a,b,r-a,t-b)-n,read=k=>sum(k,x,y,w,h)/n,l=read('l'),ring=n2>5?(sum('l',a,b,r-a,t-b)-l*n)/n2:l;
      const ringDark=n2>5?(sum('dark',a,b,r-a,t-b)-read('dark')*n)/n2:0;
-     return {x,y,w,h,l,ring,ringDark,contrast:Math.abs(l-ring),dark:read('dark'),red:read('red'),neutral:read('neutral'),diff:read('diff'),rgb:['r','g','b'].map(k=>Math.round(read(k)))};
+     return {x,y,w,h,l,ring,ringDark,contrast:Math.abs(l-ring),dark:read('dark'),red:read('red'),neutral:read('neutral'),quiet:read('quiet'),diff:read('diff'),rgb:['r','g','b'].map(k=>Math.round(read(k)))};
    }
-   return {patch,level};
+   return {patch,level,exact:!!exact};
  }
  function bestRect(r,{xs,ys,widths,heights,score}){
    let best=null;for(const w of widths)for(const h of heights)for(let x=xs[0];x+w<=xs[1];x+=2)for(let y=ys[0];y+h<=ys[1];y+=2){const a=r.patch(x,y,w,h);if(!a)continue;const v=score(a);if(v>0&&(!best||v>best.score))best={...a,score:v};}return best;
@@ -97,6 +100,10 @@
      // Through-view or reflected windows can be brighter than dark paint.
      // Require a neutral, contrasting upper cabin patch, not brightness alone.
      if(!box&&s.level<125)box=bestRect(s,{xs:[30,57],ys:[4,20],widths:[12,16,20,24],heights:[6,8,10,12],score:a=>a.neutral>=.82&&Math.max(...a.rgb)-Math.min(...a.rgb)<=24&&a.l-s.level>=20&&a.diff>=32&&a.contrast>=9?a.diff*.18+a.contrast*.75+Math.sqrt(a.w*a.h):0});
+     // Narrow leading cabin glazing on long-roof vans can lie entirely
+     // outside the usual central search. Only try this if no existing cue,
+     // an exact foreground is supplied, and painted body chroma is distinct.
+     if(!box&&s.exact&&Math.max(...paint)-Math.min(...paint)>=50)box=bestRect(s,{xs:[9,39],ys:[3,28],widths:[6,8,10,12],heights:[6,8,10,12,14],score:a=>a.diff>=60&&s.level-a.l>=30&&a.dark>=.97&&a.ring-a.l>=8&&a.quiet>=.97?a.diff*.2+a.dark*10+(a.ring-a.l)*.4+Math.sqrt(a.w*a.h):0});
      if(box)records.push(feature('side-window','side',box));else missing.push('side-window');}
    else missing.push('side-window');
    for(const [view,img] of [['front',f],['rear',r]]){

@@ -1,7 +1,7 @@
-name: Original shared 3D mesh photo holdouts and exact foreground feature cues
+name: Original mesh colour and narrow glazing holdouts
 on:
   push:
-    branches: [research/v348-mesh-photo-holdouts]
+    branches: [research/v349-mesh-colour-and-glazing]
 permissions:
   contents: read
 jobs:
@@ -32,6 +32,9 @@ jobs:
           node car-photo-multiview.test.cjs
           node scripts/coloured-feature-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/original"
           RECOVERY_PROFILE="${{ matrix.profile }}" DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" node car-studio-photo-ui.test.cjs
+      - name: Exact colour and absent-detail controls
+        if: matrix.profile == 'hatchback'
+        run: node scripts/mesh-feature-colour-regression.cjs "$RUNNER_TEMP/mesh/colour-report.json"
       - name: Original shared mesh geometry, independent source masks, exact cue gate, and production body-first baseline
         run: node scripts/mesh-photo-holdout-benchmark.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/mesh"
       - name: Actual refinement workers on four new synthetic rendered source views
