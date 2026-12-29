@@ -1,0 +1,50 @@
+name: Actual Chromium offline steering inspection supplement
+on:
+  push:
+    branches: [research/steering-inspection-sheet]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  steering-checkpoints:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact independently accepted full roadster assembly
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api=https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18174642046
+          sha=6c267e9678e51bd8a6643a117f99aa9584e0068cc88f1040a9f26e6416aaf438
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/meta.json"
+          jq -e --arg sha "sha256:$sha" '.id == 18174642046 and .name == "automatic-finished-front-steering-roadster" and .digest == $sha and .expired == false and .workflow_run.id == 52589567640 and .workflow_run.head_sha == "bafa675bf536c742b1aab55d373073bf163210ca"' "$RUNNER_TEMP/meta.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/original.zip"
+          printf '%s  %s\n' "$sha" "$RUNNER_TEMP/original.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/original"
+          unzip -q "$RUNNER_TEMP/original.zip" -d "$RUNNER_TEMP/original"
+          mapfile -t found < <(find "$RUNNER_TEMP/original" -type f -path '*/automatic-steering/result.json')
+          test "${#found[@]}" -eq 1
+          cp "${found[0]}" "$RUNNER_TEMP/result.json"
+          node -e 'const fs=require("node:fs"),B=require("./cad-bridge"),H=require("./car-access-sha256"),A=require("node:assert/strict"),r=JSON.parse(fs.readFileSync(process.argv[1]));A.equal(H.hash(JSON.stringify(B.exportModel(r.candidate.placements).records.map(r=>JSON.stringify([r.modelId,r.position,r.matrix,r.colour])).sort())),"6fded11f411d02a2c191268cf1e21fa4ff7161b255de21ff44324d0f815cc027");' "$RUNNER_TEMP/result.json"
+      - name: Offline supplement with exact instruction witnesses, tamper and size checks
+        run: |
+          node scripts/steering-inspection-sheet.test.cjs "$RUNNER_TEMP/result.json" "$RUNNER_TEMP/steering-inspection/node"
+      - name: Actual browser worker restart, rejection, and narrow and wide layouts
+        run: |
+          google-chrome --version
+          node scripts/steering-inspection-sheet-browser.cjs "$RUNNER_TEMP/result.json" "$RUNNER_TEMP/steering-inspection/browser"
+          jq -e '.actualChromium == true and .cancelled == true and .tamperRejected == true and .parts == 878 and .diagrams == 26 and .physicalFitCertified == false and all(.layouts[];.clipped == 0)' "$RUNNER_TEMP/steering-inspection/browser/browser-proof.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: offline-steering-inspection-roadster
+          path: ${{ runner.temp }}/steering-inspection
+          if-no-files-found: error
