@@ -1,0 +1,50 @@
+name: v3.34 exact existing angled panel parity after pin-grid correction
+on:
+  push:
+    branches: [research/v3.34-clean-photo-generalisations]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate full original four-upload Chromium crossover and isolated CAD evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18200804366"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/meta.json"
+          jq -e '.id == 18200804366 and .name == "full-photo-shallow-native-carriers-crossover" and .digest == "sha256:174af3a52e1276e21305714edaed00718464e9363e8b080748a3779576329ee8" and .expired == false and .workflow_run.id == 52654316641 and .workflow_run.head_sha == "b816bb7b7a2fafd873c0804f3e03aa29f360bd5d"' "$RUNNER_TEMP/meta.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/actual.zip"
+          printf '%s  %s\n' 174af3a52e1276e21305714edaed00718464e9363e8b080748a3779576329ee8 "$RUNNER_TEMP/actual.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/actual.zip" -d "$RUNNER_TEMP/actual"
+          mapfile -t jobs < <(find "$RUNNER_TEMP/actual" -name actual-browser-baseline.json -type f)
+          mapfile -t parents < <(find "$RUNNER_TEMP/actual" -path '*/manual-shallow-carriers/result.json' -type f)
+          test "${#jobs[@]}" -eq 1 && test "${#parents[@]}" -eq 1
+          cp "${jobs[0]}" "$RUNNER_TEMP/actual-job.json"
+          cp "${parents[0]}" "$RUNNER_TEMP/parent.json"
+          jq -e '.actualChromium and .actualUploadedViews == 4 and .sourceConstructedWithoutRestoreHook and .selectedShallowParts == 1156 and .physicalFitCertified == false' "$(dirname "${parents[0]}")/proof.json"
+          jq -e '(.candidate.placements|length) == 1156 and .physicalFitCertified == false and .access.report.stats.residualParts == 0' "$RUNNER_TEMP/parent.json"
+      - name: Verify previous actual native angled result is byte-exact on corrected source
+        run: |
+          set -euo pipefail
+          mapfile -t dual < <(find "$RUNNER_TEMP/actual" -path '*/manual-dual-carriers/result.json' -type f)
+          mapfile -t angled < <(find "$RUNNER_TEMP/actual" -path '*/manual-angled-panels/result.json' -type f)
+          test "${#dual[@]}" -eq 1 && test "${#angled[@]}" -eq 1
+          jq -e '(.candidate.placements|length) == 1078 and .physicalFitCertified == false and .access.report.stats.residualParts == 0' "${dual[0]}"
+          jq -e '(.candidate.placements|length) == 1084 and .physicalFitCertified == false and .access.report.stats.residualParts == 0' "${angled[0]}"
+          node scripts/valid-angled-pin-grid-parity.cjs "$RUNNER_TEMP/actual-job.json" "${dual[0]}" "${angled[0]}"
