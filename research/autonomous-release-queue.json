@@ -29,7 +29,7 @@
     "head": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
     "tree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
     "base": "6b1382062a4ef40f487ac623db2e17e69df5d783",
-    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 2 passed, 50 pending; no merge until all strict release gates pass."
+    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 18 passed, 34 pending; no merge until all strict release gates pass."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -25896,7 +25896,7 @@
                               "sha": "d0a2a5b4ff81eaa8b9d368fb3618cfa44ef64704"
                             }
                           ],
-                          "status": "Launched exact source-phase small-output gear layout atlas in 659 model",
+                          "status": "in_progress",
                           "physicalFitCertified": false,
                           "releaseEligible": false
                         },
@@ -26252,7 +26252,44 @@
                           }
                         ],
                         "run": 52861451118,
-                        "status": "Fresh 107mm 500-piece source-corrected body large-graft refinement running; first attempt failed script digest shadowing, corrected. No gates weakened.",
+                        "status": "queued",
+                        "physicalFitCertified": false,
+                        "releaseEligible": false
+                      },
+                      "overheadRecovery": {
+                        "branch": "research/source-first-wheel-overhead-recovery",
+                        "head": "46919733fa8a1ab3ad25fe30c62bd95c0cef4aea",
+                        "tree": "124775317410822b9ae01c53a2628f4fe225c1f4",
+                        "paths": [
+                          {
+                            "path": "car-upper-shell-skin.js",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "25cd74f2ec76be8487e01843a7c85d4918ebaf65"
+                          },
+                          {
+                            "path": "car-upper-shell-rails.js",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "04da0bf47916595e25833f03af8f2ebacb6287d2"
+                          },
+                          {
+                            "path": "scripts/research-source-first-wheel-overhead-recovery.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "fec876a9acf05e1e597e328aebe1ad00ff2806c8"
+                          },
+                          {
+                            "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "c205a42f06513abf868e524abe1c9fde0b96e3b5"
+                          }
+                        ],
+                        "run": 52863129649,
+                        "status": "queued",
+                        "sourceModelHash": "aad0d2c8c5cdaea07541a1d999f3afa9c259ee2b34251807177334e253d3f3b1",
+                        "description": "Source-only overhead gap-weighted independent upper skin rail groups on exact full-size wheel mounted body; strict per-view source, role, arch, support, source clash, assembly access and post-selection held-out gates. Separate comparison to 659-piece small-wheel model; no physical or release assertion.",
                         "physicalFitCertified": false,
                         "releaseEligible": false
                       }
@@ -55097,9 +55134,9 @@
     },
     "pr": 322,
     "workflows": 52,
-    "passedAtObservation": 2,
-    "queuedOrRunning": 50,
-    "productionStatus": "Fresh independent gates running",
+    "passedAtObservation": 18,
+    "queuedOrRunning": 34,
+    "productionStatus": "Fresh independent gates running; no failure observed",
     "previewPassed": false
   }
 }
