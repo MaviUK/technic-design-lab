@@ -1,7 +1,7 @@
-name: Original lowwedge unanchored native source window-shape atlas (research)
+name: Original lowwedge exact source-selected connected window carriers (research)
 on:
   push:
-    branches: [research/lowwedge-unanchored-native-window-shape-atlas]
+    branches: [research/lowwedge-exact-source-selected-window-carriers]
 permissions:
   contents: read
   actions: read
@@ -27,14 +27,20 @@ jobs:
           p=$(find /tmp/lowwedge -type f -name frozen-job.json)
           test -f "$p"
           echo "LOWWEDGE_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18270602252/zip > /tmp/atlas.zip
+          echo '0db399185190c3f420f270112afc05de41e162d620852aa25170f925dce96c59  /tmp/atlas.zip' | sha256sum -c -
+          unzip -q /tmp/atlas.zip -d /tmp/shape-atlas
+          mapfile -t atlas < <(find /tmp/shape-atlas -type f -name report.json)
+          test "${#atlas[@]}" -eq 1
+          echo "WINDOW_ATLAS=${atlas[0]}" >> "$GITHUB_ENV"
       - name: Original source-only exact window search, independent evaluation after selection
         run: |
-          node car-unanchored-native-window-atlas.test.cjs
-          node --check car-unanchored-native-window-atlas.js
-          node scripts/lowwedge-unanchored-native-window-atlas.cjs "$LOWWEDGE_DIR" /tmp/late-window
+          node car-source-selected-window-carrier.test.cjs
+          node --check car-source-selected-window-carrier.js
+          node scripts/lowwedge-source-selected-window-carriers.cjs "$LOWWEDGE_DIR" "$WINDOW_ATLAS" /tmp/late-window
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-lowwedge-unanchored-native-window-shapes
+          name: original-lowwedge-source-selected-window-carriers
           path: /tmp/late-window/
           if-no-files-found: warn
