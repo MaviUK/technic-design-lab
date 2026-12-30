@@ -1,0 +1,3 @@
+'use strict';
+const A=require('node:assert/strict'),{test}=require('node:test'),S=require('../car-selected-observed-gap');
+test('alternate measured root must add genuinely distinct observed target pixels only',()=>{const p={pixels:[0,1,2,3,4,5,6,7]},prior=Uint8Array.from([1,0,0,0,0,0,0,0,0]),first=Uint8Array.from([1,1,1,1,0,0,0,0,0]),different=Uint8Array.from([1,0,0,0,1,1,1,1,1]);A.equal(S.distinctTargetPixels(p,prior,first,different),4);A.equal(S.distinctTargetPixels(p,prior,first,first),0);A.equal(S.distinctTargetPixels(p,prior,first,Uint8Array.from([1,1,1,1,1,0,0,0,1])),1);A.throws(()=>S.distinctTargetPixels(p,prior,first,new Uint8Array(8)),/Different fixed source masks/);});

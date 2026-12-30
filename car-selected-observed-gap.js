@@ -11,7 +11,11 @@ const ready=()=>routes.every(([,engine])=>typeof engine?.proposals==='function'&
 function identity(job,p){return {sourceHash:hash({target:job.target,source:job.source}),parentHash:hash(p.placements)};}
 function canAttempt(job,p=job?.prior?.candidate){try{return ready()&&!!p&&same(job.parent,p)&&same(job.prior?.candidate,p)&&!!p.researchShallowBentCornerCarrier?.groups?.length&&!p.researchLargestObservedGap&&!p.researchSteering&&!p.mechanicalResearch?.architecture&&p.placements.length<C.MAX&&Accuracy.preservesSeed(job.base,p)&&job.prior?.physicalFitCertified===false&&job.prior?.independentCADAccepted===false&&!!job.prior.access?.chaptersLdr&&job.prior.access.placementHash===hash(p.placements)&&['side','front','oppositeEnd','top'].every(k=>job.source[k]?.basis==='uploaded-photo'&&job.source[k].profile?.foregroundRuns&&!job.source[k].profile?.outlineEvidence);}catch{return false;}}
 function ensure(x,m){if(!x)throw Error('Observed native gap withheld: '+m);}
-async function run(job,mesh,progress=()=>{}){
+// A second bounded route is considered only after the original exact search
+// withholds a near-threshold gap. Alternate starts must reach genuinely
+// different measured pixels; no withheld independent image is consulted.
+function distinctTargetPixels(target,prior,first,other){if(prior.length!==first.length||prior.length!==other.length)throw Error('Different fixed source masks.');return target.pixels.reduce((n,p)=>n+(!prior[p]&&!first[p]&&other[p]?1:0),0);}
+async function search(job,mesh,progress=()=>{},alternate=false){
  const parent=job?.prior,start=parent?.candidate;
  ensure(canAttempt(job,start)&&complete(parent.access,start.placements),'Select a checked retained shallow body with four actual source views and a complete provisional sequence.');
  const ids=identity(job,start),withheld=(reason,diagnostics=[])=>({schema,candidate:null,access:null,instructionEvidence:null,summary:{...ids,starting:start.placements.length,reason,diagnostics,...flags},...flags});
@@ -45,6 +49,7 @@ async function run(job,mesh,progress=()=>{}){
   }
   ranked.sort((a,b)=>b.n-a.n||b.deep-a.deep||b.score-a.score||a.o.added.length-b.o.added.length||a.name.localeCompare(b.name));stat.ranked=ranked.length;progress('Pass '+(pass+1)+': '+ranked.length+' source-qualified native groups; checking exact connections.');save();
   const counts=new Map(),trials=ranked.filter(a=>{const k=a.name+':'+a.o.part,n=counts.get(k)??0;counts.set(k,n+1);return n<16;}).slice(0,100);
+  let firstChoice=null;
   for(const x of trials){
    const c=x.engine.merge(prior,x.o,pass);if(!c){reject('exact real stock roots');continue;}
    const rows=c.placements,v=C.validateAssembly(rows),mates=new Set(v.mates.map(JSON.stringify));
@@ -53,9 +58,16 @@ async function run(job,mesh,progress=()=>{}){
    if(a.clipped||increment!==x.n||increment<4||!gated(src)||gain(src)<=0||!gated(total)||!dg.eligible||dg.deepRecovered<=0||!nominal.compare(prior,c).eligible||!nominal.compare(start,c).eligible||!depth.compare(start,c).eligible){reject('exact full original source or depth');continue;}
    if(!Accuracy.protectExterior(start,c,Skin)||!Shape.preservesRegions(regions,Shape.regionalReview(c).regions)||!roles.compare(c).eligible||!glass(c).eligible){reject('retained original roles, glazing or region');continue;}
    const support=Support.compare(graph,Support.graph(rows,roots,graph.targets)),surface=clash.screen(prior.placements,rows);if(!support.nonRegression||!surface.eligible){reject('retained support or nonmating source');continue;}
+   if(alternate&&pass===0&&!focused){
+    if(!firstChoice){firstChoice={mask:Uint8Array.from(a.mask),route:x.name,part:x.o.part,coverage:increment};stat.alternateSkipped={route:x.name,part:x.o.part,coverage:increment};continue;}
+    const distinct=distinctTargetPixels(target,before.mask,firstChoice.mask,a.mask);
+    if(distinct<4){reject('alternate initial group covers too few different measured pixels');continue;}
+    stat.alternateSelected={route:x.name,part:x.o.part,coverage:increment,differentPixels:distinct};
+   }
    report.accepted.push({pass,...(focused?{proposalMode:'focused'}:{}),route:x.name,part:x.o.part,added:x.o.added,starting:prior.placements.length,ending:rows.length,targetRecovered:increment,remaining:Component.remaining(target,a.mask),source:src});current=c;models.push(c);save();break;
   }
   if(current===prior){
+   if(alternate&&pass===0&&!focused&&firstChoice)break;
    // Never replace a passing legacy result. Only after its existing exact gates
    // stall below the unchanged recovery floor, reallocate the same bounded
    // carrier and panel search around the uncovered observed component.
@@ -79,5 +91,15 @@ async function run(job,mesh,progress=()=>{}){
  if(!result)return withheld('No bounded source-only repair passed every target, retained geometry and conditional sequence gate.',report.diagnostics.concat([{terminal:{target:report.target,accepted:report.accepted.map(x=>({pass:x.pass,...(x.proposalMode?{proposalMode:x.proposalMode}:{}),route:x.route,starting:x.starting,ending:x.ending,targetRecovered:x.targetRecovered,remaining:x.remaining})),accessTrials:report.accessTrials}}]));
  result.report=report;return result;
 }
-return Object.freeze({schema,flags,ready,identity,canAttempt,gated,gain,run});
+async function run(job,mesh,progress=()=>{}){
+ const first=await search(job,mesh,progress,false);if(first.candidate)return first;
+ const terminal=first.summary.diagnostics?.at(-1)?.terminal,coverage=terminal?.accepted?.reduce((n,g)=>n+g.targetRecovered,0)??0,required=terminal?.target?.required??0;
+ if(!required||coverage>=required||coverage<Math.ceil(required/2)||terminal.accepted.length<2)return first;
+ progress('The bounded source-only route stalled below its unchanged recovery floor. Trying one distinct, exact earlier root choice; the original retained body stays available.');
+ const second=await search(job,mesh,progress,true);
+ const evidence={selectedOnlyFromAssignedSource:true,firstCoverage:coverage,required,firstGroups:terminal.accepted,firstSearchWithheld:true};
+ if(second.candidate){second.report.alternateSearch=evidence;return second;}
+ second.summary.diagnostics.unshift({alternateSearch:evidence});return second;
+}
+return Object.freeze({schema,flags,ready,identity,canAttempt,gated,gain,distinctTargetPixels,run});
 });
