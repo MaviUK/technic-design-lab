@@ -80,13 +80,36 @@ function compareMask(local,external){
  const union=a+b-hit,tolerance=Math.max(4,Math.ceil(union*.015));
  return {localPixels:a,externalPixels:b,overlapPixels:hit,maskDifference:diff,maskIoUPercent:union?100*hit/union:null,tolerance,eligible:union>0&&a>0&&b>0&&diff<=tolerance};
 }
+
+function auditPrefixStatic(layout,placements,checkpoint,isFinal){
+ const final=C.validateAssembly(layout.placements),partial=C.validateAssembly(placements),present=new Set(placements.map(p=>p.id)),byId=new Map(layout.placements.map(p=>[p.id,p])),pending=new Map();
+ A(final.ok&&B.audit(placements).complete&&B.verifyRoundTrip(placements).unchanged,'Prefix native interchange changed');
+ const expected=final.mates.filter(m=>present.has(m.shaft)&&present.has(m.host));
+ const key=m=>['gear-pitch','rim-tyre'].includes(m.type)?JSON.stringify([m.type,...[m.shaft,m.host].sort()]):JSON.stringify(m);
+ A.deepEqual(partial.mates.map(key).sort(),expected.map(key).sort(),'Partial assembly changed an actual retained final mate');
+ for(const m of final.mates.filter(m=>shaftTypes.has(m.type)&&present.has(m.shaft)&&!present.has(m.host))){if(!pending.has(m.shaft))pending.set(m.shaft,[]);pending.get(m.shaft).push(m);}
+ A.equal(pending.size,checkpoint.pendingShafts,'Independent prefix future-seat count changed');
+ A(partial.components.length<=checkpoint.supportGroups,'Partial physical graph exceeds independently reported support groups');
+ function expectedConditional(issue){
+   if(issue.code==='DISCONNECTED')return checkpoint.supportGroups>1&&partial.components.length>1;
+   if(['PIN_NOT_SEATED','STUD_PIN_NOT_SEATED','AXLE_UNSUPPORTED'].includes(issue.code)){const id=issue.parts[0],remaining=pending.get(id);if(!remaining?.length)return false;const seated=expected.filter(m=>shaftTypes.has(m.type)&&m.shaft===id).length;return issue.code==='PIN_NOT_SEATED'||seated===0;}
+   if(issue.code==='OBLIQUE_PANEL_UNSUPPORTED'){const id=issue.parts[0],panel=byId.get(id);if(!panel?.sourceObliquePanelResearch)return false;const pins=final.mates.filter(m=>m.host===id);return pins.some(m=>!present.has(m.shaft))||pins.some(m=>final.mates.some(q=>q.shaft===m.shaft&&q.host!==id&&!present.has(q.host)));}
+   // Collisions, invalid seats, occupied ports, unsupported tyre pairing,
+   // unknown native geometry and any other failures are never conditional.
+   return false;
+ }
+ const unexpected=partial.issues.filter(x=>!expectedConditional(x));
+ A(!unexpected.length,'Unexpected nominal prefix issues: '+JSON.stringify(unexpected.slice(0,12)));
+ A(!isFinal||partial.ok,'Final assembly must still pass every static constraint');
+ return {staticComplete:partial.ok,conditionalIssues:partial.issues,nominalComponents:partial.components.length,retainedFinalMates:expected.length,pendingShafts:pending.size,nativeRoundTripVerified:true,...flags};
+}
 async function cadPrefixes(job,layout,access,proof,out){
  const prep=N.prepare(job.target,job.source),ground=layout.mount.groundPlaneStuds,meshes=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'..',n)))),raster=R.createRasters(prep,meshes,ground),chapters=access.report.chapters,count=chapters.length;
  const selection=[...new Set([1,Math.ceil(count*.25),Math.ceil(count*.5),Math.ceil(count*.75),count])].sort((a,b)=>a-b),byId=new Map(layout.placements.map(p=>[p.id,p])),summaries=[];
- for(const n of selection){const ids=chapters.slice(0,n).flat(),placements=ids.map(id=>byId.get(id)),design={id:'chapter-prefix-'+n,frontEnd:job.target.frontEnd,ground,placements,physicalFitCertified:false},d=P.join(out,'chapter-'+n);fs.mkdirSync(d,{recursive:true});A(C.validateAssembly(placements).ok&&B.audit(placements).complete&&B.verifyRoundTrip(placements).unchanged);fs.writeFileSync(P.join(d,'design.json'),JSON.stringify(design));
+ for(const n of selection){const ids=chapters.slice(0,n).flat(),placements=ids.map(id=>byId.get(id)),design={id:'chapter-prefix-'+n,frontEnd:job.target.frontEnd,ground,placements,physicalFitCertified:false},d=P.join(out,'chapter-'+n);fs.mkdirSync(d,{recursive:true});const prefixStatic=auditPrefixStatic(layout,placements,proof.chapters[n-1],n===count);fs.writeFileSync(P.join(d,'prefix-static.json'),JSON.stringify(prefixStatic));fs.writeFileSync(P.join(d,'design.json'),JSON.stringify(design));console.log('INDEPENDENT_INSTRUCTION_PREFIX_STATIC '+JSON.stringify({chapter:n,parts:placements.length,staticComplete:prefixStatic.staticComplete,conditionalIssues:prefixStatic.conditionalIssues.map(x=>x.code),pendingShafts:prefixStatic.pendingShafts}));
   const evidence=W.run(P.join(d,'design.json'),P.join(d,'cad'));A(evidence.status==='external-cad-evidence-verified'&&evidence.artifactEvidence.geometry.matchedPieces===placements.length&&evidence.artifactEvidence.images.length===9);
   const obj=Frame.loadVerified(design,P.join(d,'cad')),independent=Frame.projectAll(obj,prep.frames),local=raster.raster(placements);
-  A.equal(independent.length,9);A.equal(local.length,9);const views=prep.frames.map((f,i)=>({id:f.pose.id,...compareMask(local[i],independent[i])})),summary={chapter:n,parts:placements.length,placementHash:hash(placements),externalPartMatch:evidence.artifactEvidence.geometry.matchedPieces,views,eligible:views.every(x=>x.eligible),...flags};
+  A.equal(independent.length,9);A.equal(local.length,9);const views=prep.frames.map((f,i)=>({id:f.pose.id,...compareMask(local[i],independent[i])})),summary={chapter:n,parts:placements.length,placementHash:hash(placements),externalPartMatch:evidence.artifactEvidence.geometry.matchedPieces,prefixStatic,views,eligible:views.every(x=>x.eligible),...flags};
   summaries.push(summary);fs.writeFileSync(P.join(out,'prefix-cad-summary.json'),JSON.stringify({candidateId:proof.candidateId,placementHash:proof.placementHash,chapters:count,checkpoints:summaries,...flags}));console.log('INDEPENDENT_INSTRUCTION_PREFIX '+JSON.stringify(summary));A(summary.eligible,'Native independent prefix silhouettes diverged at chapter '+n);
  }
  return summaries;
