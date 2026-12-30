@@ -32,6 +32,74 @@ function candidates(retained,v,fx,y,{flexibleRoots=false}={}){
  }
  return {supports:out.slice(0,96),ports,variants,issues};
 }
+/* Native local bearing support, separate left and right. Require two distinct
+ * direct frame anchor locations per side and either two direct roots on
+ * each bearing or a two-pin splice across both bearings. No inferred
+ * stiffness, loaded motion or physical fit. Use source-independent stock
+ * template routing; all original source and motion gates run unchanged. */
+function localBearingCandidates(retained,v,fx,y){
+ const occupied=new Set(v.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port));
+ const roots=retained.filter(p=>/^(mount-frame-|wheelbase-|frame-)/.test(p.id)).flatMap(p=>C.place(p).ports.filter(t=>t.type==='round'&&Math.abs(t.axis[1])===1&&Math.abs(t.depth-1)<E&&Math.abs(t.center[0]-fx)<=5&&Math.abs(t.center[1]-y)<=3&&Math.abs(t.center[2])>=1&&!occupied.has(p.id+':'+t.index)).map(t=>({host:p.id,port:t.index,center:t.center})));
+ const rootKey=r=>r.host+':'+r.port,keyXZ=p=>p[0]+'/'+p[2],pin=(id,center)=>part(id,'2780',center),mate=(shaft,host,port)=>({shaft,host,port,type:'pin-joint',friction:true}),stock=[...Object.values(beam),'32140','32526'].filter(id=>Native.parts[id]&&Parts.byId[id]),dirs=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]],templates=[];
+ for(const id of stock)for(const along of dirs){const p=part('local-template',id,[0,0,0],[0,1,0],along);try{const ports=C.place(p).ports.filter(t=>t.type==='round'&&Math.abs(t.axis[1])===1&&Math.abs(t.depth-1)<E);if(ports.length>=3)templates.push({part:id,along,ports});}catch{}}
+ const issues={},rejectedSamples=[],out=[],localStats=[],seen=new Set();let variants=0;
+ function validate(added,expected){
+  let q;try{q=C.validateAssembly(retained.concat(added));}catch(e){issues.grid=(issues.grid??0)+1;return false;}
+  if(!q.ok||q.components.length!==1){for(const e of q.issues.slice(0,3)){issues[e.code]=(issues[e.code]??0)+1;if(rejectedSamples.length<16)rejectedSamples.push(e);}return false;}
+  if(!v.mates.every(m=>has(q,m))||!expected.every(m=>has(q,m))||q.mates.length!==v.mates.length+expected.length){issues.graph=(issues.graph??0)+1;return false;}
+  return B.audit(added).complete;
+ }
+ function candidatesAt(sg,px,by,outer,label){
+  const centre=[px,by,sg*outer],rows=[],ids=new Set(),rootSet=roots.filter(r=>sg*r.center[2]>=1);
+  for(const t of templates)for(const bore of t.ports){
+   const position=centre.map((a,i)=>a-bore.center[i]),p=part(label,t.part,position,[0,1,0],t.along),k=JSON.stringify([p.part,p.position,p.along,bore.index]);
+   if(ids.has(k))continue;ids.add(k);
+   let ports;try{ports=C.place(p).ports.filter(u=>u.type==='round'&&Math.abs(u.axis[1])===1&&Math.abs(u.depth-1)<E);}catch{continue;}
+   if(!ports.every(u=>sg*u.center[2]>=1&&sg*u.center[2]<=outer+1&&Math.abs(u.center[0]-fx)<=5&&Math.abs(u.center[1]-by)<E))continue;
+   const bearing=ports.find(u=>u.index===bore.index&&eq(u.center,centre));if(!bearing)continue;
+   const anchors=ports.filter(u=>u.index!==bearing.index).flatMap(u=>rootSet.filter(r=>keyXZ(r.center)===keyXZ(u.center)&&Math.abs(Math.abs(r.center[1]-by)-1)<E).map(r=>({u,r})));
+   if(!anchors.length)continue;
+   rows.push({p,bearing,ports,anchors,key:k});
+  }
+  return rows.sort((a,b)=>b.anchors.length-a.anchors.length||a.ports.length-b.ports.length||a.key.localeCompare(b.key)).slice(0,32);
+ }
+ function forSide(sg,px,outer,by,cy){
+  const side=sg<0?'left':'right',pfx='local-front-bearing-'+side+'-',a=candidatesAt(sg,px,by,outer,pfx+'one'),b=candidatesAt(sg,px,cy,outer,pfx+'two'),valid=[];let tested=0,possible=0;
+  const subsets=rows=>{const selected=rows.map(r=>[r]);for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++)if(rows[i].u.index!==rows[j].u.index&&rootKey(rows[i].r)!==rootKey(rows[j].r)&&keyXZ(rows[i].r.center)!==keyXZ(rows[j].r.center))selected.push([rows[i],rows[j]]);return selected.sort((a,b)=>b.length-a.length).slice(0,12);};
+  outerLoop:for(const x of a)for(const z of b){
+   const as=subsets(x.anchors),bs=subsets(z.anchors);
+   for(const ra of as)for(const rb of bs){
+    const combined=ra.concat(rb);if(new Set(combined.map(t=>rootKey(t.r))).size!==combined.length||new Set(combined.map(t=>keyXZ(t.r.center))).size<2)continue;
+    const connections=[];
+    if(Math.abs(by-cy)===1)for(const u of x.ports.filter(t=>t.index!==x.bearing.index&&!ra.some(r=>r.u.index===t.index)))for(const w of z.ports.filter(t=>t.index!==z.bearing.index&&!rb.some(r=>r.u.index===t.index)&&keyXZ(t.center)===keyXZ(u.center)))connections.push({u,w});
+    const splices=[];if(ra.length>=2&&rb.length>=2)splices.push([]);
+    for(let i=0;i<connections.length;i++)for(let j=i+1;j<connections.length;j++)if(connections[i].u.index!==connections[j].u.index&&connections[i].w.index!==connections[j].w.index)splices.push([connections[i],connections[j]]);
+    for(const links of splices.slice(0,6)){
+     possible++;const added=[x.p,z.p],expected=[];
+     for(const [layout,anchors] of [[x,ra],[z,rb]])for(const [i,{u,r}] of anchors.entries()){
+      const p=pin(layout.p.id+'-root-'+i,u.center.map((d,k)=>(d+r.center[k])/2));added.push(p);expected.push(mate(p.id,layout.p.id,u.index),mate(p.id,r.host,r.port));}
+     for(const [i,{u,w}] of links.entries()){
+      const p=pin(pfx+'splice-'+i,u.center.map((d,k)=>(d+w.center[k])/2));added.push(p);expected.push(mate(p.id,x.p.id,u.index),mate(p.id,z.p.id,w.index));}
+     const id=JSON.stringify(added);if(seen.has(id))continue;seen.add(id);tested++;variants++;
+     if(validate(added,expected))valid.push({extra:added,expected,one:{host:x.p.id,port:x.bearing.index,center:x.bearing.center},two:{host:z.p.id,port:z.bearing.index,center:z.bearing.center},roots:combined.map(r=>rootKey(r.r)),splice:links.length});
+     if(tested>=24||valid.length>=3)break outerLoop;
+    }
+   }
+  }
+  localStats.push({side,px,outer,firstY:by,secondY:cy,firstTemplates:a.length,secondTemplates:b.length,possible,tested,accepted:valid.length});return valid;
+ }
+ for(const px of [fx-1,fx+1])for(const outer of [8,9,10])for(const by of [y-2,y-1,y+1,y+2])for(const cy of [y-2,y-1,y+1,y+2]){
+  if(by>=cy||Math.max(y,cy,by)-Math.min(y,cy,by)>3)continue;
+  const aa=forSide(-1,px,outer,by,cy),bb=forSide(1,px,outer,by,cy);
+  for(const l of aa)for(const r of bb){
+   const extra=l.extra.concat(r.extra),expected=l.expected.concat(r.expected);variants++;
+   if(!validate(extra,expected))continue;
+   out.push({a:l.one,b:r.one,a2:l.two,b2:r.two,extended:true,secondBearingY:cy,settings:{kind:'independent-local-bearing-pair',px,outer,firstY:by,secondY:cy,rootPorts:[l.roots,r.roots],splicePins:[l.splice,r.splice]},extra,expected,spliceSide:1});
+  }
+  if(out.length>=24)break;
+ }
+ return {supports:out.slice(0,24),ports:roots,variants,issues,localStats,rejectedSamples};
+}
 /* Narrow, bounded repair of only unlabelled socket-attached cladding.
  * The blocker pair must be reported by the nominal motion sweep, not by
  * benchmark-specific placement names. No base part, functional role, rod,
@@ -78,7 +146,7 @@ async function runStandard(job,mesh,progress=()=>{},{relayFrames=null}={}){
  const prep=N.prepare(job.target,job.source),exact=Exact.create(prep,mesh,parent.mount.groundPlaneStuds),guard=FV.create(parent,prep,mesh,{protectEstimated:true}),clash=Clash.create(mesh),oldRegion=Shape.regionalReview(parent).regions;
  for(const replacement of frame.options.slice(0,4)){
   const retained=replacement.placements,v=replacement.validation,removed=new Set([...firstRemoved,...replacement.removed]),roots=job.base.placements.filter(p=>!removed.has(p.id)).map(p=>p.id),targets=S.graph(full,roots).targets.filter(id=>!removed.has(id)),baseline=S.graph(full,roots,targets),lost=v0.mates.filter(m=>!removed.has(m.shaft)&&!removed.has(m.host)&&!has(v,m));if(lost.length){reject('retained exact original mates');continue;}
-  const atlas=candidates(retained,v,fx,y,{flexibleRoots:!!relayFrames}),keepers=new Set(v.mates.map(mateKey)),rows=[],d={settings:replacement.settings,options:atlas.supports.length,variants:atlas.variants,issues:atlas.issues,...(relayFrames?{ports:atlas.ports}:{})};diag.frames.push(d);
+  const atlas=relayFrames?localBearingCandidates(retained,v,fx,y):candidates(retained,v,fx,y),keepers=new Set(v.mates.map(mateKey)),rows=[],d={settings:replacement.settings,options:atlas.supports.length,variants:atlas.variants,issues:atlas.issues,...(relayFrames?{ports:atlas.ports,localStats:atlas.localStats,rejectedSamples:atlas.rejectedSamples}:{})};diag.frames.push(d);
   progress('Checking '+atlas.supports.length+' original front bearing and tie-link options…');
   for(const originalSupport of atlas.supports)for(const tieCourse of [-1,1,0])for(const armY of [y+3,y+2,y+1,y-1,y-2,y-3])for(const lever of [-1,1])for(const tieSide of [-1,1]){
    const support={...originalSupport,tieCourse,settings:{...originalSupport.settings,tieCourse}},c=Steer.constructSupported(fx,y,centre,w,support,armY,lever,tieSide);if(!c)continue;
