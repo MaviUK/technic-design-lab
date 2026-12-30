@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '22'
       - name: Recreate original four-view reference from pinned fixture
-        run: node scripts/retained-stopped-pickup-fixture.cjs /tmp/frame-original
+        run: node scripts/retained-stopped-pickup-860-fixture.cjs /tmp/frame-original
       - name: Exact native source frame and blocked panel construction seed
         run: node scripts/automatic-frame-panel-recovery.cjs /tmp/frame-original/job.json /tmp/frame-recovery
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
