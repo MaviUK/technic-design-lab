@@ -22,6 +22,18 @@
      while(b<L-1&&s[b+1].top>=threshold)b++;
      return {a,b,distinct:rise>=Math.max(2,high*.15)&&b-a>=5&&a>=5&&b<=L-5};
    }
+
+   // Research opt-in: the band and transition come from separately registered
+   // observed window cues, never from candidate or independent holdout geometry.
+   const r=layout.researchCabinReference;
+   if(r?.schema==='technic-research-source-cabin-reference-v1'&&r.status==='estimated-source-corroborated'&&Number.isInteger(r.cabinStart)&&Number.isInteger(r.cabinEnd)&&r.cabinStart>=5&&r.cabinEnd<=L-5&&r.cabinEnd-r.cabinStart>=6&&r.transitions?.length===2){
+     const a=r.cabinStart,b=r.cabinEnd,ld=range(L*.06,Math.max(L*.09,a-3)),rd=range(Math.min(L*.91,b+3),L*.94);
+     const lh=ld.length?median(ld.map(t=>t.top)):left,rh=rd.length?median(rd.map(t=>t.top)):right,tr=r.transitions.find(t=>t.role==='windscreen'),g=layout.mount.groundPlaneStuds;
+     if(tr&&[lh,rh,tr.halfWidthStuds,...tr.foot,...tr.crest].every(Number.isFinite)&&high-Math.max(lh,rh)>=1.5){
+       return {bands:[{role:front==='right'?'boot':'bonnet',start:1,end:a-1},{role:'cabin',start:a,end:b},{role:front==='right'?'bonnet':'boot',start:b+1,end:L-1}],distinctCabin:true,method:'registered four-source window cue architecture (research estimate)',reference:{leftDeckTopStuds:round(lh),rightDeckTopStuds:round(rh),centralPeakStuds:round(high),cabinStart:a,cabinEnd:b},windscreen:{status:'estimated-guide',basis:'Observed end window cue projected to fixed estimated hull; not measured glass.',frontEnd:front,lowerStation:Math.round(tr.foot[0]),upperStation:Math.round(tr.crest[0]),lower:[tr.foot[0],round(tr.foot[1]+g)],upper:[tr.crest[0],round(tr.crest[1]+g)],halfWidthStuds:tr.halfWidthStuds,actualPart:false},researchSourceCue:true};
+     }
+   }
+
    let q=assess(left,right),basis='standard end-deck medians';
    // Fastbacks can slope through much of the conventional rear-quarter
    // deck band. Use the outer shoulder only when it demonstrably falls

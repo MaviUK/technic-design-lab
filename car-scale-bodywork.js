@@ -20,7 +20,11 @@
    for(let x=Math.ceil(lo);x<hi;x++)points.push(x);
    return points.every(x=>{const p=profileAt(s,x);return box.max[1]<=p.top+g+EPS&&(!visible||box.min[1]>=p.bottom+g-EPS)&&Math.max(Math.abs(box.min[2]),Math.abs(box.max[2]))<=p.planWidth/2+EPS;});
  }
+function valid(layout){const q=layout.researchCabinReference,L=layout.dimensions.lengthStuds;return q?.schema==='technic-research-source-cabin-reference-v1'&&q.status==='estimated-source-corroborated'&&Number.isInteger(q.cabinStart)&&Number.isInteger(q.cabinEnd)&&q.cabinStart>=5&&q.cabinEnd<=L-5&&q.cabinEnd-q.cabinStart>=6&&q.transitions?.length===2&&q.transitions.every(t=>[...t.foot,...t.crest,t.halfWidthStuds].every(Number.isFinite)&&t.crest[1]>t.foot[1]+2&&t.halfWidthStuds>=2);}
+function corridorClear(layout,box){if(!valid(layout))return true;const g=layout.mount.groundPlaneStuds;return layout.researchCabinReference.transitions.every(t=>{const lo=t.foot[1]+g+.75,hi=t.crest[1]+g-.75,half=t.halfWidthStuds*.65;if(box.max[1]<=lo||box.min[1]>=hi||box.max[2]<=-half||box.min[2]>=half)return true;const xAt=y=>t.foot[0]+(t.crest[0]-t.foot[0])*(y-g-t.foot[1])/(t.crest[1]-t.foot[1]),a=xAt(Math.max(lo,box.min[1])),b=xAt(Math.min(hi,box.max[1]));return box.max[0]<=Math.min(a,b)-.6||box.min[0]>=Math.max(a,b)+.6;});}
+
  function reserveFits(layout,box){
+   if(!corridorClear(layout,box))return false;
    return layout.mount.staticArchReservations.every(a=>{
      const [x,y,z]=a.centre,r=a.radiusStuds,h=a.halfWidthStuds;
      if(box.max[2]<=z-h+EPS||box.min[2]>=z+h-EPS)return true;

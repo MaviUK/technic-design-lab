@@ -60,6 +60,15 @@
  function plan(layout,cues,endProfiles){
    const p=layout.upperBodywork?.plan;if(!p?.distinctCabin)return {status:'withheld',reason:'No distinct raised cabin in the sampled silhouette.',regions:[]};
    const s=layout.target.stations,L=layout.dimensions.lengthStuds,g=layout.mount.groundPlaneStuds,b=p.reference;
+
+   const r=layout.researchCabinReference;
+   if(p.researchSourceCue&&r?.status==='estimated-source-corroborated'&&r.transitions?.length===2){
+     const regions=r.transitions.map(t=>({...t,foot:[t.foot[0],round(t.foot[1]+g)],crest:[t.crest[0],round(t.crest[1]+g)],angleDegrees:round(Math.atan2(t.crest[1]-t.foot[1],Math.abs(t.crest[0]-t.foot[0]))*180/Math.PI),cabinWidth:{sourceView:t.observedView,upperWidthStuds:round(2*t.halfWidthStuds),lowerWidthStuds:round(2*t.halfWidthStuds),basis:'Four registered image hue masks and estimated hull; not measured glass'},basis:'Actual source window hue cues projected onto estimated hull'}));
+     // Existing roof generator indexes stations by integer crest/foot positions.
+     for(const t of regions){t.foot[0]=Math.round(t.foot[0]);t.crest[0]=Math.round(t.crest[0]);}
+     return {status:'estimated-transitions',regions,widthEvidence:{status:'actual-window-colour-hull-estimate',sourceViews:['left','front','rear','overhead'],physicalFitCertified:false},reason:null,researchSourceCue:true};
+   }
+
    const win=cues?.features?.find(f=>f.role==='side-window'&&f.view==='side'&&f.box&&[f.box.left,f.box.width,f.box.top,f.box.height].every(Number.isFinite)&&f.box.left>=0&&f.box.width>0&&f.box.left+f.box.width<=1.001&&f.box.top>=0&&f.box.height>0&&f.box.top+f.box.height<=1.001);
    // Follow the rising and descending silhouette, rather than copying
    // the front slope to the rear. Fastback and notchback remain distinct.
