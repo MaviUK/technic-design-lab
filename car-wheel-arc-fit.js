@@ -3,10 +3,10 @@
  * An optional second estimate; never overwrite user landmarks automatically. */
 (function(root,f){const l=typeof module==='object'&&module.exports,p=f(l?require('./car-photo-model'):root.TechnicCarPhoto);if(l)module.exports=p;else root.TechnicWheelArcFit=p;})(typeof globalThis!=='undefined'?globalThis:this,function(Core){'use strict';
 const schema='technic-multi-band-wheel-arc-v1',flags={calibrated:false,semanticTyreRecognition:false,physicalFitCertified:false,appliedAutomatically:false},r=n=>Math.round(n*100)/100||0,median=a=>{const b=a.slice().sort((x,y)=>x-y),k=Math.floor(b.length/2);return b.length%2?b[k]:(b[k-1]+b[k])/2;},mean=a=>a.reduce((n,v)=>n+v,0)/a.length;
-function fit(p){
+function fitAtDepth(p,maxBandDepth=Infinity){
  const b=p?.bounds,w=b?.width,h=b?.height,l=b?.left,g=b?.bottom,bot=p?.bottom;
  if(p?.schema!=='technic-car-side-photo-v1'||![w,h,l,g,b?.top,b?.right].every(Number.isInteger)||w<100||h<30||w>900||h>900||l+w-1!==b.right||b.top+h-1!==g||!Array.isArray(bot)||bot.length!==w||bot.some(x=>!Number.isInteger(x)||x<b.top||x>g))return {schema,status:'unavailable',reason:'A sufficiently detailed valid side outline is required.',estimate:null,...flags};
- const bands=[],first=Math.max(2,Math.ceil(w*.008)),last=Math.min(Math.floor(w*.06),Math.floor(h*.30));
+ const bands=[],first=Math.max(2,Math.ceil(w*.008)),last=Math.min(Math.floor(w*.06),Math.floor(h*.30),maxBandDepth);
  for(let d=first;d<=last;d++){
   const runs=[];let st=-1;
   for(let i=0;i<=w;i++){if(i<w&&bot[i]>=g-d){if(st<0)st=i;}else if(st>=0){if(i-st>=Math.max(3,w*.021))runs.push({start:st,end:i-1,width:i-st,c:(st+i-1)/2+l});st=-1;}}
@@ -30,9 +30,42 @@ function fit(p){
  const estimate={leftX:r(a.centre),rightX:r(c.centre),diameter:r(a.radius+c.radius),method:'multi-band circular contour estimate'};
  return {schema,status:'candidate',reason:'Two stable lower circular contour estimates. Compare them visually before applying; similar circular shapes do not prove wheel identity.',estimate,measurements:m,...flags};
 }
-function diagnose(ref){
+function fit(p){return fitAtDepth(p);}
+ /* Research-only fallback. The original accepted estimate is immutable.
+  * A body panel can merge into a true wheel arc in the upper bands. Require
+  * multiple neighbouring stable lower prefixes, with the same start and
+  * every original radius, residual, centre and ground constraint. */
+ function fitStablePrefix(p){
+   const baseline=fit(p);
+   if(baseline.status!=='withheld'||baseline.reason!=='The lower contours do not provide stable circular wheel-cap fits.'||!baseline.measurements?.bandDepthPx)return baseline;
+   try{Core.foregroundRuns.decode(p);}catch(error){return baseline;}
+   if(Core.sideIntakeReview(p).status!=='no-obvious-lower-edge-warning')return baseline;
+   const [first,last]=baseline.measurements.bandDepthPx,candidates=[];
+   for(let cutoff=last-1;cutoff>=first+6;cutoff--){
+     const q=fitAtDepth(p,cutoff);
+     if(q.status==='candidate'&&q.measurements?.bandDepthPx?.[0]===first&&q.measurements.bandDepthPx[1]===cutoff&&cutoff-first>=.28*q.estimate.diameter/2)candidates.push(q);
+   }
+   if(candidates.length<3)return baseline;
+   const close=(a,b)=>{
+     const d=Math.max(a.estimate.diameter,b.estimate.diameter);
+     return Math.abs(a.estimate.diameter-b.estimate.diameter)<=Math.max(.8,d*.018)&&Math.abs(a.estimate.leftX-b.estimate.leftX)<=.75&&Math.abs(a.estimate.rightX-b.estimate.rightX)<=.75&&a.measurements.wheels.every((w,i)=>Math.abs(w.groundOffset-b.measurements.wheels[i].groundOffset)<=.55);
+   };
+   // A larger or disconnected alternative family is not silently selected.
+   const groups=[];let group=[];
+   for(const q of candidates){if(group.length&&q.measurements.bandDepthPx[1]!==group.at(-1).measurements.bandDepthPx[1]-1){groups.push(group);group=[];}group.push(q);}
+   if(group.length)groups.push(group);
+   if(groups.length!==1||group.length<3||!group.every(a=>group.every(b=>close(a,b))))return baseline;
+   const q=group[0],end=q.measurements.bandDepthPx[1],depth=last,endCaps=[];
+   // Explicit evidence of an upper-band departure, not arbitrary cherry picking.
+   let start=-1;for(let x=0;x<=p.bounds.width;x++){if(x<p.bounds.width&&p.bottom[x]>=p.bounds.bottom-depth){if(start<0)start=x;}else if(start>=0){if(x-start>=Math.max(3,p.bounds.width*.021))endCaps.push({centre:(start+x-1)/2+p.bounds.left,half:(x-start)/2});start=-1;}}
+   if(endCaps.length!==2)return baseline;
+   const departure=endCaps.some((c,i)=>{const w=q.measurements.wheels[i],d=depth+w.groundOffset,pred=Math.sqrt(Math.max(0,2*w.radius*d-d*d));return Math.abs(c.centre-w.centre)>Math.max(1.5,p.bounds.width*.006)||Math.abs(c.half-pred)>Math.max(1.5,p.bounds.width*.005);});
+   if(!departure||last-end<1)return baseline;
+   return {...q,reason:'Stable circular lower prefixes with a visibly departing upper contour band. Compare with the photo before applying; wheel identity and calibration are not proven.',estimate:{...q.estimate,method:'multi-band circular contour estimate (stable lower prefix)'},researchPrefix:{fullBandDepthPx:[first,last],selectedBandDepthPx:[first,end],stableAdjacentPrefixes:group.length,upperBandDeparture:true,originalEstimateUnavailable:true},...flags};
+ }
+ function diagnose(ref){
  if(ref?.basis!=='uploaded-photo'||!ref.profile?.foregroundRuns)return {schema,status:'unavailable',reason:'An actual uploaded side photo with exact extracted foreground is required.',estimate:null,...flags};
  Core.foregroundRuns.decode(ref.profile);const q=fit(ref.profile);return {...q,basis:'uploaded-photo',outlineMethod:ref.profile.outlineEvidence?.method??'automatic-extracted-foreground'};
 }
-return Object.freeze({schema,fit,diagnose});
+return Object.freeze({schema,fit,fitStablePrefix,diagnose});
 });
