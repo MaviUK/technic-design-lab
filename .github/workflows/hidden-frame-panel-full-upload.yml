@@ -38,12 +38,23 @@ jobs:
           result=$(find /tmp/hidden-node -type f -name source-result.json)
           test -f "$result"
           echo "HIDDEN_EXPECTED_DIR=$(dirname "$result")" >> "$GITHUB_ENV"
+      - name: Authenticate exact original estate UI regression fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18122283029/zip > /tmp/estate-ui.zip
+          echo 'f85b8140d36187e9fbae940904057c5047bd85507a12d7b5d3ffd8872beefee9  /tmp/estate-ui.zip' | sha256sum -c -
+          unzip -q /tmp/estate-ui.zip -d /tmp/estate-ui
+          result=$(find /tmp/estate-ui -type f -name original-job.json)
+          test -f "$result"
+          echo "ESTATE_UI_DIR=$(dirname "$result")" >> "$GITHUB_ENV"
       - name: Verify application and exact main history acceptance
         run: |
           node --check car-photo-ui.js
           node --check scripts/hidden-frame-panel-full-upload.cjs
           node car-photo-ui.test.cjs
-          node car-photo-finish-auto-ui.test.cjs
+          node car-photo-finish-auto-ui.test.cjs "$ESTATE_UI_DIR" "$RUNNER_TEMP/hidden-frame-panel-regression-ui"
           node scripts/build.cjs
       - name: Actual original uploaded photos to checked final native body
         run: CHROME_BIN="$(command -v google-chrome)" node scripts/hidden-frame-panel-full-upload.cjs pickup /tmp/hidden-upload "$PICKUP_UPLOAD_DIR/frozen-job.json" "$HIDDEN_EXPECTED_DIR"
