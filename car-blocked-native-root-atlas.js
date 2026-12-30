@@ -10,7 +10,7 @@ function targets(layout,report,chassis){
  const residual=new Set(report.blockedCore.flatMap(g=>g.partIds)),v=C.validateAssembly(layout.placements),by=new Map(layout.placements.map(p=>[p.id,p])),root=new Set(chassis);
  if(!v.ok||!residual.size||root.size===0)return [];
  return layout.placements.filter(p=>residual.has(p.id)&&!root.has(p.id)&&C.place(p).def.kind==='beam').flatMap(p=>{
-  const m=v.mates.filter(m=>m.host===p.id),pins=[...new Set(m.map(x=>x.shaft))];
+  const m=v.mates.filter(m=>m.host===p.id&&residual.has(m.shaft)),pins=[...new Set(m.map(x=>x.shaft))];
   if(m.length!==2||pins.length!==2||m.some(q=>q.type!=='pin-joint')||pins.some(id=>!residual.has(id)||by.get(id)?.part!=='2780'||v.mates.filter(q=>q.shaft===id).length!==2))return [];
   const owner=['endBodywork','fascia'].find(k=>layout[k]?.partIds?.includes(p.id)&&pins.every(id=>layout[k].partIds.includes(id)));
   return owner?[{id:p.id,removed:pins,owner}]:[];
