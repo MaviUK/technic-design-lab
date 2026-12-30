@@ -7,7 +7,7 @@ const Evidence=require('../car-compact-native-panels-evidence'),vm=require('node
 async function worker(job){
  const messages=[],fetched=[],ctx=vm.createContext({console,crypto:require('node:crypto').webcrypto,Response,DecompressionStream,TextDecoder,TextEncoder,URL,btoa,atob,structuredClone,setTimeout,clearTimeout,fetch:async name=>{A.match(name,/^cad-native-bundles\/(?:manifest\.json|source-[0-9]{2}\.json\.gz)$/);fetched.push(name);return new Response(fs.readFileSync(P.resolve(root,name)));}});
  ctx.self=ctx;ctx.postMessage=value=>{messages.push(JSON.parse(JSON.stringify(value)));if(value.type==='progress')console.log(value.message);};ctx.importScripts=(...files)=>{for(const name of files){A.match(name,/^[a-z0-9.-]+\.js$/);vm.runInContext(fs.readFileSync(P.join(root,name),'utf8'),ctx,{filename:name});}};
- vm.runInContext(fs.readFileSync(P.join(root,'car-compact-native-panels-worker.js'),'utf8'),ctx,{filename:'car-compact-native-panels-worker.js'});ctx.jobJson=JSON.stringify(job);await vm.runInContext('self.onmessage({data:JSON.parse(jobJson)})',ctx);const manifest=require('../cad-native-bundles/manifest.json');A.equal(manifest.models,103);A.deepEqual(fetched,['cad-native-bundles/manifest.json',...manifest.chunks.map(c=>'cad-native-bundles/'+c.file)]);return messages.at(-1);
+ vm.runInContext(fs.readFileSync(P.join(root,'car-compact-native-panels-worker.js'),'utf8'),ctx,{filename:'car-compact-native-panels-worker.js'});ctx.jobJson=JSON.stringify(job);await vm.runInContext('self.onmessage({data:JSON.parse(jobJson)})',ctx);const manifest=require('../cad-native-bundles/manifest.json');A.equal(manifest.models,104);A.deepEqual(fetched,['cad-native-bundles/manifest.json',...manifest.chunks.map(c=>'cad-native-bundles/'+c.file)]);return messages.at(-1);
 }
 
 
@@ -24,7 +24,7 @@ function independent(name,base,candidate,mesh){
 
 
 (async()=>{
- const [roadDir,crossDir,estateDir,repeatDir,vanDir,vanResultDir,approvedDir,out]=process.argv.slice(2),read=(dir,name)=>JSON.parse(fs.readFileSync(P.join(dir,name+'.json'))),mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(root,n))));A.equal(mesh.size,103);
+ const [roadDir,crossDir,estateDir,repeatDir,vanDir,vanResultDir,approvedDir,out]=process.argv.slice(2),read=(dir,name)=>JSON.parse(fs.readFileSync(P.join(dir,name+'.json'))),mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(root,n))));A.equal(mesh.size,104);
  const jobs=[['roadster',read(roadDir,'foreground-job'),read(P.join(repeatDir,'roadster'),'result'),686,710,1728,31],['crossover',read(crossDir,'foreground-job'),read(P.join(repeatDir,'crossover'),'result'),935,950,546,41],['estate',read(estateDir,'original-job'),read(P.join(repeatDir,'estate'),'result'),670,685,1291,31],['van',read(vanDir,'foreground-job'),read(vanResultDir,'mixed-slopes-result'),847,859,1066,37]];
  const reports=[];fs.mkdirSync(out,{recursive:true});
  for(const [name,job,prior,count,finalCount,deep,chapters] of jobs){

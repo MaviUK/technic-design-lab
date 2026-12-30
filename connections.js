@@ -283,6 +283,15 @@
       if(!cellOverlap(cell,{box:p.rod.box}))continue;
       const mode=cell.port?mate(p.rod,cell.port):null;
       if(!mode){error('INCOMPATIBLE_INTERSECTION',p.id+' intersects '+(cell.port?.id||h.id)+' without a compatible, fully engaged coaxial bore',[p.id,h.id]);continue;}
+      // The source-supported smooth 2L inline joiner is not a through bore.
+      // Each keyed shaft must end exactly at its own nominal central plane;
+      // the source tip clearance still needs the separate exact mesh proof.
+      if(h.def.sourceCentralKeyStop===true){
+        const n=cell.port.axis,side=dot(cell.port.center.map((x,i)=>x-h.position[i]),n),axial=dot(p.rod.center.map((x,i)=>x-h.position[i]),n),tip=axial-Math.sign(side)*p.rod.length/2;
+        if(p.def.kind!=='axle'||mode!=='keyed'||!near(Math.abs(side),.5)||!near(tip,0)){
+          error('CENTRAL_KEY_STOP',p.id+' cannot pass through or stop short of the centered two-socket connector '+h.id,[p.id,h.id]);continue;
+        }
+      }
       if(occupied.get(cell.port.id)===p.id)continue;
       if(occupied.has(cell.port.id))error('PORT_OCCUPIED',cell.port.id+' is occupied by '+occupied.get(cell.port.id)+' and '+p.id,[occupied.get(cell.port.id),p.id,h.id]);
       else occupied.set(cell.port.id,p.id);

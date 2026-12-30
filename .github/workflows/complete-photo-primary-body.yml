@@ -1,7 +1,7 @@
 name: Complete primary four-photo construction and finishing in actual Chromium and independent CAD
 on:
   push:
-    branches: [release/v3.18-full-photo-construction, release/v3.19-perpendicular-frame-panels, release/v3.20-automatic-rear-coupling]
+    branches: [release/v3.18-full-photo-construction, release/v3.19-perpendicular-frame-panels, release/v3.20-automatic-rear-coupling, release/v3.21-segmented-rear-coupling]
   pull_request:
     paths:
       - 'car-selected-detail-surface.js'
@@ -10,6 +10,10 @@ on:
       - 'car-fascia-visibility.js'
       - 'car-photo-finish-policy.js'
       - 'car-photo-finish-policy.test.cjs'
+      - 'car-native-segmented-rear-axle.js'
+      - 'car-selected-segmented-rear-axle.js'
+      - 'car-rear-coupling-evidence.js'
+      - 'car-direct-rear-axle-worker.js'
       - 'car-photo-ui.js'
       - 'car-photo-finish-auto-ui.test.cjs'
       - 'scripts/complete-photo-primary-browser.cjs'

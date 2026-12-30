@@ -5,6 +5,7 @@
 'use strict';
 (function(root,f){const l=typeof module==='object'&&module.exports,api=f(l?require('./connections'):root.TechnicConnections,l?require('./car-access-sha256'):root.TechnicAccessSHA256);if(l)module.exports=api;else root.TechnicNominalWheelPowerRoutes=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,H){'use strict';
 const E=1e-7,rotor=new Set(['wheel','gear','bush']),axle=new Set(['axle','stopped-axle']),sameLine=(a,b)=>{const j=a.axis.findIndex(x=>Math.abs(x)>1-E);return j>=0&&Math.abs(b.axis[j])>1-E&&a.position.every((x,i)=>i===j||Math.abs(x-b.position[i])<E);};
+const inline=p=>p.def.id==='59443'&&p.def.sourceCentralKeyStop===true;
 function inspect(raw){
  if(!Array.isArray(raw)||!raw.length)throw Error('Native placements required');
  const validation=C.validateAssembly(raw);
@@ -16,7 +17,7 @@ function inspect(raw){
  for(const m of keyed){if(!hostMap.has(m.host))hostMap.set(m.host,[]);hostMap.get(m.host).push(m.shaft);}
  for(const [id,shafts] of hostMap){
    const p=by.get(id);
-   if(!rotor.has(kind(id))||!shafts.every(s=>sameLine(by.get(s),p)&&sameLine(by.get(s),by.get(shafts[0])))){
+   if((!rotor.has(kind(id))&&!inline(p))||!shafts.every(s=>sameLine(by.get(s),p)&&sameLine(by.get(s),by.get(shafts[0])))){
      unsupported.push({host:id,kind:kind(id),shafts:[...new Set(shafts)].sort()});continue;
    }
    for(const s of shafts)join(id,s);
@@ -29,7 +30,7 @@ function inspect(raw){
    wheels.push({rim:id,tyres,shafts,centre:p.position.slice()});
  }
  const groups=new Map();
- for(const [id,p] of by){if(!axle.has(p.def.kind)&&!rotor.has(p.def.kind)&&p.def.kind!=='tyre')continue;const g=find(id);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(id);}
+ for(const [id,p] of by){if(!axle.has(p.def.kind)&&!rotor.has(p.def.kind)&&!inline(p)&&p.def.kind!=='tyre')continue;const g=find(id);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(id);}
  const pitch=mates.filter(m=>m.type==='gear-pitch').map(m=>{
    const a=find(m.shaft),b=find(m.host),keyedBoth=[m.shaft,m.host].every(id=>(hostMap.get(id)||[]).some(s=>find(s)===find(id)));
    return {gears:[m.shaft,m.host],groups:[a,b],teeth:[by.get(m.shaft).def.teeth,by.get(m.host).def.teeth],keyedBoth,ratio:m.ratio};

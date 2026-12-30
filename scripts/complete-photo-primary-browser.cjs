@@ -67,7 +67,7 @@ function independent(name,base,candidate,mesh){
  });}finally{clearTimeout(watchdog);chrome?.kill('SIGTERM');server?.close();setTimeout(()=>{try{fs.rmSync(profileDir,{recursive:true,force:true});}catch{}},1000).unref();}
  // No known fixture camera is evaluated before the actual browser queue ends.
  A(done.cancelledFirst&&done.physicalFitCertified===false);A.equal(done.workers.length,jobs.size);A.equal(results.size,jobs.size-1);A(!results.has(0));A(done.workers.every(w=>w.ended));
- const mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.join(dist,n))));A.equal(mesh.size,103);
+ const mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.join(dist,n))));A.equal(mesh.size,104);
  const actual=jobs.get(1)?.input,reference=frozen.incumbent,start=actual?.incumbent;fs.writeFileSync(P.join(out,'actual-browser-baseline.json'),JSON.stringify(actual));fs.writeFileSync(P.join(out,'actual-browser-stages.json'),JSON.stringify([...results.values()].map(z=>({id:z.id,route:z.route,type:z.message.type,message:z.message.message,result:z.message.result&&{candidate:z.message.result.candidate,summary:z.message.result.summary,access:z.message.result.access&&{placementHash:z.message.result.access.placementHash,candidateId:z.message.result.access.candidateId,report:z.message.result.access.report}}}))));
  A(start?.placements?.length&&frozen.base?.placements?.length);A.deepEqual(start.placements,reference.placements);A.deepEqual(actual.base.placements,frozen.base.placements);A.deepEqual(start.dimensions,reference.dimensions);A.equal(start.mount.groundPlaneStuds,reference.mount.groundPlaneStuds);A.deepEqual(start.mount.mounts,reference.mount.mounts);A.deepEqual(start.placements.map(p=>role(start,p)),reference.placements.map(p=>role(reference,p)));let current=start,retained=null,preMechanical=null,rearRemoved=[];
  const prep=N.prepare(frozen.target,frozen.source),exact=Exact.create(prep,mesh,start.mount.groundPlaneStuds),models=[{route:'original',candidate:start}],seen=new Set(),rows=[];
@@ -76,10 +76,10 @@ function independent(name,base,candidate,mesh){
    const key=route==='broad-shell'?(current.researchCrossSpanDeck?'post-deck-broad':'broad'):route;A(!seen.has(key),'Unexpected duplicate route '+key);seen.add(key);
    const r=o.message.result;A.equal(r.physicalFitCertified,false);A.equal(r.independentCADAccepted,false);
    if(route==='direct-rear-axle'){
-     const e=require('../car-direct-rear-axle-evidence');A(retained&&seen.has('construction-recovery'),'Axle must be checked only after a retained exact construction');A.equal(id,Math.max(...results.keys()),'Mechanical replacement is terminal');
+     const e=require('../car-rear-coupling-evidence');A(retained&&seen.has('construction-recovery'),'Axle must be checked only after a retained exact construction');A.equal(id,Math.max(...results.keys()),'Mechanical replacement is terminal');
      if(!r.candidate){A(e.withheld(current,r));rows.push({route:key,starting:current.placements.length,accepted:false,reason:r.summary.reason});continue;}
      A(e.verify(current,r));const q=r.candidate,old=current,removed=r.summary.removedShaftIds,baseRoots=frozen.base.placements.filter(p=>!removed.includes(p.id)).map(p=>p.id);
-     A.equal(q.placements.length,old.placements.length-1);A(same(q.placements.slice(0,-1),old.placements.filter(p=>!removed.includes(p.id))));
+     const additions=r.summary.segmented?q.mechanicalResearch.shafts.length+q.mechanicalResearch.joiners.length:1;A.equal(q.placements.length,old.placements.length-2+additions);A(same(q.placements.slice(0,-additions),old.placements.filter(p=>!removed.includes(p.id))));
      const ba=Support.graph(old.placements,baseRoots),bb=Support.graph(q.placements,baseRoots,ba.targets),risk=Support.compare(ba,bb);A(risk.nonRegression);
      const comp=exact.compare(old,q);A(comp.eligible&&comp.foreground.eligible&&comp.guardedViews===4&&comp.foreground.guardedViews===4);
      preMechanical=old;rearRemoved=removed;rows.push({route:key,starting:old.placements.length,ending:q.placements.length,accepted:true,mechanical:true,source:comp.foreground.views,chapters:r.access.report.chapters.length,rotor:r.summary.rotor});current=q;retained=r;models.push({route:key,candidate:q});continue;
