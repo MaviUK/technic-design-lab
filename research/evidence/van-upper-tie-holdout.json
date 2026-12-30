@@ -1,0 +1,108 @@
+{
+  "source": true,
+  "views": [
+    {
+      "id": "front",
+      "basis": "uploaded-photo",
+      "advisory": false,
+      "before": 70.8257,
+      "after": 71.5075,
+      "nonRegression": true
+    },
+    {
+      "id": "left",
+      "basis": "uploaded-photo",
+      "advisory": false,
+      "before": 70.7969,
+      "after": 70.7969,
+      "nonRegression": true
+    },
+    {
+      "id": "rear",
+      "basis": "uploaded-photo",
+      "advisory": false,
+      "before": 70.8257,
+      "after": 71.5075,
+      "nonRegression": true
+    },
+    {
+      "id": "overhead",
+      "basis": "uploaded-photo",
+      "advisory": false,
+      "before": 77.4339,
+      "after": 77.8984,
+      "nonRegression": true
+    }
+  ],
+  "role": true,
+  "preview": true,
+  "holdout": {
+    "rows": [
+      {
+        "view": "left",
+        "before": 67.65009850466686,
+        "after": 67.65655782708394,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "right",
+        "before": 67.65009850466686,
+        "after": 67.65655782708394,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "front",
+        "before": 69.07662712407823,
+        "after": 69.55570963784736,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "rear",
+        "before": 69.07662712407823,
+        "after": 69.55570963784736,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "top",
+        "before": 74.71228260559157,
+        "after": 75.08072120467469,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "front-three-quarter",
+        "before": 82.00863013392357,
+        "after": 82.01980906387641,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "rear-three-quarter",
+        "before": 80.93493650972019,
+        "after": 80.93493650972019,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      }
+    ],
+    "eligible": true,
+    "physicalFitCertified": false,
+    "heldOutUsedForSelection": false,
+    "independentCADAccepted": false,
+    "sourceContinuousMotionAccepted": false,
+    "transparentGlassVerified": false,
+    "releaseEligible": false
+  },
+  "models": 50,
+  "oldN": 1047,
+  "newN": 1069,
+  "physicalFitCertified": false,
+  "heldOutUsedForSelection": false,
+  "independentCADAccepted": false,
+  "sourceContinuousMotionAccepted": false,
+  "transparentGlassVerified": false,
+  "releaseEligible": false
+}

@@ -1,0 +1,75 @@
+{
+  "rows": [
+    {
+      "armY": 8,
+      "lever": 1,
+      "tieSide": 1,
+      "course": 1,
+      "trim": [
+        "broad-direct-989-1-857-skin",
+        "broad-direct-989-1-1020-skin"
+      ],
+      "valid": true,
+      "components": 1,
+      "issues": [],
+      "retained": true,
+      "support": true,
+      "source": true,
+      "views": [
+        {
+          "id": "front",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 70.8257,
+          "after": 71.5075,
+          "nonRegression": true
+        },
+        {
+          "id": "left",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 70.7969,
+          "after": 70.7969,
+          "nonRegression": true
+        },
+        {
+          "id": "rear",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 70.8257,
+          "after": 71.5075,
+          "nonRegression": true
+        },
+        {
+          "id": "overhead",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 77.4339,
+          "after": 77.8984,
+          "nonRegression": true
+        }
+      ],
+      "motion": [
+        -10,
+        10
+      ],
+      "role": true,
+      "preview": true,
+      "neutral": true,
+      "clashes": [],
+      "remaining": 0,
+      "strict": 30428,
+      "exactPlane": 6,
+      "access": true,
+      "residual": 0,
+      "chapters": 47
+    }
+  ],
+  "releaseEligible": false,
+  "physicalFitCertified": false,
+  "heldOutUsedForSelection": false,
+  "independentCADAccepted": false,
+  "sourceContinuousMotionAccepted": false,
+  "sourceMatedContactMotionAccepted": false,
+  "loadedMotionCertified": false
+}

@@ -854,7 +854,165 @@
           "motion": null
         }
       ],
-      "releaseEligible": false
+      "releaseEligible": false,
+      "upperTieAccepted": {
+        "parts": 1069,
+        "hash": "ebdc169070aaec85de8adb6e31f842b040930453a379b4097406a4ac9e58f076",
+        "sourceModels": 50,
+        "source": {
+          "armY": 8,
+          "lever": 1,
+          "tieSide": 1,
+          "course": 1,
+          "trim": [
+            "broad-direct-989-1-857-skin",
+            "broad-direct-989-1-1020-skin"
+          ],
+          "valid": true,
+          "components": 1,
+          "issues": [],
+          "retained": true,
+          "support": true,
+          "source": true,
+          "views": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 70.8257,
+              "after": 71.5075,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 70.7969,
+              "after": 70.7969,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 70.8257,
+              "after": 71.5075,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 77.4339,
+              "after": 77.8984,
+              "nonRegression": true
+            }
+          ],
+          "motion": [
+            -10,
+            10
+          ],
+          "role": true,
+          "preview": true,
+          "neutral": true,
+          "clashes": [],
+          "remaining": 0,
+          "strict": 30428,
+          "exactPlane": 6,
+          "access": true,
+          "residual": 0,
+          "chapters": 47
+        },
+        "holdout": {
+          "rows": [
+            {
+              "view": "left",
+              "before": 67.65009850466686,
+              "after": 67.65655782708394,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "right",
+              "before": 67.65009850466686,
+              "after": 67.65655782708394,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "front",
+              "before": 69.07662712407823,
+              "after": 69.55570963784736,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "rear",
+              "before": 69.07662712407823,
+              "after": 69.55570963784736,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "top",
+              "before": 74.71228260559157,
+              "after": 75.08072120467469,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "front-three-quarter",
+              "before": 82.00863013392357,
+              "after": 82.01980906387641,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "rear-three-quarter",
+              "before": 80.93493650972019,
+              "after": 80.93493650972019,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            }
+          ],
+          "eligible": true,
+          "physicalFitCertified": false,
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": false,
+          "sourceContinuousMotionAccepted": false,
+          "transparentGlassVerified": false,
+          "releaseEligible": false
+        },
+        "sourceBranch": {
+          "head": "0d5a52e2070f41bd932585fd952b55c4beb8d125",
+          "tree": "959b8cfc87a74fb59a976687ba19f74e003ece9c",
+          "branch": "research/van-upper-tie-trim",
+          "base": "97b8bceddbd47ff26cfb9940e8d474d3feebfb0f"
+        },
+        "assetBranch": {
+          "head": "b34fbb4a55045ae400cbd5272bd6604084a6966c",
+          "tree": "43d035111032594392be151130e11881b51c3cbb",
+          "branch": "research/van-short-axle-browser-asset",
+          "base": "0d5a52e2070f41bd932585fd952b55c4beb8d125"
+        },
+        "independentCadBranch": {
+          "head": "29394fdd8d0fb57c87e8a68c28305efca31a9799",
+          "tree": "185b1aea755843286cc25579ca931b7660af455a",
+          "branch": "research/van-upper-tie-independent-cad",
+          "base": "b34fbb4a55045ae400cbd5272bd6604084a6966c"
+        },
+        "assetParity": {
+          "parts": 105,
+          "newPart": "15462",
+          "newChunk": "source-20.json.gz",
+          "sha256": "688791164a1fd5a17806e907cc885a0a25312c6af8e4c6df5c4213d496dd1b21",
+          "allExactSourceTriangleParity": true,
+          "legacyChunksRetained": true
+        },
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "releaseEligible": false
+      }
     },
     "crossGroup": {
       "head": "c2753b5e11442e1d4e8ff092c2cc375f47ef9d19",
@@ -933,9 +1091,9 @@
       "status": "await four-photo open cockpit depth and CAD benchmark"
     },
     "pickup": {
-      "localLastVerifiedCheckpointParts": 608,
-      "chapters": 26,
-      "status": "Recovered complete nominal sequence on original 481-part seed; earlier unqualified 481-part repair left 17 residual, original 457 left 38. Role-safe refinement and independent CAD still pending.",
+      "localLastVerifiedCheckpointParts": 613,
+      "chapters": 27,
+      "status": "Recovered seed, then role-safe refinement to 613 parts with 27 nominal assembly chapters and zero residual. Independent held-out views and CAD remain required.",
       "recoveredSeed": {
         "file": "research/fixtures/pickup-recovered-seed.json",
         "parts": 481,
@@ -977,6 +1135,114 @@
           }
         ],
         "estimatedRolePreservation": true,
+        "releaseEligible": false
+      },
+      "refinement581": {
+        "file": "research/fixtures/pickup-role-safe-checkpoint-581.json",
+        "parts": 581,
+        "hash": "fb0532124984f5a5f9432820ea9818a105a11108c2ba6c765b9c27d96b340a24",
+        "chapters": 25,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 53.4464,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.437,
+            "after": 55.7689,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 53.4464,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 54.8561,
+            "after": 62.681,
+            "nonRegression": true
+          }
+        ],
+        "checks": {
+          "source": true,
+          "roles": true,
+          "preview": true,
+          "estimated": true,
+          "exterior": true,
+          "regions": true,
+          "support": true,
+          "clash": true
+        },
+        "independentHoldoutAccepted": false,
+        "independentCADAccepted": false,
+        "releaseEligible": false
+      },
+      "refinement613": {
+        "file": "research/fixtures/pickup-role-safe-checkpoint-613.json",
+        "parts": 613,
+        "hash": "245c767ad249a712bc3837d3fe6438337ae63c5089a697d47db4990093272e5a",
+        "chapters": 27,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 58.1205,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.437,
+            "after": 55.8716,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 58.1205,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 54.8561,
+            "after": 62.8276,
+            "nonRegression": true
+          }
+        ],
+        "checks": {
+          "source": true,
+          "roles": true,
+          "preview": true,
+          "estimated": true,
+          "exterior": true,
+          "regions": true,
+          "support": true,
+          "clash": true
+        },
+        "independentHoldoutAccepted": false,
+        "independentCADAccepted": false,
         "releaseEligible": false
       }
     },
@@ -1034,7 +1300,13 @@
         "scripts/shallow-bent-corner-carrier-browser.cjs"
       ],
       "files": 1286,
-      "notReleaseEligible": true
+      "notReleaseEligible": true,
+      "localUnits": {
+        "crossGroupSourceEnvelopes": true,
+        "estimatedPerspectiveRoleGuard": true,
+        "dependencyClosureConsumers": 27,
+        "actualIntegratedBrowserReplayPending": true
+      }
     }
   },
   "releaseEligible": false,
