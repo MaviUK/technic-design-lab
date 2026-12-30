@@ -1,0 +1,32 @@
+name: Exact 105 native source browser assets with stopped axle (research)
+on:
+  push:
+    branches: [research/van-short-axle-browser-asset]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Rebuild exact official source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/van-native-15462-asset.cjs prepare "$RUNNER_TEMP/native-manifest.json"
+          mkdir -p "$RUNNER_TEMP/native-library"
+          cd "$RUNNER_TEMP/native-library"
+          bash "$GITHUB_WORKSPACE/scripts/acquire-pinned-ldraw.sh" "$GITHUB_WORKSPACE/scripts/ldraw-matched.json" library.zip artifact-first
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/native-library/library.zip" --manifest "$RUNNER_TEMP/native-manifest.json" --output "$RUNNER_TEMP/rebuilt-source"
+          node scripts/build-browser-native-assets.cjs "$RUNNER_TEMP/rebuilt-source" "$RUNNER_TEMP/rebuilt-browser"
+          node scripts/van-native-15462-asset.cjs verify "$RUNNER_TEMP/rebuilt-source" "$RUNNER_TEMP/rebuilt-browser"
