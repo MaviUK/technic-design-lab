@@ -14,8 +14,8 @@
    const scale=Math.min((N.WIDTH-20)/Math.max(1,r-l),(N.HEIGHT-20)/Math.max(1,t-b));
    return {...camera,scale,ox:N.WIDTH/2-(l+r)*scale/2,oy:N.HEIGHT/2+(b+t)*scale/2};
  }
- function image(parts,camera,added,label,overlay=null){
-   const frame=fit(parts,camera),depth=new Float64Array(SIZE).fill(-Infinity),data=new Uint8ClampedArray(SIZE*4);
+ function image(parts,camera,added,label,overlay=null,frameOverride=null){
+   const frame=frameOverride??fit(parts,camera),depth=new Float64Array(SIZE).fill(-Infinity),data=new Uint8ClampedArray(SIZE*4);
    for(const p of parts){
      const colour=added.has(p.id)?[238,147,40]:Parts.byId[p.part]?.kind==='tyre'?[65,70,77]:[161,175,188];
      if(P.project(p.mesh,frame,{depth,data,colour},2).clipped)throw Error('Fitted instruction geometry clipped.');
@@ -26,14 +26,14 @@
      else{foreground++;if(data[i*4]>data[i*4+2]+15)visibleNewPixels++;}
    }
    if(!foreground)throw Error('No visible checked source geometry.');
-   if(overlay)drawAttachment(data,frame,overlay);
+   if(overlay?.approach)drawApproach(data,frame,overlay.approach);else if(overlay)drawAttachment(data,frame,overlay);
    return {label,visibleNewPixels,image:{width:W,height:H,data}};
  }
 
  // Score local diagrams only. These fitted low-resolution native triangle
  // owner buffers are never vehicle likeness or assembly-safety evidence.
- function cameraQuality(parts,camera,added,direction=null,seats=[]){
-   const frame=fit(parts,camera),w=N.WIDTH,h=N.HEIGHT,n=w*h,depth=new Float64Array(n).fill(-Infinity),data=new Uint8ClampedArray(n*4),owner=new Int32Array(n).fill(-1),ambiguous=new Uint8Array(n),totals=[];
+ function cameraQuality(parts,camera,added,direction=null,seats=[],frameOverride=null){
+   const frame=frameOverride??fit(parts,camera),w=N.WIDTH,h=N.HEIGHT,n=w*h,depth=new Float64Array(n).fill(-Infinity),data=new Uint8ClampedArray(n*4),owner=new Int32Array(n).fill(-1),ambiguous=new Uint8Array(n),totals=[];
    for(const [i,p] of parts.entries()){
      const r=P.project(p.mesh,frame,{depth,data,owner,ownerId:i,ambiguous,colour:[160,160,160]});
      if(r.clipped)throw Error('Fitted camera ranking clipped.');
@@ -76,6 +76,49 @@
      for(let a=0;a<64;a++){const th=a*2*Math.PI/64;for(const [r,c] of [[7,white],[6,colour],[5,colour]])point(p[0]+Math.cos(th)*r,p[1]+Math.sin(th)*r,c);}
      const tip=p.map((v,i)=>v-u[i]*9),start=p.map((v,i)=>v-u[i]*30),wings=[-1,1].map(s=>tip.map((v,i)=>v-u[i]*9+n[i]*s*5));
      line(start,tip,white,2);line(start,tip,colour);for(const wing of wings){line(wing,tip,white,2);line(wing,tip,colour);}
+   }
+ }
+ // Paired source-geometry diagrams from an already replayed nominal
+ // operation. The displayed start is a bounded partial offset, not a
+ // new validated source fit or a new assembly path.
+ const approachSchema='technic-provisional-nominal-approach-pair-v1';
+ function approachPlan(step,seats){
+   const direction=step.insertionDirection,travel=step.travelStuds;
+   if(!Array.isArray(direction)||direction.length!==3||direction.filter(v=>Math.abs(v)===1).length!==1||direction.some(v=>![-1,0,1].includes(v))||!Number.isFinite(travel)||travel<0||step.physicalFitCertified!==false)throw Error('Invalid replayed nominal approach witness.');
+   if(!seats.length||travel<.25)return null;
+   const distance=Math.min(2.5,travel),shift=direction.map(v=>-v*distance||0);
+   if(!seats.every(s=>Array.isArray(s.point)&&s.point.length===3&&s.point.every(Number.isFinite)))throw Error('Invalid exact nominal seat.');
+   return {direction:direction.slice(),nominalTravelStuds:travel,illustrationOffsetStuds:distance,shift,anchors:seats.map(s=>({...s,approachPoint:s.point.map((v,i)=>v+shift[i]||0)})),physicalFitCertified:false,sourceContinuousMotionAccepted:false};
+ }
+ function approachGeometry(parts,added,shift){
+   if(!Array.isArray(shift)||shift.length!==3||shift.some(v=>!Number.isFinite(v))||shift.filter(v=>v!==0).length!==1)throw Error('Invalid illustration translation.');
+   return parts.map(p=>added.has(p.id)?{...p,mesh:{...p.mesh,vertices:p.mesh.vertices.map(v=>v.map((x,i)=>x+shift[i]))}}:p);
+ }
+ function pairedCamera(seated,approach,cameras,added,plan){
+   const unique=[...new Map(cameras.filter(c=>c&&typeof c.id==='string'&&['u','v','n'].every(k=>Array.isArray(c[k])&&c[k].length===3&&c[k].every(Number.isFinite))).map(c=>[c.id,c])).values()];
+   const candidates=unique.flatMap((camera,i)=>{
+     const frame=fit(seated.concat(approach),camera),projected=Math.floor(1000*Math.hypot(dot(plan.direction,frame.u),dot(plan.direction,frame.v))),displayPixels=Math.floor(plan.illustrationOffsetStuds*Math.hypot(dot(plan.direction,frame.u),dot(plan.direction,frame.v))*frame.scale*2);
+     if(projected<650||displayPixels<4)return [];
+     const before=cameraQuality(approach,camera,added,plan.direction,plan.anchors,frame),after=cameraQuality(seated,camera,added,plan.direction,plan.anchors,frame);
+     if(!before.visibleAddedCount||!before.visibleAddedPixels)return [];
+     const rank=[before.visibleAddedCount,after.visibleAddedCount,Math.min(before.visibleHostCount,after.visibleHostCount),before.visibleHostCount,Math.min(before.minimumAddedVisibilityPermille,after.minimumAddedVisibilityPermille),before.visibleAddedPixels+after.visibleAddedPixels,projected,displayPixels];
+     return [{camera,frame,before,after,rank,i,displayPixels}];
+   });
+   candidates.sort((a,b)=>{for(let i=0;i<a.rank.length;i++)if(a.rank[i]!==b.rank[i])return b.rank[i]-a.rank[i];return a.i-b.i;});
+   return candidates[0]??null;
+ }
+ function drawApproach(data,f,plan){
+   const blue=[24,89,147,255],orange=[185,91,12,255],white=[255,255,255,255],point=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<W&&y>=0&&y<H)data.set(c,(y*W+x)*4);};
+   const line=(a,b,c,w=1)=>{const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*1.5));for(let i=0;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,y=a[1]+(b[1]-a[1])*i/n;for(let dy=-w;dy<=w;dy++)for(let dx=-w;dx<=w;dx++)point(x+dx,y+dy,c);}};
+   const ring=(p,c)=>{for(let i=0;i<64;i++){const a=i*2*Math.PI/64;for(const [r,col] of [[7,white],[6,c],[5,c]])point(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r,col);}};
+   const seen=new Set();for(const a of plan.anchors){
+     const from=project(a.approachPoint,f),to=project(a.point,f),key=from.concat(to).map(Math.round).join(',');if(seen.has(key))continue;seen.add(key);
+     const length=Math.hypot(to[0]-from[0],to[1]-from[1]);if(length>=4){
+       const u=to.map((v,i)=>(v-from[i])/length),n=[-u[1],u[0]],start=from.map((v,i)=>v+u[i]*Math.min(7,length/5)),tip=to.map((v,i)=>v-u[i]*Math.min(7,length/5));
+       line(start,tip,white,2);line(start,tip,blue);
+       for(const sign of [-1,1]){const wing=tip.map((v,i)=>v-u[i]*Math.min(9,length/3)+n[i]*sign*Math.min(5,length/4));line(wing,tip,white,2);line(wing,tip,blue);}
+     }
+     ring(from,orange);ring(to,blue);
    }
  }
  function attachmentSeats(step,prefix,added,rawById,ground=0){
@@ -134,7 +177,17 @@
      views.push(adaptiveImage(detail,cameras,added,seats.length?'Attachment close-up — rings mark nominal seats, arrows indicate approach':'No earlier seated attachment in this operation',seats.length?direction:null,seats));
      return {schema,candidateId:design.id,placementHash:verified.placementHash,operation:row,addedIds:step.placementIds,prefixIds:prefix,inventory:B.exportModel(step.placementIds.map(id=>rawById.get(id))).inventory,insertionDirectionLabel:step.insertionDirectionLabel,travelStuds:step.travelStuds,temporarySupportMayBeRequired:step.temporarySupportMayBeRequired,incompleteShaftSeats:step.incompleteShaftSeats,attachmentSeats:seats,attachmentPartIds:prefix.filter(id=>ids.has(id)),views,scope,independentCADAccepted:false,physicalFitCertified:false};
    }
-   return {summary:{schema,candidateId:design.id,placementHash:verified.placementHash,operations,scope,independentCADAccepted:false,physicalFitCertified:false},render,renderStock,renderFocused:key=>render(key,{focused:true})};
+   function renderApproach(key){
+     const entry=byKey.get(key);if(!entry)throw Error('Unknown replayed operation.');
+     const {row,step,prefix}=entry,added=new Set(step.placementIds),seats=attachmentSeats(step,prefix,added,rawById,design.ground??0),plan=approachPlan(step,seats);
+     if(!plan)return null;
+     const ids=new Set(step.placementIds);for(const s of seats){ids.add(s.shaft);ids.add(s.host);}
+     const detail=prefix.filter(id=>ids.has(id)).map(id=>partById.get(id)),shifted=approachGeometry(detail,added,plan.shift),cameras=[front,rear,...reference.views],chosen=pairedCamera(detail,shifted,cameras,added,plan);
+     if(!chosen)return null;
+     const {camera,frame,before,after,displayPixels}=chosen,viewA=image(shifted,camera,added,'A · nominal approach position — '+camera.id,{approach:plan},frame),viewB=image(detail,camera,added,'B · final seated position — '+camera.id,{seats,direction:plan.direction},frame);
+     return {schema:approachSchema,candidateId:design.id,placementHash:verified.placementHash,operationKey:row.key,addedIds:step.placementIds,attachmentPartIds:detail.map(p=>p.id),plan,frame:{cameraId:camera.id,u:frame.u,v:frame.v,n:frame.n,scale:frame.scale,ox:frame.ox,oy:frame.oy},displayPixels,views:[{...viewA,illustrationCamera:before},{...viewB,illustrationCamera:after}],scope:'Common-scale source mesh diagrams; new components translated only along the replayed nominal approach. Partial offset, not an independent path, actual contact or physical fit test.',physicalFitCertified:false,independentCADAccepted:false,sourceContinuousMotionAccepted:false};
+   }
+   return {summary:{schema,candidateId:design.id,placementHash:verified.placementHash,operations,scope,independentCADAccepted:false,physicalFitCertified:false},render,renderStock,renderApproach,renderFocused:key=>render(key,{focused:true})};
  }
- return Object.freeze({schema,prepare,attachmentSeats,chooseIllustrationCamera,cameraQuality,width:W,height:H,scope});
+ return Object.freeze({schema,approachSchema,prepare,attachmentSeats,approachPlan,approachGeometry,pairedCamera,chooseIllustrationCamera,cameraQuality,width:W,height:H,scope});
 });

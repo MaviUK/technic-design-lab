@@ -64,13 +64,39 @@ function checkRender(r,entry,book,design){
 
  return r;
 }
+// Bounded extra diagrams target operations that actually contain an earlier
+// nominal mate. Do not inflate the entire offline booklet with duplicate
+// images or invent an approach for the first unsupported part.
+function approachSelection(book,design,max=16){
+ assert(Number.isInteger(max)&&max>=0&&max<=16,'Invalid approach diagram budget.');
+ const rows=book.chapters.flatMap(c=>c.operations).flatMap((e,i)=>{
+   const seats=I.attachmentSeats(e.step,e.prefix,new Set(e.step.placementIds),book.byId,design.ground??0),p=I.approachPlan(e.step,seats);
+   if(!p||!(e.row.hasInternal||e.step.temporarySupportMayBeRequired||e.row.addedCount>1||seats.length>1))return [];
+   return [{entry:e,index:i,rank:[e.row.hasInternal?1:0,e.step.temporarySupportMayBeRequired?1:0,e.row.addedCount,seats.length]}];
+ });
+ rows.sort((a,b)=>{for(let i=0;i<a.rank.length;i++)if(a.rank[i]!==b.rank[i])return b.rank[i]-a.rank[i];return a.index-b.index;});
+ return rows.slice(0,max).map(r=>r.entry.row.key);
+}
+function checkApproachRender(r,entry,book,input){
+ const {design,reference}=input,{step,prefix,row}=entry,ids=step.placementIds,seats=I.attachmentSeats(step,prefix,new Set(ids),book.byId,design.ground??0),p=I.approachPlan(step,seats),attachment=new Set(ids);
+ for(const s of seats){attachment.add(s.shaft);attachment.add(s.host);}
+ assert(p&&r?.schema===I.approachSchema&&r.candidateId===book.candidateId&&r.placementHash===book.placementHash&&r.operationKey===row.key&&same(r.addedIds,ids)&&same(r.attachmentPartIds,prefix.filter(id=>attachment.has(id)))&&same(r.plan,p)&&r.physicalFitCertified===false&&r.independentCADAccepted===false&&r.sourceContinuousMotionAccepted===false,'Nominal approach witness or placement identity changed.');
+ const f=r.frame,c=reference?.views?.find(x=>x.id===f?.cameraId),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+ assert(c&&same(f.u,c.u)&&same(f.v,c.v)&&same(f.n,c.n)&&[f.scale,f.ox,f.oy].every(Number.isFinite)&&f.scale>0,'Approach shared camera changed.');
+ const projection=Math.hypot(dot(p.direction,f.u),dot(p.direction,f.v)),display=Math.floor(p.illustrationOffsetStuds*projection*f.scale*2);
+ assert(Math.floor(projection*1000)>=650&&r.displayPixels===display&&display>=4,'Nominal approach is not visibly projected.');
+ assert(r.views?.length===2&&r.views.every((v,i)=>v.label===(i?'B · final seated position — ':'A · nominal approach position — ')+f.cameraId&&v.image?.width===I.width&&v.image?.height===I.height&&v.image?.data?.length===I.width*I.height*4),'Approach pair frame or pixels changed.');
+ for(const v of r.views){const q=v.illustrationCamera;assert(q?.physicalFitCertified===false&&q.cameraId===f.cameraId&&q.addedCount===ids.length&&q.hostCount===attachment.size-ids.length&&same(q.rankingResolution,[I.width/2,I.height/2])&&q.approachProjectionPermille===Math.floor(projection*1000)&&Number.isInteger(q.visibleAddedCount)&&q.visibleAddedCount>=0&&q.visibleAddedCount<=q.addedCount&&Number.isInteger(q.visibleHostCount)&&q.visibleHostCount>=0&&q.visibleHostCount<=q.hostCount&&[q.minimumAddedVisibilityPermille,q.minimumHostVisibilityPermille].every(n=>Number.isInteger(n)&&n>=0&&n<=1000),'Approach visibility identity changed.');}
+ assert(r.views[0].visibleNewPixels>0&&r.views[0].illustrationCamera.visibleAddedCount>0,'No visible approaching part.');
+ return r;
+}
 const css=':root{font:16px system-ui,sans-serif;color:#162435;background:#fff}body{max-width:960px;padding:24px;margin:auto}h1{font-size:2rem}h2{border-bottom:2px solid #30465b;padding-bottom:8px}h3{margin:0 0 7px}.notice{border:2px solid #7f5e21;background:#fff9ed;padding:14px;border-radius:6px}nav a{display:inline-block;padding:5px 9px;color:#193f68}section{margin-top:38px}.operation{border:1px solid #bdc8d0;margin:14px 0;padding:12px;border-radius:6px;break-inside:avoid;page-break-inside:avoid}.sub{border-left:5px solid #54718a}.figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}figure{margin:0}img{width:100%;height:auto;display:block;border:1px solid #dbe1e6}figcaption{font-size:.83rem;color:#46515e;margin:4px 0}.parts{color:#243e51;font-weight:600}.meta{color:#4d5966;font-size:.85rem}.checkpoint{border-top:3px solid #47637a;padding-top:8px}.stock-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stock-part{border:1px solid #bdc8d0;padding:10px;border-radius:6px;break-inside:avoid;page-break-inside:avoid}.stock-part h3{font-size:1rem;margin:0 0 7px}.stock-part .figures{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.stock-part figcaption{font-size:.72rem}footer{margin-top:32px;font-size:.85rem;color:#4d5966}code{overflow-wrap:anywhere}.chapter-stock-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 18px}.chapter-stock{display:grid;grid-template-columns:1fr auto;gap:4px;padding:7px;border:1px solid #b9c5cc;border-radius:5px;text-decoration:none;color:inherit;break-inside:avoid;page-break-inside:avoid;align-items:start}.chapter-stock img{grid-column:1/-1;max-height:72px;object-fit:contain;border:0}.chapter-stock-name{grid-column:1/-1;font-size:.78rem;font-weight:600;line-height:1.1;overflow-wrap:anywhere}.chapter-stock-id{font-size:.72rem;color:#46515e;overflow-wrap:anywhere}.chapter-stock-count{font-size:.85rem}.chapter-stock-heading{margin:15px 0 4px}.chapter-stock-instructions{font-size:.85rem;color:#4d5966;margin:4px 0}@media(max-width:560px){.chapter-stock-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:12px}.figures{grid-template-columns:1fr}}@media print{body{max-width:none;margin:0;padding:0;font-size:10.5pt}nav{display:none}section{break-before:page;page-break-before:always}.operation{break-inside:avoid;page-break-inside:avoid;margin:7px 0;padding:8px}figure{break-inside:avoid}h2,h3{break-after:avoid}img{max-height:63mm;object-fit:contain}.notice{background:white}.chapter-stock-cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.chapter-stock img{max-height:17mm}.chapter-stock{padding:4px}a{color:inherit}header{break-after:page}}';
 const stockKey=p=>p.modelId+'|'+p.colour,stockId=p=>'stock-'+encodeURIComponent(p.modelId)+'-'+encodeURIComponent(p.colour),inventoryText=(rows,link=false)=>rows.map(p=>(link?'<a href="#'+escape(stockId(p))+'">'+escape(p.modelId)+'</a>':escape(p.modelId))+' × '+p.quantity).join(' · ');
-async function create(input,session,{progress=()=>{},cancelled=()=>false,maxBytes=maxHtmlBytes,includePartGallery=false,includeChapterStockCards=false}={}){
+async function create(input,session,{progress=()=>{},cancelled=()=>false,maxBytes=maxHtmlBytes,includePartGallery=false,includeChapterStockCards=false,includeApproachDiagrams=false}={}){
  assert(Number.isSafeInteger(maxBytes)&&maxBytes>0&&maxBytes<=maxHtmlBytes,'Invalid booklet size budget.');
  assert(typeof session?.render==='function'&&typeof session?.renderFocused==='function','Exact local illustration session required.');
  assert(!includeChapterStockCards||includePartGallery&&!!Cards,'Chapter stock cards require the verified native stock gallery.');
- const book=plan(input,session.summary),pieces=[],encoder=new TextEncoder(),stockPreviews=new Map(),chapterStock=includeChapterStockCards?Cards.inventory(input.design,input.access):null;let bytes=0,done=0,diagrams=0,inventoryDiagrams=0,chapterStockCards=0;
+ const book=plan(input,session.summary),pieces=[],encoder=new TextEncoder(),stockPreviews=new Map(),chapterStock=includeChapterStockCards?Cards.inventory(input.design,input.access):null;const requestedApproaches=includeApproachDiagrams?approachSelection(book,input.design):[],approachSet=new Set(requestedApproaches),renderedApproaches=[],skippedApproaches=[];if(includeApproachDiagrams)assert(typeof session.renderApproach==='function','Exact nominal approach illustration session required.');let bytes=0,done=0,diagrams=0,inventoryDiagrams=0,chapterStockCards=0;
  function add(s){bytes+=encoder.encode(s).length;assert(bytes<=maxBytes,'Offline booklet exceeds the local size budget; no incomplete file was exported.');pieces.push(s);}
  function stop(){assert(!cancelled(),'Booklet generation cancelled; no incomplete file was exported.');}
  stop();
@@ -99,16 +125,21 @@ async function create(input,session,{progress=()=>{},cancelled=()=>false,maxByte
    const focus=checkpoint?r.views.slice(2):r.views;add('<div class="figures">');
    for(const v of focus){stop();const encoded=await png(v.image),q=v.illustrationCamera,notes=[];if(q.visibleAddedCount<q.addedCount)notes.push(q.visibleAddedCount+' of '+q.addedCount+' new components clearly distinguishable in this fitted view');if(q.visibleHostCount<q.hostCount)notes.push(q.visibleHostCount+' of '+q.hostCount+' attachment hosts clearly distinguishable');add('<figure><img alt="'+escape(v.label)+'" src="data:image/png;base64,'+base64(encoded)+'"><figcaption>'+escape(v.label)+(notes.length?' — '+escape(notes.join('; '))+'. Some geometry is obscured.':'')+'</figcaption></figure>');diagrams++;}
    add('</div>');
+   if(approachSet.has(row.key)){
+     stop();const a=session.renderApproach(row.key);
+     if(a){checkApproachRender(a,entry,book,input);renderedApproaches.push(row.key);add('<div class="approach-pair" data-operation="'+escape(row.key)+'"><h4>Nominal approach and seated position</h4><p class="meta">Same camera and scale. A shows a '+escape(a.plan.illustrationOffsetStuds)+'-stud partial offset opposite the modelled insertion direction; B shows the final seated source geometry. Orange ring: approaching point. Blue ring: final nominal seat. No independently verified source path or physical fit.</p><div class="figures">');for(const v of a.views){stop();const encoded=await png(v.image),q=v.illustrationCamera,pending=[];if(q.visibleAddedCount<q.addedCount)pending.push('some new geometry obscured');if(q.visibleHostCount<q.hostCount)pending.push('some hosts obscured');add('<figure><img alt="'+escape(v.label)+'" src="data:image/png;base64,'+base64(encoded)+'"><figcaption>'+escape(v.label)+(pending.length?' — '+escape(pending.join('; ')):'')+'</figcaption></figure>');diagrams++;}add('</div></div>');}
+     else skippedApproaches.push(row.key);
+   }
    if(checkpoint){add('<div class="checkpoint"><h3>Chapter checkpoint — assembled vehicle</h3><div class="figures">');for(const v of r.views.slice(0,2)){stop();const encoded=await png(v.image);add('<figure><img alt="'+escape(v.label)+'" src="data:image/png;base64,'+base64(encoded)+'"><figcaption>'+escape(v.label)+'</figcaption></figure>');diagrams++;}add('</div></div>');}
    add('</article>');}
    progress({done:++done,total:book.operations,chapter:c.number,chapters:book.chapters.length}); 
   }add('</section>');
  }
- stop();assert(done===book.operations&&diagrams===done*2+book.chapters.length*2,'Booklet coverage incomplete.');
+ stop();assert(done===book.operations&&diagrams===done*2+book.chapters.length*2+renderedApproaches.length*2&&renderedApproaches.length+skippedApproaches.length===requestedApproaches.length&&new Set(renderedApproaches.concat(skippedApproaches)).size===requestedApproaches.length,'Booklet coverage incomplete.');
  add('<footer>Candidate <code>'+escape(book.candidateId)+'</code><br>Exact placement SHA-256: <code>'+book.placementHash+'</code><br>Generated from checked native LDraw source geometry and a replayed nominal assembly sequence. Not an independently verified physical instruction manual.</footer></body></html>');
  const html=pieces.join('');assert(encoder.encode(html).length===bytes,'Offline booklet byte count changed.');
  const stockCardProof=chapterStock?Cards.verify(html,input.design,input.access):null;if(stockCardProof)assert(stockCardProof.chapterStockCards===chapterStockCards&&stockCardProof.chapterStockSections===book.chapters.length,'Chapter stock card proof changed.');
- return {schema,candidateId:book.candidateId,placementHash:book.placementHash,parts:book.total,chapters:book.chapters.length,operations:done,diagrams,inventoryDiagrams,inventoryStockEntries:includePartGallery?book.nativeInventory.length:0,...(stockCardProof??{}),bytes,html,physicalFitCertified:false,independentCADAccepted:false};
+ return {schema,candidateId:book.candidateId,placementHash:book.placementHash,parts:book.total,chapters:book.chapters.length,operations:done,diagrams,inventoryDiagrams,inventoryStockEntries:includePartGallery?book.nativeInventory.length:0,...(includeApproachDiagrams?{approachRequested:requestedApproaches,approachPairs:renderedApproaches,approachSkipped:skippedApproaches,approachDiagrams:renderedApproaches.length*2}:{}),...(stockCardProof??{}),bytes,html,physicalFitCertified:false,independentCADAccepted:false};
 }
-return Object.freeze({schema,maxHtmlBytes,plan,checkRender,png,create});
+return Object.freeze({schema,maxHtmlBytes,plan,checkRender,approachSelection,checkApproachRender,png,create});
 });
