@@ -1,7 +1,7 @@
-name: Frozen original saloon and utility multi-axis native frame and support-loop repair (research)
+name: Frozen original utility retained critical-cut two-dimensional plate fastening (research)
 on:
   push:
-    branches: [research/new-class-native-multiaxis-support-loops]
+    branches: [research/utility-native-critical-plate-support]
 permissions:
   contents: read
   actions: read
@@ -13,11 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - profile: notchback
-            artifact: 18259686215
-            digest: 75ff72da33d619c3902ae721fde9ee7cccbd6f2f6ec27276b78f6ff4bacbec8d
-            diagnostic: 18261312026
-            diagnosticDigest: 4404b65169ae5f959174f38f88849c8dba2788e7d2b0eeb8473b0beab9da1fce
           - profile: trailutility
             artifact: 18260203548
             digest: b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f
@@ -55,11 +50,12 @@ jobs:
         run: |
           node --check car-blocked-frame-interface-release.js
           node car-frame-support-deficit.test.cjs
+          node car-critical-plate-support-loops.test.cjs
           node --check scripts/new-class-native-multiaxis-frame-repair.cjs
           node scripts/new-class-native-multiaxis-frame-repair.cjs "${{ matrix.profile }}" "$FROZEN_CLASS_DIR" "$CLASS_PRIOR" /tmp/native-class-repair
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-native-multiaxis-support-loop-repair-${{ matrix.profile }}
+          name: original-native-critical-plate-support-${{ matrix.profile }}
           path: /tmp/native-class-repair/
           if-no-files-found: warn

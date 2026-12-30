@@ -3,6 +3,7 @@
  * provisional access are rechecked before any model is returned. */
 'use strict';
 const [C,B,Native,N,Exact,FR,FV,Sweep,Acc,Skin,Shape,Clash,Support,Access,H,Steer]=['connections','cad-bridge','cad-native-parts','car-nine-view-evaluation','car-exact-source-evaluator','car-fascia-replacement','car-fascia-visibility','car-source-role-visibility-sweep','car-accuracy','car-exterior-skin','car-shape-review','cad-graft-source-clash','car-nominal-support-paths','car-candidate-access','car-access-sha256','car-registered-front-steering'].map(n=>require('./'+n));
+const PlateLoops=require('./car-critical-plate-support-loops');
 const flags={physicalFitCertified:false,independentCADAccepted:false,heldOutUsedForSelection:false,releaseEligible:false},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),hash=a=>H.hash(JSON.stringify(a)),eps=1e-7,eq=(a,b)=>a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<eps),abs=a=>a.map(Math.abs),mirror=a=>[a[0],a[1],-a[2]],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),round=x=>Math.round(x*1e6)/1e6||0,axis=[[1,0,0],[0,1,0],[0,0,1],[-1,0,0],[0,-1,0],[0,0,-1]],key=m=>JSON.stringify(Object.entries(m).sort(([a],[b])=>a.localeCompare(b))),gated=x=>x?.eligible&&x.guardedViews===4&&x.foreground?.eligible&&x.foreground.guardedViews===4,stock=['43857','32523','32316','32524','40490','32525','41239','32278','60483','6536','32526'].filter(id=>Native.parts[id]),raw=(id,part,position,axis,along,colour_key='unspecified')=>({id,part,position,axis,along,colour_key});
 const inside=(cell,boxes)=>boxes.some(f=>cell.box.min.every((v,i)=>v>=f.box.min[i]-eps&&cell.box.max[i]<=f.box.max[i]+eps));
 const matching=(a,b)=>eq(a.center,b.center)&&eq(abs(a.axis),abs(b.axis))&&a.type===b.type&&Math.abs(a.depth-b.depth)<eps;
@@ -198,14 +199,14 @@ function loopRepair(parent,oldSupport,current,roots,targets,check,diag,progress)
   const state=queue.shift();if(state.depth>=3)continue;
   const q=Support.proposals(state.n,state.g,'frame-loop-repair-'+d.parents+'-'+state.depth+'-'+merged,{limit:240}),extra=new Set(state.deficit.extra),critical=new Set(state.g.cuts.map((c,i)=>c.lost.some(id=>extra.has(id))||c.count>oldSupport.summary[c.type==='part'?'maxPartLoss':'maxMateLoss']?i:-1).filter(i=>i>=0));
   const relevance=o=>{const host=[...new Set(o.hosts)],cuts=new Set();for(const a of host)for(const b of host){if(a===b)continue;const A=state.g.membership.get(a),B=state.g.membership.get(b);if(!A||!B)continue;for(const k of A)if(critical.has(k)&&!B.has(k))cuts.add(k);}return [...cuts].reduce((n,k)=>n+state.g.cuts[k].count,0);};
-  const ranked=q.groups.map(o=>({o,relevance:relevance(o)})).sort((a,b)=>b.relevance-a.relevance||b.o.risk.count-a.o.risk.count||a.o.added.length-b.o.added.length),candidates=[];d.proposals+=ranked.length;
+  const plates=PlateLoops.proposals(state.n,state.g,'frame-critical-plate-'+d.parents+'-'+state.depth+'-'+merged,critical,{limit:180}),rank=groups=>groups.map(o=>({o,relevance:relevance(o)})).sort((a,b)=>b.relevance-a.relevance||b.o.risk.count-a.o.risk.count||a.o.added.length-b.o.added.length);d.plateStats??={};for(const [k,v] of Object.entries(plates.stats))d.plateStats[k]=(d.plateStats[k]??0)+v;const direct=rank(q.groups),flat=rank(plates.groups),ranked=[...flat.slice(0,40),...direct.slice(0,24),...flat.slice(40),...direct.slice(24)],candidates=[];d.proposals+=ranked.length;
   for(const row of ranked.slice(0,64)){
    if(merged>=160)break;
    const o=row.o,sig=JSON.stringify([...state.n.placements.slice(parent.placements.length),...o.added].map(p=>[p.part,p.position,abs(p.axis),abs(p.along)]).sort());if(seen.has(sig))continue;seen.add(sig);
    const n=Support.merge(state.n,state.g,o);merged++;d.merged++;if(!n){reject('nominal');continue;}
    let g;try{g=Support.graph(n.placements,roots,targets);}catch{reject('support-graph');continue;}
    const cmp=Support.compare(state.g,g),deficit=supportDeficit(oldSupport,g);if(!cmp.nonRegression||deficit.cost>=state.deficit.cost){reject('no-deficit-gain');continue;}
-   d.improved++;candidates.push({n,g,deficit,depth:state.depth+1,added:o.added.length,originalSupport:Support.compare(oldSupport,g).nonRegression});
+   d.improved++;if(o.plateBridge)d.plateImproved=(d.plateImproved??0)+1;candidates.push({n,g,deficit,depth:state.depth+1,added:o.added.length,originalSupport:Support.compare(oldSupport,g).nonRegression});
   }
   candidates.sort((a,b)=>Number(b.originalSupport)-Number(a.originalSupport)||a.deficit.cost-b.deficit.cost||a.added-b.added);
   for(const c of candidates.slice(0,10)){
