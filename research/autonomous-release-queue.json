@@ -20,7 +20,7 @@
     "branch": "release/v3.09-cross-span-deck-verified",
     "head": "0f5906a406a1b467072f323ddc07e584589322a7",
     "tree": "5dae65d25ba5079f5a1df1c7696badee354af457",
-    "status": "36/47 successes, 9 in progress, 2 queued, zero failures. Production v3.08 verified. Research remains independent and release ineligible."
+    "status": "44/47 workflows passed; 3 in progress, 0 failed. Exact preview ready, deploy 6b352d2f9649d2b79cf8f9f8, commit 0f5906a406a1b467072f323ddc07e584589322a7. Production v3.08 untouched."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -9127,9 +9127,746 @@
               "notchback",
               "trailutility"
             ],
-            "status": "Frozen independently authored new geometry; textured actual four uploads, full source-only queue, independent four foreground masks, seven holdout cameras, external CAD and instructions.",
+            "status": "Both actual upload masks passed, full construction withheld by exact source and nominal gates. Both native blocked-core diagnostics passed, symmetric course frames failed; generalized native multiaxis repair now running.",
             "releaseEligible": false,
-            "physicalFitCertified": false
+            "physicalFitCertified": false,
+            "results": [
+              {
+                "name": "notchback",
+                "photoJob": 163402744738,
+                "repairJob": 163434506222,
+                "photoArtifact": 18259686215,
+                "repairArtifact": 18261312026,
+                "mask": {
+                  "name": "notchback",
+                  "actualUploadFrozen": true,
+                  "sourceMaskGate": true,
+                  "physicalFitCertified": false,
+                  "heldOutUsedForSelection": false,
+                  "releaseEligible": false,
+                  "sourceHash": "0bef4af8fd48825dd9e4e636eca6395bb9c54c47319943a2cfaf91c1998533f8",
+                  "originalParts": 477,
+                  "rows": [
+                    {
+                      "view": "left",
+                      "iou": 100,
+                      "recall": 100,
+                      "precision": 100,
+                      "target": 35974,
+                      "model": 35974,
+                      "hit": 35974
+                    },
+                    {
+                      "view": "front",
+                      "iou": 100,
+                      "recall": 100,
+                      "precision": 100,
+                      "target": 43181,
+                      "model": 43181,
+                      "hit": 43181
+                    },
+                    {
+                      "view": "rear",
+                      "iou": 100,
+                      "recall": 100,
+                      "precision": 100,
+                      "target": 43181,
+                      "model": 43181,
+                      "hit": 43181
+                    },
+                    {
+                      "view": "top",
+                      "iou": 99.78544609333095,
+                      "recall": 99.78544609333095,
+                      "precision": 100,
+                      "target": 67116,
+                      "model": 66972,
+                      "hit": 66972
+                    }
+                  ]
+                },
+                "diagnosis": {
+                  "name": "notchback",
+                  "sourceHash": "0bef4af8fd48825dd9e4e636eca6395bb9c54c47319943a2cfaf91c1998533f8",
+                  "originalHash": "3c7964f0af05e46ff1c4398b6cdc81d31abc5a876d6fcb3376402cf42d370ca6",
+                  "parts": 477,
+                  "nominal": {
+                    "ok": true,
+                    "components": 1,
+                    "issues": []
+                  },
+                  "nativeMapped": true,
+                  "sourceClashes": [
+                    {
+                      "pair": "fascia-1/upper-bonnet-support-0--1",
+                      "parts": [
+                        {
+                          "id": "fascia-1",
+                          "part": "41239",
+                          "kind": "beam",
+                          "position": [
+                            6,
+                            8,
+                            -6
+                          ],
+                          "axis": [
+                            1,
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "id": "upper-bonnet-support-0--1",
+                          "part": "64179",
+                          "kind": "frame",
+                          "position": [
+                            8,
+                            8,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            0,
+                            1
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "pair": "fascia-1/upper-bonnet-support-0-1",
+                      "parts": [
+                        {
+                          "id": "fascia-1",
+                          "part": "41239",
+                          "kind": "beam",
+                          "position": [
+                            6,
+                            8,
+                            -6
+                          ],
+                          "axis": [
+                            1,
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "id": "upper-bonnet-support-0-1",
+                          "part": "64179",
+                          "kind": "frame",
+                          "position": [
+                            8,
+                            8,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            0,
+                            1
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "pair": "fascia-3/upper-bonnet-support-0--1",
+                      "parts": [
+                        {
+                          "id": "fascia-3",
+                          "part": "41239",
+                          "kind": "beam",
+                          "position": [
+                            8,
+                            9,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ]
+                        },
+                        {
+                          "id": "upper-bonnet-support-0--1",
+                          "part": "64179",
+                          "kind": "frame",
+                          "position": [
+                            8,
+                            8,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            0,
+                            1
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "pair": "fascia-3/upper-bonnet-support-0-1",
+                      "parts": [
+                        {
+                          "id": "fascia-3",
+                          "part": "41239",
+                          "kind": "beam",
+                          "position": [
+                            8,
+                            9,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ]
+                        },
+                        {
+                          "id": "upper-bonnet-support-0-1",
+                          "part": "64179",
+                          "kind": "frame",
+                          "position": [
+                            8,
+                            8,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            0,
+                            1
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "access": {
+                    "status": "nominal-rigid-sequence-incomplete",
+                    "residual": 8,
+                    "blocked": [
+                      {
+                        "parts": [
+                          {
+                            "id": "fascia-1",
+                            "part": "41239",
+                            "kind": "beam",
+                            "position": [
+                              6,
+                              8,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "swept-nominal-envelope",
+                          "pin-centre-stop",
+                          "engaged-bore-axis"
+                        ]
+                      },
+                      {
+                        "parts": [
+                          {
+                            "id": "fascia-1-pin-0",
+                            "part": "2780",
+                            "kind": "pin",
+                            "position": [
+                              5.5,
+                              8,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "swept-nominal-envelope",
+                          "pin-centre-stop"
+                        ]
+                      },
+                      {
+                        "parts": [
+                          {
+                            "id": "fascia-1-pin-1",
+                            "part": "2780",
+                            "kind": "pin",
+                            "position": [
+                              5.5,
+                              8,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "swept-nominal-envelope",
+                          "pin-centre-stop"
+                        ]
+                      },
+                      {
+                        "parts": [
+                          {
+                            "id": "fascia-3",
+                            "part": "41239",
+                            "kind": "beam",
+                            "position": [
+                              8,
+                              9,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "swept-nominal-envelope",
+                          "engaged-bore-axis",
+                          "pin-centre-stop"
+                        ]
+                      },
+                      {
+                        "parts": [
+                          {
+                            "id": "fascia-3-pin-0",
+                            "part": "2780",
+                            "kind": "pin",
+                            "position": [
+                              8,
+                              9.5,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "pin-centre-stop",
+                          "swept-nominal-envelope"
+                        ]
+                      },
+                      {
+                        "parts": [
+                          {
+                            "id": "fascia-3-pin-1",
+                            "part": "2780",
+                            "kind": "pin",
+                            "position": [
+                              8,
+                              9.5,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "pin-centre-stop",
+                          "swept-nominal-envelope"
+                        ]
+                      },
+                      {
+                        "parts": [
+                          {
+                            "id": "upper-bonnet-support-0--1",
+                            "part": "64179",
+                            "kind": "frame",
+                            "position": [
+                              8,
+                              8,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "swept-nominal-envelope",
+                          "pin-centre-stop",
+                          "engaged-bore-axis"
+                        ]
+                      },
+                      {
+                        "parts": [
+                          {
+                            "id": "upper-bonnet-support-0-1",
+                            "part": "64179",
+                            "kind": "frame",
+                            "position": [
+                              8,
+                              8,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "swept-nominal-envelope",
+                          "pin-centre-stop",
+                          "engaged-bore-axis"
+                        ]
+                      }
+                    ]
+                  },
+                  "frame": {
+                    "eligible": false,
+                    "reason": null,
+                    "initial": 4,
+                    "remaining": 4,
+                    "rows": []
+                  },
+                  "hiddenFinish": null,
+                  "physicalFitCertified": false,
+                  "independentCADAccepted": false,
+                  "heldOutUsedForSelection": false,
+                  "releaseEligible": false
+                }
+              },
+              {
+                "name": "trailutility",
+                "photoJob": 163402744285,
+                "repairJob": 163434506736,
+                "photoArtifact": 18260203548,
+                "repairArtifact": 18261651226,
+                "mask": {
+                  "name": "trailutility",
+                  "actualUploadFrozen": true,
+                  "sourceMaskGate": true,
+                  "physicalFitCertified": false,
+                  "heldOutUsedForSelection": false,
+                  "releaseEligible": false,
+                  "sourceHash": "38f9c65ee6deca4c688a5b46e73689cbbe8755ef7aafdaec9d23cfe9a82daf39",
+                  "originalParts": 455,
+                  "rows": [
+                    {
+                      "view": "left",
+                      "iou": 100,
+                      "recall": 100,
+                      "precision": 100,
+                      "target": 62385,
+                      "model": 62385,
+                      "hit": 62385
+                    },
+                    {
+                      "view": "front",
+                      "iou": 100,
+                      "recall": 100,
+                      "precision": 100,
+                      "target": 31928,
+                      "model": 31928,
+                      "hit": 31928
+                    },
+                    {
+                      "view": "rear",
+                      "iou": 100,
+                      "recall": 100,
+                      "precision": 100,
+                      "target": 31928,
+                      "model": 31928,
+                      "hit": 31928
+                    },
+                    {
+                      "view": "top",
+                      "iou": 99.72219466216886,
+                      "recall": 99.72219466216886,
+                      "precision": 100,
+                      "target": 80632,
+                      "model": 80408,
+                      "hit": 80408
+                    }
+                  ]
+                },
+                "diagnosis": {
+                  "name": "trailutility",
+                  "sourceHash": "38f9c65ee6deca4c688a5b46e73689cbbe8755ef7aafdaec9d23cfe9a82daf39",
+                  "originalHash": "de9c0ad4388a335e2cf50493ad2c5c53409debe152d50fb9bed42f0e233af146",
+                  "parts": 455,
+                  "nominal": {
+                    "ok": true,
+                    "components": 1,
+                    "issues": []
+                  },
+                  "nativeMapped": true,
+                  "sourceClashes": [
+                    {
+                      "pair": "end-front-support/upper-bonnet-support-0--1",
+                      "parts": [
+                        {
+                          "id": "end-front-support",
+                          "part": "41239",
+                          "kind": "beam",
+                          "position": [
+                            7,
+                            7,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ]
+                        },
+                        {
+                          "id": "upper-bonnet-support-0--1",
+                          "part": "39794",
+                          "kind": "frame",
+                          "position": [
+                            7,
+                            9,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            0,
+                            1
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "pair": "end-front-support/upper-bonnet-support-0-1",
+                      "parts": [
+                        {
+                          "id": "end-front-support",
+                          "part": "41239",
+                          "kind": "beam",
+                          "position": [
+                            7,
+                            7,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ]
+                        },
+                        {
+                          "id": "upper-bonnet-support-0-1",
+                          "part": "39794",
+                          "kind": "frame",
+                          "position": [
+                            7,
+                            9,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            0,
+                            1
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "access": {
+                    "status": "nominal-rigid-sequence-incomplete",
+                    "residual": 5,
+                    "blocked": [
+                      {
+                        "parts": [
+                          {
+                            "id": "end-front-support",
+                            "part": "41239",
+                            "kind": "beam",
+                            "position": [
+                              7,
+                              7,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "swept-nominal-envelope",
+                          "engaged-bore-axis",
+                          "pin-centre-stop"
+                        ]
+                      },
+                      {
+                        "parts": [
+                          {
+                            "id": "end-front-support-pin--6",
+                            "part": "2780",
+                            "kind": "pin",
+                            "position": [
+                              7,
+                              6.5,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "swept-nominal-envelope",
+                          "pin-centre-stop"
+                        ]
+                      },
+                      {
+                        "parts": [
+                          {
+                            "id": "end-front-support-pin-6",
+                            "part": "2780",
+                            "kind": "pin",
+                            "position": [
+                              7,
+                              6.5,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "swept-nominal-envelope",
+                          "pin-centre-stop"
+                        ]
+                      },
+                      {
+                        "parts": [
+                          {
+                            "id": "upper-bonnet-support-0--1",
+                            "part": "39794",
+                            "kind": "frame",
+                            "position": [
+                              7,
+                              9,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "swept-nominal-envelope",
+                          "engaged-bore-axis",
+                          "pin-centre-stop"
+                        ]
+                      },
+                      {
+                        "parts": [
+                          {
+                            "id": "upper-bonnet-support-0-1",
+                            "part": "39794",
+                            "kind": "frame",
+                            "position": [
+                              7,
+                              9,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ]
+                          }
+                        ],
+                        "blockerKinds": [
+                          "swept-nominal-envelope",
+                          "engaged-bore-axis",
+                          "pin-centre-stop"
+                        ]
+                      }
+                    ]
+                  },
+                  "frame": {
+                    "eligible": false,
+                    "reason": null,
+                    "initial": 2,
+                    "remaining": 2,
+                    "rows": []
+                  },
+                  "hiddenFinish": null,
+                  "physicalFitCertified": false,
+                  "independentCADAccepted": false,
+                  "heldOutUsedForSelection": false,
+                  "releaseEligible": false
+                }
+              }
+            ],
+            "diagnosticBranch": {
+              "branch": "research/new-class-native-construction-diagnostics",
+              "head": "e977ff7ed144231aa0e08c523e0c990b8b8ff218",
+              "tree": "23bbabd603073d66d9f57d2f9740c4268bceaa5a",
+              "paths": [
+                {
+                  "path": "scripts/new-class-native-construction-diagnostic.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "bc6a45fdcf70c92994c882c74dba6a4f39a779f5"
+                },
+                {
+                  "path": ".github/workflows/new-class-native-construction-diagnostics.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "5bb2ad1066dc58105c04cdb02c1fb200b15f2d83"
+                }
+              ]
+            },
+            "multiAxisBranch": {
+              "branch": "research/new-class-native-multiaxis-frame-repair",
+              "head": "843825115d462b3633f5ce5e865756da75412594",
+              "tree": "b0beb43198629bf36271859087ca9407756ae11e",
+              "paths": [
+                {
+                  "path": "scripts/original-mesh-depth-vehicle-fixtures.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "510049e023b9e8c150426a3bbab48dfe064efca2"
+                },
+                {
+                  "path": "scripts/new-class-native-multiaxis-frame-repair.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "7c6f4b4a3351d01efd8fd53976d939d030001965"
+                },
+                {
+                  "path": ".github/workflows/new-class-native-multiaxis-frame-repair.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "16ef5072ba74a8d7d205eaab8086ec51138382e3"
+                }
+              ]
+            },
+            "multiAxisRun": 52800663063
           },
           "lowwedgeWindow": {
             "branch": {
@@ -9438,10 +10175,10 @@
           },
           "photoIntakeGroundShadow": {
             "branch": "research/wheel-bracketed-ground-shadow",
-            "head": "d63a39c38c5e1e43b1a035a88955dd499b5cd470",
-            "tree": "274822b38702596779a81cf977dea5cc3f596703",
-            "run": 52796965171,
-            "status": "Independent V8 before/after source benchmark passed; remote Node exact-source replay queued. No publication.",
+            "head": "271d131efe389f712281f30f3e7b678bdd5d580c",
+            "tree": "81b0b6ba1051f9782526e90a01ab5a00d0498674",
+            "run": 52798544621,
+            "status": "Exact independent Node and actual Chromium PNG intake + honest warning, rejection and replacement workflow passed; research-only candidate awaiting release integration.",
             "baseline": "14ce2d798ddbae5533c7e5fe8cd8c324db9efefe",
             "overview": {
               "cases": 416,
@@ -9628,7 +10365,18 @@
               }
             },
             "physicalFitCertified": false,
-            "releaseEligible": false
+            "releaseEligible": false,
+            "job": 163429767093,
+            "artifact": 18260818265,
+            "digest": "f38b50d60796b257012ad29bd5568ff346136d0113ba11a778d0854fb03d822e",
+            "browser": {
+              "uploads": 5,
+              "recovered": true,
+              "unresolvedWithheld": true,
+              "patternWithheld": true,
+              "replacementRestored": true,
+              "physicalFitCertified": false
+            }
           }
         }
       }
@@ -24566,8 +25314,8 @@
       },
       "continuousNonMatingBoundaryAudit": {
         "branch": "research/source-continuous-insertion-boundaries",
-        "run": 52792611417,
-        "status": "Second run reached all 972 operations but report comparison wrongly used 4 multi-part rigid group count; exact recursive operation count corrected and queued. No fit claim.",
+        "run": 52797288824,
+        "status": "Full exact 972-operation native boundary audit complete; 334 operations withheld (not assumed colliding). No physical fit certificate.",
         "releaseEligible": false,
         "physicalFitCertified": false,
         "head": "dba2dc895130049c76cd49c7dd3fdd5144c0da5a",
@@ -24603,7 +25351,98 @@
           "knownSeparatedControls": 10000,
           "falseSeparation": []
         },
-        "previousRun": 52795847144
+        "previousRun": 52795847144,
+        "job": 163425569000,
+        "artifact": 18260566208,
+        "digest": "883dc59f44231b1c926c7f93ccbbd1157eaa16f14e15efea658c52481b73aaf2",
+        "report": {
+          "placementHash": "eb52ebc1e1f2b342bbcc0133dd7d4b2a2391a3945ebc1f9eb18243365f2d2c93",
+          "parts": 972,
+          "chapters": 41,
+          "operations": 972,
+          "rigidGroupOperations": 4,
+          "statuses": {
+            "no-prior-parts": 5,
+            "no-nonmating-pairs": 5,
+            "nonmating-boundaries-separated": 628,
+            "nonmating-boundaries-withheld": 334
+          },
+          "pairs": {
+            "intentional-mating-pair-not-certified": 1350,
+            "separated-swept-part-bounds": 469584,
+            "withheld-boundary-interval": 625,
+            "separated-swept-source-triangles": 343
+          },
+          "trianglesChecked": 18434,
+          "closePartPairsTested": 968,
+          "sourceGeometryUnchanged": true,
+          "exactOriginalProvisionalReplay": true,
+          "scope": "Conservative continuous separating-axis interval and swept source-triangle bounding-box proof for non-mating boundaries along the exact replayed nominal straight insertion. Ambiguous/contact and budget-limited pairs are withheld, not asserted colliding.",
+          "physicalFitCertified": false,
+          "sourceContinuousMotionAccepted": false,
+          "matingSurfaceClearanceCertified": false,
+          "solidContainmentCertified": false,
+          "releaseEligible": false
+        },
+        "alternateFixedOrder": {
+          "branch": "research/fixed-order-native-insertion-alternatives",
+          "head": "c53d037377599ce6f1cc90c68e0d1ebc5aac9cdc",
+          "tree": "d9079455aad54d5e83e2fb3f94440d2ee8d1389e",
+          "paths": [
+            {
+              "path": "cad-fixed-order-path-alternatives.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "a5e2bfab9b5f3d21090cd162e9aaf11fe65fb71a"
+            },
+            {
+              "path": "cad-fixed-order-path-alternatives.test.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "ac7c841c68f23b145aeb4929be9fb28cf0f13612"
+            },
+            {
+              "path": "scripts/lowwedge-fixed-order-alternative-paths.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "fc18aeb84e97f5c90f8e9ce46859e519709deba4"
+            },
+            {
+              "path": ".github/workflows/fixed-order-native-insertion-alternatives.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "67be4410689bc712df0305c2040bd094bb5932d9"
+            }
+          ],
+          "run": 52799149144,
+          "job": 163431836653,
+          "artifact": 18260729265,
+          "digest": "0f8f3e59c90f8391d24d42422c38a9ed3722d91356b11339f8513076e30ef63a",
+          "report": {
+            "parts": 972,
+            "chapters": 41,
+            "originalOperations": 972,
+            "originalWithheld": 334,
+            "alternativeDirectionsAttempted": 8,
+            "recoveredNonmatingBoundaryOperations": 2,
+            "stillWithheld": 332,
+            "statuses": {
+              "no-other-nominal-direction": 329,
+              "all-tested-directions-withheld": 3,
+              "alternative-nonmating-boundaries-separated": 2
+            },
+            "placementHash": "eb52ebc1e1f2b342bbcc0133dd7d4b2a2391a3945ebc1f9eb18243365f2d2c93",
+            "exactOriginalGuideRetained": true,
+            "fixedOrderSourceOnly": true,
+            "physicalFitCertified": false,
+            "sourceContinuousMotionAccepted": false,
+            "matingSurfaceClearanceCertified": false,
+            "solidContainmentCertified": false,
+            "releaseEligible": false
+          },
+          "status": "Two additional operations source boundaries separated on exact nominal permitted alternative directions; 332 unresolved and 329 have no other nominal direction.",
+          "releaseEligible": false
+        }
       }
     },
     "bodyArticulation": {
