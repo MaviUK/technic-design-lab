@@ -1,7 +1,7 @@
-name: Exact late-body crossover steering and rear-coupling feasibility
+name: Extended exact late-body frame alternatives and bearing obstruction atlas
 on:
   push:
-    branches: [research/late-body-mechanical-feasibility]
+    branches: [research/late-body-expanded-frame-atlas]
 permissions:
   contents: read
   actions: read
@@ -108,7 +108,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: late-body-mechanical-feasibility-crossover
+          name: late-body-expanded-frame-atlas-crossover
           path: |
             ${{ runner.temp }}/late-mechanics
             ${{ runner.temp }}/late-mechanics-cad

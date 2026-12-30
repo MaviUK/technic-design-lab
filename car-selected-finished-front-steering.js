@@ -5,7 +5,7 @@
 const schema='technic-selected-finished-front-steering-v1',flags={physicalFitCertified:false,heldOutUsedForSelection:false,independentCADAccepted:false,sourceContinuousMotionAccepted:false,sourceRunningFitCertified:false,transparentGlassVerified:false,releaseEligible:false},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),assert=(x,m)=>{if(!x)throw Error(m);};
 const E=1e-7,beam={3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239',15:'32278'},eq=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<E),part=(id,part,position,axis=[0,1,0],along=[1,0,0])=>({id,part,position,axis,along,colour_key:'unspecified'}),mateKey=m=>JSON.stringify(Object.entries(m).sort(([a],[b])=>a.localeCompare(b))),has=(v,x)=>v.mates.some(m=>Object.entries(x).every(([k,p])=>typeof p==='object'&&p!==null?same(m[k],p):m[k]===p));
 function candidates(retained,v,fx,y){
- const occupied=new Set(v.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),ports=retained.filter(p=>p.id.startsWith('mount-frame-')||p.id.startsWith('wheelbase-')).flatMap(p=>C.place(p).ports.filter(t=>t.type==='round'&&Math.abs(t.axis[1])===1&&Math.abs(t.depth-1)<E&&Math.abs(Math.abs(t.center[0]-fx)-1)<E&&Math.abs(t.center[1]-y)<=2&&Math.abs(t.center[2])>=1&&!occupied.has(t.id)).map(t=>({host:p.id,port:t.index,center:t.center}))),out=[],seen=new Set(),issues={};let variants=0;
+ const occupied=new Set(v.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),ports=retained.filter(p=>p.id.startsWith('mount-frame-')||p.id.startsWith('wheelbase-')).flatMap(p=>C.place(p).ports.filter(t=>t.type==='round'&&Math.abs(t.axis[1])===1&&Math.abs(t.depth-1)<E&&Math.abs(Math.abs(t.center[0]-fx)-1)<E&&Math.abs(t.center[1]-y)<=2&&Math.abs(t.center[2])>=1&&!occupied.has(t.id)).map(t=>({host:p.id,port:t.index,center:t.center}))),out=[],seen=new Set(),issues={},blockingPairs=new Map();let variants=0;
  const keep=new Set(v.mates.map(mateKey)),pin=(id,pos)=>part(id,'2780',pos),m=(shaft,host,port)=>({shaft,host,port,type:'pin-joint',friction:true});
  for(const a of ports.filter(q=>q.center[2]<0))for(const b of ports.filter(q=>q.center[2]>0&&eq(q.center,[a.center[0],a.center[1],-a.center[2]]))){
   const [px,py,z]=b.center;if(Math.abs(py-y)>E||z!==3)continue;
@@ -24,13 +24,13 @@ function candidates(retained,v,fx,y){
    }
    const k=JSON.stringify([extra,spliceSide]);if(seen.has(k))continue;seen.add(k);variants++;
    let vv;try{vv=C.validateAssembly(retained.concat(extra));}catch(e){issues.grid=(issues.grid??0)+1;continue;}
-   if(!vv.ok||vv.components.length!==1){for(const q of vv.issues.slice(0,2))issues[q.code]=(issues[q.code]??0)+1;continue;}
+   if(!vv.ok||vv.components.length!==1){for(const q of vv.issues.slice(0,2))issues[q.code]=(issues[q.code]??0)+1;const byId=new Map(retained.concat(extra).map(p=>[p.id,p]));for(const q of vv.issues.filter(x=>x.code==='BODY_OVERLAP')){const rows=q.parts.map(id=>byId.get(id));if(rows.length!==2||rows.some(x=>!x))continue;const desc=rows.map(p=>({id:p.id,part:p.part,position:p.position,axis:p.axis,along:p.along,proposed:extra.some(x=>x.id===p.id)}));if(!desc.some(x=>x.proposed))continue;const k=JSON.stringify(desc.map(p=>[p.id,p.part]));const prev=blockingPairs.get(k);if(prev)prev.count++;else blockingPairs.set(k,{count:1,parts:desc,settings:{px,cy,by,outer,anchorZ,spliceSide,style}});}continue;}
    if(!v.mates.every(m=>has(vv,m))||!expected.every(m=>has(vv,m))||vv.mates.length!==v.mates.length+expected.length){issues.graph=(issues.graph??0)+1;continue;}
    if(!B.audit(extra).complete)continue;
    out.push({...support,extra,expected});
   }
  }
- return {supports:out.slice(0,96),ports,variants,issues};
+ return {supports:out.slice(0,96),ports,variants,issues,blockingPairs:[...blockingPairs.values()].sort((a,b)=>b.count-a.count||JSON.stringify(a.parts).localeCompare(JSON.stringify(b.parts))).slice(0,30)};
 }
 function transformKey(r){return JSON.stringify([r.modelId,r.position,r.matrix]);}
 function makeMount(parent,front,c){
@@ -51,9 +51,12 @@ async function run(job,mesh,progress=()=>{}){
  const plain=full.filter(p=>!firstRemoved.has(p.id)),vp=C.validateAssembly(plain);if(!vp.ok||vp.components.length!==1)return withheld('Removing only the front wheel stack did not preserve the retained body.');
  const frame=Frame.replace(plain,front,mesh);diag.frame=frame.diag;if(!frame.options.length)return withheld(frame.reason??'No exact retained front-frame seats.');
  const prep=N.prepare(job.target,job.source),exact=Exact.create(prep,mesh,parent.mount.groundPlaneStuds),guard=FV.create(parent,prep,mesh,{protectEstimated:true}),clash=Clash.create(mesh),oldRegion=Shape.regionalReview(parent).regions;
- for(const replacement of frame.options.slice(0,4)){
+ // Preserve the original first four source-clean frame trials and all downstream gates.
+ // Search additional exact frame alternatives only if the earlier choices do not qualify.
+ diag.frameOptionCount=frame.options.length;diag.frameScanLimit=32;
+ for(const replacement of frame.options.slice(0,diag.frameScanLimit)){
   const retained=replacement.placements,v=replacement.validation,removed=new Set([...firstRemoved,...replacement.removed]),roots=job.base.placements.filter(p=>!removed.has(p.id)).map(p=>p.id),targets=S.graph(full,roots).targets.filter(id=>!removed.has(id)),baseline=S.graph(full,roots,targets),lost=v0.mates.filter(m=>!removed.has(m.shaft)&&!removed.has(m.host)&&!has(v,m));if(lost.length){reject('retained exact original mates');continue;}
-  const atlas=candidates(retained,v,fx,y),keepers=new Set(v.mates.map(mateKey)),rows=[],d={settings:replacement.settings,options:atlas.supports.length,variants:atlas.variants,issues:atlas.issues};diag.frames.push(d);
+  const atlas=candidates(retained,v,fx,y),keepers=new Set(v.mates.map(mateKey)),rows=[],d={settings:replacement.settings,options:atlas.supports.length,variants:atlas.variants,issues:atlas.issues,blockingPairs:atlas.blockingPairs};diag.frames.push(d);
   progress('Checking '+atlas.supports.length+' original front bearing and tie-link options…');
   for(const originalSupport of atlas.supports)for(const tieCourse of [-1,1,0])for(const armY of [y+3,y+2,y+1,y-1,y-2,y-3])for(const lever of [-1,1])for(const tieSide of [-1,1]){
    const support={...originalSupport,tieCourse,settings:{...originalSupport.settings,tieCourse}},c=Steer.constructSupported(fx,y,centre,w,support,armY,lever,tieSide);if(!c)continue;
