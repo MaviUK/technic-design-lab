@@ -21,7 +21,7 @@
     "head": "2cda2001e4221244b01dc925d81b097fc68ab7df",
     "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
     "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "Corrected exact head preview ready (matching commit); fresh 47 exact workflows: 9 passed, 2 running, 35 queued, 1 pending, no failures. Full gates still required.",
+    "status": "Corrected matching Netlify preview ready; 47 fresh exact workflows: 12 passed, 3 running, 32 queued, no failure. Prepared v3.11–3.42 carried corrections archived, exact preflight file comparisons verified; none published.",
     "previousFailed": {
       "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
       "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
@@ -146,6 +146,8 @@
         "head": "11bdd3c4d34f6b5b334554d211d8bd28d1fc98ce",
         "parent": "2cda2001e4221244b01dc925d81b097fc68ab7df",
         "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
         "paths": [
           [
             ".github/workflows/stepped-seat-skin-browser.yml",
@@ -204,12 +206,26 @@
             "added"
           ]
         ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "f86a6884d7828a36857f0e89ef3b360d27844a90"
+          }
+        ],
         "fullFreshGatesRequired": true
       }
     },
     {
       "version": "3.12",
-      "correctedTree": "98dbfa16a2bcfc07f18ae941b9b17fbb47b28dc8",
+      "correctedTree": "9d89c241dda604f52adb9c051279e3eba4e388ba",
       "originalPreparedHead": "c211b5fddfda9aa601d03bdf13a05de1527ed463",
       "originalPreparedTree": "16082fbee28e77cf90c770b7cf1288fb19f7c2bf",
       "verifiedFiles": 1053,
@@ -218,12 +234,99 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "98dbfa16a2bcfc07f18ae941b9b17fbb47b28dc8",
+      "frozenRouteCorrectionPreflight": {
+        "head": "d97c514a8045c305b40a6ecd2e2a195cea7fbd65",
+        "parent": "11bdd3c4d34f6b5b334554d211d8bd28d1fc98ce",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/support-loops-browser.yml",
+            "added"
+          ],
+          [
+            "car-nominal-support-paths.js",
+            "added"
+          ],
+          [
+            "car-photo-finish-auto-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-support-loops.js",
+            "added"
+          ],
+          [
+            "car-support-loops-evidence.js",
+            "added"
+          ],
+          [
+            "car-support-loops-worker.js",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.12.md",
+            "added"
+          ],
+          [
+            "scripts/actual-four-input-support-cad.cjs",
+            "added"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/nominal-support-paths.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/support-loops-browser-preflight.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "f86a6884d7828a36857f0e89ef3b360d27844a90"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.13",
-      "correctedTree": "91f832242233a84ec8c6fb8c1e0c71f1af668565",
+      "correctedTree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
       "originalPreparedHead": "2de340ec26f7124c9a7f3ca8360f7b58012d9e35",
       "originalPreparedTree": "fb43b77799f094942d9b4497d27b64a14b23afe7",
       "verifiedFiles": 1063,
@@ -232,12 +335,190 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "91f832242233a84ec8c6fb8c1e0c71f1af668565",
+      "frozenRouteCorrectionPreflight": {
+        "head": "cd526cbeca13191871939dc41a718e291793dd0b",
+        "parent": "d97c514a8045c305b40a6ecd2e2a195cea7fbd65",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": false,
+        "knownCarriedFixDifferences": [
+          [
+            "extra",
+            "connections.test.cjs",
+            "modified"
+          ],
+          [
+            "extra",
+            "editor-model.test.cjs",
+            "modified"
+          ]
+        ],
+        "paths": [
+          [
+            ".github/workflows/wide-native-slopes-browser.yml",
+            "added"
+          ],
+          [
+            "cad-native-bundles/manifest.json",
+            "modified"
+          ],
+          [
+            "cad-native-bundles/source-17.json.gz",
+            "added"
+          ],
+          [
+            "cad-native-parts.js",
+            "modified"
+          ],
+          [
+            "car-browser-native-assets.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-finish-auto-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-wide-native-slopes.js",
+            "added"
+          ],
+          [
+            "car-uploaded-window-insert-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "car-user-traced-guarded-native.test.cjs",
+            "modified"
+          ],
+          [
+            "car-wide-native-slopes-evidence.js",
+            "added"
+          ],
+          [
+            "car-wide-native-slopes-worker.js",
+            "added"
+          ],
+          [
+            "car-wide-native-slopes.js",
+            "added"
+          ],
+          [
+            "car-window-broad-combination-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "connections.js",
+            "modified"
+          ],
+          [
+            "connections.test.cjs",
+            "modified"
+          ],
+          [
+            "editor-model.test.cjs",
+            "modified"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "parts.js",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.13.md",
+            "added"
+          ],
+          [
+            "scripts/actual-four-input-slope-cad.cjs",
+            "added"
+          ],
+          [
+            "scripts/broad-shell-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/cross-span-deck-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/large-actual-instruction-booklet.cjs",
+            "modified"
+          ],
+          [
+            "scripts/ldraw-cad-source.json",
+            "modified"
+          ],
+          [
+            "scripts/native-root-bridge-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/native-stock-contour-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/stepped-seat-skin-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/support-loops-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/wide-native-slope.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/wide-native-slopes-browser-preflight.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "08faa62bf36bcdd707cc84900ed8214c2ae7dfea"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.14",
-      "correctedTree": "afc794ac341907545f277219c76847db00827d2f",
+      "correctedTree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
       "originalPreparedHead": "29a630df98ba97c6e2f00f3edc46708a78def9cf",
       "originalPreparedTree": "4ec175a77f5fefcedf52a256d8d418720d7af60c",
       "verifiedFiles": 1071,
@@ -246,12 +527,95 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "afc794ac341907545f277219c76847db00827d2f",
+      "frozenRouteCorrectionPreflight": {
+        "head": "36a528607cab61bd4d9f2f3dd69bb31821d83fc9",
+        "parent": "cd526cbeca13191871939dc41a718e291793dd0b",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/mixed-slope-seats-browser.yml",
+            "added"
+          ],
+          [
+            "car-mixed-slope-seats-evidence.js",
+            "added"
+          ],
+          [
+            "car-mixed-slope-seats-worker.js",
+            "added"
+          ],
+          [
+            "car-mixed-slope-seats.js",
+            "added"
+          ],
+          [
+            "car-photo-finish-auto-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-mixed-slope-seats.js",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.14.md",
+            "added"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/mixed-slope-seats-browser-preflight.cjs",
+            "added"
+          ],
+          [
+            "scripts/mixed-slope-seats.test.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "08faa62bf36bcdd707cc84900ed8214c2ae7dfea"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.15",
-      "correctedTree": "d5ae4a68860e3eabbd635e9ed8d323117be83004",
+      "correctedTree": "23613831664fba77b204f902b9fe12dbe0c67086",
       "originalPreparedHead": "a895eab4df7d782367535367a74bfe24fe3db71e",
       "originalPreparedTree": "72875ccd08779b5c2238c1c2fe9d3ec4818d0e62",
       "verifiedFiles": 1077,
@@ -260,12 +624,98 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "d5ae4a68860e3eabbd635e9ed8d323117be83004",
+      "frozenRouteCorrectionPreflight": {
+        "head": "74d429899d21104d0b595d2dd7e3e761e1793db3",
+        "parent": "36a528607cab61bd4d9f2f3dd69bb31821d83fc9",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": false,
+        "knownCarriedFixDifferences": [
+          [
+            "missing",
+            "connections.test.cjs",
+            "modified"
+          ],
+          [
+            "missing",
+            "editor-model.test.cjs",
+            "modified"
+          ]
+        ],
+        "paths": [
+          [
+            ".github/workflows/repeat-broad-shell-browser.yml",
+            "added"
+          ],
+          [
+            "car-photo-finish-auto-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-repeat-broad-shell-worker.js",
+            "added"
+          ],
+          [
+            "car-repeat-broad-shell.js",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.15.md",
+            "added"
+          ],
+          [
+            "scripts/actual-four-input-refinement-cad.cjs",
+            "added"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/repeat-broad-shell-browser-preflight.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "08faa62bf36bcdd707cc84900ed8214c2ae7dfea"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.16",
-      "correctedTree": "7da707001297675aef2853ef4f8f12c695cb8d00",
+      "correctedTree": "6646de7bb75a166df976fba7559b382275acc1cb",
       "originalPreparedHead": "f1dc9052ec680dc2f66063c59473bd9c29fe73b9",
       "originalPreparedTree": "1a669642e510877471b57413861ff1d02de46a91",
       "verifiedFiles": 1087,
@@ -274,12 +724,195 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "7da707001297675aef2853ef4f8f12c695cb8d00",
+      "frozenRouteCorrectionPreflight": {
+        "head": "48ae4ea3eceae93cbecf8ba8b6e67085c482fbef",
+        "parent": "74d429899d21104d0b595d2dd7e3e761e1793db3",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/compact-native-panels-browser.yml",
+            "added"
+          ],
+          [
+            "cad-native-bundles/manifest.json",
+            "modified"
+          ],
+          [
+            "cad-native-bundles/source-18.json.gz",
+            "added"
+          ],
+          [
+            "cad-native-parts.js",
+            "modified"
+          ],
+          [
+            "car-browser-native-assets.test.cjs",
+            "modified"
+          ],
+          [
+            "car-compact-native-panels-evidence.js",
+            "added"
+          ],
+          [
+            "car-compact-native-panels-worker.js",
+            "added"
+          ],
+          [
+            "car-compact-native-panels.js",
+            "added"
+          ],
+          [
+            "car-part-portfolio.js",
+            "modified"
+          ],
+          [
+            "car-photo-finish-auto-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-compact-native-panels.js",
+            "added"
+          ],
+          [
+            "car-uploaded-window-insert-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "car-user-traced-guarded-native.test.cjs",
+            "modified"
+          ],
+          [
+            "car-window-broad-combination-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "connections.test.cjs",
+            "modified"
+          ],
+          [
+            "editor-model.test.cjs",
+            "modified"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "parts.js",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.16.md",
+            "added"
+          ],
+          [
+            "scripts/broad-shell-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/compact-native-panels-browser-preflight.cjs",
+            "added"
+          ],
+          [
+            "scripts/compact-native-panels.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/cross-span-deck-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/large-actual-instruction-booklet.cjs",
+            "modified"
+          ],
+          [
+            "scripts/ldraw-cad-source.json",
+            "modified"
+          ],
+          [
+            "scripts/mixed-slope-seats-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/native-root-bridge-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/native-stock-contour-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/release-unit-suite.json",
+            "modified"
+          ],
+          [
+            "scripts/repeat-broad-shell-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/stepped-seat-skin-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/support-loops-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/verify-compact-panel-source.cjs",
+            "added"
+          ],
+          [
+            "scripts/wide-native-slopes-browser-preflight.cjs",
+            "modified"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "df00682b65db89b4feca920a9a3d819c5869f4ed"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.17",
-      "correctedTree": "b1d69e5932cca80c056b0753722569e087e9eb5b",
+      "correctedTree": "6917d8830046f91f3f13e647a3d71601c152fcba",
       "originalPreparedHead": "bdaff572ad70c0d9dbe48207339c3612478e71a1",
       "originalPreparedTree": "b201add84daf6c51ff1b15acd3f54ace86d1f6c0",
       "verifiedFiles": 1091,
@@ -288,12 +921,83 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "b1d69e5932cca80c056b0753722569e087e9eb5b",
+      "frozenRouteCorrectionPreflight": {
+        "head": "51b19c7ac56be5a02b604dd45137a949be7571de",
+        "parent": "48ae4ea3eceae93cbecf8ba8b6e67085c482fbef",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/complete-photo-auto-body.yml",
+            "added"
+          ],
+          [
+            "car-photo-finish-auto-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.js",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.test.cjs",
+            "added"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.17.md",
+            "added"
+          ],
+          [
+            "scripts/complete-photo-auto-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/release-unit-suite.json",
+            "modified"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "df00682b65db89b4feca920a9a3d819c5869f4ed"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.18",
-      "correctedTree": "d27b3fd18338b18e080e8807165fa3dd0b858fb3",
+      "correctedTree": "fc5e48cce9386d2751e16d05d0b8e25b4310a26b",
       "originalPreparedHead": "ffa47c9e3610fcdc10c219ba7dd091d6f03ce447",
       "originalPreparedTree": "3f79afa58f4403b8e8b8e1942e9752313b8eaf38",
       "verifiedFiles": 1095,
@@ -302,12 +1006,139 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "d27b3fd18338b18e080e8807165fa3dd0b858fb3",
+      "frozenRouteCorrectionPreflight": {
+        "head": "b6e9d043ce49bbc2fa437e652f4a1137ad2afd08",
+        "parent": "51b19c7ac56be5a02b604dd45137a949be7571de",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/complete-photo-primary-body.yml",
+            "added"
+          ],
+          [
+            "car-directed-surface-cladding.js",
+            "modified"
+          ],
+          [
+            "car-fascia-visibility.js",
+            "modified"
+          ],
+          [
+            "car-missing-lamp-recovery.js",
+            "modified"
+          ],
+          [
+            "car-photo-finish-auto-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.js",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-broad-shell.js",
+            "modified"
+          ],
+          [
+            "car-selected-compact-native-panels.js",
+            "modified"
+          ],
+          [
+            "car-selected-cross-span-deck.js",
+            "modified"
+          ],
+          [
+            "car-selected-detail-surface.js",
+            "modified"
+          ],
+          [
+            "car-selected-mixed-slope-seats.js",
+            "modified"
+          ],
+          [
+            "car-selected-short-crest.js",
+            "modified"
+          ],
+          [
+            "car-selected-stepped-seat-skin.js",
+            "modified"
+          ],
+          [
+            "car-selected-support-loops.js",
+            "modified"
+          ],
+          [
+            "car-selected-wide-native-slopes.js",
+            "modified"
+          ],
+          [
+            "car-short-crest-evidence.js",
+            "modified"
+          ],
+          [
+            "car-source-window-insert-research.js",
+            "modified"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.18.md",
+            "added"
+          ],
+          [
+            "scripts/complete-photo-primary-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/complete-photo-primary-cad.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "df00682b65db89b4feca920a9a3d819c5869f4ed"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.19",
-      "correctedTree": "aba4589a357249ccf252ddf00ee00ea7627f072b",
+      "correctedTree": "e954e2e423cd9fff255913d03696362d4bd2ed60",
       "originalPreparedHead": "2532b3692dc6e036b2e902da48181de909ba3eea",
       "originalPreparedTree": "b87abc2808d94ccb83c3104748f50a97878c5000",
       "verifiedFiles": 1102,
@@ -316,12 +1147,111 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "aba4589a357249ccf252ddf00ee00ea7627f072b",
+      "frozenRouteCorrectionPreflight": {
+        "head": "10ed8ae379f2a740b90b358781edc9ccd4a4ec84",
+        "parent": "b6e9d043ce49bbc2fa437e652f4a1137ad2afd08",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/complete-photo-primary-body.yml",
+            "modified"
+          ],
+          [
+            ".github/workflows/perpendicular-frame-skins-study.yml",
+            "added"
+          ],
+          [
+            "car-perpendicular-frame-skins-evidence.js",
+            "added"
+          ],
+          [
+            "car-perpendicular-frame-skins-worker.js",
+            "added"
+          ],
+          [
+            "car-perpendicular-frame-skins.js",
+            "added"
+          ],
+          [
+            "car-photo-finish-policy.js",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-perpendicular-frame-skins.js",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.18.md",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.19.md",
+            "added"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/complete-photo-auto-browser.cjs",
+            "modified"
+          ],
+          [
+            "scripts/complete-photo-primary-browser.cjs",
+            "modified"
+          ],
+          [
+            "scripts/perpendicular-frame-skins-study.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "df00682b65db89b4feca920a9a3d819c5869f4ed"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.20",
-      "correctedTree": "b57ced575e1f66b1605f0aac9c130d0a9fb0d9de",
+      "correctedTree": "90a5b63a1f2632d544b98291c5dd177a9708112b",
       "originalPreparedHead": "6942efa97fb11fa220d8b6a0046f8d2bfed231aa",
       "originalPreparedTree": "0035f73dd780b4c57d043904bd3784c37c7f9735",
       "verifiedFiles": 1106,
@@ -330,12 +1260,91 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "b57ced575e1f66b1605f0aac9c130d0a9fb0d9de",
+      "frozenRouteCorrectionPreflight": {
+        "head": "3eaf11f905a7e348ebc803a5d1cbb4c49ee832c6",
+        "parent": "10ed8ae379f2a740b90b358781edc9ccd4a4ec84",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/complete-photo-primary-body.yml",
+            "modified"
+          ],
+          [
+            ".github/workflows/finished-photo-rear-coupling-study.yml",
+            "added"
+          ],
+          [
+            "car-photo-finish-policy.js",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.19.md",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.20.md",
+            "added"
+          ],
+          [
+            "scripts/complete-photo-primary-browser.cjs",
+            "modified"
+          ],
+          [
+            "scripts/complete-photo-primary-cad.cjs",
+            "modified"
+          ],
+          [
+            "scripts/finished-photo-rear-coupling-cad.cjs",
+            "added"
+          ],
+          [
+            "scripts/finished-photo-rear-coupling-study.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "df00682b65db89b4feca920a9a3d819c5869f4ed"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.21",
-      "correctedTree": "50a6267e61214a52f8a289bfac6b44e7ca8e3341",
+      "correctedTree": "b83ba0b96ad92724abe0cb252f0f2b2591f067da",
       "originalPreparedHead": "e4c7d280c669fb9669176bec5d80097fcfd8510b",
       "originalPreparedTree": "fb1f13641392c2d28ea4eab5d8ab855a6dd5d9fd",
       "verifiedFiles": 1116,
@@ -344,12 +1353,223 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "50a6267e61214a52f8a289bfac6b44e7ca8e3341",
+      "frozenRouteCorrectionPreflight": {
+        "head": "b6d14549c183779cd0bf9f8c2f030c7f4b643848",
+        "parent": "3eaf11f905a7e348ebc803a5d1cbb4c49ee832c6",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/complete-photo-primary-body.yml",
+            "modified"
+          ],
+          [
+            ".github/workflows/release-unit-suite.yml",
+            "modified"
+          ],
+          [
+            ".github/workflows/segmented-rear-coupling.yml",
+            "added"
+          ],
+          [
+            "cad-native-bundles/manifest.json",
+            "modified"
+          ],
+          [
+            "cad-native-bundles/source-19.json.gz",
+            "added"
+          ],
+          [
+            "cad-native-parts.js",
+            "modified"
+          ],
+          [
+            "car-browser-native-assets.test.cjs",
+            "modified"
+          ],
+          [
+            "car-direct-rear-axle-worker.js",
+            "modified"
+          ],
+          [
+            "car-inline-rear-rotor-research.js",
+            "added"
+          ],
+          [
+            "car-native-segmented-rear-axle.js",
+            "added"
+          ],
+          [
+            "car-nominal-wheel-power-routes.js",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-rear-coupling-evidence.js",
+            "added"
+          ],
+          [
+            "car-selected-segmented-rear-axle.js",
+            "added"
+          ],
+          [
+            "car-uploaded-window-insert-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "car-user-traced-guarded-native.test.cjs",
+            "modified"
+          ],
+          [
+            "car-window-broad-combination-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "connections.js",
+            "modified"
+          ],
+          [
+            "connections.test.cjs",
+            "modified"
+          ],
+          [
+            "docs/segmented-rear-coupling-v3.21.md",
+            "added"
+          ],
+          [
+            "editor-model.test.cjs",
+            "modified"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "parts.js",
+            "modified"
+          ],
+          [
+            "scripts/broad-shell-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/compact-native-panels-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/complete-photo-primary-browser.cjs",
+            "modified"
+          ],
+          [
+            "scripts/complete-photo-primary-cad.cjs",
+            "modified"
+          ],
+          [
+            "scripts/cross-span-deck-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/direct-rear-browser-gate.cjs",
+            "modified"
+          ],
+          [
+            "scripts/inline-joiner-central-stop.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/inline-joiner-roadster-cad.cjs",
+            "added"
+          ],
+          [
+            "scripts/large-actual-instruction-booklet.cjs",
+            "modified"
+          ],
+          [
+            "scripts/ldraw-cad-source.json",
+            "modified"
+          ],
+          [
+            "scripts/mixed-slope-seats-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/native-root-bridge-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/native-segmented-rear-study.cjs",
+            "added"
+          ],
+          [
+            "scripts/native-stock-contour-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/release-unit-suite.json",
+            "modified"
+          ],
+          [
+            "scripts/repeat-broad-shell-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/stepped-seat-skin-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/support-loops-browser-preflight.cjs",
+            "modified"
+          ],
+          [
+            "scripts/wide-native-slopes-browser-preflight.cjs",
+            "modified"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.22",
-      "correctedTree": "e713e00b493c57d64ceb80d3528b621d11aff81f",
+      "correctedTree": "053d51311a7740af8994f02e0eccb41dcf13bd3b",
       "originalPreparedHead": "abf202afc166b06edbc06ea95639c5319c1fbb12",
       "originalPreparedTree": "3ec1533e2a8cccdb34a66a7b805865e792d43e0c",
       "verifiedFiles": 1118,
@@ -358,12 +1578,211 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "e713e00b493c57d64ceb80d3528b621d11aff81f",
+      "frozenRouteCorrectionPreflight": {
+        "head": "fcd3fc7de206be4bb5aeea15c1c08cf30bd19018",
+        "parent": "b6d14549c183779cd0bf9f8c2f030c7f4b643848",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/complete-photo-primary-body.yml",
+            "modified"
+          ],
+          [
+            ".github/workflows/release-unit-suite.yml",
+            "modified"
+          ],
+          [
+            "cad-large-capacity.test.cjs",
+            "modified"
+          ],
+          [
+            "cad-private-request.test.cjs",
+            "modified"
+          ],
+          [
+            "car-body-graft.js",
+            "modified"
+          ],
+          [
+            "car-candidate-access.test.cjs",
+            "modified"
+          ],
+          [
+            "car-candidate-surface.test.cjs",
+            "modified"
+          ],
+          [
+            "car-compact-native-panels-evidence.js",
+            "modified"
+          ],
+          [
+            "car-cross-span-deck.js",
+            "modified"
+          ],
+          [
+            "car-direct-broad-shell.js",
+            "modified"
+          ],
+          [
+            "car-large-body-late.js",
+            "modified"
+          ],
+          [
+            "car-large-body-repeat.js",
+            "modified"
+          ],
+          [
+            "car-mixed-slope-seats.js",
+            "modified"
+          ],
+          [
+            "car-nominal-support-paths.js",
+            "modified"
+          ],
+          [
+            "car-perpendicular-frame-skins.js",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.js",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-protected-deck-recovery.js",
+            "modified"
+          ],
+          [
+            "car-repeat-broad-shell.js",
+            "modified"
+          ],
+          [
+            "car-selected-body-repeat.js",
+            "modified"
+          ],
+          [
+            "car-selected-broad-shell.js",
+            "modified"
+          ],
+          [
+            "car-selected-compact-native-panels.js",
+            "modified"
+          ],
+          [
+            "car-selected-cross-span-deck.js",
+            "modified"
+          ],
+          [
+            "car-selected-mixed-slope-seats.js",
+            "modified"
+          ],
+          [
+            "car-selected-native-root-bridge.js",
+            "modified"
+          ],
+          [
+            "car-selected-native-stock-contour.js",
+            "modified"
+          ],
+          [
+            "car-selected-perpendicular-frame-skins.js",
+            "modified"
+          ],
+          [
+            "car-selected-short-crest.js",
+            "modified"
+          ],
+          [
+            "car-selected-stepped-seat-skin.js",
+            "modified"
+          ],
+          [
+            "car-selected-support-loops.js",
+            "modified"
+          ],
+          [
+            "car-selected-wide-native-slopes.js",
+            "modified"
+          ],
+          [
+            "car-source-window-insert-research.js",
+            "modified"
+          ],
+          [
+            "car-stepped-seat-skin.js",
+            "modified"
+          ],
+          [
+            "car-two-rail-shell.js",
+            "modified"
+          ],
+          [
+            "connections.js",
+            "modified"
+          ],
+          [
+            "connections.test.cjs",
+            "modified"
+          ],
+          [
+            "docs/expanded-construction-capacity-v3.22.md",
+            "added"
+          ],
+          [
+            "editor-model.test.cjs",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/complete-photo-primary-browser.cjs",
+            "modified"
+          ],
+          [
+            "scripts/expanded-capacity-release-gate.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.23",
-      "correctedTree": "76c84314958993048cc9e06a06840360547d1160",
+      "correctedTree": "e32186b73b76cb7b079ba89706144acca7f6c3be",
       "originalPreparedHead": "8ee86388b77041095021ffd30ead5b626a1e3df2",
       "originalPreparedTree": "7416e1e91d094322067bcee9e938cb76725e36e0",
       "verifiedFiles": 1124,
@@ -372,12 +1791,107 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "76c84314958993048cc9e06a06840360547d1160",
+      "frozenRouteCorrectionPreflight": {
+        "head": "7ed7822893409fe7a624fd50d610a4c5fc04bd0d",
+        "parent": "fcd3fc7de206be4bb5aeea15c1c08cf30bd19018",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/complete-photo-primary-body.yml",
+            "modified"
+          ],
+          [
+            ".github/workflows/release-unit-suite.yml",
+            "modified"
+          ],
+          [
+            "car-expanded-native-portfolio-evidence.js",
+            "added"
+          ],
+          [
+            "car-expanded-native-portfolio-worker.js",
+            "added"
+          ],
+          [
+            "car-expanded-native-portfolio.js",
+            "added"
+          ],
+          [
+            "car-photo-finish-policy.js",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-expanded-native-portfolio.js",
+            "added"
+          ],
+          [
+            "docs/expanded-native-portfolio-research.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/complete-photo-primary-browser.cjs",
+            "modified"
+          ],
+          [
+            "scripts/expanded-capacity-release-gate.cjs",
+            "modified"
+          ],
+          [
+            "scripts/expanded-native-portfolio-evidence.test.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.24",
-      "correctedTree": "57abfac420469b2e153fced125c005ca7f3da6bd",
+      "correctedTree": "04a6a8da28f683e0e21070285a1e71e6d6f0a2dc",
       "originalPreparedHead": "f8715ec9846904d689cbe8da851afbacbc366fc1",
       "originalPreparedTree": "6bcfef3de3f3933592407375bdfff9582e1488e1",
       "verifiedFiles": 1130,
@@ -386,12 +1900,103 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "57abfac420469b2e153fced125c005ca7f3da6bd",
+      "frozenRouteCorrectionPreflight": {
+        "head": "1b59e44ff5349f9bb8ba90c0f84912a177ae92a1",
+        "parent": "7ed7822893409fe7a624fd50d610a4c5fc04bd0d",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/complete-photo-primary-body.yml",
+            "modified"
+          ],
+          [
+            ".github/workflows/release-unit-suite.yml",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.js",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-three-hole-native-portfolio.js",
+            "added"
+          ],
+          [
+            "car-three-hole-native-portfolio-evidence.js",
+            "added"
+          ],
+          [
+            "car-three-hole-native-portfolio-worker.js",
+            "added"
+          ],
+          [
+            "car-three-hole-native-portfolio.js",
+            "added"
+          ],
+          [
+            "docs/three-bore-native-portfolio-v3.24.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/complete-photo-primary-browser.cjs",
+            "modified"
+          ],
+          [
+            "scripts/three-hole-native-portfolio-evidence.test.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.25",
-      "correctedTree": "310fd51a900c0996bd07985bbdbac0d9c316d367",
+      "correctedTree": "a68287ab6fe62601f2500d93d8e23556c84c96f2",
       "originalPreparedHead": "54301d37d3a87903f12d31f6557f7cb6c392d45d",
       "originalPreparedTree": "83707a146fa5eda0d2c3ea73363fb02da3da0e7a",
       "verifiedFiles": 1148,
@@ -400,12 +2005,143 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "310fd51a900c0996bd07985bbdbac0d9c316d367",
+      "frozenRouteCorrectionPreflight": {
+        "head": "ebbe824aed692fd5be4227f12b0710a24ce9cd74",
+        "parent": "1b59e44ff5349f9bb8ba90c0f84912a177ae92a1",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/complete-photo-primary-body.yml",
+            "modified"
+          ],
+          [
+            ".github/workflows/full-photo-manual-steering.yml",
+            "added"
+          ],
+          [
+            ".github/workflows/release-unit-suite.yml",
+            "modified"
+          ],
+          [
+            "cad-frame-replacement-clash.js",
+            "added"
+          ],
+          [
+            "car-finished-front-steering-contract.js",
+            "added"
+          ],
+          [
+            "car-finished-front-steering-evidence.js",
+            "added"
+          ],
+          [
+            "car-finished-front-steering-worker.js",
+            "added"
+          ],
+          [
+            "car-front-mount-frame-clearance.js",
+            "added"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-registered-front-steering.js",
+            "modified"
+          ],
+          [
+            "car-selected-finished-front-steering.js",
+            "added"
+          ],
+          [
+            "car-steered-retained-socket-relays.js",
+            "added"
+          ],
+          [
+            "car-steering-checkpoint-visuals.js",
+            "added"
+          ],
+          [
+            "car-steering-inspection-sheet-worker.js",
+            "added"
+          ],
+          [
+            "car-steering-inspection-sheet.js",
+            "added"
+          ],
+          [
+            "car-steering-instruction-checkpoints.js",
+            "added"
+          ],
+          [
+            "car-steering-proven-hull-motion.js",
+            "added"
+          ],
+          [
+            "car-steering-source-hull-motion.js",
+            "added"
+          ],
+          [
+            "docs/checked-photo-steering-v3.25.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/finished-photo-steering-cad.cjs",
+            "added"
+          ],
+          [
+            "scripts/full-photo-manual-steering-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/source-steering-hull.test.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.26",
-      "correctedTree": "30d76119c3317b914eecfe1c314dec0ce0e39c88",
+      "correctedTree": "a1b32fd76841117838861a8b522f3f519c1753a1",
       "originalPreparedHead": "4e4cecf1c13bbfc1a015dd6518f8adab47694373",
       "originalPreparedTree": "c15339fed22a335dcff0cc9bfb378fab57ca4d27",
       "verifiedFiles": 1158,
@@ -414,12 +2150,107 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "30d76119c3317b914eecfe1c314dec0ce0e39c88",
+      "frozenRouteCorrectionPreflight": {
+        "head": "419b202c641b3eed9769e9627f2efc11f6c178b4",
+        "parent": "ebbe824aed692fd5be4227f12b0710a24ce9cd74",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/combined-mechanics-browser-contract.yml",
+            "added"
+          ],
+          [
+            ".github/workflows/complete-photo-primary-body.yml",
+            "modified"
+          ],
+          [
+            ".github/workflows/full-photo-manual-combined.yml",
+            "added"
+          ],
+          [
+            ".github/workflows/release-unit-suite.yml",
+            "modified"
+          ],
+          [
+            "car-combined-mechanics-evidence.js",
+            "added"
+          ],
+          [
+            "car-combined-mechanics-worker.js",
+            "added"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-combined-mechanics.js",
+            "added"
+          ],
+          [
+            "docs/checked-combined-photo-mechanics-v3.26.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/combined-mechanics-browser-worker.cjs",
+            "added"
+          ],
+          [
+            "scripts/combined-mechanics-fixed-holdout.cjs",
+            "added"
+          ],
+          [
+            "scripts/full-photo-combined-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/reauthenticate-steering-browser.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.27",
-      "correctedTree": "f05e8748cc99443bd58fc4c610b1c98de9fcf276",
+      "correctedTree": "490470cda1a81642fce70d6313f2f388f96cbd5b",
       "originalPreparedHead": "1c111a94369bd14cb532c46cdf5dca0bb2d9e04a",
       "originalPreparedTree": "1765087a745691a44585496769c9b29a92a002df",
       "verifiedFiles": 1165,
@@ -428,12 +2259,107 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "f05e8748cc99443bd58fc4c610b1c98de9fcf276",
+      "frozenRouteCorrectionPreflight": {
+        "head": "be25ab3f2a956452b1957780d2ea2d637053dc9f",
+        "parent": "419b202c641b3eed9769e9627f2efc11f6c178b4",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/complete-photo-primary-body.yml",
+            "modified"
+          ],
+          [
+            ".github/workflows/full-photo-manual-combined.yml",
+            "modified"
+          ],
+          [
+            ".github/workflows/full-photo-two-level-native-carriers.yml",
+            "added"
+          ],
+          [
+            ".github/workflows/release-unit-suite.yml",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.js",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-two-level-native-carrier.js",
+            "added"
+          ],
+          [
+            "car-two-level-native-carrier-evidence.js",
+            "added"
+          ],
+          [
+            "car-two-level-native-carrier-worker.js",
+            "added"
+          ],
+          [
+            "car-two-level-native-carriers.js",
+            "added"
+          ],
+          [
+            "docs/two-level-native-carriers-v3.27.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/full-photo-two-level-native-carriers-browser.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.28",
-      "correctedTree": "7cbf2805d537e913aec7ffe18610d4ce9c16ed33",
+      "correctedTree": "65443e6dd86b5d3b8e89e2c3bbf17b58ba140df8",
       "originalPreparedHead": "81adb28187ef703bf078d381f16efdec9503fa09",
       "originalPreparedTree": "17f24d287983909971d777e1ed48edbb9c2b97b1",
       "verifiedFiles": 1169,
@@ -442,12 +2368,75 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "7cbf2805d537e913aec7ffe18610d4ce9c16ed33",
+      "frozenRouteCorrectionPreflight": {
+        "head": "36c12956f08a37d186d213b6e949afb75bcafa0e",
+        "parent": "be25ab3f2a956452b1957780d2ea2d637053dc9f",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/full-photo-multiclass-steering.yml",
+            "added"
+          ],
+          [
+            "car-front-mount-frame-clearance.js",
+            "modified"
+          ],
+          [
+            "car-selected-finished-front-steering.js",
+            "modified"
+          ],
+          [
+            "docs/multiclass-native-steering-v3.28.md",
+            "added"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/full-photo-multiclass-steering-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/release-unit-suite.json",
+            "modified"
+          ],
+          [
+            "scripts/staggered-native-front-frame.test.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.29",
-      "correctedTree": "915254784bfccfb10731dda947b8a62f030b9bb8",
+      "correctedTree": "0c2e78b20ceb5343239c36b9ddb8840518f4f2cb",
       "originalPreparedHead": "1a05a43493e87c6b16ba176fad6aa9f2f02814f6",
       "originalPreparedTree": "6d090d09e9c6be81c32cbfcd533a558f5c45f300",
       "verifiedFiles": 1173,
@@ -456,12 +2445,91 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "915254784bfccfb10731dda947b8a62f030b9bb8",
+      "frozenRouteCorrectionPreflight": {
+        "head": "26a929819d46c0b922be4a8025350eaff541d51f",
+        "parent": "36c12956f08a37d186d213b6e949afb75bcafa0e",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/provisional-instruction-booklet-ui.yml",
+            "modified"
+          ],
+          [
+            ".github/workflows/release-native-stock-inventory-large.yml",
+            "added"
+          ],
+          [
+            "car-instruction-booklet-worker.js",
+            "modified"
+          ],
+          [
+            "car-instruction-booklet.js",
+            "modified"
+          ],
+          [
+            "car-instruction-illustrator.js",
+            "modified"
+          ],
+          [
+            "car-instruction-stock-gallery.test.cjs",
+            "added"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-photo-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "docs/illustrated-native-stock-v3.29.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/thousand-piece-stock-gallery.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.30",
-      "correctedTree": "4af71a29119d87d8d6fa923a26871240b4141c5a",
+      "correctedTree": "748ed3d3fa3958a0373227123bfd2b0aa3824e98",
       "originalPreparedHead": "8d72803ea123f5dc8f83de400350a35ec7b09d1d",
       "originalPreparedTree": "6ac27b1518d0dc238c3a2da7bbb88ac8329d0d9b",
       "verifiedFiles": 1179,
@@ -470,12 +2538,83 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "4af71a29119d87d8d6fa923a26871240b4141c5a",
+      "frozenRouteCorrectionPreflight": {
+        "head": "064f40a93bf4223f1f023e93081217fb12ff437c",
+        "parent": "26a929819d46c0b922be4a8025350eaff541d51f",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/full-single-photo-native-panel-ui.yml",
+            "added"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-provisional-single-photo-native-panel-evidence.js",
+            "added"
+          ],
+          [
+            "car-provisional-single-photo-native-panel-worker.js",
+            "added"
+          ],
+          [
+            "car-provisional-single-photo-native-panels.js",
+            "added"
+          ],
+          [
+            "docs/single-photo-native-refinement-v3.30.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/full-single-photo-native-panel-browser.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.31",
-      "correctedTree": "8d6499a9b048918e0e1b843a0905653bff04699c",
+      "correctedTree": "18902e9ac9b8271ed9cc415592bc565fd51e7ec7",
       "originalPreparedHead": "7f24e11ec35ec57fad2f462717da71d1bffa3d36",
       "originalPreparedTree": "0e614c824f75f58b21b7ed3fe02abb34a40eb63d",
       "verifiedFiles": 1186,
@@ -484,12 +2623,107 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "8d6499a9b048918e0e1b843a0905653bff04699c",
+      "frozenRouteCorrectionPreflight": {
+        "head": "2ac92a53268d0507c04fd4528e92b59244ac0270",
+        "parent": "064f40a93bf4223f1f023e93081217fb12ff437c",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/full-photo-angled-native-panels.yml",
+            "added"
+          ],
+          [
+            "cad-assembly-access.js",
+            "modified"
+          ],
+          [
+            "cad-bridge.js",
+            "modified"
+          ],
+          [
+            "car-experimental-angled-native-panel-evidence.js",
+            "added"
+          ],
+          [
+            "car-experimental-angled-native-panel-worker.js",
+            "added"
+          ],
+          [
+            "car-experimental-angled-native-panel.js",
+            "added"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "connections.js",
+            "modified"
+          ],
+          [
+            "docs/rational-native-angle-v3.31.md",
+            "added"
+          ],
+          [
+            "editor-model.js",
+            "modified"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/full-photo-angled-native-panels-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/oblique-native-panel-research.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/release-unit-suite.json",
+            "modified"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.32",
-      "correctedTree": "42ea90ad16593b5e059c5f0f99259c8b397440a3",
+      "correctedTree": "66a1d4f27a5e30266de1e9ca84da3ac85705ae21",
       "originalPreparedHead": "c8dd07a4c2be8beed72765c8a3bc6c2bad31ff8c",
       "originalPreparedTree": "2bfd3112cf0b8fe66709681fef7ba4c30b05914c",
       "verifiedFiles": 1194,
@@ -498,12 +2732,91 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "42ea90ad16593b5e059c5f0f99259c8b397440a3",
+      "frozenRouteCorrectionPreflight": {
+        "head": "ff87dfca13367974cc6f36b78c9a095ad1c0f1b1",
+        "parent": "2ac92a53268d0507c04fd4528e92b59244ac0270",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/full-photo-bent-native-carriers.yml",
+            "added"
+          ],
+          [
+            "car-bent-native-corner-carrier-evidence.js",
+            "added"
+          ],
+          [
+            "car-bent-native-corner-carrier-worker.js",
+            "added"
+          ],
+          [
+            "car-bent-native-corner-carriers.js",
+            "added"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-bent-native-corner-carrier.js",
+            "added"
+          ],
+          [
+            "docs/bent-native-carrier-v3.32.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/bent-native-corner-carrier.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/full-photo-bent-native-carriers-browser.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.33",
-      "correctedTree": "6b072838948deb5933c18eac42a6238fbaddde7e",
+      "correctedTree": "7565609c4a0a3d2d395a0c6a3b72fad610b91064",
       "originalPreparedHead": "6c6ec4c7587e859aeb4fe43724ba2e13b2984704",
       "originalPreparedTree": "12c59d585deee4c5f2289e3415cd547d81b13474",
       "verifiedFiles": 1209,
@@ -512,12 +2825,119 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "6b072838948deb5933c18eac42a6238fbaddde7e",
+      "frozenRouteCorrectionPreflight": {
+        "head": "d4212665906e81d1b7adced703217b3645604f09",
+        "parent": "ff87dfca13367974cc6f36b78c9a095ad1c0f1b1",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/full-photo-shallow-native-carriers.yml",
+            "added"
+          ],
+          [
+            ".github/workflows/full-single-photo-front-relay.yml",
+            "added"
+          ],
+          [
+            ".github/workflows/shallow-native-corner-carrier-browser.yml",
+            "added"
+          ],
+          [
+            "car-one-photo-front-relay-evidence.js",
+            "added"
+          ],
+          [
+            "car-one-photo-front-relay-worker.js",
+            "added"
+          ],
+          [
+            "car-one-photo-front-relay.js",
+            "added"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-shallow-bent-corner-carrier.js",
+            "added"
+          ],
+          [
+            "car-shallow-bent-corner-carrier-evidence.js",
+            "added"
+          ],
+          [
+            "car-shallow-bent-corner-carrier-worker.js",
+            "added"
+          ],
+          [
+            "car-shallow-bent-native-corner-carriers.js",
+            "added"
+          ],
+          [
+            "docs/shallow-native-carrier-v3.33.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/full-photo-shallow-native-carriers-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/full-single-photo-front-relay-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/one-photo-generic-front-relay.cjs",
+            "added"
+          ],
+          [
+            "scripts/shallow-bent-corner-carrier-browser.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.34",
-      "correctedTree": "62364a87c7b8e87a4f33b7f453df9c4d5ce6f317",
+      "correctedTree": "4462d8af0a3f00a8c60704874fd0402321db86ed",
       "originalPreparedHead": "af197fa5e1b98766e71705f94ed294aec0b6c7ac",
       "originalPreparedTree": "127182d4a644f0e6b425d76008fad4be573807c4",
       "verifiedFiles": 1227,
@@ -526,12 +2946,175 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "62364a87c7b8e87a4f33b7f453df9c4d5ce6f317",
+      "frozenRouteCorrectionPreflight": {
+        "head": "d29fb218b97ce299f2b937467034e8a79075db12",
+        "parent": "d4212665906e81d1b7adced703217b3645604f09",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/actual-four-photo-end-rail-recovery.yml",
+            "added"
+          ],
+          [
+            ".github/workflows/actual-single-photo-diverse-native-ui.yml",
+            "added"
+          ],
+          [
+            ".github/workflows/original-photo-intake-level.yml",
+            "added"
+          ],
+          [
+            ".github/workflows/v334-clean-fastback-replay.yml",
+            "added"
+          ],
+          [
+            ".github/workflows/valid-angled-pin-grid-parity.yml",
+            "added"
+          ],
+          [
+            "car-compact-native-panels.js",
+            "modified"
+          ],
+          [
+            "car-construction-recovery-worker.js",
+            "modified"
+          ],
+          [
+            "car-construction-recovery.js",
+            "modified"
+          ],
+          [
+            "car-diverse-single-photo-evidence.js",
+            "added"
+          ],
+          [
+            "car-diverse-single-photo-native-worker.js",
+            "added"
+          ],
+          [
+            "car-diverse-single-photo-native.js",
+            "added"
+          ],
+          [
+            "car-expanded-native-portfolio.js",
+            "modified"
+          ],
+          [
+            "car-experimental-angled-native-panel.js",
+            "modified"
+          ],
+          [
+            "car-four-photo-end-relay.js",
+            "added"
+          ],
+          [
+            "car-missing-lamp-recovery.js",
+            "modified"
+          ],
+          [
+            "car-nominal-support-paths.js",
+            "modified"
+          ],
+          [
+            "car-photo-model.js",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-three-hole-native-portfolio.js",
+            "modified"
+          ],
+          [
+            "car-two-level-native-carriers.js",
+            "modified"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.34.md",
+            "added"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/construction-recovery-worker-closure.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/diverse-single-photo-worker-closure.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/full-cabover-manual-carriers-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/full-diverse-single-photo-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/missing-lamp-grid-candidates.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/new-original-photo-portfolio-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/original-mesh-vehicle-fixtures.js",
+            "modified"
+          ],
+          [
+            "scripts/original-photo-intake-level.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/valid-angled-pin-grid-parity.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.35",
-      "correctedTree": "34f9be803e011bbda35db232bf5028cc5351d246",
+      "correctedTree": "0adc364b0cd7b51e175684269eac4152d7f49243",
       "originalPreparedHead": "649e616502fdb35387ad26cd16de820920f255f8",
       "originalPreparedTree": "3b3a07ec78254e291a6586cba2a43488e58ab356",
       "verifiedFiles": 1234,
@@ -540,12 +3123,91 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "34f9be803e011bbda35db232bf5028cc5351d246",
+      "frozenRouteCorrectionPreflight": {
+        "head": "e5367bc81425ffecad7c63c89be3e0054989e949",
+        "parent": "d29fb218b97ce299f2b937467034e8a79075db12",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/one-click-detailed-photo-body-estate-van.yml",
+            "added"
+          ],
+          [
+            ".github/workflows/one-click-detailed-photo-body.yml",
+            "added"
+          ],
+          [
+            "car-detailed-finish-policy.js",
+            "added"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "docs/research-one-click-detailed-body.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.35.md",
+            "added"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/detailed-finish-policy.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/one-click-detailed-photo-body-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/release-unit-suite.json",
+            "modified"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.36",
-      "correctedTree": "7025113d45a4cc8c5c280140f64b77d0bf02a0fe",
+      "correctedTree": "e147107404b8c21184efa392150489d8aca7037b",
       "originalPreparedHead": "262db72f9e8ed1154052e3bdc3a0aa61ac66e1d5",
       "originalPreparedTree": "cf41a8ea95f2d6dc4a4738c7dd5755cae650b40d",
       "verifiedFiles": 1239,
@@ -554,12 +3216,87 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "7025113d45a4cc8c5c280140f64b77d0bf02a0fe",
+      "frozenRouteCorrectionPreflight": {
+        "head": "deef671ddae182054cae0e017198f76af0932907",
+        "parent": "e5367bc81425ffecad7c63c89be3e0054989e949",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/adaptive-instruction-cameras.yml",
+            "added"
+          ],
+          [
+            "car-instruction-booklet.js",
+            "modified"
+          ],
+          [
+            "car-instruction-booklet.test.cjs",
+            "modified"
+          ],
+          [
+            "car-instruction-illustrator.js",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "docs/research-adaptive-instruction-cameras.md",
+            "added"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.36.md",
+            "added"
+          ],
+          [
+            "scripts/adaptive-instruction-camera.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/large-adaptive-instruction-booklet.cjs",
+            "added"
+          ],
+          [
+            "scripts/release-unit-suite.json",
+            "modified"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.37",
-      "correctedTree": "d7aa06ec69f08c54e272e60fcd2bce2064022ab1",
+      "correctedTree": "8f6cd21c403c876518386c73fbb88ab58b2d02f5",
       "originalPreparedHead": "52d569d32d36a12cbb5624d47ffb543bb0b89aa7",
       "originalPreparedTree": "6f10a2609d57573bc575384452b88fd2f8ab14d6",
       "verifiedFiles": 1242,
@@ -568,12 +3305,75 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "d7aa06ec69f08c54e272e60fcd2bce2064022ab1",
+      "frozenRouteCorrectionPreflight": {
+        "head": "79cdf499b267731181b5779fb30a9651225eb12f",
+        "parent": "deef671ddae182054cae0e017198f76af0932907",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/one-click-single-photo.yml",
+            "added"
+          ],
+          [
+            "car-photo-finish-policy.js",
+            "modified"
+          ],
+          [
+            "car-photo-finish-policy.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.37.md",
+            "added"
+          ],
+          [
+            "scripts/full-one-click-single-photo-browser.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.38",
-      "correctedTree": "70fe0e4f3fc03cbd8ef428117d6d4a6ad567b1db",
+      "correctedTree": "2b08dc249e9892d7bf352c09f4e92c31c6eea278",
       "originalPreparedHead": "9b482a27908c444d624ed1b65b901c1bd461a0f8",
       "originalPreparedTree": "d9868ccd9733b04ba6841c0f998fd54918b6f21c",
       "verifiedFiles": 1252,
@@ -582,12 +3382,99 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "70fe0e4f3fc03cbd8ef428117d6d4a6ad567b1db",
+      "frozenRouteCorrectionPreflight": {
+        "head": "d09d33eeae8ad7d8fe33ff7f88854241b8398f8e",
+        "parent": "79cdf499b267731181b5779fb30a9651225eb12f",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/full-photo-steering-preserving-body.yml",
+            "added"
+          ],
+          [
+            "car-carriers-after-steering-evidence.js",
+            "added"
+          ],
+          [
+            "car-carriers-after-steering-worker.js",
+            "added"
+          ],
+          [
+            "car-late-carriers-after-steering-evidence.js",
+            "added"
+          ],
+          [
+            "car-late-carriers-after-steering-worker.js",
+            "added"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-carriers-after-steering.js",
+            "added"
+          ],
+          [
+            "car-selected-late-carriers-after-steering.js",
+            "added"
+          ],
+          [
+            "docs/research-steering-preserving-body-ui.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.38.md",
+            "added"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/full-photo-steering-preserving-body-browser.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.39",
-      "correctedTree": "8ca4dfd053c1cd478e326737300d0818d122cf4f",
+      "correctedTree": "8591b1d77c4e517859eb1bcb50c46c0218819571",
       "originalPreparedHead": "1670eb4ab7e60fecd1393f1ec19f687900994f62",
       "originalPreparedTree": "19ac0ee4385511c73bbfcdffadb1db8925bf8c1d",
       "verifiedFiles": 1262,
@@ -596,12 +3483,103 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "8ca4dfd053c1cd478e326737300d0818d122cf4f",
+      "frozenRouteCorrectionPreflight": {
+        "head": "33e33e8f309cf694e8e42c018cad226050acd597",
+        "parent": "d09d33eeae8ad7d8fe33ff7f88854241b8398f8e",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/full-photo-observed-gap.yml",
+            "added"
+          ],
+          [
+            "car-observed-gap-components.js",
+            "added"
+          ],
+          [
+            "car-observed-gap-replay.js",
+            "added"
+          ],
+          [
+            "car-observed-gap-worker.js",
+            "added"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-observed-gap.js",
+            "added"
+          ],
+          [
+            "docs/research-wide-observed-gap-ui.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.39.md",
+            "added"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/full-photo-observed-gap-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/observed-gap-components.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/observed-gap-ui-closure.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/release-unit-suite.json",
+            "modified"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.40",
-      "correctedTree": "e3bc2dabc96dd04b24175639219f7cb3a0194eb1",
+      "correctedTree": "93901e7a49b92913ccabfccb13632ce82adeeb27",
       "originalPreparedHead": "b1eb43c2a6a15960b579de41b1c6a5fdfc44424c",
       "originalPreparedTree": "82b0f8773e796806fc116f13307d819335db4b13",
       "verifiedFiles": 1269,
@@ -610,12 +3588,87 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "e3bc2dabc96dd04b24175639219f7cb3a0194eb1",
+      "frozenRouteCorrectionPreflight": {
+        "head": "acb23d7c87adf77bc6fffb8fde8e52685e343844",
+        "parent": "33e33e8f309cf694e8e42c018cad226050acd597",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/full-photo-detailed-steering-rear.yml",
+            "added"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-rear-after-steering-body-evidence.js",
+            "added"
+          ],
+          [
+            "car-rear-after-steering-body-worker.js",
+            "added"
+          ],
+          [
+            "car-selected-rear-after-steering-body.js",
+            "added"
+          ],
+          [
+            "docs/research-full-detailed-steering-rear-ui.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.40.md",
+            "added"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/full-photo-detailed-steering-rear-browser.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.41",
-      "correctedTree": "adaf45d2047d52d5946c9eb4a27917bcb62d5282",
+      "correctedTree": "bf23c57fa074e2d405f296e8eda2a24c7fe397b2",
       "originalPreparedHead": "fe654ff216737257bcffc38aa9bcdd9f1a564bc7",
       "originalPreparedTree": "8cce4925c6d632bca562c57e28045df4d8242d1c",
       "verifiedFiles": 1276,
@@ -625,16 +3678,113 @@
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
         "scripts/cad-registered-body-local-parity.cjs",
-        "car-photo-ui.test.cjs"
+        "car-photo-ui.test.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
       ],
-      "chapterStockFixtureCorrectionVerified": true
+      "chapterStockFixtureCorrectionVerified": true,
+      "priorCorrectedTree": "adaf45d2047d52d5946c9eb4a27917bcb62d5282",
+      "frozenRouteCorrectionPreflight": {
+        "head": "f8ab4543e319bf1ebd4a53c6bcc2b5bcf71cbbdc",
+        "parent": "acb23d7c87adf77bc6fffb8fde8e52685e343844",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": false,
+        "knownCarriedFixDifferences": [
+          [
+            "extra",
+            "car-photo-ui.test.cjs",
+            "modified"
+          ]
+        ],
+        "paths": [
+          [
+            ".github/workflows/chapter-stock-guide.yml",
+            "added"
+          ],
+          [
+            "car-chapter-stock-cards.js",
+            "added"
+          ],
+          [
+            "car-instruction-booklet-worker.js",
+            "modified"
+          ],
+          [
+            "car-instruction-booklet.js",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-photo-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "docs/research-chapter-stock-guide.md",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.41.md",
+            "added"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/chapter-stock-cards.test.cjs",
+            "added"
+          ],
+          [
+            "scripts/chapter-stock-guide-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/large-chapter-stock-guide.cjs",
+            "added"
+          ],
+          [
+            "scripts/release-unit-suite.json",
+            "modified"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.42",
       "branch": "prepared/v3.42-ground-shadow-intake",
       "originalPreparedHead": "14dd742bd6b7ed3fa0ba2a7dce40c784da820502",
       "originalPreparedTree": "8300de2b6f4729967c87504a833bb8ccd17e9096",
-      "correctedTree": "8300de2b6f4729967c87504a833bb8ccd17e9096",
+      "correctedTree": "279d4fe83b3cda5512ae17115ba8c172f8c0a66b",
       "base": "adaf45d2047d52d5946c9eb4a27917bcb62d5282",
       "paths": [
         {
@@ -698,7 +3848,9 @@
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
         "scripts/cad-registered-body-local-parity.cjs",
-        "car-photo-ui.test.cjs"
+        "car-photo-ui.test.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
       ],
       "scope": "conservative broad ground shadow intake, actual Chromium tested; no full release gate yet",
       "verifiedFiles": 1281,
@@ -710,7 +3862,68 @@
         "sourceCases": 416,
         "browserUploads": 5
       },
-      "fullFreshReleaseGatePending": true
+      "fullFreshReleaseGatePending": true,
+      "priorCorrectedTree": "8300de2b6f4729967c87504a833bb8ccd17e9096",
+      "frozenRouteCorrectionPreflight": {
+        "head": "04e803b547ee1038c6a84b36d82b83261c606661",
+        "parent": "f8ab4543e319bf1ebd4a53c6bcc2b5bcf71cbbdc",
+        "exactExpectedReleaseDelta": true,
+        "exactOriginalDelta": true,
+        "knownCarriedFixDifferences": [],
+        "paths": [
+          [
+            ".github/workflows/wheel-bracketed-shadow-intake.yml",
+            "added"
+          ],
+          [
+            "car-photo-model.js",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.42.md",
+            "added"
+          ],
+          [
+            "scripts/original-mesh-depth-vehicle-fixtures.js",
+            "added"
+          ],
+          [
+            "scripts/wheel-bracketed-shadow-benchmark.cjs",
+            "added"
+          ],
+          [
+            "scripts/wheel-bracketed-shadow-browser.cjs",
+            "added"
+          ]
+        ],
+        "correctionBlobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "416f58914dbb300438d0434c67e5cba0727ed82a"
+          }
+        ],
+        "fullFreshGatesRequired": true
+      }
     }
   ],
   "research": {
@@ -30725,5 +33938,58 @@
       "scope": "Review and carry across future prepared versions; do not revert later intentional changes.",
       "fullFreshGatesRequired": true
     }
-  ]
+  ],
+  "carriedCorrectionSnapshotChain": {
+    "branch": "research/verified-carried-release-snapshots-v310-v342",
+    "head": "04e803b547ee1038c6a84b36d82b83261c606661",
+    "tree": "279d4fe83b3cda5512ae17115ba8c172f8c0a66b",
+    "versions": 32,
+    "from": "3.11",
+    "through": "3.42",
+    "unexpectedFileDifferences": 0,
+    "knownCarryDifferences": [
+      {
+        "version": "3.13",
+        "differences": [
+          [
+            "extra",
+            "connections.test.cjs",
+            "modified"
+          ],
+          [
+            "extra",
+            "editor-model.test.cjs",
+            "modified"
+          ]
+        ]
+      },
+      {
+        "version": "3.15",
+        "differences": [
+          [
+            "missing",
+            "connections.test.cjs",
+            "modified"
+          ],
+          [
+            "missing",
+            "editor-model.test.cjs",
+            "modified"
+          ]
+        ]
+      },
+      {
+        "version": "3.41",
+        "differences": [
+          [
+            "extra",
+            "car-photo-ui.test.cjs",
+            "modified"
+          ]
+        ]
+      }
+    ],
+    "fullFreshReleaseGatesRequired": true,
+    "production": false
+  }
 }
