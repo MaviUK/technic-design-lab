@@ -29,5 +29,17 @@ function next(job,parent,attempted=[],available=routes){
  if(allowed('deck')&&(foundation(parent)||!available.includes('broad')))return 'deck';
  return foundation(parent)?advancedRoutes.find(allowed)??last():last();
 }
-return Object.freeze({schema,routes,advancedRoutes,markers,sourceReady,canAdd,canExtend,canExpand,canThree,advancedFloor,foundation,next});
+// Source-only single-photo dispatch. Recovery becomes available only after the exact
+// normal worker has verified its specific blocked-source reply in the UI.
+const singleRoutes=Object.freeze(['single','relay','diverse']);
+function singleSourceReady(job,parent){
+ const s=job?.source;
+ return job?.singlePhotoMode===true&&!!parent?.bodyFirstStudy&&parent.mount?.status==='nominal-mounted'&&Array.isArray(parent.placements)&&parent.placements.length>0&&parent.placements.length<=C.MAX&&!!job.target&&s?.side?.basis==='uploaded-photo'&&!!s.side.profile?.foregroundRuns&&!s.side.profile?.outlineEvidence?.method?.startsWith('user-traced')&&!s.front?.profile&&!s.oppositeEnd?.profile&&!s.top?.profile;
+}
+function nextSingle(job,parent,retained,attempted=[],available=[]){
+ if(!singleSourceReady(job,parent)||typeof retained!=='boolean'||!Array.isArray(attempted)||!Array.isArray(available)||attempted.some(k=>!singleRoutes.includes(k))||new Set(attempted).size!==attempted.length||available.some(k=>!singleRoutes.includes(k)))return null;
+ const ok=k=>available.includes(k)&&!attempted.includes(k);
+ return retained?(ok('diverse')?'diverse':null):ok('relay')?'relay':ok('single')?'single':null;
+}
+return Object.freeze({schema,routes,advancedRoutes,markers,sourceReady,canAdd,canExtend,canExpand,canThree,advancedFloor,foundation,next,singleRoutes,singleSourceReady,nextSingle});
 });
