@@ -16,7 +16,7 @@
     "pr": 316,
     "head": "d04f1966c7bcecd263205507526d573af1c13b68",
     "tree": "a3947fae9dbbb3649e91014e30401ed182bf6030",
-    "status": "18 exact changed paths on verified v3.06 production; exact Netlify preview ready; latest 40/46 successful, 5 running, 1 queued, 0 failure. No merge before all gates.",
+    "status": "18 exact changed paths on verified v3.06 production; exact Netlify preview ready; latest 43/46 successful, 3 running, 0 failure. No merge before all gates.",
     "preview": {
       "id": "6b3504f9498e91a119227f9a",
       "state": "ready",
@@ -2909,8 +2909,286 @@
               ]
             },
             "run": 52760779825,
-            "status": "Authenticates original frozen artifact and proves exact same strict core policy, every newly exposed pixel inside eroded core, no gate weakened. Full fresh browser plus independent CAD required.",
-            "releaseEligible": false
+            "status": "Full fresh actual original lowwedge 500→972 automatic route, authenticated frozen strict core replay, all selected stages independent non-regression, exact independent external CAD nine views and 41 provisional chapters, residual zero; no physical fit. Research only pending integration and release gate.",
+            "releaseEligible": false,
+            "job": 163300668415,
+            "artifact": 18248450081,
+            "digest": "sha256:1c85cb73ee735269a9a741d234786b2234c5eb40ea7bb73d854c932dfb3dd5ae",
+            "report": {
+              "name": "lowwedge",
+              "starting": 500,
+              "ending": 972,
+              "eligible": true,
+              "stages": [
+                {
+                  "route": "construction-recovery",
+                  "accepted": false,
+                  "starting": 500,
+                  "reason": "Original already has a complete replayed provisional sequence."
+                },
+                {
+                  "route": "large-body-refinement",
+                  "accepted": true,
+                  "starting": 500,
+                  "ending": 598
+                },
+                {
+                  "route": "deeper-contour",
+                  "accepted": true,
+                  "starting": 598,
+                  "ending": 632
+                },
+                {
+                  "route": "end-surface",
+                  "accepted": true,
+                  "starting": 632,
+                  "ending": 658
+                },
+                {
+                  "route": "detail-surface",
+                  "accepted": true,
+                  "starting": 658,
+                  "ending": 750
+                },
+                {
+                  "route": "uploaded-window-insert",
+                  "accepted": false,
+                  "starting": 750,
+                  "reason": "No supported non-regressing window surface with a complete provisional sequence."
+                },
+                {
+                  "route": "broad",
+                  "accepted": true,
+                  "starting": 750,
+                  "ending": 780
+                },
+                {
+                  "route": "cross-span-deck",
+                  "accepted": true,
+                  "starting": 780,
+                  "ending": 805
+                },
+                {
+                  "route": "post-deck-broad",
+                  "accepted": true,
+                  "starting": 805,
+                  "ending": 821
+                },
+                {
+                  "route": "stepped-seat-skin",
+                  "accepted": true,
+                  "starting": 821,
+                  "ending": 851
+                },
+                {
+                  "route": "support-loops",
+                  "accepted": true,
+                  "starting": 851,
+                  "ending": 860
+                },
+                {
+                  "route": "wide-native-slopes",
+                  "accepted": true,
+                  "starting": 860,
+                  "ending": 866
+                },
+                {
+                  "route": "mixed-slope-seats",
+                  "accepted": true,
+                  "starting": 866,
+                  "ending": 880
+                },
+                {
+                  "route": "repeat-broad-shell",
+                  "accepted": true,
+                  "starting": 880,
+                  "ending": 886
+                },
+                {
+                  "route": "compact-native-panels",
+                  "accepted": true,
+                  "starting": 886,
+                  "ending": 913
+                },
+                {
+                  "route": "perpendicular-frame-skins",
+                  "accepted": false,
+                  "starting": 913,
+                  "reason": "No source-qualified perpendicular stock-frame group."
+                },
+                {
+                  "route": "expanded-native-portfolio",
+                  "accepted": true,
+                  "starting": 913,
+                  "ending": 943
+                },
+                {
+                  "route": "three-hole-native-portfolio",
+                  "accepted": true,
+                  "starting": 943,
+                  "ending": 973
+                },
+                {
+                  "route": "direct-rear-axle",
+                  "accepted": true,
+                  "starting": 973,
+                  "ending": 972
+                }
+              ],
+              "chapters": 41,
+              "holdout": [
+                [
+                  "large-body-refinement",
+                  true
+                ],
+                [
+                  "deeper-contour",
+                  true
+                ],
+                [
+                  "end-surface",
+                  true
+                ],
+                [
+                  "detail-surface",
+                  true
+                ],
+                [
+                  "broad",
+                  true
+                ],
+                [
+                  "cross-span-deck",
+                  true
+                ],
+                [
+                  "post-deck-broad",
+                  true
+                ],
+                [
+                  "stepped-seat-skin",
+                  true
+                ],
+                [
+                  "support-loops",
+                  true
+                ],
+                [
+                  "wide-native-slopes",
+                  true
+                ],
+                [
+                  "mixed-slope-seats",
+                  true
+                ],
+                [
+                  "repeat-broad-shell",
+                  true
+                ],
+                [
+                  "compact-native-panels",
+                  true
+                ],
+                [
+                  "expanded-native-portfolio",
+                  true
+                ],
+                [
+                  "three-hole-native-portfolio",
+                  true
+                ],
+                [
+                  "direct-rear-axle",
+                  true
+                ]
+              ],
+              "bedDepth": [],
+              "physicalFitCertified": false
+            },
+            "cads": [
+              {
+                "id": "baseline",
+                "parts": 500,
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 71.97,
+                    "independent": 71.97
+                  },
+                  {
+                    "id": "left",
+                    "source": 58.12,
+                    "independent": 58.12
+                  },
+                  {
+                    "id": "rear",
+                    "source": 71.97,
+                    "independent": 71.97
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 70.39,
+                    "independent": 70.39
+                  }
+                ],
+                "weightedCAD": 68.1117,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "access": {
+                  "complete": true,
+                  "chapters": 21,
+                  "residual": 0
+                },
+                "physicalFitCertified": false
+              },
+              {
+                "id": "refined",
+                "parts": 972,
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 87.13,
+                    "independent": 87.13
+                  },
+                  {
+                    "id": "left",
+                    "source": 77.72,
+                    "independent": 77.72
+                  },
+                  {
+                    "id": "rear",
+                    "source": 87.13,
+                    "independent": 87.13
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 87.82,
+                    "independent": 87.82
+                  }
+                ],
+                "weightedCAD": 84.9516,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "access": {
+                  "complete": true,
+                  "chapters": 41,
+                  "residual": 0
+                },
+                "physicalFitCertified": false
+              }
+            ],
+            "refine": {
+              "parts": 972,
+              "gain": 118,
+              "partLossBefore": 242,
+              "partLossAfter": 146,
+              "mateLossBefore": 0,
+              "mateLossAfter": 0,
+              "physicalFitCertified": false
+            },
+            "actualChromiumAccepted": true,
+            "independentCADAccepted": true,
+            "physicalFitCertified": false
           },
           "minivanDiagnostic": {
             "branch": {
@@ -13302,7 +13580,7 @@
               ]
             },
             "run": 52758911182,
-            "status": "Manual user-visible exact interior detail alternative in model history, source masks and instruction visuals, main-thread proposal and retained geometry reconstruction, original metadata and exact chapter audit, tamper controls and actual Chromium worker evidence queued. Actual upload-to-history and automatic terminal route not yet tested.",
+            "status": "Actual Chromium worker, main-thread source evidence, history integration on frozen exact 860-part parent passed; paired 869, missing 154 to 120, all exact source checks, 39 chapters and 7 tamper rejections. Full uploaded workflow separately blocked upstream.",
             "releaseEligible": false,
             "physicalFitCertified": false,
             "actualUploadedRoute": {
@@ -13335,8 +13613,8 @@
               "hiddenRecovery": {
                 "branch": {
                   "branch": "research/automatic-frame-panel-source-finish",
-                  "head": "10d75d2d37499140333c4f34cdb7e7c934ac639f",
-                  "tree": "152b274a14cc08e7b0a3b60a9ef21e1d44e34502",
+                  "head": "44c0d09caa32706257d1cf4b7e113c0ffe009d7c",
+                  "tree": "dd128e2f75c7bcd2943f294325e32addb94fce45",
                   "paths": [
                     {
                       "path": "car-frame-panel-source-finish.js",
@@ -13348,7 +13626,7 @@
                       "path": "scripts/automatic-hidden-frame-panel-finish.cjs",
                       "mode": "100644",
                       "type": "blob",
-                      "sha": "9f034e9e9b536239c4888dcf9c1b9af01d418f58"
+                      "sha": "d40388c6d424b537f3e4e5947e0928242e85a5f5"
                     },
                     {
                       "path": ".github/workflows/automatic-hidden-frame-panel-finish.yml",
@@ -13382,10 +13660,152 @@
                     }
                   ]
                 },
-                "run": 52766506439,
-                "status": "Testing hidden original anchored intermediate followed by source gated finish; never expose incomplete frame.",
+                "previous": {
+                  "run": 52766506439,
+                  "job": 163320142008,
+                  "status": "Assertion before search: prior expected hash referred to a different artifact, archived original source was ff7169d0...; producer exact frozen original identity checked."
+                },
+                "run": 52767702710,
+                "status": "Correct authenticated archived source hash and check target/source, parent and base hashes; all source/held-out/construction gates unchanged. Research running.",
                 "releaseEligible": false
               }
+            },
+            "job": 163294339160,
+            "artifact": 18248355330,
+            "digest": "sha256:efe66b3389ac70e7c89062ca6f80fed4336e7ba03c43dbc0b409c39a63d07e77",
+            "report": {
+              "parts": 869,
+              "hash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+              "missingBefore": 154,
+              "missingAfter": 120,
+              "chapters": 39,
+              "stages": [
+                {
+                  "name": "narrow",
+                  "parts": 863,
+                  "hash": "762254d8a759181c24ac6f330c58f6ce10d979a2b63c15769a589f174d1628df",
+                  "checks": {
+                    "exact": true,
+                    "originalExact": true,
+                    "nominal": true,
+                    "originalNominal": true,
+                    "depth": true,
+                    "originalDepth": true,
+                    "roles": true,
+                    "originalObservedRoles": true,
+                    "originalEstimatedNoNewLoss": true,
+                    "exterior": true,
+                    "originalExterior": true,
+                    "regions": true,
+                    "reserved": true,
+                    "support": true
+                  },
+                  "ordinaryExteriorEligible": false,
+                  "observedInteriorDeckEvidence": [
+                    {
+                      "view": "left",
+                      "previousPaint": 2155,
+                      "newPaint": 2155,
+                      "observedNeutralReplacement": 0,
+                      "eligible": true
+                    },
+                    {
+                      "view": "right",
+                      "previousPaint": 2155,
+                      "newPaint": 2155,
+                      "observedNeutralReplacement": 0,
+                      "eligible": true
+                    },
+                    {
+                      "view": "deck",
+                      "previousPaint": 3224,
+                      "newPaint": 3208,
+                      "observedNeutralReplacement": 16,
+                      "eligible": true
+                    },
+                    {
+                      "view": "bonnet",
+                      "previousPaint": 362,
+                      "newPaint": 362,
+                      "observedNeutralReplacement": 0,
+                      "eligible": true
+                    },
+                    {
+                      "view": "boot",
+                      "previousPaint": 2286,
+                      "newPaint": 2270,
+                      "observedNeutralReplacement": 16,
+                      "eligible": true
+                    }
+                  ],
+                  "original": true,
+                  "prior": true
+                },
+                {
+                  "name": "paired",
+                  "parts": 869,
+                  "hash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+                  "checks": {
+                    "exact": true,
+                    "originalExact": true,
+                    "nominal": true,
+                    "originalNominal": true,
+                    "depth": true,
+                    "originalDepth": true,
+                    "roles": true,
+                    "originalObservedRoles": true,
+                    "originalEstimatedNoNewLoss": true,
+                    "exterior": true,
+                    "originalExterior": true,
+                    "regions": true,
+                    "reserved": true,
+                    "support": true
+                  },
+                  "ordinaryExteriorEligible": false,
+                  "observedInteriorDeckEvidence": [
+                    {
+                      "view": "left",
+                      "previousPaint": 2155,
+                      "newPaint": 2155,
+                      "observedNeutralReplacement": 0,
+                      "eligible": true
+                    },
+                    {
+                      "view": "right",
+                      "previousPaint": 2155,
+                      "newPaint": 2155,
+                      "observedNeutralReplacement": 0,
+                      "eligible": true
+                    },
+                    {
+                      "view": "deck",
+                      "previousPaint": 3208,
+                      "newPaint": 3144,
+                      "observedNeutralReplacement": 64,
+                      "eligible": true
+                    },
+                    {
+                      "view": "bonnet",
+                      "previousPaint": 362,
+                      "newPaint": 362,
+                      "observedNeutralReplacement": 0,
+                      "eligible": true
+                    },
+                    {
+                      "view": "boot",
+                      "previousPaint": 2270,
+                      "newPaint": 2206,
+                      "observedNeutralReplacement": 64,
+                      "eligible": true
+                    }
+                  ],
+                  "original": true,
+                  "prior": true
+                }
+              ],
+              "mainThreadVerified": true,
+              "rejectedTamperCases": 7,
+              "physicalFitCertified": false
             }
           }
         }
