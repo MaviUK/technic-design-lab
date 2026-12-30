@@ -1,7 +1,7 @@
-name: Original lowwedge native sloped and compact curved glazing (research)
+name: Original lowwedge unanchored native source window-shape atlas (research)
 on:
   push:
-    branches: [research/lowwedge-native-sloped-glazing]
+    branches: [research/lowwedge-unanchored-native-window-shape-atlas]
 permissions:
   contents: read
   actions: read
@@ -29,12 +29,12 @@ jobs:
           echo "LOWWEDGE_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
       - name: Original source-only exact window search, independent evaluation after selection
         run: |
-          node car-native-sloped-window-research.test.cjs
-          node --check scripts/lowwedge-native-sloped-window.cjs
-          node scripts/lowwedge-native-sloped-window.cjs "$LOWWEDGE_DIR" /tmp/late-window
+          node car-unanchored-native-window-atlas.test.cjs
+          node --check car-unanchored-native-window-atlas.js
+          node scripts/lowwedge-unanchored-native-window-atlas.cjs "$LOWWEDGE_DIR" /tmp/late-window
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-lowwedge-native-sloped-glazing
+          name: original-lowwedge-unanchored-native-window-shapes
           path: /tmp/late-window/
           if-no-files-found: warn

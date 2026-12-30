@@ -1,0 +1,3 @@
+'use strict';const A=require('node:assert/strict'),M=require('./car-unanchored-native-window-atlas');
+const a=[{category:'multi-view-supported',view:'front',point:[1.1,2.2,3.1],statuses:[]},{category:'multi-view-supported',view:'left',point:[1.2,2.1,3.2],statuses:[{id:'front',status:'visible-colour-agreement'}]},{category:'source-inconsistent',view:'front',point:[1,2,3],statuses:[]}],b=M.cueBins(a,'front');
+A.equal(b.length,1);A.equal(b[0].count,2);const box={min:[-1,-2,-3],max:[1,2,3]};A.deepEqual(M.faceAnchor(box,[1,0,0]),[1,0,0]);A.deepEqual(M.poseAt([10,5,3],[1,0,0],box,2,.5),[9.5,7,3]);A.deepEqual(M.faceAnchor(box,[-1,0,0]),[-1,0,0]);console.log('UNANCHORED_NATIVE_ATLAS_CONTROLS_PASS');
