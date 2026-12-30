@@ -1,14 +1,14 @@
-name: Original 594-part utility combined precise front replay and cross-group separation (research)
+name: Exact 629-part original utility illustrated operation guide (research)
 on:
   push:
-    branches: [research/utility-594-end-skin-combined]
+    branches: [research/utility-629-native-illustrated-operations]
 permissions:
   contents: read
   actions: read
 jobs:
-  rear-route:
+  illustrated-operations:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Authenticate original upload and exact source-selected repair
+      - name: Authenticate frozen source job and exact accepted combined model
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -24,26 +24,36 @@ jobs:
           gh api repos/MaviUK/technic-design-lab/actions/artifacts/18260203548/zip > /tmp/frozen-class.zip
           echo "b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f  /tmp/frozen-class.zip" | sha256sum -c -
           unzip -q /tmp/frozen-class.zip -d /tmp/frozen-class
-          p=$(find /tmp/frozen-class -type f -name frozen-job.json)
+          p=$(find /tmp/frozen-class -name frozen-job.json -type f)
           test -f "$p"
           echo "FROZEN_CLASS_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
-          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18279335802/zip > /tmp/utility-repair.zip
-          echo "632cab7a98ee3c7a866161f6e7202872d58267ed56a6562b5eb6dbb9b554df44  /tmp/utility-repair.zip" | sha256sum -c -
-          unzip -q /tmp/utility-repair.zip -d /tmp/utility-repair
-          q=$(node - <<'NODE'
-          const fs=require('node:fs'),P=require('node:path'),H=require('./car-access-sha256'),walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]);
-          const f=walk('/tmp/utility-repair').filter(p=>p.endsWith('/candidate.json')).filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))==='7422c12523c5543eb4ac1983eb8368585fbb8308b19f1a0ffb358df89a74995f');if(f.length!==1)throw Error('Exact refined candidate missing');console.log(f[0]);
-          NODE
-          )
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18280677325/zip > /tmp/candidate.zip
+          echo "a90250c07c7be675ceaeb8b7c47bf266bb6e63dbdb15a66d06a596502bfc422c  /tmp/candidate.zip" | sha256sum -c -
+          unzip -q /tmp/candidate.zip -d /tmp/candidate
+          q=$(find /tmp/candidate -name candidate.json -type f)
           test -f "$q"
-          echo "REPAIR_DIR=$(dirname "$q")" >> "$GITHUB_ENV"
-      - name: Run exact front and combined motion alternatives on original photo body
+          echo "CANDIDATE_DIR=$(dirname "$q")" >> "$GITHUB_ENV"
+      - name: Replay exact nominal operations, optimize safe order, render native step and module images
         run: |
-          node --check scripts/utility-refined-combined.cjs
-          node scripts/utility-refined-combined.cjs "$FROZEN_CLASS_DIR" "$REPAIR_DIR" /tmp/utility-combined
+          node --check cad-rigid-access-ordered-research.js
+          node --check scripts/native-operation-guide.cjs
+          node scripts/utility-operation-guide.cjs "$FROZEN_CLASS_DIR" "$CANDIDATE_DIR" /tmp/utility-guide
+      - name: Validate the exact local guide with browser interaction
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs=require('fs'),a=require('node:assert/strict'),p='/tmp/utility-guide/',g=JSON.parse(fs.readFileSync(p+'guide.json')),all=[...g.main,...g.modules.flatMap(m=>m.rows)];a.equal(all.length,g.images);a.equal(new Set(all.map(s=>s.image)).size,g.images);
+          for(const s of all){const b=fs.readFileSync(p+s.image);a.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');a.equal(b.readUInt32BE(16),690);a.equal(b.readUInt32BE(20),300);a(b.length>1000);}
+          const h=fs.readFileSync(p+'index.html','utf8'),smoke='<script>const check=(v,m)=>{if(!v)throw Error(m)};try{check(document.querySelector("#heading").textContent.includes("Operation 1"),"initial");document.querySelector("#next").click();check(document.querySelector("#heading").textContent.includes("Operation 2"),"next");document.querySelector("#prev").click();const select=document.querySelector("#sequence");if(select.options.length>1){select.value=select.options[1].value;select.dispatchEvent(new Event("change"));check(document.querySelector("#heading").textContent.includes("Operation 1"),"module");select.value="main";select.dispatchEvent(new Event("change"));}const pic=document.querySelector("#image");const done=()=>{if(pic.naturalWidth===690&&pic.naturalHeight===300){document.body.setAttribute("data-guide-smoke","pass")}};pic.addEventListener("load",done);done();}catch(e){document.body.setAttribute("data-guide-smoke","fail");document.body.setAttribute("data-guide-error",e.message)}</script>';fs.writeFileSync(p+'smoke.html',h.replace('</body>',smoke+'</body>'));
+          NODE
+          CHROME=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
+          "$CHROME" --headless --no-sandbox --disable-gpu --allow-file-access-from-files --virtual-time-budget=4000 --dump-dom file:///tmp/utility-guide/smoke.html > /tmp/guide-smoke-dom.html
+          grep -q 'data-guide-smoke="pass"' /tmp/guide-smoke-dom.html
+          rm /tmp/utility-guide/smoke.html
+          echo 'GUIDE_BROWSER_SMOKE_PASS'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-utility-end-skin-combined-deep-replay
-          path: /tmp/utility-combined/
+          name: original-utility-629-native-illustrated-operations
+          path: /tmp/utility-guide/
           if-no-files-found: warn
