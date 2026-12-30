@@ -8,6 +8,27 @@ function bestShaft(lo,hi,extended=false){const c=(lo+hi)/2,choices=[],extra=exte
 function worldTransform(target,row){const mid=row.actualWheelCentres[0].map((n,i)=>r((n+row.actualWheelCentres[1][i])/2)),s=(target.frontEnd==='left'?-1:1)*(row.orientation==='positive-x-forward'?1:-1),sign=[s,1,s],toLocal=p=>p.map((x,i)=>r((x-mid[i])*sign[i])),toWorld=p=>p.map((x,i)=>r(x*sign[i]+mid[i])),convert=(b,f)=>{const a=f(b.min),c=f(b.max);return box(a.map((x,i)=>Math.min(x,c[i])),a.map((x,i)=>Math.max(x,c[i])));};return {mid,sign,toLocal,toWorld,convert};}
 function openPorts(raw,v,x,y){const occupied=new Set(v.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+'/'+m.port));return raw.filter(p=>p.id.startsWith('frame-')).flatMap(p=>C.place(p).ports.filter(q=>q.type==='round'&&Math.abs(q.axis[1])===1&&Math.abs(q.depth-1)<E&&Math.abs(Math.abs(q.center[0]-x)-1)<E&&Math.abs(q.center[1]-y)<=2+E&&Math.abs(q.center[1]-y)>=1-E&&!occupied.has(p.id+'/'+q.index)).map(q=>({host:p.id,port:q.index,center:q.center}))); }
 function exactWheelStack(prefix,sign,fx,y,outer,centre,w,extended=false){const c=centre*20,hub=w.keyedBoreSpanLdu.map(x=>x+c),bearing=[outer*20-10,outer*20+10],inStop=[bearing[0]-10.5,bearing[0]-.5],outStop=[hub[1]+.5,hub[1]+10.5],innerStop=[hub[0]-10.5,hub[0]-.5],shaft=bestShaft(inStop[0],outStop[1],extended);if(!shaft||innerStop[0]<bearing[1]+.5||c-w.tyreLateralHalfWidthLdu<bearing[1]+.5)return null;const z=v=>[fx,y,sign*v/20],axis=[0,0,sign],p=[part(prefix+'wheel-axle',shaft.part,z(shaft.centerLdu),axis),{...part(prefix+'wheel-rim',w.rim,z(c),axis),sourceAxialWheelResearch:true},{...part(prefix+'wheel-tyre',w.tyre,z(c),axis),sourceAxialWheelResearch:true},part(prefix+'wheel-bearing-stop','4265c',z((inStop[0]+inStop[1])/2),axis),part(prefix+'wheel-inner-stop','4265c',z((innerStop[0]+innerStop[1])/2),axis),part(prefix+'wheel-outer-stop','4265c',z((outStop[0]+outStop[1])/2),axis)];return {parts:p,shaft,centre:z(c),axle:p[0].id,rim:p[1].id,tyre:p[2].id,stops:p.slice(3).map(x=>x.id)};}
+/* Optional, source-derived integral inboard stop. The mapped 55013 source
+ * has a 2 LDU stop at local -80..-78 and a +79.5 LDU shank tip.
+ * Keep 0.5 LDU nominal space to the carrier; never extend the tip past
+ * the actual retained tyre lateral envelope. No measured retention claim. */
+function stoppedAxleSpan(outer,centre,w){
+ const c=centre*20,hub=w?.keyedBoreSpanLdu?.map(x=>x+c),bearing=[outer*20-10,outer*20+10];
+ if(!Number.isFinite(outer)||!Number.isFinite(centre)||!hub||hub.length!==2||!hub.every(Number.isFinite)||!Number.isFinite(w.tyreLateralHalfWidthLdu))return {eligible:false,reason:'missing source wheel dimensions'};
+ const innerStop=[hub[0]-10.5,hub[0]-.5],outStop=[hub[1]+.5,hub[1]+10.5],centreLdu=bearing[0]-.5+78,flange=[centreLdu-80,centreLdu-78],key=[centreLdu-78,centreLdu+79.5],tipLimit=c+w.tyreLateralHalfWidthLdu;
+ const review={part:'55013',centreLdu,bearing,hub,innerStop,outStop,flange,key,tipLimit,minimumKeyMarginLdu:r(Math.min(bearing[0]-key[0],key[1]-outStop[1])),physicalFitCertified:false};
+ if(innerStop[0]<bearing[1]+.5||c-w.tyreLateralHalfWidthLdu<bearing[1]+.5)return {...review,eligible:false,reason:'retained wheel or inner collar reaches carrier'};
+ if(key[0]>bearing[0]+E||key[1]<outStop[1]-E)return {...review,eligible:false,reason:'native shank does not cover bearing, hub and both collars'};
+ if(key[1]>tipLimit+E)return {...review,eligible:false,reason:'native stopped axle would protrude beyond retained tyre envelope'};
+ return {...review,eligible:true};
+}
+function stoppedWheelStack(prefix,sign,fx,y,outer,centre,w){
+ const span=stoppedAxleSpan(outer,centre,w);if(!span.eligible||![-1,1].includes(sign))return null;
+ const c=centre*20,z=v=>[fx,y,sign*v/20],axis=[0,0,sign],mid=a=>(a[0]+a[1])/2,shaft={part:'55013',centerLdu:span.centreLdu,minimumKeyMarginLdu:span.minimumKeyMarginLdu,lengthLdu:159.5};
+ const p=[part(prefix+'wheel-axle',shaft.part,z(shaft.centerLdu),axis),{...part(prefix+'wheel-rim',w.rim,z(c),axis),sourceAxialWheelResearch:true},{...part(prefix+'wheel-tyre',w.tyre,z(c),axis),sourceAxialWheelResearch:true},part(prefix+'wheel-inner-stop','4265c',z(mid(span.innerStop)),axis),part(prefix+'wheel-outer-stop','4265c',z(mid(span.outStop)),axis)];
+ if(!CAD.audit(p).complete)return null;
+ return {parts:p,shaft,centre:z(c),axle:p[0].id,rim:p[1].id,tyre:p[2].id,stops:p.slice(3).map(x=>x.id),integralStop:span};
+}
 function segmentedTie(outer,px,ty,lever,spliceSide,add,mate){
  if(![8,9,10].includes(outer)||![-1,1].includes(spliceSide))return null;
  const midLen=2*outer+1-10,midPart=beam[midLen];if(!midPart)return null;
@@ -38,8 +59,8 @@ function construct(fx,y,centre,w,a,b,armY,lever,tieSide,support=null){const oute
  const standard=tiePart?add('tie',part('front-tie',tiePart,[px+lever,ty,-outer],[0,1,0],[0,0,1])):null,ties=standard?{left:{host:standard,port:0},right:{host:standard,port:2*outer}}:(support?.tieCourse?offsetCentreTie(outer,px,ty,lever,support.tieCourse,add,mate):segmentedTie(outer,px,ty,lever,support?.spliceSide,add,mate));if(!ties)return null;for(const [sign,h] of [[-1,a],[1,b]]){const g=sign<0?'left':'right',z=sign*outer,prefix='front-'+g+'-',pivot=[px,y,z];pivots[g]=pivot;
  const carrier=add(g,part(prefix+'carrier','6536',pivot,[0,0,1],[dir,0,0])),arm=add(g,part(prefix+'arm','60483',[px+lever,armY,z],[0,1,0],[-lever,0,0])),shaft=add(g,part(prefix+'kingpin',king.part,[px,king.centerLdu/20,z])),low=add(g,part(prefix+'low-stop','4265c',[px,lo-.775,z],[0,1,0])),high=add(g,part(prefix+'high-stop','4265c',[px,hi+.775,z],[0,1,0])),pin=add('tie',part(prefix+'tie-pin','3673',[px+lever,armY+tieSide*.5,z]));
  mate(shaft,h.host,h.port,'free-rotation',undefined,true);if(support?.extended){const h2=sign<0?support.a2:support.b2;if(!h2)return null;mate(shaft,h2.host,h2.port,'free-rotation',undefined,true);}mate(shaft,carrier,0,'keyed');mate(shaft,arm,1,'keyed');mate(shaft,low,0,'keyed');mate(shaft,high,0,'keyed');mate(pin,arm,0,'pin-joint',false,true);mate(pin,ties[g].host,ties[g].port,'pin-joint',false);
- const stack=exactWheelStack(prefix,sign,fx,y,outer,centre,w,!!support?.extended);if(!stack)return null;for(const p of stack.parts)add(g,p);mate(stack.axle,carrier,1,'free-rotation');for(const host of [stack.rim,...stack.stops])mate(stack.axle,host,0,'keyed');wheels.push(stack);keyMargins.push(king.minimumKeyMarginLdu,stack.shaft.minimumKeyMarginLdu);}
- return {extra,k:{groups,pivots,lever,joints},expected,wheels,keyMargins,settings:{px,bearingY,outer,armY,lever,tieSide}};}
+ const stack=support?.wheelStackMode==='integral-inboard-stop'?stoppedWheelStack(prefix,sign,fx,y,outer,centre,w):exactWheelStack(prefix,sign,fx,y,outer,centre,w,!!support?.extended);if(!stack)return null;for(const p of stack.parts)add(g,p);mate(stack.axle,carrier,1,'free-rotation');for(const host of [stack.rim,...stack.stops])mate(stack.axle,host,0,'keyed');wheels.push(stack);keyMargins.push(king.minimumKeyMarginLdu,stack.shaft.minimumKeyMarginLdu);}
+ return {extra,k:{groups,pivots,lever,joints},expected,wheels,keyMargins,settings:{px,bearingY,outer,armY,lever,tieSide,...(support?.wheelStackMode?{wheelStackMode:support.wheelStackMode}:{})}};}
 
 function supportOptions(raw,v,fx,y,centre,w){
  const occupied=new Set(v.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+'/'+m.port)),ports=raw.filter(p=>p.id.startsWith('frame-')).flatMap(p=>C.place(p).ports.filter(q=>q.type==='round'&&Math.abs(q.axis[1])===1&&Math.abs(q.depth-1)<E&&Math.abs(Math.abs(q.center[0]-fx)-1)<E&&!occupied.has(p.id+'/'+q.index)).map(q=>({host:p.id,port:q.index,center:q.center})));
@@ -63,5 +84,5 @@ function assessCore(target,plan,pack,rowId,shift,localNominal=false){const p=A.a
 function assess(target,plan,pack,rowId,shift){return assessCore(target,plan,pack,rowId,shift,false);}
 function nominalForLocal(target,plan,pack,rowId,shift){return assessCore(target,plan,pack,rowId,shift,true);}
 function sourcePose(c,angle){if(!Number.isFinite(angle)||angle<c.motion.minDegrees-E||angle>c.motion.maxDegrees+E)throw Error('Pose outside nominal steering interval');if(angle===0)return copy(c.frontSource);const k=c.kinematics,theta=angle*Math.PI/180,cs=Math.cos(theta),sn=Math.sin(theta),rot=[cs,0,-sn,0,1,0,sn,0,cs],mv=(p)=>rot[0]*p[0]+rot[2]*p[2],map=p=>[mv(p),p[1],rot[6]*p[0]+rot[8]*p[2]],mul=(a,b)=>a.map((_,i)=>{const row=Math.floor(i/3),col=i%3;return a[row*3]*b[col]+a[row*3+1]*b[col+3]+a[row*3+2]*b[col+6];}),convert=p=>[p[0]*20,-p[1]*20,-p[2]*20];return c.frontSource.map(p=>{const g=k.groups[p.id];if(!g)throw Error('Missing exact steering source rigid group');if(g==='fixed')return copy(p);if(g==='tie'){const d=map([k.lever*20,0,0]);d[0]-=k.lever*20;return {...copy(p),position:p.position.map((n,i)=>n+d[i])};}const pivot=convert(k.pivots[g]),d=map(p.position.map((n,i)=>n-pivot[i]));return {...copy(p),position:d.map((n,i)=>n+pivot[i]),matrix:mul(rot,p.matrix)};});}
-return Object.freeze({schema,flags,bestShaft,assess,nominalForLocal,sourcePose,supportOptions,constructSupported});
+return Object.freeze({schema,flags,bestShaft,assess,nominalForLocal,sourcePose,supportOptions,constructSupported,stoppedAxleSpan,stoppedWheelStack});
 });
