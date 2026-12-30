@@ -76,10 +76,11 @@ function mesh(name){
 }
 const cameraNames=['left','right','front','rear','top','front-three-quarter','rear-three-quarter'];
 const dirs={left:[0,-1,0],right:[0,1,0],front:[-1,0,0],rear:[1,0,0],top:[0,0,1],'front-three-quarter':[-5,-7,3],'rear-three-quarter':[5,7,3]};
-function render(m,view,{width=480,height=260,background='studio',includeDepth=false}={}){
- const forward=unit(dirs[view]);if(!forward.length)throw Error('Unknown camera');
+function render(m,view,{width=480,height=260,background='studio',includeDepth=false,researchSideCamera=null}={}){
+ if(researchSideCamera&&!['left','right'].includes(view))throw Error('Research side camera requires a side view');
+ const forward=unit(researchSideCamera?.forward??dirs[view]);if(!forward.length)throw Error('Unknown camera');
  const up=view==='top'?[0,1,0]:[0,0,1],right=unit(cross(up,forward)),vertical=unit(cross(forward,right)),centre=[0,0,view==='top'?0:Math.max(...m.config.cabin.map(x=>x[2]))/2];
- const perspective=view.includes('quarter'),distance=9,focal=distance,scale=Math.min((width-60)/(view==='front'||view==='rear'?m.config.width:m.config.length+(.6*(perspective?m.config.width:0))),(height-48)/(view==='top'?m.config.width:Math.max(...m.config.cabin.map(x=>x[2]))+(.6*(perspective?m.config.width:0))));
+ const perspective=researchSideCamera?researchSideCamera.perspective===true:view.includes('quarter'),distance=9,focal=distance,scale=Math.min((width-60)/(view==='front'||view==='rear'?m.config.width:m.config.length+(.6*(perspective?m.config.width:0))),(height-48)/(view==='top'?m.config.width:Math.max(...m.config.cabin.map(x=>x[2]))+(.6*(perspective?m.config.width:0))));
  const toScreen=p=>{const a=sub(p,centre),d=dot(a,forward),k=perspective?focal/(distance-d):1;return [width/2+dot(a,right)*scale*k,height/2-dot(a,vertical)*scale*k,d];};
  const depth=new Float64Array(width*height);depth.fill(-Infinity);const data=new Uint8ClampedArray(width*height*4),mask=new Uint8Array(width*height),roleMap=new Uint8Array(width*height),roleNames=['background','paint',...Object.keys(materials)];
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){

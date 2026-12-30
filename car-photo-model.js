@@ -357,6 +357,24 @@ return Object.freeze({encode,decode,attach,SCHEMA});
   * not proof of a level side reference. Compare robust ground-facing
   * contour samples from the two outer halves, independent of the automatic
   * common-height wheel detector. Never rewrite pixels or wheel landmarks. */
+ function lowerCapEvidence(bottom,w,h){
+  if(!Number.isInteger(w)||w<64||!Number.isInteger(h)||h<24||!Array.isArray(bottom)||bottom.length!==w||bottom.some(y=>!Number.isFinite(y)))return null;
+  const ground=Math.max(...bottom),start=Math.max(1,Math.round(w*.008)),end=Math.floor(Math.min(w*.08,h*.30)),minWidth=Math.max(3,w*.015),maxWidth=w*.31,minGap=Math.max(2,Math.floor(w*.006)),needed=Math.max(4,Math.ceil(w*.0125));
+  let current=0,best=0,bestBand=null,sequenceStart=null,peak=0;
+  for(let depth=start;depth<=end;depth++){
+    let open=-1,runs=[];
+    for(let x=0;x<=w;x++){
+       if(x<w&&bottom[x]>=ground-depth){if(open<0)open=x;}
+       else if(open>=0){if(x-open>=minWidth&&x-open<=maxWidth)runs.push([open,x-1]);open=-1;}
+    }
+    let separated=[];for(const run of runs){const last=separated.at(-1);if(last&&run[0]-last[1]-1<minGap){last[1]=run[1];}else separated.push(run.slice());}
+    separated=separated.filter(([a,b])=>b-a+1<=maxWidth);
+    peak=Math.max(peak,separated.length);
+    if(separated.length>=3){if(!current)sequenceStart=depth;current++;if(current>best){best=current;bestBand=[sequenceStart,depth];}}
+    else{current=0;sequenceStart=null;}
+  }
+  return {persistentExtraLobes:best>=needed,peakLobes:peak,maxConsecutiveBands:best,requiredBands:needed,bandDepthPixels:bestBand,groundY:ground};
+ }
  function sideIntakeReview(profile){
    const w=profile?.bounds?.width,bottom=profile?.bottom;
    if(!Number.isInteger(w)||w<32||!Array.isArray(bottom)||bottom.length!==w||bottom.some(v=>!Number.isFinite(v)))return {schema:'technic-side-intake-advisory-v1',status:'not-assessed',guidance:'',advisoryOnly:true,calibrated:false};
@@ -366,9 +384,16 @@ return Object.freeze({encode,decode,attach,SCHEMA});
    };
    const left=lowerBand(.06,.46),right=lowerBand(.54,.94),difference=Math.abs(left-right),relative=difference/w;
    const uneven=difference>=3&&relative>=.025,missingWheelEvidence=!profile.wheels;
-   const shadowUncertain=profile.shadowEvidence?.requiresOutlineReview===true,status=shadowUncertain?'review-ground-shadow':uneven?'review-lower-edge-level':missingWheelEvidence?'review-wheel-landmarks':'no-obvious-lower-edge-warning';
-   const guidance=shadowUncertain?'A wide neutral region near the ground may be a shadow or genuine bodywork. The outline was not automatically changed. Use a transparent cutout or trace the vehicle outline, then verify both wheel centres.':uneven?'The two lower contour regions are at noticeably different heights. A tilted or angled photograph, unequal tyres, or uneven ground may distort dimensions. For a better starting model, use a level, straight side view and check both wheel centres.':missingWheelEvidence?'The wheel centres were not reliably estimated. Use a straight, level side view, or check and mark both centres manually.':'';
-   return {schema:'technic-side-intake-advisory-v1',status,lowerEdgeDifferencePixels:difference,lowerEdgeDifferenceFraction:relative,missingWheelEvidence,...(shadowUncertain?{possibleGroundShadow:true}:{}),guidance,advisoryOnly:true,calibrated:false};
+   const shadowUncertain=profile.shadowEvidence?.requiresOutlineReview===true;
+   let extraLobes=null;
+   // The advisory is based on an exact uploaded/traced contour, not a preview
+   // or a guessed camera. Older warning precedence and all wheel values stay fixed.
+   if(!shadowUncertain&&!uneven&&!missingWheelEvidence&&profile.foregroundRuns){
+     try{foregroundRuns.decode(profile);const q=lowerCapEvidence(bottom,w,profile.bounds.height);if(q?.persistentExtraLobes)extraLobes=q;}catch(error){}
+   }
+   const status=shadowUncertain?'review-ground-shadow':uneven?'review-lower-edge-level':missingWheelEvidence?'review-wheel-landmarks':extraLobes?'review-extra-lower-contour-lobes':'no-obvious-lower-edge-warning';
+   const guidance=shadowUncertain?'A wide neutral region near the ground may be a shadow or genuine bodywork. The outline was not automatically changed. Use a transparent cutout or trace the vehicle outline, then verify both wheel centres.':uneven?'The two lower contour regions are at noticeably different heights. A tilted or angled photograph, unequal tyres, or uneven ground may distort dimensions. For a better starting model, use a level, straight side view and check both wheel centres.':missingWheelEvidence?'The wheel centres were not reliably estimated. Use a straight, level side view, or check and mark both centres manually.':extraLobes?'The lower outline has at least three sustained separated lobes. An angled photograph can expose far-side wheels; an unusual wheel arrangement or background edge can also cause this. Check that this is a straight, level side reference before relying on its dimensions.':'';
+   return {schema:'technic-side-intake-advisory-v1',status,lowerEdgeDifferencePixels:difference,lowerEdgeDifferenceFraction:relative,missingWheelEvidence,...(shadowUncertain?{possibleGroundShadow:true}:{}),...(extraLobes?{lowerContourLobeEvidence:extraLobes}:{}),guidance,advisoryOnly:true,calibrated:false};
  }
  return Object.freeze({analyse,analyseWithOutline,tracedMask,proportions,generate,foregroundRuns,sideIntakeReview});
 });

@@ -1,0 +1,48 @@
+name: Actual original side-view contour advisory and unchanged uploaded landmarks
+on:
+  push:
+    branches: [prepared/v3.43-side-view-contour-advisory]
+  pull_request:
+    paths:
+      - 'car-photo-model.js'
+      - 'car-photo-ui.js'
+      - 'scripts/original-mesh-depth-vehicle-fixtures.js'
+      - 'scripts/original-side-view-lobes-release.cjs'
+      - 'scripts/original-side-view-lobes-browser.cjs'
+      - '.github/workflows/side-view-lobes-intake.yml'
+permissions:
+  contents: read
+jobs:
+  side-lobe-intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact original v3.42 source comparison and unchanged landmarks
+        run: |
+          git show 04e803b547ee1038c6a84b36d82b83261c606661:car-photo-model.js > "$RUNNER_TEMP/v342-photo-model.js"
+          test "$(git hash-object "$RUNNER_TEMP/v342-photo-model.js")" = a9917ed67fec58021a8cea3bffec64c1f51c3008
+          node --check car-photo-model.js
+          node --check car-photo-ui.js
+          node scripts/original-side-view-lobes-release.cjs "$RUNNER_TEMP/v342-photo-model.js" "$RUNNER_TEMP/side-lobes.json"
+      - name: Built application actual PNG uploads and unchanged landmarks
+        run: |
+          google-chrome --version
+          node scripts/build.cjs
+          cmp car-photo-model.js dist/car-photo-model.js
+          cmp car-photo-ui.js dist/car-photo-ui.js
+          node scripts/original-side-view-lobes-browser.cjs "$RUNNER_TEMP/side-lobes-browser.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-paired-side-lobes-and-browser
+          path: |
+            ${{ runner.temp }}/side-lobes.json
+            ${{ runner.temp }}/side-lobes-browser.json
+          if-no-files-found: warn
