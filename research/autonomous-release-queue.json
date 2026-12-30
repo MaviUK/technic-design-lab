@@ -21,7 +21,7 @@
     "head": "2cda2001e4221244b01dc925d81b097fc68ab7df",
     "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
     "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "Corrected matching Netlify preview ready; 47 fresh exact workflows: 12 passed, 3 running, 32 queued, no failure. Prepared v3.11–3.42 carried corrections archived, exact preflight file comparisons verified; none published.",
+    "status": "Corrected matching Netlify preview ready; 47 fresh exact workflows: 15 passed, 5 running, 27 queued, no failures. All 32 corrected prepared snapshots archived, full fresh publication gates remain.",
     "previousFailed": {
       "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
       "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
@@ -33309,6 +33309,41 @@
             "matingSurfaceClearanceCertified": false,
             "solidContainmentCertified": false,
             "releaseEligible": false
+          },
+          "exactSeamNormalization": {
+            "branch": "research/native-exact-topology-seam-normalization",
+            "head": "d672d96edf0b8adbaa1c4f44fab17b61515ae0a9",
+            "tree": "53677edc3fb19a5f7bf1c29bada8056371c37bc3",
+            "paths": [
+              {
+                "path": "cad-native-exact-topology-seams.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "76b162f318ab77543265d20a268eb50586a79e94"
+              },
+              {
+                "path": "cad-native-exact-topology-seams.test.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "da3d64c3538829db070bcda522b67018fddd485d"
+              },
+              {
+                "path": "scripts/lowwedge-exact-native-seams.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "2e66589a8899d8641dd63df7c47a31215812d705"
+              },
+              {
+                "path": ".github/workflows/source-continuous-insertion-boundaries.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "703db631fe60ea9372ac7c12150ac949ded25d3c"
+              }
+            ],
+            "run": 52814673741,
+            "status": "13 local exact binary-coordinate topology controls passed; queued on 45 actual native model IDs from unchanged original 972-part archive. Exact existing-vertex edge subdivision and orientation only; no approximate welding, missing surfaces, source modifications, or physical solid certification.",
+            "releaseEligible": false,
+            "physicalFitCertified": false
           }
         }
       }
