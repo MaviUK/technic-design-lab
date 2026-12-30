@@ -60,7 +60,7 @@ function proposals(layout,tag,{limit=360,frameLimit=240}={}){
    const expected=t.rootPorts.map(q=>roots.get(seat(mirror(q.center),q.axis))?.id).sort();if(!same(expected,u.rootIds))continue;groups.push({...t,added:t.added.concat(u.added),roots:t.roots.concat(u.roots),skins:t.skins.concat(u.skins),carrierIds:t.carrierIds.concat(u.carrierIds),originalHosts:[...new Set(t.originalHosts.concat(u.originalHosts))].sort(),rootIds:t.rootIds.concat(u.rootIds).sort(),seats:t.seats.concat(u.seats),mirrored:true});done.add(k+'>'+m);stats.mirroredGroups++;break;
   }
  }}
- const selectedBins=new Map();for(const q of groups){if(q.added.length+layout.placements.length>C.MAX)continue;const k=q.part+'|'+key(q.normal)+'|'+Math.floor(4*q.added.find(p=>q.skins.includes(p.id)).position[0]/Math.max(1,L));push(selectedBins,k,q);}
+ const selectedBins=new Map();for(const q of groups){if(q.added.length+layout.placements.length>C.LEGACY_GENERATION_MAX)continue;const k=q.part+'|'+key(q.normal)+'|'+Math.floor(4*q.added.find(p=>q.skins.includes(p.id)).position[0]/Math.max(1,L));push(selectedBins,k,q);}
  const pool=[...selectedBins.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v),out=[];for(let i=0;out.length<limit&&pool.some(l=>l.length>i);i++)for(const a of pool)if(a[i]&&out.length<limit)out.push(a[i]);stats.groups=out.length;for(const q of out)stats.byNormal[key(q.normal)]=(stats.byNormal[key(q.normal)]??0)+1;return {groups:out,stats};
 }
 function merge(parent,o,pass){

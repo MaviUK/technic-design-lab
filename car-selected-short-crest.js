@@ -68,11 +68,11 @@ function construct(config){
  return {tag,added,shafts,config};
 }
 function proofFull(layout,old,added,proposal){
- if(layout.placements.length+added.length>C.MAX)return {ok:false,reason:'Part capacity'};
+ if(layout.placements.length+added.length>C.LEGACY_GENERATION_MAX)return {ok:false,reason:'Part capacity'};
  const rows=layout.placements.concat(added),oldIds=new Set(layout.placements.map(p=>p.id)),v=C.validateAssembly(rows),screen=Mount.screenCladding(layout,added);
  if(!v.ok||v.components.length!==1||!screen.ok)return {ok:false,reason:'Nominal assembly or reservation',issues:v.issues.slice(0,8),reservations:screen.conflicts};
  const mates=new Set(v.mates.map(m=>JSON.stringify(m)));
- if(!old.mates.every(m=>mates.has(JSON.stringify(m)))||rows.length>C.MAX||!B.audit(rows).complete||!B.verifyRoundTrip(rows).unchanged||new Set(rows.map(p=>p.id)).size!==rows.length)return {ok:false,reason:'Existing exact mate, native mapping or identity changed'};
+ if(!old.mates.every(m=>mates.has(JSON.stringify(m)))||rows.length>C.LEGACY_GENERATION_MAX||!B.audit(rows).complete||!B.verifyRoundTrip(rows).unchanged||new Set(rows.map(p=>p.id)).size!==rows.length)return {ok:false,reason:'Existing exact mate, native mapping or identity changed'};
  let proof;
  if(proposal){
   const {config,shafts}=proposal;

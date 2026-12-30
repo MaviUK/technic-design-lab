@@ -49,7 +49,7 @@ function proposals(layout,tag,{limit=900,pairLimit=360}={}){
    stats.pairedTrials++;const carriers=a.o.added.concat(b.o.added),ac=a.o.added.flatMap(p=>C.place(p).cells),bc=b.o.added.flatMap(p=>C.place(p).cells);if(boxOverlap(ac,bc))continue;
    const carrierSolid=Skin._solidIndex(ac.concat(bc)),options=outerPairs(a,b,tag+'-face-'+serial++,24);stats.outerTrials+=options.length;
    for(const o of options){if(o.outerCells.some(c=>Skin._solidHit(c,solid)||Skin._solidHit(c,carrierSolid)||!Body.reserveFits(layout,c.box))||carriers.some(p=>C.place(p).cells.some(c=>!Body.reserveFits(layout,c.box))))continue;
-     const added=carriers.concat(o.outer),roots=a.o.roots.concat(b.o.roots,o.outerRoots);if(layout.placements.length+added.length>C.MAX||!B.audit(added).complete)continue;
+     const added=carriers.concat(o.outer),roots=a.o.roots.concat(b.o.roots,o.outerRoots);if(layout.placements.length+added.length>C.LEGACY_GENERATION_MAX||!B.audit(added).complete)continue;
      found.push({added,roots,skins:o.outer.map(p=>p.id),carrierIds:a.o.skins.concat(b.o.skins),span:o.span,part:o.part,contacts:o.contacts,physicalFitCertified:false});
    }
  }

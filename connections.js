@@ -9,7 +9,8 @@
  else root.TechnicConnections=C;
 })(typeof globalThis!=='undefined'?globalThis:this,function(Parts){
  'use strict';
- const MAX=1000,EPS=1e-8, X=[1,0,0], Y=[0,1,0], Z=[0,0,1];
+ // Validation/editor capacity differs from the established pre-extension search.
+ const MAX=1300,LEGACY_GENERATION_MAX=1000,EPS=1e-8, X=[1,0,0], Y=[0,1,0], Z=[0,0,1];
  const near=(a,b)=>Math.abs(a-b)<EPS;
  const add=(a,b)=>a.map((v,i)=>v+b[i]);
  const mul=(a,k)=>a.map(v=>v*k);
@@ -354,5 +355,5 @@
     {id:'axle',part:def.id,position:[0,0,1+offset],axis:Z}];
   return {placements:raw,validation:validateAssembly(raw),bom:billOfMaterials(raw)};
  }
- return Object.freeze({MAX,place,validateAssembly,billOfMaterials,beamCoupon,axleCoupon,pitchMesh,tyreFit,cellOverlap});
+ return Object.freeze({MAX,LEGACY_GENERATION_MAX,place,validateAssembly,billOfMaterials,beamCoupon,axleCoupon,pitchMesh,tyreFit,cellOverlap});
 });

@@ -45,7 +45,7 @@ function proposals(parent,tag,{limit=240}={}){
    const central=k===mk2;if(central&&(!same(normal,mn)||!same(along,ma)))continue;const canonical=[k,mk2].sort().join('||');if(seen.has(canonical))continue;seen.add(canonical);
    if(!central&&a.rows.some(x=>b.rows.some(y=>x.stud===y.stud)))continue;stats.mirrored++;
    const id=tag+'-'+out.length,q=group(a,id+'-a'),items=central?[q]:[q,group(b,id+'-b')],added=items.flatMap(x=>x.added),roots=items.flatMap(x=>x.roots),seats=items.flatMap(x=>x.seats),parts=added.map(C.place);
-   if(added.length>10||parent.placements.length+added.length>C.MAX||!B.audit(added).complete||parts.some((p,i)=>parts.slice(i+1).some(h=>p.cells.some(c=>h.cells.some(t=>C.cellOverlap(c,t))))))continue;
+   if(added.length>10||parent.placements.length+added.length>C.LEGACY_GENERATION_MAX||!B.audit(added).complete||parts.some((p,i)=>parts.slice(i+1).some(h=>p.cells.some(c=>h.cells.some(t=>C.cellOverlap(c,t))))))continue;
    stats.nominalFree++;const p=a.center,s=parent.target.stations[Math.max(0,Math.min(L,Math.round(p[0])))],distance=normal[1]?Math.abs(p[1]-g-s.top):normal[2]?Math.abs(Math.abs(p[2])-s.planWidth/2):Math.min(p[0],L-p[0]);out.push({part,added,roots,seats,slopeIds:items.map(t=>t.slopeId),normal,central,weight:distance,region:Math.max(0,Math.min(3,Math.floor(4*p[0]/L))),axis:normal.findIndex(x=>x!==0),supported:(central?1:2)*a.count,footprint:(central?1:2)*a.span,risers:(central?1:2)*a.risers,...flags});
   }
  }}}

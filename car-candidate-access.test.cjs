@@ -24,8 +24,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  const raw=(id,part,position)=>({id,part,position,axis:[0,1,0],along:[1,0,0],colour_key:'unspecified'}),large=Array.from({length:251},(_,i)=>raw('large-beam-'+i,'43857',[i,i%2,0])).concat(Array.from({length:250},(_,i)=>raw('large-pin-'+i,'2780',[i+1,.5,0])));
  const largeResult=await run({id:'original-capacity-chain-501',placements:large});
  assert.equal(largeResult.report.partCount,501);assert.equal(largeResult.report.status,API.complete);assert.equal(largeResult.report.stats.residualParts,0);assert.equal(new Set(largeResult.report.chapters.flat()).size,501);assert.deepEqual(B.parseLdr(largeResult.chaptersLdr).inventory,largeResult.report.nativeInventory);
- await assert.rejects(API.review({id:'invalid',placements:[]}),/1–1000/);
- await assert.rejects(API.review({id:'too-large',placements:Array.from({length:1001},()=>({}))}),/1–1000/);
+ await assert.rejects(API.review({id:'invalid',placements:[]}),/1–1300/);
+ await assert.rejects(API.review({id:'too-large',placements:Array.from({length:1301},()=>({}))}),/1–1300/);
  const shared=require('./cad-rigid-access'),bound=JSON.stringify(coupon.placements),scope=shared.create(s=>{if(s!==bound)throw Error('wrong identity');return beam.placementHash;});
  assert.throws(()=>scope.analyse(locked.placements),/wrong identity/);
  const modified=structuredClone(beam.report);modified.chapters[0].pop();assert.throws(()=>scope.verify(coupon.placements,modified),/differs/);
