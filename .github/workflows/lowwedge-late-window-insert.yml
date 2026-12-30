@@ -1,14 +1,14 @@
-name: Original lowwedge completed-body visible-owner window audit (research)
+name: Original lowwedge native sloped and compact curved glazing (research)
 on:
   push:
-    branches: [research/lowwedge-window-visible-owner-audit]
+    branches: [research/lowwedge-native-sloped-glazing]
 permissions:
   contents: read
   actions: read
 jobs:
   late-window:
     runs-on: ubuntu-24.04
-    timeout-minutes: 160
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -29,11 +29,12 @@ jobs:
           echo "LOWWEDGE_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
       - name: Original source-only exact window search, independent evaluation after selection
         run: |
-          node --check scripts/lowwedge-late-window-insert.cjs
-          node scripts/lowwedge-late-window-insert.cjs "$LOWWEDGE_DIR" /tmp/late-window
+          node car-native-sloped-window-research.test.cjs
+          node --check scripts/lowwedge-native-sloped-window.cjs
+          node scripts/lowwedge-native-sloped-window.cjs "$LOWWEDGE_DIR" /tmp/late-window
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-lowwedge-visible-owner-window-audit
+          name: original-lowwedge-native-sloped-glazing
           path: /tmp/late-window/
           if-no-files-found: warn
