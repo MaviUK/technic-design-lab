@@ -25505,9 +25505,55 @@
                         "head": "86e40a42583b825eec49a87e8baa0e1a1d7071d3",
                         "tree": "9884cf4ae6e8b98678e4491d2e7cfd9dd5e02f43",
                         "run": 52847939319,
-                        "status": "Pending independent official native CAD",
+                        "status": "Independent official native CAD accepted",
                         "physicalFitCertified": false,
-                        "releaseEligible": false
+                        "releaseEligible": false,
+                        "job": 163597994904,
+                        "artifact": 18282682331,
+                        "digest": "sha256:7040ce4d24375774c5bc7746c040a0ae9d664fbb69c55c47ae8cbec0eeca2881",
+                        "parts": 629,
+                        "images": 37,
+                        "faces": 1411484,
+                        "maxBoundsErrorLDU": 0.0046,
+                        "sourceModels": 38,
+                        "rawDependencies": 210,
+                        "colour": "unspecified 16",
+                        "fullArchiveHashVerified": false
+                      },
+                      "operationGuide": {
+                        "branch": "research/utility-629-native-illustrated-operations",
+                        "head": "d0d7cf73fe3d66d3c0bd40e2ceab18ea483b57dd",
+                        "tree": "182e67a16d4e888f0fc207e3d64e8836ee0fb537",
+                        "paths": [
+                          {
+                            "path": "cad-rigid-access-ordered-research.js",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "6041fd0ab03271fad35f300a5e4b59b59cbf9ed0"
+                          },
+                          {
+                            "path": "scripts/native-operation-guide.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "f3562b6e21ec362aaabda923a60dec63c063b837"
+                          },
+                          {
+                            "path": "scripts/utility-operation-guide.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "c14eeaa0850c2c753dc50df0dfdb39e344d1d197"
+                          },
+                          {
+                            "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "473b0ec60d0883274a205dc2e3411ef007e65eb8"
+                          }
+                        ],
+                        "run": 52851241591,
+                        "status": "Pending exact ordinary and alternative rigid operation replay, nonregressing support metric selection, per-operation native source image guide and browser smoke; no real fit or actual motion demonstration",
+                        "releaseEligible": false,
+                        "physicalFitCertified": false
                       }
                     }
                   }
@@ -25764,9 +25810,48 @@
                         }
                       ],
                       "run": 52848642460,
-                      "status": "Pending per-path exact source and estimated role occlusion prefilter, all combined gates retained",
+                      "status": "Completed: 633 and 639 actual-source-qualified paths; zero conservative estimated retained role visibility-qualified paths, withheld before combined selection",
                       "releaseEligible": false,
-                      "physicalFitCertified": false
+                      "physicalFitCertified": false,
+                      "job": 163600421196,
+                      "artifact": 18282326327,
+                      "digest": "sha256:46478f8c9a7bd9c8d3f99947883f6e6e11fc4fa4070375458b0be56ea9112bef",
+                      "actualSourceQualified": [
+                        633,
+                        639
+                      ],
+                      "previewQualified": [
+                        0,
+                        0
+                      ],
+                      "earlyCarrierVisibility": {
+                        "branch": "research/notchback-early-carrier-visibility",
+                        "head": "d3a68197e9d8dff9a988b52700903e0174c883c6",
+                        "tree": "08150bba10e186f9394521b28d73940eb8abfd50",
+                        "paths": [
+                          {
+                            "path": "scripts/notchback-independent-root-atlas.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "9ff8d3454462ec32cdbcf103204785eb003fc47e"
+                          },
+                          {
+                            "path": "scripts/notchback-independent-root-gates.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "ff091ec2b6f494d1ac79865b5303adcdff7fca3e"
+                          },
+                          {
+                            "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "c93d0aaf291b0dcd0a28e79fa0dd0ed50c0e3117"
+                          }
+                        ],
+                        "status": "Pending exact per-first-carrier and relay visibility guard before geometry family shortlist",
+                        "physicalFitCertified": false,
+                        "releaseEligible": false
+                      }
                     }
                   }
                 }
@@ -53953,9 +54038,9 @@
     },
     "pr": 321,
     "workflows": 49,
-    "passedAtObservation": 11,
-    "queued": 30,
-    "inProgress": 8,
+    "passedAtObservation": 19,
+    "queued": 24,
+    "inProgress": 6,
     "productionStatus": "Await fresh exact head gate"
   }
 }
