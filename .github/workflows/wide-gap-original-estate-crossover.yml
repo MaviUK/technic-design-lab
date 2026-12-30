@@ -1,0 +1,127 @@
+name: Wider bounded exact native stock gap portfolio on original estate and crossover
+on:
+  push:
+    branches: [research/wide-gap-original-estate-crossover]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [estate, crossover]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate full original four-upload Chromium body and isolated prior CAD evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ matrix.profile }}" in
+            estate) id=18208197223; name=full-photo-shallow-native-carriers-estate; sha=8510eb97c8d5f8714890f05b9bee1ff9f74ec19451de7ae8e84bae91df565c89; run=52664361354; head=3992ab2d93fb74673fccfb736a5ffc61d4358b46; count=1176 ;;
+            crossover) id=18200804366; name=full-photo-shallow-native-carriers-crossover; sha=174af3a52e1276e21305714edaed00718464e9363e8b080748a3779576329ee8; run=52654316641; head=b816bb7b7a2fafd873c0804f3e03aa29f360bd5d; count=1156 ;;
+            *) exit 1 ;;
+          esac
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/meta.json"
+          jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" --arg run "$run" --arg head "$head" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$RUNNER_TEMP/meta.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/actual.zip"
+          printf '%s  %s\n' "$sha" "$RUNNER_TEMP/actual.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/actual.zip" -d "$RUNNER_TEMP/actual"
+          mapfile -t jobs < <(find "$RUNNER_TEMP/actual" -name actual-browser-baseline.json -type f)
+          mapfile -t parents < <(find "$RUNNER_TEMP/actual" -path '*/manual-shallow-carriers/result.json' -type f)
+          test "${#jobs[@]}" -eq 1 && test "${#parents[@]}" -eq 1
+          cp "${jobs[0]}" "$RUNNER_TEMP/actual-job.json"
+          cp "${parents[0]}" "$RUNNER_TEMP/parent.json"
+          jq -e --arg count "$count" '.actualChromium and .actualUploadedViews == 4 and .sourceConstructedWithoutRestoreHook and .selectedShallowParts == ($count|tonumber) and .physicalFitCertified == false' "$(dirname "${parents[0]}")/proof.json"
+          jq -e --arg count "$count" '(.candidate.placements|length) == ($count|tonumber) and .physicalFitCertified == false and .access.report.stats.residualParts == 0' "$RUNNER_TEMP/parent.json"
+      - name: Actual source-only worker and independent main thread replay on a different class
+        id: search
+        run: |
+          set -euo pipefail
+          google-chrome --version
+          node scripts/observed-gap-generalisation.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/actual-job.json" "$RUNNER_TEMP/parent.json" "$RUNNER_TEMP/observed-gap"
+          if test -f "$RUNNER_TEMP/observed-gap/large-study.json"; then echo "candidate=yes" >> "$GITHUB_OUTPUT"; else test -f "$RUNNER_TEMP/observed-gap/withheld.json"; echo "candidate=no" >> "$GITHUB_OUTPUT"; fi
+      - name: Fetch official pinned catalogue archive
+        if: steps.search.outputs.candidate == 'yes'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-library"
+          cd "$RUNNER_TEMP/native-library"
+          expected="$(jq -er '.archive_sha256 | select(test("^[0-9a-f]{64}$"))' "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")"
+          verified=no
+          for attempt in 1 2 3; do
+            rm -f library.zip
+            if curl --fail --location --retry 3 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o library.zip && printf '%s  library.zip\n' "$expected" | sha256sum -c -; then verified=yes; break; fi
+            echo "Pinned archive acquisition attempt $attempt did not pass; retry exact digest." >&2
+            sleep 3
+          done
+          test "$verified" = yes
+          unzip -q library.zip
+          echo "LEOCAD_LIB=$RUNNER_TEMP/native-library/ldraw" >> "$GITHUB_ENV"
+      - name: Prepare CAD runner
+        if: steps.search.outputs.candidate == 'yes'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact LDraw archive
+        if: steps.search.outputs.candidate == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          # Authenticate only to the public GitHub metadata endpoint to avoid
+          # shared anonymous-runner rate limits. Never send the token to the
+          # release asset host or LDraw. Keep the official digest check.
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          # Only the official x86 Linux release asset; require its GitHub SHA-256.
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+          sha256sum "$RUNNER_TEMP/native-library/library.zip" > "$RUNNER_TEMP/cad-evidence/library.sha256"
+      - name: Independent fixed native source CAD and complete provisional replay
+        if: steps.search.outputs.candidate == 'yes'
+        run: |
+          node scripts/finished-photo-steering-cad.cjs "$RUNNER_TEMP/observed-gap" "$RUNNER_TEMP/observed-gap-cad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: observed-gap-wide-portfolio-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/observed-gap
+            ${{ runner.temp }}/observed-gap-cad
+          if-no-files-found: warn
