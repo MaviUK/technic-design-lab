@@ -21,7 +21,7 @@
     "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
     "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
     "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "47 exact pull-request workflows discovered; latest 10 passed, 4 running, 33 queued (no failures). Full fresh gates still required before merging."
+    "status": "47 exact pull-request workflows discovered; latest 17 passed, 8 running, 22 queued (no failures). Full fresh gates still required before merging."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -11562,7 +11562,7 @@
                 }
               ],
               "run": 52803669123,
-              "status": "Mixed-axis and near retained free-bore fallback did not connect notchback; utility support-loop search still running.",
+              "status": "Completed research diagnostics. No source-complete candidate: notchback disconnected, utility 6 source/region/exterior/role/preview/estimated/clash-qualified plans but support guard withheld; 1092 loop proposals, 30 fully qualified intermediates, none restored exact original support. Two retained target vulnerabilities remain.",
               "notchback": {
                 "job": 163447327246,
                 "artifact": 18262158609,
@@ -11950,7 +11950,483 @@
                   "releaseEligible": false,
                   "heldOutUsedForSelection": false
                 }
-              }
+              },
+              "trailutility": {
+                "name": "trailutility",
+                "sourceComplete": false,
+                "hiddenAssemblyOnly": false,
+                "independentAccepted": false,
+                "independentReport": null,
+                "pairs": [
+                  {
+                    "removed": [
+                      "upper-bonnet-support-0--1",
+                      "upper-bonnet-support-0-1"
+                    ],
+                    "left": [
+                      {
+                        "shaft": "upper-bonnet-support-pin-0--1-3",
+                        "center": [
+                          3,
+                          6,
+                          -6
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "type": "pin-joint"
+                      },
+                      {
+                        "shaft": "upper-bonnet-support-pin-0--1-9",
+                        "center": [
+                          9,
+                          6,
+                          -6
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "type": "pin-joint"
+                      },
+                      {
+                        "shaft": "upper-bonnet-cross-pin-3--1",
+                        "center": [
+                          3,
+                          12,
+                          -6
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "type": "pin-joint"
+                      },
+                      {
+                        "shaft": "upper-bonnet-cross-pin-11--1",
+                        "center": [
+                          11,
+                          12,
+                          -6
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "type": "pin-joint"
+                      },
+                      {
+                        "shaft": "end-front-support-pin--6",
+                        "center": [
+                          7,
+                          6,
+                          -6
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "type": "pin-joint"
+                      }
+                    ],
+                    "right": [
+                      {
+                        "shaft": "upper-bonnet-support-pin-0-1-3",
+                        "center": [
+                          3,
+                          6,
+                          6
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "type": "pin-joint"
+                      },
+                      {
+                        "shaft": "upper-bonnet-support-pin-0-1-9",
+                        "center": [
+                          9,
+                          6,
+                          6
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "type": "pin-joint"
+                      },
+                      {
+                        "shaft": "upper-bonnet-cross-pin-3-1",
+                        "center": [
+                          3,
+                          12,
+                          6
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "type": "pin-joint"
+                      },
+                      {
+                        "shaft": "upper-bonnet-cross-pin-11-1",
+                        "center": [
+                          11,
+                          12,
+                          6
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "type": "pin-joint"
+                      },
+                      {
+                        "shaft": "end-front-support-pin-6",
+                        "center": [
+                          7,
+                          6,
+                          6
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "type": "pin-joint"
+                      }
+                    ],
+                    "atlas": {
+                      "poses": 2536,
+                      "withinOriginalRim": 236,
+                      "mirrored": 236,
+                      "options": 69,
+                      "covered": [
+                        {
+                          "shaft": "upper-bonnet-support-pin-0--1-3",
+                          "center": [
+                            3,
+                            6,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "choices": 15
+                        },
+                        {
+                          "shaft": "upper-bonnet-support-pin-0--1-9",
+                          "center": [
+                            9,
+                            6,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "choices": 21
+                        },
+                        {
+                          "shaft": "upper-bonnet-cross-pin-3--1",
+                          "center": [
+                            3,
+                            12,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "choices": 15
+                        },
+                        {
+                          "shaft": "upper-bonnet-cross-pin-11--1",
+                          "center": [
+                            11,
+                            12,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "choices": 15
+                        },
+                        {
+                          "shaft": "end-front-support-pin--6",
+                          "center": [
+                            7,
+                            6,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "choices": 23
+                        }
+                      ],
+                      "nodes": 1337,
+                      "budgetLimited": false,
+                      "recipes": 1200
+                    }
+                  }
+                ],
+                "nominal": 149,
+                "connected": 149,
+                "bridgeExtendedOptions": 0,
+                "bridgeCombinationTests": 0,
+                "source": 6,
+                "region": 6,
+                "exterior": 6,
+                "roles": 6,
+                "support": 0,
+                "preSupportClash": 6,
+                "supportDeficits": [
+                  {
+                    "extra": [
+                      "upper-bonnet-cross-11",
+                      "upper-bonnet-panel-0"
+                    ],
+                    "cost": 207,
+                    "metrics": {
+                      "partLossSum": 4,
+                      "mateLossSum": 0,
+                      "maxPartLoss": 3,
+                      "maxMateLoss": 0
+                    }
+                  },
+                  {
+                    "extra": [
+                      "upper-bonnet-cross-11",
+                      "upper-bonnet-panel-0"
+                    ],
+                    "cost": 207,
+                    "metrics": {
+                      "partLossSum": 4,
+                      "mateLossSum": 0,
+                      "maxPartLoss": 3,
+                      "maxMateLoss": 0
+                    }
+                  },
+                  {
+                    "extra": [
+                      "upper-bonnet-cross-11",
+                      "upper-bonnet-panel-0"
+                    ],
+                    "cost": 207,
+                    "metrics": {
+                      "partLossSum": 4,
+                      "mateLossSum": 0,
+                      "maxPartLoss": 3,
+                      "maxMateLoss": 0
+                    }
+                  },
+                  {
+                    "extra": [
+                      "upper-bonnet-cross-11",
+                      "upper-bonnet-panel-0"
+                    ],
+                    "cost": 207,
+                    "metrics": {
+                      "partLossSum": 4,
+                      "mateLossSum": 0,
+                      "maxPartLoss": 3,
+                      "maxMateLoss": 0
+                    }
+                  },
+                  {
+                    "extra": [
+                      "upper-bonnet-cross-11",
+                      "upper-bonnet-panel-0"
+                    ],
+                    "cost": 207,
+                    "metrics": {
+                      "partLossSum": 4,
+                      "mateLossSum": 0,
+                      "maxPartLoss": 3,
+                      "maxMateLoss": 0
+                    }
+                  },
+                  {
+                    "extra": [
+                      "upper-bonnet-cross-11",
+                      "upper-bonnet-panel-0"
+                    ],
+                    "cost": 207,
+                    "metrics": {
+                      "partLossSum": 4,
+                      "mateLossSum": 0,
+                      "maxPartLoss": 3,
+                      "maxMateLoss": 0
+                    }
+                  }
+                ],
+                "supportRepair": {
+                  "parents": 6,
+                  "proposals": 1092,
+                  "merged": 960,
+                  "improved": 270,
+                  "checked": 60,
+                  "qualified": 30,
+                  "restored": 0,
+                  "rejections": {
+                    "nominal": 102,
+                    "estimatedRoles": 12,
+                    "exterior": 6,
+                    "preview": 18,
+                    "no-deficit-gain": 588
+                  },
+                  "best": [
+                    {
+                      "cost": 203,
+                      "depth": 1,
+                      "metrics": {
+                        "partLossSum": 0,
+                        "mateLossSum": 0,
+                        "maxPartLoss": 3,
+                        "maxMateLoss": 0
+                      },
+                      "extra": [
+                        "upper-bonnet-cross-11",
+                        "upper-bonnet-panel-0"
+                      ],
+                      "parts": 492
+                    },
+                    {
+                      "cost": 203,
+                      "depth": 1,
+                      "metrics": {
+                        "partLossSum": 0,
+                        "mateLossSum": 0,
+                        "maxPartLoss": 3,
+                        "maxMateLoss": 0
+                      },
+                      "extra": [
+                        "upper-bonnet-cross-11",
+                        "upper-bonnet-panel-0"
+                      ],
+                      "parts": 492
+                    },
+                    {
+                      "cost": 203,
+                      "depth": 1,
+                      "metrics": {
+                        "partLossSum": 0,
+                        "mateLossSum": 0,
+                        "maxPartLoss": 3,
+                        "maxMateLoss": 0
+                      },
+                      "extra": [
+                        "upper-bonnet-cross-11",
+                        "upper-bonnet-panel-0"
+                      ],
+                      "parts": 492
+                    },
+                    {
+                      "cost": 203,
+                      "depth": 1,
+                      "metrics": {
+                        "partLossSum": 0,
+                        "mateLossSum": 0,
+                        "maxPartLoss": 3,
+                        "maxMateLoss": 0
+                      },
+                      "extra": [
+                        "upper-bonnet-cross-11",
+                        "upper-bonnet-panel-0"
+                      ],
+                      "parts": 492
+                    },
+                    {
+                      "cost": 203,
+                      "depth": 1,
+                      "metrics": {
+                        "partLossSum": 0,
+                        "mateLossSum": 0,
+                        "maxPartLoss": 3,
+                        "maxMateLoss": 0
+                      },
+                      "extra": [
+                        "upper-bonnet-cross-11",
+                        "upper-bonnet-panel-0"
+                      ],
+                      "parts": 492
+                    },
+                    {
+                      "cost": 203,
+                      "depth": 1,
+                      "metrics": {
+                        "partLossSum": 0,
+                        "mateLossSum": 0,
+                        "maxPartLoss": 3,
+                        "maxMateLoss": 0
+                      },
+                      "extra": [
+                        "upper-bonnet-cross-11",
+                        "upper-bonnet-panel-0"
+                      ],
+                      "parts": 492
+                    },
+                    {
+                      "cost": 203,
+                      "depth": 1,
+                      "metrics": {
+                        "partLossSum": 0,
+                        "mateLossSum": 0,
+                        "maxPartLoss": 3,
+                        "maxMateLoss": 0
+                      },
+                      "extra": [
+                        "upper-bonnet-cross-11",
+                        "upper-bonnet-panel-0"
+                      ],
+                      "parts": 492
+                    },
+                    {
+                      "cost": 203,
+                      "depth": 1,
+                      "metrics": {
+                        "partLossSum": 0,
+                        "mateLossSum": 0,
+                        "maxPartLoss": 3,
+                        "maxMateLoss": 0
+                      },
+                      "extra": [
+                        "upper-bonnet-cross-11",
+                        "upper-bonnet-panel-0"
+                      ],
+                      "parts": 492
+                    }
+                  ]
+                },
+                "clash": 0,
+                "access": 0,
+                "residuals": [],
+                "reason": "No complete original-source native frame interface release.",
+                "physicalFitCertified": false,
+                "releaseEligible": false,
+                "heldOutUsedForSelection": false
+              },
+              "trailutilityJob": 163447328006
             },
             "openReconstruction": {
               "branch": "research/original-frame-free-bonnet-reconstruction",
@@ -11990,6 +12466,41 @@
               ],
               "run": 52806807138,
               "status": "Queued; source-only frame-free longitudinal bonnet module reconstruction with retained exact support targets and independent holdouts after selection. Not a release.",
+              "releaseEligible": false,
+              "physicalFitCertified": false
+            },
+            "criticalPlateSupport": {
+              "branch": "research/utility-native-critical-plate-support",
+              "head": "907f07cb81260a48a25531dff0a2fcdb2ed729d5",
+              "tree": "928e5f5901311225c5682729cd938332299938ae",
+              "paths": [
+                {
+                  "path": "car-blocked-frame-interface-release.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "ad041e1eafd41be81f1739a3c5d2c774c8f3c0df"
+                },
+                {
+                  "path": "car-critical-plate-support-loops.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "519ea51be0e426c6472b4ec139d1a4f69d7378ba"
+                },
+                {
+                  "path": "car-critical-plate-support-loops.test.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "ba970fd33c5917cc872d830ad503f07e29eb6c2c"
+                },
+                {
+                  "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "4b6ee4a698aba1e54aa5c673f0208ca51bd32e93"
+                }
+              ],
+              "run": 52809324493,
+              "status": "Five targeted-cut control assertions passed with a local dependency shim. Queued full exact native utility atlas: additional two-dimensional plates and pin-stud seats, original exact support and all source gates retained.",
               "releaseEligible": false,
               "physicalFitCertified": false
             }
@@ -12330,6 +12841,41 @@
               ],
               "run": 52807636020,
               "status": "Queued: distinguish definitively occluded new skins from ambiguous/tied visible owners while maintaining primary depth, visible colour spill, prior role loss, and exact geometry gates. Same frozen 972-part parent and four source profiles; independent truth evaluated only afterward.",
+              "releaseEligible": false,
+              "physicalFitCertified": false
+            },
+            "nativeAppearance": {
+              "branch": "research/lowwedge-native-visible-window-appearance",
+              "head": "1a427b7d5ad37ea2e7874b893e240bf3d3a45a2e",
+              "tree": "9a9b8c833919e58396323c967c9d56ad5054bae3",
+              "paths": [
+                {
+                  "path": "car-native-visible-window-appearance.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "eafdb7dcab7e75839c6fa1856d0b7f25da0e450f"
+                },
+                {
+                  "path": "car-native-visible-window-appearance.test.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "d726803f080082d83746d7c9fffe42beb4049e39"
+                },
+                {
+                  "path": "scripts/lowwedge-native-window-appearance.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "ea5202d00ba797bf6e43e577dab0e0917f4e05b7"
+                },
+                {
+                  "path": ".github/workflows/lowwedge-late-window-insert.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "f81c73484e9cec5c7069a734659dad9e6a453b44"
+                }
+              ],
+              "run": 52808634484,
+              "status": "Ten appearance rule controls passed with local shim. Queued exact existing native owner pixel/estimated-depth two-source agreement without distinct cabin classification; no geometry changes, strict no spill and no ambiguous owners including independent owner tie rerasterization; seven synthetic held-out views after selection.",
               "releaseEligible": false,
               "physicalFitCertified": false
             }
