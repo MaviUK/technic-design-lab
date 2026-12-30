@@ -6,8 +6,9 @@ const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],dot=(a,b)=>a.red
 function reflect(p){const def=P.byId[p.part];return raw(p.id,def.cadHandedMate||p.part,mir(p.position),def.cadHandedMate?mul(mir(p.axis),-1):mir(p.axis),def.cadHandedMate?mir(p.along):mul(mir(p.along),-1));}
 function pin(id,a,b,axis){return raw(id,'2780',mul(add(a,b),.5),axis,dirs.find(d=>dot(d,axis)===0));}
 const mat=(p,h)=>({type:'pin-joint',shaft:p.id,host:h.owner,port:h.index}),isOldHost=h=>['beam','frame','connector','technic-brick'].includes(h.def.kind);
-function proposals(layout,tag,{limit=320,carrierLimit=360,carriers=true}={}){
+function proposals(layout,tag,{limit=320,carrierLimit=360,carriers=true,focus=null}={}){
  if(!Number.isInteger(limit)||limit<1||limit>900||!Number.isInteger(carrierLimit)||carrierLimit<1||carrierLimit>600)throw Error('Invalid compact-panel search budget.');
+ if(focus&&(typeof focus.points!=='function'||typeof focus.boxes!=='function'||!Number.isInteger(focus.total)||focus.total<1))throw Error('Invalid measured proposal focus.');
  const old=C.validateAssembly(layout.placements);if(!old.ok||old.components.length!==1)throw Error('Connected incumbent required.');
  const placed=layout.placements.map(C.place),by=new Map(placed.map(p=>[p.id,p])),used=new Set(old.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),appearance={...layout.featureBodywork?.appearance,...layout.fascia?.appearance,...layout.cabinGlazing?.appearance,...layout.endGlazing?.appearance},protectedIds=new Set(layout.researchWindowInsert?.skinIds??[]),solid=Skin._solidIndex(placed.flatMap(p=>p.cells)),L=layout.dimensions.lengthStuds,g=layout.mount.groundPlaneStuds,neighbors=new Map(placed.map(p=>[p.id,new Set()])),stats={originalBores:0,carrierTrials:0,carriers:0,choices:0,shapeTrials:0,dualSeat:0,nominalFree:0,mirroredGroups:0,groups:0,byPart:{}};
  for(const m of old.mates){neighbors.get(m.host).add(m.shaft);neighbors.get(m.shaft).add(m.host);}
@@ -34,7 +35,12 @@ function proposals(layout,tag,{limit=320,carrierLimit=360,carriers=true}={}){
  // carrier variants without preferring a known vehicle or camera.
  const buckets=new Map();for(const a of trialCarriers.values()){const k=a.bar.part+'|'+axisKey(a.bar.axis)+'|'+Math.floor(a.bar.position[0]/Math.max(1,L/4));push(buckets,k,a);}
  const lists=[...buckets.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v.sort((a,b)=>a.bar.id.localeCompare(b.bar.id,undefined,{numeric:true})));let count=0;
- for(let i=0;count<carrierLimit&&lists.some(l=>l.length>i);i++)for(const list of lists){if(count>=carrierLimit||!list[i])continue;const carrier=list[i];count++;for(const p of carrier.free)push(choice,seatKey(p.center,p.axis),{port:p,carrier,original:carrier.original});}
+ const retainCarrier=carrier=>{count++;for(const p of carrier.free)push(choice,seatKey(p.center,p.axis),{port:p,carrier,original:carrier.original});};
+ if(focus){
+   const priority=[...trialCarriers.values()].map((carrier,i)=>({carrier,i,d:focus.points(carrier.free.map(p=>p.center))}));
+   priority.sort((a,b)=>a.d-b.d||a.i-b.i);
+   for(const {carrier} of priority.slice(0,carrierLimit))retainCarrier(carrier);
+ }else for(let i=0;count<carrierLimit&&lists.some(l=>l.length>i);i++)for(const list of lists){if(count>=carrierLimit||!list[i])continue;retainCarrier(list[i]);}
  stats.carriers=count;stats.choices=[...choice.values()].reduce((n,a)=>n+a.length,0);
  const all=new Map(),shapes=new Map();
  function compatible(a,b){return !a.some(c=>b.some(d=>C.cellOverlap(c,d)));}
@@ -71,7 +77,15 @@ function proposals(layout,tag,{limit=320,carrierLimit=360,carriers=true}={}){
   }
  }
  const bins=new Map();for(const q of groups.sort((a,b)=>a.added.length-b.added.length||a.part.localeCompare(b.part))){const p=q.added.find(p=>q.skins.includes(p.id)),k=q.part+'|'+axisKey(p.axis)+'|'+Math.floor(p.position[0]/Math.max(1,L/4));push(bins,k,q);}
- const pool=[...bins.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v),out=[];for(let i=0;out.length<limit&&pool.some(l=>l.length>i);i++)for(const list of pool)if(list[i]&&out.length<limit)out.push(list[i]);stats.groups=out.length;return {groups:out,stats};
+ const pool=[...bins.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v),out=[];
+ if(focus){
+   // Only the actual outer stock panel cells determine the nominal proposal hint.
+   // Carrier/pin cells still undergo every original exact structural check.
+   const order=groups.map((q,i)=>({q,i,s:focus.boxes(q.added.filter(p=>q.skins.includes(p.id)).flatMap(p=>C.place(p).cells.map(c=>c.box)))}));
+   order.sort((a,b)=>b.s.hits-a.s.hits||a.s.distance-b.s.distance||a.q.added.length-b.q.added.length||a.i-b.i);
+   out.push(...order.slice(0,limit).map(x=>x.q));stats.focusedGroups=order.length;stats.focusedOverlapGroups=order.filter(x=>x.s.hits>0).length;
+ }else for(let i=0;out.length<limit&&pool.some(l=>l.length>i);i++)for(const list of pool)if(list[i]&&out.length<limit)out.push(list[i]);
+ stats.groups=out.length;return {groups:out,stats};
 }
 function merge(parent,o,pass){
  const rows=parent.placements.concat(o.added),v=C.validateAssembly(rows),old=C.validateAssembly(parent.placements),ids=new Set(o.added.map(p=>p.id)),oldIds=new Set(parent.placements.map(p=>p.id)),by=new Map(rows.map(p=>[p.id,p])),actual=v.mates.filter(m=>ids.has(m.host)||ids.has(m.shaft)),keys=new Set(v.mates.map(m=>JSON.stringify(m)));

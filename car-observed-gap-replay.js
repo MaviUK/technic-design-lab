@@ -25,10 +25,10 @@ function bindings(job,parent,result,report,component){
  need(['side','front','oppositeEnd','top'].every(k=>job.source[k]?.basis==='uploaded-photo'&&job.source[k].profile?.foregroundRuns),'four original observed masks required');
  need(same(s,report.selected)&&same(s.target,m.target)&&same(s.target,report.target)&&same(s.accepted,m.groups)&&same(s.accepted,report.accepted.slice(0,s.accepted.length))&&s.targetRecovered===m.recovered,'summary or selected bounded prefix changed');
  need(s.target.id===component.id&&s.target.internal===true&&s.target.size===component.pixels.length&&s.target.size>=16&&s.target.pixelHash===hash(component.pixels)&&s.target.required===Math.max(48,Math.ceil(s.target.size*.04)),'frozen component identity or required recovery changed');
- let offset=s.starting,recovered=0;need(s.accepted.length>=1&&s.accepted.length<=8,'bounded route sequence missing');
+ let offset=s.starting,recovered=0,focusedSeen=false;need(s.accepted.length>=1&&s.accepted.length<=8,'bounded route sequence missing');
  for(const [i,a] of s.accepted.entries()){
   need(a.pass===i&&route.has(a.route)&&typeof a.part==='string'&&Array.isArray(a.added)&&a.added.length>0&&a.starting===offset&&a.ending===offset+a.added.length&&same(a.added,q.placements.slice(offset,a.ending))&&Number.isInteger(a.targetRecovered)&&a.targetRecovered>=4&&gated(a.source)&&gain(a.source)>0,'exact selected route placement or per-group evidence differs');
-  need(i<4||recovered<s.target.required,'extended repair continued after the unchanged target gate');offset=a.ending;recovered+=a.targetRecovered;need(a.remaining===s.target.size-recovered,'recovered target pixels counted twice or omitted');
+  const focused=a.proposalMode==='focused';need((a.proposalMode===undefined||focused)&&(!focusedSeen||focused)&&((i<4&&!focused)||recovered<s.target.required),'bounded focus mode or unchanged recovery gate changed');focusedSeen=focusedSeen||focused;offset=a.ending;recovered+=a.targetRecovered;need(a.remaining===s.target.size-recovered,'recovered target pixels counted twice or omitted');
  }
  need(offset===s.ending&&recovered===s.targetRecovered&&recovered>=s.target.required&&gated(s.source)&&gain(s.source)>0,'final fixed-target recovery or source result differs');
  chapters(parent.access,p.placements);chapters(result.access,q.placements);
@@ -46,7 +46,7 @@ function verify(job,parent,result,report,component,mesh){
  const native=R.createRasters({frames:[specs[focus].frame]},mesh,ground),exact=Exact.create(prep,mesh,ground),gap=Gap.create(prep,mesh,ground),nominal=N.sourceEvaluator(prep),depth=Depth.ranker(prep,mesh,ground),roles=FV.create(start,prep,mesh,{protectEstimated:true}),glass=Broad.makeGlassGuard(start,prep,mesh),clash=Clash.create(mesh),roots=job.base.placements.map(q=>q.id),graph=Support.graph(start.placements,roots),regions=Shape.regionalReview(start).regions;
  let prior=start;
  for(const a of s.accepted){
-  const [engine,options]=route.get(a.route),g=engine.proposals(prior,'target-body-gap-'+a.pass+'-'+a.route,options).groups.find(o=>o.part===a.part&&same(o.added,a.added));
+  const [engine,options]=route.get(a.route),focused=a.proposalMode==='focused'&&['three','expanded'].includes(a.route),hint=focused?G.focus(target,native.raster(prior.placements)[0].mask,specs[focus].frame,ground,N.WIDTH,N.HEIGHT):null,g=engine.proposals(prior,'target-body-gap-'+a.pass+'-'+a.route,hint?{...options,focus:hint}:options).groups.find(o=>o.part===a.part&&same(o.added,a.added));
   need(g&&Mount.screenCladding(prior,g.added).ok,'selected native stock group not independently reproducible');
   const c=engine.merge(prior,g,a.pass);need(c,'exact native attachment failed');
   const rows=c.placements,old=C.validateAssembly(prior.placements),v=C.validateAssembly(rows),mates=new Set(v.mates.map(JSON.stringify));
@@ -108,7 +108,7 @@ function verifyRuntime(job,r){
  const nominal=N.sourceEvaluator(prep),roots=job.base.placements.map(x=>x.id),graph=Support.graph(p.placements,roots),regions=Shape.regionalReview(p).regions;
  let model=p,from=first;
  for(const a of s.accepted){
-  const [engine,options]=route.get(a.route),group=engine.proposals(model,'target-body-gap-'+a.pass+'-'+a.route,options).groups.find(o=>o.part===a.part&&same(o.added,a.added));
+  const [engine,options]=route.get(a.route),focused=a.proposalMode==='focused'&&['three','expanded'].includes(a.route),hint=focused?G.focus(target,from[focus.index].mask,focus.frame,model.mount.groundPlaneStuds,N.WIDTH,N.HEIGHT):null,group=engine.proposals(model,'target-body-gap-'+a.pass+'-'+a.route,hint?{...options,focus:hint}:options).groups.find(o=>o.part===a.part&&same(o.added,a.added));
   need(group&&Mount.screenCladding(model,group.added).ok&&nominal.rankAdditions(model,group.added).eligible,'native stock group or motion reservation changed');
   const c=engine.merge(model,group,a.pass);need(c&&same(c.placements,model.placements.concat(a.added)),'retained exact native recipe differs');
   const old=C.validateAssembly(model.placements),v=C.validateAssembly(c.placements),mates=new Set(v.mates.map(JSON.stringify)),risk=Support.compare(graph,Support.graph(c.placements,roots,graph.targets));

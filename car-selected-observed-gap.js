@@ -25,13 +25,14 @@ async function run(job,mesh,progress=()=>{}){
  const save=()=>{},targetComponent={id:target.id,pixels:target.pixels,frame:specs[focus].frame,sourceHash:report.sourceHash,parentHash:report.parentHash};
  progress('Targeting '+target.size+' original enclosed '+target.id+' foreground samples; all four views remain protected.');
  let current=start;const models=[start];
- for(let pass=0;pass<8;pass++){
+ for(let pass=0,focused=false;pass<8;pass++){
   // Keep every previously qualifying four-pass search exactly unchanged. Extend
   // only an otherwise-withheld target and stop on its unchanged recovery gate.
-  if(pass>=4&&target.size-Component.remaining(target,native.raster(current.placements)[0].mask)>=required)break;
+  if((pass>=4||focused)&&target.size-Component.remaining(target,native.raster(current.placements)[0].mask)>=required)break;
   const prior=current,before=native.raster(prior.placements)[0],old=C.validateAssembly(prior.placements),ranked=[],stat={pass,byRoute:{},ranked:0,rejected:{}},reject=k=>stat.rejected[k]=(stat.rejected[k]??0)+1;report.diagnostics.push(stat);
+  const hint=focused?Component.focus(target,before.mask,specs[focus].frame,ground,N.WIDTH,N.HEIGHT):null;if(hint)stat.mode='focused';
   for(const [name,engine,options] of routes){
-   const p=engine.proposals(prior,'target-body-gap-'+pass+'-'+name,options);stat.byRoute[name]={groups:p.groups.length,targeting:0,ranked:0,bestTarget:0};
+   const p=engine.proposals(prior,'target-body-gap-'+pass+'-'+name,hint&&['three','expanded'].includes(name)?{...options,focus:hint}:options);stat.byRoute[name]={groups:p.groups.length,targeting:0,ranked:0,bestTarget:0,...(p.stats?.focusedGroups===undefined?{}:{focusedGroups:p.stats.focusedGroups,focusedOverlapGroups:p.stats.focusedOverlapGroups})};
    for(const o of p.groups){
     if(!o.added.length||prior.placements.length+o.added.length>report.budget||!Mount.screenCladding(prior,o.added).ok){reject('parts or reserved motion');continue;}
     if(!nominal.rankAdditions(prior,o.added).eligible){reject('nominal envelope');continue;}
@@ -52,9 +53,16 @@ async function run(job,mesh,progress=()=>{}){
    if(a.clipped||increment!==x.n||increment<4||!gated(src)||gain(src)<=0||!gated(total)||!dg.eligible||dg.deepRecovered<=0||!nominal.compare(prior,c).eligible||!nominal.compare(start,c).eligible||!depth.compare(start,c).eligible){reject('exact full original source or depth');continue;}
    if(!Accuracy.protectExterior(start,c,Skin)||!Shape.preservesRegions(regions,Shape.regionalReview(c).regions)||!roles.compare(c).eligible||!glass(c).eligible){reject('retained original roles, glazing or region');continue;}
    const support=Support.compare(graph,Support.graph(rows,roots,graph.targets)),surface=clash.screen(prior.placements,rows);if(!support.nonRegression||!surface.eligible){reject('retained support or nonmating source');continue;}
-   report.accepted.push({pass,route:x.name,part:x.o.part,added:x.o.added,starting:prior.placements.length,ending:rows.length,targetRecovered:increment,remaining:Component.remaining(target,a.mask),source:src});current=c;models.push(c);save();break;
+   report.accepted.push({pass,...(focused?{proposalMode:'focused'}:{}),route:x.name,part:x.o.part,added:x.o.added,starting:prior.placements.length,ending:rows.length,targetRecovered:increment,remaining:Component.remaining(target,a.mask),source:src});current=c;models.push(c);save();break;
   }
-  if(current===prior)break;
+  if(current===prior){
+   // Never replace a passing legacy result. Only after its existing exact gates
+   // stall below the unchanged recovery floor, reallocate the same bounded
+   // carrier and panel search around the uncovered observed component.
+   const recovered=target.size-Component.remaining(target,before.mask);
+   if(!focused&&recovered<required){focused=true;pass--;progress('Ordinary native groups stalled; prioritising exact seats near the still-uncovered measured area.');continue;}
+   break;
+  }
  }
  let result=null;
  for(let i=models.length-1;i>=1;i--){
@@ -68,7 +76,7 @@ async function run(job,mesh,progress=()=>{}){
   result={schema,candidate,access,instructionEvidence:I.build(candidate,access,prep,mesh),parentSourceViews,groupSourceViews,wholeSourceClash:whole,targetComponent,summary:{...ids,starting:start.placements.length,ending:rows.length,target:report.target,targetRecovered:coverage,accepted:selected,source:exact.compare(start,c),gap:g,support,surfaces:whole.stats,chapterCount:access.report.chapters.length,placementHash:access.placementHash,...flags},...flags};break;
  }
  report.selected=result?.summary??null;
- if(!result)return withheld('No bounded source-only repair passed every target, retained geometry and conditional sequence gate.',report.diagnostics.concat([{terminal:{target:report.target,accepted:report.accepted.map(x=>({pass:x.pass,route:x.route,starting:x.starting,ending:x.ending,targetRecovered:x.targetRecovered,remaining:x.remaining})),accessTrials:report.accessTrials}}]));
+ if(!result)return withheld('No bounded source-only repair passed every target, retained geometry and conditional sequence gate.',report.diagnostics.concat([{terminal:{target:report.target,accepted:report.accepted.map(x=>({pass:x.pass,...(x.proposalMode?{proposalMode:x.proposalMode}:{}),route:x.route,starting:x.starting,ending:x.ending,targetRecovered:x.targetRecovered,remaining:x.remaining})),accessTrials:report.accessTrials}}]));
  result.report=report;return result;
 }
 return Object.freeze({schema,flags,ready,identity,canAttempt,gated,gain,run});
