@@ -1,7 +1,7 @@
-name: Original roadster native spacer and non-collinear thin bearing pair (research)
+name: Original roadster separate native backing-course seats (research)
 on:
   push:
-    branches: [research/roadster-braced-thin-native-bearing]
+    branches: [research/roadster-native-axial-backing-course]
 permissions:
   contents: read
   actions: read
@@ -38,10 +38,12 @@ jobs:
           node car-thin-native-bearing-coupon.test.cjs
           node --check car-braced-thin-native-bearing.js
           node car-braced-thin-native-bearing-coupon.test.cjs
+          node --check car-native-bearing-backing-course.js
+          node car-native-bearing-backing-course.test.cjs
           node scripts/roadster-braced-thin-native-bearing.cjs /tmp/roadster/full-auto /tmp/stock /tmp/relay /tmp/steering
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-roadster-braced-thin-native-bearing
+          name: original-roadster-native-backing-course
           path: /tmp/steering/
           if-no-files-found: warn
