@@ -1,0 +1,28 @@
+name: Audit exact archived native multi-axis frame outcomes (research)
+on:
+  push:
+    branches: [research/new-class-frame-repair-outcome-audit]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frozen-diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate both native repair outcome archives and report exact gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for name in notchback trailutility; do
+            if [ "$name" = notchback ]; then id=18260867866; digest=764c2118fbaa02ab79f768e76c0029e2dbc449e9db5eefd0a50f8a811eb5fcd8; else id=18261504446; digest=137fce8bebd9be68942d7b1a525791e42a9cb8b7f10b2ac65a0984ac63d18a38; fi
+            gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$id/zip" > "/tmp/$name.zip"
+            echo "$digest  /tmp/$name.zip" | sha256sum -c -
+            unzip -q "/tmp/$name.zip" -d "/tmp/$name"
+            report=$(find "/tmp/$name" -type f -name report.json)
+            echo "NATIVE_FRAME_ARCHIVE_GATE_COUNTS $(jq -c '{name,summary:(.summary|{nominal,disconnected,bridgeOptions,bridgeTests,bridgeRejected,bridgeValid,bridgeConnected,componentSizes,source,exterior,region,roles,preview,estimatedRoles,support,clash,access,residuals,rejected,failedSource:(.failedSource|if .==null then null else {exact,foreground,nominal,viewCounts,best:[.best[]|{loss,parts}]} end),fills,shellDiagnostic})}' "$report")"
+          done
