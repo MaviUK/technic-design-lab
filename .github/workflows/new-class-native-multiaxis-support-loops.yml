@@ -1,23 +1,14 @@
-name: Frozen original utility chassis-rooted two-hop route (research)
+name: Original utility repaired-body rear power route and operation instructions (research)
 on:
   push:
-    branches: [research/utility-chassis-rooted-two-hop]
+    branches: [research/utility-rear-power-route-instructions]
 permissions:
   contents: read
   actions: read
 jobs:
-  original-native-repair:
+  rear-route:
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - profile: trailutility
-            artifact: 18260203548
-            digest: b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f
-            diagnostic: 18261651226
-            diagnosticDigest: 6ede52bd0b04647ffe27aaaf402d1215e12f81ca1d93a99312bb8df9094681b1
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -25,37 +16,30 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Authenticate exact original photo upload plus native blocker diagnosis
+      - name: Authenticate original upload and exact source-selected repair
         env:
           GH_TOKEN: ${{ github.token }}
-          ARTIFACT: ${{ matrix.artifact }}
-          DIGEST: ${{ matrix.digest }}
-          DIAGNOSTIC: ${{ matrix.diagnostic }}
-          DIAGNOSTIC_DIGEST: ${{ matrix.diagnosticDigest }}
         run: |
           set -euo pipefail
-          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT/zip" > /tmp/frozen-class.zip
-          echo "$DIGEST  /tmp/frozen-class.zip" | sha256sum -c -
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18260203548/zip > /tmp/frozen-class.zip
+          echo "b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f  /tmp/frozen-class.zip" | sha256sum -c -
           unzip -q /tmp/frozen-class.zip -d /tmp/frozen-class
           p=$(find /tmp/frozen-class -type f -name frozen-job.json)
           test -f "$p"
           echo "FROZEN_CLASS_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
-          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$DIAGNOSTIC/zip" > /tmp/class-diagnostic.zip
-          echo "$DIAGNOSTIC_DIGEST  /tmp/class-diagnostic.zip" | sha256sum -c -
-          unzip -q /tmp/class-diagnostic.zip -d /tmp/class-diagnostic
-          prior=$(find /tmp/class-diagnostic -type f -name original-access.json)
-          test -f "$prior"
-          echo "CLASS_PRIOR=$prior" >> "$GITHUB_ENV"
-      - name: Reproduce local native chassis-rooted atlas and source-only selection, then independent evaluation
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18275757292/zip > /tmp/utility-repair.zip
+          echo "ac192d12f047968f4598441a1e20c73eddc5e6c5b3337e05b846479a6732440f  /tmp/utility-repair.zip" | sha256sum -c -
+          unzip -q /tmp/utility-repair.zip -d /tmp/utility-repair
+          q=$(find /tmp/utility-repair -type f -name candidate.json)
+          test -f "$q"
+          echo "REPAIR_DIR=$(dirname "$q")" >> "$GITHUB_ENV"
+      - name: Verify operation-level native interchange and guarded mechanical alternatives
         run: |
-          node --check scripts/utility-two-hop-root-atlas.cjs
-          node --check scripts/utility-two-hop-source-gates.cjs
-          node cad-research-two-hop-contact.test.cjs
-          node scripts/utility-two-hop-root-atlas.cjs "$FROZEN_CLASS_DIR" /tmp/utility-atlas
-          node scripts/utility-two-hop-source-gates.cjs "$FROZEN_CLASS_DIR" /tmp/utility-atlas /tmp/native-class-repair
+          node --check scripts/utility-rear-route-instructions.cjs
+          node scripts/utility-rear-route-instructions.cjs "$FROZEN_CLASS_DIR" "$REPAIR_DIR" /tmp/utility-rear-route
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-utility-chassis-rooted-two-hop-${{ matrix.profile }}
-          path: /tmp/native-class-repair/
+          name: original-utility-rear-route-instructions
+          path: /tmp/utility-rear-route/
           if-no-files-found: warn
