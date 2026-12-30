@@ -1,0 +1,56 @@
+name: Original actual source multi-view estimated window surface cues (research)
+on:
+  push:
+    branches: [research/original-cross-view-window-surface-cues]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-cue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: lowwedge
+            artifact: 18254385372
+            digest: b65e5f8436d93366539f181da13848f1a82e3dd35177c912d703fb0fa86d211e
+          - profile: notchback
+            artifact: 18259686215
+            digest: 75ff72da33d619c3902ae721fde9ee7cccbd6f2f6ec27276b78f6ff4bacbec8d
+          - profile: trailutility
+            artifact: 18260203548
+            digest: b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact source projection controls
+        run: |
+          node car-cross-view-window-surface-cues.test.cjs
+          node --check scripts/original-cross-view-window-surface-cues.cjs
+      - name: Authenticate archived actual browser source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          DIGEST: ${{ matrix.digest }}
+        run: |
+          set -euo pipefail
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT/zip" > /tmp/original.zip
+          echo "$DIGEST  /tmp/original.zip" | sha256sum -c -
+          unzip -q /tmp/original.zip -d /tmp/original
+          p=$(find /tmp/original -type f -name frozen-job.json)
+          test -f "$p"
+          echo "ORIGINAL_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
+      - name: Derive source-only cues and then evaluate original held-out cameras
+        run: node scripts/original-cross-view-window-surface-cues.cjs "${{ matrix.profile }}" "$ORIGINAL_DIR" /tmp/window-surface-cue
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-source-window-surface-cue-${{ matrix.profile }}
+          path: /tmp/window-surface-cue/
+          if-no-files-found: warn
