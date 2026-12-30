@@ -1,0 +1,10 @@
+'use strict';
+const A=require('node:assert/strict'),S=require('./cad-source-aware-rigid-order');
+const X=[1,0,0],NX=[-1,0,0],option=(direction,directionLabel,blockers=[])=>({direction,directionLabel,travelStuds:2,blockers:blockers.map(groupId=>({groupId}))}),groups=['a','b','c'].map(id=>({id,ids:[id]})),byGroup=new Map(groups.map(g=>[g.id,g.id])),paths=new Map(groups.map(g=>[g.id,[option(X,'+X'),option(NX,'-X')]])),graph={groups,byGroup,paths},assembly={singleDirections:()=>[X,NX]};
+const steps=groups.map((g,i)=>({number:i+1,placementIds:[g.id],insertionDirection:NX,travelStuds:2,physicalFitCertified:false})),baseline={operations:3,rows:steps.map((s,i)=>({key:String(i+1),added:1,prior:i,direction:NX,travelStuds:2,status:i===0?'no-prior-parts':i===2?'nonmating-boundaries-withheld':'nonmating-boundaries-separated'}))};
+const path={pair:(a,b)=>({status:a==='c'&&b==='b'?'withheld-boundary-interval':'separated-swept-part-bounds'})},r=S.optimise(steps,baseline,graph,assembly,path);
+A.deepEqual(r.schedule.map(s=>s.placementIds[0]),['a','c','b']);A.equal(r.moved,1);A.equal(r.withheld,0);A.equal(r.physicalFitCertified,false);A.equal(S.validate(r.schedule,steps,graph,assembly).count,3);
+const blocked={...graph,paths:new Map(paths)};blocked.paths.set('b',[option(X,'+X',['c']),option(NX,'-X',['c'])]);blocked.paths.set('a',[option(X,'+X',['c']),option(NX,'-X',['c'])]);const q=S.optimise(steps,baseline,blocked,assembly,path);A.deepEqual(q.schedule.map(s=>s.placementIds[0]),['a','b','c']);A.equal(q.withheld,1);A.equal(S.validate(q.schedule,steps,blocked,assembly).count,3);
+const limit=S.optimise(steps,baseline,graph,assembly,path,{maxTrials:0});A.equal(limit.moved,0);A.equal(limit.withheld,1);A.equal(limit.trials,0);
+const changed=r.schedule.map(x=>({...x}));changed[1].originalKey='2';A.throws(()=>S.validate(changed,steps,graph,assembly),/membership/);
+console.log('SOURCE_AWARE_FIXED_PARTITION_ORDER_COUPONS_OK');
