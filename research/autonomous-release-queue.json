@@ -20,7 +20,7 @@
     "branch": "release/v3.08-native-root-bridge-verified",
     "head": "68cf115159cc9cdfb9b67b570d7a43c6df207b5f",
     "tree": "e05378f5cfbeb4af9b4c18a04b825d915ad835a4",
-    "status": "14 exact changed paths match prepared transition after verified v3.07 production; exact PR base/head verified; release checks and preview pending. No merge until gates."
+    "status": "14 exact changed paths and verified production base. Latest 11/47 workflow successes, 7 in progress, 29 queued, zero failed. No merge before full gate and exact preview."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -3341,6 +3341,48 @@
                 "releaseEligible": false,
                 "independentCADAccepted": false
               },
+              "releaseEligible": false,
+              "physicalFitCertified": false
+            },
+            "shellReseat": {
+              "branch": {
+                "branch": "research/minivan-native-shell-reseating",
+                "head": "3ada3939ea9cda190ac99c49d20c17b54f5bc7c6",
+                "tree": "209a728721084c9388e20d2fa5bbf7fa80b93b64",
+                "paths": [
+                  {
+                    "path": "car-access-panel-relocation-both-shells.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "5e50c2cae44203cc04b51d8ffeb5d075fcdc01c9"
+                  },
+                  {
+                    "path": "car-original-shell-access-reseating.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "2ed2324438d7181538e7e3fd79de7eb2c410f2d7"
+                  },
+                  {
+                    "path": "car-source-role-visibility-sweep.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "36ec6ec5110720798bda1506db21c7216013c27c"
+                  },
+                  {
+                    "path": "scripts/minivan-original-shell-reseating.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "f263f20c268e46a65be1d7af4cf3ebbda60f5101"
+                  },
+                  {
+                    "path": ".github/workflows/minivan-native-shell-reseating.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "a993751ccd6baa8184b3bd854aeffdbeb62f69a8"
+                  }
+                ]
+              },
+              "status": "Generic exact blocked paired modules across shellBodywork and regionalBodywork, derive actual free round pin seats; preserve old nonremoved mates, original source and protected roles and complete access, only independent passing full original exterior may be final. Workflow pending registration.",
               "releaseEligible": false,
               "physicalFitCertified": false
             }
@@ -16047,14 +16089,210 @@
           ]
         },
         "run": 52771263540,
-        "status": "Native 3-part stock coupon passed: exact retained original studs and additional two seats cleared both nominal rotation flags. Actual pickup 15 mirrored groups generated, previous run stopped on original vs retained cue metadata identity; retry preserves exact distinct source cues and monotonic preview roles.",
+        "status": "Exact actual original 869-part pickup, source selected six 3024→3023 replacements in mirrored pairs; 9→3 possible idealised rotation targets, no new flagged target, all old mates and nine fixed source silhouettes identical, exact 39-chapter access, seven independent views unchanged relative retained including visible bed depth; research only.",
         "previous": {
           "run": 52769547658,
           "job": 163330512476,
           "reason": "Original cue identity assertion before source acceptance"
         },
         "releaseEligible": false,
-        "physicalFitCertified": false
+        "physicalFitCertified": false,
+        "job": 163336355351,
+        "artifact": 18250026899,
+        "digest": "sha256:1743d432dcf85078c13622b222b442a947d73da368244a7c11563990394965a5",
+        "report": {
+          "sourceAccepted": true,
+          "independentHoldoutAccepted": true,
+          "summary": {
+            "initialHash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+            "originalHash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+            "sourceHash": "9c313d0c69c2b1f61fef616901054419fdf23959d8097430d7c3acc639373205",
+            "roots": 143,
+            "initialFlags": [
+              "fascia-0-a-tile",
+              "fascia-0-b-tile",
+              "regional-shell-3-0",
+              "stepped-skin-732-0-2-riser-10-0",
+              "stepped-skin-732-0-5-riser-10-0",
+              "stepped-skin-738-1-123-riser-9-0",
+              "stepped-skin-738-1-207-riser-9-0",
+              "stepped-skin-742-2-105-riser-8-0",
+              "stepped-skin-742-2-172-riser-8-0"
+            ],
+            "stages": [
+              {
+                "pass": 0,
+                "affected": 9,
+                "plateAlternatives": 48,
+                "platePotential": 30,
+                "directPotential": 0,
+                "mirrored": 15,
+                "duplicates": 0,
+                "groups": 15,
+                "rejected": {
+                  "protected exterior/roles/regions": 1
+                },
+                "scored": 2,
+                "accepted": {
+                  "parts": 869,
+                  "cleared": [
+                    "stepped-skin-742-2-105-riser-8-0",
+                    "stepped-skin-742-2-172-riser-8-0"
+                  ],
+                  "hash": "b9ac81fa461f49f3dc24c43eb4971812b6e21168bf701a10f8afda061ef9034f",
+                  "chapters": 39,
+                  "actions": [
+                    {
+                      "kind": "replace",
+                      "id": "stepped-skin-742-2-105-riser-8-0",
+                      "part": "3023"
+                    },
+                    {
+                      "kind": "replace",
+                      "id": "stepped-skin-742-2-172-riser-8-0",
+                      "part": "3023"
+                    }
+                  ]
+                }
+              },
+              {
+                "pass": 1,
+                "affected": 7,
+                "plateAlternatives": 32,
+                "platePotential": 18,
+                "directPotential": 0,
+                "mirrored": 9,
+                "duplicates": 0,
+                "groups": 9,
+                "rejected": {
+                  "nine fixed source silhouettes changed": 1
+                },
+                "scored": 2,
+                "accepted": {
+                  "parts": 869,
+                  "cleared": [
+                    "stepped-skin-732-0-2-riser-10-0",
+                    "stepped-skin-732-0-5-riser-10-0"
+                  ],
+                  "hash": "b0c91ecc84250948065fe16b5f6bcd4f44097dcd5079d276d0b71c7f06a470eb",
+                  "chapters": 39,
+                  "actions": [
+                    {
+                      "kind": "replace",
+                      "id": "stepped-skin-732-0-2-riser-10-0",
+                      "part": "3023"
+                    },
+                    {
+                      "kind": "replace",
+                      "id": "stepped-skin-732-0-5-riser-10-0",
+                      "part": "3023"
+                    }
+                  ]
+                }
+              },
+              {
+                "pass": 2,
+                "affected": 5,
+                "plateAlternatives": 16,
+                "platePotential": 8,
+                "directPotential": 0,
+                "mirrored": 4,
+                "duplicates": 0,
+                "groups": 4,
+                "rejected": {},
+                "scored": 1,
+                "accepted": {
+                  "parts": 869,
+                  "cleared": [
+                    "stepped-skin-738-1-123-riser-9-0",
+                    "stepped-skin-738-1-207-riser-9-0"
+                  ],
+                  "hash": "8c6e0d4839cf2250fc19d848c39d55d174474ba60085b34680febb889e319d4f",
+                  "chapters": 39,
+                  "actions": [
+                    {
+                      "kind": "replace",
+                      "id": "stepped-skin-738-1-123-riser-9-0",
+                      "part": "3023"
+                    },
+                    {
+                      "kind": "replace",
+                      "id": "stepped-skin-738-1-207-riser-9-0",
+                      "part": "3023"
+                    }
+                  ]
+                }
+              }
+            ],
+            "physicalFitCertified": false,
+            "loadedMotionCertified": false,
+            "sourceContinuousMotionAccepted": false,
+            "actualUnrestrainedMotionInferred": false,
+            "independentCADAccepted": false,
+            "heldOutUsedForSelection": false,
+            "releaseEligible": false,
+            "ending": 869,
+            "hash": "8c6e0d4839cf2250fc19d848c39d55d174474ba60085b34680febb889e319d4f",
+            "chapters": 39,
+            "cleared": [
+              "stepped-skin-732-0-2-riser-10-0",
+              "stepped-skin-732-0-5-riser-10-0",
+              "stepped-skin-738-1-123-riser-9-0",
+              "stepped-skin-738-1-207-riser-9-0",
+              "stepped-skin-742-2-105-riser-8-0",
+              "stepped-skin-742-2-172-riser-8-0"
+            ],
+            "retained": [
+              "fascia-0-a-tile",
+              "fascia-0-b-tile",
+              "regional-shell-3-0"
+            ],
+            "newTargets": [],
+            "oldMatesRetained": true,
+            "nineExactSilhouettesUnchanged": true,
+            "allGates": true
+          },
+          "holdout": {
+            "original": {
+              "nonRegression": true,
+              "cockpitDepthNonRegression": true,
+              "gain": 11.52133278732442
+            },
+            "retained": {
+              "nonRegression": true,
+              "cockpitDepthNonRegression": true,
+              "gain": 0
+            }
+          },
+          "physicalFitCertified": false,
+          "releaseEligible": false,
+          "heldOutUsedForSelection": false
+        },
+        "combinedMechanics": {
+          "branch": {
+            "branch": "research/pickup-restrained-interior-combined",
+            "head": "4bc9c2977ce000d9e0f93ffcd431ff66a194dec1",
+            "tree": "7ddaeb6ac5f7ac6e3cdb5e45f6e976ecdaabebfe",
+            "paths": [
+              {
+                "path": "scripts/pickup-restrained-interior-combined.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "746784d1625057bb7efda47afd11ef27fcbfe479"
+              },
+              {
+                "path": ".github/workflows/pickup-restrained-interior-combined.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "4f9d9ba8ad0e2914d7bd1c7536bd69b6ac0f20b9"
+              }
+            ]
+          },
+          "run": 52772906696,
+          "status": "Rerun exact source front/rear mechanism selection on authenticated stronger neutral parent, require all six changed native placements and nine interior placements retained; original and retained holdouts after selection. Pending.",
+          "releaseEligible": false,
+          "physicalFitCertified": false
+        }
       }
     }
   },
