@@ -2142,7 +2142,7 @@
         ".github/workflows/runtime-cross-group-source-motion.yml"
       ],
       "previousHead": "04ed0829d8db3bb9a87bbbdae0c29f9511d03431",
-      "status": "Crossover prior branch passed; estate negative mirrored crank identity rejected by overly narrow positive-only guard; signed exact {-1,1} bound and unit corrected, remote/local full source rerun pending",
+      "status": "Corrected signed lever audit passes exact crossover and estate workflow.",
       "previousFailedHead": "c2753b5e11442e1d4e8ff092c2cc375f47ef9d19",
       "paths": [
         "car-cross-group-source-envelopes.js",
@@ -2150,7 +2150,25 @@
       ],
       "previousRun": 52721337683,
       "correctedUnitPassed": true,
-      "releaseEligible": false
+      "releaseEligible": false,
+      "correctedRemoteGate": {
+        "run": 52738374929,
+        "jobs": [
+          {
+            "profile": "crossover",
+            "conclusion": "success",
+            "parts": 1137
+          },
+          {
+            "profile": "estate",
+            "conclusion": "success",
+            "parts": 1056,
+            "pairs": 527,
+            "minimumLdu": 704.0695322690042
+          }
+        ],
+        "status": "both exact recorded source envelopes accepted; separate continuous/loaded/simultaneous motion remains uncertified"
+      }
     },
     "perspective": {
       "head": "274b9eb79d76c4a30c7eff5e44cf009471a3098f",
@@ -4803,6 +4821,121 @@
             "differentialMotionAccepted": false
           }
         }
+      },
+      "combined883": {
+        "local": {
+          "parts": 883,
+          "hash": "6ba2eb5b3269fa8957443f15bde8ba6b7758898cafc45309cbd267fa49fa5be3",
+          "chapters": 40,
+          "source": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.3868,
+              "after": 64.4661,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 66.9569,
+              "after": 67.044,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.3868,
+              "after": 64.4661,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 74.5426,
+              "after": 74.6385,
+              "nonRegression": true
+            }
+          ],
+          "prior": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 64.4154,
+              "after": 64.4661,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 67.044,
+              "after": 67.044,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 64.4154,
+              "after": 64.4661,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 74.6065,
+              "after": 74.6385,
+              "nonRegression": true
+            }
+          ],
+          "motion": [
+            -9.125,
+            9.125
+          ],
+          "boundary": {
+            "strict": 25034,
+            "exactPlane": 6,
+            "remaining": 0,
+            "conditionalFacePatches": 6,
+            "exactMates": 6
+          },
+          "cross": {
+            "strictAllCrossGroupPairs": true,
+            "minimumPairMarginLdu": 764.4184187780265,
+            "closestPair": [
+              "front-left-wheel-tyre",
+              "tyre-1--1"
+            ],
+            "checkedPairs": 551,
+            "unresolved": [],
+            "physicalFitCertified": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "sourceMatedContactMotionAccepted": false,
+            "runningDriveAccepted": false,
+            "differentialMotionAccepted": false,
+            "loadedMotionCertified": false,
+            "simultaneousMotionCertified": false,
+            "axialRetentionCertified": false,
+            "wholeMechanismAccepted": false,
+            "releaseEligible": false
+          },
+          "physicalFitCertified": false,
+          "releaseEligible": false
+        },
+        "status": "retained front and rear coupling local source and assembly pass; independent holdout in progress",
+        "sourceJob": "346aa3e4c61a713c18bb86a74098ca6fb7cdde15b64061cbcfd7eac906a8bae1",
+        "independentHoldoutAccepted": false,
+        "independentCADAccepted": false,
+        "releaseEligible": false,
+        "physicalFitCertified": false
       }
     },
     "combinedIntegration": {
@@ -5661,7 +5794,8 @@
         },
         "independentCADAccepted": false,
         "releaseEligible": false,
-        "physicalFitCertified": false
+        "physicalFitCertified": false,
+        "followup": "Second direct-seat search exhausted; no further supported stock groups passed nominal free seat criterion. Next route requires independent lower-floor relay."
       }
     }
   },
