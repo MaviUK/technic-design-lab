@@ -1,7 +1,7 @@
-name: Frozen original utility native source boundary-only contact proof (research)
+name: Frozen original utility retained fascia exact boundary-verified reroute (research)
 on:
   push:
-    branches: [research/utility-frame-boundary-proof]
+    branches: [research/utility-boundary-verified-reroute]
 permissions:
   contents: read
   actions: read
@@ -46,13 +46,17 @@ jobs:
           prior=$(find /tmp/class-diagnostic -type f -name original-access.json)
           test -f "$prior"
           echo "CLASS_PRIOR=$prior" >> "$GITHUB_ENV"
-      - name: Prove exact continuous source triangle coverage and disjoint cell interiors
+      - name: Exact native multi-axis connection atlas, retained source and independent synthetic holdout
         run: |
-          node --check scripts/utility-frame-boundary-proof.cjs
-          node scripts/utility-frame-boundary-proof.cjs "$FROZEN_CLASS_DIR" /tmp/native-class-repair
+          node --check cad-research-utility-boundary-clash.js
+          node cad-research-utility-boundary-clash.test.cjs
+          node --check car-utility-fascia-root-reroute.js
+          node car-utility-fascia-root-reroute.test.cjs
+          node --check scripts/utility-fascia-root-reroute.cjs
+          node scripts/utility-fascia-root-reroute.cjs "${{ matrix.profile }}" "$FROZEN_CLASS_DIR" "$CLASS_PRIOR" /tmp/native-class-repair
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-utility-frame-boundary-proof-${{ matrix.profile }}
+          name: original-utility-boundary-verified-reroute-${{ matrix.profile }}
           path: /tmp/native-class-repair/
           if-no-files-found: warn

@@ -1,0 +1,4 @@
+'use strict';const A=require('node:assert/strict'),P=require('./cad-research-utility-boundary-clash');
+const box=(x,y,z,X,Y,Z)=>({min:[x,y,z],max:[X,Y,Z]}),a=box(0,0,0,1,1,1),b=box(1,0,0,2,1,1),gap=box(2,0,0,3,1,1),row=([x,y,z])=>[[0,0,z],[x,0,z],[0,y,z]];
+for(const fn of [P.clipProof,P.subtractCoverage]){A(fn([row([2,1,.5])],[a,b]).complete);A(!fn([row([3,1,.5])],[a,gap]).complete);A(fn([row([1,1,1])],[a]).complete);A(!fn([row([1,1,1.1])],[a]).complete);A(fn([row([1,1,0])],[a]).complete);A(!fn([row([1.01,1,.5])],[a]).complete);}
+A.equal(P.positiveSharedBoxes([a],[b]),0);A.equal(P.positiveSharedBoxes([a],[a]),1);A.equal(P.positiveSharedBoxes([a],[box(.999,0,0,2,1,1)]),1);console.log('UTILITY_BOUNDARY_INDEPENDENT_SYNTHETIC_CONTROLS_PASS');
