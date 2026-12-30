@@ -29,7 +29,7 @@
     "head": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
     "tree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
     "base": "6b1382062a4ef40f487ac623db2e17e69df5d783",
-    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 23 passed, 29 pending; no merge until all strict release gates pass."
+    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 28 passed and 50 successful jobs individually checked, 24 pending; exact Netlify preview passed; no merge until all strict release gates pass."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -26860,6 +26860,52 @@
               "description": "Reserve source-guided accessible feature groups directly from immutable mounted seed, optionally with supported end beams, ensure complete nominal access of reserved modules then regenerate bonnet/flanks and detailed fascia around them. Strict original source, cue, support, regions, exact clash, static arch, complete instructions, independent holdout all required; no fit claim.",
               "releaseEligible": false,
               "physicalFitCertified": false
+            },
+            "sourceChromaSkinDemand": {
+              "branch": "research/source-chroma-skin-demand",
+              "head": "740597ba42c76071cd588b3d85a440108e6b2ae2",
+              "tree": "eca11dc29af898d0461a1d656c9feef14f9a3f21",
+              "paths": [
+                {
+                  "path": "car-source-chroma-skin-demand.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "3d669171b8137ce53c88df5fec27a3243e7a4a29"
+                },
+                {
+                  "path": "scripts/research-source-chroma-skin-demand.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "eaef783e30f8c44fe118c88ae233f03dd5eb3ebe"
+                },
+                {
+                  "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "7016807712ef8c9b5209d01ec01ee11d2394779f"
+                }
+              ],
+              "run": 52865484423,
+              "status": "queued",
+              "profiles": [
+                "trailutility",
+                "lowwedge"
+              ],
+              "comparisonParts": [
+                [
+                  455,
+                  659
+                ],
+                [
+                  500,
+                  972
+                ]
+              ],
+              "pureChromaControlChecks": 5,
+              "description": "Actual four original input-pixel colour similarity masks; immutable foreground registration and identity; conservative abstention on low-chroma/uncertain evidence. Exact visible native owner classes distinguish body skin from frame, missing and wrong role. Independent synthetic role-map precision diagnostic on input rasters only; no holdout selection. Controls detect recolour-only loss despite identical silhouette and modified registered mask.",
+              "physicalFitCertified": false,
+              "releaseEligible": false,
+              "semanticRecognitionCertified": false
             }
           },
           "lowwedgeWindow": {
@@ -55196,9 +55242,26 @@
     },
     "pr": 322,
     "workflows": 52,
-    "passedAtObservation": 23,
-    "queuedOrRunning": 29,
+    "passedAtObservation": 28,
+    "queuedOrRunning": 24,
     "productionStatus": "Fresh independent gates running; no failure observed",
-    "previewPassed": false
+    "previewPassed": true,
+    "verifiedWorkflows": 28,
+    "verifiedJobs": 50,
+    "previewContext": [
+      {
+        "context": "netlify/papaya-otter-4fdc06/deploy-preview",
+        "state": "success",
+        "target_url": "https://deploy-preview-322--papaya-otter-4fdc06.netlify.app"
+      }
+    ],
+    "exactPR": {
+      "number": 322,
+      "head": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
+      "base": "6b1382062a4ef40f487ac623db2e17e69df5d783",
+      "mergeable": true,
+      "state": "open",
+      "files": 35
+    }
   }
 }
