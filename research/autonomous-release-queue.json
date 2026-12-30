@@ -18,10 +18,17 @@
     "version": "3.10",
     "pr": 319,
     "branch": "release/v3.10-post-deck-broad-shell-verified",
-    "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
-    "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
+    "head": "2cda2001e4221244b01dc925d81b097fc68ab7df",
+    "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
     "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "47 exact pull-request workflows discovered; latest 17 passed, 8 running, 22 queued (no failures). Full fresh gates still required before merging."
+    "status": "Corrected exact nine-path release delta verified; new 47 workflows discovered, 45 queued and 2 pending. Full new job and exact Netlify preview gates required.",
+    "previousFailed": {
+      "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
+      "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
+      "run": 52805810118,
+      "job": 163454616937,
+      "reason": "Frozen historic actual roadster dispatch asserted exhaustion before the newly available deck stage; exact artifacts verified but stale policy expectation failed."
+    }
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -82,7 +89,7 @@
     },
     {
       "version": "3.10",
-      "correctedTree": "b963707597eb38ded1fd491eb381cd43a1681775",
+      "correctedTree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
       "originalPreparedHead": "ca65b7ecceed84982f7b6bdcda5018b4c05a4117",
       "originalPreparedTree": "8d3b3229889c373840ae456cfd3c316d26d83d16",
       "verifiedFiles": 1036,
@@ -91,8 +98,28 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "frozenRouteCorrection": {
+        "head": "2cda2001e4221244b01dc925d81b097fc68ab7df",
+        "blobs": [
+          {
+            "path": "scripts/photo-finish-policy-original.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+          },
+          {
+            "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "f86a6884d7828a36857f0e89ef3b360d27844a90"
+          }
+        ],
+        "reason": "Historical frozen fixture scopes available routes; actual authenticated deck fixture verifies continuation and exhaustion. Carry these exact test fixes into future prepared trees, preserving intentional later modifications after review."
+      }
     },
     {
       "version": "3.11",
@@ -12875,9 +12902,186 @@
                 }
               ],
               "run": 52808634484,
-              "status": "Ten appearance rule controls passed with local shim. Queued exact existing native owner pixel/estimated-depth two-source agreement without distinct cabin classification; no geometry changes, strict no spill and no ambiguous owners including independent owner tie rerasterization; seven synthetic held-out views after selection.",
+              "status": "Completed exact source owner research, 121 visible owners overlap observed window-colour masks, 89 native exterior parts; zero agree in at least two source views without spill or orientation/depth failure. No appearance change and zero independent glass match. Withheld.",
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "job": 163464339238,
+              "result": {
+                "counts": {
+                  "observedOwners": 121,
+                  "nativeSurface": 89,
+                  "unlabelledNative": 89,
+                  "selected": 0,
+                  "sourceViews": [
+                    {
+                      "id": "left",
+                      "pixels": 572
+                    },
+                    {
+                      "id": "front",
+                      "pixels": 2700
+                    },
+                    {
+                      "id": "rear",
+                      "pixels": 839
+                    },
+                    {
+                      "id": "overhead",
+                      "pixels": 1924
+                    }
+                  ]
+                },
+                "gateCounts": {
+                  "spill": 82,
+                  "orientation": 74,
+                  "twoViews": 89,
+                  "depth": 15
+                },
+                "reason": "No whole mapped native part agreed in two uploaded views without any visible or uncertain spill.",
+                "selected": [],
+                "glassGain": 0,
+                "accepted": false,
+                "roles": [
+                  {
+                    "view": "left",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "right",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "top",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  }
+                ],
+                "physicalFitCertified": false,
+                "independentCADAccepted": false,
+                "heldOutUsedForSelection": false,
+                "releaseEligible": false,
+                "geometryUnchanged": true
+              }
             }
           },
           "photoIntakeGroundShadow": {
@@ -28291,6 +28495,47 @@
           },
           "status": "209/334 original withheld operations have all nonmating prefix boundaries separated up to last 0.01 stud; 65 up to last 1 stud, 2 up to last 0.25 stud, 58 still unresolved earlier. Terminal, mating and solid containment remain uncertified; none promoted.",
           "releaseEligible": false
+        },
+        "nativeTopologyScreen": {
+          "branch": "research/native-source-topology-containment-screen",
+          "head": "c9c14b7d1288e88620f7f54337a3781d0b9e4e67",
+          "tree": "837f8b34715c3bde4e712306e0180efa65fdd085",
+          "paths": [
+            {
+              "path": "cad-native-source-topology.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "46037bd5fbd482bb693defb5613af8fcdd181782"
+            },
+            {
+              "path": "cad-native-source-topology.test.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "a472bcd71087244efac7efeac3bda7315bcb995b"
+            },
+            {
+              "path": "cad-nonmating-insertion-path.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "d93f5d37daa1e914ece33631cfc6571fa4fe7487"
+            },
+            {
+              "path": "scripts/lowwedge-continuous-insertion-audit.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "8a669c317147a9c5ca50a8b0bc173b21fdb32744"
+            },
+            {
+              "path": ".github/workflows/source-continuous-insertion-boundaries.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "763477c54f864049e23961ca6a8862156fea3207"
+            }
+          ],
+          "run": 52810344997,
+          "status": "12 local exact combinatorial topology controls passed; full pinned 972-operation repeat queued, immutable original pair counts and close-pair initial-separation diagnostics required. No solid containment or physical-fit certificate.",
+          "releaseEligible": false,
+          "physicalFitCertified": false
         }
       }
     },
@@ -28897,5 +29142,27 @@
     "exactCandidateHead": "68cf115159cc9cdfb9b67b570d7a43c6df207b5f",
     "exactPostMergeFileDiff": 0,
     "publishedAt": "2026-12-30T16:12:12.214Z"
-  }
+  },
+  "carryForwardReleaseCorrections": [
+    {
+      "introduced": "3.10",
+      "paths": [
+        {
+          "path": "scripts/photo-finish-policy-original.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "118ab364c5cc81a9931f482d37a93e094954ea63"
+        },
+        {
+          "path": "scripts/post-deck-broad-shell-browser-preflight.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f86a6884d7828a36857f0e89ef3b360d27844a90"
+        }
+      ],
+      "sourceHead": "2cda2001e4221244b01dc925d81b097fc68ab7df",
+      "scope": "Review and carry across future prepared versions; do not revert later intentional changes.",
+      "fullFreshGatesRequired": true
+    }
+  ]
 }
