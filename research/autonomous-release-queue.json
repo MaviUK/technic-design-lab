@@ -21,7 +21,7 @@
     "head": "6d6f98b41d409ce73d0e01deeb127ddf75c48ab4",
     "tree": "6c34584fa9ddf01816f12ef5e388f78dad118286",
     "base": "650f538a1d67e0f229a89fa3af8f6b7f76fae57d",
-    "status": "Fresh exact v3.11 PR workflows: 7 of 48 successful, 7 running, 34 queued; no failures observed. Netlify preview must also be exact and ready."
+    "status": "8 of 48 exact v3.11 workflows completed successfully; nine running, 31 queued; no failures reported. Exact Netlify preview and all gates required."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -24346,6 +24346,53 @@
                 "run": 52830811005,
                 "status": "Exact remaining blocked group, pose, directional dependency and search-limit diagnosis for six source-eligible routes queued.",
                 "releaseEligible": false
+              },
+              "exhaustiveSmallCore": {
+                "branch": "research/utility-exhaustive-small-core",
+                "head": "a461d15bc84b48d7df6f284ecb402d3488a5ede7",
+                "tree": "2f28b209ba9c346889d4a18a679026fff250c51f",
+                "paths": [
+                  {
+                    "path": "cad-small-core-exhaustive.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "1e99e4b5bfc8347029ea9494c3036469acae6a74"
+                  },
+                  {
+                    "path": "cad-small-core-exhaustive.test.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "de38f8b9c727040fcd96934ca22c84440c5fa531"
+                  },
+                  {
+                    "path": "cad-rigid-access-small-exact-research.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "023a641e35ece76e41c7b9b0c4a4eb040df11e78"
+                  },
+                  {
+                    "path": "car-candidate-access.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "c6574ea790f8981538ff9faee1d0a4e3c09c7f67"
+                  },
+                  {
+                    "path": "scripts/utility-fascia-root-reroute.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "bca7a873c02346d5c1929895187706264d8ed5c4"
+                  },
+                  {
+                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "13d9f49d4907cdddb412aa77abc91fcc540309b0"
+                  }
+                ],
+                "run": 52831878345,
+                "status": "Exhaustive subset search of up to 10 residual or rewound groups using unchanged cardinal path, connected cluster, exact mate, partial pin and replay rules. Five local synthetic control assertions passed including connected superset and negative cycles; original model and candidate workflow queued.",
+                "releaseEligible": false,
+                "physicalFitCertified": false
               }
             }
           },
