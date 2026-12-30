@@ -1,7 +1,7 @@
-name: Original notchback independent grille roots (research)
+name: Original notchback backside independent grille roots (research)
 on:
   push:
-    branches: [research/notchback-independent-grille-roots]
+    branches: [research/notchback-backside-independent-roots]
 permissions:
   contents: read
   actions: read
@@ -56,7 +56,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-notchback-independent-grille-roots-${{ matrix.profile }}
+          name: original-notchback-backside-independent-grille-roots-${{ matrix.profile }}
           path: |
             /tmp/notchback-atlas/
             /tmp/native-class-repair/
