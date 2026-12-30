@@ -14,6 +14,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   exact:
     runs-on: ubuntu-latest
@@ -34,10 +35,11 @@ jobs:
           persist-credentials: false
       - name: Reproduce exact source observations
         env:
+          GH_TOKEN: ${{ github.token }}
           WHEEL: ${{ matrix.wheel }}
           TRACK: ${{ matrix.track }}
         run: |
-          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
+          bash "$GITHUB_WORKSPACE/scripts/acquire-pinned-ldraw.sh" "$GITHUB_WORKSPACE/scripts/ldraw-rear-joint-source.json" "$RUNNER_TEMP/complete.zip" artifact-first
           printf '%s  %s\n' "$(jq -r .archive_sha256 scripts/ldraw-rear-joint-source.json)" "$RUNNER_TEMP/complete.zip" | sha256sum -c -
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest scripts/ldraw-rear-joint-source.json --output "$RUNNER_TEMP/source"
           node scripts/cad-direct-axle-extra-source.cjs "$RUNNER_TEMP/source" "$RUNNER_TEMP/extra-source.json" --verify
