@@ -1,7 +1,7 @@
-name: Original lowwedge exact source-selected connected window carriers (research)
+name: Original lowwedge source-selected window carrier owner blocker diagnosis (research)
 on:
   push:
-    branches: [research/lowwedge-exact-source-selected-window-carriers]
+    branches: [research/lowwedge-native-window-local-owner-blockers]
 permissions:
   contents: read
   actions: read
@@ -41,6 +41,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-lowwedge-source-selected-window-carriers
+          name: original-lowwedge-window-carrier-owner-blockers
           path: /tmp/late-window/
           if-no-files-found: warn

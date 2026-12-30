@@ -29,7 +29,7 @@ function skinPackages(probes){
  if(pairs.length>1)packages.push(pairs.flat());
  return packages;
 }
-function designChoices(parent,old,skins,stats){
+function designChoices(parent,old,skins,stats,baseIds=new Set()){
  const inventory=rootInventory(parent,old),sockets=skins.map(p=>{const q=C.place(p);if(q.sockets.length!==1||q.studs.length)throw Error('Expected single-socket native surface');return q.sockets[0];}),skinCells=skins.map(C.place).flatMap(p=>p.cells),choices=[],seen=new Set(),rootKeys=new Set(),newKey=p=>key([p.part,p.position,p.axis,p.along]);let serial=0;
  const oldStudRoots=(s,id)=>{const rows=[],a=inventory.studs.get(pointKey(s.center,s.normal));if(a)rows.push({parts:[],mates:[mStud(a.owner,id,a.id,s.id)],host:a.owner,key:a.id});
    const p=studPinFor(s,'window-support-stud-pin-'+serial++),q=C.place(p),t=inventory.ports.get(boreKey(p.position,p.axis));if(t&&q.studs.length===1&&same(pointKey(q.studs[0].center,q.studs[0].normal),pointKey(s.center,s.normal)))rows.push({parts:[p],mates:[mPin(p.id,t.owner,t.index,'stud-pin-joint'),mStud(p.id,id,q.studs[0].id,s.id)],host:t.owner,key:t.id});return rows;};
@@ -44,8 +44,19 @@ function designChoices(parent,old,skins,stats){
    for(const port of t.q.ports.filter(x=>x.type==='round'&&x.depth===1&&same(abs(x.axis),abs(pin.axis)))){const pos=add(pin.position,port.center,-1),k=key([t.part,pos,t.axis,t.along]);if(!poses.has(k))poses.set(k,raw('window-carrier-'+serial++,t.part,pos,t.axis,t.along));}
  }
  stats.carrierPoses=poses.size;
+ const near=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i])),roles={...parent.upperBodywork?.appearance,...parent.endBodywork?.appearance,...parent.exteriorSkin?.appearance,...parent.featureBodywork?.appearance,...parent.fascia?.appearance,...parent.cabinGlazing?.appearance,...parent.endGlazing?.appearance},rawMap=new Map(parent.placements.map(p=>[p.id,p])),blocked=new Map();
+ stats.carrierRejections={placement:0,emptyCells:0,skinOverlap:0,motionReserve:0,retainedOverlap:0,retainedOverlapWithReserve:0};
+ stats.nearestRetainedFreeSeats=sockets.map((s,i)=>{const t=studPinFor(s,'target-near'),closest=(a,p)=>a.map(x=>({id:x.id,host:x.owner,center:x.center,distance:qround(near(p,x.center))})).sort((a,b)=>a.distance-b.distance||a.id.localeCompare(b.id)).slice(0,4);return {socket:s.center,skin:skins[i].id,studs:closest([...inventory.studs.values()].filter(x=>same(x.normal,s.normal)),s.center),bores:closest([...inventory.ports.values()].filter(x=>same(abs(x.axis),abs(t.axis))),t.position)};});
  for(const carrier of poses.values()){
-   let x;try{x=C.place(carrier);}catch(error){continue;}if(!x.cells.length||overlap(x.cells,inventory.cells)||overlap(x.cells,skinCells)||!x.cells.every(c=>Body.reserveFits(parent,c.box)))continue;stats.nominalFreeCarriers++;
+   let x;try{x=C.place(carrier);}catch(error){stats.carrierRejections.placement++;continue;}
+   if(!x.cells.length){stats.carrierRejections.emptyCells++;continue;}
+   const skin=overlap(x.cells,skinCells),reserve=x.cells.every(c=>Body.reserveFits(parent,c.box));
+   if(skin)stats.carrierRejections.skinOverlap++;
+   if(!reserve)stats.carrierRejections.motionReserve++;
+   const ids=inventory.placed.filter(p=>!p.rod&&overlap(x.cells,p.cells)).map(p=>p.id).sort();
+   if(ids.length){stats.carrierRejections.retainedOverlap++;if(!reserve)stats.carrierRejections.retainedOverlapWithReserve++;}
+   if(!skin&&reserve&&ids.length){const k=key(ids),r=blocked.get(k)??{ids,count:0,example:carrier};r.count++;if(x.cells.length<C.place(r.example).cells.length)r.example=carrier;blocked.set(k,r);}
+   if(skin||!reserve||ids.length)continue;stats.nominalFreeCarriers++;
    const attachments=[];
    for(const [i,s] of sockets.entries()){
      const options=[];
@@ -67,7 +78,7 @@ function designChoices(parent,old,skins,stats){
      }
    }
  }
- stats.choices=choices.length;return choices;
+ stats.choices=choices.length;stats.blockerSets=[...blocked.values()].sort((a,b)=>a.ids.length-b.ids.length||b.count-a.count||key(a.ids).localeCompare(key(b.ids))).slice(0,8).map(r=>({count:r.count,carrier:{part:r.example.part,position:r.example.position,axis:r.example.axis,along:r.example.along},blockers:r.ids.map(id=>({id,part:rawMap.get(id)?.part,base:baseIds.has(id),role:roles[id]??null,position:rawMap.get(id)?.position,mates:old.mates.filter(m=>m.host===id||m.shaft===id).map(m=>({host:m.host,shaft:m.shaft,type:m.type}))}))}));return choices;
 }
 function combine(choices,n,limit=450){
  const by=Array.from({length:n},(_,i)=>choices.filter(q=>q.cover.includes(i)).sort((a,b)=>b.cover.length-a.cover.length||a.parts.length-b.parts.length||key(a.parts).localeCompare(key(b.parts))));const results=[],seen=new Set();let nodes=0,limited=false;
@@ -82,7 +93,7 @@ async function run(job,atlas,mesh,log=()=>{}){
  for(const skins of skinPackages(atlas.diagnosticSurfaces)){
    const ids=skins.map(p=>p.id),bare=rank({added:skins,skins:ids,primary:'front'}),primary=G.choosePrimary(bare.rows),stats={skins:skins.map(p=>({part:p.part,position:p.position,axis:p.axis,along:p.along})),symmetricSourceEligible:!!primary,direct:0,carrierPoses:0,nominalFreeCarriers:0,targetCarrierPoses:0,dualRootCarriers:0,choices:0,combined:0,nominal:0,sourceRanked:0,exact:0};summary.stats.push(stats);
    if(!primary){no('mirroredSurfaceSource');continue;}
-   const cs=designChoices(parent,old,skins,stats),plans=combine(cs,skins.length);stats.combinationNodes=plans.nodes;stats.combinationLimited=plans.limited;stats.perTarget=plans.perTarget;stats.combined=plans.results.length;
+   const cs=designChoices(parent,old,skins,stats,new Set(job.base?.placements?.map(p=>p.id)??[])),plans=combine(cs,skins.length);stats.combinationNodes=plans.nodes;stats.combinationLimited=plans.limited;stats.perTarget=plans.perTarget;stats.combined=plans.results.length;
    for(const p of plans.results){const added=[...p.parts,...skins],o={added,skins:ids,roots:p.mates,primary};if(parent.placements.length+added.length>C.LEGACY_GENERATION_MAX){no('capacity');continue;}const n=I.merge(parent,o);if(!n){no('nominalOrExactMates');continue;}
      const validation=C.validateAssembly(n.placements);if(validation.mates.length!==old.mates.length+p.mates.length||!p.mates.every(m=>validation.mates.some(q=>match(m,q)))||!B.audit(n.placements).complete||!B.verifyRoundTrip(n.placements).unchanged){no('additionalOrMissingMates');continue;}stats.nominal++;
      const colour=rank(o),actualPrimary=G.choosePrimary(colour.rows);if(!actualPrimary){no('supportedColourDepth');continue;}stats.sourceRanked++;
