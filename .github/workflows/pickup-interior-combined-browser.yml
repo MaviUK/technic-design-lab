@@ -1,0 +1,40 @@
+name: Actual original 869-part interior and combined mechanical browser gate (research)
+on:
+  push:
+    branches: [research/pickup-interior-combined-browser]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-pickup-interior-mechanics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate original source and selected neutral body
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/retained-stopped-pickup-860-fixture.cjs /tmp/pickup-exact
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18242870496/zip > /tmp/pickup-interior.zip
+          echo '51a25f9e323e4e565f5076d7608dee04a3f305bc3567130e2672733adef2e0b8  /tmp/pickup-interior.zip' | sha256sum -c -
+          unzip -q /tmp/pickup-interior.zip -d /tmp/neutral
+          node scripts/pickup-interior-mechanics-browser-proof.cjs prepare /tmp/pickup-exact /tmp/neutral /tmp/pickup-input
+      - name: Fresh real Chromium steering from original source only
+        run: CHROME_BIN="$(command -v google-chrome)" node scripts/pickup-interior-front-browser.cjs /tmp/pickup-input/job.json /tmp/pickup-input/parent.json /tmp/pickup-browser/front
+      - name: Fresh real Chromium combined mechanics using independently verified front
+        run: CHROME_BIN="$(command -v google-chrome)" node scripts/pickup-interior-combined-browser.cjs /tmp/pickup-input/job.json /tmp/pickup-input/parent.json /tmp/pickup-browser/front/result.json /tmp/pickup-browser/combined
+      - name: Exact replay, provisional chapters, interior and cross-group assertions
+        run: node scripts/pickup-interior-mechanics-browser-proof.cjs verify /tmp/pickup-input /tmp/neutral /tmp/pickup-browser
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-pickup-interior-combined-browser-evidence
+          path: /tmp/pickup-browser/
+          if-no-files-found: warn
