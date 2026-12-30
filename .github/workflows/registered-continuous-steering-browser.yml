@@ -1,0 +1,34 @@
+name: Registered continuous front steering exact source worker and evidence
+on:
+  push:
+    branches: [release/v3.07-registered-continuous-steering]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  registered-continuous-worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [pinned-a, estate-a]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Continuous plane, BVH, exact shared boundaries, result identity and stale UI
+        run: |
+          node scripts/continuous-source-steering-planes.test.cjs
+          node scripts/continuous-source-steering-bvh.test.cjs
+          node scripts/invariant-steering-boundary.test.cjs
+          node car-registered-continuous-steering-ui.test.cjs
+          node car-registered-rear-local-ui.test.cjs
+          node scripts/check-package-lock.cjs
+          node scripts/build.cjs
+      - name: Actual isolated browser worker with exact source archive and retained identity
+        run: node scripts/registered-continuous-steering-browser-preflight.cjs "${{ matrix.fixture }}"
