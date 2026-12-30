@@ -7,10 +7,12 @@
  if(local)module.exports=api;else root.TechnicCadRigidAccess=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(C,B,Assembly){
  'use strict';
- function create(hash){
+ function create(hash,searchProfile='standard'){
  if(typeof hash!=='function')throw Error('A bound SHA-256 fingerprint provider is required.');
  const A=Assembly.create(hash);
-const schema='technic-cad-rigid-sequence-v1',policy=Object.freeze({maxClusterParts:24,maxClusterGroups:24,maxDepth:3,maxStates:24,maxInnerStates:8,maxClosuresPerState:36,maxChildren:6,maxEvaluatedClusters:180,chapterMaxParts:24});
+const schema='technic-cad-rigid-sequence-v1',standard={maxClusterParts:24,maxClusterGroups:24,maxDepth:3,maxStates:24,maxInnerStates:8,maxClosuresPerState:36,maxChildren:6,maxEvaluatedClusters:180,chapterMaxParts:24};
+if(!['standard','extended'].includes(searchProfile))throw Error('Unknown bounded rigid search profile.');
+const policy=Object.freeze(searchProfile==='standard'?standard:{...standard,maxStates:96,maxInnerStates:24,maxClosuresPerState:96,maxChildren:12,maxEvaluatedClusters:1440});
 const scope='Bounded hierarchical construction using the v1.30 nominal paired blocker model. Connected rigid groups may translate together in cardinal directions only; each must have a separately replayable internal assembly sequence and documented exposed seats. Preassembled rim/tyre fit and pin release remain conditional. No flexible motion, rotation, actual rigidity, hand/tool access, clutch, strength or physical buildability verified.';
 const directions=['+X','-X','+Y','-Y','+Z','-Z'],key=ids=>[...ids].sort().join('\0'),flip=a=>a.map(v=>-v||0),label=a=>(a.find(v=>v)>0?'+':'-')+'XYZ'[a.findIndex(v=>v)],same=(a,b)=>String(a)===String(b);
 function setup(raw){

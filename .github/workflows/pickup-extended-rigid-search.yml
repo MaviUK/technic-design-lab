@@ -1,0 +1,50 @@
+name: Extended bounded exact rigid search on frozen original pickup
+on:
+  push:
+    branches: [research/pickup-extended-rigid-search]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extended-rigid-search:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate frozen pickup and exact standard access report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get(){
+            local id="$1" name="$2" digest="$3" run="$4" head="$5" dest="$6" pattern="$7"
+            local api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+            mkdir "$dest"
+            curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$dest/meta.json"
+            jq -e --arg id "$id" --arg n "$name" --arg d "sha256:$digest" --arg r "$run" --arg h "$head" '.id == ($id|tonumber) and .name == $n and .digest == $d and .expired == false and .workflow_run.id == ($r|tonumber) and .workflow_run.head_sha == $h' "$dest/meta.json"
+            curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$dest/original.zip"
+            printf '%s  %s\n' "$digest" "$dest/original.zip" | sha256sum -c -
+            mkdir "$dest/data"
+            unzip -q "$dest/original.zip" -d "$dest/data"
+            mapfile -t entries < <(find "$dest/data" -type f -name "$pattern")
+            test "${#entries[@]}" -eq 1
+            dirname "${entries[0]}" > "$dest/path"
+          }
+          get 18223314560 original-depth-portfolio-pickup 2305f12bf5b58bc5c82b6c3b934a2c8951c2b75037d6131e44ae29ae952d1e7b 52710546054 a3bcb135d36c6c4460c03f12e870da5003837a54 "$RUNNER_TEMP/frozen" frozen-job.json
+          get 18224363568 original-pickup-source-diagnosis 881fd356a17dd03cfda9dd49a2411b1726d358d6e15b2f5476e78b8ef1aa9793 52712623017 bf2d4b5b210e8fa2d8dbfd569e4bdbb5b2846d11 "$RUNNER_TEMP/diagnostic" original-access.json
+      - name: Extended search and exact independent replay if complete
+        run: |
+          node --check cad-rigid-access.js
+          node --check scripts/frozen-pickup-extended-rigid-search.cjs
+          node scripts/frozen-pickup-extended-rigid-search.cjs "$(cat "$RUNNER_TEMP/frozen/path")" "$(cat "$RUNNER_TEMP/diagnostic/path")" "$RUNNER_TEMP/extended"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: extended-original-pickup-rigid-search
+          path: ${{ runner.temp }}/extended
+          if-no-files-found: warn
