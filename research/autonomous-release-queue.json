@@ -21,13 +21,18 @@
     "head": "2cda2001e4221244b01dc925d81b097fc68ab7df",
     "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
     "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "Corrected exact nine-path release delta verified; new 47 workflows discovered, 45 queued and 2 pending. Full new job and exact Netlify preview gates required.",
+    "status": "Corrected exact head preview ready (matching commit); fresh 47 exact workflows: 9 passed, 2 running, 35 queued, 1 pending, no failures. Full gates still required.",
     "previousFailed": {
       "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
       "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
       "run": 52805810118,
       "job": 163454616937,
       "reason": "Frozen historic actual roadster dispatch asserted exhaustion before the newly available deck stage; exact artifacts verified but stale policy expectation failed."
+    },
+    "preview": {
+      "id": "6b354a6f03a87771db5d811b",
+      "commit": "2cda2001e4221244b01dc925d81b097fc68ab7df",
+      "state": "ready"
     }
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
@@ -123,7 +128,7 @@
     },
     {
       "version": "3.11",
-      "correctedTree": "0b11679b9d4f0eedb39d0ad5e611dcd88b67c390",
+      "correctedTree": "6c34584fa9ddf01816f12ef5e388f78dad118286",
       "originalPreparedHead": "f32cf06bea600f1da5a95c526f573ee354997957",
       "originalPreparedTree": "c329fddab6b0d8ccb71b6c582f20d42e7f879214",
       "verifiedFiles": 1044,
@@ -132,8 +137,75 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "scripts/photo-finish-policy-original.cjs",
+        "scripts/post-deck-broad-shell-browser-preflight.cjs"
+      ],
+      "priorCorrectedTree": "0b11679b9d4f0eedb39d0ad5e611dcd88b67c390",
+      "frozenRouteCorrectionPreflight": {
+        "head": "11bdd3c4d34f6b5b334554d211d8bd28d1fc98ce",
+        "parent": "2cda2001e4221244b01dc925d81b097fc68ab7df",
+        "exactExpectedReleaseDelta": true,
+        "paths": [
+          [
+            ".github/workflows/stepped-seat-skin-browser.yml",
+            "added"
+          ],
+          [
+            "car-photo-finish-auto-ui.test.cjs",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "car-selected-stepped-seat-skin.js",
+            "added"
+          ],
+          [
+            "car-stepped-seat-skin-evidence.js",
+            "added"
+          ],
+          [
+            "car-stepped-seat-skin-worker.js",
+            "added"
+          ],
+          [
+            "car-stepped-seat-skin.js",
+            "added"
+          ],
+          [
+            "index.html",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "RELEASE_NOTES/v3.11.md",
+            "added"
+          ],
+          [
+            "scripts/build.cjs",
+            "modified"
+          ],
+          [
+            "scripts/stepped-seat-skin-browser-preflight.cjs",
+            "added"
+          ],
+          [
+            "scripts/stepped-seat-skin.test.cjs",
+            "added"
+          ]
+        ],
+        "fullFreshGatesRequired": true
+      }
     },
     {
       "version": "3.12",
@@ -12492,9 +12564,602 @@
                 }
               ],
               "run": 52806807138,
-              "status": "Queued; source-only frame-free longitudinal bonnet module reconstruction with retained exact support targets and independent holdouts after selection. Not a release.",
+              "status": "Completed. Frame-free and recessed-end controls each reached zero nominal residual parts but lost original source, feature or protected region geometry; all withheld. No physical fit.",
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "notchback": {
+                "name": "notchback",
+                "sourceHash": "0bef4af8fd48825dd9e4e636eca6395bb9c54c47319943a2cfaf91c1998533f8",
+                "originalHash": "3c7964f0af05e46ff1c4398b6cdc81d31abc5a876d6fcb3376402cf42d370ca6",
+                "originalParts": 477,
+                "sourceComplete": false,
+                "selectedParts": null,
+                "route": null,
+                "independentAccepted": false,
+                "independentReport": null,
+                "rows": [
+                  {
+                    "route": "frame-free-bonnet-six-courses",
+                    "parts": 486,
+                    "commonPrefix": 160,
+                    "reason": "At least one exact source, cue, clash, or previously protected nominal region gate regressed.",
+                    "bonnetFrames": [],
+                    "source": {
+                      "eligible": false,
+                      "views": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 71.128,
+                          "after": 65.7783,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 51.672,
+                          "after": 53.4702,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 71.128,
+                          "after": 65.7783,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 67.7242,
+                          "after": 64.3682,
+                          "nonRegression": false
+                        }
+                      ],
+                      "foreground": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 71.128,
+                          "after": 65.7783,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 51.672,
+                          "after": 53.4702,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 71.128,
+                          "after": 65.7783,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 67.7242,
+                          "after": 64.3682,
+                          "nonRegression": false
+                        }
+                      ]
+                    },
+                    "features": false,
+                    "clash": {
+                      "eligible": true,
+                      "intersections": 0
+                    },
+                    "regions": false,
+                    "exterior": false,
+                    "initialAccess": {
+                      "status": "conditional-nominal-rigid-sequence-found",
+                      "residual": 0,
+                      "chapters": 21
+                    }
+                  },
+                  {
+                    "route": "frame-free-inboard-bonnet-eight-courses",
+                    "parts": 486,
+                    "commonPrefix": 160,
+                    "reason": "At least one exact source, cue, clash, or previously protected nominal region gate regressed.",
+                    "bonnetFrames": [],
+                    "source": {
+                      "eligible": false,
+                      "views": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 71.128,
+                          "after": 65.7783,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 51.672,
+                          "after": 53.4702,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 71.128,
+                          "after": 65.7783,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 67.7242,
+                          "after": 64.3682,
+                          "nonRegression": false
+                        }
+                      ],
+                      "foreground": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 71.128,
+                          "after": 65.7783,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 51.672,
+                          "after": 53.4702,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 71.128,
+                          "after": 65.7783,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 67.7242,
+                          "after": 64.3682,
+                          "nonRegression": false
+                        }
+                      ]
+                    },
+                    "features": false,
+                    "clash": {
+                      "eligible": true,
+                      "intersections": 0
+                    },
+                    "regions": false,
+                    "exterior": false,
+                    "initialAccess": {
+                      "status": "conditional-nominal-rigid-sequence-found",
+                      "residual": 0,
+                      "chapters": 21
+                    }
+                  },
+                  {
+                    "route": "recessed-end-frame-three-stud-control",
+                    "parts": 479,
+                    "commonPrefix": 469,
+                    "reason": "At least one exact source, cue, clash, or previously protected nominal region gate regressed.",
+                    "bonnetFrames": [
+                      [
+                        "upper-bonnet-support-0--1",
+                        "64179",
+                        [
+                          8,
+                          8,
+                          -6
+                        ]
+                      ],
+                      [
+                        "upper-bonnet-support-0-1",
+                        "64179",
+                        [
+                          8,
+                          8,
+                          6
+                        ]
+                      ]
+                    ],
+                    "source": {
+                      "eligible": false,
+                      "views": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 71.128,
+                          "after": 71.2319,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 51.672,
+                          "after": 51.5764,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 71.128,
+                          "after": 71.2319,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 67.7242,
+                          "after": 67.7425,
+                          "nonRegression": true
+                        }
+                      ],
+                      "foreground": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 71.128,
+                          "after": 71.2319,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 51.672,
+                          "after": 51.5764,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 71.128,
+                          "after": 71.2319,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 67.7242,
+                          "after": 67.7425,
+                          "nonRegression": true
+                        }
+                      ]
+                    },
+                    "features": false,
+                    "clash": {
+                      "eligible": true,
+                      "intersections": 0
+                    },
+                    "regions": false,
+                    "exterior": false,
+                    "initialAccess": {
+                      "status": "conditional-nominal-rigid-sequence-found",
+                      "residual": 0,
+                      "chapters": 21
+                    }
+                  }
+                ],
+                "reason": "No alternative passed every source, feature and complete nominal access gate; original retained.",
+                "physicalFitCertified": false,
+                "releaseEligible": false,
+                "heldOutUsedForSelection": false
+              },
+              "trailutility": {
+                "name": "trailutility",
+                "sourceHash": "38f9c65ee6deca4c688a5b46e73689cbbe8755ef7aafdaec9d23cfe9a82daf39",
+                "originalHash": "de9c0ad4388a335e2cf50493ad2c5c53409debe152d50fb9bed42f0e233af146",
+                "originalParts": 455,
+                "sourceComplete": false,
+                "selectedParts": null,
+                "route": null,
+                "independentAccepted": false,
+                "independentReport": null,
+                "rows": [
+                  {
+                    "route": "frame-free-bonnet-six-courses",
+                    "parts": 394,
+                    "commonPrefix": 143,
+                    "reason": "At least one exact source, cue, clash, or previously protected nominal region gate regressed.",
+                    "bonnetFrames": [],
+                    "source": {
+                      "eligible": false,
+                      "views": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.3648,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.1971,
+                          "after": 50.9735,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.3648,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 69.1749,
+                          "after": 60.0355,
+                          "nonRegression": false
+                        }
+                      ],
+                      "foreground": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.3648,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.1878,
+                          "after": 50.9782,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.3648,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 69.1749,
+                          "after": 60.0355,
+                          "nonRegression": false
+                        }
+                      ]
+                    },
+                    "features": false,
+                    "clash": {
+                      "eligible": true,
+                      "intersections": 0
+                    },
+                    "regions": false,
+                    "exterior": false,
+                    "initialAccess": {
+                      "status": "conditional-nominal-rigid-sequence-found",
+                      "residual": 0,
+                      "chapters": 18
+                    }
+                  },
+                  {
+                    "route": "frame-free-inboard-bonnet-eight-courses",
+                    "parts": 394,
+                    "commonPrefix": 143,
+                    "reason": "At least one exact source, cue, clash, or previously protected nominal region gate regressed.",
+                    "bonnetFrames": [],
+                    "source": {
+                      "eligible": false,
+                      "views": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.3648,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.1971,
+                          "after": 50.9735,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.3648,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 69.1749,
+                          "after": 60.0355,
+                          "nonRegression": false
+                        }
+                      ],
+                      "foreground": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.3648,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.1878,
+                          "after": 50.9782,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.3648,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 69.1749,
+                          "after": 60.0355,
+                          "nonRegression": false
+                        }
+                      ]
+                    },
+                    "features": false,
+                    "clash": {
+                      "eligible": true,
+                      "intersections": 0
+                    },
+                    "regions": false,
+                    "exterior": false,
+                    "initialAccess": {
+                      "status": "conditional-nominal-rigid-sequence-found",
+                      "residual": 0,
+                      "chapters": 18
+                    }
+                  },
+                  {
+                    "route": "recessed-end-frame-three-stud-control",
+                    "parts": 440,
+                    "commonPrefix": 160,
+                    "reason": "At least one exact source, cue, clash, or previously protected nominal region gate regressed.",
+                    "bonnetFrames": [],
+                    "source": {
+                      "eligible": false,
+                      "views": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 48.0661,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.1971,
+                          "after": 55.7555,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 48.0661,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 69.1749,
+                          "after": 68.974,
+                          "nonRegression": false
+                        }
+                      ],
+                      "foreground": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 48.0661,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.1878,
+                          "after": 55.7608,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 48.0661,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 69.1749,
+                          "after": 68.974,
+                          "nonRegression": false
+                        }
+                      ]
+                    },
+                    "features": false,
+                    "clash": {
+                      "eligible": true,
+                      "intersections": 0
+                    },
+                    "regions": false,
+                    "exterior": false,
+                    "initialAccess": {
+                      "status": "conditional-nominal-rigid-sequence-found",
+                      "residual": 0,
+                      "chapters": 21
+                    }
+                  }
+                ],
+                "reason": "No alternative passed every source, feature and complete nominal access gate; original retained.",
+                "physicalFitCertified": false,
+                "releaseEligible": false,
+                "heldOutUsedForSelection": false
+              }
             },
             "criticalPlateSupport": {
               "branch": "research/utility-native-critical-plate-support",
@@ -12528,6 +13193,41 @@
               ],
               "run": 52809324493,
               "status": "Five targeted-cut control assertions passed with a local dependency shim. Queued full exact native utility atlas: additional two-dimensional plates and pin-stud seats, original exact support and all source gates retained.",
+              "releaseEligible": false,
+              "physicalFitCertified": false
+            },
+            "retainedCrossbeam": {
+              "branch": "research/utility-retained-frame-native-crossbeam",
+              "head": "472d0dd0808cffb9599d433baaaf40ee7083d506",
+              "tree": "867763461f4f8a630886edf1787658f43cb2709c",
+              "paths": [
+                {
+                  "path": "car-retained-frame-crossbeam.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "703ad8ad39073b6e58ede1e368c895a172ebeec8"
+                },
+                {
+                  "path": "scripts/utility-retained-frame-crossbeam.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "6caf7de1181ebf299c8c8ee782eaa29d2ed9f384"
+                },
+                {
+                  "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "d7208918dafcc14ba52ec5cd8a9ca99ef7d6bda2"
+                },
+                {
+                  "path": "car-retained-frame-crossbeam.test.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "07be4a66317f96fafe85395778824f24bb3d0fc2"
+                }
+              ],
+              "run": 52813191438,
+              "status": "Five local exact port controls passed; queued alternate utility support-carrier segmentation retaining both exact bonnet frames, original shaft centers and all other mates, same original source/role/support/clash/access gates.",
               "releaseEligible": false,
               "physicalFitCertified": false
             }
@@ -12867,9 +13567,301 @@
                 }
               ],
               "run": 52807636020,
-              "status": "Queued: distinguish definitively occluded new skins from ambiguous/tied visible owners while maintaining primary depth, visible colour spill, prior role loss, and exact geometry gates. Same frozen 972-part parent and four source profiles; independent truth evaluated only afterward.",
+              "status": "Completed same exact 273 proposals; no occluded or ambiguous pixels, no legacy/corrected candidate, 263 visible-spill and 145 primary depth failures. Withheld.",
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "job": 163460952972,
+              "result": {
+                "starting": 972,
+                "ending": 972,
+                "sourceAccepted": false,
+                "independentAccepted": false,
+                "glassGain": 0,
+                "accepted": false,
+                "earlier": {
+                  "stats": {
+                    "freePorts": 1375,
+                    "freeStuds": 820,
+                    "seats": 1687,
+                    "uniqueFootprints": 30206,
+                    "mappedMultiRoot": 2695,
+                    "maskAligned": 632,
+                    "mirrored": 301
+                  },
+                  "ranked": 0,
+                  "reject": {
+                    "native observed colour / estimated depth": 301
+                  },
+                  "reason": "No supported non-regressing window surface with a complete provisional sequence.",
+                  "sourceViews": [
+                    {
+                      "id": "left",
+                      "count": 572,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    },
+                    {
+                      "id": "front",
+                      "count": 2700,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    },
+                    {
+                      "id": "rear",
+                      "count": 839,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    },
+                    {
+                      "id": "overhead",
+                      "count": 1924,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    }
+                  ]
+                },
+                "observations": [
+                  {
+                    "view": "side",
+                    "accepted": true,
+                    "count": 3454,
+                    "reason": null
+                  },
+                  {
+                    "view": "front",
+                    "accepted": true,
+                    "count": 10230,
+                    "reason": null
+                  },
+                  {
+                    "view": "rear",
+                    "accepted": true,
+                    "count": 3306,
+                    "reason": null
+                  },
+                  {
+                    "view": "top",
+                    "accepted": true,
+                    "count": 12253,
+                    "reason": null
+                  }
+                ],
+                "current": {
+                  "stats": {
+                    "freePorts": 1385,
+                    "freeStuds": 1092,
+                    "seats": 1851,
+                    "uniqueFootprints": 32902,
+                    "mappedMultiRoot": 2654,
+                    "maskAligned": 579,
+                    "mirrored": 273
+                  },
+                  "ranked": 0,
+                  "reject": {
+                    "native observed colour / estimated depth": 273
+                  },
+                  "visibilityAudit": {
+                    "proposals": 273,
+                    "legacyEligible": 0,
+                    "correctedEligible": 0,
+                    "confidentlyOccluded": 0,
+                    "actualUncertainty": 0,
+                    "gateFailures": {
+                      "primaryColour": 47,
+                      "visibleSpill": 263,
+                      "primaryDepth": 145
+                    },
+                    "primaryViews": {
+                      "left": {
+                        "count": 148,
+                        "topMatch": 56,
+                        "topNear": 50,
+                        "minimumSpillFraction": 0
+                      },
+                      "rear": {
+                        "count": 20,
+                        "topMatch": 352,
+                        "topNear": 132,
+                        "minimumSpillFraction": 0
+                      },
+                      "front": {
+                        "count": 105,
+                        "topMatch": 544,
+                        "topNear": 356,
+                        "minimumSpillFraction": 0
+                      }
+                    }
+                  },
+                  "reason": "No supported non-regressing window surface with a complete provisional sequence.",
+                  "sourceViews": [
+                    {
+                      "id": "left",
+                      "count": 572,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    },
+                    {
+                      "id": "front",
+                      "count": 2700,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    },
+                    {
+                      "id": "rear",
+                      "count": 839,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    },
+                    {
+                      "id": "overhead",
+                      "count": 1924,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    }
+                  ]
+                },
+                "roles": [
+                  {
+                    "view": "left",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "right",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "top",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  }
+                ],
+                "supportNonRegression": true,
+                "chapters": null,
+                "physicalFitCertified": false,
+                "independentCADAccepted": false,
+                "heldOutUsedForSelection": false,
+                "releaseEligible": false
+              }
             },
             "nativeAppearance": {
               "branch": "research/lowwedge-native-visible-window-appearance",
@@ -13082,6 +14074,41 @@
                 "releaseEligible": false,
                 "geometryUnchanged": true
               }
+            },
+            "slopedNative": {
+              "branch": "research/lowwedge-native-sloped-glazing",
+              "head": "be20905d898d571bea81f2713805a371d0eaf53e",
+              "tree": "1d8c4804d9fe6ca7c372330d33a7dcbf61870de6",
+              "paths": [
+                {
+                  "path": "car-native-sloped-window-research.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "7ecebf35ae8b428173db5d3ef2ad7b35b13e3205"
+                },
+                {
+                  "path": "car-native-sloped-window-research.test.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "34554378bd2ea2f8c79ef1d151396b025f4347d7"
+                },
+                {
+                  "path": "scripts/lowwedge-native-sloped-window.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "89a504e269eace30bd270a0592e3fb97ac7684d8"
+                },
+                {
+                  "path": ".github/workflows/lowwedge-late-window-insert.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "0b0e37d7574a37726142d11a526cd27d7a485c27"
+                }
+              ],
+              "run": 52811777969,
+              "status": "Seven local primary view guard controls passed. Queued genuine stock slope, mixed seat, and compact curved native proposal portfolios on unchanged 972-part lowwedge. Strict source-only visible role/depth, native geometry, support, provisional access, then independent seven-view role checks.",
+              "releaseEligible": false,
+              "physicalFitCertified": false
             }
           },
           "photoIntakeGroundShadow": {
@@ -28533,9 +29560,543 @@
             }
           ],
           "run": 52810344997,
-          "status": "12 local exact combinatorial topology controls passed; full pinned 972-operation repeat queued, immutable original pair counts and close-pair initial-separation diagnostics required. No solid containment or physical-fit certificate.",
+          "status": "Completed exact replay, original pair counts unchanged. None of 45 distinct decoded native models passed closed oriented manifold diagnostic (43 open boundary, 44 winding conflict, 43 bad vertex link); all 343 close separated pairs withheld for solid containment. No physical certificate.",
           "releaseEligible": false,
-          "physicalFitCertified": false
+          "physicalFitCertified": false,
+          "job": 163470187874,
+          "report": {
+            "topology": {
+              "models": 45,
+              "closedOriented": 0,
+              "modelsDetail": {
+                "2445": {
+                  "closedOrientedManifold": false,
+                  "triangles": 2236,
+                  "boundaryEdges": 736,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 564,
+                  "badVertexLinks": 736,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 36
+                },
+                "2459": {
+                  "closedOrientedManifold": false,
+                  "triangles": 1642,
+                  "boundaryEdges": 236,
+                  "nonManifoldEdges": 2,
+                  "windingConflicts": 366,
+                  "badVertexLinks": 223,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 3
+                },
+                "2780": {
+                  "closedOrientedManifold": false,
+                  "triangles": 1504,
+                  "boundaryEdges": 1528,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 168,
+                  "badVertexLinks": 1284,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 150
+                },
+                "2997": {
+                  "closedOrientedManifold": false,
+                  "triangles": 5760,
+                  "boundaryEdges": 3024,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 0,
+                  "badVertexLinks": 2880,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 72
+                },
+                "3020": {
+                  "closedOrientedManifold": false,
+                  "triangles": 700,
+                  "boundaryEdges": 224,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 180,
+                  "badVertexLinks": 224,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 12
+                },
+                "3021": {
+                  "closedOrientedManifold": false,
+                  "triangles": 508,
+                  "boundaryEdges": 160,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 132,
+                  "badVertexLinks": 160,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 9
+                },
+                "3024": {
+                  "closedOrientedManifold": false,
+                  "triangles": 76,
+                  "boundaryEdges": 16,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 22,
+                  "badVertexLinks": 16,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 2
+                },
+                "3031": {
+                  "closedOrientedManifold": false,
+                  "triangles": 1660,
+                  "boundaryEdges": 544,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 404,
+                  "badVertexLinks": 544,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 26
+                },
+                "3032": {
+                  "closedOrientedManifold": false,
+                  "triangles": 2620,
+                  "boundaryEdges": 864,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 628,
+                  "badVertexLinks": 864,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 40
+                },
+                "3034": {
+                  "closedOrientedManifold": false,
+                  "triangles": 1468,
+                  "boundaryEdges": 480,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 372,
+                  "badVertexLinks": 480,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 24
+                },
+                "3035": {
+                  "closedOrientedManifold": false,
+                  "triangles": 3580,
+                  "boundaryEdges": 1184,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 852,
+                  "badVertexLinks": 1184,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 54
+                },
+                "3037": {
+                  "closedOrientedManifold": false,
+                  "triangles": 792,
+                  "boundaryEdges": 196,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 184,
+                  "badVertexLinks": 184,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 8
+                },
+                "3039": {
+                  "closedOrientedManifold": false,
+                  "triangles": 352,
+                  "boundaryEdges": 38,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 100,
+                  "badVertexLinks": 38,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 3
+                },
+                "3298": {
+                  "closedOrientedManifold": false,
+                  "triangles": 512,
+                  "boundaryEdges": 96,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 108,
+                  "badVertexLinks": 96,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 5
+                },
+                "3666": {
+                  "closedOrientedManifold": false,
+                  "triangles": 556,
+                  "boundaryEdges": 176,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 102,
+                  "badVertexLinks": 176,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 12
+                },
+                "3713": {
+                  "closedOrientedManifold": false,
+                  "triangles": 488,
+                  "boundaryEdges": 200,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 36,
+                  "badVertexLinks": 190,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 14
+                },
+                "3832": {
+                  "closedOrientedManifold": false,
+                  "triangles": 1852,
+                  "boundaryEdges": 608,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 468,
+                  "badVertexLinks": 608,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 30
+                },
+                "4274": {
+                  "closedOrientedManifold": false,
+                  "triangles": 520,
+                  "boundaryEdges": 276,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 68,
+                  "badVertexLinks": 256,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 19
+                },
+                "4282": {
+                  "closedOrientedManifold": false,
+                  "triangles": 3004,
+                  "boundaryEdges": 992,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 756,
+                  "badVertexLinks": 992,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 48
+                },
+                "4477": {
+                  "closedOrientedManifold": false,
+                  "triangles": 940,
+                  "boundaryEdges": 304,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 164,
+                  "badVertexLinks": 304,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 20
+                },
+                "11212": {
+                  "closedOrientedManifold": false,
+                  "triangles": 844,
+                  "boundaryEdges": 272,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 212,
+                  "badVertexLinks": 272,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 14
+                },
+                "11477": {
+                  "closedOrientedManifold": false,
+                  "triangles": 152,
+                  "boundaryEdges": 16,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 43,
+                  "badVertexLinks": 16,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 2
+                },
+                "11954": {
+                  "closedOrientedManifold": false,
+                  "triangles": 6224,
+                  "boundaryEdges": 2164,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 1751,
+                  "badVertexLinks": 1893,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 156
+                },
+                "15458": {
+                  "closedOrientedManifold": false,
+                  "triangles": 6324,
+                  "boundaryEdges": 2220,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 1413,
+                  "badVertexLinks": 1932,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 180
+                },
+                "24119": {
+                  "closedOrientedManifold": false,
+                  "triangles": 3124,
+                  "boundaryEdges": 914,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 650,
+                  "badVertexLinks": 797,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 82
+                },
+                "32000": {
+                  "closedOrientedManifold": false,
+                  "triangles": 660,
+                  "boundaryEdges": 144,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 196,
+                  "badVertexLinks": 128,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 7
+                },
+                "32278": {
+                  "closedOrientedManifold": false,
+                  "triangles": 6364,
+                  "boundaryEdges": 2916,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 2224,
+                  "badVertexLinks": 2636,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 225
+                },
+                "32316": {
+                  "closedOrientedManifold": false,
+                  "triangles": 2004,
+                  "boundaryEdges": 836,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 692,
+                  "badVertexLinks": 756,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 65
+                },
+                "32523": {
+                  "closedOrientedManifold": false,
+                  "triangles": 1132,
+                  "boundaryEdges": 420,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 372,
+                  "badVertexLinks": 380,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 33
+                },
+                "32524": {
+                  "closedOrientedManifold": false,
+                  "triangles": 2876,
+                  "boundaryEdges": 1252,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 988,
+                  "badVertexLinks": 1132,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 97
+                },
+                "32525": {
+                  "closedOrientedManifold": false,
+                  "triangles": 4620,
+                  "boundaryEdges": 2084,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 1588,
+                  "badVertexLinks": 1884,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 161
+                },
+                "39794": {
+                  "closedOrientedManifold": false,
+                  "triangles": 12672,
+                  "boundaryEdges": 3440,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 3928,
+                  "badVertexLinks": 3016,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 217
+                },
+                "40490": {
+                  "closedOrientedManifold": false,
+                  "triangles": 3748,
+                  "boundaryEdges": 1668,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 1324,
+                  "badVertexLinks": 1508,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 129
+                },
+                "41239": {
+                  "closedOrientedManifold": false,
+                  "triangles": 5492,
+                  "boundaryEdges": 2500,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 1888,
+                  "badVertexLinks": 2260,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 193
+                },
+                "43857": {
+                  "closedOrientedManifold": false,
+                  "triangles": 696,
+                  "boundaryEdges": 212,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 232,
+                  "badVertexLinks": 192,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 17
+                },
+                "44772": {
+                  "closedOrientedManifold": false,
+                  "triangles": 5502,
+                  "boundaryEdges": 2020,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 628,
+                  "badVertexLinks": 1960,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 90
+                },
+                "50450": {
+                  "closedOrientedManifold": false,
+                  "triangles": 176,
+                  "boundaryEdges": 0,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 12,
+                  "badVertexLinks": 0,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 1
+                },
+                "50451": {
+                  "closedOrientedManifold": false,
+                  "triangles": 176,
+                  "boundaryEdges": 0,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 12,
+                  "badVertexLinks": 0,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 1
+                },
+                "61070": {
+                  "closedOrientedManifold": false,
+                  "triangles": 1332,
+                  "boundaryEdges": 486,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 404,
+                  "badVertexLinks": 436,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 41
+                },
+                "61071": {
+                  "closedOrientedManifold": false,
+                  "triangles": 1332,
+                  "boundaryEdges": 486,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 404,
+                  "badVertexLinks": 436,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 41
+                },
+                "64179": {
+                  "closedOrientedManifold": false,
+                  "triangles": 7728,
+                  "boundaryEdges": 2536,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 2092,
+                  "badVertexLinks": 2084,
+                  "duplicate": 8,
+                  "degenerate": 0,
+                  "components": 222
+                },
+                "64782": {
+                  "closedOrientedManifold": false,
+                  "triangles": 7344,
+                  "boundaryEdges": 2688,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 1842,
+                  "badVertexLinks": 2344,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 216
+                },
+                "71709": {
+                  "closedOrientedManifold": false,
+                  "triangles": 4308,
+                  "boundaryEdges": 1292,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 1006,
+                  "badVertexLinks": 1116,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 108
+                },
+                "32123a": {
+                  "closedOrientedManifold": false,
+                  "triangles": 480,
+                  "boundaryEdges": 68,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 20,
+                  "badVertexLinks": 64,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 1
+                },
+                "3023b": {
+                  "closedOrientedManifold": false,
+                  "triangles": 172,
+                  "boundaryEdges": 48,
+                  "nonManifoldEdges": 0,
+                  "windingConflicts": 38,
+                  "badVertexLinks": 48,
+                  "duplicate": 0,
+                  "degenerate": 0,
+                  "components": 4
+                }
+              },
+              "closePairScreen": {
+                "withheld-source-topology": 343
+              }
+            },
+            "placementHash": "eb52ebc1e1f2b342bbcc0133dd7d4b2a2391a3945ebc1f9eb18243365f2d2c93",
+            "parts": 972,
+            "chapters": 41,
+            "operations": 972,
+            "rigidGroupOperations": 4,
+            "statuses": {
+              "no-prior-parts": 5,
+              "no-nonmating-pairs": 5,
+              "nonmating-boundaries-separated": 628,
+              "nonmating-boundaries-withheld": 334
+            },
+            "pairs": {
+              "intentional-mating-pair-not-certified": 1350,
+              "separated-swept-part-bounds": 469584,
+              "withheld-boundary-interval": 625,
+              "separated-swept-source-triangles": 343
+            },
+            "trianglesChecked": 18434,
+            "closePartPairsTested": 968,
+            "sourceGeometryUnchanged": true,
+            "exactOriginalProvisionalReplay": true,
+            "scope": "Conservative continuous separating-axis interval and swept source-triangle bounding-box proof for non-mating boundaries along the exact replayed nominal straight insertion. Ambiguous/contact and budget-limited pairs are withheld, not asserted colliding.",
+            "physicalFitCertified": false,
+            "sourceContinuousMotionAccepted": false,
+            "matingSurfaceClearanceCertified": false,
+            "solidContainmentCertified": false,
+            "releaseEligible": false
+          }
         }
       }
     },
