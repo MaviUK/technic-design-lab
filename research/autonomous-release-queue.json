@@ -1483,6 +1483,99 @@
           "passed": 32,
           "failed": []
         }
+      },
+      "retainedStoppedRuntime": {
+        "branch": {
+          "branch": "research/retained-stopped-runtime",
+          "head": "fce57f1e3e6c6f30a7040ab10117c6b490092345",
+          "tree": "9cdf68fca57f3445114f79303d3dacf1178eff59",
+          "base": "304c2c09aa4baaaa93836a3e5d6b54469c670a9b",
+          "paths": [
+            "car-selected-finished-front-steering.js",
+            "car-finished-front-steering-evidence.js",
+            "car-finished-front-steering-worker.js",
+            "car-photo-ui.js",
+            "scripts/retained-stopped-browser.cjs",
+            "scripts/retained-stopped-geometry.test.cjs",
+            "scripts/retained-stopped-original-fixture.cjs",
+            ".github/workflows/retained-stopped-runtime.yml",
+            "research/fixtures/retained-stopped-original-van/chunk-00",
+            "research/fixtures/retained-stopped-original-van/chunk-01",
+            "research/fixtures/retained-stopped-original-van/chunk-02",
+            "research/fixtures/retained-stopped-original-van/chunk-03",
+            "research/fixtures/retained-stopped-original-van/chunk-04",
+            "research/fixtures/retained-stopped-original-van/chunk-05",
+            "research/fixtures/retained-stopped-original-van/chunk-06",
+            "research/fixtures/retained-stopped-original-van/chunk-07",
+            "research/fixtures/retained-stopped-original-van/chunk-08",
+            "research/fixtures/retained-stopped-original-van/chunk-09",
+            "research/fixtures/retained-stopped-original-van/chunk-10",
+            "research/fixtures/retained-stopped-original-van/chunk-11",
+            "research/fixtures/retained-stopped-original-van/chunk-12",
+            "research/fixtures/retained-stopped-original-van/chunk-13",
+            "research/fixtures/retained-stopped-original-van/chunk-14",
+            "research/fixtures/retained-stopped-original-van/chunk-15",
+            "research/fixtures/retained-stopped-original-van/chunk-16",
+            "research/fixtures/retained-stopped-original-van/chunk-17",
+            "research/fixtures/retained-stopped-original-van/chunk-18",
+            "research/fixtures/retained-stopped-original-van/chunk-19",
+            "research/fixtures/retained-stopped-geometry.json.gz"
+          ],
+          "fixtureHash": "493ad508deaa43c56c70b3875533d6bfc3db35c99f41a74355a0fb18d75187cb"
+        },
+        "proofFile": "research/evidence/van-retained-stopped-runtime.json",
+        "parts": 1070,
+        "hash": "228d4ac7ad24b441555e9b1132ad179ffe08b2b913aa8487b259bd6c02e47918",
+        "motion": [
+          -10,
+          10
+        ],
+        "chapters": 47,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 70.8257,
+            "after": 71.5075,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 70.7969,
+            "after": 70.8672,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 70.8257,
+            "after": 71.5075,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 77.4339,
+            "after": 77.8984,
+            "nonRegression": true
+          }
+        ],
+        "sourceRecordsMatchIndependentPrototype": true,
+        "mainThreadVerified": true,
+        "freshPinnedSourceReplay": true,
+        "rejectedSourceReplayForgeries": 4,
+        "rejectedGeometryForgeries": 7,
+        "photoUIUnitPassed": true,
+        "actualChromiumPending": true,
+        "localChromiumMissingBinary": true,
+        "physicalFitCertified": false,
+        "releaseEligible": false
       }
     },
     "crossGroup": {
@@ -1562,9 +1655,9 @@
       "status": "await four-photo open cockpit depth and CAD benchmark"
     },
     "pickup": {
-      "localLastVerifiedCheckpointParts": 751,
+      "localLastVerifiedCheckpointParts": 759,
       "chapters": 32,
-      "status": "732-part checkpoint passed all seven independent geometry and role checks; local source and assembly refinement continued to 751, independent checkpoint holdout pending.",
+      "status": "755-part checkpoint passed all seven independent original/prior geometry and role checks; local exact source and provisional assembly refinement continues to 759, independent comparison pending.",
       "recoveredSeed": {
         "file": "research/fixtures/pickup-recovered-seed.json",
         "parts": 481,
@@ -2143,6 +2236,121 @@
             "advisory": false,
             "before": 54.8561,
             "after": 71.7435,
+            "nonRegression": true
+          }
+        ],
+        "checks": {
+          "source": true,
+          "roles": true,
+          "preview": true,
+          "estimated": true,
+          "exterior": true,
+          "regions": true,
+          "support": true,
+          "clash": true
+        },
+        "independentHoldoutAccepted": false,
+        "independentCADAccepted": false,
+        "releaseEligible": false
+      },
+      "refinement755": {
+        "file": "research/fixtures/pickup-role-safe-checkpoint-755.json",
+        "parts": 755,
+        "hash": "225f500ed5de57c8e14fd268f5324d8ca041dcc963d865122687321fd3ab22ba",
+        "chapters": 32,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 61.0537,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.437,
+            "after": 63.3725,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 61.0537,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 54.8561,
+            "after": 71.9813,
+            "nonRegression": true
+          }
+        ],
+        "checks": {
+          "source": true,
+          "roles": true,
+          "preview": true,
+          "estimated": true,
+          "exterior": true,
+          "regions": true,
+          "support": true,
+          "clash": true
+        },
+        "independentHoldoutAccepted": true,
+        "independentCADAccepted": false,
+        "releaseEligible": false,
+        "holdout": {
+          "originalGain": 9.157986026367885,
+          "priorGain": 8.934034020024464,
+          "allSevenViewsGeometryAndRoles": true,
+          "file": "research/evidence/pickup-755-holdout.json",
+          "heldOutUsedForSelection": false
+        }
+      },
+      "refinement759": {
+        "file": "research/fixtures/pickup-role-safe-checkpoint-759.json",
+        "parts": 759,
+        "hash": "51a216db28e19a8b5796b6ac66051a7618c64e233b6d96a8307f412665c1b53c",
+        "chapters": 32,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 61.6445,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.437,
+            "after": 63.6047,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 61.6445,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 54.8561,
+            "after": 72.4753,
             "nonRegression": true
           }
         ],

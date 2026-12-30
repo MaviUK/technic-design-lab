@@ -1,0 +1,134 @@
+{
+  "parts": 1070,
+  "placementHash": "228d4ac7ad24b441555e9b1132ad179ffe08b2b913aa8487b259bd6c02e47918",
+  "source": [
+    {
+      "id": "front",
+      "basis": "uploaded-photo",
+      "advisory": false,
+      "before": 70.8257,
+      "after": 71.5075,
+      "nonRegression": true
+    },
+    {
+      "id": "left",
+      "basis": "uploaded-photo",
+      "advisory": false,
+      "before": 70.7969,
+      "after": 70.8672,
+      "nonRegression": true
+    },
+    {
+      "id": "rear",
+      "basis": "uploaded-photo",
+      "advisory": false,
+      "before": 70.8257,
+      "after": 71.5075,
+      "nonRegression": true
+    },
+    {
+      "id": "overhead",
+      "basis": "uploaded-photo",
+      "advisory": false,
+      "before": 77.4339,
+      "after": 77.8984,
+      "nonRegression": true
+    }
+  ],
+  "settings": {
+    "px": 14,
+    "bearingY": 6,
+    "outer": 10,
+    "armY": 8,
+    "lever": 1,
+    "tieSide": 1,
+    "wheelStack": "stopped-flipped-rim",
+    "support": {
+      "px": 14,
+      "cy": 6,
+      "by": 7,
+      "outer": 10,
+      "anchorZ": 6,
+      "spliceSide": -1,
+      "style": "inward-ended",
+      "tieCourse": 1
+    }
+  },
+  "recovery": {
+    "route": "retained-stopped-wheel-v1",
+    "trimmed": [
+      "broad-direct-989-1-857-skin",
+      "broad-direct-989-1-1020-skin"
+    ],
+    "patch": "front-cladding-recovery-0"
+  },
+  "motion": [
+    -10,
+    10
+  ],
+  "boundary": {
+    "strict": 30457,
+    "exactPlane": 6,
+    "remaining": 0,
+    "conditionalFacePatches": 6,
+    "exactMates": 6
+  },
+  "access": {
+    "status": "conditional-nominal-rigid-sequence-found",
+    "residual": 0,
+    "chapters": 47
+  },
+  "diag": {
+    "route": "retained-stopped-wheel",
+    "atlas": {
+      "ports": 4,
+      "variants": 72,
+      "supports": 36,
+      "compatible": 12,
+      "issues": {
+        "BODY_OVERLAP": 72
+      }
+    },
+    "nominal": 36,
+    "motionTested": 1,
+    "trimmed": 1,
+    "patchAttempts": 2,
+    "sourceAccepted": 1,
+    "boundary": 1,
+    "rejected": {
+      "patch motion": 1
+    }
+  },
+  "proof": {
+    "parts": 1070,
+    "placementHash": "228d4ac7ad24b441555e9b1132ad179ffe08b2b913aa8487b259bd6c02e47918",
+    "sourceRecordsMatchFrozen": true,
+    "mainThreadVerified": true,
+    "independentFreshSourceReplay": true,
+    "rejectedSourceReplayForgeries": 4,
+    "proof": {
+      "schema": "technic-retained-stopped-source-replay-v1",
+      "parentHash": "b6951296507a8c96f8e7db591d49fa4f8a50d14e84455ced3bb95e9345cf61f2",
+      "baseHash": "390039570232300092382a3a0c96c0cfbe9c4e78c3d300f1f859fcd3b84b5bdd",
+      "inputHash": "9ed1b4234e575f94226332c74b1bd4cc04eeba58353d351854f5a96178fdcd85",
+      "placementHash": "228d4ac7ad24b441555e9b1132ad179ffe08b2b913aa8487b259bd6c02e47918",
+      "sourceHash": "72b5aef569b1456907a73e424bf6ba3af70b1b29ff3470c4f09b77c4bd91e0be",
+      "visibilityHash": "a4e8adf70bf9861a36d2d648399f078c1a62ae50459dfb1985b7294d8a48b37a",
+      "neutralHash": "9b7cadd0148098e15869f2ab4628760596bad7a22cb7914d596b04a163318c74",
+      "boundaryHash": "4d75706418f92cb4ad92295166e6eb91ec82a8ec88f5269a1d972b1ee5e83604",
+      "parentSourceViewsHash": "220d6c426c7f4432a6b21a8fb3600d7062e46ce9062fee4b566db74b7048e38a",
+      "candidateSourceViewsHash": "75f81661c44ec0d8536a7359166df797b7bf448a4ce202078b2386bdb5a208ba",
+      "physicalFitCertified": false,
+      "heldOutUsedForSelection": false,
+      "independentCADAccepted": false,
+      "sourceContinuousMotionAccepted": false,
+      "sourceRunningFitCertified": false,
+      "transparentGlassVerified": false,
+      "releaseEligible": false
+    },
+    "physicalFitCertified": false,
+    "releaseEligible": false
+  },
+  "physicalFitCertified": false,
+  "releaseEligible": false
+}
