@@ -16,7 +16,7 @@
     "pr": 316,
     "head": "d04f1966c7bcecd263205507526d573af1c13b68",
     "tree": "a3947fae9dbbb3649e91014e30401ed182bf6030",
-    "status": "18 exact changed paths on verified v3.06 production; exact Netlify preview ready; latest 12/46 successful, 8 running,26 queued, zero failure. No merge before all gates.",
+    "status": "18 exact changed paths on verified v3.06 production; exact Netlify preview ready; latest 20/46 successful, 9 running, 17 queued, 0 failure. No merge before all gates.",
     "preview": {
       "id": "6b3504f9498e91a119227f9a",
       "state": "ready",
@@ -2911,6 +2911,31 @@
             "run": 52760779825,
             "status": "Authenticates original frozen artifact and proves exact same strict core policy, every newly exposed pixel inside eroded core, no gate weakened. Full fresh browser plus independent CAD required.",
             "releaseEligible": false
+          },
+          "minivanDiagnostic": {
+            "branch": {
+              "branch": "research/minivan-frozen-access-diagnostics",
+              "head": "10dd52c38edbe079ffc4a4ade49b4813d690dd69",
+              "tree": "167a06ce2e7fab836340652f032a8eaea0a975b9",
+              "paths": [
+                {
+                  "path": "scripts/minivan-frozen-access-diagnostics.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "92f2ca053c74143ef5a04f0b856a8bd3c1f6f497"
+                },
+                {
+                  "path": ".github/workflows/minivan-frozen-access-diagnostics.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "dceb60b61445b530cf21c330bfbf8f0f9426708d"
+                }
+              ]
+            },
+            "run": 52762470296,
+            "status": "Authenticated exact original actual browser source and 421-part incumbent, inspect blocked access groups and exact full native source, each original recovery and larger candidate route diagnostic; no holdout used or gate loosened. Queued.",
+            "releaseEligible": false,
+            "physicalFitCertified": false
           }
         }
       }
@@ -6825,6 +6850,37 @@
             "independentCADAccepted": false,
             "actualChromiumAccepted": false
           }
+        },
+        "localBracedBearing": {
+          "branch": {
+            "branch": "research/roadster-locally-braced-bearing",
+            "head": "5c9ee3b8021b2aad7321ce7f7322ab50a115b1b3",
+            "tree": "81a4d775ba2b607ed3c1e1197a9720504de09888",
+            "paths": [
+              {
+                "path": "car-selected-finished-front-steering.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "14b92cb2b6bf5dd5ff6476e290d1efbd9e4c8fb9"
+              },
+              {
+                "path": "scripts/roadster-local-braced-bearing.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "8f6122f03c1c0732d8c44846c41452feadba09d8"
+              },
+              {
+                "path": ".github/workflows/roadster-local-braced-bearing.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "9701dbf9a8dc63f0b39984e0d031f0f6a14e8f4a"
+              }
+            ]
+          },
+          "run": 52761499678,
+          "status": "New source-only native independent left/right support atlas: two bearings each, two distinct original frame anchor locations per side and either both bearings twice directly anchored or a two-pin splice. Stock liftarms and right-angle connectors, exact native port identity, no central crossmember, same full retained geometry, source, motion and access gates. Queued.",
+          "releaseEligible": false,
+          "physicalFitCertified": false
         }
       }
     },
@@ -12911,7 +12967,32 @@
             "run": 52758911182,
             "status": "Manual user-visible exact interior detail alternative in model history, source masks and instruction visuals, main-thread proposal and retained geometry reconstruction, original metadata and exact chapter audit, tamper controls and actual Chromium worker evidence queued. Actual upload-to-history and automatic terminal route not yet tested.",
             "releaseEligible": false,
-            "physicalFitCertified": false
+            "physicalFitCertified": false,
+            "actualUploadedRoute": {
+              "branch": {
+                "branch": "research/observed-interior-full-upload-ui",
+                "head": "442fb482ee0640d5e8d70ededae92f07a3776436",
+                "tree": "edae235ef00773d39d889edeb1b75a3d91ad3ac1",
+                "paths": [
+                  {
+                    "path": "scripts/observed-interior-full-upload-ui.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "ab93b33aba8b8f2e9695d56c536fa94ee0b4124c"
+                  },
+                  {
+                    "path": ".github/workflows/observed-interior-full-upload-ui.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "e5b8fa8d747e05fe4602625900eab8267a1300f8"
+                  }
+                ]
+              },
+              "run": 52762076190,
+              "status": "Actual four photo PNG upload and original frozen source checks; full original automatic queue, choose newest eligible neutral model through real history, cancel and retry actual interior worker, verify accepted new history and exact instruction export, restore older model and original, exact Node replay and independent seven-view original/prior role/geometry/bed depth. No positive proof yet.",
+              "releaseEligible": false,
+              "physicalFitCertified": false
+            }
           }
         }
       },
