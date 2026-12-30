@@ -904,8 +904,17 @@
      const current=()=>largeBodyWorker===worker&&largeBodySelection===selected&&largeBodyJob===job;
      const finish=()=>{worker.terminate();if(largeBodyWorker===worker){largeBodyWorker=null;largeBodyStockActive=false;largeBodyStockMode=null;}largeBodyControls();};
      const fail=m=>{if(current()){largeBodyCombinedStatus.textContent=m+' Selected model retained.';finish();}};
+     const accept=r=>{largeBodyHistory.push(r);largeBodyResult.classList.remove('hidden');largeBodyCombinedStatus.textContent=r.summary.crossGroupSourceSeparation?'Retained separate front steering and rear coupling source checks, including moving-group geometric separation. Physical fit, loaded and simultaneous motion remain unverified.':'Retained separately checked front steering and rear coupling in the same neutral assembly. Physical fit, loaded and simultaneous motion remain unverified.';finish();try{selectLargeBody(largeBodyHistory.length-1);}catch(e){largeBodyCombinedStatus.textContent='Verified combined alternative retained; select it from history if preview could not be displayed: '+e.message;}largeBodyControls();};
      worker.onmessage=({data})=>{if(!current())return;if(data.type==='progress'){largeBodyCombinedStatus.textContent=data.message;return;}if(data.type!=='result')return fail(data.message||'Combined worker failed.');
-       try{const r=data.result;if(!r?.candidate){E.withheld(input,r);return fail(r.summary.reason);}E.verify(input,r);largeBodyHistory.push(r);largeBodyResult.classList.remove('hidden');largeBodyCombinedStatus.textContent='Retained separately checked front steering and rear coupling in the same neutral assembly. Physical fit, loaded and simultaneous motion remain unverified.';finish();try{selectLargeBody(largeBodyHistory.length-1);}catch(e){largeBodyCombinedStatus.textContent='Verified combined alternative retained; select it from history if preview could not be displayed: '+e.message;}largeBodyControls();}catch(e){fail(e.message);}
+       try{const r=data.result;if(!r?.candidate){E.withheld(input,r);return fail(r.summary.reason);}E.verify(input,r);
+        if(!late&&r.summary.crossGroupSourceSeparation){
+          const prior=worker;let replay;try{replay=new root.Worker('car-combined-mechanics-worker.js');}catch(e){return fail('Independent combined native source replay unavailable: '+e.message);}
+          prior.terminate();worker=replay;largeBodyWorker=replay;largeBodyCombinedStatus.textContent='Replaying pinned native front and rear source geometry. You can cancel.';
+          replay.onmessage=({data})=>{if(!current())return;if(data.type==='progress'){largeBodyCombinedStatus.textContent=data.message;return;}if(data.type!=='source-replay')return fail(data.message||'Combined native source replay failed.');try{E.verifyCrossReplay(input,r,data.proof);accept(r);}catch(e){fail(e.message);}};
+          replay.onerror=e=>fail(e.message||'Combined native source replay failed.');replay.onmessageerror=()=>fail('Combined native source replay could not be decoded.');
+          try{replay.postMessage({kind:'recheck-retained-combined-source',job:input,result:r});}catch(e){fail(e.message);}return;
+        }
+        accept(r);}catch(e){fail(e.message);}
      };
      worker.onerror=e=>fail(e.message||'Combined worker failed.');worker.onmessageerror=()=>fail('Combined worker response could not be decoded.');try{worker.postMessage(input);}catch(e){fail(e.message);}return true;
    }

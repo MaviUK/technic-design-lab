@@ -1,0 +1,47 @@
+name: Retained combined original pickup and van native runtime (research)
+on:
+  push:
+    branches: [research/retained-combined-multi-profile]
+permissions:
+  contents: read
+jobs:
+  source-worker:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [pickup, van]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact pinned native stock, browser assets and UI contract
+        run: |
+          node car-browser-native-assets.test.cjs
+          node scripts/retired-tip-coverage.test.cjs
+          node car-photo-ui.test.cjs
+          node scripts/build.cjs
+      - name: Exact original synthetic input and actual worker steering
+        run: |
+          if [ "${{ matrix.profile }}" = pickup ]; then
+            node scripts/retained-stopped-pickup-860-fixture.cjs /tmp/retained-original
+            CHROME_BIN="$(command -v google-chrome)" node scripts/retained-stopped-pickup-860-browser.cjs /tmp/retained-original/job.json /tmp/retained-original/parent.json /tmp/retained-front
+          else
+            node scripts/retained-stopped-original-fixture.cjs /tmp/retained-original
+            CHROME_BIN="$(command -v google-chrome)" node scripts/retained-stopped-van-regression-browser.cjs /tmp/retained-original/job.json /tmp/retained-original/parent.json /tmp/retained-front
+          fi
+      - name: Actual browser combined route, freshly checked native source and negative proofs
+        run: |
+          CHROME_BIN="$(command -v google-chrome)" node scripts/retained-combined-multi-profile-browser.cjs /tmp/retained-original/job.json /tmp/retained-original/parent.json /tmp/retained-front/result.json /tmp/retained-combined
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: retained-combined-multi-profile-${{ matrix.profile }}
+          path: |
+            /tmp/retained-front/
+            /tmp/retained-combined/
+          if-no-files-found: warn
