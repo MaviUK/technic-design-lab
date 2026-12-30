@@ -16,7 +16,7 @@
     "pr": 316,
     "head": "d04f1966c7bcecd263205507526d573af1c13b68",
     "tree": "a3947fae9dbbb3649e91014e30401ed182bf6030",
-    "status": "18 exact changed paths on verified v3.06 production; exact Netlify preview ready; latest 25/46 successful, 8 running, 13 queued, 0 failure. No merge before all gates.",
+    "status": "18 exact changed paths on verified v3.06 production; exact Netlify preview ready; latest 40/46 successful, 5 running, 1 queued, 0 failure. No merge before all gates.",
     "preview": {
       "id": "6b3504f9498e91a119227f9a",
       "state": "ready",
@@ -2933,9 +2933,22 @@
               ]
             },
             "run": 52762470296,
-            "status": "Authenticated exact original actual browser source and 421-part incumbent, inspect blocked access groups and exact full native source, each original recovery and larger candidate route diagnostic; no holdout used or gate loosened. Queued.",
+            "status": "421-part original, 16 blocked nominal parts; shell pins and upper bonnet/fascia support interference. Larger exact source/exterior proposals fail access; recessed fascia fails source/roles/exterior. Withheld.",
             "releaseEligible": false,
-            "physicalFitCertified": false
+            "physicalFitCertified": false,
+            "job": 163306438476,
+            "artifact": 18248055420,
+            "digest": "sha256:3fa7e18e89839faa1bfcafad8bf7bc44d4ce71a79bb3810250af3e2fddc2fd9f",
+            "summary": {
+              "parts": 421,
+              "identity": {
+                "name": "minivan",
+                "sourceHash": "fc0d55b182ed9f1c13a2eac875e198f09fd1579cea7044739c1786f432116887",
+                "parentHash": "6949f9a8c5e647934631c5fb5f750c3e2ac120d3a307111b76334b1ca92d8b6b",
+                "baseHash": "90c7124b5b518dfe0521e4df9bfcac1f7a0e39cda4cff89d242df5492af121e5",
+                "physicalFitCertified": false
+              }
+            }
           }
         }
       }
@@ -6878,9 +6891,24 @@
             ]
           },
           "run": 52761499678,
-          "status": "New source-only native independent left/right support atlas: two bearings each, two distinct original frame anchor locations per side and either both bearings twice directly anchored or a two-pin splice. Stock liftarms and right-angle connectors, exact native port identity, no central crossmember, same full retained geometry, source, motion and access gates. Queued.",
+          "status": "No supported native bearing pair in three full frame replays; nominal interference rejected prior to motion. Remains withheld.",
           "releaseEligible": false,
-          "physicalFitCertified": false
+          "physicalFitCertified": false,
+          "job": 163303119975,
+          "artifact": 18246399901,
+          "digest": "sha256:5d8b2c1bc051e4c53bead80a103a891c8d0134630606f34a23b99422ad655522",
+          "summary": {
+            "reason": "No exact connected steering alternative preserved every retained body, source and support gate.",
+            "frame": {
+              "relayReplay": true,
+              "attempted": 3,
+              "nominal": 3,
+              "sourceClean": 3,
+              "rejected": {}
+            },
+            "nominal": 0,
+            "motionTested": 0
+          }
         }
       }
     },
@@ -12774,7 +12802,7 @@
               ]
             },
             "run": 52756236997,
-            "status": "Exact original, neutral869 and immediate independent source/geometry/role/visible bed depth checks passed for 893 front and 892 combined; all nine interior placements preserved; 40 chapters, nominal source boundary zero unclassified, steering ±9.125° isolated. External CAD and browser acceptance pending.",
+            "status": "Exact 892-part selected pickup benchmark passed independent CAD and actual Chromium separately; full uploaded flow not yet integrated. No release.",
             "releaseEligible": false,
             "physicalFitCertified": false,
             "result": {
@@ -13167,9 +13195,60 @@
                 ]
               },
               "run": 52760413107,
-              "status": "Fresh actual Chromium source worker and main thread replays, cancellation and tamper tests, exact 893/892 placement hashes and 40 chapters, all 9 retained cabin/bed details, strict cross-group source separation. Queued.",
+              "status": "Passed exact actual isolated Chromium main-thread verification, cancelled path and tamper controls",
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "job": 163299433347,
+              "artifact": 18246523869,
+              "digest": "sha256:53e0b0d47138d919f548323a2c972b4bd1b4b1e132fd2211133980e1e7981962",
+              "actualChromiumAccepted": true,
+              "report": {
+                "actualChromium": true,
+                "exactNodeReplay": true,
+                "cancellation": true,
+                "originalHash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+                "neutralHash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+                "front": {
+                  "schema": "technic-selected-finished-front-steering-v1",
+                  "cancelled": true,
+                  "parts": 893,
+                  "chapters": 40,
+                  "placementHash": "6c31a05c3d52c6f2e9c40b660bd106547aed52e913bdf522bc3f9ff08e5be6a2",
+                  "physicalFitCertified": false,
+                  "actualChromium": true,
+                  "actualBrowserMainThread": true,
+                  "verified": true,
+                  "freshSourceReplay": true,
+                  "rejectedSourceReplayForgery": true,
+                  "rejectedTamperCases": 12
+                },
+                "combined": {
+                  "schema": "technic-combined-steering-rear-v1",
+                  "cancelled": true,
+                  "parts": [
+                    869,
+                    893,
+                    892
+                  ],
+                  "rearArchitecture": "direct-long",
+                  "simultaneousMotionCertified": false,
+                  "chapters": 40,
+                  "placementHash": "0cefd01c3ac59faa4165ec5ebb4bee259f4e05944b4b9187f5547a17d9f4c039",
+                  "physicalFitCertified": false,
+                  "actualChromium": true,
+                  "actualBrowserMainThread": true,
+                  "verified": true,
+                  "freshCrossReplay": true,
+                  "rejectedReplayForgeries": 4,
+                  "rejectedTamperCases": 9
+                },
+                "interiorPlacementsPreserved": true,
+                "physicalFitCertified": false,
+                "loadedMotionCertified": false,
+                "simultaneousMotionCertified": false,
+                "runningDriveAccepted": false,
+                "releaseEligible": false
+              }
             }
           },
           "uiIntegration": {
@@ -13247,9 +13326,66 @@
                 ]
               },
               "run": 52762076190,
-              "status": "Actual four photo PNG upload and original frozen source checks; full original automatic queue, choose newest eligible neutral model through real history, cancel and retry actual interior worker, verify accepted new history and exact instruction export, restore older model and original, exact Node replay and independent seven-view original/prior role/geometry/bed depth. No positive proof yet.",
+              "status": "Actual upload reached 457-part original; construction recovery and larger body withheld, auto queue stopped before interior, no model promoted.",
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "job": 163305096588,
+              "artifact": 18246678214,
+              "digest": "sha256:2f60086539a25aa3b67809e0547367f9b85bec72a80300c732f7d6581a2dee09",
+              "hiddenRecovery": {
+                "branch": {
+                  "branch": "research/automatic-frame-panel-source-finish",
+                  "head": "10d75d2d37499140333c4f34cdb7e7c934ac639f",
+                  "tree": "152b274a14cc08e7b0a3b60a9ef21e1d44e34502",
+                  "paths": [
+                    {
+                      "path": "car-frame-panel-source-finish.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "78dbbb91c5d4b1e828e82df26a2a9e126647b1ec"
+                    },
+                    {
+                      "path": "scripts/automatic-hidden-frame-panel-finish.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "9f034e9e9b536239c4888dcf9c1b9af01d418f58"
+                    },
+                    {
+                      "path": ".github/workflows/automatic-hidden-frame-panel-finish.yml",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "7f1995a99d03eae7f254c42c0cfad1d237188619"
+                    },
+                    {
+                      "path": "car-construction-frame-panel-recovery.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "79d26eeedf69ff14a63f2e7595bb5b7edbae3559"
+                    },
+                    {
+                      "path": "car-static-frame-course-repair.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "5f716f1fe1d6526e638cfcc3797f278799c5b011"
+                    },
+                    {
+                      "path": "car-access-panel-relocation.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "1fce3463b5a8c02828dc30dced4686917db17e5d"
+                    },
+                    {
+                      "path": "car-source-role-visibility-sweep.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "36ec6ec5110720798bda1506db21c7216013c27c"
+                    }
+                  ]
+                },
+                "run": 52766506439,
+                "status": "Testing hidden original anchored intermediate followed by source gated finish; never expose incomplete frame.",
+                "releaseEligible": false
+              }
             }
           }
         }
@@ -14940,9 +15076,407 @@
         ]
       },
       "run": 52763799886,
-      "status": "Research optional common-camera and common-scale nominal approach/final seated native source geometry pair, exact replayed insertion axis and partial offset, only newly added parts translated; fixed matings retained, two endpoint rings and direction arrow, local visibility scoring, maximum 16 complex operation pairs in booklet. Positive exact coupe190 and pickup869, image bytes, inventory, tamper and isolated worker parity pending; no production UI change.",
+      "status": "Exact offline coupe and isolated worker HTML agree; pickup exact same-camera and scale approach pairs 16/16, no model change. Research only.",
       "releaseEligible": false,
-      "physicalFitCertified": false
+      "physicalFitCertified": false,
+      "job": 163310965653,
+      "artifact": 18247081878,
+      "digest": "sha256:e9fac287b98f4be31ac6896beb164569a0f38b598347cffd85d4c36f72620545",
+      "report": {
+        "parts": 869,
+        "chapters": 39,
+        "operations": 873,
+        "placementHash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+        "requested": [
+          "75",
+          "58",
+          "149",
+          "209",
+          "248",
+          "31",
+          "149.8",
+          "209.8",
+          "123",
+          "186",
+          "217",
+          "225",
+          "336",
+          "356",
+          "28",
+          "122"
+        ],
+        "rendered": [
+          {
+            "key": "75",
+            "chapter": 6,
+            "added": 24,
+            "hosts": 5,
+            "nominalTravel": 17,
+            "displayOffset": 2.5,
+            "displayPixels": 25,
+            "camera": "left",
+            "visibleBefore": 14,
+            "visibleAfter": 12,
+            "png": [
+              "approach-75-offset.png",
+              "approach-75-seated.png"
+            ]
+          },
+          {
+            "key": "58",
+            "chapter": 4,
+            "added": 22,
+            "hosts": 5,
+            "nominalTravel": 13,
+            "displayOffset": 2.5,
+            "displayPixels": 33,
+            "camera": "right",
+            "visibleBefore": 11,
+            "visibleAfter": 12,
+            "png": [
+              "approach-58-offset.png",
+              "approach-58-seated.png"
+            ]
+          },
+          {
+            "key": "149",
+            "chapter": 10,
+            "added": 20,
+            "hosts": 10,
+            "nominalTravel": 12,
+            "displayOffset": 2.5,
+            "displayPixels": 19,
+            "camera": "front-left",
+            "visibleBefore": 11,
+            "visibleAfter": 11,
+            "png": [
+              "approach-149-offset.png",
+              "approach-149-seated.png"
+            ]
+          },
+          {
+            "key": "209",
+            "chapter": 14,
+            "added": 20,
+            "hosts": 10,
+            "nominalTravel": 12,
+            "displayOffset": 2.5,
+            "displayPixels": 19,
+            "camera": "front-right",
+            "visibleBefore": 13,
+            "visibleAfter": 13,
+            "png": [
+              "approach-209-offset.png",
+              "approach-209-seated.png"
+            ]
+          },
+          {
+            "key": "248",
+            "chapter": 17,
+            "added": 20,
+            "hosts": 2,
+            "nominalTravel": 11,
+            "displayOffset": 2.5,
+            "displayPixels": 47,
+            "camera": "right",
+            "visibleBefore": 13,
+            "visibleAfter": 12,
+            "png": [
+              "approach-248-offset.png",
+              "approach-248-seated.png"
+            ]
+          },
+          {
+            "key": "31",
+            "chapter": 2,
+            "added": 6,
+            "hosts": 2,
+            "nominalTravel": 70,
+            "displayOffset": 2.5,
+            "displayPixels": 59,
+            "camera": "right",
+            "visibleBefore": 6,
+            "visibleAfter": 6,
+            "png": [
+              "approach-31-offset.png",
+              "approach-31-seated.png"
+            ]
+          },
+          {
+            "key": "149.8",
+            "chapter": 10,
+            "added": 3,
+            "hosts": 3,
+            "nominalTravel": 8,
+            "displayOffset": 2.5,
+            "displayPixels": 63,
+            "camera": "overhead",
+            "visibleBefore": 3,
+            "visibleAfter": 3,
+            "png": [
+              "approach-149-8-offset.png",
+              "approach-149-8-seated.png"
+            ]
+          },
+          {
+            "key": "209.8",
+            "chapter": 14,
+            "added": 3,
+            "hosts": 3,
+            "nominalTravel": 8,
+            "displayOffset": 2.5,
+            "displayPixels": 63,
+            "camera": "overhead",
+            "visibleBefore": 3,
+            "visibleAfter": 3,
+            "png": [
+              "approach-209-8-offset.png",
+              "approach-209-8-seated.png"
+            ]
+          },
+          {
+            "key": "123",
+            "chapter": 8,
+            "added": 1,
+            "hosts": 2,
+            "nominalTravel": 9.6,
+            "displayOffset": 2.5,
+            "displayPixels": 45,
+            "camera": "rear-left",
+            "visibleBefore": 1,
+            "visibleAfter": 1,
+            "png": [
+              "approach-123-offset.png",
+              "approach-123-seated.png"
+            ]
+          },
+          {
+            "key": "186",
+            "chapter": 12,
+            "added": 1,
+            "hosts": 2,
+            "nominalTravel": 9.6,
+            "displayOffset": 2.5,
+            "displayPixels": 45,
+            "camera": "rear-right",
+            "visibleBefore": 1,
+            "visibleAfter": 1,
+            "png": [
+              "approach-186-offset.png",
+              "approach-186-seated.png"
+            ]
+          },
+          {
+            "key": "217",
+            "chapter": 15,
+            "added": 1,
+            "hosts": 7,
+            "nominalTravel": 9,
+            "displayOffset": 2.5,
+            "displayPixels": 96,
+            "camera": "front-left",
+            "visibleBefore": 1,
+            "visibleAfter": 1,
+            "png": [
+              "approach-217-offset.png",
+              "approach-217-seated.png"
+            ]
+          },
+          {
+            "key": "225",
+            "chapter": 15,
+            "added": 1,
+            "hosts": 7,
+            "nominalTravel": 9,
+            "displayOffset": 2.5,
+            "displayPixels": 96,
+            "camera": "front-right",
+            "visibleBefore": 1,
+            "visibleAfter": 1,
+            "png": [
+              "approach-225-offset.png",
+              "approach-225-seated.png"
+            ]
+          },
+          {
+            "key": "336",
+            "chapter": 21,
+            "added": 1,
+            "hosts": 6,
+            "nominalTravel": 5.6,
+            "displayOffset": 2.5,
+            "displayPixels": 57,
+            "camera": "left",
+            "visibleBefore": 1,
+            "visibleAfter": 1,
+            "png": [
+              "approach-336-offset.png",
+              "approach-336-seated.png"
+            ]
+          },
+          {
+            "key": "356",
+            "chapter": 22,
+            "added": 1,
+            "hosts": 6,
+            "nominalTravel": 5.6,
+            "displayOffset": 2.5,
+            "displayPixels": 57,
+            "camera": "left",
+            "visibleBefore": 1,
+            "visibleAfter": 1,
+            "png": [
+              "approach-356-offset.png",
+              "approach-356-seated.png"
+            ]
+          },
+          {
+            "key": "28",
+            "chapter": 2,
+            "added": 1,
+            "hosts": 4,
+            "nominalTravel": 24,
+            "displayOffset": 2.5,
+            "displayPixels": 42,
+            "camera": "front-left",
+            "visibleBefore": 1,
+            "visibleAfter": 1,
+            "png": [
+              "approach-28-offset.png",
+              "approach-28-seated.png"
+            ]
+          },
+          {
+            "key": "122",
+            "chapter": 8,
+            "added": 1,
+            "hosts": 4,
+            "nominalTravel": 10,
+            "displayOffset": 2.5,
+            "displayPixels": 86,
+            "camera": "overhead",
+            "visibleBefore": 1,
+            "visibleAfter": 1,
+            "png": [
+              "approach-122-offset.png",
+              "approach-122-seated.png"
+            ]
+          }
+        ],
+        "skipped": [],
+        "modelUnchanged": true,
+        "exactSourceMeshTranslation": true,
+        "sameCameraAndScale": true,
+        "physicalFitCertified": false,
+        "sourceContinuousMotionAccepted": false,
+        "independentCADAccepted": false,
+        "releaseEligible": false
+      }
+    },
+    "bodyArticulation": {
+      "branch": {
+        "branch": "research/nominal-body-articulation-audit",
+        "head": "d31a4bf9b9e0630b17a9537588c974ce2747f732",
+        "tree": "2c79733e26df890ee312e5b3d4fe6de2d47304d5",
+        "paths": [
+          {
+            "path": "car-nominal-body-articulation-audit.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "c342c0c46448e72da643bf684627e26c9dcfebfa"
+          },
+          {
+            "path": "car-nominal-body-articulation-audit.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "615d3db4fc0bfdc1ba1764440bea1e92015b9bdf"
+          },
+          {
+            "path": "scripts/pickup-nominal-body-articulation-audit.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "368ffb88f4e6b8321c437d32500aecf667a91db6"
+          },
+          {
+            "path": ".github/workflows/nominal-body-articulation-audit.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "9b8b70027ece75d59cd505e811f5d8c1481c04f5"
+          }
+        ]
+      },
+      "run": 52765215283,
+      "job": 163315784182,
+      "artifact": 18247281293,
+      "digest": "sha256:c00d2cd890d486be1ba6ea1214e046abbceca7337d76eee97e99673c348ffe69",
+      "status": "Passed nominal rotational restraint diagnostic and controls; not actual rotation/load or physical fit. No publication.",
+      "models": [
+        {
+          "name": "original",
+          "parts": 457,
+          "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+          "rootCount": 121,
+          "bodyTargets": 102,
+          "localPossibleRotationTargets": 5,
+          "cutGroupPossibleRotationTargets": 2,
+          "possibleRotationTargets": 5,
+          "possibleRotationGroups": 5,
+          "maxGroupTargetCount": 1,
+          "excludedMotionGroups": 0
+        },
+        {
+          "name": "prior",
+          "parts": 860,
+          "hash": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+          "rootCount": 121,
+          "bodyTargets": 235,
+          "localPossibleRotationTargets": 9,
+          "cutGroupPossibleRotationTargets": 2,
+          "possibleRotationTargets": 9,
+          "possibleRotationGroups": 9,
+          "maxGroupTargetCount": 1,
+          "excludedMotionGroups": 0
+        },
+        {
+          "name": "interior",
+          "parts": 869,
+          "hash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+          "rootCount": 121,
+          "bodyTargets": 238,
+          "localPossibleRotationTargets": 9,
+          "cutGroupPossibleRotationTargets": 2,
+          "possibleRotationTargets": 9,
+          "possibleRotationGroups": 9,
+          "maxGroupTargetCount": 1,
+          "excludedMotionGroups": 0
+        },
+        {
+          "name": "combined",
+          "parts": 892,
+          "hash": "0cefd01c3ac59faa4165ec5ebb4bee259f4e05944b4b9187f5547a17d9f4c039",
+          "rootCount": 121,
+          "bodyTargets": 243,
+          "localPossibleRotationTargets": 9,
+          "cutGroupPossibleRotationTargets": 2,
+          "possibleRotationTargets": 9,
+          "possibleRotationGroups": 9,
+          "maxGroupTargetCount": 1,
+          "excludedMotionGroups": 12
+        }
+      ],
+      "additive": {
+        "nonRegression": true,
+        "newlyFlagged": [],
+        "cleared": [],
+        "newTargets": []
+      },
+      "combinedRetained": {
+        "nonRegression": true,
+        "newlyFlagged": [],
+        "cleared": []
+      },
+      "physicalFitCertified": false,
+      "releaseEligible": false
     }
   },
   "releaseEligible": false,
