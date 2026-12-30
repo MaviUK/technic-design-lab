@@ -1,7 +1,7 @@
-name: Original notchback source-ranked hidden grille roots (research)
+name: Original notchback both source-ranked hidden grille paths (research)
 on:
   push:
-    branches: [research/notchback-source-ranked-hidden-roots]
+    branches: [research/notchback-both-grilles-three-hop]
 permissions:
   contents: read
   actions: read
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-notchback-source-ranked-hidden-grille-roots-${{ matrix.profile }}
+          name: original-notchback-both-source-ranked-hidden-grille-roots-${{ matrix.profile }}
           path: |
             /tmp/notchback-atlas/
             /tmp/native-class-repair/

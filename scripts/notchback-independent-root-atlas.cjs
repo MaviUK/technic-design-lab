@@ -19,7 +19,7 @@ for(const id of targets){const t=placed.find(p=>p.id===id),seats=t.ports.filter(
   for(const h of hits)for(const c of x.ports.filter(p=>eligible(p)&&p.id!==h.seat.id))for(const sign of [-1,1]){
    const root=free.get(bore(add(c.center,c.axis,sign),c.axis)),pinA=raw('notch-target-pin-'+serial++,'2780',add(h.target.center,h.target.axis,h.sign*.5),h.target.axis,orth(h.target.axis)),pinB=raw('notch-bridge-pin-'+serial++,'2780',add(c.center,c.axis,sign*.5),c.axis,orth(c.axis));
    if(root){const parts=[carrier,pinA,{...pinB,id:'notch-root-pin-'+serial++}];if(B.audit(parts).complete){options.push({parts,root:root.id,rootHost:root.owner,target:h.target.id,targetZ:h.target.center[2],carrier:carrier.id,signature:sig(parts),mirror:sig(parts,true),complexity:x.cells.length});stats.rooted++;}}
-   if(id!=='fascia-1'||!h.target.center[2]||x.cells.length>20||pinA.position[0]<h.target.center[0])continue;
+   if(!h.target.center[2]||x.cells.length>20||pinA.position[0]<h.target.center[0])continue;
    // First carrier behind protected grille; record the exact opposite
    // socket centre needed by a second hidden carrier, not guessed holes.
    const k=bore(add(c.center,c.axis,sign),c.axis),f={parts:[carrier,pinA,pinB],target:h.target.id,targetZ:h.target.center[2],carrier:carrier.id,complexity:x.cells.length,cells:x.cells,shape:key([carrier.part,Math.sign(h.target.center[2]),h.target.center])},rows=firstLinks.get(k)||[];
@@ -31,8 +31,8 @@ for(const id of targets){const t=placed.find(p=>p.id===id),seats=t.ports.filter(
  // Two hidden carriers on each side of the horizontal grille, linked by
  // a real seated 2L pin. A direct single carrier has no rooted route on
  // the backside; search the independently rooted carrier from its other end.
- if(id==='fascia-1'){
-  const rootPorts=[...free.values()].filter(p=>p.center[0]>=frontPlane&&p.center[0]<=17&&p.center[1]>=2&&p.center[1]<=16&&Math.abs(p.center[2])<=8),rootTemplates=templates.filter(q=>q.q.cells.length<=20),seenPos=new Set(),family=new Map(),relayStats={firstLinkSeats:firstLinks.size,firstLinkOptions:[...firstLinks.values()].reduce((n,a)=>n+a.length,0),rootPorts:rootPorts.length,templates:rootTemplates.length,poses:0,portCompatible:0,free:0,joins:0};
+ {
+  const rootPorts=[...free.values()].filter(p=>p.center[0]>=frontPlane&&p.center[0]<=17&&p.center[1]>=2&&p.center[1]<=16&&Math.abs(p.center[2])<=8),rootTemplates=templates.filter(q=>q.q.cells.length<=20),seenPos=new Set(),family=new Map(),relayStats={target:id,firstLinkSeats:firstLinks.size,firstLinkOptions:[...firstLinks.values()].reduce((n,a)=>n+a.length,0),rootPorts:rootPorts.length,templates:rootTemplates.length,poses:0,portCompatible:0,free:0,joins:0};
   for(const rootPort of rootPorts)for(const sign of [-1,1])for(const {p,q} of rootTemplates)for(const socket of q.ports.filter(x=>eligible(x)&&same(abs(x.axis),abs(rootPort.axis)))){
    const pos=add(add(rootPort.center,rootPort.axis,sign),socket.center,-1),poseKey=key([p.part,pos,p.axis,p.along]);if(seenPos.has(poseKey))continue;seenPos.add(poseKey);relayStats.poses++;
    // Cheap port arithmetic before instantiating the nominal occupied cells.
