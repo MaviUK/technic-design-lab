@@ -1,0 +1,6 @@
+'use strict';
+const fs=require('node:fs'),P=require('node:path'),A=require('node:assert/strict'),z=require('node:zlib'),H=require('../car-access-sha256'),crypto=require('node:crypto');
+const dir=P.resolve(__dirname,'../research/fixtures/retained-stopped-original-pickup'),names=fs.readdirSync(dir).sort();A.deepEqual(names,Array.from({length:20},(_,i)=>'chunk-'+String(i).padStart(2,'0')));
+const packed=Buffer.concat(names.map(n=>fs.readFileSync(P.join(dir,n))));A.equal(crypto.createHash('sha256').update(packed).digest('hex'),'0947134857a5543b92bbdd000365e5d82ea7361b313c56111d7e4c3f316409f1');
+const fixture=JSON.parse(z.gunzipSync(packed)),job=fixture.job;A.equal(fixture.schema,'retained-stopped-original-synthetic-pickup-v1');A.equal(H.hash(JSON.stringify(job.parent.placements)),fixture.benchmark.parentHash);A.equal(H.hash(JSON.stringify(job.base.placements)),fixture.benchmark.baseHash);A.equal(job.parent.placements.length,759);A(require('../car-finished-front-steering-contract').canAttempt(job));
+const out=process.argv[2];fs.mkdirSync(out,{recursive:true});fs.writeFileSync(P.join(out,'job.json'),JSON.stringify(job));fs.writeFileSync(P.join(out,'parent.json'),JSON.stringify({candidate:job.parent}));console.log('PASS exact original synthetic four-reference input, retained parent and base hashes. No held-out input in fixture.');
