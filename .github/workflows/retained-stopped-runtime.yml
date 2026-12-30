@@ -1,0 +1,40 @@
+name: Retained stopped-wheel steering and recovered cladding browser gate (research)
+on:
+  push:
+    branches: [research/retained-stopped-runtime]
+permissions:
+  contents: read
+jobs:
+  source-worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact pinned native stock and original synthetic benchmark
+        run: |
+          node car-browser-native-assets.test.cjs
+          node scripts/retained-stopped-original-fixture.cjs /tmp/retained-original
+      - name: Existing steering, independent geometry and negative regressions
+        run: |
+          node car-registered-front-steering.test.cjs
+          node car-registered-front-steering-review.test.cjs
+          node scripts/stopped-wheel-stack.test.cjs
+          node scripts/van-motion-cladding-blockers.test.cjs
+          node scripts/retained-stopped-geometry.test.cjs
+          node car-photo-ui.test.cjs
+          node scripts/build.cjs
+      - name: Actual Chromium generation, cancellation, main-thread geometry and fresh source replay
+        run: |
+          command -v google-chrome
+          CHROME_BIN="$(command -v google-chrome)" node scripts/retained-stopped-browser.cjs /tmp/retained-original/job.json /tmp/retained-original/parent.json /tmp/retained-proof
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: retained-stopped-runtime-research
+          path: /tmp/retained-proof/
+          if-no-files-found: warn

@@ -865,8 +865,18 @@
      const current=()=>largeBodyWorker===worker&&largeBodyJob===job&&largeBodySelection===selected;
      const finish=()=>{worker.terminate();if(largeBodyWorker===worker){largeBodyWorker=null;largeBodyStockActive=false;largeBodyStockMode=null;}largeBodyControls();};
      const fail=m=>{if(current()){largeBodySteeringStatus.textContent=m+' Selected model retained.';finish();}};
+     const accept=r=>{if(CombinedEvidence||LateCombinedEvidence)largeBodyCombinedInputs.set(r,{...job,neutral:selected.candidate,front:r});largeBodyHistory.push(r);largeBodyResult.classList.remove('hidden');largeBodySteeringStatus.textContent='Checked front steering alternative retained. Previous bodies remain selectable. Physical fit and loaded motion are unverified.';finish();try{selectLargeBody(largeBodyHistory.length-1);}catch(e){largeBodySteeringStatus.textContent='Verified steering alternative retained; choose it from model history if preview could not be displayed: '+e.message;}largeBodyControls();};
      worker.onmessage=({data})=>{if(!current())return;if(data.type==='progress'){largeBodySteeringStatus.textContent=data.message;return;}if(data.type!=='result')return fail(data.message||'Steering worker failed.');
-       try{const r=data.result;if(!r?.candidate){SteeringEvidence.withheld(input,r);return fail(r.summary.reason);}SteeringEvidence.verify(input,r);if(CombinedEvidence||LateCombinedEvidence)largeBodyCombinedInputs.set(r,{...job,neutral:selected.candidate,front:r});largeBodyHistory.push(r);largeBodyResult.classList.remove('hidden');largeBodySteeringStatus.textContent='Checked front steering alternative retained. Previous bodies remain selectable. Physical fit and loaded motion are unverified.';finish();try{selectLargeBody(largeBodyHistory.length-1);}catch(e){largeBodySteeringStatus.textContent='Verified steering alternative retained; choose it from model history if preview could not be displayed: '+e.message;}largeBodyControls();}catch(e){fail(e.message);}
+       try{const r=data.result;if(!r?.candidate){SteeringEvidence.withheld(input,r);return fail(r.summary.reason);}SteeringEvidence.verify(input,r);
+        if(r.summary.recovery?.route==='retained-stopped-wheel-v1'){
+          const prior=worker;let replay;try{replay=new root.Worker('car-finished-front-steering-worker.js');}catch(e){return fail('Independent native source replay unavailable: '+e.message);}
+          prior.terminate();worker=replay;largeBodyWorker=replay;
+          largeBodySteeringStatus.textContent='Verifying the recovered frame against freshly loaded native source geometry. You can cancel.';
+          replay.onmessage=({data})=>{if(!current())return;if(data.type==='progress'){largeBodySteeringStatus.textContent=data.message;return;}if(data.type!=='source-replay')return fail(data.message||'Native source replay failed.');try{SteeringEvidence.verifyRetainedReplay(input,r,data.proof);accept(r);}catch(e){fail(e.message);}};
+          replay.onerror=e=>fail(e.message||'Native source replay failed.');replay.onmessageerror=()=>fail('Native source replay could not be decoded.');
+          try{replay.postMessage({kind:'recheck-retained-stopped-source',job:input,result:r});}catch(e){fail(e.message);}return;
+        }
+        accept(r);}catch(e){fail(e.message);}
      };
      worker.onerror=e=>fail(e.message||'Steering worker failed.');worker.onmessageerror=()=>fail('Steering worker response could not be decoded.');try{worker.postMessage(input);}catch(e){fail(e.message);}return true;
    }
