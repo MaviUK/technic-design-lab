@@ -1,0 +1,39 @@
+name: Original 421-part minivan source and assembly failure diagnostics (research)
+on:
+  push:
+    branches: [research/minivan-frozen-access-diagnostics]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frozen-original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate original actual browser source and body
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18243147373/zip > /tmp/minivan.zip
+          echo 'b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c  /tmp/minivan.zip' | sha256sum -c -
+          unzip -q /tmp/minivan.zip -d /tmp/minivan
+          original=$(find /tmp/minivan -type f -name frozen-job.json)
+          test -f "$original"
+          echo "MINIVAN_DIR=$(dirname "$original")" >> "$GITHUB_ENV"
+      - name: Audit exact original blocked groups and each source proposal route
+        run: |
+          node --check scripts/minivan-frozen-access-diagnostics.cjs
+          node scripts/minivan-frozen-access-diagnostics.cjs "$MINIVAN_DIR" /tmp/minivan-diagnostics
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-minivan-source-and-access-diagnostic
+          path: /tmp/minivan-diagnostics/
+          if-no-files-found: warn
