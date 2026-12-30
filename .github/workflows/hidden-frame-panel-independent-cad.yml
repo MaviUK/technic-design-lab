@@ -47,6 +47,8 @@ jobs:
           test -f "$result"
           echo "HIDDEN_EXPECTED_DIR=$(dirname "$result")" >> "$GITHUB_ENV"
       - name: Reconcile exact original and final source with native triangles
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           node --check scripts/hidden-frame-panel-independent-cad.cjs
