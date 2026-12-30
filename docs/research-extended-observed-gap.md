@@ -1,0 +1,3 @@
+# Original enclosed gap search extension (research)
+
+A four-pass crossover run recovered 40 of the required 48 normalized original foreground pixels. It was withheld. This candidate extends only otherwise insufficient four-pass source searches to a maximum of eight fixed native-stock proposals, stopping the extended portion as soon as the unchanged threshold is reached. The original part budget, support, exact assembly, source, detail-role, depth, source surface and conditional sequence gates remain unchanged. The original van result must replay identically; the crossover is still withheld if the requirements or independent held-out or CAD gates fail. No physical fit or mechanical operation is claimed.

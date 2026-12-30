@@ -25,10 +25,10 @@ function bindings(job,parent,result,report,component){
  need(['side','front','oppositeEnd','top'].every(k=>job.source[k]?.basis==='uploaded-photo'&&job.source[k].profile?.foregroundRuns),'four original observed masks required');
  need(same(s,report.selected)&&same(s.target,m.target)&&same(s.target,report.target)&&same(s.accepted,m.groups)&&same(s.accepted,report.accepted.slice(0,s.accepted.length))&&s.targetRecovered===m.recovered,'summary or selected bounded prefix changed');
  need(s.target.id===component.id&&s.target.internal===true&&s.target.size===component.pixels.length&&s.target.size>=16&&s.target.pixelHash===hash(component.pixels)&&s.target.required===Math.max(48,Math.ceil(s.target.size*.04)),'frozen component identity or required recovery changed');
- let offset=s.starting,recovered=0;need(s.accepted.length>=1&&s.accepted.length<=4,'bounded route sequence missing');
+ let offset=s.starting,recovered=0;need(s.accepted.length>=1&&s.accepted.length<=8,'bounded route sequence missing');
  for(const [i,a] of s.accepted.entries()){
   need(a.pass===i&&route.has(a.route)&&typeof a.part==='string'&&Array.isArray(a.added)&&a.added.length>0&&a.starting===offset&&a.ending===offset+a.added.length&&same(a.added,q.placements.slice(offset,a.ending))&&Number.isInteger(a.targetRecovered)&&a.targetRecovered>=4&&gated(a.source)&&gain(a.source)>0,'exact selected route placement or per-group evidence differs');
-  offset=a.ending;recovered+=a.targetRecovered;need(a.remaining===s.target.size-recovered,'recovered target pixels counted twice or omitted');
+  need(i<4||recovered<s.target.required,'extended repair continued after the unchanged target gate');offset=a.ending;recovered+=a.targetRecovered;need(a.remaining===s.target.size-recovered,'recovered target pixels counted twice or omitted');
  }
  need(offset===s.ending&&recovered===s.targetRecovered&&recovered>=s.target.required&&gated(s.source)&&gain(s.source)>0,'final fixed-target recovery or source result differs');
  chapters(parent.access,p.placements);chapters(result.access,q.placements);

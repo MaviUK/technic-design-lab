@@ -25,7 +25,10 @@ async function run(job,mesh,progress=()=>{}){
  const save=()=>{},targetComponent={id:target.id,pixels:target.pixels,frame:specs[focus].frame,sourceHash:report.sourceHash,parentHash:report.parentHash};
  progress('Targeting '+target.size+' original enclosed '+target.id+' foreground samples; all four views remain protected.');
  let current=start;const models=[start];
- for(let pass=0;pass<4;pass++){
+ for(let pass=0;pass<8;pass++){
+  // Keep every previously qualifying four-pass search exactly unchanged. Extend
+  // only an otherwise-withheld target and stop on its unchanged recovery gate.
+  if(pass>=4&&target.size-Component.remaining(target,native.raster(current.placements)[0].mask)>=required)break;
   const prior=current,before=native.raster(prior.placements)[0],old=C.validateAssembly(prior.placements),ranked=[],stat={pass,byRoute:{},ranked:0,rejected:{}},reject=k=>stat.rejected[k]=(stat.rejected[k]??0)+1;report.diagnostics.push(stat);
   for(const [name,engine,options] of routes){
    const p=engine.proposals(prior,'target-body-gap-'+pass+'-'+name,options);stat.byRoute[name]={groups:p.groups.length,targeting:0,ranked:0,bestTarget:0};
