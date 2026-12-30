@@ -1,12 +1,12 @@
-name: Native phased equal-rate spur integration and retained upper body rail (research)
+name: Combine independently selected upper architecture with exact 632-piece vehicle (research)
 on:
   push:
-    branches: [research/utility-phased-spur-source-integration]
+    branches: [research/utility-independent-upper-architecture-combination]
 permissions:
   contents: read
   actions: read
 jobs:
-  spur-integration:
+  upper-combination:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -16,44 +16,29 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Authenticate original upload and exact selected candidates
+      - name: Authenticate exact independently accepted source models
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p ../artifacts/utility-frozen/full-auto ../artifacts/combined629 ../artifacts/body597
-          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18260203548/zip > /tmp/frozen.zip
-          echo "b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f  /tmp/frozen.zip" | sha256sum -c -
-          unzip -q /tmp/frozen.zip -d /tmp/frozen
-          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18280677325/zip > /tmp/combined.zip
-          echo "a90250c07c7be675ceaeb8b7c47bf266bb6e63dbdb15a66d06a596502bfc422c  /tmp/combined.zip" | sha256sum -c -
-          unzip -q /tmp/combined.zip -d /tmp/combined
-          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18281030132/zip > /tmp/body.zip
-          echo "396c7d9ea03bd75cb140b8f616d84820bfa49261bd1b352379b3ecf576155078  /tmp/body.zip" | sha256sum -c -
-          unzip -q /tmp/body.zip -d /tmp/body
-          cp "$(find /tmp/frozen -name frozen-job.json -type f)" ../artifacts/utility-frozen/full-auto/frozen-job.json
-          node - <<'NODE'
-          const fs=require('fs'),P=require('path'),H=require('./car-access-sha256'),walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]);
-          for(const [dir,hash,target] of [['/tmp/combined','3bbfa90dbbc921fca2589bce66944a3e18921272995280e3ff6a67bb4773e2cd','../artifacts/combined629'],['/tmp/body','aed05f973fb6870856bc41b24125589bf91bac2b2d399d44c8270ec25574fbb6','../artifacts/body597']]){const paths=walk(dir).filter(p=>p.endsWith('/candidate.json')).filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))===hash);if(paths.length!==1)throw Error('Exact candidate missing '+dir);for(const f of ['candidate.json','report.json','access.json'])fs.copyFileSync(P.join(P.dirname(paths[0]),f),P.join(target,f));}
-          NODE
-      - name: Replay all nominal pitches and exact continuous phased source geometry
-        run: |
-          set -euo pipefail
-          node scripts/utility-spur-pitches.cjs
-          node scripts/utility-spur-rotor-local.cjs
-          node scripts/utility-phased-spur-review.cjs
-      - name: Independently test transfer of separated upper rail onto combined vehicle
-        run: node scripts/utility-transfer-upper-rail.cjs
-      - name: Stage research outputs in an absolute artifact directory
-        if: always()
-        run: |
-          mkdir -p /tmp/spur-integration-result
-          for p in ../rotor-audit-drive-pitch-*.json ../phased-spur-report.json ../phased-spur-research.ldr ../phased-spur-records.json ../utility-632; do
-            if [ -e "$p" ]; then cp -r "$p" /tmp/spur-integration-result/; fi
+          for spec in "18284835982 24fef243782ab5bbbcc3f728926319fc2380ee561c3780be53200887e078cfeb combined" "18284133346 1a1ad93febb2be2edd57d11065460b8b260b8b39b216eea8fcc2a002d33e9f10 upper" "18260203548 b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f frozen"; do
+            read -r id digest name <<< "$spec"
+            gh api repos/MaviUK/technic-design-lab/actions/artifacts/$id/zip > /tmp/$name.zip
+            echo "$digest  /tmp/$name.zip" | sha256sum -c -
+            unzip -q /tmp/$name.zip -d /tmp/$name
           done
+          node - <<'NODE'
+          const fs=require('fs'),P=require('path'),H=require('./car-access-sha256'),walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]),out=fs.openSync(process.env.GITHUB_ENV,'a');
+          for(const [name,hash] of [['combined','7ba255c8691d36bb0592bb0daf195c9cc2ee839a7c8a32049e9c33368e2588d3'],['upper','90ede5b3c46981ccea554abd98819ac51c4775745e8f53a6cc86162475e675fe']]){const a=walk('/tmp/'+name).filter(p=>p.endsWith('/candidate.json')).filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))===hash);if(a.length!==1)throw Error('Exact candidate missing '+name);fs.writeSync(out,name.toUpperCase()+'_DIR='+P.dirname(a[0])+'\n');}
+          const a=walk('/tmp/frozen').filter(p=>p.endsWith('/frozen-job.json'));if(a.length!==1)throw Error('Exact frozen job missing');fs.writeSync(out,'FROZEN_DIR='+P.dirname(a[0])+'\n');
+          NODE
+      - name: Revalidate exact combined structure, source, role, insertion and independent views
+        run: |
+          node --check scripts/research-utility-upper-combination.cjs
+          node scripts/research-utility-upper-combination.cjs "$COMBINED_DIR" "$UPPER_DIR" "$FROZEN_DIR" /tmp/combined-upper
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: exact-phased-spur-and-upper-rail-research
-          path: /tmp/spur-integration-result/
+          name: exact-combined-upper-architecture
+          path: /tmp/combined-upper/
           if-no-files-found: warn
