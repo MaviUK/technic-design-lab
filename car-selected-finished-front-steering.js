@@ -7,20 +7,21 @@ const E=1e-7,beam={3:'32523',5:'32316',7:'32524',9:'40490',11:'32525',13:'41239'
 function candidates(retained,v,fx,y){
  const occupied=new Set(v.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),ports=retained.filter(p=>p.id.startsWith('mount-frame-')||p.id.startsWith('wheelbase-')).flatMap(p=>C.place(p).ports.filter(t=>t.type==='round'&&Math.abs(t.axis[1])===1&&Math.abs(t.depth-1)<E&&Math.abs(Math.abs(t.center[0]-fx)-1)<E&&Math.abs(t.center[1]-y)<=2&&Math.abs(t.center[2])>=1&&!occupied.has(t.id)).map(t=>({host:p.id,port:t.index,center:t.center}))),out=[],seen=new Set(),issues={},blockingPairs=new Map();let variants=0;
  const keep=new Set(v.mates.map(mateKey)),pin=(id,pos)=>part(id,'2780',pos),m=(shaft,host,port)=>({shaft,host,port,type:'pin-joint',friction:true});
+ for(const styles of [['inward-ended','outward-overhang'],['staggered-outer-bearing']]){if(out.length)break;
  for(const a of ports.filter(q=>q.center[2]<0))for(const b of ports.filter(q=>q.center[2]>0&&eq(q.center,[a.center[0],a.center[1],-a.center[2]]))){
   const [px,py,z]=b.center;if(Math.abs(py-y)>E||z!==3)continue;
-  for(const dy of [-1,1])for(const outer of [8,9,10])for(const style of ['inward-ended','outward-overhang'])for(const anchorZ of style==='inward-ended'?[outer-4]:[5,6])for(const spliceSide of [-1,1]){
-   const cy=py+dy,by=py+2*dy,crossHalf=style==='inward-ended'?outer-3:7,cross=part('front-support-crossmember',beam[2*crossHalf+1],[px,cy,-crossHalf],[0,1,0],[0,0,1]),extra=[cross],expected=[],support={a:null,b:null,a2:null,b2:null,extended:true,secondBearingY:by,spliceSide,settings:{px,cy,by,outer,anchorZ,spliceSide,style}};
+  for(const dy of [-1,1])for(const outer of [8,9,10])for(const style of styles)for(const anchorZ of style!=='outward-overhang'?[outer-4]:[5,6])for(const spliceSide of [-1,1]){
+   const cy=py+dy,by=py+2*dy,stepped=style==='staggered-outer-bearing',shortY=stepped?py+3*dy:cy,crossHalf=style!=='outward-overhang'?outer-3:7,cross=part('front-support-crossmember',beam[2*crossHalf+1],[px,cy,-crossHalf],[0,1,0],[0,0,1]),extra=[cross],expected=[],support={a:null,b:null,a2:null,b2:null,extended:true,secondBearingY:by,spliceSide,settings:{px,cy,by,outer,anchorZ,spliceSide,style,...(stepped?{shortY}:{})}};
    for(const [sg,p,name] of [[-1,a,'left'],[1,b,'right']]){
-    const n='front-support-'+name,root=pin(n+'-root-pin',[px,py+dy*.5,sg*z]),outerSpan=style==='inward-ended'?5:outer===10?9:7,longStart=style==='inward-ended'?outer-4:4,long=part(n+'-long',beam[outerSpan],[px,by,sg*longStart],[0,1,0],[0,0,sg]),shortStart=style==='inward-ended'?outer-2:outer===10?9:8,short=part(n+'-short','32523',[px,cy,sg*shortStart],[0,1,0],[0,0,sg]);
+    const n='front-support-'+name,root=pin(n+'-root-pin',[px,py+dy*.5,sg*z]),outerSpan=style!=='outward-overhang'?5:outer===10?9:7,longStart=style!=='outward-overhang'?outer-4:4,long=part(n+'-long',beam[outerSpan],[px,by,sg*longStart],[0,1,0],[0,0,sg]),shortStart=style!=='outward-overhang'?outer-2:outer===10?9:8,short=part(n+'-short','32523',[px,shortY,sg*shortStart],[0,1,0],[0,0,sg]);
     extra.push(root,long,short);expected.push(m(root.id,p.host,p.port),m(root.id,cross.id,crossHalf+sg*z));
     for(const [i,k] of [anchorZ,anchorZ+1].entries()){
      const q=pin(n+'-long-pin-'+i,[px,cy+dy*.5,sg*k]);extra.push(q);expected.push(m(q.id,cross.id,crossHalf+sg*k),m(q.id,long.id,k-longStart));
     }
     for(const [i,k] of [shortStart,shortStart+1,shortStart+2].filter(k=>k!==outer).entries()){
-     const q=pin(n+'-short-pin-'+i,[px,cy+dy*.5,sg*k]);extra.push(q);expected.push(m(q.id,short.id,k-shortStart),m(q.id,long.id,k-longStart));
+     const q=pin(n+'-short-pin-'+i,[px,(by+shortY)/2,sg*k]);extra.push(q);expected.push(m(q.id,short.id,k-shortStart),m(q.id,long.id,k-longStart));
     }
-    support[sg<0?'a':'b']={host:short.id,port:outer-shortStart,center:[px,cy,sg*outer]};support[sg<0?'a2':'b2']={host:long.id,port:outer-longStart,center:[px,by,sg*outer]};
+    support[sg<0?'a':'b']={host:short.id,port:outer-shortStart,center:[px,shortY,sg*outer]};support[sg<0?'a2':'b2']={host:long.id,port:outer-longStart,center:[px,by,sg*outer]};
    }
    const k=JSON.stringify([extra,spliceSide]);if(seen.has(k))continue;seen.add(k);variants++;
    let vv;try{vv=C.validateAssembly(retained.concat(extra));}catch(e){issues.grid=(issues.grid??0)+1;continue;}
@@ -29,6 +30,7 @@ function candidates(retained,v,fx,y){
    if(!B.audit(extra).complete)continue;
    out.push({...support,extra,expected});
   }
+ }
  }
  return {supports:out.slice(0,96),ports,variants,issues,blockingPairs:[...blockingPairs.values()].sort((a,b)=>b.count-a.count||JSON.stringify(a.parts).localeCompare(JSON.stringify(b.parts))).slice(0,30)};
 }

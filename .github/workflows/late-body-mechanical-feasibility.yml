@@ -1,7 +1,7 @@
-name: Extended exact late-body frame alternatives and bearing obstruction atlas
+name: Exact stepped bearing route around retained dense body
 on:
   push:
-    branches: [research/late-body-expanded-frame-atlas]
+    branches: [research/late-body-stepped-bearing]
 permissions:
   contents: read
   actions: read
@@ -108,7 +108,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: late-body-expanded-frame-atlas-crossover
+          name: late-body-stepped-bearing-crossover
           path: |
             ${{ runner.temp }}/late-mechanics
             ${{ runner.temp }}/late-mechanics-cad
