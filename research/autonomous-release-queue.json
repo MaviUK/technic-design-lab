@@ -1839,7 +1839,7 @@
           "releaseEligible": false
         },
         "independentHoldoutAccepted": true,
-        "independentCADPending": true,
+        "independentCADPending": false,
         "mainThreadRuntimeAccepted": true,
         "freshPinnedRuntimeReplayPending": false,
         "freshPinnedRuntimeReplayAccepted": true,
@@ -2120,6 +2120,60 @@
             "runningDriveAccepted": false,
             "differentialMotionAccepted": false
           }
+        },
+        "multiProfileRegression": {
+          "branch": {
+            "branch": "research/retained-combined-multi-profile",
+            "head": "d82e4a938493e6923e13ab7027b21e5ee668f761",
+            "tree": "e1117ca93198aaf8c55a7ef608f791f75ced3005",
+            "base": "8b62f40e1a92f9dcc50652033ee4057a5f9cf300",
+            "paths": [
+              "car-selected-combined-mechanics.js",
+              "car-combined-mechanics-evidence.js",
+              "car-combined-mechanics-worker.js",
+              "car-cross-group-source-envelopes.js",
+              "index.html",
+              "scripts/build.cjs",
+              "car-photo-ui.js",
+              "scripts/retained-stopped-pickup-860-fixture.cjs",
+              "scripts/retained-stopped-pickup-860-browser.cjs",
+              "scripts/retained-stopped-van-regression-browser.cjs",
+              "scripts/retained-combined-multi-profile-browser.cjs",
+              ".github/workflows/retained-combined-multi-profile.yml",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-00",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-01",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-02",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-03",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-04",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-05",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-06",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-07",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-08",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-09",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-10",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-11",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-12",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-13",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-14",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-15",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-16",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-17",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-18",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-19",
+              "research/fixtures/retained-stopped-original-pickup-860/chunk-20"
+            ]
+          },
+          "run": 52741646429,
+          "job": {
+            "job": 163236074288,
+            "name": "source-worker (van)",
+            "lines": [
+              "2026-12-30T11:40:17.6602746Z ACTUAL_FINISHED_STEERING_WORKER {\"parts\":1070,\"chapters\":47,\"motion\":[-10,10],\"physicalFitCertified\":false}",
+              "2026-12-30T11:43:52.3520320Z ACTUAL_COMBINED_MECHANICS_WORKER {\"parts\":[1047,1070,1069],\"chapters\":47,\"motion\":[-10,10],\"physicalFitCertified\":false}"
+            ]
+          },
+          "artifact": 18238365513,
+          "digest": "sha256:5073cd4704d7432b37c6ce598e64712c56654369b57f19421b489f36c98228ae"
         }
       }
     },
@@ -2212,7 +2266,7 @@
         "car-experimental-angled-native-panel-worker.js",
         "scripts/shallow-bent-corner-carrier-browser.cjs"
       ],
-      "status": "Initial coupe/fastback independent role diagnostics exactly matched except identity hash; deterministic fixed sampler v2 locally passed three exact results, remote rerun pending",
+      "status": "Corrected deterministic browser role guard passed fastback, but coupe stage 742→758 had independent diagonal geometry regression; no release. Develop conservative source-only estimated oblique hull check.",
       "previousFailedHead": "7fc2769fda9865758cd14cbfacc572b67cc9f2b3",
       "paths": [
         "car-estimated-perspective-role-guard.js",
@@ -2220,7 +2274,33 @@
       ],
       "previousRun": 52718705500,
       "correctedUnitPassed": true,
-      "releaseEligible": false
+      "releaseEligible": false,
+      "correctedRemoteGate": {
+        "run": 52738361990,
+        "fastback": {
+          "conclusion": "success",
+          "parts": 915,
+          "chapters": 39,
+          "artifact": 18237426396,
+          "digest": "sha256:bf863c99f6b8bbc1431bf806cde8fde9fa169b1c6fb660ee62a0edb0c579277e"
+        },
+        "coupe": {
+          "conclusion": "failure",
+          "parts": 921,
+          "failedStage": "post-deck-broad",
+          "parent": 742,
+          "candidate": 758,
+          "geometryRegressions": [
+            "front-three-quarter",
+            "rear-three-quarter"
+          ],
+          "allRolesNonRegression": true,
+          "artifact": 18237640776,
+          "digest": "sha256:685543324dbce8b14d9474fcde982c9aa3334bec9a71abc4888543609576ae07",
+          "rejected": true
+        },
+        "releaseEligible": false
+      }
     },
     "roadster": {
       "head": "1b2692276b295f2daa85a8c028cf3768b0b40d92",
@@ -4174,7 +4254,7 @@
           "physicalFitCertified": false,
           "releaseEligible": false
         },
-        "independentCADPending": true,
+        "independentCADPending": false,
         "releaseEligible": false,
         "externalCADBranch": {
           "branch": "research/pickup-860-independent-cad",
@@ -4275,7 +4355,7 @@
           "loadedMotionCertified": false,
           "sourceContinuousMotionAccepted": false
         },
-        "externalCADPending": true,
+        "externalCADPending": false,
         "independentCADAccepted": true,
         "externalCAD": {
           "run": 52738898034,
@@ -4578,7 +4658,7 @@
         "freshPinnedSourceReplay": true,
         "forgeriesRejected": 6,
         "independentHoldoutAccepted": true,
-        "independentCADPending": true,
+        "independentCADPending": false,
         "externalCADBranch": {
           "branch": "research/fixed-mechanism-independent-cad",
           "head": "d0a5d917afe718b386d50b066c2e8aecc84daff5",
@@ -4820,6 +4900,20 @@
             "runningDriveAccepted": false,
             "differentialMotionAccepted": false
           }
+        },
+        "actualChromiumAccepted": true,
+        "multiProfileRegression": {
+          "run": 52741646429,
+          "job": {
+            "job": 163236074569,
+            "name": "source-worker (pickup)",
+            "lines": [
+              "2026-12-30T11:39:11.1569407Z ACTUAL_FINISHED_STEERING_WORKER {\"parts\":884,\"chapters\":40,\"motion\":[-9.125,9.125],\"physicalFitCertified\":false}",
+              "2026-12-30T11:42:04.7973059Z ACTUAL_COMBINED_MECHANICS_WORKER {\"parts\":[860,884,883],\"chapters\":40,\"motion\":[-9.125,9.125],\"physicalFitCertified\":false}"
+            ]
+          },
+          "artifact": 18237691947,
+          "digest": "sha256:a8dac1e960ca7ecc45b35384bcb092ae20dcc8a68605b8d28e9ff9645f118e83"
         }
       },
       "combined883": {
@@ -4930,12 +5024,686 @@
           "physicalFitCertified": false,
           "releaseEligible": false
         },
-        "status": "retained front and rear coupling local source and assembly pass; independent holdout in progress",
+        "status": "Original and prior seven-view comparison, exact source archive, independent CAD and actual Chromium front and combined runtime pass; not physical fit or load/simultaneous motion; not live.",
         "sourceJob": "346aa3e4c61a713c18bb86a74098ca6fb7cdde15b64061cbcfd7eac906a8bae1",
-        "independentHoldoutAccepted": false,
-        "independentCADAccepted": false,
+        "independentHoldoutAccepted": true,
+        "independentCADAccepted": true,
         "releaseEligible": false,
-        "physicalFitCertified": false
+        "physicalFitCertified": false,
+        "externalCAD": {
+          "branch": {
+            "head": "dcd8b63e592d5bf9943bc8484c5b6d2710afe6bb",
+            "tree": "9c1cef14d4b3e07051c1ae0e10da6ac8198a48f1",
+            "branch": "research/interior-combined-independent-cad"
+          },
+          "run": 52741332756,
+          "job": 163235027953,
+          "artifact": 18236967354,
+          "digest": "sha256:58433e5cb2c88bfc793cde36526c81738239193920cf6dec301f5626ada2c96a",
+          "source": {
+            "profile": "pickup-combined",
+            "fixtureHash": "7d4cd415b70fb2daed1acc56367a217f0b0b0be8554834f7fc72448a65b8d227",
+            "candidateHash": "6ba2eb5b3269fa8957443f15bde8ba6b7758898cafc45309cbd267fa49fa5be3",
+            "source": [
+              {
+                "parts": 457,
+                "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+                "views": [
+                  {
+                    "id": "front",
+                    "score": 51.55
+                  },
+                  {
+                    "id": "left",
+                    "score": 51.44
+                  },
+                  {
+                    "id": "rear",
+                    "score": 51.55
+                  },
+                  {
+                    "id": "overhead",
+                    "score": 54.86
+                  }
+                ]
+              },
+              {
+                "parts": 884,
+                "hash": "5a51a8b9dce55b627992644485bc034970aa782770eeedab0eee3c51074c27f2",
+                "views": [
+                  {
+                    "id": "front",
+                    "score": 64.42
+                  },
+                  {
+                    "id": "left",
+                    "score": 67.04
+                  },
+                  {
+                    "id": "rear",
+                    "score": 64.42
+                  },
+                  {
+                    "id": "overhead",
+                    "score": 74.61
+                  }
+                ]
+              },
+              {
+                "parts": 883,
+                "hash": "6ba2eb5b3269fa8957443f15bde8ba6b7758898cafc45309cbd267fa49fa5be3",
+                "views": [
+                  {
+                    "id": "front",
+                    "score": 64.47
+                  },
+                  {
+                    "id": "left",
+                    "score": 67.04
+                  },
+                  {
+                    "id": "rear",
+                    "score": 64.47
+                  },
+                  {
+                    "id": "overhead",
+                    "score": 74.64
+                  }
+                ]
+              }
+            ],
+            "models": 53,
+            "sourceTriangleParity": true,
+            "chapters": 40,
+            "residual": 0,
+            "chapterInventoryHash": "0c7d22fbe767d06ae1d660db3cb98a73365b2a19324e9cd22129ea1fb27da22c",
+            "independentCADAccepted": false,
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "heldOutUsedForSelection": false,
+            "sourceMatedContactMotionAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "loadedMotionCertified": false,
+            "simultaneousMotionCertified": false,
+            "runningDriveAccepted": false,
+            "differentialMotionAccepted": false
+          },
+          "report": {
+            "profile": "pickup-combined",
+            "results": [
+              {
+                "id": "original",
+                "parts": 457,
+                "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 51.55,
+                    "independent": 51.55
+                  },
+                  {
+                    "id": "left",
+                    "source": 51.44,
+                    "independent": 51.44
+                  },
+                  {
+                    "id": "rear",
+                    "source": 51.55,
+                    "independent": 51.55
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 54.86,
+                    "independent": 54.86
+                  }
+                ],
+                "weightedCAD": 52.3498,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "physicalFitCertified": false
+              },
+              {
+                "id": "prior",
+                "parts": 884,
+                "hash": "5a51a8b9dce55b627992644485bc034970aa782770eeedab0eee3c51074c27f2",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 64.42,
+                    "independent": 64.42
+                  },
+                  {
+                    "id": "left",
+                    "source": 67.04,
+                    "independent": 67.04
+                  },
+                  {
+                    "id": "rear",
+                    "source": 64.42,
+                    "independent": 64.42
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 74.61,
+                    "independent": 74.61
+                  }
+                ],
+                "weightedCAD": 67.6203,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "physicalFitCertified": false
+              },
+              {
+                "id": "candidate",
+                "parts": 883,
+                "hash": "6ba2eb5b3269fa8957443f15bde8ba6b7758898cafc45309cbd267fa49fa5be3",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 64.47,
+                    "independent": 64.47
+                  },
+                  {
+                    "id": "left",
+                    "source": 67.04,
+                    "independent": 67.04
+                  },
+                  {
+                    "id": "rear",
+                    "source": 64.47,
+                    "independent": 64.47
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 74.64,
+                    "independent": 74.64
+                  }
+                ],
+                "weightedCAD": 67.6537,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "physicalFitCertified": false
+              }
+            ],
+            "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6",
+            "chapters": 40,
+            "residual": 0,
+            "sourceTriangleParity": true,
+            "externalCADArtifactsVerified": true,
+            "independentCADNonRegression": true,
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "heldOutUsedForSelection": false,
+            "sourceMatedContactMotionAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "loadedMotionCertified": false,
+            "simultaneousMotionCertified": false,
+            "runningDriveAccepted": false,
+            "differentialMotionAccepted": false
+          }
+        },
+        "holdout": {
+          "parts": 883,
+          "placementHash": "6ba2eb5b3269fa8957443f15bde8ba6b7758898cafc45309cbd267fa49fa5be3",
+          "models": 105,
+          "original": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 49.01769574731234,
+                "after": 64.09316317657289,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "right",
+                "before": 49.01769574731234,
+                "after": 64.09316317657289,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front",
+                "before": 49.96019006035701,
+                "after": 62.4586591462633,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear",
+                "before": 49.96019006035701,
+                "after": 62.4586591462633,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "top",
+                "before": 53.32896031485733,
+                "after": 71.89224665135288,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 71.3437541048207,
+                "after": 76.28924636631666,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 73.64844903988183,
+                "after": 77.81382712141595,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              }
+            ],
+            "nonRegression": true,
+            "gain": 11.831718529979904,
+            "eligible": true,
+            "physicalFitCertified": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "transparentGlassVerified": false
+          },
+          "prior": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 64.09316317657289,
+                "after": 64.09316317657289,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "right",
+                "before": 64.09316317657289,
+                "after": 64.09316317657289,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front",
+                "before": 62.397869016212894,
+                "after": 62.4586591462633,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear",
+                "before": 62.397869016212894,
+                "after": 62.4586591462633,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "top",
+                "before": 71.8461079630182,
+                "after": 71.89224665135288,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 76.28924636631666,
+                "after": 76.28924636631666,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 77.81382712141595,
+                "after": 77.81382712141595,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              }
+            ],
+            "nonRegression": true,
+            "gain": 0.023959849776498947,
+            "eligible": true,
+            "physicalFitCertified": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "transparentGlassVerified": false
+          },
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": false,
+          "physicalFitCertified": false,
+          "releaseEligible": false
+        },
+        "freshSourceReplay": {
+          "proof": {
+            "schema": "technic-retained-combined-source-replay-v1",
+            "neutralHash": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+            "steeredHash": "5a51a8b9dce55b627992644485bc034970aa782770eeedab0eee3c51074c27f2",
+            "baseHash": "95e6a143df392e79c60ec9cb9dfed816270d197d76c50cbb7f2434056ec1066b",
+            "inputHash": "81b17b39bb966aff0664f19f91aa0ff658b663238ea0e52bed3fde746a3f0064",
+            "placementHash": "6ba2eb5b3269fa8957443f15bde8ba6b7758898cafc45309cbd267fa49fa5be3",
+            "crossHash": "64ac825797e2c0e566660add8a7e7cc4fd7af02bcdfa818efbd8c4da810529a6",
+            "boundaryHash": "6c0db28dbb1cffb0d3af4f18e3502209f08094b13b183c6fcb2e8113d87663f0",
+            "sourceCombinedHash": "1808fa7b26ac79aee226ccd9f4a24555cf532e5a210d0aec1493544e52fa287e",
+            "sourceBeforeRearHash": "245d2ad97caa79090d9f4f6a7ab5c9997ad9bb2d51674853f88dd8ea0504cedd",
+            "nativeMaskHash": "a2f960207a052324df386c21f3ab0baf23891ee7c9755641d4d87dc8e587f165",
+            "physicalFitCertified": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "sourceRunningFitCertified": false,
+            "sourceMatedContactMotionAccepted": false,
+            "runningDriveAccepted": false,
+            "differentialMotionAccepted": false,
+            "loadedMotionCertified": false,
+            "simultaneousMotionCertified": false,
+            "axialRetentionCertified": false,
+            "releaseEligible": false,
+            "heldOutUsedForSelection": false
+          },
+          "parts": 883,
+          "hash": "6ba2eb5b3269fa8957443f15bde8ba6b7758898cafc45309cbd267fa49fa5be3",
+          "source": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.3868,
+              "after": 64.4661,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 66.9569,
+              "after": 67.044,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.3868,
+              "after": 64.4661,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 74.5426,
+              "after": 74.6385,
+              "nonRegression": true
+            }
+          ],
+          "prior": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 64.4154,
+              "after": 64.4661,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 67.044,
+              "after": 67.044,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 64.4154,
+              "after": 64.4661,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 74.6065,
+              "after": 74.6385,
+              "nonRegression": true
+            }
+          ],
+          "chapters": 40,
+          "cross": {
+            "strictAllCrossGroupPairs": true,
+            "minimumPairMarginLdu": 764.4184187780265,
+            "closestPair": [
+              "front-left-wheel-tyre",
+              "tyre-1--1"
+            ],
+            "checkedPairs": 551,
+            "unresolved": [],
+            "physicalFitCertified": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "sourceMatedContactMotionAccepted": false,
+            "runningDriveAccepted": false,
+            "differentialMotionAccepted": false,
+            "loadedMotionCertified": false,
+            "simultaneousMotionCertified": false,
+            "axialRetentionCertified": false,
+            "wholeMechanismAccepted": false,
+            "releaseEligible": false
+          },
+          "mainThreadVerified": true,
+          "freshNativeReplay": true,
+          "rejectedForgeries": 4,
+          "physicalFitCertified": false,
+          "releaseEligible": false
+        },
+        "actualChromiumAccepted": true,
+        "runtimeBranch": {
+          "branch": "research/retained-combined-multi-profile",
+          "head": "d82e4a938493e6923e13ab7027b21e5ee668f761",
+          "tree": "e1117ca93198aaf8c55a7ef608f791f75ced3005",
+          "base": "8b62f40e1a92f9dcc50652033ee4057a5f9cf300",
+          "paths": [
+            "car-selected-combined-mechanics.js",
+            "car-combined-mechanics-evidence.js",
+            "car-combined-mechanics-worker.js",
+            "car-cross-group-source-envelopes.js",
+            "index.html",
+            "scripts/build.cjs",
+            "car-photo-ui.js",
+            "scripts/retained-stopped-pickup-860-fixture.cjs",
+            "scripts/retained-stopped-pickup-860-browser.cjs",
+            "scripts/retained-stopped-van-regression-browser.cjs",
+            "scripts/retained-combined-multi-profile-browser.cjs",
+            ".github/workflows/retained-combined-multi-profile.yml",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-00",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-01",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-02",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-03",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-04",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-05",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-06",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-07",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-08",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-09",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-10",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-11",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-12",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-13",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-14",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-15",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-16",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-17",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-18",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-19",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-20"
+          ]
+        },
+        "browserGate": {
+          "run": 52741646429,
+          "job": {
+            "job": 163236074569,
+            "name": "source-worker (pickup)",
+            "lines": [
+              "2026-12-30T11:39:11.1569407Z ACTUAL_FINISHED_STEERING_WORKER {\"parts\":884,\"chapters\":40,\"motion\":[-9.125,9.125],\"physicalFitCertified\":false}",
+              "2026-12-30T11:42:04.7973059Z ACTUAL_COMBINED_MECHANICS_WORKER {\"parts\":[860,884,883],\"chapters\":40,\"motion\":[-9.125,9.125],\"physicalFitCertified\":false}"
+            ]
+          },
+          "artifact": 18237691947,
+          "digest": "sha256:a8dac1e960ca7ecc45b35384bcb092ae20dcc8a68605b8d28e9ff9645f118e83"
+        }
+      },
+      "automaticFramePanel": {
+        "branch": {
+          "branch": "research/automatic-frame-panel-recovery",
+          "head": "6cb96ac9da0c3eaf5f7fd04d2fba5c7c0c675910",
+          "tree": "80657b7053b4e80c3607f9139fb3651e67f4633d",
+          "base": "8b62f40e1a92f9dcc50652033ee4057a5f9cf300",
+          "paths": [
+            "car-static-frame-course-repair.js",
+            "car-access-panel-relocation.js",
+            "car-construction-frame-panel-recovery.js",
+            "car-source-role-visibility-sweep.js",
+            "car-calibrated-holdout-projection.js",
+            "scripts/automatic-frame-panel-recovery.cjs",
+            ".github/workflows/automatic-frame-panel-recovery.yml",
+            "scripts/retained-stopped-pickup-860-fixture.cjs",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-00",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-01",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-02",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-03",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-04",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-05",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-06",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-07",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-08",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-09",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-10",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-11",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-12",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-13",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-14",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-15",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-16",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-17",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-18",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-19",
+            "research/fixtures/retained-stopped-original-pickup-860/chunk-20"
+          ],
+          "previousHead": "17b97cf2a1dcfba220f3d977cab26340422de168"
+        },
+        "local": {
+          "status": "source-recovery-intermediate",
+          "originalHash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+          "frameHash": "09d407b63cb55e59712119368380841ebb7d061b16d8c5ce38e888a83cdccbcd",
+          "seedHash": "2112412c06240f9037b42290209468b18ea1ffb13ffe147a896219e10a2994e0",
+          "parts": 481,
+          "chapters": 21,
+          "residual": 0,
+          "frameInitial": 4,
+          "frameRemaining": 2,
+          "frameResidual": 17,
+          "source": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 51.5531,
+              "after": 51.7306,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 51.437,
+              "after": 51.9279,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 51.5531,
+              "after": 51.7306,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 54.8561,
+              "after": 54.8745,
+              "nonRegression": true
+            }
+          ],
+          "priorSource": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 51.632,
+              "after": 51.7306,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 52.0452,
+              "after": 51.9279,
+              "nonRegression": false
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 51.632,
+              "after": 51.7306,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 54.8561,
+              "after": 54.8745,
+              "nonRegression": true
+            }
+          ],
+          "originalRegions": true,
+          "originalBody": false,
+          "strictPrior": false,
+          "diagnostics": {
+            "groups": 1,
+            "nominal": 48,
+            "source": 32,
+            "originalBody": 0,
+            "strictPrior": 0,
+            "role": 1,
+            "preview": 1,
+            "estimated": 1,
+            "support": 1,
+            "clash": 1,
+            "access": 1
+          },
+          "physicalFitCertified": false,
+          "independentCADAccepted": false,
+          "heldOutUsedForSelection": false,
+          "releaseEligible": false,
+          "intermediateOnly": true,
+          "renamedIdentifierSelection": true,
+          "protectedFrameWithheld": true,
+          "asymmetricFrameWithheld": true,
+          "noClashWithheld": true
+        },
+        "status": "End-to-end automatic frame and trapped panel derivation reproduced preexisting geometry without benchmark IDs; source and nominal chapters verified. Remote first attempt wrong steering-only fixture, corrected with exact original incumbent fixture; final exterior gate not met by intermediate; additive chain continues.",
+        "remoteGatePending": true,
+        "releaseEligible": false
+      },
+      "automaticAdditiveProgress": {
+        "parts": 755,
+        "status": "Previously derived 481 automatic panel seed additive pipeline reaches 755, all local exact source and access gates, full independent gate pending."
       }
     },
     "combinedIntegration": {
@@ -5014,7 +5782,7 @@
           ".github/workflows/observed-interior-tone.yml"
         ]
       },
-      "status": "Original observed dark interior-like region passed nine-class and negative checks; neutral roadster stock floor patch passes full local and seven independent held-out gates; external CAD pending; no inferred hidden depth.",
+      "status": "Source cue actual browser intake accepted open roadster and pickup, withheld closed van; exact 857 roadster neutral floor independent CAD and seven-view pass; direct seat, cross-span and lower beam followups withheld; no actual cavity-depth inference.",
       "nineClassTest": [
         {
           "name": "roadster",
@@ -5792,10 +6560,299 @@
           "transparentGlassVerified": false,
           "releaseEligible": false
         },
-        "independentCADAccepted": false,
+        "independentCADAccepted": true,
         "releaseEligible": false,
         "physicalFitCertified": false,
-        "followup": "Second direct-seat search exhausted; no further supported stock groups passed nominal free seat criterion. Next route requires independent lower-floor relay."
+        "followup": {
+          "directSeats": {
+            "paired": 0
+          },
+          "crossSpan": {
+            "freeCrossbars": 2,
+            "barPairs": 3,
+            "qualified": 0
+          },
+          "lowerBeam": {
+            "roots": 39,
+            "pairs": 35,
+            "spanTrials": 22,
+            "nominalFree": 0
+          },
+          "status": "No second stock patch qualified. Need new mechanical relay topology, do not force unsupported floor."
+        },
+        "externalCAD": {
+          "branch": {
+            "head": "dcd8b63e592d5bf9943bc8484c5b6d2710afe6bb",
+            "tree": "9c1cef14d4b3e07051c1ae0e10da6ac8198a48f1",
+            "branch": "research/interior-combined-independent-cad"
+          },
+          "run": 52741332756,
+          "job": 163235028396,
+          "artifact": 18236958561,
+          "digest": "sha256:c717eb37a0b168b4bb056aa2a356ad7b3486cc82b6b4d2b549b47af62fc25457",
+          "source": {
+            "profile": "roadster-deck",
+            "fixtureHash": "d0d5930b46bc58186d890111594dc6b8cb23ba196374fae623f73fe6fade1035",
+            "candidateHash": "dafec197601693065512e73abdf5faf874c63fa9c675b9a8d4ae43e69bab0bec",
+            "source": [
+              {
+                "parts": 389,
+                "hash": "2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5",
+                "views": [
+                  {
+                    "id": "front",
+                    "score": 60.5
+                  },
+                  {
+                    "id": "left",
+                    "score": 48.51
+                  },
+                  {
+                    "id": "rear",
+                    "score": 60.5
+                  },
+                  {
+                    "id": "overhead",
+                    "score": 61.73
+                  }
+                ]
+              },
+              {
+                "parts": 854,
+                "hash": "ab930912f37a5d5bede3fe874a24e6236405338f9f7a5b79d6f9d5c8a547fb19",
+                "views": [
+                  {
+                    "id": "front",
+                    "score": 73.74
+                  },
+                  {
+                    "id": "left",
+                    "score": 77.81
+                  },
+                  {
+                    "id": "rear",
+                    "score": 73.74
+                  },
+                  {
+                    "id": "overhead",
+                    "score": 86.84
+                  }
+                ]
+              },
+              {
+                "parts": 857,
+                "hash": "dafec197601693065512e73abdf5faf874c63fa9c675b9a8d4ae43e69bab0bec",
+                "views": [
+                  {
+                    "id": "front",
+                    "score": 73.74
+                  },
+                  {
+                    "id": "left",
+                    "score": 77.81
+                  },
+                  {
+                    "id": "rear",
+                    "score": 73.74
+                  },
+                  {
+                    "id": "overhead",
+                    "score": 86.94
+                  }
+                ]
+              }
+            ],
+            "models": 46,
+            "sourceTriangleParity": true,
+            "chapters": 37,
+            "residual": 0,
+            "chapterInventoryHash": "64e4f84725cfa3e2dd763e3bdee1069e5670bc94f1719a40bb89024c1b5dbd87",
+            "independentCADAccepted": false,
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "heldOutUsedForSelection": false,
+            "sourceMatedContactMotionAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "loadedMotionCertified": false,
+            "simultaneousMotionCertified": false,
+            "runningDriveAccepted": false,
+            "differentialMotionAccepted": false
+          },
+          "report": {
+            "profile": "roadster-deck",
+            "results": [
+              {
+                "id": "original",
+                "parts": 389,
+                "hash": "2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 60.5,
+                    "independent": 60.5
+                  },
+                  {
+                    "id": "left",
+                    "source": 48.51,
+                    "independent": 48.53
+                  },
+                  {
+                    "id": "rear",
+                    "source": 60.5,
+                    "independent": 60.5
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 61.73,
+                    "independent": 61.75
+                  }
+                ],
+                "weightedCAD": 57.8191,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "physicalFitCertified": false
+              },
+              {
+                "id": "prior",
+                "parts": 854,
+                "hash": "ab930912f37a5d5bede3fe874a24e6236405338f9f7a5b79d6f9d5c8a547fb19",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 73.74,
+                    "independent": 73.74
+                  },
+                  {
+                    "id": "left",
+                    "source": 77.81,
+                    "independent": 77.81
+                  },
+                  {
+                    "id": "rear",
+                    "source": 73.74,
+                    "independent": 73.74
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 86.84,
+                    "independent": 86.86
+                  }
+                ],
+                "weightedCAD": 78.0372,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "physicalFitCertified": false
+              },
+              {
+                "id": "candidate",
+                "parts": 857,
+                "hash": "dafec197601693065512e73abdf5faf874c63fa9c675b9a8d4ae43e69bab0bec",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 73.74,
+                    "independent": 73.74
+                  },
+                  {
+                    "id": "left",
+                    "source": 77.81,
+                    "independent": 77.81
+                  },
+                  {
+                    "id": "rear",
+                    "source": 73.74,
+                    "independent": 73.74
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 86.94,
+                    "independent": 86.96
+                  }
+                ],
+                "weightedCAD": 78.0622,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "physicalFitCertified": false
+              }
+            ],
+            "referenceHash": "167ad5858802cdedc06bcd1bc703c468b8c3dbe206c0158b1731a3f82c91bc06",
+            "chapters": 37,
+            "residual": 0,
+            "sourceTriangleParity": true,
+            "externalCADArtifactsVerified": true,
+            "independentCADNonRegression": true,
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "heldOutUsedForSelection": false,
+            "sourceMatedContactMotionAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "loadedMotionCertified": false,
+            "simultaneousMotionCertified": false,
+            "runningDriveAccepted": false,
+            "differentialMotionAccepted": false
+          }
+        }
+      },
+      "actualIntake": {
+        "branch": {
+          "branch": "research/observed-interior-intake-browser",
+          "head": "3e5accd7b310e24dee40570d9e06394eab91f601",
+          "tree": "fadb2e7078bb26b34ef3d93468c9d6805707dc98",
+          "base": "d82e4a938493e6923e13ab7027b21e5ee668f761",
+          "paths": [
+            "car-observed-interior-tone.js",
+            "car-photo-ui.js",
+            "index.html",
+            "scripts/build.cjs",
+            "scripts/original-mesh-depth-vehicle-fixtures.js",
+            "scripts/observed-interior-tone.test.cjs",
+            "scripts/observed-interior-intake-browser.cjs",
+            ".github/workflows/observed-interior-intake-browser.yml"
+          ]
+        },
+        "run": 52742591639,
+        "jobs": [
+          {
+            "job": 163239280639,
+            "name": "photo-intake (pickup)",
+            "lines": [
+              "2026-12-30T11:43:18.5823424Z OBSERVED_INTERIOR_ACTUAL_INTAKE {\"name\":\"pickup\",\"accepted\":true,\"registeredPixels\":1932,\"sourceIdentity\":\"24a6dccb403abc8b9c995ff2887ea729f3a78e44d47dd4fd62cfaaebd97e293f\",\"originalPixelsRecheck\":true,\"staleOrientationRejected\":true,\"rawImageForwarded\":false,\"actualChromium\":true,\"cancelled\":true,\"semanticRecognitionCertified\":false,\"depthEstimated\":false,\"physicalFitCertified\":false,\"releaseEligible\":false}"
+            ]
+          },
+          {
+            "job": 163239280911,
+            "name": "photo-intake (van)",
+            "lines": [
+              "2026-12-30T11:43:42.8585005Z OBSERVED_INTERIOR_ACTUAL_INTAKE {\"name\":\"van\",\"accepted\":false,\"registeredPixels\":0,\"sourceIdentity\":null,\"originalPixelsRecheck\":false,\"staleOrientationRejected\":false,\"rawImageForwarded\":false,\"actualChromium\":true,\"cancelled\":true,\"semanticRecognitionCertified\":false,\"depthEstimated\":false,\"physicalFitCertified\":false,\"releaseEligible\":false}"
+            ]
+          },
+          {
+            "job": 163239281007,
+            "name": "photo-intake (roadster)",
+            "lines": [
+              "2026-12-30T11:43:08.2127306Z OBSERVED_INTERIOR_ACTUAL_INTAKE {\"name\":\"roadster\",\"accepted\":true,\"registeredPixels\":2592,\"sourceIdentity\":\"70b3fd2d86773fdfbfd168c8669765eed501f02144257cadd5a4ea1746f10943\",\"originalPixelsRecheck\":true,\"staleOrientationRejected\":true,\"rawImageForwarded\":false,\"actualChromium\":true,\"cancelled\":true,\"semanticRecognitionCertified\":false,\"depthEstimated\":false,\"physicalFitCertified\":false,\"releaseEligible\":false}"
+            ]
+          }
+        ],
+        "artifacts": [
+          {
+            "id": 18236468492,
+            "name": "observed-interior-intake-roadster",
+            "digest": "sha256:9482936e51a5f340854bacca36ad4a3319eb558402b0cdfb976c4abc484a584b"
+          },
+          {
+            "id": 18236059248,
+            "name": "observed-interior-intake-van",
+            "digest": "sha256:6cf4f1f98df7e5d968feffa79802336ca9bec04f8cfe0998c142e984533df3c5"
+          },
+          {
+            "id": 18235819606,
+            "name": "observed-interior-intake-pickup",
+            "digest": "sha256:40dd2031ec26dc79b8145e7f2e6c131651d3bdb89362bde3c6084da729a58f0d"
+          }
+        ],
+        "status": "Exact browser raw PNG decode, local cue registration and stale orientation rejection; no raw image forwarded in proposal.",
+        "releaseEligible": false
       }
     }
   },
