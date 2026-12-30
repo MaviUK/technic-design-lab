@@ -1,7 +1,7 @@
-name: Frozen original utility retained frame component-aware local crossbeam alternatives (research)
+name: Frozen original utility retained frame direct mirrored local carrier recipes (research)
 on:
   push:
-    branches: [research/utility-retained-frame-local-envelope-crossbeam]
+    branches: [research/utility-retained-frame-direct-mirrored-carriers]
 permissions:
   contents: read
   actions: read
@@ -55,6 +55,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-retained-frame-local-envelope-${{ matrix.profile }}
+          name: original-retained-frame-direct-mirrored-${{ matrix.profile }}
           path: /tmp/native-class-repair/
           if-no-files-found: warn

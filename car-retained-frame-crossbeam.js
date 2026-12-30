@@ -25,14 +25,35 @@ function localEnvelope(cells,margin=[2,1,.5]){
  return {min:[0,1,2].map(i=>Math.min(...cells.map(c=>c.box.min[i]))-margin[i]),max:[0,1,2].map(i=>Math.max(...cells.map(c=>c.box.max[i]))+margin[i])};
 }
 function insideEnvelope(cell,envelope){return cell.box.min.every((v,i)=>v>=envelope.min[i]-eps&&cell.box.max[i]<=envelope.max[i]+eps);}
+// Enumerate the two-sided native recipes directly instead of rejecting
+// hundreds of thousands of asymmetric complete cover permutations.
+function mirroredOptionGroups(rows,mirror,overlap){
+ const byCanon=new Map(rows.map(r=>[r.canon,r])),seen=new Set(),groups=[];
+ for(const r of rows){
+   const k=mirror(r),m=byCanon.get(k);if(!m)continue;
+   const items=k===r.canon?[r]:[r,m],sig=items.map(x=>x.canon).sort().join('|');if(seen.has(sig))continue;seen.add(sig);
+   const cover=items.flatMap(x=>x.cover);
+   if(new Set(cover).size!==cover.length||items.length===2&&overlap(items[0],items[1]))continue;
+   groups.push({items,cover,canon:sig,size:items.reduce((n,x)=>n+x.size,0),extra:items.reduce((n,x)=>n+x.extra,0)});
+ }
+ return groups;
+}
 function options(beam,req,kept,oldMates){const old=C.place(beam),nearby=localEnvelope(old.cells),retained=retainedComponentPredicate(kept.map(p=>p.id),oldMates,req),hostCells=kept.map(C.place).filter(p=>!p.rod&&p.def.kind!=='ldraw').flatMap(p=>p.cells),rows=[],seen=new Set(),stats={poses:0,withinOriginalEnvelope:0,withinLocalEnvelope:0,options:0,nodes:0,recipes:0,symmetric:0,connectedRecipe:0,components:retained.components,requiredComponents:retained.component,limited:false};
  for(const part of stock)for(const a of dirs)for(const along of dirs){if(dot(a,along)!==0)continue;let t;try{t=C.place(raw('template',part,[0,0,0],a,along,'unspecified'));}catch{continue;}for(const r of req)for(const p of t.ports){if(p.type!==r.port.type||Math.abs(p.depth-r.port.depth)>eps||!near(abs(p.axis),abs(r.port.axis)))continue;
   const pos=r.port.center.map((x,i)=>round(x-p.center[i])),sig=JSON.stringify([part,pos,a,along]);if(seen.has(sig))continue;seen.add(sig);stats.poses++;let x;const q=raw(beam.id+'-native-support-'+stats.poses,part,pos,a,along,beam.colour_key);try{x=C.place(q);}catch{continue;}if(!x.cells.every(c=>insideEnvelope(c,nearby))||x.cells.some(c=>hostCells.some(b=>C.cellOverlap(c,b))))continue;stats.withinLocalEnvelope++;if(x.cells.every(c=>inside(c,old.cells)))stats.withinOriginalEnvelope++;
   const cover=req.flatMap((r,i)=>x.ports.some(p=>matching(p,r.port))?[i]:[]);if(!cover.length)continue;const canon=mirrorSignature([q])[0];if(rows.some(r=>r.canon===canon))continue;rows.push({q,x,cover,canon,size:x.cells.length,extra:x.cells.filter(c=>!inside(c,old.cells)).length});
  }}
- stats.options=rows.length;stats.required=req.map((r,i)=>({shaft:r.mate.shaft,center:r.port.center,axis:r.port.axis,choices:rows.filter(q=>q.cover.includes(i)).length}));const by=req.map((_,i)=>rows.filter(x=>x.cover.includes(i)).sort((a,b)=>b.cover.length-a.cover.length||b.size-a.size||a.canon.localeCompare(b.canon)).slice(0,160)),recipes=[],keys=new Set();
- function search(chosen,done){if(++stats.nodes>350000){stats.limited=true;return;}if(recipes.length>=3000){stats.limited=true;return;}if(done.size===req.length){const parts=chosen.map(x=>x.q),k=chosen.map(q=>q.canon).sort().join('|');if(keys.has(k))return;keys.add(k);stats.recipes++;if(!retained.connected(chosen.map(q=>q.cover)))return;stats.connectedRecipe++;if(!same(mirrorSignature(parts),mirrorSignature(parts,true)))return;stats.symmetric++;recipes.push({parts,size:chosen.reduce((n,q)=>n+q.size,0),extra:chosen.reduce((n,q)=>n+q.extra,0)});return;}if(chosen.length>=8)return;const i=req.map((_,i)=>i).filter(i=>!done.has(i)).sort((a,b)=>by[a].length-by[b].length)[0];for(const q of by[i]){if(q.cover.some(x=>done.has(x))||chosen.some(x=>q.x.cells.some(c=>x.x.cells.some(d=>C.cellOverlap(c,d)))))continue;search(chosen.concat(q),new Set([...done,...q.cover]));if(stats.limited)return;}}
- if(by.every(x=>x.length))search([],new Set());recipes.sort((a,b)=>a.extra-b.extra||a.parts.length-b.parts.length||b.size-a.size||JSON.stringify(a.parts).localeCompare(JSON.stringify(b.parts)));const selected=[],bins=new Map();for(const r of recipes){const k=r.parts.length+'/'+r.size+'/'+r.extra,n=bins.get(k)??0;if(n>=16)continue;bins.set(k,n+1);selected.push(r);if(selected.length>=360)break;}return {recipes:selected,stats};
+ stats.options=rows.length;stats.required=req.map((r,i)=>({shaft:r.mate.shaft,center:r.port.center,axis:r.port.axis,choices:rows.filter(q=>q.cover.includes(i)).length}));
+ const overlap=(a,b)=>a.x.cells.some(c=>b.x.cells.some(d=>C.cellOverlap(c,d))),groups=mirroredOptionGroups(rows,r=>mirrorSignature([r.q],true)[0],overlap);
+ stats.directMirroredGroups=groups.length;const by=req.map((_,i)=>groups.filter(x=>x.cover.includes(i)).sort((a,b)=>b.cover.length-a.cover.length||a.extra-b.extra||b.size-a.size||a.canon.localeCompare(b.canon))),recipes=[],keys=new Set();
+ function search(chosen,done){if(++stats.nodes>350000){stats.limited=true;return;}if(recipes.length>=3000){stats.limited=true;return;}
+  if(done.size===req.length){const items=chosen.flatMap(g=>g.items),parts=items.map(x=>x.q),k=items.map(q=>q.canon).sort().join('|');if(keys.has(k))return;keys.add(k);stats.recipes++;
+   if(!same(mirrorSignature(parts),mirrorSignature(parts,true)))throw Error('Paired mirror invariant changed.');stats.symmetric++;
+   if(!retained.connected(items.map(q=>q.cover)))return;stats.connectedRecipe++;recipes.push({parts,size:items.reduce((n,q)=>n+q.size,0),extra:items.reduce((n,q)=>n+q.extra,0)});return;}
+  const i=req.map((_,i)=>i).filter(i=>!done.has(i)).sort((a,b)=>by[a].length-by[b].length)[0];
+  for(const g of by[i]){if(g.cover.some(x=>done.has(x))||chosen.some(h=>g.items.some(x=>h.items.some(y=>overlap(x,y)))))continue;search(chosen.concat(g),new Set([...done,...g.cover]));if(stats.limited)return;}
+ }
+ if(by.every(x=>x.length))search([],new Set());recipes.sort((a,b)=>a.extra-b.extra||a.parts.length-b.parts.length||b.size-a.size||JSON.stringify(a.parts).localeCompare(JSON.stringify(b.parts)));const selected=[],bins=new Map();for(const r of recipes){const k=r.parts.length+'/'+r.size+'/'+r.extra,n=bins.get(k)??0;if(n>=16)continue;bins.set(k,n+1);selected.push(r);if(selected.length>=360)break;}stats.selectedConnectedSymmetric=selected.length;stats.selectionLimited=selected.length<recipes.length;return {recipes:selected,stats};
 }
 function build(o,beam,kept,parts,v){const old=o.endBodywork,newIds=parts.map(p=>p.id),partIds=old.partIds.flatMap(id=>id===beam.id?newIds:[id]),appearance={...old.appearance};delete appearance[beam.id];for(const id of newIds)appearance[id]='support';const endBodywork={...old,partIds,appearance,addedParts:partIds.length,roles:old.roles.map(r=>r.role==='front'?{...r,addedParts:Number.isFinite(r.addedParts)?r.addedParts+newIds.length-1:r.addedParts}:r)},placements=kept.concat(parts);
  return {...o,endBodywork,placements,validation:v,bom:C.billOfMaterials(placements),researchRetainedFrameCrossbeam:{removed:[beam.id],added:newIds,...flags},...flags};}
@@ -47,4 +68,4 @@ async function run(job,prior,mesh,log=()=>{}){const o=job.incumbent,v=C.validate
  }
  return {final:null,summary:{...summary,reason:'No retained-frame local carrier passed all original exact source, region, support, source clash and nominal access checks.'},...flags};
 }
-module.exports=Object.freeze({run,options,mirrorSignature,matching,retainedComponentPredicate,localEnvelope,insideEnvelope});
+module.exports=Object.freeze({run,options,mirrorSignature,matching,retainedComponentPredicate,localEnvelope,insideEnvelope,mirroredOptionGroups});
