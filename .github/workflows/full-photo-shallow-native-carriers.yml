@@ -1,7 +1,7 @@
 name: Actual original four-photo full shallow corner refinement and independent CAD
 on:
   push:
-    branches: [research/full-photo-shallow-corner-ui]
+    branches: [research/full-photo-shallow-estate-van]
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [crossover]
+        profile: [estate, van]
     env:
       LIBGL_ALWAYS_SOFTWARE: 1
       QT_QPA_PLATFORM: xcb
@@ -65,7 +65,11 @@ jobs:
           esac
           cur="$(cat "$RUNNER_TEMP/current/path")"
           cp "$cur/result.json" "$RUNNER_TEMP/previous-result.json"
-          get 18199847278 full-photo-bent-native-carriers-crossover bc6020fbd88dc593e8d90a54fa8694e717a04c7e42278aca41882951141f7bbe 52645014739 ef0269671b3b490574b2f3c3a966172517382296 "$RUNNER_TEMP/prior-bent" '*/full-auto/manual-bent-carriers/result.json'
+          case "${{ matrix.profile }}" in
+            estate) get 18199079659 full-photo-bent-native-carriers-estate 04bb1e260b64ea0c9c99ffc50e601d0c59aab49f5a7d8a4686b50228392bac0e 52645014739 ef0269671b3b490574b2f3c3a966172517382296 "$RUNNER_TEMP/prior-bent" '*/full-auto/manual-bent-carriers/result.json' ;;
+            van) get 18202323035 full-photo-bent-native-carriers-van bfd116501f667798e1621cbad54a8c087eeae8bfcd539ef062a1ceb82db0af60 52645014739 ef0269671b3b490574b2f3c3a966172517382296 "$RUNNER_TEMP/prior-bent" '*/full-auto/manual-bent-carriers/result.json' ;;
+            *) exit 1 ;;
+          esac
           cp "$(cat "$RUNNER_TEMP/prior-bent/path")/result.json" "$RUNNER_TEMP/previous-bent.json"
       - name: Build and exercise actual original four-photo construction, manual native carriers and exact history
         run: |
