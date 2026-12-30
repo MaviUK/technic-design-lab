@@ -1,7 +1,7 @@
 name: Diverse native contour refinement of a complete one-photo build (research)
 on:
   push:
-    branches: [research/one-photo-diverse-native-frontier]
+    branches: [research/one-photo-diverse-crossover-frontier]
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [van]
+        profile: [crossover]
     env:
       LIBGL_ALWAYS_SOFTWARE: 1
       QT_QPA_PLATFORM: xcb
@@ -56,11 +56,11 @@ jobs:
           cur="$(cat "$RUNNER_TEMP/frozen/path")"
           cp "$cur/one-photo-job.json" "$RUNNER_TEMP/frozen-job.json"
           cp "$cur/four-photo-job.json" "$RUNNER_TEMP/independent-four-job.json"
-          get 18199380107 full-single-photo-front-relay-van 23c7f69eae91a6fea346115e5017063026e82998806e0052a81553a2f78f78d3 52646101493 6e01e37a56025eebf9e49535ea5a36b64d59b0f3 "$RUNNER_TEMP/current" '*/rational-panel/result.json'
+          get 18200060175 full-single-photo-front-relay-crossover 112b0f25965abe433f59b00a841df47ca0067a48a22625655c8458452e8b456b 52646101493 6e01e37a56025eebf9e49535ea5a36b64d59b0f3 "$RUNNER_TEMP/current" '*/rational-panel/result.json'
           current="$(cat "$RUNNER_TEMP/current/path")"
           cp "$current/result.json" "$RUNNER_TEMP/parent.json"
-          jq -e '.actualChromium and .actualUploadedViews == 1 and .parts[1] == 521 and .historyRestored and .cancelled and .physicalFitCertified == false' "$current/proof.json"
-          jq -e '(.candidate.placements|length) == 521 and .physicalFitCertified == false and .heldOutUsedForSelection == false and .access.report.stats.residualParts == 0' "$RUNNER_TEMP/parent.json"
+          jq -e '.actualChromium and .actualUploadedViews == 1 and .parts[1] == 527 and .historyRestored and .cancelled and .physicalFitCertified == false' "$current/proof.json"
+          jq -e '(.candidate.placements|length) == 527 and .physicalFitCertified == false and .heldOutUsedForSelection == false and .access.report.stats.residualParts == 0' "$RUNNER_TEMP/parent.json"
       - name: Legacy engineering regressions and exact native stock regressions
         run: |
           node --test connections.test.cjs cad-bridge.test.cjs cad-assembly-sequence.test.cjs car-candidate-access.test.cjs
