@@ -1,0 +1,3 @@
+'use strict';const A=require('node:assert/strict'),C=require('./connections'),M=require('./car-window-local-panel-replacement');
+const p={id:'panel',part:'15458',position:[23,13,0],axis:[0,1,0],along:[0,0,1],colour_key:'unspecified'},a=C.place(p),q={id:'beam',part:'40490',position:[24,13,-4],axis:[0,1,0],along:[0,0,1],colour_key:'unspecified'},b=C.place(q);
+A(M.nominalMirror(p));A(M.nominalMirror(q));A(M.matching(a.ports[2],b.ports[0]));A(M.matching(a.ports[18],b.ports[8]));A(!M.matching(a.ports[2],b.ports[1]));A.deepEqual(M.extent(a.cells),{min:[19.5,12,-6.5],max:[26.5,14,6.5]});console.log('LOCAL_WINDOW_PANEL_EXACT_PORT_CONTROLS_PASS');

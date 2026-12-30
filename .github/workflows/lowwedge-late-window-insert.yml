@@ -1,7 +1,7 @@
-name: Original lowwedge native small glazing on diagnosed retained panel seats (research)
+name: Original lowwedge exact local panel replacement with source window seats (research)
 on:
   push:
-    branches: [research/lowwedge-native-small-window-existing-panel-seats]
+    branches: [research/lowwedge-window-local-panel-replacement]
 permissions:
   contents: read
   actions: read
@@ -32,15 +32,21 @@ jobs:
           unzip -q /tmp/atlas.zip -d /tmp/shape-atlas
           mapfile -t atlas < <(find /tmp/shape-atlas -type f -name source-result.json)
           test "${#atlas[@]}" -eq 1
-          echo "WINDOW_ATLAS=${atlas[0]}" >> "$GITHUB_ENV"
+          echo "WINDOW_DIAGNOSTIC=${atlas[0]}" >> "$GITHUB_ENV"
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18270602252/zip > /tmp/native-shapes.zip
+          echo '0db399185190c3f420f270112afc05de41e162d620852aa25170f925dce96c59  /tmp/native-shapes.zip' | sha256sum -c -
+          unzip -q /tmp/native-shapes.zip -d /tmp/native-shapes
+          mapfile -t shapes < <(find /tmp/native-shapes -type f -name report.json)
+          test "${#shapes[@]}" -eq 1
+          echo "WINDOW_ATLAS=${shapes[0]}" >> "$GITHUB_ENV"
       - name: Original source-only exact window search, independent evaluation after selection
         run: |
-          node car-window-retained-panel-seats.test.cjs
-          node --check car-window-retained-panel-seats.js
-          node scripts/lowwedge-window-retained-panel-seats.cjs "$LOWWEDGE_DIR" "$WINDOW_ATLAS" /tmp/late-window
+          node car-window-local-panel-replacement.test.cjs
+          node --check car-window-local-panel-replacement.js
+          node scripts/lowwedge-window-local-panel-replacement.cjs "$LOWWEDGE_DIR" "$WINDOW_DIAGNOSTIC" "$WINDOW_ATLAS" /tmp/late-window
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-lowwedge-window-existing-panel-seats
+          name: original-lowwedge-window-local-panel-replacement
           path: /tmp/late-window/
           if-no-files-found: warn
