@@ -21,7 +21,7 @@
     "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
     "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
     "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "Exact eight-path candidate opened after v3.09 current production verified; 47 workflows discovered (6 running, 41 queued), full fresh gates required."
+    "status": "47 exact pull-request workflows discovered; latest 10 passed, 4 running, 33 queued (no failures). Full fresh gates still required before merging."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -11951,6 +11951,47 @@
                   "heldOutUsedForSelection": false
                 }
               }
+            },
+            "openReconstruction": {
+              "branch": "research/original-frame-free-bonnet-reconstruction",
+              "head": "d070d3ab1549f7631f2507442d1a662e9a094513",
+              "tree": "a398e8884d1c6eb50c52aed96670a696b29bde01",
+              "paths": [
+                {
+                  "path": "car-scale-upper.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "61e7fe2b6f0679ef1b3dddc80abda4d28eb004ef"
+                },
+                {
+                  "path": "car-construction-recovery.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "a69bc99d96925e6a80ea73acec1588d125d6e13d"
+                },
+                {
+                  "path": "scripts/original-mesh-depth-vehicle-fixtures.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "510049e023b9e8c150426a3bbab48dfe064efca2"
+                },
+                {
+                  "path": "scripts/new-class-frame-free-bonnet-reconstruction.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "baf223a0736f7d2fb70ea8496f2dc5d06ffd8276"
+                },
+                {
+                  "path": ".github/workflows/original-frame-free-bonnet-reconstruction.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "2c5a713c95bd1fe2b0b5a53849b4f1582c551d2c"
+                }
+              ],
+              "run": 52806807138,
+              "status": "Queued; source-only frame-free longitudinal bonnet module reconstruction with retained exact support targets and independent holdouts after selection. Not a release.",
+              "releaseEligible": false,
+              "physicalFitCertified": false
             }
           },
           "lowwedgeWindow": {
@@ -12256,6 +12297,41 @@
                 "heldOutUsedForSelection": false,
                 "releaseEligible": false
               }
+            },
+            "visibleOwnerAudit": {
+              "branch": "research/lowwedge-window-visible-owner-audit",
+              "head": "0cf5370e88b9bc17cd6ff76b9c5bf24fc121b7fb",
+              "tree": "2cb63a353525734041562eda95b0b743fb11781f",
+              "paths": [
+                {
+                  "path": "car-source-window-insert-research.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "cc03244fa627ab55090346bc8be87a4aaff7bf07"
+                },
+                {
+                  "path": "car-window-insert-evidence.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "7c2bdb8edf062258b5c2550d55bc882626e29c60"
+                },
+                {
+                  "path": "scripts/lowwedge-late-window-insert.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "dbacb40e91df287374b6b7e01d64432f831ed114"
+                },
+                {
+                  "path": ".github/workflows/lowwedge-late-window-insert.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "6c1f45dae1d0379fe933c0308ccde7f924f4026d"
+                }
+              ],
+              "run": 52807636020,
+              "status": "Queued: distinguish definitively occluded new skins from ambiguous/tied visible owners while maintaining primary depth, visible colour spill, prior role loss, and exact geometry gates. Same frozen 972-part parent and four source profiles; independent truth evaluated only afterward.",
+              "releaseEligible": false,
+              "physicalFitCertified": false
             }
           },
           "photoIntakeGroundShadow": {
