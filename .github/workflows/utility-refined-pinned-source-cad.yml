@@ -1,7 +1,7 @@
-name: Original 629-part combined utility independent pinned-source CAD (research)
+name: Original 632-part retained upper rail independent pinned-source CAD (research)
 on:
   push:
-    branches: [research/utility-629-combined-pinned-source-cad]
+    branches: [research/utility-632-retained-upper-rail-pinned-cad]
 permissions:
   contents: read
   actions: read
@@ -16,20 +16,24 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Authenticate exact accepted refined model and replayed chapter inventory
+      - name: Reconstruct exact authenticated 632-part transfer and replay its provisional assembly
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18280677325/zip > /tmp/utility-refinement.zip
-          echo "a90250c07c7be675ceaeb8b7c47bf266bb6e63dbdb15a66d06a596502bfc422c  /tmp/utility-refinement.zip" | sha256sum -c -
-          unzip -q /tmp/utility-refinement.zip -d /tmp/refined-input
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18280677325/zip > /tmp/utility-combined.zip
+          echo "a90250c07c7be675ceaeb8b7c47bf266bb6e63dbdb15a66d06a596502bfc422c  /tmp/utility-combined.zip" | sha256sum -c -
+          unzip -q /tmp/utility-combined.zip -d /tmp/combined-input
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18281030132/zip > /tmp/utility-body.zip
+          echo "396c7d9ea03bd75cb140b8f616d84820bfa49261bd1b352379b3ecf576155078  /tmp/utility-body.zip" | sha256sum -c -
+          unzip -q /tmp/utility-body.zip -d /tmp/body-input
           node - <<'NODE'
-          const fs=require('node:fs'),A=require('node:assert/strict'),P=require('node:path'),H=require('./car-access-sha256'),C=require('./connections'),B=require('./cad-bridge');
+          const fs=require('node:fs'),A=require('node:assert/strict'),P=require('node:path'),H=require('./car-access-sha256'),C=require('./connections'),B=require('./cad-bridge'),Access=require('./car-candidate-access');
           const walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]);
-          const files=walk('/tmp/refined-input').filter(p=>p.endsWith('/candidate.json')),matches=files.map(p=>({p,c:JSON.parse(fs.readFileSync(p))})).filter(x=>H.hash(JSON.stringify(x.c.placements))==='3bbfa90dbbc921fca2589bce66944a3e18921272995280e3ff6a67bb4773e2cd');A.equal(matches.length,1);
-          const {p,c}=matches[0],dir=P.dirname(p),r=JSON.parse(fs.readFileSync(P.join(dir,'report.json'))),a=JSON.parse(fs.readFileSync(P.join(dir,'access.json')));A(r.accepted&&r.accessOK&&r.phase==='combined'&&r.crossGroup?.proof?.strictAllCrossGroupPairs&&r.checks.every(x=>x.sourceOK&&x.independent.nonRegression));A.equal(c.placements.length,629);A.equal(a.placementHash,r.hash);A.equal(a.report.stats.residualParts,0);A.equal(a.report.chapters.length,28);A(C.validateAssembly(c.placements).ok&&B.verifyRoundTrip(c.placements).unchanged);
-          const d={placements:c.placements,cadStepGroups:a.report.chapters,frontEnd:'left',placementHash:r.hash,physicalFitCertified:false,releaseEligible:false};A.equal(d.cadStepGroups.flat().length,629);A.equal(new Set(d.cadStepGroups.flat()).size,629);fs.writeFileSync('/tmp/utility-refined-design.json',JSON.stringify(d));console.log('REFINED_EXACT_CAD_INPUT_PASS');
+          const locate=(root,hash)=>{const m=walk(root).filter(p=>p.endsWith('/candidate.json')).map(p=>({p,c:JSON.parse(fs.readFileSync(p))})).filter(x=>H.hash(JSON.stringify(x.c.placements))===hash);A.equal(m.length,1);return m[0].c;};
+          (async()=>{const c=locate('/tmp/combined-input','3bbfa90dbbc921fca2589bce66944a3e18921272995280e3ff6a67bb4773e2cd'),body=locate('/tmp/body-input','aed05f973fb6870856bc41b24125589bf91bac2b2d399d44c8270ec25574fbb6'),ids=new Set(c.placements.map(p=>p.id)),added=body.placements.filter(p=>!ids.has(p.id)&&p.id.startsWith('targeted-end')),placements=c.placements.concat(added),hash=H.hash(JSON.stringify(placements));A.equal(added.length,3);A.equal(placements.length,632);A.equal(hash,'7ba255c8691d36bb0592bb0daf195c9cc2ee839a7c8a32049e9c33368e2588d3');A(C.validateAssembly(placements).ok&&B.verifyRoundTrip(placements).unchanged);
+          const a=await Access.review({id:'transferred-rear-upper-rail',placements});A.equal(a.placementHash,hash);A.equal(a.report.stats.residualParts,0);A.equal(a.report.chapters.length,28);A.equal(H.hash(JSON.stringify(a.report.chapters)),'d57ff7bae8195a5bec530b7762fa64189b7d4100b88f471febe31babd69d9a0d');A.equal(JSON.stringify(B.parseLdr(a.chaptersLdr).inventory),JSON.stringify(a.report.nativeInventory));
+          const d={placements,cadStepGroups:a.report.chapters,frontEnd:'left',placementHash:hash,physicalFitCertified:false,releaseEligible:false};A.equal(d.cadStepGroups.flat().length,632);A.equal(new Set(d.cadStepGroups.flat()).size,632);fs.writeFileSync('/tmp/utility-refined-design.json',JSON.stringify(d));console.log('TRANSFER_EXACT_CAD_INPUT_PASS');})().catch(e=>{console.error(e);process.exit(1)});
           NODE
       - name: Prepare CAD runner
         run: |
@@ -84,12 +88,12 @@ jobs:
         run: |
           node scripts/leocad-worker.cjs /tmp/utility-refined-design.json /tmp/utility-isolated-cad
           node - <<'NODE'
-          const A=require('node:assert/strict'),r=require('/tmp/utility-isolated-cad/report.json');A.equal(r.status,'external-cad-evidence-verified');A.equal(r.partCount,629);A(r.explicitSteps);A.equal(r.physicalFitCertified,false);console.log('UTILITY_COMBINED_PINNED_SOURCE_CAD_PASS');
+          const A=require('node:assert/strict'),r=require('/tmp/utility-isolated-cad/report.json');A.equal(r.status,'external-cad-evidence-verified');A.equal(r.partCount,632);A(r.explicitSteps);A.equal(r.physicalFitCertified,false);console.log('UTILITY_632_PINNED_SOURCE_CAD_PASS');
           NODE
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-utility-end-skin-combined-pinned-source-cad
+          name: original-utility-632-retained-upper-rail-pinned-source-cad
           path: |
             /tmp/utility-isolated-cad/
             ${{ runner.temp }}/cad-evidence/
