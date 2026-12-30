@@ -1,7 +1,7 @@
-name: Original cab-over exact local end rail recovery through actual auto workflow
+name: v3.34 clean integrated actual four-photo cab-over intake
 on:
   push:
-    branches: [research/actual-four-photo-end-rail-recovery]
+    branches: [research/v3.34-clean-photo-generalisations]
 permissions:
   contents: read
   actions: read

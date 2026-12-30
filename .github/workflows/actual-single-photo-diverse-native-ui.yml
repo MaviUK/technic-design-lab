@@ -1,7 +1,7 @@
-name: Actual dense one-photo refinement, exact native replay and independent CAD (research)
+name: v3.34 clean integrated actual single-photo refinements
 on:
   push:
-    branches: [research/actual-single-photo-diverse-native-ui]
+    branches: [research/v3.34-clean-photo-generalisations]
 permissions:
   contents: read
   actions: read
