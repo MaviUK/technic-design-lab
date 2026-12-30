@@ -1,0 +1,10 @@
+'use strict';
+const A=require('node:assert/strict'),fs=require('node:fs'),P=require('node:path'),M=require('node:module'),CP=require('node:child_process'),C=require('../connections'),B=require('../cad-bridge'),N=require('../car-two-level-native-carriers'),root=P.resolve(__dirname,'..'),file=P.join(root,'car-two-level-native-carriers.js'),m=new M.Module(file,module);m.filename=file;m.paths=M.Module._nodeModulePaths(root);m._compile(CP.execFileSync('git',['show','baa88a1a24713ee7a1025ab0888cbd487cce8e00:car-two-level-native-carriers.js'],{cwd:root,encoding:'utf8'}),file);const old=m.exports,read=f=>JSON.parse(fs.readFileSync(f));
+const cab=read(process.argv[2]),cross=read(process.argv[3]);
+A.equal(cab.placements.length,998);A.equal(cross.placements.length,1054);
+for(const p of [cab,cross])A(C.validateAssembly(p.placements).ok&&B.audit(p.placements).complete&&B.verifyRoundTrip(p.placements).unchanged);
+const a=JSON.stringify(cab);A.throws(()=>old.proposals(cab,'late-grid-parity'),/Invalid position \(half-stud grid/);
+const q=N.proposals(cab,'late-grid-parity');A(q.groups.every(g=>g.added.every(p=>{C.place(p);return true;})&&B.audit(g.added).complete));A.equal(JSON.stringify(cab),a);
+console.log('CABOVER_LATE_GRID_REPLAY',JSON.stringify({parts:cab.placements.length,groups:q.groups.length,stats:q.stats}));
+const z=JSON.stringify(cross),before=old.proposals(cross,'late-grid-parity'),after=N.proposals(cross,'late-grid-parity');A.deepEqual(after,before);A.equal(JSON.stringify(cross),z);
+console.log('VALID_LATE_GRID_PARITY',JSON.stringify({parts:cross.placements.length,groups:after.groups.length,stats:after.stats}));
