@@ -1,14 +1,24 @@
-name: Exact small spur gear phase and source separated input shaft atlas (research)
+name: Original notchback and minivan fascia-first assembly architecture (research)
 on:
   push:
-    branches: [research/source-phased-small-spur-vehicle-atlas]
+    branches: [research/source-first-early-fascia-reconstruction]
 permissions:
   contents: read
   actions: read
 jobs:
-  small-spur:
+  native-rebuild:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: notchback
+            artifact: 18259686215
+            digest: 75ff72da33d619c3902ae721fde9ee7cccbd6f2f6ec27276b78f6ff4bacbec8d
+          - profile: minivan
+            artifact: 18243147373
+            digest: b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -16,30 +26,27 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Authenticate pinned source tyre intake and exact frozen models
+      - name: Exact immutable actual four-photo reference upload
         env:
           GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          DIGEST: ${{ matrix.digest }}
         run: |
           set -euo pipefail
-          for spec in "18283034777 b242d561713a0db7aefe9b15fb3a9c79cf2082e91f2a7adae6ee837a4bffb438 intake" "18260203548 b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f frozen" "18285281300 f47459b9bed826c74ec2c492ecf3889c4d41c34fd3359c06ba1fae8c3a12f840 latest" "18280677325 a90250c07c7be675ceaeb8b7c47bf266bb6e63dbdb15a66d06a596502bfc422c combined"; do
-            read -r id digest name <<< "$spec"
-            gh api repos/MaviUK/technic-design-lab/actions/artifacts/$id/zip > /tmp/$name.zip
-            echo "$digest  /tmp/$name.zip" | sha256sum -c -
-            unzip -q /tmp/$name.zip -d /tmp/$name
-          done
-          node - <<'NODE'
-          const fs=require('fs'),P=require('path'),H=require('./car-access-sha256'),walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]),out=fs.openSync(process.env.GITHUB_ENV,'a');
-          for(const [name,file] of [['intake','bundles.json'],['frozen','frozen-job.json'],['latest','candidate.json'],['combined','candidate.json']]){let a=walk('/tmp/'+name).filter(p=>p.endsWith('/'+file));if(name==='combined')a=a.filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))==='3bbfa90dbbc921fca2589bce66944a3e18921272995280e3ff6a67bb4773e2cd');if(name==='latest')a=a.filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))==='83772e820b99c1913ae52c92ab9d72b1214c7a3c569ed58401dec968619cdf74');if(a.length!==1)throw Error('Exact source missing '+name);fs.writeSync(out,name.toUpperCase()+'_DIR='+P.dirname(a[0])+'\n');}
-          NODE
-      - name: Search actual independent bearing ports, exact source phases and preserved photo masks
-        env:
-          NODE_OPTIONS: --max-old-space-size=6144
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT/zip" > /tmp/frozen-class.zip
+          echo "$DIGEST  /tmp/frozen-class.zip" | sha256sum -c -
+          unzip -q /tmp/frozen-class.zip -d /tmp/frozen-class
+          p=$(find /tmp/frozen-class -type f -name frozen-job.json)
+          test -f "$p"
+          echo "FROZEN_CLASS_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
+      - name: Early connected fascia reserve followed by full source-gated body construction
         run: |
-          node --check scripts/research-source-phased-small-spur-vehicle-atlas.cjs
-          node scripts/research-source-phased-small-spur-vehicle-atlas.cjs "$INTAKE_DIR" "$LATEST_DIR" "$FROZEN_DIR" "$COMBINED_DIR" /tmp/small-spur
+          node --check car-scale-upper.js
+          node --check scripts/research-early-fascia-reconstruction.cjs
+          node scripts/research-early-fascia-reconstruction.cjs "${{ matrix.profile }}" "$FROZEN_CLASS_DIR" /tmp/early-fascia-reconstruction
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-source-phased-small-spur-vehicle-atlas
-          path: /tmp/small-spur/
+          name: original-early-fascia-reconstruction-${{ matrix.profile }}
+          path: /tmp/early-fascia-reconstruction/
           if-no-files-found: warn
