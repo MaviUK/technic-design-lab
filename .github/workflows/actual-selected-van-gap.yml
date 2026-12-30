@@ -1,7 +1,7 @@
-name: Exact actual selected van gap repair before full UI replay
+name: Wider bounded exact native stock portfolio on actual selected van
 on:
   push:
-    branches: [research/actual-selected-van-gap]
+    branches: [research/actual-selected-van-gap-wide]
 permissions:
   contents: read
   actions: read
@@ -104,7 +104,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: observed-gap-generalisation-van
+          name: observed-gap-wide-portfolio-van
           path: |
             ${{ runner.temp }}/observed-gap
             ${{ runner.temp }}/observed-gap-cad

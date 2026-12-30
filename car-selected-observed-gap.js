@@ -5,7 +5,7 @@
 const schema='technic-selected-largest-observed-gap-v1';
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),hash=x=>H.hash(JSON.stringify(x)),flags={releaseEligible:false,sourceRunningFitCertified:false,topologyCertified:false,physicalFitCertified:false,heldOutUsedForSelection:false,independentCADAccepted:false,sourceContinuousMotionAccepted:false,transparentGlassVerified:false};
 const gated=s=>s?.eligible&&s.guardedViews===4&&s.unscoreableStraightOnViews===0&&s.foreground?.eligible&&s.foreground.guardedViews===4&&s.foreground.unscoreableStraightOnViews===0,gain=s=>s.foreground.views.reduce((n,r)=>n+r.after-r.before,0)/4;
-const routes=[['direct',Direct,{limit:240}],['rail',Rail,{limit:240,pairLimit:240}],['three',Three,{limit:300,carrierLimit:300}],['expanded',Expanded,{limit:300,carrierLimit:300}],['bent',Bent,{primaryLimit:400,bridgeLimit:600,groupLimit:200}],['shallow',Shallow,{primaryLimit:500,groupLimit:200}]];
+const routes=[['direct',Direct,{limit:240}],['rail',Rail,{limit:240,pairLimit:240}],['three',Three,{limit:900,carrierLimit:600}],['expanded',Expanded,{limit:900,carrierLimit:600}],['bent',Bent,{primaryLimit:500,bridgeLimit:1200,groupLimit:480}],['shallow',Shallow,{primaryLimit:1600,groupLimit:640}]];
 function complete(a,rows){return a?.report.status===Access.complete&&a.report.stats.residualParts===0&&a.report.stats.removedParts===rows.length&&new Set(a.report.chapters.flat()).size===rows.length&&a.placementHash===hash(rows)&&same(a.placements,rows)&&!!a.chaptersLdr&&same(B.parseLdr(a.chaptersLdr).inventory,a.report.nativeInventory);}
 const ready=()=>routes.every(([,engine])=>typeof engine?.proposals==='function'&&typeof engine?.merge==='function');
 function identity(job,p){return {sourceHash:hash({target:job.target,source:job.source}),parentHash:hash(p.placements)};}
@@ -65,7 +65,7 @@ async function run(job,mesh,progress=()=>{}){
   result={schema,candidate,access,instructionEvidence:I.build(candidate,access,prep,mesh),parentSourceViews,groupSourceViews,wholeSourceClash:whole,targetComponent,summary:{...ids,starting:start.placements.length,ending:rows.length,target:report.target,targetRecovered:coverage,accepted:selected,source:exact.compare(start,c),gap:g,support,surfaces:whole.stats,chapterCount:access.report.chapters.length,placementHash:access.placementHash,...flags},...flags};break;
  }
  report.selected=result?.summary??null;
- if(!result)return withheld('No bounded source-only repair passed every target, retained geometry and conditional sequence gate.',report.diagnostics);
+ if(!result)return withheld('No bounded source-only repair passed every target, retained geometry and conditional sequence gate.',report.diagnostics.concat([{terminal:{target:report.target,accepted:report.accepted.map(x=>({pass:x.pass,route:x.route,starting:x.starting,ending:x.ending,targetRecovered:x.targetRecovered,remaining:x.remaining})),accessTrials:report.accessTrials}}]));
  result.report=report;return result;
 }
 return Object.freeze({schema,flags,ready,identity,canAttempt,gated,gain,run});
