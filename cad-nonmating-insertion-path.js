@@ -23,6 +23,13 @@ function separated(a,b,velocity){
  }
  return {separated:false,method:'unresolved-continuous-boundary',interval:[Math.max(0,lo),Math.min(1,hi)],usable};
 }
+// A closed subinterval [start,end] of the original full translation.
+// The original final vertices are shifted to the subinterval endpoint;
+// subtracting the new travel recovers exactly the subinterval start.
+function translationRange(v,start,end){
+ if(!Array.isArray(v)||v.length!==3||v.some(x=>!Number.isFinite(x))||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>1||start>end)throw Error('Invalid source translation interval.');
+ return {travel:start===0&&end===1?v:mul(v,end-start),endOffset:mul(v,end-1),translated:end!==1};
+}
 function volume(records){return records.reduce((b,x)=>b?union(b,x.box):x.box,null);}
 function tree(rows){const box=volume(rows);if(rows.length<=12)return {box,rows};const k=[0,1,2].sort((a,b)=>(box.max[b]-box.min[b])-(box.max[a]-box.min[a]))[0];rows.sort((a,b)=>(a.box.min[k]+a.box.max[k])-(b.box.min[k]+b.box.max[k]));const mid=rows.length>>1;return {box,left:tree(rows.slice(0,mid)),right:tree(rows.slice(mid))};}
 function query(t,b,visit){if(!overlap(t.box,b))return true;if(t.rows){for(const x of t.rows)if(overlap(x.box,b)&&visit(x)===false)return false;return true;}return query(t.left,b,visit)&&query(t.right,b,visit);}
@@ -35,27 +42,30 @@ function create(placements,meshes,{maxTriangleChecks=3000000,maxCacheParts=32,ma
  }
  function source(r){if(cache.has(r.id)){const q=cache.get(r.id);cache.delete(r.id);cache.set(r.id,q);return q;}const m=R.recordMesh(r,meshes.get(r.modelId),0),tri=[];for(let i=0;i<m.triangles.length;i+=3){const v=[m.vertices[m.triangles[i]],m.vertices[m.triangles[i+1]],m.vertices[m.triangles[i+2]]];tri.push({v,box:bounds(v)});}const q={tri,tree:tree(tri.slice())};cache.set(r.id,q);while(cache.size>maxCacheParts)cache.delete(cache.keys().next().value);return q;}
  let used=0,pairTests=0;
- function pair(a,b,v){
+ function pairRange(a,b,full,start=0,end=1){
+  if(!Array.isArray(full)||full.length!==3||full.some(x=>!Number.isFinite(x))||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>1||start>end)throw Error('Invalid source translation interval.');
   const x=by.get(a),y=by.get(b);if(!x||!y)throw Error('Operation references an unknown source record.');
   if(mates.has(pairKey(a,b)))return {status:'intentional-mating-pair-not-certified',types:mates.get(pairKey(a,b))};
-  if(!overlap(swept(recordBounds(x),v),recordBounds(y)))return {status:'separated-swept-part-bounds',triangleChecks:0};
+  const motion=translationRange(full,start,end),v=motion.travel,offset=motion.endOffset,translated=motion.translated,shiftBox=b=>translated?{min:add(b.min,offset),max:add(b.max,offset)}:b;
+  if(!overlap(swept(shiftBox(recordBounds(x)),v),recordBounds(y)))return {status:'separated-swept-part-bounds',triangleChecks:0};
   if(used>=maxTriangleChecks||pairTests>=maxPairChecks)return {status:'withheld-budget',triangleChecks:0};pairTests++;
   const p=source(x),q=source(y),before=used;let result=null;
-  for(const t of p.tri){const s=swept(t.box,v);if(!overlap(s,q.tree.box))continue;const complete=query(q.tree,s,u=>{if(used>=maxTriangleChecks){result={status:'withheld-budget'};return false;}used++;const z=separated(t.v,u.v,v);if(!z.separated){result={status:'withheld-boundary-interval',interval:z.interval,movingTriangle:t.v,fixedTriangle:u.v};return false;}return true;});if(!complete)break;}
+  for(const t of p.tri){const s=swept(shiftBox(t.box),v);if(!overlap(s,q.tree.box))continue;const complete=query(q.tree,s,u=>{if(used>=maxTriangleChecks){result={status:'withheld-budget'};return false;}used++;const moving=translated?t.v.map(x=>add(x,offset)):t.v,z=separated(moving,u.v,v);if(!z.separated){result={status:'withheld-boundary-interval',interval:z.interval,movingTriangle:moving,fixedTriangle:u.v};return false;}return true;});if(!complete)break;}
   return {...(result??{status:'separated-swept-source-triangles'}),triangleChecks:used-before};
  }
- function audit(steps,{progress=()=>{},limitOperations=Infinity}={}){
-  const rows=[],all=new Set(placements.map(p=>p.id)),counts={},samples=[];let audited=0;
+ function pair(a,b,v){return pairRange(a,b,v);}
+ function audit(steps,{progress=()=>{},limitOperations=Infinity,captureAllWithheld=false}={}){
+  const rows=[],all=new Set(placements.map(p=>p.id)),counts={},samples=[],withheldPairs=[];let audited=0;
   function walk(list,expected,path=[]){const prefix=new Set();if(!Array.isArray(list)||!list.length)throw Error('Empty guide family.');
    for(const [i,s] of list.entries()){const ids=s.placementIds,key=path.concat(i+1).join('.');if(s.number!==i+1||s.physicalFitCertified!==false||!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||ids.some(id=>prefix.has(id)||!expected.has(id))||!Array.isArray(s.insertionDirection)||s.insertionDirection.length!==3||s.insertionDirection.filter(x=>Math.abs(x)===1).length!==1||s.insertionDirection.some(x=>![-1,0,1].includes(x))||!Number.isFinite(s.travelStuds)||s.travelStuds<0)throw Error('Exact nominal guide identity changed at '+key);
     if(s.internalSteps)walk(s.internalSteps,new Set(ids),path.concat(i+1));const r={key,scope:path.length?'subassembly':'vehicle',added:ids.length,prior:prefix.size,direction:s.insertionDirection,travelStuds:s.travelStuds,pairs:{},status:'not-audited',...flags};rows.push(r);
-    if(audited++<limitOperations){const v=mul(s.insertionDirection,s.travelStuds);for(const a of ids)for(const b of prefix){const x=pair(a,b,v);r.pairs[x.status]=(r.pairs[x.status]??0)+1;counts[x.status]=(counts[x.status]??0)+1;if(x.status.startsWith('withheld-')&&samples.length<50)samples.push({key,moving:a,fixed:b,...x});}
+    if(audited++<limitOperations){const v=mul(s.insertionDirection,s.travelStuds);for(const a of ids)for(const b of prefix){const x=pair(a,b,v);r.pairs[x.status]=(r.pairs[x.status]??0)+1;counts[x.status]=(counts[x.status]??0)+1;if(x.status.startsWith('withheld-')){if(samples.length<50)samples.push({key,moving:a,fixed:b,...x});if(captureAllWithheld)withheldPairs.push({key,moving:a,fixed:b,direction:s.insertionDirection.slice(),travelStuds:s.travelStuds,status:x.status,interval:x.interval});}}
     r.status=Object.keys(r.pairs).some(k=>k.startsWith('withheld-'))?'nonmating-boundaries-withheld':prefix.size===0?'no-prior-parts':Object.keys(r.pairs).every(k=>k==='intentional-mating-pair-not-certified')?'no-nonmating-pairs':'nonmating-boundaries-separated';if(rows.length%80===0)progress('Continuous nonmating boundaries · '+rows.length+' operations, '+used+' triangle interval checks…');}
     for(const id of ids)prefix.add(id);
    }if(prefix.size!==expected.size)throw Error('Guide family changed membership.');
   }
-  walk(steps,all);return {schema:'technic-native-nonmating-insertion-path-v1',scope,rows,counts,samples,trianglesChecked:used,closePartPairsTested:pairTests,operations:rows.length,audited:Math.min(audited,limitOperations),sourceGeometryUnchanged:true,...flags};
+  walk(steps,all);return {schema:'technic-native-nonmating-insertion-path-v1',scope,rows,counts,samples,trianglesChecked:used,closePartPairsTested:pairTests,operations:rows.length,audited:Math.min(audited,limitOperations),sourceGeometryUnchanged:true,...(captureAllWithheld?{withheldPairs}:{}),...flags};
  }
- return Object.freeze({pair,audit,flags,scope});
+ return Object.freeze({pair,pairRange,audit,flags,scope});
 }
-module.exports=Object.freeze({separated,create,flags,scope});
+module.exports=Object.freeze({separated,translationRange,create,flags,scope});
