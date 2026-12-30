@@ -1,8 +1,8 @@
 /* Original generated, dimension-only estimated perspective camera sweep.
  * Does not consume hidden fixture cameras, masks, images or semantic truth.
  * Freezes the existing labelled opaque roles; no new recognition or fit claim. */
+(function(root,f){const local=typeof module==='object'&&module.exports,api=f(...(local?["car-calibrated-holdout-projection","cad-bridge","cad-native-raster","car-access-sha256"].map(n=>require('./'+n)):[root.TechnicCalibratedHoldoutProjection,root.TechnicCadBridge,root.TechnicCADNativeRaster,root.TechnicAccessSHA256]));if(local)module.exports=api;else root.TechnicSourceRoleVisibilitySweep=api;})(typeof globalThis!=='undefined'?globalThis:this,function(Cam,B,R,H){
 'use strict';
-const Cam=require('./car-calibrated-holdout-projection'),B=require('./cad-bridge'),R=require('./cad-native-raster'),H=require('./car-access-sha256');
 const roles=['glass','headlight','rear-lamp','grille','front-bumper','rear-bumper'],rad=x=>x*Math.PI/180,dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),scope='Dimension-bound, estimated perspective source-triangle role preservation only. Not independent views or verified physical glazing.';
 function role(l,p){const a={...l.featureBodywork?.appearance,...l.fascia?.appearance,...l.cabinGlazing?.appearance,...l.endGlazing?.appearance},x=a[p.id];return ['side-window','rear-window','windscreen'].includes(x)?'glass':roles.includes(x)?x:null;}
 function specs(dim,{width=400,height=250}={}){
@@ -36,4 +36,6 @@ function create(original,meshes,options){
  }
  return Object.freeze({compare,identity,views,scope});
 }
-module.exports=Object.freeze({create,specs,roles,scope});
+return Object.freeze({create,specs,roles,scope});
+
+});

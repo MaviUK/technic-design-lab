@@ -3,8 +3,9 @@
  * and the intermediate repaired seed cannot be exported or put in history.
  * Every final candidate must satisfy the untouched original reference,
  * protected roles, geometry, support and complete provisional access. */
+(function(root,f){const local=typeof module==='object'&&module.exports,api=f(...(local?[...["connections","cad-bridge","car-construction-frame-panel-recovery","car-nine-view-evaluation","car-exact-source-evaluator","car-fascia-replacement","car-fascia-visibility","car-source-role-visibility-sweep","car-accuracy","car-exterior-skin","car-shape-review","car-nominal-support-paths","cad-graft-source-clash","car-candidate-access","car-direct-instruction-evidence","car-access-sha256"].map(n=>require('./'+n)),n=>require('./'+n)]:[...[root.TechnicConnections,root.TechnicCadBridge,root.TechnicConstructionFramePanelRecovery,root.TechnicNineViewEvaluation,root.TechnicExactSourceEvaluator,root.TechnicFasciaReplacement,root.TechnicFasciaVisibility,root.TechnicSourceRoleVisibilitySweep,root.TechnicCarAccuracy,root.TechnicCarExteriorSkin,root.TechnicCarShapeReview,root.TechnicNominalSupportPaths,root.TechnicGraftSourceClash,root.TechnicCandidateAccess,root.TechnicDirectInstructionEvidence,root.TechnicAccessSHA256],n=>({"car-selected-deeper-contours":root.TechnicSelectedDeeperContours,"car-selected-end-surface":root.TechnicSelectedEndSurface,"car-selected-detail-surface":root.TechnicSelectedDetailSurface,"car-selected-broad-shell":root.TechnicSelectedBroadShell,"car-selected-cross-span-deck":root.TechnicSelectedCrossSpanDeck,"car-selected-stepped-seat-skin":root.TechnicSelectedSteppedSeatSkin,"car-selected-support-loops":root.TechnicSelectedSupportLoops,"car-selected-wide-native-slopes":root.TechnicSelectedWideNativeSlopes,"car-selected-mixed-slope-seats":root.TechnicSelectedMixedSlopeSeats,"car-selected-compact-native-panels":root.TechnicSelectedCompactNativePanels,"car-selected-perpendicular-frame-skins":root.TechnicSelectedPerpendicularFrameSkins,"car-selected-expanded-native-portfolio":root.TechnicSelectedExpandedNativePortfolio,"car-selected-three-hole-native-portfolio":root.TechnicSelectedThreeHoleNativePortfolio})[n]]));if(local)module.exports=api;else root.TechnicFramePanelSourceFinish=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,B,Frame,N,Exact,FR,FV,Sweep,Accuracy,Skin,Shape,Support,Clash,Access,Direct,H,stageEngine){
 'use strict';
-const [C,B,Frame,N,Exact,FR,FV,Sweep,Accuracy,Skin,Shape,Support,Clash,Access,Direct,H]=['connections','cad-bridge','car-construction-frame-panel-recovery','car-nine-view-evaluation','car-exact-source-evaluator','car-fascia-replacement','car-fascia-visibility','car-source-role-visibility-sweep','car-accuracy','car-exterior-skin','car-shape-review','car-nominal-support-paths','cad-graft-source-clash','car-candidate-access','car-direct-instruction-evidence','car-access-sha256'].map(n=>require('./'+n));
+
 const schema='technic-hidden-frame-panel-source-finish-v1',flags={physicalFitCertified:false,independentCADAccepted:false,heldOutUsedForSelection:false,releaseEligible:false},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),hash=a=>H.hash(JSON.stringify(a)),gate=x=>!!(x?.eligible&&x.guardedViews===4&&x.foreground?.eligible&&x.foreground.guardedViews===4),assert=(v,m)=>{if(!v)throw Error(m);};
 const stages=[
  ['deeper','car-selected-deeper-contours','prior'],['end','car-selected-end-surface','prior'],['detail','car-selected-detail-surface','prior'],
@@ -35,7 +36,7 @@ async function run(job,mesh,progress=()=>{}){
  for(const [route,name,kind] of stages){
    const row={route,starting:current.placements.length,accepted:false};report.stages.push(row);
    if(current.placements.length>=C.MAX||route==='post-deck-broad'&&!current.researchCrossSpanDeck){row.reason='Source policy withheld this route';continue;}
-   const engine=require('./'+name),input={...job,parent:current,incumbent:kind==='prior'?seed:current,prior:retainedResult};if(engine.canAttempt&&!engine.canAttempt(input,current)){row.reason='Source stage not eligible';continue;}
+   const engine=stageEngine(name),input={...job,parent:current,incumbent:kind==='prior'?seed:current,prior:retainedResult};if(engine.canAttempt&&!engine.canAttempt(input,current)){row.reason='Source stage not eligible';continue;}
    progress('Hidden source refinement '+route+' from '+current.placements.length+' mapped parts…');
    let r;try{r=await engine.run(input,mesh,progress);}catch(e){row.reason=e.message;continue;}
    if(!r?.candidate){row.reason=r?.summary?.reason??'No complete source-qualified addition';continue;}
@@ -55,4 +56,6 @@ async function run(job,mesh,progress=()=>{}){
  const instructionEvidence=Direct.build(n,best.access,prep,mesh),summary={...report,final:n.placements.length,finalHash:best.access.placementHash,selectedStage:best.stage,checks:proof.checks,originalExterior:true,source:proof.source,chapters:best.access.report.chapters.length,hiddenIntermediateNeverPublished:true};
  return {schema,candidate:n,access:best.access,instructionEvidence,summary,...flags};
 }
-module.exports=Object.freeze({schema,run});
+return Object.freeze({schema,run});
+
+});

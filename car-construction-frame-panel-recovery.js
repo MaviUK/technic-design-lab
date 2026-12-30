@@ -2,8 +2,9 @@
  * Never publish this intermediate. Final exterior and independent evidence
  * must be rechecked against the untouched original, not the repaired seed. */
 
+(function(root,f){const local=typeof module==='object'&&module.exports,api=f(...(local?["connections","cad-bridge","car-static-frame-course-repair","car-access-panel-relocation","car-nine-view-evaluation","car-exact-source-evaluator","car-fascia-replacement","car-fascia-visibility","car-source-role-visibility-sweep","car-accuracy","car-exterior-skin","car-shape-review","cad-graft-source-clash","car-nominal-support-paths","car-candidate-access","car-access-sha256"].map(n=>require('./'+n)):[root.TechnicConnections,root.TechnicCadBridge,root.TechnicStaticFrameCourseRepair,root.TechnicAccessPanelRelocation,root.TechnicNineViewEvaluation,root.TechnicExactSourceEvaluator,root.TechnicFasciaReplacement,root.TechnicFasciaVisibility,root.TechnicSourceRoleVisibilitySweep,root.TechnicCarAccuracy,root.TechnicCarExteriorSkin,root.TechnicCarShapeReview,root.TechnicGraftSourceClash,root.TechnicNominalSupportPaths,root.TechnicCandidateAccess,root.TechnicAccessSHA256]));if(local)module.exports=api;else root.TechnicConstructionFramePanelRecovery=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,B,Frames,Panel,N,Exact,FR,FV,Sweep,Acc,Skin,Shape,Clash,Support,Access,H){
 'use strict';
-const [C,B,Frames,Panel,N,Exact,FR,FV,Sweep,Acc,Skin,Shape,Clash,Support,Access,H]=['connections','cad-bridge','car-static-frame-course-repair','car-access-panel-relocation','car-nine-view-evaluation','car-exact-source-evaluator','car-fascia-replacement','car-fascia-visibility','car-source-role-visibility-sweep','car-accuracy','car-exterior-skin','car-shape-review','cad-graft-source-clash','car-nominal-support-paths','car-candidate-access','car-access-sha256'].map(n=>require('./'+n));
+
 const flags={physicalFitCertified:false,independentCADAccepted:false,heldOutUsedForSelection:false,releaseEligible:false,intermediateOnly:true},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),gated=x=>x?.eligible&&x.guardedViews===4&&x.foreground?.eligible&&x.foreground.guardedViews===4,score=x=>x.foreground.views.filter(v=>!v.advisory).reduce((s,v)=>s+v.after,0),rootIds=base=>base.map(x=>x.id),audit=(base,n)=>C.validateAssembly(n.placements).ok&&C.validateAssembly(n.placements).components.length===1&&base.every(p=>n.placements.some(q=>same(p,q)))&&B.audit(n.placements).complete&&B.verifyRoundTrip(n.placements).unchanged;
 function replacement(parent,row,c){
  const gone=new Set(row.removed),placements=row.kept.concat(c.extra),validation=C.validateAssembly(placements),regional=parent.regionalBodywork,appearance=Object.fromEntries(Object.entries(regional.appearance).filter(([id])=>!gone.has(id))),panels=regional.panels.filter(p=>!gone.has(p.id));
@@ -52,4 +53,6 @@ async function run(job,mesh,progress=()=>{}){
  }
  return withheld('no exact connected assembly after trapped-panel search',diagnostics);
 }
-module.exports=Object.freeze({run,flags});
+return Object.freeze({run,flags});
+
+});

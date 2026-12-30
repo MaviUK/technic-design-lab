@@ -1,5 +1,6 @@
 /* Fixed, calibrated synthetic source cameras. No candidate-dependent scale,
  * crop, pose, translation, silhouette fit or reference-image alignment. */
+(function(root,f){const local=typeof module==='object'&&module.exports,api=f(...(local?[].map(n=>require('./'+n)):[]));if(local)module.exports=api;else root.TechnicCalibratedHoldoutProjection=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],finite3=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
 function create(camera,width,height,{ownerIds=false,seed=null}={}){
@@ -29,4 +30,6 @@ function create(camera,width,height,{ownerIds=false,seed=null}={}){
  return {draw,point,result:()=>({mask,roles,ambiguous,clipped,triangles,rejectedTriangles,...(ownerIds?{depth}:{})})};
 }
 function compare(reference,result){const a=reference.mask,b=result.mask;if(!a||!b||a.length!==b.length)throw Error('Fixed camera masks differ');let hit=0,target=0,model=0;for(let i=0;i<a.length;i++){hit+=a[i]&&b[i]?1:0;target+=a[i]?1:0;model+=b[i]?1:0;}if(!target)throw Error('Missing fixed reference foreground');const union=target+model-hit;return {target,model,hit,missed:target-hit,extra:model-hit,iouPercent:100*hit/union,clipped:result.clipped};}
-module.exports=Object.freeze({create,compare});
+return Object.freeze({create,compare});
+
+});
