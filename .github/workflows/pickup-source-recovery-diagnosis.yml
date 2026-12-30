@@ -1,0 +1,46 @@
+name: Frozen original pickup source and construction recovery diagnosis
+on:
+  push:
+    branches: [research/pickup-source-recovery-diagnosis]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-diagnosis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate the exact first failed real-browser pickup upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18223314560"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/frozen-meta.json"
+          jq -e '.id == 18223314560 and .name == "original-depth-portfolio-pickup" and .digest == "sha256:2305f12bf5b58bc5c82b6c3b934a2c8951c2b75037d6131e44ae29ae952d1e7b" and .expired == false and .workflow_run.id == 52710546054 and .workflow_run.head_sha == "a3bcb135d36c6c4460c03f12e870da5003837a54"' "$RUNNER_TEMP/frozen-meta.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/frozen.zip"
+          printf '%s  %s\n' 2305f12bf5b58bc5c82b6c3b934a2c8951c2b75037d6131e44ae29ae952d1e7b "$RUNNER_TEMP/frozen.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/frozen"
+          unzip -q "$RUNNER_TEMP/frozen.zip" -d "$RUNNER_TEMP/frozen"
+          mapfile -t entries < <(find "$RUNNER_TEMP/frozen" -type f -name frozen-job.json)
+          test "${#entries[@]}" -eq 1
+          src="$(dirname "${entries[0]}")"
+          test -s "$src/first-actual-job.json"
+          echo "PICKUP_FROZEN_DIR=$src" >> "$GITHUB_ENV"
+      - name: Diagnostic-only source rebuild and exact access failure reproduction
+        run: |
+          node scripts/build.cjs
+          node --check scripts/frozen-pickup-source-diagnosis.cjs
+          node scripts/frozen-pickup-source-diagnosis.cjs "$PICKUP_FROZEN_DIR" "$RUNNER_TEMP/diagnosis"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-pickup-source-diagnosis
+          path: ${{ runner.temp }}/diagnosis
+          if-no-files-found: warn
