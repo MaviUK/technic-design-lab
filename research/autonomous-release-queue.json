@@ -7399,6 +7399,742 @@
           "directRetainedHash": "ab930912f37a5d5bede3fe874a24e6236405338f9f7a5b79d6f9d5c8a547fb19"
         },
         "releaseEligible": false,
+        "physicalFitCertified": false,
+        "strictLocal": {
+          "status": "All 14 full original/retained checks and 37 provisional chapters passed; exact original observed cues and no incremental estimated role loss, inherited sparse-original estimated rear-view discrepancy explicitly retained.",
+          "checks": {
+            "exact": true,
+            "originalExact": true,
+            "nominal": true,
+            "originalNominal": true,
+            "depth": true,
+            "originalDepth": true,
+            "roles": true,
+            "originalObservedRoles": true,
+            "originalEstimatedNoNewLoss": true,
+            "exterior": true,
+            "originalExterior": true,
+            "regions": true,
+            "reserved": true,
+            "support": true
+          },
+          "hash": "b27b4e1d6920e4e65a9f9e3fbca94048abd3ace1639f53af27f723d6e1793f66",
+          "originalEstimatedAbsoluteEligible": false,
+          "inheritedLosses": [
+            {
+              "view": "rear-left:30:8",
+              "role": "grille",
+              "lost": 64
+            },
+            {
+              "view": "rear-left:45:15",
+              "role": "headlight",
+              "lost": 8
+            },
+            {
+              "view": "rear-left:45:15",
+              "role": "grille",
+              "lost": 57
+            },
+            {
+              "view": "rear-left:60:23",
+              "role": "headlight",
+              "lost": 9
+            },
+            {
+              "view": "rear-left:60:23",
+              "role": "grille",
+              "lost": 41
+            },
+            {
+              "view": "rear-right:30:8",
+              "role": "grille",
+              "lost": 64
+            },
+            {
+              "view": "rear-right:45:15",
+              "role": "headlight",
+              "lost": 8
+            },
+            {
+              "view": "rear-right:45:15",
+              "role": "grille",
+              "lost": 57
+            },
+            {
+              "view": "rear-right:60:23",
+              "role": "headlight",
+              "lost": 9
+            },
+            {
+              "view": "rear-right:60:23",
+              "role": "grille",
+              "lost": 41
+            }
+          ]
+        },
+        "externalCAD": {
+          "branch": {
+            "head": "66cd4548dce0efc09ed1b4fe55a2dbe6ddacf776",
+            "tree": "c458b98a9a321bc960c552679f9d848b1a9d5ef3",
+            "branch": "research/interior-selected-stock-cad",
+            "paths": [
+              {
+                "path": "scripts/interior-selected-stock-cad.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "ec5b851e74aa6ef6776ade1219b668e3c47f3a4d"
+              },
+              {
+                "path": ".github/workflows/interior-selected-stock-cad.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "f9ab8b275daab4f3af30133cc719314a819c1f8a"
+              },
+              {
+                "path": "research/fixtures/interior-selected-roadster-stock.json.gz",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "95aeaa09b67032a78c669b09f7eb6b0cd02ff444"
+              }
+            ]
+          },
+          "job": 163252277270,
+          "run": 52746454527,
+          "artifact": 18237989196,
+          "digest": "sha256:ab0d726b606cfb352fe0ad55cf887de7ea6b93197fc7575c3e23542a6897b1e4",
+          "EXACT_SOURCE": {
+            "profile": "roadster-stock",
+            "fixtureHash": "032c69a91a0682e39b8be3dc3201390835ff52362fb87c19bfbc662092fede78",
+            "candidateHash": "b27b4e1d6920e4e65a9f9e3fbca94048abd3ace1639f53af27f723d6e1793f66",
+            "source": [
+              {
+                "parts": 389,
+                "hash": "2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5",
+                "views": [
+                  {
+                    "id": "front",
+                    "score": 60.5
+                  },
+                  {
+                    "id": "left",
+                    "score": 48.51
+                  },
+                  {
+                    "id": "rear",
+                    "score": 60.5
+                  },
+                  {
+                    "id": "overhead",
+                    "score": 61.73
+                  }
+                ]
+              },
+              {
+                "parts": 854,
+                "hash": "ab930912f37a5d5bede3fe874a24e6236405338f9f7a5b79d6f9d5c8a547fb19",
+                "views": [
+                  {
+                    "id": "front",
+                    "score": 73.74
+                  },
+                  {
+                    "id": "left",
+                    "score": 77.81
+                  },
+                  {
+                    "id": "rear",
+                    "score": 73.74
+                  },
+                  {
+                    "id": "overhead",
+                    "score": 86.84
+                  }
+                ]
+              },
+              {
+                "parts": 857,
+                "hash": "b27b4e1d6920e4e65a9f9e3fbca94048abd3ace1639f53af27f723d6e1793f66",
+                "views": [
+                  {
+                    "id": "front",
+                    "score": 73.74
+                  },
+                  {
+                    "id": "left",
+                    "score": 77.81
+                  },
+                  {
+                    "id": "rear",
+                    "score": 73.74
+                  },
+                  {
+                    "id": "overhead",
+                    "score": 87.09
+                  }
+                ]
+              }
+            ],
+            "models": 46,
+            "sourceTriangleParity": true,
+            "chapters": 37,
+            "residual": 0,
+            "chapterInventoryHash": "a7029454d9e7ed48cfd3d7e5fc548cf6bb1d40f34c92560089fbfe1bbfca32d7",
+            "independentCADAccepted": false,
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "heldOutUsedForSelection": false,
+            "sourceMatedContactMotionAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "loadedMotionCertified": false,
+            "simultaneousMotionCertified": false,
+            "runningDriveAccepted": false,
+            "differentialMotionAccepted": false
+          },
+          "EXTERNAL_REPORT": {
+            "profile": "roadster-stock",
+            "results": [
+              {
+                "id": "original",
+                "parts": 389,
+                "hash": "2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 60.5,
+                    "independent": 60.5
+                  },
+                  {
+                    "id": "left",
+                    "source": 48.51,
+                    "independent": 48.53
+                  },
+                  {
+                    "id": "rear",
+                    "source": 60.5,
+                    "independent": 60.5
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 61.73,
+                    "independent": 61.75
+                  }
+                ],
+                "weightedCAD": 57.8191,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "physicalFitCertified": false
+              },
+              {
+                "id": "prior",
+                "parts": 854,
+                "hash": "ab930912f37a5d5bede3fe874a24e6236405338f9f7a5b79d6f9d5c8a547fb19",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 73.74,
+                    "independent": 73.74
+                  },
+                  {
+                    "id": "left",
+                    "source": 77.81,
+                    "independent": 77.81
+                  },
+                  {
+                    "id": "rear",
+                    "source": 73.74,
+                    "independent": 73.74
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 86.84,
+                    "independent": 86.86
+                  }
+                ],
+                "weightedCAD": 78.0372,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "physicalFitCertified": false
+              },
+              {
+                "id": "candidate",
+                "parts": 857,
+                "hash": "b27b4e1d6920e4e65a9f9e3fbca94048abd3ace1639f53af27f723d6e1793f66",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 73.74,
+                    "independent": 73.74
+                  },
+                  {
+                    "id": "left",
+                    "source": 77.81,
+                    "independent": 77.81
+                  },
+                  {
+                    "id": "rear",
+                    "source": 73.74,
+                    "independent": 73.74
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 87.09,
+                    "independent": 87.11
+                  }
+                ],
+                "weightedCAD": 78.0996,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "physicalFitCertified": false
+              }
+            ],
+            "referenceHash": "167ad5858802cdedc06bcd1bc703c468b8c3dbe206c0158b1731a3f82c91bc06",
+            "chapters": 37,
+            "residual": 0,
+            "sourceTriangleParity": true,
+            "externalCADArtifactsVerified": true,
+            "independentCADNonRegression": true,
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "heldOutUsedForSelection": false,
+            "sourceMatedContactMotionAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "loadedMotionCertified": false,
+            "simultaneousMotionCertified": false,
+            "runningDriveAccepted": false,
+            "differentialMotionAccepted": false
+          },
+          "independentCADAccepted": true,
+          "physicalFitCertified": false
+        },
+        "browserGate": {
+          "run": 52745983487,
+          "status": "queued, not yet accepted"
+        }
+      },
+      "pickupStockPortfolio": {
+        "branch": {
+          "branch": "research/observed-interior-stock-pickup",
+          "head": "86cf9075be097320a5bb92e93e3ff6b0e1043115",
+          "tree": "43baa403593279bb119ee23000a3300a1228a9e9",
+          "paths": [
+            {
+              "path": "car-observed-interior-stock.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "e832d8e78507b7b01c1a116c463c019924a1c3d6"
+            },
+            {
+              "path": "car-observed-interior-paired-stock.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "c553120f75f2d377adf744569c1d6a58ae7da7de"
+            },
+            {
+              "path": "car-observed-interior-portfolio.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "c3644475724913f83482bf16845b7883599ced00"
+            },
+            {
+              "path": "car-observed-interior-portfolio-worker.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "366538e35d2b1456f8400fcad538f38b693db3ea"
+            },
+            {
+              "path": "scripts/build.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "53d31b52eda243cc9ba8a8c41bb332d76e53507f"
+            },
+            {
+              "path": "scripts/observed-interior-pickup-portfolio-browser.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "fc4c5b810de063e5f5259027480cacfb737a8a15"
+            },
+            {
+              "path": ".github/workflows/observed-interior-stock-pickup.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "174b80130a3590a3cf2e4b980112fe22f05a0d6f"
+            },
+            {
+              "path": "research/fixtures/pickup-original-incumbent-457.json.gz",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "3fe3aef51a4dbaebebb91346fdc335cca51cf5c1"
+            }
+          ]
+        },
+        "run": 52747262944,
+        "sourceJobHash": "346aa3e4c61a713c18bb86a74098ca6fb7cdde15b64061cbcfd7eac906a8bae1",
+        "sourceHash": "9c313d0c69c2b1f61fef616901054419fdf23959d8097430d7c3acc639373205",
+        "exactRetainedPlacementsHash": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+        "local": {
+          "narrow": {
+            "parts": 863,
+            "hash": "762254d8a759181c24ac6f330c58f6ce10d979a2b63c15769a589f174d1628df",
+            "missingBefore": 154,
+            "missingAfter": 132,
+            "source": [
+              {
+                "id": "front",
+                "before": 63.39,
+                "after": 63.45,
+                "nonRegression": true
+              },
+              {
+                "id": "left",
+                "before": 66.96,
+                "after": 66.96,
+                "nonRegression": true
+              },
+              {
+                "id": "rear",
+                "before": 63.39,
+                "after": 63.45,
+                "nonRegression": true
+              },
+              {
+                "id": "overhead",
+                "before": 74.54,
+                "after": 74.74,
+                "nonRegression": true
+              }
+            ],
+            "diagnostics": {
+              "freeSeats": 6,
+              "mirroredPairs": 1,
+              "footprints": 108,
+              "inCue": 5,
+              "nominalFree": 5,
+              "ranked": 5,
+              "source": 1,
+              "assembly": 1,
+              "clash": 1,
+              "retained": 1,
+              "retainedRejections": {}
+            },
+            "holdout": {
+              "original": {
+                "eligible": true,
+                "gain": 11.506426103167241,
+                "rows": [
+                  {
+                    "view": "left",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": null,
+                    "cockpitAfter": null
+                  },
+                  {
+                    "view": "right",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": null,
+                    "cockpitAfter": null
+                  },
+                  {
+                    "view": "front",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": null,
+                    "cockpitAfter": null
+                  },
+                  {
+                    "view": "rear",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 3.712507412214691,
+                    "cockpitAfter": 0.5762295185354878
+                  },
+                  {
+                    "view": "top",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 2.060103466685686,
+                    "cockpitAfter": 0.3971909942327116
+                  },
+                  {
+                    "view": "front-three-quarter",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 0.987362398889353,
+                    "cockpitAfter": 0.38465229292344494
+                  },
+                  {
+                    "view": "rear-three-quarter",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 0.6878803661911368,
+                    "cockpitAfter": 0.18153339535627389
+                  }
+                ]
+              },
+              "prior": {
+                "eligible": true,
+                "gain": 0.055035897111123076,
+                "rows": [
+                  {
+                    "view": "left",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": null,
+                    "cockpitAfter": null
+                  },
+                  {
+                    "view": "right",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": null,
+                    "cockpitAfter": null
+                  },
+                  {
+                    "view": "front",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": null,
+                    "cockpitAfter": null
+                  },
+                  {
+                    "view": "rear",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 0.8794887777947493,
+                    "cockpitAfter": 0.5762295185354878
+                  },
+                  {
+                    "view": "top",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 0.46496739260624326,
+                    "cockpitAfter": 0.3971909942327116
+                  },
+                  {
+                    "view": "front-three-quarter",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 0.39490017242903164,
+                    "cockpitAfter": 0.38465229292344494
+                  },
+                  {
+                    "view": "rear-three-quarter",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 0.18412920052295176,
+                    "cockpitAfter": 0.18153339535627389
+                  }
+                ]
+              }
+            }
+          },
+          "paired": {
+            "parts": 869,
+            "hash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+            "missingBefore": 132,
+            "missingAfter": 120,
+            "source": [
+              {
+                "id": "front",
+                "before": 63.45,
+                "after": 63.45,
+                "nonRegression": true
+              },
+              {
+                "id": "left",
+                "before": 66.96,
+                "after": 66.96,
+                "nonRegression": true
+              },
+              {
+                "id": "rear",
+                "before": 63.45,
+                "after": 63.45,
+                "nonRegression": true
+              },
+              {
+                "id": "overhead",
+                "before": 74.74,
+                "after": 74.85,
+                "nonRegression": true
+              }
+            ],
+            "diagnostics": {
+              "freeSeats": 94,
+              "footprints": 3241,
+              "withinCue": 2572,
+              "independentRoots": 76,
+              "nominalFree": 38,
+              "mirrored": 19,
+              "ranked": 12,
+              "source": 1,
+              "assembly": 1,
+              "clash": 1,
+              "retained": 1,
+              "retainedRejections": {}
+            },
+            "holdout": {
+              "original": {
+                "eligible": true,
+                "gain": 11.52133278732442,
+                "rows": [
+                  {
+                    "view": "left",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": null,
+                    "cockpitAfter": null
+                  },
+                  {
+                    "view": "right",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": null,
+                    "cockpitAfter": null
+                  },
+                  {
+                    "view": "front",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": null,
+                    "cockpitAfter": null
+                  },
+                  {
+                    "view": "rear",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 3.712507412214691,
+                    "cockpitAfter": 0.45830359260956144
+                  },
+                  {
+                    "view": "top",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 2.060103466685686,
+                    "cockpitAfter": 0.3648222686401067
+                  },
+                  {
+                    "view": "front-three-quarter",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 0.987362398889353,
+                    "cockpitAfter": 0.3746034966094168
+                  },
+                  {
+                    "view": "rear-three-quarter",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 0.6878803661911368,
+                    "cockpitAfter": 0.17871151834817764
+                  }
+                ]
+              },
+              "prior": {
+                "eligible": true,
+                "gain": 0.014906684157176235,
+                "rows": [
+                  {
+                    "view": "left",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": null,
+                    "cockpitAfter": null
+                  },
+                  {
+                    "view": "right",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": null,
+                    "cockpitAfter": null
+                  },
+                  {
+                    "view": "front",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": null,
+                    "cockpitAfter": null
+                  },
+                  {
+                    "view": "rear",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 0.5762295185354878,
+                    "cockpitAfter": 0.45830359260956144
+                  },
+                  {
+                    "view": "top",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 0.3971909942327116,
+                    "cockpitAfter": 0.3648222686401067
+                  },
+                  {
+                    "view": "front-three-quarter",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 0.38465229292344494,
+                    "cockpitAfter": 0.3746034966094168
+                  },
+                  {
+                    "view": "rear-three-quarter",
+                    "geometry": true,
+                    "roles": true,
+                    "visibleDepth": true,
+                    "cockpitBefore": 0.18153339535627389,
+                    "cockpitAfter": 0.17871151834817764
+                  }
+                ]
+              }
+            }
+          },
+          "roadsterPaired": {
+            "freeSeats": 58,
+            "footprints": 1801,
+            "withinCue": 1592,
+            "independentRoots": 44,
+            "nominalFree": 0,
+            "mirrored": 0,
+            "ranked": 0,
+            "source": 0,
+            "assembly": 0,
+            "clash": 0,
+            "retained": 0,
+            "retainedRejections": {}
+          },
+          "roleMetadataFromSteered": true,
+          "strictExactParentMetadataPending": true
+        },
+        "status": "Local source-selected 863 and 869 alternatives pass source and independent seven-view geometry/role/visible-depth comparison; role metadata from retained steered version and exact 860 placement hash, full original neutral parent metadata and complete strict browser/digital access replay pending. Roadster paired extension withheld: zero nominal-clear paired stocks.",
+        "releaseEligible": false,
         "physicalFitCertified": false
       }
     }
