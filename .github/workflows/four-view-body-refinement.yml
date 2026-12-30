@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   refine:
     runs-on: ubuntu-24.04
@@ -65,7 +66,7 @@ jobs:
           exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
           SH
           chmod +x "$RUNNER_TEMP/leocad-run"
-          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o library.zip
+          bash "$GITHUB_WORKSPACE/scripts/acquire-pinned-ldraw.sh" "$GITHUB_WORKSPACE/scripts/ldraw-matched.json" library.zip artifact-first
           printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
           unzip -q library.zip -d "$RUNNER_TEMP/leocad"
           echo "LEOCAD_LIB=$RUNNER_TEMP/leocad/ldraw" >> "$GITHUB_ENV"

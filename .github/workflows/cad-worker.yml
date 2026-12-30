@@ -18,6 +18,7 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: read
+  actions: read
 jobs:
   external-cad:
     # Only this repository's branches; no credentials or uploaded vehicle photos.
@@ -257,7 +258,7 @@ jobs:
           exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
           SH
           chmod +x "$RUNNER_TEMP/leocad-run"
-          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o library.zip
+          bash "$GITHUB_WORKSPACE/scripts/acquire-pinned-ldraw.sh" "$GITHUB_WORKSPACE/scripts/ldraw-matched.json" library.zip artifact-first
           printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
           unzip -q library.zip -d "$RUNNER_TEMP/leocad"
           echo "LEOCAD_LIB=$RUNNER_TEMP/leocad/ldraw" >> "$GITHUB_ENV"
@@ -515,11 +516,13 @@ jobs:
         with:
           persist-credentials: false
       - name: Test and discover official panel candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           python3 scripts/test-discover-cad-palette.py
-          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o "$RUNNER_TEMP/complete.zip"
+          bash "$GITHUB_WORKSPACE/scripts/acquire-pinned-ldraw.sh" "$GITHUB_WORKSPACE/scripts/ldraw-rear-joint-source.json" "$RUNNER_TEMP/complete.zip" artifact-first
           python3 scripts/discover-cad-palette.py --archive "$RUNNER_TEMP/complete.zip" --output "$RUNNER_TEMP/palette"
           python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/complete.zip" --manifest "$RUNNER_TEMP/palette/bundle-manifest.json" --output "$RUNNER_TEMP/palette/bundles"
           node scripts/scan-cad-palette.cjs "$RUNNER_TEMP/palette"
