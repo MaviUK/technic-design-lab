@@ -1,21 +1,26 @@
-/* Auto finishing is a bounded dispatcher, not a new candidate validator.
- * Every selected alternative must pass its own exact worker and main-thread
- * verifier; unknown, stale or failed results cannot be promoted by this queue. */
+/* Bounded source-selected finishing dispatcher. It never validates or
+ * promotes a candidate; each accepted stage uses its exact worker verifier. */
 (function(root,f){const local=typeof module==='object'&&module.exports,api=f(local?require('./car-observed-window-intake'):root.TechnicObservedWindowIntake,local?require('./car-short-crest-evidence'):root.TechnicShortCrestEvidence);if(local)module.exports=api;else root.TechnicPhotoFinishPolicy=api;})(typeof globalThis!=='undefined'?globalThis:this,function(Observed,Crest){'use strict';
-const keys=['side','front','oppositeEnd','top'],routes=['crest','window','broad','deck','post-deck-broad'],schema='technic-photo-auto-finish-v1';
+const keys=['side','front','oppositeEnd','top'],advancedRoutes=Object.freeze(['stepped','support','wide','mixed','repeat','compact']),routes=Object.freeze(['crest','window','broad','deck','post-deck-broad',...advancedRoutes]),schema='technic-photo-auto-finish-v2';
+const markers=Object.freeze({stepped:'researchSteppedSeatSkin',support:'researchSupportLoops',wide:'researchWideNativeSlopes',mixed:'researchMixedSlopeSeats',compact:'researchCompactNativePanels'});
 function sourceReady(job,parent){return !!parent?.bodyFirstStudy&&parent.mount?.status==='nominal-mounted'&&Array.isArray(parent.placements)&&parent.placements.length>0&&!!job?.target&&keys.every(k=>job.source?.[k]?.basis==='uploaded-photo'&&!!job.source[k].profile?.foregroundRuns&&!job.source[k].profile?.outlineEvidence?.method?.startsWith('user-traced'));}
+function advancedFloor(parent){return advancedRoutes.reduce((n,k,i)=>markers[k]&&parent?.[markers[k]]?i:n,-1);}
+function foundation(parent){return advancedFloor(parent)>=0||!!(parent?.researchCrossSpanDeck||parent?.researchDirectBroadShell||parent?.researchTwoRailShell);}
 function next(job,parent,attempted=[],available=routes){
- if(!sourceReady(job,parent)||!Array.isArray(attempted)||!Array.isArray(available)||attempted.some(k=>!routes.includes(k))||new Set(attempted).size!==attempted.length)return null;
- const allowed=k=>available.includes(k)&&!attempted.includes(k);
- // A verified deck is a separate construction state. Never repeat the initial
- // broad pass or send this state back to crest/window refinement in the queue.
- if(parent.researchCrossSpanDeck)return allowed('post-deck-broad')?'post-deck-broad':null;
- let observations=null;
- try{if(job.observedWindows&&Observed)observations=Observed.verify(job.source,job.observedWindows);}catch{}
- if(allowed('crest')&&observations&&Crest?.canAttempt(job,parent))return 'crest';
- if(allowed('window')&&!parent.researchWindowInsert&&observations?.[0]?.accepted&&(observations[1]?.accepted||observations[2]?.accepted))return 'window';
- if(allowed('broad'))return 'broad';
- if(allowed('deck')&&!parent.researchCrossSpanDeck)return 'deck';return null;
+ if(!sourceReady(job,parent)||!Array.isArray(attempted)||!Array.isArray(available)||attempted.some(k=>!routes.includes(k))||new Set(attempted).size!==attempted.length||available.some(k=>!routes.includes(k)))return null;
+ const allowed=k=>available.includes(k)&&!attempted.includes(k),floor=advancedFloor(parent);
+ // After any accepted advanced stage, do not revisit earlier stages on its
+ // descendants. An older explicitly selected history item remains independent.
+ if(floor>=0)return advancedRoutes.slice(floor+1).find(allowed)??null;
+ if(parent.researchCrossSpanDeck){if(allowed('post-deck-broad'))return 'post-deck-broad';return advancedRoutes.find(allowed)??null;}
+ if(!foundation(parent)){
+   let observations=null;try{if(job.observedWindows&&Observed)observations=Observed.verify(job.source,job.observedWindows);}catch{}
+   if(allowed('crest')&&observations&&Crest?.canAttempt(job,parent))return 'crest';
+   if(allowed('window')&&!parent.researchWindowInsert&&observations?.[0]?.accepted&&(observations[1]?.accepted||observations[2]?.accepted))return 'window';
+   if(allowed('broad'))return 'broad';
+ }
+ if(allowed('deck')&&(foundation(parent)||!available.includes('broad')))return 'deck';
+ return foundation(parent)?advancedRoutes.find(allowed)??null:null;
 }
-return Object.freeze({schema,routes,sourceReady,next});
+return Object.freeze({schema,routes,advancedRoutes,markers,sourceReady,advancedFloor,foundation,next});
 });
