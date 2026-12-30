@@ -545,6 +545,11 @@
    largeBodyJob=copyRefinementData({base,incumbent,cues:incumbent.featureCues,target:{...workerTarget,constraints:{}},source:{side:source.side,front:source.front,oppositeEnd:source.oppositeEnd,top:source.top,uploadedEndRole:source.uploadedEndRole,frontDirection:source.frontDirection,topReversed:source.topReversed}});
    if(single){if(!SingleEvidence.canAttempt(largeBodyJob,largeBodyJob.incumbent)){largeBodyJob=null;return;}largeBodyJob.singlePhotoMode=true;largeBodyStatus.textContent='One uploaded side picture: automatically try supported native panel refinement and checked recovery if needed. Unseen angles are estimates. Four-view reconstruction requires actual extra pictures.';largeBodyControls();return;}
    if(root.TechnicObservedWindowIntake&&observedCues)try{largeBodyJob.observedWindows=root.TechnicObservedWindowIntake.capture({source:largeBodyJob.source,images:{side:pixels,front:refs.front.pixels,oppositeEnd:refs.opposite.pixels,top:refs.top.pixels},cues:observedCues,paint:profile.colour});}catch(e){largeBodyJob.observedWindows=null;}
+   if(root.TechnicObservedInteriorTone&&refs.top.pixels)try{
+     const Tone=root.TechnicObservedInteriorTone,observed=Tone.observe({source:largeBodyJob.source,pixels:refs.top.pixels,paint:profile.colour});
+     // Keep only the source-bound compact region, not user image RGB.
+     largeBodyJob.observedInteriorTone=observed.accepted&&Tone.register(largeBodyJob.source,observed,f).count>0?observed:null;
+   }catch(e){largeBodyJob.observedInteriorTone=null;}
    largeBodyStatus.textContent='Four uploaded straight-on references are scoreable. Optional automatic or individual refinement searches can take several minutes; you can cancel.';largeBodyControls();
  }
  function attachDirectInstructions(chosen,selection){if(!selection||chosen!==selection.candidate||!selection.instructionEvidence||!instructionHost||!instructionShell)return;const a=selection.access,e=selection.instructionEvidence;if(directInstruction?.review===a)return;clearInstructions();directInstruction={design:{id:a.candidateId,frontEnd:chosen.source.frontEnd,ground:chosen.mount?.groundPlaneStuds??0,placements:chosen.placements,physicalFitCertified:false},review:a,reference:e.reference,visuals:e.visuals};instructionHost.append(instructionShell);instructionControls();}

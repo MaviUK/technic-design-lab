@@ -1,0 +1,15 @@
+'use strict';
+const C=require('../car-photo-model'),F=require('./original-mesh-depth-vehicle-fixtures'),T=require('../car-observed-interior-tone'),N=require('../car-nine-view-evaluation'),H=require('../car-access-sha256'),fs=require('node:fs'),assert=require('node:assert/strict');
+const out=[];for(const name of ['roadster','pickup','coupe','fastback','estate','van','crossover','hatchback','cabover']){
+ const m=F.mesh(name),top=F.render(m,'top'),side=F.render(m,'left'),profile=(x,v)=>{const p=C.analyse(x,{view:v,includeMask:true}),{foregroundMask,...q}=p;return C.foregroundRuns.attach(p);},s=profile(side,'side'),p=profile(top,'top'),source={side:{basis:'uploaded-photo',profile:s},top:{basis:'uploaded-photo',profile:p},frontDirection:'left',topReversed:false},input={source,pixels:top,paint:s.colour};
+ const r=T.observe(input);assert.equal(r.accepted,['roadster','pickup'].includes(name),name);let gt=null;if(r.accepted){let hit=0,falsePositive=0,count=0,truth=0,role=name==='pickup'?'bed':name==='roadster'?'trim':'none';for(let y=0;y<p.bounds.height;y++)for(let x=0;x<p.bounds.width;x++){const i=(p.bounds.top+y)*top.width+p.bounds.left+x,actual=top.roleNames[top.roleMap[i]]===role,rr=r.region.rows[y],pred=rr.some((k,j)=>j%2===0&&x>=k&&x<=rr[j+1]);truth+=actual?1:0;count+=pred?1:0;hit+=pred&&actual?1:0;falsePositive+=pred&&!actual?1:0;}gt={truth,count,hit,falsePositive};assert(hit>=truth*.95&&falsePositive<=truth*.02);
+ const b=p.bounds,exact=C.foregroundRuns.decode(p).data,f={pose:{id:'overhead'},rect:{left:10,right:182,top:10,bottom:118}},prep={frames:[f],refs:[{basis:'uploaded-photo'}],foregroundRegistered:[N.register({width:b.width,height:b.height,data:exact},f)]};
+ const registered=T.register(source,r,prep);assert(registered.count>0&&registered.mask.every((v,i)=>!v||prep.foregroundRegistered[0].mask[i]));assert(T.recheck(input,r));
+ const forged=structuredClone(r);forged.region.sideBelowPeakFraction=.99;delete forged.observationIdentity;forged.observationIdentity=H.hash(JSON.stringify(forged));assert.throws(()=>T.register(source,forged,prep),/corroboration/);assert(!T.recheck(input,forged));
+ const altered=structuredClone(r);altered.region.count++;assert.throws(()=>T.register(source,altered,prep),/identity/);
+}out.push({name,colour:s.colour,accepted:r.accepted,region:r.accepted?{count:r.region.count,bounds:r.region.bounds,sideBelowPeakFraction:r.region.sideBelowPeakFraction,paintSides:r.region.paintSides}:null,reason:r.reason,diagnostic:gt});console.log(JSON.stringify(out.at(-1)));
+ // Dark or neutral paint cannot establish separated tone; missing or
+ // generated side view and damaged foreground must be withheld.
+ assert(!T.observe({...input,paint:[50,51,52]}).accepted);assert(!T.observe({...input,source:{...source,side:{...source.side,basis:'generated'}}}).accepted);
+}
+if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(out,null,2));console.log('PASS nine original source-only interior tone observations, two qualifying classes, seven withheld closed-roof classes and dark or generated source controls');
