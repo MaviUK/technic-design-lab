@@ -19,6 +19,10 @@ function components(target,model,w,h){
 }
 function remaining(component,mask){if(!component?.pixels?.length||component.pixels.some(p=>!Number.isInteger(p)||p<0||p>=mask.length))throw Error('Invalid frozen source component.');return component.pixels.reduce((s,p)=>s+(mask[p]?0:1),0);}
 function newlyCovered(component,prior,addition){if(prior.length!==addition.length)throw Error('Different fixed camera masks.');return component.pixels.reduce((s,p)=>s+(!prior[p]&&addition[p]?1:0),0);}
-function priority(views){const interior=views.flatMap(({id,groups})=>groups.filter(g=>g.internal&&g.size>=16).map(g=>({id,...g})));return interior.sort((a,b)=>b.referenceFraction-a.referenceFraction||b.size-a.size||a.id.localeCompare(b.id)||a.pixels[0]-b.pixels[0])[0]??null;}
-return Object.freeze({components,remaining,newlyCovered,priority});
+// A bounded alternate may target only the largest enclosed component in a
+// different original view, never an arbitrary small/easy pixel patch.
+function priorities(views){const interior=views.flatMap(({id,groups})=>groups.filter(g=>g.internal&&g.size>=16).map(g=>({id,...g})));const seen=new Set();return interior.sort((a,b)=>b.referenceFraction-a.referenceFraction||b.size-a.size||a.id.localeCompare(b.id)||a.pixels[0]-b.pixels[0]).filter(g=>{if(seen.has(g.id))return false;seen.add(g.id);return true;});}
+function priority(views){return priorities(views)[0]??null;}
+function atRank(views,rank=0){if(!Number.isInteger(rank)||rank<0||rank>=4)throw Error('Invalid observed gap target rank');return priorities(views)[rank]??null;}
+return Object.freeze({components,remaining,newlyCovered,priority,priorities,atRank});
 });

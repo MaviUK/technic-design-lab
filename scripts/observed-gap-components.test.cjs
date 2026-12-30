@@ -10,3 +10,6 @@ A.equal(G.newlyCovered(target,m,addition),1);A.equal(G.remaining(target,m),4);m[
 const a=new Uint8Array(12).fill(1),b=a.slice();b[3]=b[4]=0;A.deepEqual(G.components(a,b,4,3).map(x=>x.size),[1,1]);
 const main={pixels:Array.from({length:20},(_,i)=>i),size:20,internal:true,referenceFraction:.2};const larger={...main,size:25,referenceFraction:.1};A.equal(G.priority([{id:'front',groups:[main]},{id:'left',groups:[larger]}]).id,'front');
 A.throws(()=>G.components(a,b,3,3),/mask/);console.log('PASS fixed component connectivity, image boundaries, normalized target choice, exact once-only recovery.');
+
+const second={...main,pixels:Array.from({length:18},(_,i)=>i+50),size:18,referenceFraction:.18},views=[{id:'front',groups:[main,second]},{id:'left',groups:[larger]},{id:'rear',groups:[{...main,internal:false}]}];
+A.deepEqual(G.priorities(views).map(q=>[q.id,q.size]),[['front',20],['left',25]]);A.deepEqual(G.atRank(views,0),G.priority(views));A.equal(G.atRank(views,1).id,'left');A.equal(G.atRank(views,2),null);A.throws(()=>G.atRank(views,-1),/rank/);A.throws(()=>G.atRank(views,4),/rank/);A.throws(()=>G.atRank(views,1.5),/rank/);A.deepEqual(G.priorities(views.slice().reverse()),G.priorities(views));console.log('PASS bounded distinct-view alternate component ordering; original largest rank unchanged.');
