@@ -56,7 +56,7 @@ jobs:
           dir="$(cat "$RUNNER_TEMP/frozen/path")"
           cp "$dir/one-photo-job.json" "$RUNNER_TEMP/one-photo-job.json"
           cp "$dir/four-photo-job.json" "$RUNNER_TEMP/frozen-job.json"
-          jq -e '(.incumbent.placements|length)==500 and .singlePhotoMode==true and .source.side.basis=="uploaded-photo"' "$RUNNER_TEMP/one-photo-job.json"
+          jq -e '(.incumbent.placements|length)==500 and .source.side.basis=="uploaded-photo" and ([.source.front,.source.oppositeEnd,.source.top]|all(.==null or .basis!="uploaded-photo"))' "$RUNNER_TEMP/one-photo-job.json"
       - name: Check nominal rooted station recovery and improve the actually measured side
         id: steering
         shell: bash
