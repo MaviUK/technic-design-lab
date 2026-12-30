@@ -283,6 +283,7 @@
     "editor-dom.test.cjs",
     "cloud-dom.test.cjs",
     "scripts/actual-foreground-release-gate.cjs",
+    "scripts/detailed-finish-policy.test.cjs",
     "scripts/build.cjs",
     "car-native-bundle-rebuild.test.cjs",
     "car-fascia-visibility.test.cjs",
