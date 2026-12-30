@@ -16,7 +16,7 @@
     "pr": 315,
     "head": "739245be72ca32922133a9dceddbe40522cb596c",
     "tree": "7c8379715e4dae31f353e354a37da476e6f06df2",
-    "status": "Exact 10 changed paths and exact ready Netlify deploy-preview verified; latest 39/45 workflows success, 5 running,1 queued, zero failure; no merge before all gate success.",
+    "status": "Exact 10 changed paths and exact ready Netlify preview verified; latest 42/45 workflows success, 3 running, zero failure; no merge before all gate success.",
     "preview": {
       "id": "6b34f0ca50aa0783b800a69a",
       "state": "ready",
@@ -3650,6 +3650,43 @@
         },
         "releaseEligible": false,
         "physicalFitCertified": false
+      },
+      "componentRelay": {
+        "branch": {
+          "branch": "research/roadster-disconnected-frame-relay",
+          "head": "96e7661dc1556c27be078cdfba9d23a81396f4dd",
+          "tree": "673bc54e11de3f22a42cb4e21bec18efaa1d0bfa",
+          "paths": [
+            {
+              "path": "car-front-mount-frame-clearance.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "15605821c3a34be4b13d0fb57b4451f9aaad12de"
+            },
+            {
+              "path": "car-disconnected-native-frame-relay.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "67706cd0f0254ac035b5326eb2af359db46364b8"
+            },
+            {
+              "path": "scripts/roadster-disconnected-frame-relay.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "0f3966498057c93ef058237cadb7de7a3667dca7"
+            },
+            {
+              "path": ".github/workflows/roadster-disconnected-frame-relay.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "bacf2a3696e5866340cba27c762d96930e604705"
+            }
+          ]
+        },
+        "run": 52754250259,
+        "status": "Bounded native direct pin, parallel beam and perpendicular keyed relay search on first exact four-component frame option preserving every original seat; must retain each previous mate, exact transforms, and source-positive-intersection gate. It does not yet attempt steering motion or independent CAD.",
+        "physicalFitCertified": false,
+        "releaseEligible": false
       }
     },
     "pickup": {
@@ -9105,6 +9142,56 @@
             ]
           },
           "diagnosticRun": 52751850358
+        },
+        "cueAwareStrictReplay": {
+          "diagnostic": {
+            "run": 52751850358,
+            "job": 163270537085,
+            "artifact": 18240114827,
+            "digest": "03d3ec4c067ae8fa968fd66a3baefebdb0a9d1d94f8e7033a0306b5aa5c832a7",
+            "finding": "Original and retained feature cue metadata differ; original fascia passes its nominal audit. Exact retained poses and appearance remain unchanged. Neutral deck trim occupies some previously painted overhead ray samples. New guard requires actual registered original tone across the entire half-stud sample, additive neutral plate ownership, no new excess and unchanged paint elsewhere; both original and retained cues independently replayed."
+          },
+          "branch": {
+            "branch": "research/observed-interior-pickup-cue-rays",
+            "head": "c0aa0c00e0bd979919a333b0c7c185494390783e",
+            "tree": "56ed2d4f73511972ed19a8652ee0ef5b6024024b",
+            "paths": [
+              {
+                "path": "car-exterior-skin.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "81e6787f9f3f1c280294af9bf8d217221bbce518"
+              },
+              {
+                "path": "car-accuracy.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "b9b3598a37d7b1032b0f6f3e5b6695c1ca632173"
+              },
+              {
+                "path": "car-observed-interior-stock.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "e059b77487fe94db87a105c3cb50f32dab012398"
+              },
+              {
+                "path": "scripts/observed-interior-pickup-portfolio-browser.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "7f1247009ce4563667a89964f655591dc68c7202"
+              },
+              {
+                "path": ".github/workflows/observed-interior-pickup-cue-rays.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "f6c0c78118fcb55b813d9bf5540a100c545302ae"
+              }
+            ]
+          },
+          "run": 52753434173,
+          "status": "Remote strict original full metadata, exact source and independent comparison in progress",
+          "physicalFitCertified": false,
+          "releaseEligible": false
         }
       },
       "lateralCarrier": {
