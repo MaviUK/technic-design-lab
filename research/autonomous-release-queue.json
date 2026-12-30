@@ -21,7 +21,7 @@
     "head": "6d6f98b41d409ce73d0e01deeb127ddf75c48ab4",
     "tree": "6c34584fa9ddf01816f12ef5e388f78dad118286",
     "base": "650f538a1d67e0f229a89fa3af8f6b7f76fae57d",
-    "status": "Exact corrected 14-path sequential delta confirmed from live v3.10; fresh release workflows and Netlify preview pending."
+    "status": "Fresh exact v3.11 PR workflows: 7 of 48 successful, 7 running, 34 queued; no failures observed. Netlify preview must also be exact and ready."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -23521,7 +23521,830 @@
                     "sha": "a0d82af10d5bda18e88b9233d82744aafe3bc717"
                   }
                 ],
-                "status": "Exact known source contacts can be classified by both full polygon partition and independent sequential convex-box subtraction, only for verified poses. Rerun original full source, nominal, support and instruction access gates; all other source intersections still rejected.",
+                "status": "Exact original 17 mirrored connected routes; 8 satisfy narrow boundary-aware source-clash gate, 16 source contacts independently classified by two complete polygon methods. Six passed all other design gates and reached access review, all left six unresolved parts; no candidate or chapters adopted.",
+                "releaseEligible": false,
+                "run": 52829534879,
+                "job": 163535416010,
+                "artifact": 18272708104,
+                "digest": "d58e542f7622b0c3e172b9c2c53e9f6a18776b7781c9b7f5ef3b45ee67cdb910",
+                "result": {
+                  "name": "trailutility",
+                  "sourceComplete": false,
+                  "independentAccepted": false,
+                  "independent": null,
+                  "summary": {
+                    "originalHash": "de9c0ad4388a335e2cf50493ad2c5c53409debe152d50fb9bed42f0e233af146",
+                    "sourceHash": "38f9c65ee6deca4c688a5b46e73689cbbe8755ef7aafdaec9d23cfe9a82daf39",
+                    "removed": [
+                      "end-front-support",
+                      "end-front-support-pin--6",
+                      "end-front-support-pin-6"
+                    ],
+                    "retainedFacePorts": [
+                      {
+                        "shaft": "end-front-face-pin--3",
+                        "center": [
+                          7,
+                          7,
+                          -3
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ]
+                      },
+                      {
+                        "shaft": "end-front-face-pin-3",
+                        "center": [
+                          7,
+                          7,
+                          3
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ]
+                      }
+                    ],
+                    "atlas": {
+                      "rootComponent": 0,
+                      "components": 2,
+                      "freePorts": 1368,
+                      "poses": 1132,
+                      "nominalFree": 728,
+                      "rooted": 128,
+                      "options": 66,
+                      "mirroredGroups": 33,
+                      "pairedRoutes": 17,
+                      "selected": 17
+                    },
+                    "nominal": 17,
+                    "exact": 7,
+                    "roles": 17,
+                    "region": 9,
+                    "support": 17,
+                    "clash": 8,
+                    "access": 6,
+                    "rejections": {
+                      "sourceSupportClash": 11
+                    },
+                    "best": [
+                      {
+                        "parts": 456,
+                        "sourceOK": false,
+                        "loss": 0,
+                        "roles": true,
+                        "region": true,
+                        "ext": true,
+                        "support": true,
+                        "clash": true,
+                        "clashPairs": [],
+                        "boundaryContacts": 2,
+                        "added": [
+                          [
+                            "32271",
+                            [
+                              7,
+                              7,
+                              -8
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              1
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              -6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32271",
+                            [
+                              7,
+                              7,
+                              8
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              -1
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              6
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "sourceOK": true,
+                        "loss": 0,
+                        "roles": true,
+                        "region": true,
+                        "ext": true,
+                        "support": true,
+                        "clash": true,
+                        "clashPairs": [],
+                        "boundaryContacts": 2,
+                        "added": [
+                          [
+                            "32524",
+                            [
+                              7,
+                              7,
+                              -7
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              1
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              -6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32524",
+                            [
+                              7,
+                              7,
+                              1
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              1
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "sourceOK": false,
+                        "loss": 0,
+                        "roles": true,
+                        "region": true,
+                        "ext": true,
+                        "support": true,
+                        "clash": true,
+                        "clashPairs": [],
+                        "boundaryContacts": 2,
+                        "added": [
+                          [
+                            "32524",
+                            [
+                              7,
+                              7,
+                              -8
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              1
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              -6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32524",
+                            [
+                              7,
+                              7,
+                              2
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              1
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "sourceOK": true,
+                        "loss": 0,
+                        "roles": true,
+                        "region": true,
+                        "ext": true,
+                        "support": true,
+                        "clash": true,
+                        "clashPairs": [],
+                        "boundaryContacts": 2,
+                        "added": [
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              -3
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              -6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              3
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              6
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "sourceOK": true,
+                        "loss": 0,
+                        "roles": true,
+                        "region": true,
+                        "ext": true,
+                        "support": true,
+                        "clash": true,
+                        "clashPairs": [],
+                        "boundaryContacts": 2,
+                        "added": [
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              -2
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              -6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              2
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              6
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "sourceOK": true,
+                        "loss": 0,
+                        "roles": true,
+                        "region": true,
+                        "ext": true,
+                        "support": true,
+                        "clash": true,
+                        "clashPairs": [],
+                        "boundaryContacts": 2,
+                        "added": [
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              -6
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              -6
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "sourceOK": true,
+                        "loss": 0,
+                        "roles": true,
+                        "region": true,
+                        "ext": true,
+                        "support": true,
+                        "clash": true,
+                        "clashPairs": [],
+                        "boundaryContacts": 2,
+                        "added": [
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              7
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              -7
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              -6
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "sourceOK": true,
+                        "loss": 0,
+                        "roles": true,
+                        "region": true,
+                        "ext": true,
+                        "support": true,
+                        "clash": true,
+                        "clashPairs": [],
+                        "boundaryContacts": 2,
+                        "added": [
+                          [
+                            "32316",
+                            [
+                              7,
+                              7,
+                              -6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              1
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              -6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32316",
+                            [
+                              7,
+                              7,
+                              2
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              1
+                            ]
+                          ],
+                          [
+                            "2780",
+                            [
+                              7,
+                              6.5,
+                              6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      }
+                    ],
+                    "physicalFitCertified": false,
+                    "independentCADAccepted": false,
+                    "releaseEligible": false,
+                    "heldOutUsedForSelection": false,
+                    "boundaryCertificates": 16,
+                    "bestAccess": [
+                      {
+                        "parts": 456,
+                        "residual": 6,
+                        "boundaryContacts": 2
+                      },
+                      {
+                        "parts": 456,
+                        "residual": 6,
+                        "boundaryContacts": 2
+                      },
+                      {
+                        "parts": 456,
+                        "residual": 6,
+                        "boundaryContacts": 2
+                      },
+                      {
+                        "parts": 456,
+                        "residual": 6,
+                        "boundaryContacts": 2
+                      },
+                      {
+                        "parts": 456,
+                        "residual": 6,
+                        "boundaryContacts": 2
+                      },
+                      {
+                        "parts": 456,
+                        "residual": 6,
+                        "boundaryContacts": 2
+                      }
+                    ],
+                    "reason": "No exact mirrored new root route passed every original source, retained face, support, clash and access gate."
+                  },
+                  "boundaryProofs": [],
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false
+                }
+              },
+              "remainingAccessBlockers": {
+                "branch": "research/utility-boundary-access-blockers",
+                "head": "50375d88ed002fec3da9b0a80ba08ca4259ae8ef",
+                "tree": "1ea9f7198a61b53daf73adf155a9226f1505edff",
+                "paths": [
+                  {
+                    "path": "car-utility-fascia-root-reroute.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "2e9824210e0b6cc178aa19d297fb9e6c3043c974"
+                  },
+                  {
+                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "07d50498f70206f03dc91abc4138d5c6081a7dbc"
+                  }
+                ],
+                "run": 52830811005,
+                "status": "Exact remaining blocked group, pose, directional dependency and search-limit diagnosis for six source-eligible routes queued.",
                 "releaseEligible": false
               }
             }
@@ -33729,6 +34552,34 @@
                 "heldOutUsedForSelection": false,
                 "releaseEligible": false
               }
+            },
+            "twoStageSupport": {
+              "branch": "research/lowwedge-window-two-stage-support",
+              "head": "4ea3a306f5822acf44f3e60add540ec26b48d60b",
+              "tree": "67a09cf805dcb322a1fb12e0fd74838d18653b30",
+              "paths": [
+                {
+                  "path": "car-source-selected-window-carrier.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "b95d35c3f66e733d359e41912899216b98315f81"
+                },
+                {
+                  "path": "car-window-local-panel-replacement.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "1c3d896f11bb082054f88007ae310a505f6b8313"
+                },
+                {
+                  "path": ".github/workflows/lowwedge-late-window-insert.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "2b9a0e4c8f2f125f86b2231628211f12b74e8a40"
+                }
+              ],
+              "run": 52831199086,
+              "status": "Connected intermediate support atlas on the exact panel replacement, requires distinct retained roots and either direct target root plus inter-carrier joint or two distinct bridge joints, with every original source, mate and support gate intact. Queued.",
+              "releaseEligible": false
             }
           },
           "photoIntakeGroundShadow": {
