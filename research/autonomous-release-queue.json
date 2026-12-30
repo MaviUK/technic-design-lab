@@ -20,7 +20,7 @@
     "branch": "release/v3.08-native-root-bridge-verified",
     "head": "68cf115159cc9cdfb9b67b570d7a43c6df207b5f",
     "tree": "e05378f5cfbeb4af9b4c18a04b825d915ad835a4",
-    "status": "14 exact changed paths and verified production base. Latest 40/47 workflow successes, 5 in progress, 2 queued, zero failed. No merge before full gate and exact preview."
+    "status": "14 exact changed paths; 45/47 workflow successes, two in progress, zero failed. No merge before full gate and exact preview."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -3429,6 +3429,590 @@
                 "releaseEligible": false,
                 "heldOutUsedForSelection": false
               }
+            },
+            "frameInterface": {
+              "branch": {
+                "branch": "research/minivan-native-blocked-frame-interface-release",
+                "head": "113a56c16018604d3fe202b892107dcbadae9e39",
+                "tree": "343de28d459030294c81ccb98d4fefb3ae5a5977",
+                "paths": [
+                  {
+                    "path": "car-blocked-frame-interface-release.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "14ad71f4c830a7b4a503eef68efbb5d992243e66"
+                  },
+                  {
+                    "path": "scripts/minivan-blocked-frame-interface-release.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "3b1c4a2ea1b60e1cc923422b9758e594c87ca859"
+                  },
+                  {
+                    "path": ".github/workflows/minivan-blocked-frame-interface-release.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "70a246f1176cda80e0f45da37cdafbd8be1d109a"
+                  }
+                ]
+              },
+              "run": 52782778495,
+              "job": 163375682215,
+              "artifact": 18252274870,
+              "digest": "sha256:85649b1a4890e75dbcd08330ca929d50c22a86ef2fa86a0621c317ac1b94dc9f",
+              "status": "105 mirrored native segment options, 1200 exact port covers, 140 nominal disconnected; shell dependency exact seven incident.",
+              "report": {
+                "identity": {
+                  "name": "minivan",
+                  "sourceHash": "fc0d55b182ed9f1c13a2eac875e198f09fd1579cea7044739c1786f432116887",
+                  "parentHash": "6949f9a8c5e647934631c5fb5f750c3e2ac120d3a307111b76334b1ca92d8b6b",
+                  "baseHash": "90c7124b5b518dfe0521e4df9bfcac1f7a0e39cda4cff89d242df5492af121e5",
+                  "physicalFitCertified": false
+                },
+                "sourceComplete": false,
+                "hiddenAssemblyOnly": false,
+                "independentAccepted": false,
+                "independentReport": null,
+                "summary": {
+                  "originalHash": "6949f9a8c5e647934631c5fb5f750c3e2ac120d3a307111b76334b1ca92d8b6b",
+                  "sourceHash": "fc0d55b182ed9f1c13a2eac875e198f09fd1579cea7044739c1786f432116887",
+                  "pairs": [
+                    {
+                      "removed": [
+                        "upper-bonnet-support-0--1",
+                        "upper-bonnet-support-0-1"
+                      ],
+                      "left": [
+                        {
+                          "shaft": "upper-bonnet-support-pin-0--1-8",
+                          "center": [
+                            8,
+                            6,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "upper-bonnet-support-pin-0--1-10",
+                          "center": [
+                            10,
+                            6,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "upper-bonnet-cross-pin-6--1",
+                          "center": [
+                            6,
+                            12,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "upper-bonnet-cross-pin-14--1",
+                          "center": [
+                            14,
+                            12,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "shell-3-1-pin-0",
+                          "center": [
+                            5,
+                            12,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            0,
+                            1
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "shell-3-1-pin-1",
+                          "center": [
+                            11,
+                            12,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            0,
+                            1
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "fascia-0-b-pin-1",
+                          "center": [
+                            12,
+                            12,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        }
+                      ],
+                      "right": [
+                        {
+                          "shaft": "upper-bonnet-support-pin-0-1-8",
+                          "center": [
+                            8,
+                            6,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "upper-bonnet-support-pin-0-1-10",
+                          "center": [
+                            10,
+                            6,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "upper-bonnet-cross-pin-6-1",
+                          "center": [
+                            6,
+                            12,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "upper-bonnet-cross-pin-14-1",
+                          "center": [
+                            14,
+                            12,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "shell-3-0-pin-0",
+                          "center": [
+                            5,
+                            12,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            0,
+                            1
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "shell-3-0-pin-1",
+                          "center": [
+                            11,
+                            12,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            0,
+                            1
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "fascia-0-a-pin-1",
+                          "center": [
+                            12,
+                            12,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        }
+                      ],
+                      "counts": {},
+                      "atlas": {
+                        "poses": 3520,
+                        "withinOriginalRim": 367,
+                        "mirrored": 364,
+                        "options": 105,
+                        "covered": [
+                          {
+                            "shaft": "upper-bonnet-support-pin-0--1-8",
+                            "center": [
+                              8,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 21
+                          },
+                          {
+                            "shaft": "upper-bonnet-support-pin-0--1-10",
+                            "center": [
+                              10,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 23
+                          },
+                          {
+                            "shaft": "upper-bonnet-cross-pin-6--1",
+                            "center": [
+                              6,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 15
+                          },
+                          {
+                            "shaft": "upper-bonnet-cross-pin-14--1",
+                            "center": [
+                              14,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 15
+                          },
+                          {
+                            "shaft": "shell-3-1-pin-0",
+                            "center": [
+                              5,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "choices": 14
+                          },
+                          {
+                            "shaft": "shell-3-1-pin-1",
+                            "center": [
+                              11,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "choices": 23
+                          },
+                          {
+                            "shaft": "fascia-0-b-pin-1",
+                            "center": [
+                              12,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 21
+                          }
+                        ],
+                        "nodes": 3683,
+                        "budgetLimited": false,
+                        "recipes": 1200
+                      }
+                    }
+                  ],
+                  "nominal": 0,
+                  "disconnected": 140,
+                  "source": 0,
+                  "exterior": 0,
+                  "region": 0,
+                  "roles": 0,
+                  "preview": 0,
+                  "estimatedRoles": 0,
+                  "support": 0,
+                  "clash": 0,
+                  "access": 0,
+                  "residuals": [],
+                  "rejected": {
+                    "DISCONNECTED": 140
+                  },
+                  "physicalFitCertified": false,
+                  "independentCADAccepted": false,
+                  "heldOutUsedForSelection": false,
+                  "releaseEligible": false,
+                  "shellDiagnostic": [
+                    {
+                      "field": "shellBodywork",
+                      "row": {
+                        "id": "shell-3-0",
+                        "part": "64782",
+                        "orientation": "deck",
+                        "region": "bonnet",
+                        "pins": [
+                          "shell-3-0-pin-0",
+                          "shell-3-0-pin-1"
+                        ],
+                        "group": 3,
+                        "groupGain": 0.43
+                      },
+                      "appearance": [
+                        [
+                          "shell-3-0",
+                          "body"
+                        ],
+                        [
+                          "shell-3-0-pin-0",
+                          "pin"
+                        ],
+                        [
+                          "shell-3-0-pin-1",
+                          "pin"
+                        ]
+                      ],
+                      "blocked": [
+                        [
+                          "shell-3-0",
+                          true
+                        ],
+                        [
+                          "shell-3-0-pin-0",
+                          true
+                        ],
+                        [
+                          "shell-3-0-pin-1",
+                          true
+                        ]
+                      ],
+                      "incident": [
+                        {
+                          "shaft": "shell-3-0-pin-0",
+                          "host": "upper-bonnet-support-0-1",
+                          "port": 6,
+                          "type": "pin-joint",
+                          "friction": true
+                        },
+                        {
+                          "shaft": "shell-3-0-pin-0",
+                          "host": "shell-3-0",
+                          "port": 6,
+                          "type": "pin-joint",
+                          "friction": true
+                        },
+                        {
+                          "shaft": "shell-3-0-pin-1",
+                          "host": "upper-bonnet-support-0-1",
+                          "port": 18,
+                          "type": "pin-joint",
+                          "friction": true
+                        },
+                        {
+                          "shaft": "shell-3-0-pin-1",
+                          "host": "shell-3-0",
+                          "port": 18,
+                          "type": "pin-joint",
+                          "friction": true
+                        },
+                        {
+                          "shaft": "wheel-quarter-1-panel-0-pin-0",
+                          "host": "shell-3-0",
+                          "port": 5,
+                          "type": "pin-joint",
+                          "friction": true
+                        },
+                        {
+                          "shaft": "wheel-quarter-1-panel-0-pin-1",
+                          "host": "shell-3-0",
+                          "port": 13,
+                          "type": "pin-joint",
+                          "friction": true
+                        },
+                        {
+                          "shaft": "fascia-0-a-pin-0",
+                          "host": "shell-3-0",
+                          "port": 20,
+                          "type": "pin-joint",
+                          "friction": true
+                        }
+                      ]
+                    },
+                    {
+                      "field": "shellBodywork",
+                      "row": {
+                        "id": "shell-3-1",
+                        "part": "64782",
+                        "orientation": "deck",
+                        "region": "bonnet",
+                        "pins": [
+                          "shell-3-1-pin-0",
+                          "shell-3-1-pin-1"
+                        ],
+                        "group": 3,
+                        "groupGain": 0.43
+                      },
+                      "appearance": [
+                        [
+                          "shell-3-1",
+                          "body"
+                        ],
+                        [
+                          "shell-3-1-pin-0",
+                          "pin"
+                        ],
+                        [
+                          "shell-3-1-pin-1",
+                          "pin"
+                        ]
+                      ],
+                      "blocked": [
+                        [
+                          "shell-3-1",
+                          true
+                        ],
+                        [
+                          "shell-3-1-pin-0",
+                          true
+                        ],
+                        [
+                          "shell-3-1-pin-1",
+                          true
+                        ]
+                      ],
+                      "incident": [
+                        {
+                          "shaft": "shell-3-1-pin-0",
+                          "host": "upper-bonnet-support-0--1",
+                          "port": 6,
+                          "type": "pin-joint",
+                          "friction": true
+                        },
+                        {
+                          "shaft": "shell-3-1-pin-0",
+                          "host": "shell-3-1",
+                          "port": 5,
+                          "type": "pin-joint",
+                          "friction": true
+                        },
+                        {
+                          "shaft": "shell-3-1-pin-1",
+                          "host": "upper-bonnet-support-0--1",
+                          "port": 18,
+                          "type": "pin-joint",
+                          "friction": true
+                        },
+                        {
+                          "shaft": "shell-3-1-pin-1",
+                          "host": "shell-3-1",
+                          "port": 17,
+                          "type": "pin-joint",
+                          "friction": true
+                        },
+                        {
+                          "shaft": "wheel-quarter-1-panel-1-pin-0",
+                          "host": "shell-3-1",
+                          "port": 6,
+                          "type": "pin-joint",
+                          "friction": true
+                        },
+                        {
+                          "shaft": "wheel-quarter-1-panel-1-pin-1",
+                          "host": "shell-3-1",
+                          "port": 14,
+                          "type": "pin-joint",
+                          "friction": true
+                        },
+                        {
+                          "shaft": "fascia-0-b-pin-0",
+                          "host": "shell-3-1",
+                          "port": 19,
+                          "type": "pin-joint",
+                          "friction": true
+                        }
+                      ]
+                    }
+                  ],
+                  "finalAccepted": false,
+                  "hiddenAssemblyOnly": false,
+                  "reason": "No complete original-source native frame interface release."
+                },
+                "physicalFitCertified": false,
+                "releaseEligible": false,
+                "heldOutUsedForSelection": false
+              },
+              "releaseEligible": false,
+              "physicalFitCertified": false
             }
           },
           "backgroundRobustness": {
@@ -3464,9 +4048,400 @@
               ]
             },
             "run": 52774755976,
-            "status": "Actual uploaded photo workflow on original lowwedge geometry with textured backgrounds; independent known masks and held-out source gates, queued.",
+            "status": "Exact original synthetic garage/outdoor actual full upload 500→972; four source views weighted overlap 68.14→84.99; 7 held-out checks, 41 complete chapters, nine independent CAD views.",
             "releaseEligible": false,
-            "physicalFitCertified": false
+            "physicalFitCertified": false,
+            "job": 163348321921,
+            "artifact": 18254385372,
+            "digest": "sha256:b65e5f8436d93366539f181da13848f1a82e3dd35177c912d703fb0fa86d211e",
+            "report": {
+              "portfolio": [
+                {
+                  "name": "lowwedge",
+                  "starting": 500,
+                  "ending": 972,
+                  "eligible": true,
+                  "stages": [
+                    {
+                      "route": "construction-recovery",
+                      "accepted": false,
+                      "starting": 500,
+                      "reason": "Original already has a complete replayed provisional sequence."
+                    },
+                    {
+                      "route": "large-body-refinement",
+                      "accepted": true,
+                      "starting": 500,
+                      "ending": 598
+                    },
+                    {
+                      "route": "deeper-contour",
+                      "accepted": true,
+                      "starting": 598,
+                      "ending": 632
+                    },
+                    {
+                      "route": "end-surface",
+                      "accepted": true,
+                      "starting": 632,
+                      "ending": 658
+                    },
+                    {
+                      "route": "detail-surface",
+                      "accepted": true,
+                      "starting": 658,
+                      "ending": 750
+                    },
+                    {
+                      "route": "uploaded-window-insert",
+                      "accepted": false,
+                      "starting": 750,
+                      "reason": "No supported non-regressing window surface with a complete provisional sequence."
+                    },
+                    {
+                      "route": "broad",
+                      "accepted": true,
+                      "starting": 750,
+                      "ending": 780
+                    },
+                    {
+                      "route": "cross-span-deck",
+                      "accepted": true,
+                      "starting": 780,
+                      "ending": 805
+                    },
+                    {
+                      "route": "post-deck-broad",
+                      "accepted": true,
+                      "starting": 805,
+                      "ending": 821
+                    },
+                    {
+                      "route": "stepped-seat-skin",
+                      "accepted": true,
+                      "starting": 821,
+                      "ending": 851
+                    },
+                    {
+                      "route": "support-loops",
+                      "accepted": true,
+                      "starting": 851,
+                      "ending": 860
+                    },
+                    {
+                      "route": "wide-native-slopes",
+                      "accepted": true,
+                      "starting": 860,
+                      "ending": 866
+                    },
+                    {
+                      "route": "mixed-slope-seats",
+                      "accepted": true,
+                      "starting": 866,
+                      "ending": 880
+                    },
+                    {
+                      "route": "repeat-broad-shell",
+                      "accepted": true,
+                      "starting": 880,
+                      "ending": 886
+                    },
+                    {
+                      "route": "compact-native-panels",
+                      "accepted": true,
+                      "starting": 886,
+                      "ending": 913
+                    },
+                    {
+                      "route": "perpendicular-frame-skins",
+                      "accepted": false,
+                      "starting": 913,
+                      "reason": "No source-qualified perpendicular stock-frame group."
+                    },
+                    {
+                      "route": "expanded-native-portfolio",
+                      "accepted": true,
+                      "starting": 913,
+                      "ending": 943
+                    },
+                    {
+                      "route": "three-hole-native-portfolio",
+                      "accepted": true,
+                      "starting": 943,
+                      "ending": 973
+                    },
+                    {
+                      "route": "direct-rear-axle",
+                      "accepted": true,
+                      "starting": 973,
+                      "ending": 972
+                    }
+                  ],
+                  "chapters": 41,
+                  "holdout": [
+                    [
+                      "large-body-refinement",
+                      true
+                    ],
+                    [
+                      "deeper-contour",
+                      true
+                    ],
+                    [
+                      "end-surface",
+                      true
+                    ],
+                    [
+                      "detail-surface",
+                      true
+                    ],
+                    [
+                      "broad",
+                      true
+                    ],
+                    [
+                      "cross-span-deck",
+                      true
+                    ],
+                    [
+                      "post-deck-broad",
+                      true
+                    ],
+                    [
+                      "stepped-seat-skin",
+                      true
+                    ],
+                    [
+                      "support-loops",
+                      true
+                    ],
+                    [
+                      "wide-native-slopes",
+                      true
+                    ],
+                    [
+                      "mixed-slope-seats",
+                      true
+                    ],
+                    [
+                      "repeat-broad-shell",
+                      true
+                    ],
+                    [
+                      "compact-native-panels",
+                      true
+                    ],
+                    [
+                      "expanded-native-portfolio",
+                      true
+                    ],
+                    [
+                      "three-hole-native-portfolio",
+                      true
+                    ],
+                    [
+                      "direct-rear-axle",
+                      true
+                    ]
+                  ],
+                  "bedDepth": [],
+                  "physicalFitCertified": false
+                }
+              ],
+              "masks": [
+                {
+                  "originalGeometryUnchanged": true,
+                  "actualUploadFrozen": true,
+                  "sourceHash": "ebae00799d74a814eedcc76a25555864b0b3430e6003a9cf4b0af4fc71c953d0",
+                  "parts": 500,
+                  "rows": [
+                    {
+                      "view": "left",
+                      "baseline": {
+                        "view": "left",
+                        "background": "garage",
+                        "target": 31689,
+                        "model": 31689,
+                        "hit": 31689,
+                        "iou": 100,
+                        "recall": 100,
+                        "precision": 100
+                      },
+                      "varied": {
+                        "view": "left",
+                        "background": "garage",
+                        "target": 31689,
+                        "model": 31689,
+                        "hit": 31689,
+                        "iou": 100,
+                        "recall": 100,
+                        "precision": 100
+                      },
+                      "nonRegressionWithinFivePoints": true
+                    },
+                    {
+                      "view": "front",
+                      "baseline": {
+                        "view": "front",
+                        "background": "outdoor",
+                        "target": 52492,
+                        "model": 52492,
+                        "hit": 52492,
+                        "iou": 100,
+                        "recall": 100,
+                        "precision": 100
+                      },
+                      "varied": {
+                        "view": "front",
+                        "background": "outdoor",
+                        "target": 52492,
+                        "model": 52492,
+                        "hit": 52492,
+                        "iou": 100,
+                        "recall": 100,
+                        "precision": 100
+                      },
+                      "nonRegressionWithinFivePoints": true
+                    },
+                    {
+                      "view": "rear",
+                      "baseline": {
+                        "view": "rear",
+                        "background": "garage",
+                        "target": 52492,
+                        "model": 52492,
+                        "hit": 52492,
+                        "iou": 100,
+                        "recall": 100,
+                        "precision": 100
+                      },
+                      "varied": {
+                        "view": "rear",
+                        "background": "garage",
+                        "target": 52492,
+                        "model": 52492,
+                        "hit": 52492,
+                        "iou": 100,
+                        "recall": 100,
+                        "precision": 100
+                      },
+                      "nonRegressionWithinFivePoints": true
+                    },
+                    {
+                      "view": "top",
+                      "baseline": {
+                        "view": "top",
+                        "background": "outdoor",
+                        "target": 73740,
+                        "model": 73740,
+                        "hit": 73740,
+                        "iou": 100,
+                        "recall": 100,
+                        "precision": 100
+                      },
+                      "varied": {
+                        "view": "top",
+                        "background": "outdoor",
+                        "target": 73740,
+                        "model": 73584,
+                        "hit": 73584,
+                        "iou": 99.78844589096826,
+                        "recall": 99.78844589096826,
+                        "precision": 100
+                      },
+                      "nonRegressionWithinFivePoints": true
+                    }
+                  ],
+                  "sourceMaskGate": true,
+                  "physicalFitCertified": false,
+                  "heldOutUsedForSelection": false,
+                  "releaseEligible": false
+                }
+              ],
+              "cad": [
+                {
+                  "id": "baseline",
+                  "parts": 500,
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 71.97,
+                      "independent": 71.97
+                    },
+                    {
+                      "id": "left",
+                      "source": 58.12,
+                      "independent": 58.12
+                    },
+                    {
+                      "id": "rear",
+                      "source": 71.97,
+                      "independent": 71.97
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 70.51,
+                      "independent": 70.51
+                    }
+                  ],
+                  "weightedCAD": 68.1422,
+                  "externalCAD": "external-cad-evidence-verified",
+                  "nineViews": true,
+                  "access": {
+                    "complete": true,
+                    "chapters": 21,
+                    "residual": 0
+                  },
+                  "physicalFitCertified": false
+                },
+                {
+                  "id": "refined",
+                  "parts": 972,
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 87.13,
+                      "independent": 87.13
+                    },
+                    {
+                      "id": "left",
+                      "source": 77.72,
+                      "independent": 77.72
+                    },
+                    {
+                      "id": "rear",
+                      "source": 87.13,
+                      "independent": 87.13
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 87.99,
+                      "independent": 87.99
+                    }
+                  ],
+                  "weightedCAD": 84.9937,
+                  "externalCAD": "external-cad-evidence-verified",
+                  "nineViews": true,
+                  "access": {
+                    "complete": true,
+                    "chapters": 41,
+                    "residual": 0
+                  },
+                  "physicalFitCertified": false
+                }
+              ],
+              "refinement": [
+                {
+                  "parts": 972,
+                  "gain": 118,
+                  "partLossBefore": 242,
+                  "partLossAfter": 146,
+                  "mateLossBefore": 0,
+                  "mateLossAfter": 0,
+                  "physicalFitCertified": false
+                }
+              ]
+            }
           }
         }
       }
@@ -7514,6 +8489,49 @@
               "variants": 124
             }
           ]
+        },
+        "bracedThinBearing": {
+          "branch": {
+            "branch": "research/roadster-braced-thin-native-bearing",
+            "head": "8b59adf68654533f9e5d1bdfa03e56b24927d8cb",
+            "tree": "1f36a5c45e928a82160642e1faee7777056f92e6",
+            "paths": [
+              {
+                "path": "car-braced-thin-native-bearing.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "2899afdd0e0bffa3fba65895d7953276bdd1dd1c"
+              },
+              {
+                "path": "car-selected-finished-front-steering.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "4a70d197e284152d3ed2b297ef4523c00ff7c78a"
+              },
+              {
+                "path": "car-braced-thin-native-bearing-coupon.test.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "020a2ced2ca5f185c0a73944a59b26f23f2523b3"
+              },
+              {
+                "path": "scripts/roadster-braced-thin-native-bearing.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "d417c9903172b9ec1063c97b867071d2ac54e92e"
+              },
+              {
+                "path": ".github/workflows/roadster-braced-thin-native-bearing.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "f178f2de8982dd62ecdab1b9fed2e6fbd937ffee"
+              }
+            ]
+          },
+          "run": 52783481810,
+          "status": "Native keyed spacer and non-collinear restraint search: test failed, diagnosis pending.",
+          "releaseEligible": false,
+          "physicalFitCertified": false
         }
       }
     },
@@ -14500,7 +15518,7 @@
                     "tree": "b44bb5a8db23113792d646435707f3ea96c7f0b5"
                   },
                   "run": 52779827571,
-                  "status": "Retry with scoped workflow token; in progress, no acceptance yet.",
+                  "status": "Independent native source triangle parity, nine external CAD views, 32 complete chapters with no residual parts; 457→744 original synthetic pickup.",
                   "releaseEligible": false,
                   "physicalFitCertified": false,
                   "previous": {
@@ -14526,6 +15544,55 @@
                     "run": 52777823202,
                     "job": 163358740772,
                     "status": "Failed before native source check: missing scoped GH_TOKEN for pinned archive artifact access; official ZIP digest newer than pin and correctly rejected. Token restored; archive pin unchanged."
+                  },
+                  "job": 163365589934,
+                  "artifact": 18253382067,
+                  "digest": "sha256:3acb7554a5fe2ff0d4786813afb287c6d20e2dd5f83f6e08e04edf8a530a1b88",
+                  "report": {
+                    "fixtureHash": "733d01dba887481a31d07457f2afd73c760a318817683912f517ed87bd34285d",
+                    "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6",
+                    "expectedHash": "6006bf62c1d08567fdd61cf6b9cae9a4688cc956449b040cde7672adc7726cd3",
+                    "parts": 744,
+                    "views": [
+                      {
+                        "id": "front",
+                        "originalSource": 51.55,
+                        "finalSource": 63.82,
+                        "independent": 63.82
+                      },
+                      {
+                        "id": "left",
+                        "originalSource": 51.44,
+                        "finalSource": 64.83,
+                        "independent": 64.83
+                      },
+                      {
+                        "id": "rear",
+                        "originalSource": 51.55,
+                        "finalSource": 63.82,
+                        "independent": 63.82
+                      },
+                      {
+                        "id": "overhead",
+                        "originalSource": 54.86,
+                        "finalSource": 68.18,
+                        "independent": 68.18
+                      }
+                    ],
+                    "independentWeightedIoU": 65.1589,
+                    "chapters": 32,
+                    "residual": 0,
+                    "sourceTriangleParity": true,
+                    "externalCADArtifactsVerified": true,
+                    "independentSourceParity": true,
+                    "nineCADViews": true,
+                    "previousIndependentSyntheticHoldoutAccepted": true,
+                    "independentCADAccepted": true,
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "heldOutUsedForSelection": false,
+                    "actualUserHistoryAccepted": false,
+                    "originalCADAccepted": false
                   }
                 },
                 "mainEvidence": {
@@ -14601,39 +15668,49 @@
                 "fullUpload": {
                   "branch": {
                     "branch": "research/hidden-frame-panel-full-upload",
-                    "head": "85524a3dbc2556be1eec8bb6ae1a930846efde33",
-                    "tree": "b8e733c94885784357e4fc8f3c827fd24d531e8d",
-                    "paths": [
-                      {
-                        "path": "car-photo-ui.js",
-                        "mode": "100644",
-                        "type": "blob",
-                        "sha": "58236d7e4385b28094a5e14201754d42cd96f775"
-                      },
-                      {
-                        "path": "index.html",
-                        "mode": "100644",
-                        "type": "blob",
-                        "sha": "2111315ebcc13807b92173aca35299b61489706d"
-                      },
-                      {
-                        "path": "scripts/hidden-frame-panel-full-upload.cjs",
-                        "mode": "100644",
-                        "type": "blob",
-                        "sha": "f4e2c6aae397d81a1cb958304f9ba26408c056e6"
-                      },
-                      {
-                        "path": ".github/workflows/hidden-frame-panel-full-upload.yml",
-                        "mode": "100644",
-                        "type": "blob",
-                        "sha": "39bd48e051424917635eb6e1111c8c866fb64a49"
-                      }
-                    ]
+                    "head": "3067fd5cc717d04276a76d72b41044608ce9bcad",
+                    "tree": "2bbedc1b86ffcb47e559eb0d426764db9abf7945"
                   },
-                  "run": 52780526162,
-                  "status": "Fallback only from auto ordinary recovery and larger-body withheld without earlier candidate; strict actual main-thread evidence, original retained, hidden seed never added, final exact guides; real Chrome original four-upload and history regression queued.",
+                  "run": 52781605736,
+                  "status": "Existing fixture authenticated and exact arg supplied, in progress.",
                   "releaseEligible": false,
-                  "physicalFitCertified": false
+                  "physicalFitCertified": false,
+                  "previous": {
+                    "branch": {
+                      "branch": "research/hidden-frame-panel-full-upload",
+                      "head": "85524a3dbc2556be1eec8bb6ae1a930846efde33",
+                      "tree": "b8e733c94885784357e4fc8f3c827fd24d531e8d",
+                      "paths": [
+                        {
+                          "path": "car-photo-ui.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "58236d7e4385b28094a5e14201754d42cd96f775"
+                        },
+                        {
+                          "path": "index.html",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "2111315ebcc13807b92173aca35299b61489706d"
+                        },
+                        {
+                          "path": "scripts/hidden-frame-panel-full-upload.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "f4e2c6aae397d81a1cb958304f9ba26408c056e6"
+                        },
+                        {
+                          "path": ".github/workflows/hidden-frame-panel-full-upload.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "39bd48e051424917635eb6e1111c8c866fb64a49"
+                        }
+                      ]
+                    },
+                    "run": 52780526162,
+                    "job": 163367964762,
+                    "status": "Existing automatic UI regression missing its required pinned estate fixture path before real Chrome; photo UI unit passed."
+                  }
                 }
               }
             },
