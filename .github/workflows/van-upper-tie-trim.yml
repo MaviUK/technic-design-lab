@@ -1,0 +1,43 @@
+name: Original retained-frame van upper tie with two internal plates removed source geometry and assembly (research)
+on:
+  push:
+    branches: [research/van-upper-tie-trim]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-wheel-stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Prepare original native model identities
+        run: |
+          node --check scripts/van-upper-tie-trim.cjs
+          node scripts/van-upper-tie-trim.cjs prepare research/fixtures/van-short-shaft-frozen.json "$RUNNER_TEMP/van-wheel-stack-manifest.json"
+      - name: Rebuild exact original-shape stock source roots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-library"
+          cd "$RUNNER_TEMP/native-library"
+          bash "$GITHUB_WORKSPACE/scripts/acquire-pinned-ldraw.sh" "$GITHUB_WORKSPACE/scripts/ldraw-matched.json" library.zip artifact-first
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/native-library/library.zip" --manifest "$RUNNER_TEMP/van-wheel-stack-manifest.json" --output "$RUNNER_TEMP/rebuilt-source"
+      - name: Check all changed native triangles and continuous non-mating front source envelopes
+        run: node scripts/van-upper-tie-trim.cjs verify research/fixtures/van-short-shaft-frozen.json "$RUNNER_TEMP/rebuilt-source" "$RUNNER_TEMP/van-coupon"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: van-upper-tie-trim-research
+          path: |
+            ${{ runner.temp }}/van-coupon
+            ${{ runner.temp }}/van-wheel-stack-manifest.json
+          if-no-files-found: warn
