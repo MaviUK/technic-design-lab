@@ -16,7 +16,7 @@
     "pr": 315,
     "head": "739245be72ca32922133a9dceddbe40522cb596c",
     "tree": "7c8379715e4dae31f353e354a37da476e6f06df2",
-    "status": "Exact 10 changed paths verified; 20/45 PR workflows passed, 4 in progress, 21 queued, 0 failing at latest check; exact ready preview also required."
+    "status": "Exact 10 changed paths verified; latest 22/45 workflows passed, 7 running,16 queued, zero failure. Exact ready preview required."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -2309,7 +2309,7 @@
         "head": "c8cbcdaa04a37a8cc3c7a01cbb3ffab97ec7745b",
         "tree": "371e10427ffe83f97cd029abbeb8a589709c76b8",
         "run": 52744425924,
-        "status": "new source-only bounded oblique hull prototype passed local unit checks; complete coupe and fastback browser/independent CAD pending",
+        "status": "Actual coupe Chromium 473→911, 39 chapters; source-only exact gate passes 742→748 replacement but independent holdout regression at post-deck-broad. Entire queue withheld. Fastback pending. Exact failed artifact pinned for diagnostic replay, no holdout-based reselection.",
         "changed": [
           "car-estimated-oblique-hull-guard.js",
           "car-selected-broad-shell.js",
@@ -2401,6 +2401,39 @@
               "beyond": 104
             }
           ]
+        },
+        "coupeRejected": {
+          "run": 52744425924,
+          "job": 163245470227,
+          "artifact": 18239952031,
+          "digest": "sha256:8a5a512065dd84bd21fc0e797cdddb2c03382fbdfaa2ea2fbef798404e9561f5",
+          "priorParts": 742,
+          "rejectedParts": 748,
+          "finalParts": 911,
+          "chapters": 39,
+          "stage": "post-deck-broad",
+          "releaseEligible": false,
+          "physicalFitCertified": false,
+          "diagnosticBranch": {
+            "branch": "research/oblique-hull-rejected-diagnostics",
+            "head": "5de212b6717e95659732473d25114abc12b2137a",
+            "tree": "f9dedcd36fef0c26fb192e4de841c42a188ebf28",
+            "paths": [
+              {
+                "path": "scripts/oblique-hull-actual-sequence-diagnostic.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "eed55318d537c864d74508632bd7c972653fda5c"
+              },
+              {
+                "path": ".github/workflows/oblique-hull-rejected-diagnostics.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "5d206f727527c6a428770c82a32833bb12834edd"
+              }
+            ]
+          },
+          "diagnosticRun": 52749319266
         }
       }
     },
@@ -7709,9 +7742,17 @@
         },
         "browserGate": {
           "run": 52745983487,
-          "status": "Actual roadster Chromium workflow job succeeded; van queued; artifact independently authenticated inspection pending.",
+          "status": "Authenticated actual Chromium roadster artifact: exact 857 candidate, all fourteen strict checks, independent original and prior seven-view geometry/role/depth, 37 native inventory-matched chapters and no residual. Original uploaded pixels independently rechecked, stale orientation withheld, raw image not forwarded. Closed van job remains pending.",
           "roadsterArtifactId": 18239047417,
-          "digest": "sha256:015929294f2aae1f49547cce1b897a4b6c03f6d3f92c022f18ff25eaa1e92b9c"
+          "digest": "sha256:015929294f2aae1f49547cce1b897a4b6c03f6d3f92c022f18ff25eaa1e92b9c",
+          "artifactVerified": true,
+          "candidateHash": "b27b4e1d6920e4e65a9f9e3fbca94048abd3ace1639f53af27f723d6e1793f66",
+          "parts": 857,
+          "chapters": 37,
+          "missingBefore": 574,
+          "missingAfter": 544,
+          "originalWeightedGain": 20.53799509422797,
+          "priorWeightedGain": 0.04254232961797096
         }
       },
       "pickupStockPortfolio": {
@@ -8160,7 +8201,7 @@
         "physicalFitCertified": false
       },
       "lateralCarrier": {
-        "status": "Source-selected mirrored paired two-pin native 32000 carriers and stock plates; both preliminary candidates passed registered-view/source and nominal assembly/clash selection; independent comparison and digital instructions required before acceptance.",
+        "status": "Roadster 865 accepted by full local original and retained strict 14 gates, independent seven-view geometry/detail/depth, 37-chapter zero-residual native inventory replay, and fixed high-resolution exterior-connected silhouette guard. Actual Chromium+Node replay pending on pinned research branch. Pickup 877 withheld: independent immediate-parent front and rear silhouette regressions; previous 869 retained irrespective of new guard result. New guard correctly rejects 877 without consuming independent camera data; developed after observing regression, cannot itself replace varied new independent holdout testing.",
         "roadster": {
           "parts": 865,
           "hash": "1da243469f098a6f7a5b1b6fc373fab3b53a4da08d9aef1f19f44eac09023c38",
@@ -8768,7 +8809,144 @@
           "holdout": null
         },
         "physicalFitCertified": false,
-        "releaseEligible": false
+        "releaseEligible": false,
+        "branch": {
+          "branch": "research/observed-interior-lateral-roadster",
+          "head": "7f5ed753477600aa6dfd877b4a6cafb057b4769a",
+          "tree": "9896d7fd39c72663a518ca3ab035fad957b09c12",
+          "paths": [
+            {
+              "path": "car-observed-interior-stock.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "e832d8e78507b7b01c1a116c463c019924a1c3d6"
+            },
+            {
+              "path": "car-observed-interior-lateral-carrier.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "71ce68ea2d4f1882a9a389bb2f7684c58e3563b6"
+            },
+            {
+              "path": "car-calibrated-holdout-projection.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "732acc959933ccabc8e9f7484dce04257dec555e"
+            },
+            {
+              "path": "car-interior-exterior-projection-guard.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "67653d6e9cd75d3edd26d0ff2cdca9ec44f19beb"
+            },
+            {
+              "path": "car-observed-interior-lateral-run.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "12d31ae1726df1916fb4e7b9180292610b3595ad"
+            },
+            {
+              "path": "car-observed-interior-lateral-worker.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "e3437778fd1b497a7570c5c2bd1072e437078fae"
+            },
+            {
+              "path": "scripts/observed-interior-lateral-browser.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "07f624f94e39a80ca5de4ccd4c27d19e445ae7aa"
+            },
+            {
+              "path": "scripts/build.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "808687fd31e8223289760e87698e4e7f2e6fc879"
+            },
+            {
+              "path": ".github/workflows/observed-interior-lateral-roadster.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "19f91048153493398472afe9b0c830fe38f0e2c1"
+            }
+          ]
+        },
+        "run": 52748931587,
+        "sourceGuard": {
+          "schema": "technic-interior-exterior-projection-v1",
+          "scope": "Four dimension-fixed cardinal directions x two raster resolutions, external-connected complement of unchanged parent foreground; no new exterior pixels; cannot certify actual perspective or fit.",
+          "roadster": {
+            "eligible": true,
+            "endNewPixels": [
+              28,
+              52,
+              28,
+              52
+            ],
+            "exteriorConnectedPixels": 0
+          },
+          "pickup": {
+            "eligible": false,
+            "endNewPixels": [
+              48,
+              96,
+              48,
+              96
+            ],
+            "exteriorConnectedPixels": 288
+          }
+        },
+        "roadsterStrict": {
+          "exactHash": "1da243469f098a6f7a5b1b6fc373fab3b53a4da08d9aef1f19f44eac09023c38",
+          "parts": 865,
+          "missingBefore": 544,
+          "missingAfter": 434,
+          "checks": {
+            "exact": true,
+            "originalExact": true,
+            "nominal": true,
+            "originalNominal": true,
+            "depth": true,
+            "originalDepth": true,
+            "roles": true,
+            "originalObservedRoles": true,
+            "originalEstimatedNoNewLoss": true,
+            "exterior": true,
+            "originalExterior": true,
+            "regions": true,
+            "reserved": true,
+            "support": true
+          },
+          "originalIndependent": true,
+          "priorIndependent": true,
+          "chapters": 37,
+          "residual": 0,
+          "nativeInventoryHash": "6923339d23717dff80cebb5763341ad25c277691740f521f6d342492326e5349",
+          "registeredSourceTopIoU": [
+            87.09,
+            88.01
+          ],
+          "releaseEligible": false,
+          "physicalFitCertified": false
+        },
+        "pickupWithheld": {
+          "exactHash": "6534b6e79cb57b70a9367d706bc5a8402336bfadb6d71829744fb02339d783e4",
+          "parts": 877,
+          "originalIndependent": true,
+          "priorIndependent": false,
+          "priorFailures": [
+            "front",
+            "rear"
+          ],
+          "priorIoUDelta": -0.0882132605959356,
+          "chapters": 40,
+          "residual": 0,
+          "nativeInventoryHash": "3c0dd9dd01e9a11f1c851bf7694a5a544e68cf63c87e10efe252b528f20a6ff4",
+          "retainedHash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+          "retainedParts": 869,
+          "releaseEligible": false,
+          "physicalFitCertified": false
+        }
       }
     }
   },
