@@ -1,7 +1,7 @@
-name: Exact larger tyre source registration and original photo wheel architecture (research)
+name: Larger source tyres and architecture clearance (research)
 on:
   push:
-    branches: [research/exact-larger-wheel-source-registration]
+    branches: [research/larger-wheel-arch-reconstruction]
 permissions:
   contents: read
   actions: read
@@ -34,11 +34,11 @@ jobs:
           NODE
       - name: Evaluate source-exact larger wheels with all nominal clashes preserved
         run: |
-          node --check scripts/research-larger-wheel-source-registration.cjs
-          node scripts/research-larger-wheel-source-registration.cjs "$INTAKE_DIR" "$COMBINED_DIR" "$BODY_DIR" "$FROZEN_DIR" /tmp/original-wheel-registration
+          node --check scripts/research-larger-wheel-arch-reconstruction.cjs
+          node scripts/research-larger-wheel-arch-reconstruction.cjs "$INTAKE_DIR" "$COMBINED_DIR" "$BODY_DIR" "$FROZEN_DIR" /tmp/original-wheel-arch
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-larger-wheel-source-registration
-          path: /tmp/original-wheel-registration/
+          name: original-larger-wheel-arch-reconstruction
+          path: /tmp/original-wheel-arch/
           if-no-files-found: warn
