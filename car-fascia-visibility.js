@@ -29,8 +29,7 @@ const all=views.flatMap(v=>v.roles),noClip=views.every(v=>!v.clipped);return {vi
 
 
 function tracedSource(prepared){return prepared?.foregroundRegistered?.some(v=>typeof v?.sourceMethod==='string'&&v.sourceMethod.includes('user-traced'))===true;}
-function createTracedPreviewGuard(original,prepared,meshes){
- if(!tracedSource(prepared))return null;
+function createEstimatedPreviewGuard(original,prepared,meshes){
  const fixed=previewFrames(prepared.target,prepared),ground=original.mount?.groundPlaneStuds??0,before=capturePreview(original,meshes,fixed,ground),rolesById=new Map(original.placements.filter(p=>previewLabel(original,p.id)).map(p=>[p.id,previewLabel(original,p.id)])),cache=new Map(),samples=before.map(v=>({...v,indices:[]}));
  // TypedArray.flatMap is not available in ordinary browsers. Build sparse
  // protected rays explicitly so candidate checks don't render empty frames.
@@ -46,8 +45,9 @@ function createTracedPreviewGuard(original,prepared,meshes){
  return Object.freeze({full,additive});
 }
 
-function create(original,prepared,meshes){
- const tracePreview=createTracedPreviewGuard(original,prepared,meshes);
+function createTracedPreviewGuard(original,prepared,meshes){return tracedSource(prepared)?createEstimatedPreviewGuard(original,prepared,meshes):null;}
+function create(original,prepared,meshes,{protectEstimated=false}={}){
+ const tracePreview=protectEstimated?createEstimatedPreviewGuard(original,prepared,meshes):createTracedPreviewGuard(original,prepared,meshes);
  const appearance=paint(original),features=(original.featureCues?.features??[]).filter(c=>roles.has(c.role)&&['front','rear'].includes(c.view)&&c.box&&Object.values(c.box).every(Number.isFinite)),retained=features.filter(c=>Object.values(appearance).includes(c.role));
  if(!retained.length)return Object.freeze({active:!!tracePreview,compare:(candidate,replaceIds=[])=>{const p=tracePreview?.additive(candidate,replaceIds);return {status:'no-retained-fascia-cues',eligible:!p||p.eligible,cues:[],physicalFitCertified:false,scope,...(p?{tracePreview:p}:{})};},...(tracePreview?{compareExact:tracePreview.full}:{})});
  const records=B.exportModel(original.placements).records,protectedIds=new Set(records.filter(r=>roles.has(appearance[r.id])).map(r=>r.id)),ground=original.mount?.groundPlaneStuds??0,nominal=Fascia.review(original,original.featureCues),views=[],cache=new Map();
@@ -73,5 +73,5 @@ function create(original,prepared,meshes){
  }
  return Object.freeze({active:true,compare,...(tracePreview?{compareExact:tracePreview.full}:{})});
 }
-return Object.freeze({create,cuePixels,depthLoss,nominalPass,createTracedPreviewGuard,scope});
+return Object.freeze({create,cuePixels,depthLoss,nominalPass,createTracedPreviewGuard,createEstimatedPreviewGuard,scope});
 });

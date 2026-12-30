@@ -9,6 +9,6 @@ const stepped={...deck,researchSteppedSeatSkin:{groups:[{}]}},support={...steppe
 A.equal(next(stepped),'support');A.equal(next(support),'wide');A.equal(next(wide),'mixed');A.equal(next(mixed),'repeat');A.equal(next(mixed,['repeat']),'compact');A.equal(next(compact),null);A.equal(next(mixed,[],['deck','stepped','support','wide','compact']),'compact');
 A.equal(next(deck,['post-deck-broad','stepped','support','wide','mixed','repeat','compact']),null);
 A.equal(next(deck,['post-deck-broad','post-deck-broad']),null);A.equal(next(deck,['unknown']),null);A.equal(next(deck,[],['unknown']),null);
-const traced=copy(job);traced.source.side.profile.outlineEvidence={method:'user-traced-manual'};A.equal(P.next(traced,deck),null);const generated=copy(job);generated.source.top.basis='generated-sheet';A.equal(P.next(generated,deck),null);
+const full={...parent,placements:Array(require('./connections').MAX).fill({id:'fixture'})};A(!P.canAdd(full));A.equal(next(full,[],P.routes.filter(k=>k!=='axle')),null);const traced=copy(job);traced.source.side.profile.outlineEvidence={method:'user-traced-manual'};A.equal(P.next(traced,deck),null);const generated=copy(job);generated.source.top.basis='generated-sheet';A.equal(P.next(generated,deck),null);
 A.equal(P.next({...job,source:{...job.source,oppositeEnd:null}},deck),null);A.equal(next({...deck,mount:{status:'withheld'}}),null);
 console.log('PASS bounded eleven-route photo queue, later-stage floors, withheld fallback, source eligibility and no duplicate attempt.');
