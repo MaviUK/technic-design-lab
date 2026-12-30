@@ -20,7 +20,7 @@
     "branch": "release/v3.09-cross-span-deck-verified",
     "head": "0f5906a406a1b467072f323ddc07e584589322a7",
     "tree": "5dae65d25ba5079f5a1df1c7696badee354af457",
-    "status": "Exact 14 prepared change paths verified on published v3.08 base, PR opened; all release gates pending."
+    "status": "15/47 release workflow successes, 5 in progress, 27 queued, zero failures; production v3.08 remains verified."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -7199,7 +7199,1433 @@
                         }
                       ]
                     },
-                    "releaseEligible": false
+                    "releaseEligible": false,
+                    "regional": {
+                      "branch": {
+                        "branch": "research/minivan-native-axial-frame-bridge",
+                        "head": "0abaaf13ad3b4d126171dde38e6d1bdd3236091d",
+                        "tree": "3ab54c7144813e4ec5bd85cf7851a718c38a2570",
+                        "paths": [
+                          {
+                            "path": "car-blocked-frame-interface-release.js",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "f2a2270f2429fda68cf332210b1eb51ca697a66e"
+                          },
+                          {
+                            "path": "scripts/minivan-blocked-frame-interface-release.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "9ae80e64f913bdd2f0c1f3e2f821d50cef673498"
+                          },
+                          {
+                            "path": ".github/workflows/minivan-blocked-frame-interface-release.yml",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "9570835d34585e20d10db94f79306172f17bd14e"
+                          }
+                        ]
+                      },
+                      "run": 52788541792,
+                      "job": 163395467258,
+                      "artifact": 18254954475,
+                      "digest": "sha256:119a5d969775acee7aa9573ef54a82ca2ddd7b27f0b8da36e8b7163dfde442a2",
+                      "status": "92 source-eligible exact native connected designs; best misses only 3 fixed half-stud regional side samples, no other regional loss. No final acceptance.",
+                      "fills": {
+                        "withinRim": 11472,
+                        "options": 1230,
+                        "ranked": 1230,
+                        "nominalTests": 814,
+                        "nominal": 110,
+                        "source": 92,
+                        "parents": 10,
+                        "secondParents": 6,
+                        "regionPass": 0,
+                        "deepParents": 22,
+                        "best": [
+                          {
+                            "loss": 0.01999999999999602,
+                            "parts": 441,
+                            "exact": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.4488,
+                                "after": 56.4791,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.1745,
+                                "after": 50.1745,
+                                "nonRegression": true
+                              }
+                            ],
+                            "nominal": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 57.34,
+                                "after": 57.34,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 58.9,
+                                "after": 58.88,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 57.34,
+                                "after": 57.34,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 54.16,
+                                "after": 54.16,
+                                "nonRegression": true
+                              }
+                            ],
+                            "added": [
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-4889",
+                                "part": "32524",
+                                "position": [
+                                  8,
+                                  7,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-4889",
+                                "part": "32524",
+                                "position": [
+                                  8,
+                                  7,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-4889-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  9,
+                                  6.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-4889-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  9,
+                                  6.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-4889-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  11,
+                                  6.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-4889-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  11,
+                                  6.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              }
+                            ]
+                          },
+                          {
+                            "loss": 0.01999999999999602,
+                            "parts": 441,
+                            "exact": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.4488,
+                                "after": 56.4791,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.1745,
+                                "after": 50.1745,
+                                "nonRegression": true
+                              }
+                            ],
+                            "nominal": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 57.34,
+                                "after": 57.34,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 58.9,
+                                "after": 58.88,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 57.34,
+                                "after": 57.34,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 54.16,
+                                "after": 54.16,
+                                "nonRegression": true
+                              }
+                            ],
+                            "added": [
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-4757",
+                                "part": "32524",
+                                "position": [
+                                  8,
+                                  7,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-4757",
+                                "part": "32524",
+                                "position": [
+                                  8,
+                                  7,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-4757-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  9,
+                                  6.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-4757-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  9,
+                                  6.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-4757-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  11,
+                                  6.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-4757-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  11,
+                                  6.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              }
+                            ]
+                          },
+                          {
+                            "loss": 0.01999999999999602,
+                            "parts": 441,
+                            "exact": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.4488,
+                                "after": 56.4791,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.1745,
+                                "after": 50.1745,
+                                "nonRegression": true
+                              }
+                            ],
+                            "nominal": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 57.34,
+                                "after": 57.34,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 58.9,
+                                "after": 58.88,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 57.34,
+                                "after": 57.34,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 54.16,
+                                "after": 54.16,
+                                "nonRegression": true
+                              }
+                            ],
+                            "added": [
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-4757",
+                                "part": "32524",
+                                "position": [
+                                  8,
+                                  7,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-4757",
+                                "part": "32524",
+                                "position": [
+                                  8,
+                                  7,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-4757-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  9,
+                                  6.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-4757-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  9,
+                                  6.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-4757-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  11,
+                                  6.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-4757-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  11,
+                                  6.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              }
+                            ]
+                          },
+                          {
+                            "loss": 0.01999999999999602,
+                            "parts": 443,
+                            "exact": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.4488,
+                                "after": 56.4791,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.1745,
+                                "after": 50.1745,
+                                "nonRegression": true
+                              }
+                            ],
+                            "nominal": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 57.34,
+                                "after": 57.34,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 58.9,
+                                "after": 58.88,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 57.34,
+                                "after": 57.34,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 54.16,
+                                "after": 54.16,
+                                "nonRegression": true
+                              }
+                            ],
+                            "added": [
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-4889",
+                                "part": "32524",
+                                "position": [
+                                  8,
+                                  7,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-4889",
+                                "part": "32524",
+                                "position": [
+                                  8,
+                                  7,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-4889-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  9,
+                                  6.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-4889-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  9,
+                                  6.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-4889-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  11,
+                                  6.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-4889-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  11,
+                                  6.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              }
+                            ]
+                          }
+                        ],
+                        "regionFailures": [
+                          {
+                            "loss": 6,
+                            "parts": 447,
+                            "rows": [
+                              {
+                                "region": "front-wheelbase",
+                                "plane": "side",
+                                "coveredLoss": 3,
+                                "ratioLoss": 3,
+                                "extraEmpty": 0,
+                                "before": {
+                                  "covered": 781,
+                                  "protruding": 73
+                                },
+                                "after": {
+                                  "covered": 778,
+                                  "protruding": 73
+                                }
+                              }
+                            ],
+                            "added": [
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-2683",
+                                "part": "32316",
+                                "position": [
+                                  8,
+                                  8,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-2683",
+                                "part": "32316",
+                                "position": [
+                                  8,
+                                  8,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-2683-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  10,
+                                  7.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-2683-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  10,
+                                  7.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-2683-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  12,
+                                  7.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-2683-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  12,
+                                  7.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              }
+                            ]
+                          },
+                          {
+                            "loss": 6,
+                            "parts": 447,
+                            "rows": [
+                              {
+                                "region": "front-wheelbase",
+                                "plane": "side",
+                                "coveredLoss": 3,
+                                "ratioLoss": 3,
+                                "extraEmpty": 0,
+                                "before": {
+                                  "covered": 781,
+                                  "protruding": 73
+                                },
+                                "after": {
+                                  "covered": 778,
+                                  "protruding": 73
+                                }
+                              }
+                            ],
+                            "added": [
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-2683",
+                                "part": "32316",
+                                "position": [
+                                  8,
+                                  8,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-2683",
+                                "part": "32316",
+                                "position": [
+                                  8,
+                                  8,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-2683-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  8,
+                                  7.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-2683-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  8,
+                                  7.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-2683-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  10,
+                                  7.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-2683-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  10,
+                                  7.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              }
+                            ]
+                          },
+                          {
+                            "loss": 6,
+                            "parts": 447,
+                            "rows": [
+                              {
+                                "region": "front-wheelbase",
+                                "plane": "side",
+                                "coveredLoss": 3,
+                                "ratioLoss": 3,
+                                "extraEmpty": 0,
+                                "before": {
+                                  "covered": 781,
+                                  "protruding": 73
+                                },
+                                "after": {
+                                  "covered": 778,
+                                  "protruding": 73
+                                }
+                              }
+                            ],
+                            "added": [
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-2683",
+                                "part": "32316",
+                                "position": [
+                                  8,
+                                  8,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-2683",
+                                "part": "32316",
+                                "position": [
+                                  8,
+                                  8,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-2683-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  8,
+                                  7.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-2683-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  8,
+                                  7.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-2683-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  12,
+                                  7.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-2683-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  12,
+                                  7.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              }
+                            ]
+                          },
+                          {
+                            "loss": 6,
+                            "parts": 447,
+                            "rows": [
+                              {
+                                "region": "front-wheelbase",
+                                "plane": "side",
+                                "coveredLoss": 3,
+                                "ratioLoss": 3,
+                                "extraEmpty": 0,
+                                "before": {
+                                  "covered": 781,
+                                  "protruding": 73
+                                },
+                                "after": {
+                                  "covered": 778,
+                                  "protruding": 73
+                                }
+                              }
+                            ],
+                            "added": [
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-5031",
+                                "part": "32524",
+                                "position": [
+                                  8,
+                                  8,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-5031",
+                                "part": "32524",
+                                "position": [
+                                  8,
+                                  8,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-5031-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  10,
+                                  7.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-5031-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  10,
+                                  7.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-5031-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  12,
+                                  7.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-5031-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  12,
+                                  7.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "targetedRepair": {
+                        "branch": {
+                          "branch": "research/minivan-native-axial-frame-bridge",
+                          "head": "157dbc3d2ef83108da7c525964ebe6dd7e957564",
+                          "tree": "c5254c048c885427710fa2bff3ebc313c7111c36",
+                          "paths": [
+                            {
+                              "path": "car-blocked-frame-interface-release.js",
+                              "mode": "100644",
+                              "type": "blob",
+                              "sha": "f2a2270f2429fda68cf332210b1eb51ca697a66e"
+                            },
+                            {
+                              "path": "scripts/minivan-blocked-frame-interface-release.cjs",
+                              "mode": "100644",
+                              "type": "blob",
+                              "sha": "9ae80e64f913bdd2f0c1f3e2f821d50cef673498"
+                            },
+                            {
+                              "path": ".github/workflows/minivan-blocked-frame-interface-release.yml",
+                              "mode": "100644",
+                              "type": "blob",
+                              "sha": "9570835d34585e20d10db94f79306172f17bd14e"
+                            }
+                          ]
+                        },
+                        "run": 52790070838,
+                        "status": "Target original missing region sample positions with mirrored native angled and straight stock; original gates unchanged."
+                      },
+                      "releaseEligible": false
+                    }
                   }
                 }
               }
@@ -7632,6 +9058,47 @@
                 }
               ]
             }
+          },
+          "additionalOriginalClasses": {
+            "branch": {
+              "branch": "research/original-notchback-trailutility",
+              "head": "14ce2d798ddbae5533c7e5fe8cd8c324db9efefe",
+              "tree": "4739292879b37c0aaa75473d72f8b52c16bbecd0",
+              "paths": [
+                {
+                  "path": "scripts/original-mesh-depth-vehicle-fixtures.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "510049e023b9e8c150426a3bbab48dfe064efca2"
+                },
+                {
+                  "path": "scripts/perspective-role-portfolio-browser.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "f1065a2507d29e466efde5a226707367ca651d36"
+                },
+                {
+                  "path": "scripts/new-class-source-mask-diagnostic.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "837580414b99d42283d9d531811b13675c9f2b01"
+                },
+                {
+                  "path": ".github/workflows/original-varied-photo-background.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "4d8914607bb1c445cb3c78ecee339b0d676f9d29"
+                }
+              ]
+            },
+            "run": 52790663548,
+            "profiles": [
+              "notchback",
+              "trailutility"
+            ],
+            "status": "Frozen independently authored new geometry; textured actual four uploads, full source-only queue, independent four foreground masks, seven holdout cameras, external CAD and instructions.",
+            "releaseEligible": false,
+            "physicalFitCertified": false
           }
         }
       }
@@ -13068,6 +14535,49 @@
               }
             ],
             "sourceAccepted": false
+          },
+          "backingCourse": {
+            "branch": {
+              "branch": "research/roadster-native-axial-backing-course",
+              "head": "1bfd9ec4d6e90b387d915c51e25b0f391c634178",
+              "tree": "5987b6726a528c2a0c0e7bf2870b6a7f9990dc3d",
+              "paths": [
+                {
+                  "path": "car-native-bearing-backing-course.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "ab0ae4f38d194dfbed853e7d58e9d22fc58aefcd"
+                },
+                {
+                  "path": "car-native-bearing-backing-course.test.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "53872d58b5ef31ce451d38307f35cf720d6d7f1a"
+                },
+                {
+                  "path": "car-selected-finished-front-steering.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "5f61e557960647674955d890acc906dd6a792681"
+                },
+                {
+                  "path": ".github/workflows/roadster-braced-thin-native-bearing.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "6eb3fdb25e29300cea24fd9eb1f280b8cb8f1721"
+                },
+                {
+                  "path": "scripts/roadster-braced-thin-native-bearing.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "4b492e43d3155c8f9d6ee27011725d26fb4760d6"
+                }
+              ]
+            },
+            "run": 52789644160,
+            "status": "Three-bore native axle columns with exact spacer, two separated fixed root seats each side; coupon and original frozen roadster actual search pending.",
+            "releaseEligible": false,
+            "physicalFitCertified": false
           }
         }
       }
