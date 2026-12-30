@@ -1,7 +1,7 @@
-name: Frozen original utility retained fascia hidden root reroute (research)
+name: Frozen original utility native frame source contact classification (research)
 on:
   push:
-    branches: [research/utility-hidden-fascia-root-reroute]
+    branches: [research/utility-frame-contact-classification]
 permissions:
   contents: read
   actions: read
@@ -46,15 +46,13 @@ jobs:
           prior=$(find /tmp/class-diagnostic -type f -name original-access.json)
           test -f "$prior"
           echo "CLASS_PRIOR=$prior" >> "$GITHUB_ENV"
-      - name: Exact native multi-axis connection atlas, retained source and independent synthetic holdout
+      - name: Compare nominal envelopes and actual native frame/carrier source-triangle contacts
         run: |
-          node --check car-utility-fascia-root-reroute.js
-          node car-utility-fascia-root-reroute.test.cjs
-          node --check scripts/utility-fascia-root-reroute.cjs
-          node scripts/utility-fascia-root-reroute.cjs "${{ matrix.profile }}" "$FROZEN_CLASS_DIR" "$CLASS_PRIOR" /tmp/native-class-repair
+          node --check scripts/utility-frame-contact-classification.cjs
+          node scripts/utility-frame-contact-classification.cjs "$FROZEN_CLASS_DIR" /tmp/native-class-repair
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-utility-fascia-root-reroute-${{ matrix.profile }}
+          name: original-utility-frame-contact-classification-${{ matrix.profile }}
           path: /tmp/native-class-repair/
           if-no-files-found: warn
