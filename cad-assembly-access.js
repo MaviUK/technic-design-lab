@@ -12,7 +12,7 @@
 const schema='technic-cad-vehicle-sequence-v1',EPS=1e-8,policy=Object.freeze({maxParts:500,chapterMaxParts:8,maxHotspots:24}),largePolicy=Object.freeze({...policy,maxParts:C.MAX});
 const scope='Fixed-orientation cardinal translations of nominal envelopes (gear pitch is not a supporting attachment), fixed final mate geometry and conditional preassembled concentric rim/tyre pairs. No real pin deformation, clutch force, interference fit, protrusion, tooth phase, tool/finger access, gravity, flexible/rotating or multi-module insertion, mechanical function or physical assembly validation.';
 const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),same=(a,b)=>Math.abs(dot(a,b))>1-EPS,sub=(a,b)=>a.map((v,i)=>v-b[i]),reverse=a=>a.map(v=>-v||0),label=a=>(a.find(v=>v)!==1?'-':'+')+'XYZ'[a.findIndex(v=>v)],axisIndex=a=>a.findIndex(v=>v),near=(a,b)=>Math.abs(a-b)<EPS,
- cells=p=>p.rod?[{box:p.rod.box}]:p.cells,
+ cells=p=>p.rod?[{box:p.rod.box,obliqueRod:p.rod}]:p.cells,
  bounds=cs=>({min:[0,1,2].map(i=>Math.min(...cs.map(c=>c.box.min[i]))),max:[0,1,2].map(i=>Math.max(...cs.map(c=>c.box.max[i])))}),
  overlap=(a,b)=>a.min.every((n,i)=>Math.min(a.max[i],b.max[i])-Math.max(n,b.min[i])>EPS),
  fingerprint=raw=>hash(JSON.stringify(raw));
@@ -25,6 +25,11 @@ function swept(c,a,d){
  // A transverse circular sweep is conservatively bounded by a rectangular
  // box. Retaining its original radial centre would undercount intersections.
  if(c.radial&&!same(c.radial.axis,a))return {box,port:c.port};
+ // An oblique static box is not its swept solid. A cardinal axial move
+ // has an exact elongated oriented box; transverse moves use the entire
+ // conservative swept global AABB, never the old unswept OBB.
+ if(c.obb){if(Math.abs(dot(c.obb.basis[2],a))!==1)return {box,port:c.port};return {...c,box,obb:{...c.obb,center:c.obb.center.map((v,i)=>v+a[i]*d/2),half:[c.obb.half[0],c.obb.half[1],c.obb.half[2]+d/2]}};}
+ if(c.obliqueRod){if(Math.abs(dot(c.obliqueRod.axis,a))!==1)return {box,port:c.port};return {...c,box,obliqueRod:{...c.obliqueRod,center:c.obliqueRod.center.map((v,i)=>v+a[i]*d/2),length:c.obliqueRod.length+d,box}};}
  return {...c,box};
 }
 function groupsFor(model,mates){
