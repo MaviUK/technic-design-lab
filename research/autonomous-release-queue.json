@@ -12633,7 +12633,7 @@
               "notchback",
               "trailutility"
             ],
-            "status": "Both actual upload masks passed, full construction withheld by exact source and nominal gates. Both native blocked-core diagnostics passed, symmetric course frames failed; generalized native multiaxis repair now running.",
+            "status": "Locally verified original utility chassis-rooted 459-part candidate with zero nominal residual and all seven independent holdouts nonregressing. Isolated CAD pending. Saloon and high-fidelity geometry remain unresolved.",
             "releaseEligible": false,
             "physicalFitCertified": false,
             "results": [
@@ -24390,10 +24390,666 @@
                   }
                 ],
                 "run": 52831878345,
-                "status": "Exhaustive subset search of up to 10 residual or rewound groups using unchanged cardinal path, connected cluster, exact mate, partial pin and replay rules. Five local synthetic control assertions passed including connected superset and negative cycles; original model and candidate workflow queued.",
+                "status": "Exact 49 git blobs and pinned 104-model native source assets authenticated locally; original five-part residual exhaustive scan failed, rewind exceeded 10 groups; six prior source-qualified routes all remain six-part residual. No safety rule loosened.",
+                "releaseEligible": false,
+                "physicalFitCertified": false
+              },
+              "localSplitFrame": {
+                "status": "Two same-envelope 5x7 frames per original closed side frame preserve eight root pin seats. 1 mirrored fully connected plan, still six residual parts, source nonregression failed. Withheld.",
+                "releaseEligible": false,
+                "physicalFitCertified": false
+              },
+              "chassisRootedRoute": {
+                "branch": "research/utility-chassis-rooted-two-hop",
+                "head": "e3c0f4559355739f02e607ea16ec28b2394d501f",
+                "tree": "f08e2ab83eb128740e77ac639f56e84f3e3ea872",
+                "paths": [
+                  {
+                    "path": "cad-research-two-hop-contact.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "2afa3ea8a3137104a393e9e44ef00d7bf74ded41"
+                  },
+                  {
+                    "path": "scripts/utility-two-hop-root-atlas.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "3aaadedc85ba2e691f5ab878b31f7087fafe0281"
+                  },
+                  {
+                    "path": "scripts/utility-two-hop-source-gates.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "feb0d696a69ac9d1583eb523b77820224afbfcc6"
+                  },
+                  {
+                    "path": "cad-research-two-hop-contact.test.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "dffb21ed1e083f4e78f8a9b8bf3f17be0aa46b06"
+                  },
+                  {
+                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "718980fa220ede699df457ab44e286717e3ab1f6"
+                  }
+                ],
+                "status": "Local exact 34-plan atlas reproduced (25 split fascia and 9 retained original crossbeam). First retained-crossbeam root route independently source-qualified, role/cockpit/support/source-clash gates passed, zero residual with 20 provisional chapters, all 7 independent heldout geometry/role/cockpit views nonregressing. 459 parts vs 455 original, independent mean IoU gain 0.03249 points. Research only; isolated LeoCAD pending, not physical fit or generalized release.",
+                "run": 52833947493,
+                "localReport": {
+                  "accepted": true,
+                  "selected": {
+                    "type": "retained-crossbeam",
+                    "i": 0,
+                    "plan": {
+                      "part": "32526",
+                      "z": -2,
+                      "parts": [
+                        {
+                          "id": "lower-crossbeam-anchor-left",
+                          "part": "32526",
+                          "position": [
+                            7,
+                            6,
+                            -3
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "along": [
+                            0,
+                            0,
+                            1
+                          ],
+                          "colour_key": "unspecified"
+                        },
+                        {
+                          "id": "lower-crossbeam-anchor-right",
+                          "part": "32526",
+                          "position": [
+                            7,
+                            6,
+                            3
+                          ],
+                          "axis": [
+                            0,
+                            -1,
+                            0
+                          ],
+                          "along": [
+                            0,
+                            0,
+                            -1
+                          ],
+                          "colour_key": "unspecified"
+                        },
+                        {
+                          "id": "crossbeam-bridge-pin-left",
+                          "part": "2780",
+                          "position": [
+                            7,
+                            6.5,
+                            -2
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "along": [
+                            1,
+                            0,
+                            0
+                          ],
+                          "colour_key": "unspecified"
+                        },
+                        {
+                          "id": "crossbeam-bridge-pin-right",
+                          "part": "2780",
+                          "position": [
+                            7,
+                            6.5,
+                            2
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "along": [
+                            1,
+                            0,
+                            0
+                          ],
+                          "colour_key": "unspecified"
+                        },
+                        {
+                          "id": "crossbeam-root-pin-left",
+                          "part": "2780",
+                          "position": [
+                            10,
+                            5.5,
+                            -3
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "along": [
+                            1,
+                            0,
+                            0
+                          ],
+                          "colour_key": "unspecified"
+                        },
+                        {
+                          "id": "crossbeam-root-pin-right",
+                          "part": "2780",
+                          "position": [
+                            10,
+                            5.5,
+                            3
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "along": [
+                            1,
+                            0,
+                            0
+                          ],
+                          "colour_key": "unspecified"
+                        }
+                      ],
+                      "type": "retained-crossbeam",
+                      "i": 0
+                    },
+                    "source": {
+                      "type": "retained-crossbeam",
+                      "i": 0,
+                      "parts": 459,
+                      "sourceOK": true,
+                      "loss": 0,
+                      "views": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.6943,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.1971,
+                          "after": 56.2064,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.6943,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 69.1749,
+                          "after": 69.1749,
+                          "nonRegression": true
+                        }
+                      ],
+                      "foreground": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.6943,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.1878,
+                          "after": 56.1971,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.6943,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 69.1749,
+                          "after": 69.1749,
+                          "nonRegression": true
+                        }
+                      ],
+                      "nominal": true,
+                      "roles": true,
+                      "region": true,
+                      "ext": true,
+                      "support": true,
+                      "clash": true,
+                      "unproved": [],
+                      "boundaries": 0,
+                      "preview": true,
+                      "sweep": true,
+                      "residual": 0,
+                      "chapters": 20
+                    }
+                  },
+                  "rows": [
+                    {
+                      "type": "retained-crossbeam",
+                      "i": 0,
+                      "parts": 459,
+                      "sourceOK": true,
+                      "loss": 0,
+                      "views": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.6943,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.1971,
+                          "after": 56.2064,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.6943,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 69.1749,
+                          "after": 69.1749,
+                          "nonRegression": true
+                        }
+                      ],
+                      "foreground": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.6943,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.1878,
+                          "after": 56.1971,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 45.6943,
+                          "after": 45.6943,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 69.1749,
+                          "after": 69.1749,
+                          "nonRegression": true
+                        }
+                      ],
+                      "nominal": true,
+                      "roles": true,
+                      "region": true,
+                      "ext": true,
+                      "support": true,
+                      "clash": true,
+                      "unproved": [],
+                      "boundaries": 0,
+                      "preview": true,
+                      "sweep": true,
+                      "residual": 0,
+                      "chapters": 20
+                    }
+                  ],
+                  "independentReport": {
+                    "rows": [
+                      {
+                        "view": "left",
+                        "before": 54.258426796228186,
+                        "after": 54.26750821111263,
+                        "cockpitDepthBefore": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthAfter": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthNonRegression": true,
+                        "geometryNonRegression": true,
+                        "roleNonRegression": true
+                      },
+                      {
+                        "view": "right",
+                        "before": 54.258426796228186,
+                        "after": 54.26750821111263,
+                        "cockpitDepthBefore": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthAfter": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthNonRegression": true,
+                        "geometryNonRegression": true,
+                        "roleNonRegression": true
+                      },
+                      {
+                        "view": "front",
+                        "before": 43.10952088108682,
+                        "after": 43.10952088108682,
+                        "cockpitDepthBefore": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthAfter": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthNonRegression": true,
+                        "geometryNonRegression": true,
+                        "roleNonRegression": true
+                      },
+                      {
+                        "view": "rear",
+                        "before": 43.10952088108682,
+                        "after": 43.10952088108682,
+                        "cockpitDepthBefore": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthAfter": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthNonRegression": true,
+                        "geometryNonRegression": true,
+                        "roleNonRegression": true
+                      },
+                      {
+                        "view": "top",
+                        "before": 64.81765930036666,
+                        "after": 64.81765930036666,
+                        "cockpitDepthBefore": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthAfter": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthNonRegression": true,
+                        "geometryNonRegression": true,
+                        "roleNonRegression": true
+                      },
+                      {
+                        "view": "front-three-quarter",
+                        "before": 75.07512341704228,
+                        "after": 75.28439579308865,
+                        "cockpitDepthBefore": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthAfter": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthNonRegression": true,
+                        "geometryNonRegression": true,
+                        "roleNonRegression": true
+                      },
+                      {
+                        "view": "rear-three-quarter",
+                        "before": 76.42721604770941,
+                        "after": 76.42721604770941,
+                        "cockpitDepthBefore": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthAfter": {
+                          "expectedBed": 0,
+                          "visibleBed": 0,
+                          "missingBed": 0,
+                          "overOneStud": 0,
+                          "underOneStud": 0,
+                          "withinOneStud": 0,
+                          "meanSignedMetres": null,
+                          "penalizedMeanAbsoluteMetres": null,
+                          "missingPenaltyMetres": 4.16,
+                          "independentDiagnostic": true,
+                          "visibleReferenceRole": "bed",
+                          "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+                        },
+                        "cockpitDepthNonRegression": true,
+                        "geometryNonRegression": true,
+                        "roleNonRegression": true
+                      }
+                    ],
+                    "cockpitDepthNonRegression": true,
+                    "nonRegression": true,
+                    "gain": 0.032490743687893495,
+                    "eligible": true,
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "heldOutUsedForSelection": false
+                  },
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false
+                },
+                "placementHash": "d137c6e3746b334d43e7b3fab976dc9dec344b26054f697e72cd3e4a51aae8b9",
+                "localEvidenceSha256": {
+                  "candidate": "e7bb01b7e8d138e0e7a424c1c352b547b6151503518daf27060e355730e93132",
+                  "access": "ae65821f2f9fa583008e9e9c8a8120ebbd6dd5a661361b0ac5a75a82b9cf027b",
+                  "report": "67d1377a6e5f4f2131f2b8b41954ac66cd14dc6de030615ec76b36a83fdb7a75",
+                  "chapters": "e9a9820cd1bf7eabeff719e8f52999ad764ad8f240039e6155726163e90189ed"
+                },
+                "isolatedCAD": {
+                  "branch": "research/utility-chassis-rooted-isolated-cad",
+                  "head": "54a78e0c2d5008a8f5f12caf186ad79bbef63975",
+                  "tree": "817a549c79926514afad49c68a99065a425efe4c",
+                  "paths": [
+                    {
+                      "path": "research/original-utility-chassis-rooted-cad-design.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "17d2ff7fd55aa3964245bf27d3960d52f074d4f4"
+                    },
+                    {
+                      "path": ".github/workflows/utility-chassis-rooted-isolated-cad.yml",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "246a112132e2564a184e2d79bd3a2278781e5560"
+                    }
+                  ],
+                  "inputDigest": "2c81e6e4a0b642965789c37493c0d221b96b827a11503a52d6bde297335e0c99",
+                  "status": "Exact CAD design committed; independent official LeoCAD worker pending."
+                },
                 "releaseEligible": false,
                 "physicalFitCertified": false
               }
+            },
+            "notchbackChassisRooted": {
+              "status": "Authenticated original 477-part model and eight-part blocked-core report. Retained all visible grille beams, excluded blocked frame roots, local symmetric native mixed-axis support atlas running.",
+              "releaseEligible": false,
+              "physicalFitCertified": false
             }
           },
           "lowwedgeWindow": {
@@ -34625,8 +35281,323 @@
                 }
               ],
               "run": 52831199086,
-              "status": "Connected intermediate support atlas on the exact panel replacement, requires distinct retained roots and either direct target root plus inter-carrier joint or two distinct bridge joints, with every original source, mate and support gate intact. Queued.",
-              "releaseEligible": false
+              "status": "Exact local 56+4 dependency snapshot, pinned source 104-model asset pack, all frozen ZIP digests verified. 91,125/106,953/106,953 anchors enumerated; 10,987/14,752/14,526 rooted anchors, 1,195/1,302/1,292 dual-rooted, zero target direct roots and zero target/anchor interlinks. No accepted glass candidate.",
+              "releaseEligible": false,
+              "localResult": {
+                "sourceAccepted": false,
+                "accepted": false,
+                "glassGain": 0,
+                "starting": 972,
+                "ending": 972,
+                "panel": {
+                  "id": "depth-repeat-0-ext-0-panel-0",
+                  "part": "15458",
+                  "position": [
+                    23,
+                    13,
+                    0
+                  ],
+                  "axis": [
+                    0,
+                    1,
+                    0
+                  ],
+                  "along": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                "stats": {
+                  "atlas": {
+                    "rootPorts": [
+                      {
+                        "shaft": "depth-repeat-0-ext-0-panel-0-pin-0",
+                        "center": [
+                          24,
+                          13,
+                          -4
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ]
+                      },
+                      {
+                        "shaft": "depth-repeat-0-ext-0-panel-0-pin-1",
+                        "center": [
+                          24,
+                          13,
+                          4
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ]
+                      }
+                    ],
+                    "poses": 2431,
+                    "bothPorts": 79,
+                    "nominalSymmetry": 31,
+                    "free": 23,
+                    "connected": 23,
+                    "exactMates": 23
+                  },
+                  "replacementProbes": [
+                    {
+                      "part": "15458",
+                      "position": [
+                        25,
+                        13,
+                        0
+                      ],
+                      "axis": [
+                        0,
+                        1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        1
+                      ],
+                      "intermediateLoss": 0.036200000000008004,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "anchorPoses": 91125,
+                          "anchorFree": 10987,
+                          "anchorRooted": 10987,
+                          "anchorDualRooted": 1195,
+                          "targetRootHistogram": {
+                            "0": 724
+                          },
+                          "bridgePairProbes": 0,
+                          "bridgeChoices": 0,
+                          "offGridStudPin": 5506,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "anchorPoses": 106953,
+                          "anchorFree": 14752,
+                          "anchorRooted": 14752,
+                          "anchorDualRooted": 1302,
+                          "targetRootHistogram": {
+                            "0": 590
+                          },
+                          "bridgePairProbes": 0,
+                          "bridgeChoices": 0,
+                          "offGridStudPin": 12350,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "anchorPoses": 106953,
+                          "anchorFree": 14526,
+                          "anchorRooted": 14526,
+                          "anchorDualRooted": 1292,
+                          "targetRootHistogram": {
+                            "0": 1666
+                          },
+                          "bridgePairProbes": 0,
+                          "bridgeChoices": 0,
+                          "offGridStudPin": 15962,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "finalNominal": 0,
+                  "finalColour": 0,
+                  "finalSource": 0
+                },
+                "ranked": 0,
+                "reject": {},
+                "reason": "No native local panel replacement and supported window passed the exact original geometry, role, support, source-clash and provisional access gates.",
+                "roles": [
+                  {
+                    "view": "left",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "right",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "top",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  }
+                ],
+                "supportNonRegression": true,
+                "chapters": null,
+                "physicalFitCertified": false,
+                "independentCADAccepted": false,
+                "heldOutUsedForSelection": false,
+                "releaseEligible": false
+              }
             }
           },
           "photoIntakeGroundShadow": {
