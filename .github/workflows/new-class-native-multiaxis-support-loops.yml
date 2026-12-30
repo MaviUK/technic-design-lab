@@ -1,7 +1,7 @@
-name: Frozen original utility exact remaining access blockers (research)
+name: Frozen original utility exhaustive small-core cardinal assembly search (research)
 on:
   push:
-    branches: [research/utility-boundary-access-blockers]
+    branches: [research/utility-exhaustive-small-core]
 permissions:
   contents: read
   actions: read
@@ -48,6 +48,8 @@ jobs:
           echo "CLASS_PRIOR=$prior" >> "$GITHUB_ENV"
       - name: Exact native multi-axis connection atlas, retained source and independent synthetic holdout
         run: |
+          node --check cad-rigid-access-small-exact-research.js
+          node cad-small-core-exhaustive.test.cjs
           node --check cad-research-utility-boundary-clash.js
           node cad-research-utility-boundary-clash.test.cjs
           node --check car-utility-fascia-root-reroute.js
@@ -57,6 +59,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-utility-boundary-access-blockers-${{ matrix.profile }}
+          name: original-utility-exhaustive-small-core-${{ matrix.profile }}
           path: /tmp/native-class-repair/
           if-no-files-found: warn
