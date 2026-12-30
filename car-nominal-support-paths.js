@@ -43,12 +43,12 @@ function proposals(layout,g,tag,{limit=180}={}){
  if(!Number.isInteger(limit)||limit<1||limit>900)throw Error('Invalid reinforcement search bound.');
  const used=new Set(g.validation.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),pmap=new Map(),appearance={...layout.featureBodywork?.appearance,...layout.fascia?.appearance,...layout.cabinGlazing?.appearance,...layout.endGlazing?.appearance},protectedIds=new Set(layout.researchWindowInsert?.skinIds??[]),solid=Skin._solidIndex(g.placed.flatMap(p=>p.cells)),seen=new Set(),stats={freeBores:0,crossCutPairs:0,mirroredPairs:0,nominalEnvelopeClear:0,groups:0};
  const ground=layout.mount.groundPlaneStuds,L=layout.dimensions.lengthStuds;
- for(const h of g.placed){if(protectedIds.has(h.id)||protectedRoles.has(appearance[h.id])||!kinds.has(h.def.kind))continue;for(const port of h.ports){const d=axis(port.axis);if(d<0||port.type!=='round'||port.depth!==1||!port.center.every(v=>Number.isSafeInteger(v*2))||used.has(port.id))continue;const k=portKey(port.center,d);if(!pmap.has(k))pmap.set(k,[]);pmap.get(k).push(port);stats.freeBores++;}}
+ for(const h of g.placed){if(protectedIds.has(h.id)||protectedRoles.has(appearance[h.id])||!kinds.has(h.def.kind))continue;for(const port of h.ports){const d=axis(port.axis);if(d<0||port.type!=='round'||port.depth!==1||used.has(port.id))continue;const k=portKey(port.center,d);if(!pmap.has(k))pmap.set(k,[]);pmap.get(k).push(port);stats.freeBores++;}}
  const unique=(p,d)=>{const a=pmap.get(portKey(p,d));return a?.length===1?a[0]:null;};
  const nearHull=box=>{if(box.min[0]<-.5||box.max[0]>L+.5)return false;return [box.min[0],(box.min[0]+box.max[0])/2,box.max[0]].every(x=>{const s=layout.target.stations[Math.max(0,Math.min(L,Math.round(x)))];return s&&[s.top,s.bottom,s.planWidth].every(Number.isFinite)&&box.max[1]<=ground+s.top+.5&&box.min[1]>=ground+s.bottom-.5&&Math.max(Math.abs(box.min[2]),Math.abs(box.max[2]))<=s.planWidth/2+.5;});};
  const raw=(id,part,position,axis,along)=>({id,part,position,axis,along,colour_key:'unspecified'});
  function beam(a,b,d,t,sign,n,offset,id){
-   let [u,v]=[a,b].sort((x,y)=>x.center[t]-y.center[t]),distance=v.center[t]-u.center[t],base=add(add(u.center,axes[t],-offset),axes[d],sign),part=raw(id,beamIds[n],base,axes[d],axes[t]),bp=C.place(part);if(!bp.cells.every(c=>nearHull(c.box)&&Body.reserveFits(layout,c.box)&&!Skin._solidHit(c,solid)))return null;
+   let [u,v]=[a,b].sort((x,y)=>x.center[t]-y.center[t]),distance=v.center[t]-u.center[t],base=add(add(u.center,axes[t],-offset),axes[d],sign),part=raw(id,beamIds[n],base,axes[d],axes[t]),bp=part.position.every(v=>Number.isSafeInteger(v*2))?C.place(part):null;if(!bp)return null;if(!bp.cells.every(c=>nearHull(c.box)&&Body.reserveFits(layout,c.box)&&!Skin._solidHit(c,solid)))return null;
    const added=[part],roots=[],ports=[u,v];
    for(const [i,r] of ports.entries()){const pos=add(r.center,axes[d],sign),seat=bp.ports.find(p=>key(p.center)===key(pos));if(!seat)return null;const pin=raw(id+'-pin-'+i,'2780',add(r.center,axes[d],sign*.5),axes[d],axes[t]);added.push(pin);roots.push({type:'pin-joint',shaft:pin.id,host:r.owner,port:r.index},{type:'pin-joint',shaft:pin.id,host:id,port:seat.index});}
    return {added,roots,hosts:ports.map(x=>x.owner),positions:ports.map(x=>x.center),n,d,t,sign,offset};
@@ -69,7 +69,7 @@ function proposals(layout,g,tag,{limit=180}={}){
      const serial=tag+'-'+stats.nominalEnvelopeClear+'-'+d+'-'+t+'-'+sign+'-'+offset+'-'+n,first=beam(a,b,d,t,sign,n,offset,serial+'-a');if(!first)continue;
      const second=self?null:beam(ma,mb,d,t,d===2?-sign:sign,n,t===2?n-distance-1-offset:offset,serial+'-b');if(!self&&!second)continue;
      const group=[first,...(second?[second]:[])],added=group.flatMap(x=>x.added),roots=group.flatMap(x=>x.roots),shape=added.map(p=>[p.part,key(p.position),axis(p.axis),axis(p.along)]).sort().join('|');
-     if(seen.has(shape)||!B.audit(added).complete||layout.placements.length+added.length>C.LEGACY_GENERATION_MAX)continue;seen.add(shape);stats.nominalEnvelopeClear++;
+     if(seen.has(shape)||!added.every(p=>p.position.every(v=>Number.isSafeInteger(v*2)))||!B.audit(added).complete||layout.placements.length+added.length>C.LEGACY_GENERATION_MAX)continue;seen.add(shape);stats.nominalEnvelopeClear++;
      output.push({added,roots,hosts:group.flatMap(x=>x.hosts),braces:group.map(x=>x.added[0].id),risk:{count:risk.count+mirrorRisk.count,part:risk.part+mirrorRisk.part,mate:risk.mate+mirrorRisk.mate},d,t,n,region:Math.floor(4*(a.center[0]+b.center[0])/2/L)});
    }
   }}
