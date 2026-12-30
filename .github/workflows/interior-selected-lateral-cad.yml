@@ -1,0 +1,90 @@
+name: Original selected roadster lateral interior independent CAD (research)
+on:
+  push:
+    branches: [research/interior-selected-lateral-cad]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-mechanical-cad:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [roadster-lateral]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Recover authenticated original roadster photo and both selected browser candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18234735794/zip > /tmp/roadster-original.zip
+          echo 'ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a7da22c  /tmp/roadster-original.zip' | sha256sum -c -
+          unzip -q /tmp/roadster-original.zip full-auto/frozen-job.json -d /tmp/roadster
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18239047417/zip > /tmp/roadster-prior.zip
+          echo '015929294f2aae1f49547cce1b897a4b6c03f6d3f92c022f18ff25eaa1e92b9c  /tmp/roadster-prior.zip' | sha256sum -c -
+          unzip -q /tmp/roadster-prior.zip -d /tmp/prior
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18239634475/zip > /tmp/roadster-lateral.zip
+          echo 'bd6f42bafb21ede196624a5fff0449f8c67151ae0d106279698c540b5dd008a7  /tmp/roadster-lateral.zip' | sha256sum -c -
+          unzip -q /tmp/roadster-lateral.zip -d /tmp/lateral
+          node scripts/interior-selected-lateral-cad.cjs prepare /tmp/roadster/full-auto /tmp/prior /tmp/lateral "$RUNNER_TEMP/pickup-native-manifest.json"
+          mkdir -p "$RUNNER_TEMP/native-library"
+          cd "$RUNNER_TEMP/native-library"
+          bash "$GITHUB_WORKSPACE/scripts/acquire-pinned-ldraw.sh" "$GITHUB_WORKSPACE/scripts/ldraw-matched.json" library.zip artifact-first
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          unzip -q library.zip
+          echo "LEOCAD_LIB=$RUNNER_TEMP/native-library/ldraw" >> "$GITHUB_ENV"
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/native-library/library.zip" --manifest "$RUNNER_TEMP/pickup-native-manifest.json" --output "$RUNNER_TEMP/pickup-native-source"
+          node scripts/interior-selected-lateral-cad.cjs source /tmp/roadster/full-auto /tmp/prior /tmp/lateral "$RUNNER_TEMP/pickup-native-source" "$RUNNER_TEMP/pickup-source"
+      - name: Prepare CAD runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 with release digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' 'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+      - name: Exact four-view independent CAD and all native pieces
+        run: node scripts/interior-selected-lateral-cad.cjs external /tmp/roadster/full-auto /tmp/prior /tmp/lateral "$RUNNER_TEMP/pickup-source" "$RUNNER_TEMP/pickup-external-cad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-interior-selected-${{ matrix.profile }}-independent-cad
+          path: |
+            ${{ runner.temp }}/pickup-source
+            ${{ runner.temp }}/pickup-external-cad
+            ${{ runner.temp }}/leocad/asset.json
+          if-no-files-found: warn
+
