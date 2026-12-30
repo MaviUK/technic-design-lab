@@ -1,7 +1,7 @@
-name: Original notchback hidden three-hop grille roots (research)
+name: Original notchback source-ranked hidden grille roots (research)
 on:
   push:
-    branches: [research/notchback-hidden-three-hop-routes]
+    branches: [research/notchback-source-ranked-hidden-roots]
 permissions:
   contents: read
   actions: read
@@ -48,6 +48,7 @@ jobs:
           echo "CLASS_PRIOR=$prior" >> "$GITHUB_ENV"
       - name: Reproduce local native chassis-rooted atlas and source-only selection, then independent evaluation
         run: |
+          node --check car-exact-grouped-source-research.js
           node --check scripts/notchback-independent-root-atlas.cjs
           node --check scripts/notchback-independent-root-gates.cjs
           node --check cad-research-notch-contact.js
@@ -56,7 +57,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-notchback-hidden-three-hop-grille-roots-${{ matrix.profile }}
+          name: original-notchback-source-ranked-hidden-grille-roots-${{ matrix.profile }}
           path: |
             /tmp/notchback-atlas/
             /tmp/native-class-repair/
