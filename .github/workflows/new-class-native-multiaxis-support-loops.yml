@@ -1,7 +1,7 @@
-name: Frozen original utility chassis-rooted two-hop route (research)
+name: Original utility repaired full body and independent views (research)
 on:
   push:
-    branches: [research/utility-chassis-rooted-two-hop]
+    branches: [research/utility-repaired-full-body-refinement]
 permissions:
   contents: read
   actions: read
@@ -53,9 +53,13 @@ jobs:
           node cad-research-two-hop-contact.test.cjs
           node scripts/utility-two-hop-root-atlas.cjs "$FROZEN_CLASS_DIR" /tmp/utility-atlas
           node scripts/utility-two-hop-source-gates.cjs "$FROZEN_CLASS_DIR" /tmp/utility-atlas /tmp/native-class-repair
+          node --check scripts/utility-repaired-full-body.cjs
+          node scripts/utility-repaired-full-body.cjs "$FROZEN_CLASS_DIR" /tmp/native-class-repair /tmp/utility-refinement
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-utility-chassis-rooted-two-hop-${{ matrix.profile }}
-          path: /tmp/native-class-repair/
+          name: original-utility-repaired-full-body-${{ matrix.profile }}
+          path: |
+            /tmp/native-class-repair/
+            /tmp/utility-refinement/
           if-no-files-found: warn
