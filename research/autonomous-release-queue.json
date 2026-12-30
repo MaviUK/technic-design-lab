@@ -20,7 +20,7 @@
     "branch": "release/v3.08-native-root-bridge-verified",
     "head": "68cf115159cc9cdfb9b67b570d7a43c6df207b5f",
     "tree": "e05378f5cfbeb4af9b4c18a04b825d915ad835a4",
-    "status": "14 exact changed paths and verified production base. Latest 34/47 workflow successes, 9 in progress, 4 queued, zero failed. No merge before full gate and exact preview."
+    "status": "14 exact changed paths and verified production base. Latest 40/47 workflow successes, 5 in progress, 2 queued, zero failed. No merge before full gate and exact preview."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -3383,10 +3383,52 @@
                 ],
                 "initialHead": "3ada3939ea9cda190ac99c49d20c17b54f5bc7c6"
               },
-              "status": "Paired shell and regional placement reseating with full original source and holdout; queued.",
+              "status": "Actual original 421-part minivan: no eligible paired shell groups under generic strict group detection; no candidate. Diagnosis: 16 residual parts include shell pair and trapped fascia mounts/wings/bonnet supports; future source-derived coordinated approach needed.",
               "releaseEligible": false,
               "physicalFitCertified": false,
-              "run": 52773484599
+              "run": 52773484599,
+              "job": 163343944930,
+              "artifact": 18252233711,
+              "digest": "sha256:4d646008485a0997ba504d2a71e9d3aed14efd9d837766ce5ee45be7d1375faf",
+              "report": {
+                "identity": {
+                  "name": "minivan",
+                  "sourceHash": "fc0d55b182ed9f1c13a2eac875e198f09fd1579cea7044739c1786f432116887",
+                  "parentHash": "6949f9a8c5e647934631c5fb5f750c3e2ac120d3a307111b76334b1ca92d8b6b",
+                  "baseHash": "90c7124b5b518dfe0521e4df9bfcac1f7a0e39cda4cff89d242df5492af121e5",
+                  "physicalFitCertified": false
+                },
+                "sourceComplete": false,
+                "hiddenAssemblyOnly": false,
+                "independentAccepted": false,
+                "independentReport": null,
+                "summary": {
+                  "originalHash": "6949f9a8c5e647934631c5fb5f750c3e2ac120d3a307111b76334b1ca92d8b6b",
+                  "sourceHash": "fc0d55b182ed9f1c13a2eac875e198f09fd1579cea7044739c1786f432116887",
+                  "groups": [],
+                  "nominal": 0,
+                  "source": 0,
+                  "originalExterior": 0,
+                  "regions": 0,
+                  "role": 0,
+                  "preview": 0,
+                  "estimatedRoles": 0,
+                  "support": 0,
+                  "clash": 0,
+                  "access": 0,
+                  "residuals": [],
+                  "physicalFitCertified": false,
+                  "independentCADAccepted": false,
+                  "heldOutUsedForSelection": false,
+                  "releaseEligible": false,
+                  "finalAccepted": false,
+                  "hiddenAssemblyOnly": false,
+                  "reason": "No complete source-safe local shell replacement."
+                },
+                "physicalFitCertified": false,
+                "releaseEligible": false,
+                "heldOutUsedForSelection": false
+              }
             }
           },
           "backgroundRobustness": {
@@ -14454,27 +14496,37 @@
                 "external": {
                   "branch": {
                     "branch": "research/hidden-frame-panel-independent-cad",
-                    "head": "394b608931fc33c1f83a87429d285a24975d5dce",
-                    "tree": "d87935f39fb989e9965fddbb4b6ef990b4fc504f",
-                    "paths": [
-                      {
-                        "path": "scripts/hidden-frame-panel-independent-cad.cjs",
-                        "mode": "100644",
-                        "type": "blob",
-                        "sha": "299de62023f45112b1a99bc91a53189f4c324969"
-                      },
-                      {
-                        "path": ".github/workflows/hidden-frame-panel-independent-cad.yml",
-                        "mode": "100644",
-                        "type": "blob",
-                        "sha": "5d111abe9a66dc4b58d8485629994843bc09be11"
-                      }
-                    ]
+                    "head": "66331be3e5057e87bb048ace81dfb5476aff16a7",
+                    "tree": "b44bb5a8db23113792d646435707f3ea96c7f0b5"
                   },
-                  "run": 52777823202,
-                  "status": "Exact original source raster comparison; independent final native triangle parity and 32-chapter replay plus nine-view LeoCAD final verification pending. No original CAD acceptance claim.",
+                  "run": 52779827571,
+                  "status": "Retry with scoped workflow token; in progress, no acceptance yet.",
                   "releaseEligible": false,
-                  "physicalFitCertified": false
+                  "physicalFitCertified": false,
+                  "previous": {
+                    "branch": {
+                      "branch": "research/hidden-frame-panel-independent-cad",
+                      "head": "394b608931fc33c1f83a87429d285a24975d5dce",
+                      "tree": "d87935f39fb989e9965fddbb4b6ef990b4fc504f",
+                      "paths": [
+                        {
+                          "path": "scripts/hidden-frame-panel-independent-cad.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "299de62023f45112b1a99bc91a53189f4c324969"
+                        },
+                        {
+                          "path": ".github/workflows/hidden-frame-panel-independent-cad.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "5d111abe9a66dc4b58d8485629994843bc09be11"
+                        }
+                      ]
+                    },
+                    "run": 52777823202,
+                    "job": 163358740772,
+                    "status": "Failed before native source check: missing scoped GH_TOKEN for pinned archive artifact access; official ZIP digest newer than pin and correctly rejected. Token restored; archive pin unchanged."
+                  }
                 },
                 "mainEvidence": {
                   "branch": {
@@ -14515,7 +14567,71 @@
                     ]
                   },
                   "run": 52778996466,
-                  "status": "Exact bounded paired repair lineage, preserved original mounts/parts/native mates, stage prefixes, original four source mask arithmetic and exact chapter transforms; ten transport tamper controls queued. Not actual user history yet.",
+                  "status": "Exact archived 744-part candidate accepted by browser-compatible main evidence; all ten deliberate source/seed/stage/base/hidden repair/chapter/source-mask/camera/physical-fit tamper tests rejected. No actual user history yet.",
+                  "releaseEligible": false,
+                  "physicalFitCertified": false,
+                  "job": 163362756295,
+                  "artifact": 18252443724,
+                  "digest": "sha256:e065f53fc68a846e43f4c3d36f3c214e1f2941f9d84c72056a4677af0dfcf08c",
+                  "report": {
+                    "actualArchivedOriginal": true,
+                    "parts": 744,
+                    "hash": "6006bf62c1d08567fdd61cf6b9cae9a4688cc956449b040cde7672adc7726cd3",
+                    "chapters": 32,
+                    "mainThreadTransportAccepted": true,
+                    "rejected": [
+                      "changed original source identity",
+                      "changed hidden seed identity",
+                      "changed accepted stage identity",
+                      "removed mounted base",
+                      "concealed frame removal",
+                      "changed chapter transform",
+                      "changed reported source score",
+                      "changed fixed original source mask",
+                      "changed packed reference camera",
+                      "claim physical fit"
+                    ],
+                    "actualUserHistoryAccepted": false,
+                    "actualChromiumAccepted": false,
+                    "physicalFitCertified": false,
+                    "independentCADAccepted": false,
+                    "releaseEligible": false
+                  }
+                },
+                "fullUpload": {
+                  "branch": {
+                    "branch": "research/hidden-frame-panel-full-upload",
+                    "head": "85524a3dbc2556be1eec8bb6ae1a930846efde33",
+                    "tree": "b8e733c94885784357e4fc8f3c827fd24d531e8d",
+                    "paths": [
+                      {
+                        "path": "car-photo-ui.js",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "58236d7e4385b28094a5e14201754d42cd96f775"
+                      },
+                      {
+                        "path": "index.html",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "2111315ebcc13807b92173aca35299b61489706d"
+                      },
+                      {
+                        "path": "scripts/hidden-frame-panel-full-upload.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "f4e2c6aae397d81a1cb958304f9ba26408c056e6"
+                      },
+                      {
+                        "path": ".github/workflows/hidden-frame-panel-full-upload.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "39bd48e051424917635eb6e1111c8c866fb64a49"
+                      }
+                    ]
+                  },
+                  "run": 52780526162,
+                  "status": "Fallback only from auto ordinary recovery and larger-body withheld without earlier candidate; strict actual main-thread evidence, original retained, hidden seed never added, final exact guides; real Chrome original four-upload and history regression queued.",
                   "releaseEligible": false,
                   "physicalFitCertified": false
                 }
