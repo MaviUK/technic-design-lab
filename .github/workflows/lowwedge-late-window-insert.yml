@@ -1,7 +1,7 @@
-name: Original lowwedge exact local panel replacement with source window seats (research)
+name: Original lowwedge two-stage dual-root window support atlas (research)
 on:
   push:
-    branches: [research/lowwedge-window-local-panel-replacement]
+    branches: [research/lowwedge-window-two-stage-support]
 permissions:
   contents: read
   actions: read
@@ -43,10 +43,11 @@ jobs:
         run: |
           node car-window-local-panel-replacement.test.cjs
           node --check car-window-local-panel-replacement.js
+          node --check car-source-selected-window-carrier.js
           node scripts/lowwedge-window-local-panel-replacement.cjs "$LOWWEDGE_DIR" "$WINDOW_DIAGNOSTIC" "$WINDOW_ATLAS" /tmp/late-window
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-lowwedge-window-local-panel-replacement
+          name: original-lowwedge-window-two-stage-support
           path: /tmp/late-window/
           if-no-files-found: warn

@@ -37,6 +37,72 @@ function designChoices(parent,old,skins,stats){
  for(const [i,s] of sockets.entries())for(const r of oldStudRoots(s,skins[i].id)){stats.direct++;addChoice({cover:[i],parts:r.parts,mates:r.mates,roots:[r]});}
  const templates=[];
  for(const part of stock)for(const axis of dirs)for(const along of dirs){if(dot(axis,along)!==0)continue;try{const p=raw('carrier-template',part,[0,0,0],axis,along),q=C.place(p);if(q.cells.length&&B.audit([p]).complete)templates.push({part,axis,along,q});}catch(error){}}
+ /* Research-only two-stage support atlas. The target must have two
+  * distinct seats: one retained root plus one bridge joint, or two bridge
+  * joints leading to an independently dual-rooted bridge. Every complete
+  * model still undergoes exact mate and geometry checks. */
+ const anchorMap=new Map(),portIndex=new Map(),studIndex=new Map(),socketIndex=new Map();
+ const skinPoints=sockets.map(s=>s.center),lo=[0,1,2].map(i=>Math.min(...skinPoints.map(p=>p[i]))-5),hi=[0,1,2].map(i=>Math.max(...skinPoints.map(p=>p[i]))+5),local=p=>p.every((v,i)=>v>=lo[i]&&v<=hi[i]),put=(m,k,v)=>{const a=m.get(k)??[];a.push(v);m.set(k,a);};
+ const rootOptions=(q,carrier,used=new Set())=>{
+   const rows=[];for(const s of q.sockets.filter(s=>!used.has(s.id)))for(const r of oldStudRoots(s,carrier.id))rows.push({...r,carrierSeat:s.id});
+   for(const t of q.ports.filter(p=>p.type==='round'&&p.depth===1&&!used.has(p.id)))for(const sign of [-1,1]){
+     const o=inventory.ports.get(boreKey(add(t.center,t.axis,sign),t.axis));if(!o)continue;const p=raw('window-bridge-root-pin-'+serial++,'2780',add(t.center,t.axis,sign*.5),t.axis,orth(t.axis));try{C.place(p);}catch(error){continue;}
+     rows.push({parts:[p],mates:[mPin(p.id,carrier.id,t.index),mPin(p.id,o.owner,o.index)],host:o.owner,key:o.id,carrierSeat:t.id});
+   }return rows;
+ };
+ const anchorPoses=new Map(),addAnchor=(t,pos)=>{if(!local(pos))return;const k=key([t.part,pos,t.axis,t.along]);if(!anchorPoses.has(k))anchorPoses.set(k,raw('window-intermediate-'+serial++,t.part,pos,t.axis,t.along));};
+ for(const v of inventory.ports.values()){if(!local(v.center))continue;
+   for(const t of templates){
+     for(const p of t.q.ports.filter(p=>p.type==='round'&&p.depth===1&&same(abs(p.axis),abs(v.axis))))for(const sign of [-1,1])addAnchor(t,add(add(v.center,v.axis,sign),p.center,-1));
+     for(const p of t.q.sockets.filter(p=>same(abs(p.normal),abs(v.axis))))for(const sign of [-1,1]){const n=v.axis.map(x=>x*sign||0);if(same(p.normal,n))addAnchor(t,add(add(v.center,n,.5),p.center,-1));}
+   }
+ }
+ for(const v of inventory.studs.values()){if(!local(v.center))continue;for(const t of templates)for(const p of t.q.sockets.filter(p=>same(p.normal,v.normal)))addAnchor(t,add(v.center,p.center,-1));}
+ stats.anchorPoses=anchorPoses.size;stats.anchorFree=0;stats.anchorRooted=0;stats.anchorDualRooted=0;stats.targetRootHistogram={};stats.bridgePairProbes=0;stats.bridgeChoices=0;
+ const dual=(a,b)=>a.key!==b.key&&a.host!==b.host&&a.carrierSeat!==b.carrierSeat;
+ for(const [sig,p] of anchorPoses){let q;try{q=C.place(p);}catch(error){continue;}if(!q.cells.length||overlap(q.cells,inventory.cells)||overlap(q.cells,skinCells)||!q.cells.every(c=>Body.reserveFits(parent,c.box)))continue;stats.anchorFree++;
+   const roots=rootOptions(q,p);if(!roots.length)continue;stats.anchorRooted++;if(roots.some((a,i)=>roots.slice(i+1).some(b=>dual(a,b))))stats.anchorDualRooted++;
+   const a={p,q,roots,sig};anchorMap.set(p.id,a);
+   for(const s of q.studs)put(studIndex,pointKey(s.center,s.normal),{a,s});
+   for(const s of q.sockets)put(socketIndex,pointKey(s.center,s.normal),{a,s});
+   for(const s of q.ports.filter(x=>x.type==='round'&&x.depth===1))put(portIndex,boreKey(s.center,s.axis),{a,s});
+ }
+ const interLinks=(carrier,x,used)=>{
+   const found=new Map(),partSig=newKey(carrier),link=(a,first,second,parts,mates)=>{
+     if(a.sig===partSig||used.has(first)||overlap(a.q.cells,x.cells))return;
+     let q=found.get(a.p.id);if(!q){q={a,links:[]};found.set(a.p.id,q);}if(q.links.some(l=>l.first===first&&l.second===second))return;
+     q.links.push({first,second,parts,mates});
+   };
+   for(const s of x.sockets.filter(s=>!used.has(s.id))){
+     for(const {a,s:t} of studIndex.get(pointKey(s.center,s.normal))??[])link(a,s.id,t.id,[],[mStud(a.p.id,carrier.id,t.id,s.id)]);
+     const p=studPinFor(s,'window-bridge-inter-pin-'+serial++);let q;try{q=C.place(p);}catch(error){continue;}
+     for(const {a,s:t} of portIndex.get(boreKey(p.position,p.axis))??[])link(a,s.id,t.id,[p],[mPin(p.id,a.p.id,t.index,'stud-pin-joint'),mStud(p.id,carrier.id,q.studs[0].id,s.id)]);
+   }
+   for(const s of x.studs.filter(s=>!used.has(s.id)))for(const {a,s:t} of socketIndex.get(pointKey(s.center,s.normal))??[])link(a,s.id,t.id,[],[mStud(carrier.id,a.p.id,s.id,t.id)]);
+   for(const s of x.ports.filter(p=>p.type==='round'&&p.depth===1&&!used.has(p.id)))for(const sign of [-1,1]){
+     const n=s.axis.map(v=>v*sign||0),neighbor=add(s.center,n);
+     for(const {a,s:t} of portIndex.get(boreKey(neighbor,n))??[]){const p=raw('window-bridge-inter-pin-'+serial++,'2780',add(s.center,n,.5),n,orth(n));try{C.place(p);}catch(error){continue;}link(a,s.id,t.id,[p],[mPin(p.id,carrier.id,s.index),mPin(p.id,a.p.id,t.index)]);}
+     const tip=add(s.center,n,.5);
+     for(const {a,s:t} of socketIndex.get(pointKey(tip,n))??[]){const p=raw('window-bridge-inter-pin-'+serial++,'4274',s.center,n,orth(n));let q;try{q=C.place(p);}catch(error){continue;}link(a,s.id,t.id,[p],[mPin(p.id,carrier.id,s.index,'stud-pin-joint'),mStud(p.id,a.p.id,q.studs[0].id,t.id)]);}
+   }
+   return found;
+ };
+ function addBridged(carrier,x,aa,roots,used){
+   stats.targetRootHistogram[roots.length]=(stats.targetRootHistogram[roots.length]??0)+1;
+   for(const {a,links} of interLinks(carrier,x,used).values()){
+     stats.bridgePairProbes++;const addRoute=(ls,rr)=>{
+       if(stats.bridgeChoices>=800){stats.bridgeChoiceLimit=true;return;}
+       const parts=[carrier,a.p,...aa.flatMap(r=>r.parts),...ls.flatMap(r=>r.parts),...rr.flatMap(r=>r.parts)],mates=[...aa.flatMap(r=>r.mates),...ls.flatMap(r=>r.mates),...rr.flatMap(r=>r.mates)];
+       if(!B.audit(parts).complete)return;stats.bridgeChoices++;addChoice({cover:aa.map(q=>q.i),parts,mates,roots:rr});
+     };
+     for(const l of links)for(const r of roots.filter(r=>r.carrierSeat!==l.first))for(const b of a.roots.filter(r=>r.carrierSeat!==l.second))if(r.key!==b.key&&r.host!==b.host)addRoute([l],[r,b]);
+     for(let i=0;i<links.length;i++)for(let j=i+1;j<links.length;j++){const l=links[i],t=links[j];if(l.first===t.first||l.second===t.second)continue;
+       const available=a.roots.filter(r=>r.carrierSeat!==l.second&&r.carrierSeat!==t.second);
+       for(let k=0;k<available.length;k++)for(let m=k+1;m<available.length;m++)if(dual(available[k],available[m]))addRoute([l,t],[available[k],available[m]]);
+     }
+   }
+ }
+
  const poses=new Map();
  for(const [i,s] of sockets.entries())for(const t of templates){
    for(const stud of t.q.studs.filter(x=>same(x.normal,s.normal))){const pos=add(s.center,stud.center,-1),k=key([t.part,pos,t.axis,t.along]);if(!poses.has(k))poses.set(k,raw('window-carrier-'+serial++,t.part,pos,t.axis,t.along));}
@@ -56,8 +122,9 @@ function designChoices(parent,old,skins,stats){
    if(!attachments.length)continue;stats.targetCarrierPoses++;
    const attachSets=[];function sets(i,chosen){if(i===attachments.length){if(chosen.length)attachSets.push(chosen);return;}sets(i+1,chosen);for(const a of attachments[i])if(!chosen.some(b=>b.used===a.used))sets(i+1,chosen.concat(a));}sets(0,[]);
    for(const aa of attachSets){const used=new Set(aa.map(q=>q.used)),roots=[];
-     for(const s of x.sockets)for(const r of oldStudRoots(s,carrier.id))roots.push({...r,carrierSeat:s.id});
+     for(const s of x.sockets.filter(s=>!used.has(s.id)))for(const r of oldStudRoots(s,carrier.id))roots.push({...r,carrierSeat:s.id});
      for(const t of x.ports.filter(p=>p.type==='round'&&p.depth===1&&!used.has(p.id)))for(const sign of [-1,1]){const q=inventory.ports.get(boreKey(add(t.center,t.axis,sign),t.axis));if(!q)continue;const p=raw('window-carrier-root-pin-'+serial++,'2780',add(t.center,t.axis,sign*.5),t.axis,orth(t.axis));try{C.place(p);}catch(error){stats.offGridRootPin=(stats.offGridRootPin??0)+1;continue;}roots.push({parts:[p],mates:[mPin(p.id,carrier.id,t.index),mPin(p.id,q.owner,q.index)],host:q.owner,key:q.id,carrierSeat:t.id});}
+     addBridged(carrier,x,aa,roots,used);
      // Every new carrier must have two distinct retained roots; do not rely on
      // one loose decorative stud or a single idealised pivot.
      for(let i=0;i<roots.length;i++)for(let j=i+1;j<roots.length;j++){

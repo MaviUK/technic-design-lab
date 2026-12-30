@@ -32,12 +32,12 @@ async function run(job,diagnostic,atlas,mesh,log=()=>{}){
  const prep=N.prepare(job.target,job.source),evidence=W.fromIntake(job.source,job.observedWindows,prep),views=I.validateEvidence(prep,evidence),ground=original.mount.groundPlaneStuds??0,exact=E.create(prep,mesh,ground),nominal=N.sourceEvaluator(prep),depth=D.ranker(prep,mesh,ground),retained=FV.create(original,prep,mesh),clash=Clash.create(mesh),roots=job.base.placements.map(p=>p.id).filter(id=>original.placements.some(p=>p.id===id)),support=Support.graph(original.placements,roots),a=replacements(original,old,panel),summary={starting:original.placements.length,ending:original.placements.length,originalHash:hash,panel:{id:panel.id,part:panel.part,position:panel.position,axis:panel.axis,along:panel.along},stats:{atlas:a.stats,replacementProbes:[],finalNominal:0,finalColour:0,finalSource:0},reject:{},ranked:0,...flags},no=k=>summary.reject[k]=(summary.reject[k]??0)+1,rows=[];
  const ranked=a.rows.map(x=>{const e=exact.compare(original,x.layout),loss=(e.views??[]).filter(v=>!v.advisory).reduce((n,v)=>n+Math.max(0,v.before-v.after),0);return {...x,loss,provisionalSourceEligible:e.eligible&&e.foreground?.eligible};}).sort((a,b)=>Number(b.provisionalSourceEligible)-Number(a.provisionalSourceEligible)||a.loss-b.loss||a.q.part.localeCompare(b.q.part));
  const packages=Carrier.skinPackages(atlas.diagnosticSurfaces);
- for(const h of ranked.slice(0,24)){
+ for(const h of ranked.filter(q=>q.q.part==='15458'&&same(q.q.position,[25,13,0])&&same(q.q.axis,[0,1,0])&&same(q.q.along,[0,0,1]))){
    const {layout,validation}=h,rank=I.sourceRanks(layout,views,mesh),report={part:h.q.part,position:h.q.position,axis:h.q.axis,along:h.q.along,intermediateLoss:h.loss,intermediateSourceEligible:h.provisionalSourceEligible,packages:[]};summary.stats.replacementProbes.push(report);
    for(const skins of packages){
      const ids=skins.map(p=>p.id),colour=rank({added:skins,skins:ids,primary:'front'}),primary=G.choosePrimary(colour.rows),st={surfaceCount:skins.length,symmetricSourceEligible:!!primary,direct:0,carrierPoses:0,nominalFreeCarriers:0,targetCarrierPoses:0,dualRootCarriers:0,choices:0,combined:0};report.packages.push(st);
      if(!primary){no('replacementSurfaceColourDepth');continue;}
-     const cs=Carrier.designChoices(layout,validation,skins,st),plans=Carrier.combine(cs,skins.length,160);st.combined=plans.results.length;st.combinationLimited=plans.limited;st.perTarget=plans.perTarget;
+     const cs=Carrier.designChoices(layout,validation,skins,st),plans=Carrier.combine(cs,skins.length,240);st.combined=plans.results.length;st.combinationLimited=plans.limited;st.perTarget=plans.perTarget;
      for(const p of plans.results){const added=[...p.parts,...skins],o={added,skins:ids,roots:p.mates,primary};if(layout.placements.length+added.length>C.LEGACY_GENERATION_MAX){no('capacity');continue;}const n=I.merge(layout,o);if(!n){no('nominalOrExactMates');continue;}const v=C.validateAssembly(n.placements);
        if(v.mates.length!==validation.mates.length+p.mates.length||!p.mates.every(m=>v.mates.some(q=>match(m,q)))||!B.audit(n.placements).complete||!B.verifyRoundTrip(n.placements).unchanged){no('additionalOrMissingMates');continue;}summary.stats.finalNominal++;
        const c=rank(o),actual=G.choosePrimary(c.rows);if(!actual){no('finalColourDepth');continue;}summary.stats.finalColour++;
@@ -54,7 +54,7 @@ async function run(job,diagnostic,atlas,mesh,log=()=>{}){
    // the full source/role/support/clash proof is relative to the original.
    const proof=q.rank({added:q.n.placements.slice(original.placements.length),skins:q.n.researchWindowInsert.skinIds,primary:q.primary},true);
    if(!proof.eligible)throw Error('Selected colour proof changed');
-   return {candidate:q.n,access,summary:{...summary,ending:q.n.placements.length,sourceColour:proof,source:q.source,selectedAtlas:'local-panel-replacement',selectedStock:q.replacementStock},...flags};
+   return {candidate:q.n,access,summary:{...summary,ending:q.n.placements.length,sourceColour:proof,source:q.source,selectedAtlas:'local-panel-two-stage-carrier',selectedStock:q.replacementStock},...flags};
  }
  return {candidate:null,access:null,summary:{...summary,reason:'No native local panel replacement and supported window passed the exact original geometry, role, support, source-clash and provisional access gates.'},...flags};
 }
