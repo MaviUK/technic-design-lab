@@ -150,10 +150,20 @@ function analyse(raw){
  const ctx=setup(raw),base=ctx.graph.base,report={schema,scope,policy,designHash:base.designHash,partCount:base.partCount,staticValid:base.staticValid,nativeMapped:base.nativeMapped,bom:base.bom,nativeInventory:base.nativeInventory,physicalFitCertified:false,issues:ctx.graph.issues??[],status:'review-needed',steps:[],chapters:[],removals:[],blockedCore:[]};
  if(ctx.graph.issues){report.status='static-or-native-rejected';return report;}
  const initial=ctx.peel(ctx.all),stats={closureHypotheses:0,clusterSizeWithheld:0,uniqueClosures:0,shortlistWithheld:0,staticClusterRejected:0,evaluatedClusters:0,internalBlocked:0,constructibleClusters:0,states:0,innerStates:0,branchWithheld:0,depthLimitWithheld:0,budgetLimited:false};
- const solved=initial.remaining.size?solve(ctx,ctx.all,stats):initial,active=replay(ctx,ctx.all,solved.removed);
+ let solved=initial.remaining.size?solve(ctx,ctx.all,stats):initial;
+ // A bounded whole-vehicle exploration may spend its cluster budget on
+ // branches unrelated to the final small core. Give that exact residual
+ // a fresh bounded continuation without changing graph, constraints,
+ // static connectivity, exposed seats, internal replay or path rules.
+ if(solved.remaining.size>1&&ctx.parts(solved.remaining)<=policy.maxClusterParts){
+   const tailStats={closureHypotheses:0,clusterSizeWithheld:0,uniqueClosures:0,shortlistWithheld:0,staticClusterRejected:0,evaluatedClusters:0,internalBlocked:0,constructibleClusters:0,states:0,innerStates:0,branchWithheld:0,depthLimitWithheld:0,budgetLimited:false},before=ctx.parts(solved.remaining),tail=solve(ctx,solved.remaining,tailStats);
+   stats.residualContinuation={startingParts:before,endingParts:ctx.parts(tail.remaining),...tailStats};
+   if(ctx.parts(tail.remaining)<before)solved={remaining:tail.remaining,removed:[...solved.removed,...tail.removed]};
+ }
+ const active=replay(ctx,ctx.all,solved.removed);
  if(key(active)!==key(solved.remaining))throw Error('Internal replay residual differs.');
  const counts=moves=>moves.reduce((n,m)=>n+(m.internalRemoval?1+counts(m.internalRemoval):0),0);
- report.stats={...stats,scopeLimitsApplied:stats.budgetLimited||stats.clusterSizeWithheld>0||stats.shortlistWithheld>0||stats.branchWithheld>0||stats.depthLimitWithheld>0,singletonResidualParts:ctx.parts(initial.remaining),residualParts:ctx.parts(active),removedParts:raw.length-ctx.parts(active),rigidOperations:counts(solved.removed),topLevelOperations:solved.removed.length};
+ report.stats={...stats,scopeLimitsApplied:stats.budgetLimited||stats.clusterSizeWithheld>0||stats.shortlistWithheld>0||stats.branchWithheld>0||stats.depthLimitWithheld>0||!!stats.residualContinuation?.budgetLimited,singletonResidualParts:ctx.parts(initial.remaining),residualParts:ctx.parts(active),removedParts:raw.length-ctx.parts(active),rigidOperations:counts(solved.removed),topLevelOperations:solved.removed.length};
  report.removals=solved.removed;
  report.subassemblyWitnesses=solved.removed.filter(m=>m.internalRemoval).map(m=>({placementIds:m.placementIds,insertionDirection:m.insertionDirection,travelStuds:m.travelStuds,boundaryMates:m.boundaryMates,internalEvidence:m.internalEvidence,internalSteps:buildSteps(ctx,m.internalRemoval),physicalFitCertified:false}));
  if(active.size){
