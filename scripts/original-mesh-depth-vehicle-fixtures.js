@@ -79,7 +79,13 @@ function render(m,view,{width=480,height=260,background='studio',includeDepth=fa
  const depth=new Float64Array(width*height);depth.fill(-Infinity);const data=new Uint8ClampedArray(width*height*4),mask=new Uint8Array(width*height),roleMap=new Uint8Array(width*height),roleNames=['background','paint',...Object.keys(materials)];
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   const i=(y*width+x)*4,n=background==='white'?255:background==='studio'?clamp(235+Math.round(12*y/height)-Math.round(7*Math.cos(x/width*Math.PI)),0,255):[211,177,146,194][(Math.floor(x/29)+3*Math.floor(y/17))%4];
-  data.set([n,n,background==='pattern'?Math.min(255,n+9):n,255],i);
+  if(background==='garage'){
+   const wave=3*Math.sin(x/18)+2*Math.cos((x+y)/23),seam=(x%83<2)?-11:0,floor=y>height*.63,base=(floor?188+17*(y/height):217-12*y/height)+wave+seam;
+   data.set([clamp(Math.round(base+4),0,255),clamp(Math.round(base+1),0,255),clamp(Math.round(base-3),0,255),255],i);
+  }else if(background==='outdoor'){
+   const floor=y>height*.58,noise=2*Math.sin(1.7*x+2.3*y)+2*Math.cos(x/5-y/3),base=(floor?170+36*y/height:225-18*y/height)+noise;
+   data.set([clamp(Math.round(base+(floor?8:-6)),0,255),clamp(Math.round(base+(floor?4:0)),0,255),clamp(Math.round(base+(floor?-5:8)),0,255),255],i);
+  }else data.set([n,n,background==='pattern'?Math.min(255,n+9):n,255],i);
  }
  for(const t of m.triangles){
   const [a,b,c]=t.p.map(toScreen),area=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(area)<1e-9)continue;
