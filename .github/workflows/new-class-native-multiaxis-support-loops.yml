@@ -1,7 +1,7 @@
-name: Source-first 107mm wheel architecture large connected body refinement (research)
+name: Source-first wide wheel architecture overhead contour recovery (research)
 on:
   push:
-    branches: [research/source-first-107mm-wheel-body-refinement]
+    branches: [research/source-first-wheel-overhead-recovery]
 permissions:
   contents: read
   actions: read
@@ -35,11 +35,11 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=6144
         run: |
-          node --check scripts/research-source-first-107mm-wheel-body-refinement.cjs
-          node scripts/research-source-first-107mm-wheel-body-refinement.cjs "$INTAKE_DIR" "$FROZEN_DIR" "$LATEST_DIR" "$WHEEL_DIR" /tmp/wheel-finish
+          node --check scripts/research-source-first-wheel-overhead-recovery.cjs
+          node scripts/research-source-first-wheel-overhead-recovery.cjs "$INTAKE_DIR" "$FROZEN_DIR" "$LATEST_DIR" "$WHEEL_DIR" /tmp/wheel-roof
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-107mm-wheel-body-refinement
-          path: /tmp/wheel-finish/
+          name: original-107mm-wheel-overhead-recovery
+          path: /tmp/wheel-roof/
           if-no-files-found: warn
