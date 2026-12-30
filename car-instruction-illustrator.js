@@ -84,6 +84,14 @@
    visit(verified.report.steps,[],records.map(r=>r.id));
    if(operations.length>records.length*4)throw Error('Instruction operation budget exceeded.');
    const front=reference.views.find(f=>f.id==='front-left'),rear=reference.views.find(f=>f.id==='rear-right');
+   const stockRecords=new Map();for(const r of records){const key=r.modelId+'|'+r.colour;if(!stockRecords.has(key))stockRecords.set(key,r);}
+   function thumbnail(v){const {data}=v.image,w=W/2,h=H/2,small=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const at=((y*2)*W+x*2)*4,offset=(y*w+x)*4;for(let k=0;k<4;k++)small[offset+k]=Math.round((data[at+k]+data[at+4+k]+data[at+W*4+k]+data[at+W*4+4+k])/4);}return {...v,image:{width:w,height:h,data:small}};}
+   function renderStock(modelId,colour){
+     const r=stockRecords.get(modelId+'|'+colour);if(!r)throw Error('Unknown exact native stock entry.');
+     const p=partById.get(r.id),name=Parts.byId[String(r.part)]?.name;if(typeof name!=='string'||!name.trim())throw Error('Native stock description missing.');
+     const none=new Set(),views=[thumbnail(image([p],front,none,'Example orientation — front-left')),thumbnail(image([p],rear,none,'Example orientation — rear-right'))];
+     return {schema:'technic-provisional-stock-preview-v1',candidateId:design.id,placementHash:verified.placementHash,modelId,colour,part:r.part,representativeId:r.id,name,views,physicalFitCertified:false,independentCADAccepted:false};
+   }
    function render(key,{focused=false}={}){
      const entry=byKey.get(key);if(!entry)throw Error('Unknown replayed operation.');
      const {row,step,prefix}=entry,added=new Set(step.placementIds),parts=prefix.map(id=>partById.get(id)),newParts=step.placementIds.map(id=>partById.get(id)),views=focused?[image(newParts,front,added,'New components only — final seated positions')]:[image(parts,front,added,'Current assembly — front-left'),image(parts,rear,added,'Current assembly — rear-right'),image(newParts,front,added,'New components only — final seated positions')],seats=attachmentSeats(step,prefix,added,rawById,design.ground??0);
@@ -95,7 +103,7 @@
      views.push(image(detail,camera,added,seats.length?'Attachment close-up — rings mark nominal seats, arrows indicate approach':'No earlier seated attachment in this operation',seats.length?{seats,direction}:null));
      return {schema,candidateId:design.id,placementHash:verified.placementHash,operation:row,addedIds:step.placementIds,prefixIds:prefix,inventory:B.exportModel(step.placementIds.map(id=>rawById.get(id))).inventory,insertionDirectionLabel:step.insertionDirectionLabel,travelStuds:step.travelStuds,temporarySupportMayBeRequired:step.temporarySupportMayBeRequired,incompleteShaftSeats:step.incompleteShaftSeats,attachmentSeats:seats,attachmentPartIds:prefix.filter(id=>ids.has(id)),views,scope,independentCADAccepted:false,physicalFitCertified:false};
    }
-   return {summary:{schema,candidateId:design.id,placementHash:verified.placementHash,operations,scope,independentCADAccepted:false,physicalFitCertified:false},render,renderFocused:key=>render(key,{focused:true})};
+   return {summary:{schema,candidateId:design.id,placementHash:verified.placementHash,operations,scope,independentCADAccepted:false,physicalFitCertified:false},render,renderStock,renderFocused:key=>render(key,{focused:true})};
  }
  return Object.freeze({schema,prepare,attachmentSeats,width:W,height:H,scope});
 });
