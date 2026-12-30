@@ -52,9 +52,9 @@ function colourProof(obs,colour,after){
  require(scope(colour)&&colour.eligible===true&&['left','front','rear'].includes(colour.primary)&&Array.isArray(colour.rows)&&Array.isArray(colour.proofs)&&colour.rows.length===4&&colour.proofs.length===4,'complete visible window proof missing.');
  let matched=0;for(const [i,v] of obs.views.entries()){
   const row=colour.rows[i],proof=colour.proofs[i],m=after.find(q=>q.id===v.id)?.mask;
-  require(row.id===v.id&&proof.id===v.id&&m&&row.clipped===false&&['match','spill','near','uncertain','priorLoss','visible'].every(k=>int(row[k])),'window proof view or counts changed.');
-  const masks=Object.fromEntries(['match','spill','near','uncertain','priorLoss'].map(k=>[k,V.unpackMask(proof[k])]));require(Object.keys(masks).every(k=>sum(masks[k])===row[k]),'packed window pixel count changed.');
-  for(let j=0;j<m.length;j++)require((!masks.match[j]||v.mask[j]&&m[j])&&(!masks.spill[j]||!v.mask[j]&&m[j])&&(!masks.near[j]||masks.match[j])&&!(masks.match[j]&&masks.spill[j]),'visible insert pixels do not match the exact uploaded observation or native silhouette.');
+  require(row.id===v.id&&proof.id===v.id&&m&&row.clipped===false&&['match','spill','near','uncertain','occluded','priorLoss','visible'].every(k=>int(row[k])),'window proof view or counts changed.');
+  const masks=Object.fromEntries(['match','spill','near','uncertain','occluded','priorLoss'].map(k=>[k,V.unpackMask(proof[k])]));require(Object.keys(masks).every(k=>sum(masks[k])===row[k]),'packed window pixel count changed.');
+  for(let j=0;j<m.length;j++)require((!masks.match[j]||v.mask[j]&&m[j])&&(!masks.spill[j]||!v.mask[j]&&m[j])&&(!masks.near[j]||masks.match[j])&&!(masks.match[j]&&masks.spill[j])&&(!masks.occluded[j]||m[j]&&!masks.match[j]&&!masks.spill[j]&&!masks.uncertain[j]),'visible insert pixels do not match the exact uploaded observation or native silhouette.');
   require(row.uncertain===0&&row.priorLoss===0&&row.visible===row.match+row.spill&&row.match<=v.count&&row.spill<=Math.floor(row.visible*.05)&&row.near<=row.match,'window uncertainty, prior loss or spill changed.');
   if(v.id===colour.primary)require(row.match>=12&&row.near>=.9*row.match,'primary estimated depth/colour evidence incomplete.');
   matched+=row.match;

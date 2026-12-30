@@ -1,7 +1,7 @@
-name: Original lowwedge completed-body observed window insert (research)
+name: Original lowwedge completed-body visible-owner window audit (research)
 on:
   push:
-    branches: [research/lowwedge-late-observed-window]
+    branches: [research/lowwedge-window-visible-owner-audit]
 permissions:
   contents: read
   actions: read
@@ -34,6 +34,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-lowwedge-late-window
+          name: original-lowwedge-visible-owner-window-audit
           path: /tmp/late-window/
           if-no-files-found: warn
