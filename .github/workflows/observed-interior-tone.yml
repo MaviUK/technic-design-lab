@@ -1,0 +1,19 @@
+name: Original uploaded top interior colour and lower side contour (research)
+on:
+  push:
+    branches: [research/observed-interior-tone]
+permissions:
+  contents: read
+jobs:
+  exact-colour-cues:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify observed colour and original photo-only registration, rejection and tamper cases
+        run: node scripts/observed-interior-tone.test.cjs
