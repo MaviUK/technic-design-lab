@@ -1,23 +1,14 @@
-name: Original utility repaired full body and independent views (research)
+name: Original 585-part utility targeted end skin (research)
 on:
   push:
-    branches: [research/utility-repaired-full-body-refinement]
+    branches: [research/utility-targeted-end-skin]
 permissions:
   contents: read
   actions: read
 jobs:
-  original-native-repair:
+  rear-route:
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - profile: trailutility
-            artifact: 18260203548
-            digest: b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f
-            diagnostic: 18261651226
-            diagnosticDigest: 6ede52bd0b04647ffe27aaaf402d1215e12f81ca1d93a99312bb8df9094681b1
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -25,41 +16,35 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Authenticate exact original photo upload plus native blocker diagnosis
+      - name: Authenticate original upload and exact source-selected repair
         env:
           GH_TOKEN: ${{ github.token }}
-          ARTIFACT: ${{ matrix.artifact }}
-          DIGEST: ${{ matrix.digest }}
-          DIAGNOSTIC: ${{ matrix.diagnostic }}
-          DIAGNOSTIC_DIGEST: ${{ matrix.diagnosticDigest }}
         run: |
           set -euo pipefail
-          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT/zip" > /tmp/frozen-class.zip
-          echo "$DIGEST  /tmp/frozen-class.zip" | sha256sum -c -
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18260203548/zip > /tmp/frozen-class.zip
+          echo "b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f  /tmp/frozen-class.zip" | sha256sum -c -
           unzip -q /tmp/frozen-class.zip -d /tmp/frozen-class
           p=$(find /tmp/frozen-class -type f -name frozen-job.json)
           test -f "$p"
           echo "FROZEN_CLASS_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
-          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$DIAGNOSTIC/zip" > /tmp/class-diagnostic.zip
-          echo "$DIAGNOSTIC_DIGEST  /tmp/class-diagnostic.zip" | sha256sum -c -
-          unzip -q /tmp/class-diagnostic.zip -d /tmp/class-diagnostic
-          prior=$(find /tmp/class-diagnostic -type f -name original-access.json)
-          test -f "$prior"
-          echo "CLASS_PRIOR=$prior" >> "$GITHUB_ENV"
-      - name: Reproduce local native chassis-rooted atlas and source-only selection, then independent evaluation
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18275033896/zip > /tmp/utility-repair.zip
+          echo "f0b7c22709f816c542ffb789a7425de0e44b0a20bf939c9555e06bcb036977af  /tmp/utility-repair.zip" | sha256sum -c -
+          unzip -q /tmp/utility-repair.zip -d /tmp/utility-repair
+          q=$(node - <<'NODE'
+          const fs=require('node:fs'),P=require('node:path'),H=require('./car-access-sha256'),walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]);
+          const f=walk('/tmp/utility-repair').filter(p=>p.endsWith('/candidate.json')).filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))==='b42249c4e5e3218020d75d5e93c7251ea5e5cfcaec9d515d9ea1363dba9c5f07');if(f.length!==1)throw Error('Exact refined candidate missing');console.log(f[0]);
+          NODE
+          )
+          test -f "$q"
+          echo "REPAIR_DIR=$(dirname "$q")" >> "$GITHUB_ENV"
+      - name: Search source gaps using short two-root native end skins
         run: |
-          node --check scripts/utility-two-hop-root-atlas.cjs
-          node --check scripts/utility-two-hop-source-gates.cjs
-          node cad-research-two-hop-contact.test.cjs
-          node scripts/utility-two-hop-root-atlas.cjs "$FROZEN_CLASS_DIR" /tmp/utility-atlas
-          node scripts/utility-two-hop-source-gates.cjs "$FROZEN_CLASS_DIR" /tmp/utility-atlas /tmp/native-class-repair
-          node --check scripts/utility-repaired-full-body.cjs
-          node scripts/utility-repaired-full-body.cjs "$FROZEN_CLASS_DIR" /tmp/native-class-repair /tmp/utility-refinement
+          node --check car-targeted-end-skin.js
+          node --check scripts/utility-targeted-end-skin.cjs
+          node scripts/utility-targeted-end-skin.cjs "$FROZEN_CLASS_DIR" "$REPAIR_DIR" /tmp/utility-end-skin
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-utility-repaired-full-body-${{ matrix.profile }}
-          path: |
-            /tmp/native-class-repair/
-            /tmp/utility-refinement/
+          name: original-utility-targeted-end-skin
+          path: /tmp/utility-end-skin/
           if-no-files-found: warn
