@@ -1,4 +1,4 @@
-name: v3.34 clean integrated actual four-photo cab-over intake
+name: v3.34 integrated four-photo cab-over and full manual carriers
 on:
   push:
     branches: [research/v3.34-clean-photo-generalisations]
@@ -55,8 +55,8 @@ jobs:
       - name: Freeze first original actual photo baseline before selection
         run: |
           node --check scripts/original-mesh-vehicle-fixtures.js
-          node --check scripts/new-original-photo-portfolio-browser.cjs
-          node scripts/new-original-photo-portfolio-browser.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/full-auto" "$RUNNER_TEMP/previous-cabover-job.json"
+          node --check scripts/full-cabover-manual-carriers-browser.cjs
+          node scripts/full-cabover-manual-carriers-browser.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/full-auto" "$RUNNER_TEMP/previous-cabover-job.json"
       - name: Fetch official pinned catalogue archive
         shell: bash
         run: |
@@ -107,6 +107,8 @@ jobs:
           sha256sum "$RUNNER_TEMP/native-library/library.zip" > "$RUNNER_TEMP/cad-evidence/library.sha256"
       - name: Independent original and final actual CAD registration and provisional sequence replay
         run: node scripts/complete-photo-primary-cad.cjs "$RUNNER_TEMP/full-auto" "$RUNNER_TEMP/full-auto-cad"
+      - name: Independent final manual shallow carrier CAD and provisional sequence replay
+        run: node scripts/finished-photo-steering-cad.cjs "$RUNNER_TEMP/full-auto/manual-shallow-carriers" "$RUNNER_TEMP/manual-shallow-cad"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -114,4 +116,5 @@ jobs:
           path: |
             ${{ runner.temp }}/full-auto
             ${{ runner.temp }}/full-auto-cad
+            ${{ runner.temp }}/manual-shallow-cad
           if-no-files-found: warn
