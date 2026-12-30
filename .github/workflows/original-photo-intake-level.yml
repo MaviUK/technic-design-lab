@@ -1,0 +1,20 @@
+name: Original photo intake level advisory
+on:
+  push:
+    branches: [release/v3.34-original-photo-generalisations]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original-intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check car-photo-model.js && node --check car-photo-ui.js
+      - run: node scripts/original-photo-intake-level.test.cjs
