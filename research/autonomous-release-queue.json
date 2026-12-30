@@ -21,7 +21,7 @@
     "head": "2cda2001e4221244b01dc925d81b097fc68ab7df",
     "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
     "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "Corrected matching Netlify preview ready; 47 fresh exact workflows: 21 passed, 5 running, 21 queued, no failures. Full fresh release gates required.",
+    "status": "Corrected exact PR head, 26 of 47 workflows success, 5 in progress, 16 queued; no failures; all jobs and preview must pass before merge.",
     "previousFailed": {
       "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
       "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
@@ -16440,9 +16440,163 @@
                 }
               ],
               "run": 52813191438,
-              "status": "Five local exact port controls passed; queued alternate utility support-carrier segmentation retaining both exact bonnet frames, original shaft centers and all other mates, same original source/role/support/clash/access gates.",
+              "status": "Research workflow completed; no accepted geometry. One connected source-exact support-preserving 456-part proposal rejected by clash gate.",
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "job": 163479932876,
+              "result": {
+                "name": "trailutility",
+                "sourceComplete": false,
+                "independentAccepted": false,
+                "independent": null,
+                "summary": {
+                  "originalHash": "de9c0ad4388a335e2cf50493ad2c5c53409debe152d50fb9bed42f0e233af146",
+                  "sourceHash": "38f9c65ee6deca4c688a5b46e73689cbbe8755ef7aafdaec9d23cfe9a82daf39",
+                  "atlas": [
+                    {
+                      "beam": "end-front-support",
+                      "part": "41239",
+                      "poses": 1260,
+                      "withinOriginalEnvelope": 172,
+                      "options": 49,
+                      "nodes": 1577,
+                      "recipes": 1376,
+                      "symmetric": 36,
+                      "limited": false,
+                      "required": [
+                        {
+                          "shaft": "end-front-support-pin--6",
+                          "center": [
+                            7,
+                            7,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "choices": 8
+                        },
+                        {
+                          "shaft": "end-front-support-pin-6",
+                          "center": [
+                            7,
+                            7,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "choices": 8
+                        },
+                        {
+                          "shaft": "end-front-face-pin--3",
+                          "center": [
+                            7,
+                            7,
+                            -3
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "choices": 24
+                        },
+                        {
+                          "shaft": "end-front-face-pin-3",
+                          "center": [
+                            7,
+                            7,
+                            3
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "choices": 24
+                        }
+                      ]
+                    }
+                  ],
+                  "connected": 1,
+                  "nominal": 1,
+                  "exact": 1,
+                  "roles": 1,
+                  "region": 1,
+                  "support": 1,
+                  "clash": 0,
+                  "access": 0,
+                  "best": [
+                    {
+                      "parts": 456,
+                      "loss": 0,
+                      "sourceOK": true,
+                      "role": true,
+                      "region": true,
+                      "exterior": true,
+                      "clash": false,
+                      "support": true,
+                      "added": [
+                        [
+                          "32316",
+                          [
+                            7,
+                            7,
+                            -6
+                          ],
+                          [
+                            0,
+                            1,
+                            0
+                          ],
+                          [
+                            0,
+                            0,
+                            1
+                          ]
+                        ],
+                        [
+                          "32316",
+                          [
+                            7,
+                            7,
+                            2
+                          ],
+                          [
+                            0,
+                            1,
+                            0
+                          ],
+                          [
+                            0,
+                            0,
+                            1
+                          ]
+                        ]
+                      ]
+                    }
+                  ],
+                  "rejections": {
+                    "disconnected": 35,
+                    "retained-source/role/support/clash": 1
+                  },
+                  "physicalFitCertified": false,
+                  "independentCADAccepted": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false,
+                  "reason": "No retained-frame local carrier passed all original exact source, region, support, source clash and nominal access checks."
+                },
+                "physicalFitCertified": false,
+                "releaseEligible": false,
+                "heldOutUsedForSelection": false
+              },
+              "artifact": 18267594464,
+              "digest": "bd24f320adee5d7ea316cc39409dd13c3c175049e4ed71e56b67992b315ffd6a"
             }
           },
           "lowwedgeWindow": {
@@ -17592,7 +17746,82 @@
               "replacementRestored": true,
               "physicalFitCertified": false
             },
-            "preparedVersion": "3.42"
+            "preparedVersion": "3.42",
+            "sideViewReadiness": {
+              "branch": "research/original-side-view-readiness-advisory",
+              "head": "2813153742f568686749076d2944c90f2a7212bc",
+              "tree": "e1daabc847e42c23ba2c7fafce8ac10835185ff6",
+              "paths": [
+                {
+                  "path": "car-side-view-shape-advisory.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "25b320b3299800b7f47f43bdf2ce9218fab607e9"
+                },
+                {
+                  "path": "scripts/original-mesh-depth-vehicle-fixtures.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "7a2c566035b83dcdcf6a375351c856fdf1fec83d"
+                },
+                {
+                  "path": "scripts/original-side-view-lobes-benchmark.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "63db1bd3a7c1c06c5ee67cdded91217d8907927a"
+                },
+                {
+                  "path": ".github/workflows/side-view-lobes-research.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "038e29fa769c055f55ce7e5c5f8e52779b62272b"
+                }
+              ],
+              "run": 52817328869,
+              "status": "Queued independent expanded research benchmark; initial 156 actual extracted original renders, 26 straight-on controls with no extra-cap signal; conservative geometry advisory only, threshold and separated lobes await full branch test.",
+              "initialDevelopment": {
+                "total": 156,
+                "straight": 26,
+                "straightNewWarnings": 0,
+                "newHighAngleWarnings": 13
+              },
+              "localControls": [
+                {
+                  "name": "two",
+                  "pass": true
+                },
+                {
+                  "name": "three",
+                  "pass": true
+                },
+                {
+                  "name": "four",
+                  "pass": true
+                },
+                {
+                  "name": "noise",
+                  "pass": true
+                },
+                {
+                  "name": "flat",
+                  "pass": true
+                },
+                {
+                  "name": "missing exact mask",
+                  "pass": true
+                },
+                {
+                  "name": "no mutation",
+                  "pass": true
+                },
+                {
+                  "name": "insufficient resolution",
+                  "pass": true
+                }
+              ],
+              "releaseEligible": false,
+              "physicalFitCertified": false
+            }
           }
         }
       }
