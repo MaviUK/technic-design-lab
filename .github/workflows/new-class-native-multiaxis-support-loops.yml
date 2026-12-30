@@ -1,16 +1,12 @@
-name: Original photo wheel-first chassis and complete body reconstruction (research)
+name: Source-first 107mm wheel architecture large connected body refinement (research)
 on:
   push:
-    branches: [research/source-first-wheel-architecture]
+    branches: [research/source-first-107mm-wheel-body-refinement]
 permissions:
   contents: read
   actions: read
 jobs:
-  wheel-first:
-    strategy:
-      fail-fast: false
-      matrix:
-        tyre: ['2997', '23798', '54120', '92912']
+  wheel-finish:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -25,7 +21,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for spec in "18283034777 b242d561713a0db7aefe9b15fb3a9c79cf2082e91f2a7adae6ee837a4bffb438 intake" "18260203548 b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f frozen" "18285281300 f47459b9bed826c74ec2c492ecf3889c4d41c34fd3359c06ba1fae8c3a12f840 latest"; do
+          for spec in "18283034777 b242d561713a0db7aefe9b15fb3a9c79cf2082e91f2a7adae6ee837a4bffb438 intake" "18260203548 b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f frozen" "18285281300 f47459b9bed826c74ec2c492ecf3889c4d41c34fd3359c06ba1fae8c3a12f840 latest" "18286506826 d41b9a3c988c5bd9054efab62415f7efcb02dc92d39d7b67124bc9cb233e4d29 wheel"; do
             read -r id digest name <<< "$spec"
             gh api repos/MaviUK/technic-design-lab/actions/artifacts/$id/zip > /tmp/$name.zip
             echo "$digest  /tmp/$name.zip" | sha256sum -c -
@@ -33,18 +29,17 @@ jobs:
           done
           node - <<'NODE'
           const fs=require('fs'),P=require('path'),H=require('./car-access-sha256'),walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]),out=fs.openSync(process.env.GITHUB_ENV,'a');
-          for(const [name,file] of [['intake','bundles.json'],['frozen','frozen-job.json'],['latest','candidate.json']]){let a=walk('/tmp/'+name).filter(p=>p.endsWith('/'+file));if(name==='latest')a=a.filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))==='83772e820b99c1913ae52c92ab9d72b1214c7a3c569ed58401dec968619cdf74');if(a.length!==1)throw Error('Exact source missing '+name);fs.writeSync(out,name.toUpperCase()+'_DIR='+P.dirname(a[0])+'\n');}
+          for(const [name,file] of [['intake','bundles.json'],['frozen','frozen-job.json'],['latest','candidate.json'],['wheel','candidate.json']]){let a=walk('/tmp/'+name).filter(p=>p.endsWith('/'+file));if(name==='latest')a=a.filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))==='83772e820b99c1913ae52c92ab9d72b1214c7a3c569ed58401dec968619cdf74');if(a.length!==1)throw Error('Exact source missing '+name);fs.writeSync(out,name.toUpperCase()+'_DIR='+P.dirname(a[0])+'\n');}
           NODE
-      - name: Rebuild from corrected wheel geometry before any bodywork
+      - name: Refine around the exact wheel-first body while protecting the source and nominal geometry
         env:
-          TYRE: ${{ matrix.tyre }}
           NODE_OPTIONS: --max-old-space-size=6144
         run: |
-          node --check scripts/research-source-first-wheel-architecture.cjs
-          node scripts/research-source-first-wheel-architecture.cjs "$INTAKE_DIR" "$FROZEN_DIR" "$LATEST_DIR" /tmp/wheel-first "$TYRE"
+          node --check scripts/research-source-first-107mm-wheel-body-refinement.cjs
+          node scripts/research-source-first-107mm-wheel-body-refinement.cjs "$INTAKE_DIR" "$FROZEN_DIR" "$LATEST_DIR" "$WHEEL_DIR" /tmp/wheel-finish
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-wheel-first-${{ matrix.tyre }}
-          path: /tmp/wheel-first/
+          name: original-107mm-wheel-body-refinement
+          path: /tmp/wheel-finish/
           if-no-files-found: warn
