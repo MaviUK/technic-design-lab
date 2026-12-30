@@ -1,0 +1,41 @@
+name: Original roadster diverse frame and keyed native spans (research)
+on:
+  push:
+    branches: [research/roadster-keyed-frame-relay]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-steering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Recover exact original and previously validated narrow interior
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18234735794/zip > /tmp/roadster.zip
+          echo 'ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a7da22c  /tmp/roadster.zip' | sha256sum -c -
+          unzip -q /tmp/roadster.zip full-auto/pre-mechanical.json full-auto/frozen-job.json -d /tmp/roadster
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18239047417/zip > /tmp/stock.zip
+          echo '015929294f2aae1f49547cce1b897a4b6c03f6d3f92c022f18ff25eaa1e92b9c  /tmp/stock.zip' | sha256sum -c -
+          unzip -q /tmp/stock.zip -d /tmp/stock
+      - name: Exact nominal/source component relay search
+        run: |
+          node --check car-front-mount-frame-clearance.js
+          node --check car-disconnected-native-frame-relay.js
+          node --check scripts/roadster-keyed-frame-relay.cjs
+          node scripts/roadster-keyed-frame-relay.cjs /tmp/roadster/full-auto /tmp/stock /tmp/steering
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-roadster-keyed-frame-relay
+          path: /tmp/steering/
+          if-no-files-found: warn
