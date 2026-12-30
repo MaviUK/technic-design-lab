@@ -88,8 +88,8 @@
  }
  /* Exclusions cannot be supplied externally: each nonmating pair is
   independently re-derived from the exact checked source hull. */
- function sweep(placements,k,meshes,limit=8,zones=[]){
-   const hull=SourceHull.create(placements,k,meshes),proofs=[],withheld=[];
+ function sweep(placements,k,meshes,limit=8,zones=[],research={}){
+   const hull=SourceHull.create(placements,k,meshes,{refineSlabs:research.refineSlabs===true}),proofs=[],withheld=[];
    let m=sweepNominal(placements,k,zones,limit,proofs),original=m;
    for(let i=0;i<8&&Math.min(-m.minDegrees,m.maxDegrees)<limit;i++){
      if(!m.neutral)break;

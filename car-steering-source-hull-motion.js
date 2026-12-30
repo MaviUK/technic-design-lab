@@ -85,12 +85,27 @@ function proveSlabs(a,b,k,limit,step=2){
  }
  return {pair:[a.id,b.id].sort(),parts:[a.model,b.model],rangeDegrees:[-limit,limit],eligible:true,intervals,minimumCertifiedMarginLdu:margin,slabsChecked:count,totalSlabs:count,method:'complete source triangle clipping, invariant Y slab envelopes, continuous yaw displacement bound',physicalFitCertified:false,sourceMatedContactMotionAccepted:false,slabs:rows};
 }
-function create(placements,k,meshes){
+// Optional research-only stricter resolution of a withheld coarse source
+// slab. Every finer slab independently encloses the full clipped source
+// triangles. Exact strict positive displacement margins remain mandatory.
+function proveFinerSlabs(a,b,k,limit,coarse){
+ if(coarse.eligible)return coarse;
+ const overlap=Math.min(a.y[1],b.y[1])-Math.max(a.y[0],b.y[0]);
+ if(overlap<0||!Number.isFinite(overlap)||!a.triangles||!b.triangles)return coarse;
+ const attempts=[];
+ for(const step of [1,.5,.25]){
+  if(Math.ceil(overlap/step)>160)continue;
+  const p=proveSlabs(a,b,k,limit,step);attempts.push({stepLdu:step,eligible:p.eligible,slabsChecked:p.slabsChecked??0,blockedSlabLdu:p.blockedSlabLdu??null,blocker:p.blocker??null});
+  if(p.eligible&&p.minimumCertifiedMarginLdu>EPS)return {...p,finerSourceSlabs:true,slabStepLdu:step,coarseSourceSlab:coarse,refinementAttempts:attempts};
+ }
+ return {...coarse,finerSourceSlabs:false,refinementAttempts:attempts};
+}
+function create(placements,k,meshes,{refineSlabs=false}={}){
  const val=C.validateAssembly(placements);if(!val.ok||!B.verifyRoundTrip(placements).unchanged)throw Error('Exact nominal native candidate required');
  const mates=new Set(val.mates.map(m=>pair(m.shaft,m.host))),records=new Map(B.exportModel(placements).records.map(r=>[r.id,r])),cache=new Map(),placementHash=H.hash(JSON.stringify(placements));
  const get=id=>{const r=records.get(id);if(!r)throw Error('Missing candidate source record');if(!cache.has(id))cache.set(id,shape(r,meshes.get(r.modelId),k));return cache.get(id);};
- function prove(ids,limit){if(!Array.isArray(ids)||ids.length!==2||mates.has(pair(...ids)))return {eligible:false,reason:'Relative exact mating pairs are not exempted as whole-part hulls.'};const a=get(ids[0]),b=get(ids[1]),whole=proveShapes(a,b,k,limit);if(whole.eligible)return {...whole,placementHash};const sliced=proveSlabs(a,b,k,limit);return {...sliced,initialWholeHull:whole,placementHash};}
+ function prove(ids,limit){if(!Array.isArray(ids)||ids.length!==2||mates.has(pair(...ids)))return {eligible:false,reason:'Relative exact mating pairs are not exempted as whole-part hulls.'};const a=get(ids[0]),b=get(ids[1]),whole=proveShapes(a,b,k,limit);if(whole.eligible)return {...whole,placementHash};const sliced=proveSlabs(a,b,k,limit),proof=refineSlabs&&!sliced.eligible?proveFinerSlabs(a,b,k,limit,sliced):sliced;return {...proof,initialWholeHull:whole,placementHash};}
  return {prove,placementHash};
 }
-return Object.freeze({hull,shape,projectionGap,proveShapes,slabShape,proveSlabs,create});
+return Object.freeze({hull,shape,projectionGap,proveShapes,slabShape,proveSlabs,proveFinerSlabs,create});
 });

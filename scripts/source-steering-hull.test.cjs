@@ -25,3 +25,13 @@ A(!H.proveShapes(a,s,ko,8).eligible,'overlapping whole projected convex hull mus
 const proof=H.proveSlabs(a,s,ko,8);A(proof.eligible&&proof.slabsChecked===20&&proof.minimumCertifiedMarginLdu>0);
 A(!H.proveSlabs(a,H.shape(rec('b'),prism(.5),ko),ko,8).eligible,'overlapping source slab must be withheld');
 console.log('All source triangle slabs checked, whole-hull false positive removed, actual overlap withheld');
+
+// Both complete sloping prism volumes remain disjoint at every angle, but
+// 2-LDU slice projection overlaps. Finer exact clipped source slabs may
+// establish the otherwise-withheld separation; a true overlap cannot pass.
+const tight=H.shape(rec('b'),prism(2),ko),coarse=H.proveSlabs(a,tight,ko,8);
+A(!coarse.eligible);const fine=H.proveFinerSlabs(a,tight,ko,8,coarse);
+A(fine.eligible&&fine.finerSourceSlabs&&fine.slabStepLdu<=.5&&fine.minimumCertifiedMarginLdu>0&&fine.totalSlabs<=160);
+const overlap=H.shape(rec('b'),prism(.5),ko),bad=H.proveSlabs(a,overlap,ko,8);A(!H.proveFinerSlabs(a,overlap,ko,8,bad).eligible);
+A.equal(H.proveFinerSlabs(a,s,ko,8,proof),proof);
+console.log('Fine clipped slabs preserve prior positive proofs; coarse false positive resolved; real overlapping volume withheld');
