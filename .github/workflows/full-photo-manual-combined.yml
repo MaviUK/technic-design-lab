@@ -1,7 +1,7 @@
 name: Actual full photo construction, preserved history and separate front/rear mechanism checks
 on:
   push:
-    branches: [release/v3.26-combined-photo-mechanics]
+    branches: [release/v3.26-combined-photo-mechanics, release/v3.27-two-level-native-carriers]
   pull_request:
     branches: [main]
     paths:

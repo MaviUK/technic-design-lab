@@ -17,4 +17,5 @@ const high={...frame,placements:Array(1015).fill({id:'fixture'})};A(P.canExpand(
 const traced=copy(job);traced.source.side.profile.outlineEvidence={method:'user-traced-manual'};A.equal(P.next(traced,deck),null);const generated=copy(job);generated.source.top.basis='generated-sheet';A.equal(P.next(generated,deck),null);
 A.equal(P.next({...job,source:{...job.source,oppositeEnd:null}},deck),null);A.equal(next({...deck,mount:{status:'withheld'}}),null);
 const three={...expanded,researchThreeHoleNativePortfolio:{groups:[{}]}};A.equal(next(three),'axle');A(!P.canExpand(three)&&!P.canExtend(three)&&!P.canThree(three));A.equal(next(expanded,['three']),'axle');A.equal(next(three,[],['expanded','three']),null);A.equal(next(frame,['expanded'],['three','axle']),'three');
+const dual={...three,researchTwoLevelCarrier:{groups:[{}]}};A(!P.sourceReady(job,dual));A.equal(next(dual),null);A.equal(next(three),'axle');
 console.log('PASS bounded sixteen-route photo queue, later-stage floors, withheld fallback, source eligibility and no duplicate attempt.');
