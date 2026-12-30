@@ -2,7 +2,7 @@
  * shape-recognition or physical certification. It only removes an explicitly
  * assumed end-corner envelope outside the longitudinal tyre reservations. */
 (function(root,f){const local=typeof module==='object'&&module.exports,api=f(local?require('./car-vehicle-target'):root.TechnicVehicleTarget);if(local)module.exports=api;else root.TechnicUnobservedPlanTaper=api;})(typeof globalThis!=='undefined'?globalThis:this,function(Target){'use strict';
-const schema='technic-unobserved-end-taper-prior-v1',endFraction=.16,clearance=.5,round=n=>Math.round(n*100)/100,smooth=t=>t*t*(3-2*t),copy=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const schema='technic-unobserved-end-taper-prior-v1',endFraction=.16,clearance=.5,round=n=>Math.round(n*100)/100,smooth=t=>t*t*(3-2*t),copy=x=>Array.isArray(x)?x.map(copy):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,copy(v)])):x,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function derive(plan,sideBasis='uploaded-photo'){
  const d=plan?.dimensions,w=plan?.wheelProposal,s=plan?.target?.stations,L=d?.lengthStuds,W=d?.overallWidthStuds,ax=d?.axlesStuds;
  if(sideBasis!=='uploaded-photo'||plan?.schema!=='technic-car-scale-plan-v1'||!plan.source||plan.source.topView||plan.source.frontView||plan.target?.depthPrior||!Number.isInteger(L)||L<18||L>100||!Number.isFinite(W)||W<7||W>52||!Array.isArray(ax)||ax.length!==2||!ax.every(Number.isFinite)||ax[0]>=ax[1]||!Number.isFinite(w?.radiusStuds)||w.radiusStuds<=0||!Array.isArray(s)||s.length!==L+1||s.some((q,i)=>q.x!==i||q.planWidth!==W||!Number.isFinite(q.top)||!Number.isFinite(q.bottom)))throw Error('Use an original side-only constant-width scale plan; actual end or overhead evidence takes precedence.');
