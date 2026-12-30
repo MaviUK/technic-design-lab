@@ -1,0 +1,33 @@
+name: Exact rejected actual coupe hull diagnostics (research)
+on:
+  push:
+    branches: [research/oblique-hull-rejected-diagnostics]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay-rejected:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Recover rejected actual browser run, not a selected replacement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18239952031/zip > /tmp/rejected-coupe.zip
+          echo '8a5a512065dd84bd21fc0e797cdddb2c03382fbdfaa2ea2fbef798404e9561f5  /tmp/rejected-coupe.zip' | sha256sum -c -
+          unzip -q /tmp/rejected-coupe.zip -d /tmp/rejected
+          node scripts/oblique-hull-actual-sequence-diagnostic.cjs /tmp/rejected/full-auto /tmp/diagnostic
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-rejected-coupe-hull-diagnostic
+          path: /tmp/diagnostic/
+          if-no-files-found: warn
