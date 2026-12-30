@@ -296,7 +296,8 @@
     "scripts/compact-native-panels.test.cjs",
     "car-photo-finish-policy.test.cjs",
     "scripts/staggered-native-front-frame.test.cjs",
-    "scripts/oblique-native-panel-research.test.cjs"
+    "scripts/oblique-native-panel-research.test.cjs",
+    "scripts/chapter-stock-cards.test.cjs"
   ],
   "smoke": [
     "scripts/check-package-lock.cjs",
