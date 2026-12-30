@@ -288,7 +288,8 @@
     "car-visual-cad.test.cjs",
     "car-exterior-solid-index.test.cjs",
     "car-hull-surface-depth.test.cjs",
-    "scripts/compact-native-panels.test.cjs"
+    "scripts/compact-native-panels.test.cjs",
+    "car-photo-finish-policy.test.cjs"
   ],
   "smoke": [
     "scripts/check-package-lock.cjs",
