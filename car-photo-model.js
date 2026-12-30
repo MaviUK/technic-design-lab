@@ -40,16 +40,53 @@
  // otherwise strong connected vehicle. Never remove interior gray panels or
  // guess a floor in an arbitrary scene. The extracted outline is still an
  // estimate, and the full original photo remains visible to the user.
- function groundShadow(w,h,d,mask,predict,adaptive=false){
+ function groundShadow(w,h,d,mask,predict,adaptive=false,view='side'){
    const attenuation=new Uint8Array(w*h),strong=new Uint8Array(w*h),queue=new Int32Array(w*h);let count=0,risk=0;
    for(let i=0;i<mask.length;i++)if(mask[i]){count++;const b=predict(i),p=[d[i*4],d[i*4+1],d[i*4+2]],den=b.reduce((n,x)=>n+x*x,0),scale=den?p.reduce((n,x,j)=>n+x*b[j],0)/den:0,err=dist(p,b.map(x=>x*scale));if(den>=14000&&scale>=.52&&scale<=(adaptive?.985:.91)&&err<=7.5){attenuation[i]=1;risk++;}else strong[i]=1;}
-   if(!risk||risk>count*.35)return null;
+   function unresolvedGround(){
+     if(view!=='side'||!adaptive||risk<24)return null;
+     let l=w,r=-1,t=h,b=-1;
+     for(let i=0;i<mask.length;i++)if(mask[i]){const x=i%w,y=Math.floor(i/w);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
+     const width=r-l+1,height=b-t+1;if(width<40||height<24)return null;
+     let broadRows=0,maxFraction=0,maxSpan=0;
+     for(let y=Math.max(t,b-Math.max(5,Math.floor(height*.20)));y<=b;y++){
+       let n=0,first=w,last=-1,run=0,longest=0;
+       for(let x=l;x<=r;x++){const i=y*w+x,yes=mask[i]&&attenuation[i]>0;if(yes){n++;first=Math.min(first,x);last=x;longest=Math.max(longest,++run);}else run=0;}
+       const fraction=n/width,span=(last-first+1)/width;maxFraction=Math.max(maxFraction,fraction);maxSpan=Math.max(maxSpan,span);
+       if(fraction>=.52&&span>=.70&&longest>=width*.28)broadRows++;
+     }
+     return broadRows>=5?{method:'unresolved-ground-attenuation',removedPixels:0,components:0,requiresOutlineReview:true,broadLowerRows:broadRows,maximumLowerRowFraction:round(maxFraction),maximumLowerRowSpan:round(maxSpan),notSemanticSegmentation:true}:null;
+   }
+   if(!risk)return null;if(risk>count*.35)return unresolvedGround();
    const flood=(arr,seed)=>{let a=0,b=1,l=w,r=0,t=h,bottom=0;queue[0]=seed;arr[seed]=2;while(a<b){const i=queue[a++],x=i%w,y=Math.floor(i/w);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);bottom=Math.max(bottom,y);for(const n of [x?i-1:-1,x<w-1?i+1:-1,y?i-w:-1,y<h-1?i+w:-1])if(n>=0&&arr[n]===1){arr[n]=2;queue[b++]=n;}}return {l,r,t,b:bottom,n:b,indices:queue.subarray(0,b)};};
-   let core=null,solid=0;for(let i=0;i<mask.length;i++)if(strong[i]===1){const c=flood(strong,i);solid+=c.n;if(!core||c.n>core.n)core={l:c.l,r:c.r,t:c.t,b:c.b,n:c.n};}
-   if(!core||core.n<count*.60||core.n<solid*.78||core.l<1||core.r>=w-1||core.t<1||core.b>=h-2)return null;
-   const cw=core.r-core.l+1,ch=core.b-core.t+1;if(cw/ch<.85||cw/ch>6||ch<25)return null;
-   let removed=0,components=0;for(let i=0;i<mask.length;i++)if(attenuation[i]===1){const c=flood(attenuation,i),width=c.r-c.l+1,height=c.b-c.t+1,overlap=Math.max(0,Math.min(c.r,core.r)-Math.max(c.l,core.l)+1);if(c.t<core.b-Math.max(2,Math.floor(ch*.09))||c.b<core.b+2||c.b>=h-1||width<Math.max(24,cw*.55)||height>Math.max(5,ch*.15)||width/height<5||overlap<cw*.5||c.n>count*.22)continue;for(const j of c.indices)mask[j]=0;removed+=c.n;components++;}
-   return removed?{method:'thin-ground-attenuation-estimate',removedPixels:removed,components,notSemanticSegmentation:true}:null;
+   let core=null,solid=0;for(let i=0;i<mask.length;i++)if(strong[i]===1){const c=flood(strong,i);solid+=c.n;if(!core||c.n>core.n)core={l:c.l,r:c.r,t:c.t,b:c.b,n:c.n,indices:view==='side'&&adaptive?Array.from(c.indices):null};}
+   if(!core||core.n<count*.60||core.n<solid*.78||core.l<1||core.r>=w-1||core.t<1||core.b>=h-2)return unresolvedGround();
+   const cw=core.r-core.l+1,ch=core.b-core.t+1;if(cw/ch<.85||cw/ch>6||ch<25)return unresolvedGround();
+   // A low vehicle's diffuse ground shadow can be wider than the
+   // original conservative thin-strip limit. Expand only with a dominant
+   // connected strong-colour core and two separated lower wheel-like caps.
+   // Never remove attenuation inside that core's column extent.
+   const coreLower=new Int32Array(w).fill(-1);
+   if(core.indices)for(const i of core.indices){const x=i%w,y=Math.floor(i/w);coreLower[x]=Math.max(coreLower[x],y);}
+   const deep=Math.max(2,ch*.12),caps=[];let capStart=-1;
+   for(let x=core.l;x<=core.r+1;x++){
+     const yes=x<=core.r&&coreLower[x]>=core.b-deep;
+     if(yes&&capStart<0)capStart=x;
+     if(!yes&&capStart>=0){const width=x-capStart;if(width>=cw*.035&&width<cw*.33)caps.push({x:(capStart+x-1)/2,width});capStart=-1;}
+   }
+   caps.sort((a,b)=>b.width-a.width);const pair=caps.slice(0,2).sort((a,b)=>a.x-b.x),wheelBracket=core.indices&&core.n>=count*.72&&pair.length===2&&pair[1].x-pair[0].x>cw*.37&&pair[1].x-pair[0].x<cw*.88&&pair[0].x>core.l+cw*.04&&pair[1].x<core.r-cw*.04&&Math.max(...pair.map(x=>x.width))/Math.min(...pair.map(x=>x.width))<1.8;
+   let removed=0,components=0,wide=0;
+   for(let i=0;i<mask.length;i++)if(attenuation[i]===1){
+     const c=flood(attenuation,i),width=c.r-c.l+1,height=c.b-c.t+1,overlap=Math.max(0,Math.min(c.r,core.r)-Math.max(c.l,core.l)+1);
+     const thin=c.t>=core.b-Math.max(2,Math.floor(ch*.09))&&c.b>=core.b+2&&c.b<h-1&&width>=Math.max(24,cw*.55)&&height<=Math.max(5,ch*.15)&&width/height>=5&&overlap>=cw*.5&&c.n<=count*.22;
+     if(thin){for(const j of c.indices)mask[j]=0;removed+=c.n;components++;continue;}
+     if(!wheelBracket||c.t<core.b-Math.max(3,Math.floor(ch*.22))||c.b<core.b+2||c.b>=h-1||width<Math.max(30,cw*.80)||height>Math.max(8,ch*.28)||width/height<7||overlap<cw*.75||c.n>count*.30||c.l>pair[0].x||c.r<pair[1].x)continue;
+     let below=0;for(const j of c.indices){const x=j%w,y=Math.floor(j/w);if(y>coreLower[x])below++;}
+     if(below<c.n*.97)continue;
+     for(const j of c.indices){const x=j%w,y=Math.floor(j/w);if(y>coreLower[x])mask[j]=0;}
+     removed+=below;components++;wide++;
+   }
+   return removed?{method:wide?'wheel-bracketed-ground-attenuation-estimate':'thin-ground-attenuation-estimate',removedPixels:removed,components,...(wide?{wideComponents:wide,strongWheelBracket:true}:{}),notSemanticSegmentation:true}:unresolvedGround();
  }
  function analyse(image,{tolerance=55,view='side',includeMask=false}={}){
    if(!['side','front','top'].includes(view))throw Error('Choose a supported reference view.');
@@ -83,7 +120,7 @@
      if(candidate){const local=smooth===model?old:dist(p,model.predict(i));candidate[i]=local>=model.adaptiveThreshold?1:0;if(mask[i]!==candidate[i])changed++;}
    }
    if(candidate&&changed>Math.max(4,w*h*.00003)){mask.set(candidate);smooth=model;adaptiveTolerance=model.adaptiveThreshold;adaptive=true;}
-   const shadow=!transparent&&view!=='top'?groundShadow(w,h,d,mask,smooth?smooth.predict:()=>bg,adaptive):null;
+   const shadow=!transparent&&view!=='top'?groundShadow(w,h,d,mask,smooth?smooth.predict:()=>bg,adaptive,view):null;
    // Largest 4-connected foreground object. Do not mistake a cluttered or clipped scene for a confident car.
    const queue=new Int32Array(w*h);let best=[],foreground=0;
    for(let i=0;i<mask.length;i++)if(mask[i]===1){
@@ -136,7 +173,7 @@
    // Approximate body swatch from foreground pixels above the lower tyre band.
    const bins=new Map();for(const i of best){const y=Math.floor(i/w);if(y>b-bh*.32||y<t+bh*.06)continue;const c=pix(i),k=c.map(x=>Math.floor(x/32)).join(',');let v=bins.get(k)||{n:0,s:[0,0,0]};v.n++;v.s=v.s.map((x,j)=>x+c[j]);bins.set(k,v);}
    const ranked=[...bins.values()].sort((a,b)=>b.n-a.n),colour=ranked.length?ranked[0].s.map(x=>Math.round(x/ranked[0].n)):[150,150,150];
-   return {schema:'technic-car-side-photo-v1',imageSize:[w,h],bounds:{left:l,right:r,top:t,bottom:b,width:bw,height:bh},top,bottom,colour,wheels,scope,...backdrop,...(shadow?{shadowEvidence:shadow}:{}),...silhouette};
+   return {schema:'technic-car-side-photo-v1',imageSize:[w,h],bounds:{left:l,right:r,top:t,bottom:b,width:bw,height:bh},top,bottom,colour,wheels,scope,...backdrop,...(shadow&&(!shadow.requiresOutlineReview||!wheels)?{shadowEvidence:shadow}:{}),...silhouette};
  }
  /* A user traced edge is an explicit annotation of an actual image, not
   * detected/semantic foreground or perspective calibration. Pixel centres
@@ -329,9 +366,9 @@ return Object.freeze({encode,decode,attach,SCHEMA});
    };
    const left=lowerBand(.06,.46),right=lowerBand(.54,.94),difference=Math.abs(left-right),relative=difference/w;
    const uneven=difference>=3&&relative>=.025,missingWheelEvidence=!profile.wheels;
-   const status=uneven?'review-lower-edge-level':missingWheelEvidence?'review-wheel-landmarks':'no-obvious-lower-edge-warning';
-   const guidance=uneven?'The two lower contour regions are at noticeably different heights. A tilted or angled photograph, unequal tyres, or uneven ground may distort dimensions. For a better starting model, use a level, straight side view and check both wheel centres.':missingWheelEvidence?'The wheel centres were not reliably estimated. Use a straight, level side view, or check and mark both centres manually.':'';
-   return {schema:'technic-side-intake-advisory-v1',status,lowerEdgeDifferencePixels:difference,lowerEdgeDifferenceFraction:relative,missingWheelEvidence,guidance,advisoryOnly:true,calibrated:false};
+   const shadowUncertain=profile.shadowEvidence?.requiresOutlineReview===true,status=shadowUncertain?'review-ground-shadow':uneven?'review-lower-edge-level':missingWheelEvidence?'review-wheel-landmarks':'no-obvious-lower-edge-warning';
+   const guidance=shadowUncertain?'A wide neutral region near the ground may be a shadow or genuine bodywork. The outline was not automatically changed. Use a transparent cutout or trace the vehicle outline, then verify both wheel centres.':uneven?'The two lower contour regions are at noticeably different heights. A tilted or angled photograph, unequal tyres, or uneven ground may distort dimensions. For a better starting model, use a level, straight side view and check both wheel centres.':missingWheelEvidence?'The wheel centres were not reliably estimated. Use a straight, level side view, or check and mark both centres manually.':'';
+   return {schema:'technic-side-intake-advisory-v1',status,lowerEdgeDifferencePixels:difference,lowerEdgeDifferenceFraction:relative,missingWheelEvidence,...(shadowUncertain?{possibleGroundShadow:true}:{}),guidance,advisoryOnly:true,calibrated:false};
  }
  return Object.freeze({analyse,analyseWithOutline,tracedMask,proportions,generate,foregroundRuns,sideIntakeReview});
 });

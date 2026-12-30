@@ -1,6 +1,6 @@
 {
   "name": "technic-design-lab",
-  "version": "3.41.0",
+  "version": "3.42.0",
   "private": true,
   "dependencies": {
     "@google/genai": "3.12.0",
