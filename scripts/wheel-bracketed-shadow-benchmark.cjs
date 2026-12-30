@@ -47,4 +47,4 @@ function validate(rows){
  return summary;
 }
 if(require.main===module){const rows=run(Before,After,Fixture,names),summary=validate(rows);console.log('WHEEL_BRACKETED_SHADOW_BENCHMARK '+JSON.stringify(summary));if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify({summary,rows},null,2));}
-module.exports={run,validate};
+module.exports={run,validate,scene};

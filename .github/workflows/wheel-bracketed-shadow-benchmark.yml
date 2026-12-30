@@ -21,9 +21,18 @@ jobs:
           git show 14ce2d798ddbae5533c7e5fe8cd8c324db9efefe:car-photo-model.js > "$RUNNER_TEMP/baseline-photo-model.js"
           node --check car-photo-model.js
           node scripts/wheel-bracketed-shadow-benchmark.cjs "$RUNNER_TEMP/baseline-photo-model.js" "$RUNNER_TEMP/shadow-benchmark.json"
+      - name: Actual PNG uploads and shadow review interface
+        run: |
+          google-chrome --version
+          node scripts/build.cjs
+          cmp car-photo-model.js dist/car-photo-model.js
+          cmp car-photo-ui.js dist/car-photo-ui.js
+          node scripts/wheel-bracketed-shadow-browser.cjs "$RUNNER_TEMP/baseline-photo-model.js" "$RUNNER_TEMP/shadow-browser.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: original-wheel-bracketed-shadow-benchmark
-          path: ${{ runner.temp }}/shadow-benchmark.json
+          path: |
+            ${{ runner.temp }}/shadow-benchmark.json
+            ${{ runner.temp }}/shadow-browser.json
           if-no-files-found: warn
