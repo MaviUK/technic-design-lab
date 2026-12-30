@@ -1,0 +1,43 @@
+name: Actual uploaded-photo supported interior stock (research)
+on:
+  push:
+    branches: [research/observed-interior-stock-worker]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  photo-intake:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [roadster, van]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Original cue, registration and negative cases
+        run: node scripts/observed-interior-tone.test.cjs
+      - name: Actual shipped source scripts
+        run: node scripts/build.cjs
+      - name: Recover exact authorized synthetic browser parent from pinned previous artifact
+        if: matrix.profile == 'roadster'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18234735794/zip > /tmp/roadster.zip
+          echo 'ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a7da22c  /tmp/roadster.zip' | sha256sum -c -
+          unzip -q /tmp/roadster.zip full-auto/pre-mechanical.json full-auto/frozen-job.json -d /tmp/roadster
+      - name: Actual Chromium worker, complete provisional access and independent original/parent comparison
+        run: CHROME_BIN="$(command -v google-chrome)" node scripts/observed-interior-stock-browser.cjs "${{ matrix.profile }}" /tmp/interior-stock /tmp/roadster/full-auto
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: observed-interior-stock-${{ matrix.profile }}
+          path: /tmp/interior-stock/
+          if-no-files-found: warn
