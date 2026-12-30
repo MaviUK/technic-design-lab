@@ -2,26 +2,26 @@
   "schema": "technic-design-lab-staged-release-state-v1",
   "scope": "Development queue only. Corrected trees are verified against exact prepared content; neither a Git tree nor a research result is a published or release-qualified build.",
   "live": {
-    "version": "3.05",
-    "main": "7c7e59b6ffdba7a797794a322a86eac1392bc363",
-    "tree": "67cb880e40d417bfab7b525bea47dbb85ca8158c",
-    "netlifyDeploy": "6b34f01114c074c7734f43ef",
+    "version": "3.06",
+    "main": "78360213c79a74968a54f0d17628c8ee7375c8df",
+    "tree": "7c8379715e4dae31f353e354a37da476e6f06df2",
+    "netlifyDeploy": "6b350440085740c3711e0af6",
     "state": "ready",
-    "workflowCount": 44,
-    "jobCount": 133,
-    "preview": "6b34cd3079e245f85eec8237"
+    "workflowCount": 45,
+    "jobCount": 134,
+    "preview": "6b34f0ca50aa0783b800a69a"
   },
   "next": {
-    "version": "3.06",
-    "pr": 315,
-    "head": "739245be72ca32922133a9dceddbe40522cb596c",
-    "tree": "7c8379715e4dae31f353e354a37da476e6f06df2",
-    "status": "Exact 10 changed paths and exact ready Netlify preview verified; latest 43/45 workflows success, 2 running, zero failure; no merge before all gate success.",
+    "version": "3.07",
+    "pr": 316,
+    "head": "d04f1966c7bcecd263205507526d573af1c13b68",
+    "tree": "a3947fae9dbbb3649e91014e30401ed182bf6030",
+    "status": "18 exact changed paths on verified v3.06 production; exact Netlify preview ready; latest 8/46 successful, 5 running,33 queued, zero failure. No merge before all gates.",
     "preview": {
-      "id": "6b34f0ca50aa0783b800a69a",
+      "id": "6b3504f9498e91a119227f9a",
       "state": "ready",
-      "commit": "739245be72ca32922133a9dceddbe40522cb596c",
-      "review": 315
+      "commit": "d04f1966c7bcecd263205507526d573af1c13b68",
+      "review": 316
     }
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
@@ -3733,7 +3733,7 @@
           ]
         },
         "run": 52754250259,
-        "status": "First exact four-component frame pair had 8 nominal single-turn relays reconnecting only the 5-part panel group, no complete candidate. Rooted extension approach also had zero complete candidate.",
+        "status": "Three 884-part connected partial frame alternatives pass exact source positive-intersection checks, but steering bearing atlas at each has zero eligible candidates; flexible real mirrored root search pending. No complete steering model.",
         "physicalFitCertified": false,
         "releaseEligible": false,
         "direct": {
@@ -4610,6 +4610,1394 @@
             "steeringValidated": false
           },
           "finding": "Only remaining free round seats at [9,5,-6] and [9,5,6], axis X. Each eight states tested 192 rooted extension geometries, 28 nominal, zero second relay; no physical or motion claim."
+        },
+        "keyedSpans": {
+          "branch": {
+            "branch": "research/roadster-keyed-frame-relay",
+            "head": "1ea0ce9df540372745e7e1d588165d5fef7a8135",
+            "tree": "d8836356201f6b803ce51218cf769d0309a00034",
+            "paths": [
+              {
+                "path": "car-disconnected-native-frame-relay.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "c88128979e8f755bd118dd1ba455d4e05e93faf0"
+              },
+              {
+                "path": "scripts/roadster-keyed-frame-relay.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "c987361352bdd6d8f308620dca7a209a13a37de4"
+              },
+              {
+                "path": ".github/workflows/roadster-keyed-frame-relay.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "8a55a001c40cc56764a414254f784fab9867a7b9"
+              }
+            ]
+          },
+          "run": 52756751982,
+          "job": 163287052966,
+          "artifact": 18241934519,
+          "digest": "sha256:24c6087360d671b2fab1aa8c1e517bb80cc1d08867f3740750b16beeb3ce2629",
+          "report": {
+            "original": "2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5",
+            "parent": "b27b4e1d6920e4e65a9f9e3fbca94048abd3ace1639f53af27f723d6e1793f66",
+            "seen": 504,
+            "exactPairs": 504,
+            "ranked": [
+              {
+                "i": 35,
+                "hash": "7858f6ae800db655a5bf442ba7895f16a7787596e9ebdd8440476ff34f5e14d3",
+                "nominal": 52,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 64,
+                  "byComponent": [
+                    58,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 1024,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 568,
+                  "retained": 52,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 52,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 31,
+                "hash": "ff4708488742c4737630ded5df0c441226379e7e8e8da5800f3bbf9fc53823a1",
+                "nominal": 48,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 64,
+                  "byComponent": [
+                    58,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 1024,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 560,
+                  "retained": 48,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 48,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 32,
+                "hash": "dfa4fc2f116a7ce60143d3330f2c42fcf54843f9fc39e690956057e2f37f7860",
+                "nominal": 40,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 60,
+                  "byComponent": [
+                    54,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 960,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 524,
+                  "retained": 40,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 40,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 33,
+                "hash": "5f31b7de8603b8a76e1682b9b4458717c00051d1267a735eb6094720dd066c90",
+                "nominal": 28,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 60,
+                  "byComponent": [
+                    54,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 960,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 540,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 34,
+                "hash": "13e19a6c9ea96511fe96285a9032dde8864cc29a249a5d89fada372855b50f0c",
+                "nominal": 28,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 58,
+                  "byComponent": [
+                    52,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 928,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 512,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 4,
+                "hash": "fa4373f461f65830fe7f947009d42336662e0e5871ef911f0fc2fa5ee306155f",
+                "nominal": 20,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 62,
+                  "byComponent": [
+                    56,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 992,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 572,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 13,
+                "hash": "2b2647b3011ba3f52320a92dfaa737385b1bc263ab067f74fcd2fe9c40734981",
+                "nominal": 20,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 58,
+                  "byComponent": [
+                    52,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 928,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 532,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 14,
+                "hash": "1969791cd0014ecde984c0da9db583916f9f08b671bbd5e0567a1a2d3f9cbfa0",
+                "nominal": 20,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 54,
+                  "byComponent": [
+                    48,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 864,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 504,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 19,
+                "hash": "bb62cbbc48b16277a2b6aed50d6686f6851b759a1122091cbacc045221a98030",
+                "nominal": 20,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 58,
+                  "byComponent": [
+                    52,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 928,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 528,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 20,
+                "hash": "291adfe2837fef9de3404efc39b47ebf04fde674240f0ffd49dd29fc7043ac6c",
+                "nominal": 20,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 54,
+                  "byComponent": [
+                    48,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 864,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 492,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 29,
+                "hash": "0ee94b4c768907cd628a01d0479e1d4bd3d85b10bd96b6de381236fdebdbf418",
+                "nominal": 20,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 56,
+                  "byComponent": [
+                    50,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 896,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 504,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 30,
+                "hash": "20c68c3686ff71e001322b944fcabc2e6c09285962f856739beddd65db2c62bb",
+                "nominal": 20,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 52,
+                  "byComponent": [
+                    46,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 832,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 476,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 0,
+                "hash": "7b710ecd4579d8f39d85f456b0967369f81a68df12aee0996e6e996e7820fadc",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 64,
+                  "byComponent": [
+                    58,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 1024,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 564,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 1,
+                "hash": "c76568ad964b31d8f8eab7491c57f70a922bb5548d147cffd6d5c9301d4a5ba6",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 60,
+                  "byComponent": [
+                    54,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 960,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 536,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 2,
+                "hash": "046faf9d36d52e4d3ee9187d93d6659ad856d3c3f2e5f59b32c838a57a62afec",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 60,
+                  "byComponent": [
+                    54,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 960,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 552,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 3,
+                "hash": "b5b082e6b91400e30d0f8168ff5eb0c25d98740c2805026b9f1fd3d70cef690b",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 58,
+                  "byComponent": [
+                    52,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 928,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 524,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 5,
+                "hash": "b1e326fef06c4df885713e80434e4f3405619a08387a77f1abbbf8c47e8e83cb",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 62,
+                  "byComponent": [
+                    56,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 992,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 564,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 6,
+                "hash": "ec74760aea1c555f98e2fc40a97638e8aab94603eac5fd0d5f814ee40b3db30c",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 58,
+                  "byComponent": [
+                    52,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 928,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 532,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 7,
+                "hash": "6abf18245271e1d2e137662df91d85d3c94e9cbf89c33f2630701f1ce77a6a31",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 58,
+                  "byComponent": [
+                    52,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 928,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 544,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 8,
+                "hash": "0a3bdd34e4f1e1185d179c8751d224e321611c2c492a3e8b99555ce935da3e5d",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 56,
+                  "byComponent": [
+                    50,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 896,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 516,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 9,
+                "hash": "1100d8ce4bb6efee4a0bc5941cc9cbd3558c18b4d661b339d30047d57a8f953b",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 60,
+                  "byComponent": [
+                    54,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 960,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 528,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 10,
+                "hash": "b71312c73a6cac28321753605c621e9d694741695b280cb711be44ec4d861793",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 56,
+                  "byComponent": [
+                    50,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 896,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 500,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 11,
+                "hash": "141df3fc4e9e7f5dbdfd0e87e6aa065781916cb10fe3153536d8e777c20d020a",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 56,
+                  "byComponent": [
+                    50,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 896,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 532,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 12,
+                "hash": "fe3feba02dc38be9e27aa993a9228a2bd81ffb2f6003b9894516822c6097e177",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 54,
+                  "byComponent": [
+                    48,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 864,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 504,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 15,
+                "hash": "dde76f62654f8bd900e3831cdfcb3ba1b3f642550455e63eaafbbf2f448d0919",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 60,
+                  "byComponent": [
+                    54,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 960,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 504,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 16,
+                "hash": "4e73905b3a7f37052fdc2df1ec2a2f15c6e61a8fba897da4d4c7ca65520cce8a",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 56,
+                  "byComponent": [
+                    50,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 896,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 484,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 17,
+                "hash": "7922cdb11d9ec34dbcb1f3e56863f692381f32eaa398c7b85ade91764d2f2848",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 56,
+                  "byComponent": [
+                    50,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 896,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 508,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 18,
+                "hash": "b047ff376de4fb50fc2de45d0d2537ea9091822ee9428d042475da16dd83686c",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 54,
+                  "byComponent": [
+                    48,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 864,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 480,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 21,
+                "hash": "088286a4afc1f42f4813b2ce817d9aa9cb2e189397a15e62be690d8cb7f778cd",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 58,
+                  "byComponent": [
+                    52,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 928,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 512,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 22,
+                "hash": "2647a964c50a59024b110a08214e6b9276b98840aba6487d554359c29e5a4eb9",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 54,
+                  "byComponent": [
+                    48,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 864,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 480,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 23,
+                "hash": "8ef71e1051146de0c1a5cf57e8da66c92ae9eac4516d6561cdb030d0e66dc699",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 54,
+                  "byComponent": [
+                    48,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 864,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 500,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 24,
+                "hash": "ee4ff8b0f366c7e0d8a2a81e33a3686b68b15dd7d8541974d3f2d5f14a6ef318",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 52,
+                  "byComponent": [
+                    46,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 832,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 472,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 25,
+                "hash": "c9fd3d80ed51581c517d7af95447beca5cfca59706fd558ffc9b09af7dafe524",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 58,
+                  "byComponent": [
+                    52,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 928,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 500,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 26,
+                "hash": "60ff74fbf480b958095dac732e96eeafaa3f2a995e33579e186f5f0f8a823bc9",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 54,
+                  "byComponent": [
+                    48,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 864,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 472,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 27,
+                "hash": "422f3b0dc22f1a14b3e5a8c8e1156b1e3c224eafe5bb93380dd54eb6d3243012",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 54,
+                  "byComponent": [
+                    48,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 864,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 504,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              },
+              {
+                "i": 28,
+                "hash": "8cafd6c8a66793907bb5ef6a3b552e3adc31a920667f91cf3e8c3bcec380ae39",
+                "nominal": 16,
+                "components": 4,
+                "pairs": 3,
+                "availableGroups": [
+                  "0:1",
+                  "0:2",
+                  "0:3"
+                ],
+                "stats": {
+                  "availablePorts": 52,
+                  "byComponent": [
+                    46,
+                    1,
+                    1,
+                    4
+                  ],
+                  "directTrials": 0,
+                  "beamTrials": 0,
+                  "turnTrials": 832,
+                  "keyedSpanTrials": 0,
+                  "nominalBodies": 476,
+                  "retained": 28,
+                  "proposed": {
+                    "direct": 0,
+                    "beam": 0,
+                    "turn": 28,
+                    "keyedSpan": 0
+                  }
+                }
+              }
+            ],
+            "searches": [
+              {
+                "index": 0,
+                "capturedHash": "7b710ecd4579d8f39d85f456b0967369f81a68df12aee0996e6e996e7820fadc",
+                "options": 3,
+                "levels": [
+                  {
+                    "depth": 0,
+                    "states": 1,
+                    "nominal": 16,
+                    "connected": 0,
+                    "compound": []
+                  },
+                  {
+                    "depth": 1,
+                    "states": 10,
+                    "nominal": 108,
+                    "connected": 0,
+                    "compound": []
+                  },
+                  {
+                    "depth": 2,
+                    "states": 10,
+                    "nominal": 3,
+                    "connected": 3,
+                    "compound": []
+                  }
+                ],
+                "sourceRejected": [],
+                "sourceClean": 3
+              }
+            ],
+            "options": [
+              {
+                "index": 0,
+                "hash": "139eca7927df591a100bda4289d69edecefaf8402fbaceae002ac9a4e6a85715",
+                "parts": 884,
+                "relays": [
+                  "turn",
+                  "turn",
+                  "turn"
+                ]
+              },
+              {
+                "index": 0,
+                "hash": "a6df88f31fc0269f944249e21f56560a65b5012b298918e0b4c205c90c19cabf",
+                "parts": 884,
+                "relays": [
+                  "turn",
+                  "turn",
+                  "turn"
+                ]
+              },
+              {
+                "index": 0,
+                "hash": "6987775803c254e2c27aba9c690eff976cb432595618654b8c742442eed43c45",
+                "parts": 884,
+                "relays": [
+                  "turn",
+                  "turn",
+                  "turn"
+                ]
+              }
+            ],
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "steeringValidated": false
+          },
+          "releaseEligible": false,
+          "physicalFitCertified": false
+        },
+        "steering": {
+          "branch": {
+            "branch": "research/roadster-keyed-frame-steering",
+            "head": "5d77eb92de19db7ebe919b310595f340d4a6e244",
+            "tree": "a07cdbe29c65790a6e3a12166c76665ceba8cd67",
+            "paths": [
+              {
+                "path": "car-front-mount-frame-clearance.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "177cdd39c8e91c56ebb50f1b7c957bd28b5ba109"
+              },
+              {
+                "path": "car-selected-finished-front-steering.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "c4d836aab0609efe340c86b0634f318a06297c5c"
+              },
+              {
+                "path": "scripts/roadster-keyed-frame-steering.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "d8bf8f5ef3eb8dcebb407935433c4fc01af3909c"
+              },
+              {
+                "path": ".github/workflows/roadster-keyed-frame-steering.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "e5ce2396d219a69cf14dfee5f51443e7eb13c7d1"
+              }
+            ]
+          },
+          "run": 52758281805,
+          "job": 163292214143,
+          "artifact": 18242309949,
+          "digest": "sha256:0b4102832e4ee007c19cf8d22947bad3712669c4b81c01c18c171ad13734d77f",
+          "report": {
+            "sourceAccepted": false,
+            "independentHoldoutAccepted": false,
+            "reason": "No exact connected steering alternative preserved every retained body, source and support gate.",
+            "frame": {
+              "relayReplay": true,
+              "attempted": 3,
+              "nominal": 3,
+              "sourceClean": 3,
+              "rejected": {}
+            },
+            "nominal": 0,
+            "motionTested": 0,
+            "rejected": {},
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "actualChromiumAccepted": false
+          },
+          "releaseEligible": false,
+          "physicalFitCertified": false
+        },
+        "flexibleBearing": {
+          "branch": {
+            "branch": "research/roadster-flexible-bearing-steering",
+            "head": "1c27fbcc7b922ad56c519311d15929192af72cd0",
+            "tree": "f1ab18880c177a3e4c50574769799ebd1f925b51",
+            "paths": [
+              {
+                "path": "car-selected-finished-front-steering.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "b9be14ef461cd8aa5189e66a71c8e1215f8c83d9"
+              },
+              {
+                "path": "scripts/roadster-flexible-bearing-steering.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "5ad976a23fdc0ac97d66af19ba0b549b733f3f9a"
+              },
+              {
+                "path": ".github/workflows/roadster-flexible-bearing-steering.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "ee5b5f37ab09b2f4ecbbaf49692befbd65bfb376"
+              }
+            ]
+          },
+          "run": 52759270626,
+          "status": "Recheck exact native alternative mirrored bores within existing support range while preserving all motion and source gates; diagnostics include actual free ports.",
+          "releaseEligible": false,
+          "physicalFitCertified": false
         }
       }
     },
@@ -10503,7 +11891,161 @@
               ]
             },
             "run": 52756236997,
-            "status": "Exact 869 neutral parent, strict front and rear selection; original, neutral, and immediate independent camera comparison after freeze; preserve 9 interior parts, source and role checks, complete instruction inventory, cross-group and motion checks. Running.",
+            "status": "Exact original, neutral869 and immediate independent source/geometry/role/visible bed depth checks passed for 893 front and 892 combined; all nine interior placements preserved; 40 chapters, nominal source boundary zero unclassified, steering ±9.125° isolated. External CAD and browser acceptance pending.",
+            "releaseEligible": false,
+            "physicalFitCertified": false,
+            "result": {
+              "run": 52756236997,
+              "job": 163285297471,
+              "artifact": 18242663287,
+              "digest": "sha256:f10e317009e1798df8a822915c50d01dae7d9d8fabf873e40f388a03650dce20",
+              "report": {
+                "original": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+                "prior": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+                "parent": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+                "sourceFrontAccepted": true,
+                "sourceCombinedAccepted": true,
+                "reason": null,
+                "stages": [
+                  {
+                    "name": "front",
+                    "parts": 893,
+                    "hash": "6c31a05c3d52c6f2e9c40b660bd106547aed52e913bdf522bc3f9ff08e5be6a2",
+                    "original": true,
+                    "neutral": true,
+                    "immediate": true,
+                    "originalSource": true,
+                    "originalRole": true,
+                    "eligible": true,
+                    "chapters": 40,
+                    "range": [
+                      -9.125,
+                      9.125
+                    ],
+                    "boundary": {
+                      "strict": 25324,
+                      "exactPlane": 6,
+                      "remaining": 0,
+                      "conditionalFacePatches": 6,
+                      "exactMates": 6
+                    },
+                    "interiorPlacementsPreserved": true
+                  },
+                  {
+                    "name": "combined",
+                    "parts": 892,
+                    "hash": "0cefd01c3ac59faa4165ec5ebb4bee259f4e05944b4b9187f5547a17d9f4c039",
+                    "original": true,
+                    "neutral": true,
+                    "immediate": true,
+                    "originalSource": true,
+                    "originalRole": true,
+                    "eligible": true,
+                    "chapters": 40,
+                    "range": [
+                      -9.125,
+                      9.125
+                    ],
+                    "boundary": {
+                      "strict": 25295,
+                      "exactPlane": 6,
+                      "remaining": 0,
+                      "conditionalFacePatches": 6,
+                      "exactMates": 6
+                    },
+                    "interiorPlacementsPreserved": true
+                  }
+                ],
+                "independentHoldoutsAccepted": true,
+                "physicalFitCertified": false,
+                "releaseEligible": false,
+                "heldOutUsedForSelection": false,
+                "independentCADAccepted": false,
+                "actualChromiumAccepted": false,
+                "loadedMotionCertified": false,
+                "simultaneousMotionCertified": false,
+                "runningDriveAccepted": false,
+                "differentialMotionAccepted": false
+              }
+            },
+            "externalCAD": {
+              "branch": {
+                "branch": "research/pickup-interior-combined-cad",
+                "head": "3e19aaea89d399af3feac6304c5617974ca797c0",
+                "tree": "df4b5df7ab794f5dcc252307ae4b008a08fc411b",
+                "paths": [
+                  {
+                    "path": "scripts/pickup-interior-combined-cad.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "4cb9cac230db3c0fb0ab0f250263df9fd86e7801"
+                  },
+                  {
+                    "path": ".github/workflows/pickup-interior-combined-cad.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "0c6888bf9c8b72278984126ac8a8b3943de18aab"
+                  }
+                ]
+              },
+              "run": 52758609872,
+              "status": "Queued exact source archive, 40 chapter and four-layout LeoCAD replay",
+              "releaseEligible": false,
+              "physicalFitCertified": false
+            }
+          },
+          "uiIntegration": {
+            "branch": {
+              "branch": "research/observed-interior-ui-evidence",
+              "head": "9d0c3fad123a23bfe7fad5300337544fadc63905",
+              "tree": "f9da6b0ad71d2880936add9ff4264d39fdf9ba3f",
+              "paths": [
+                {
+                  "path": "car-observed-interior-portfolio.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "eda9a0250237e5d55640247136661b6d653bc4ba"
+                },
+                {
+                  "path": "car-observed-interior-evidence.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "4c5f9f04c01cc80fdd042c40f880e65882504723"
+                },
+                {
+                  "path": "car-photo-ui.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "38a33613703a96f0913b0a3ed5d951dae3edbf93"
+                },
+                {
+                  "path": "index.html",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "d2c82e1135b287dc15b187c59b7b6f78c8a129a0"
+                },
+                {
+                  "path": "scripts/build.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "482b46148aed4b678684abbc083bbc36bbe99be3"
+                },
+                {
+                  "path": "scripts/observed-interior-ui-evidence-browser.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "f5a1a7f3d63fc04dbe49091aa88cc1d9bfa700be"
+                },
+                {
+                  "path": ".github/workflows/observed-interior-ui-evidence.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "aec38315e85c00bcd7f2bcb9058702b2237c34cc"
+                }
+              ]
+            },
+            "run": 52758911182,
+            "status": "Manual user-visible exact interior detail alternative in model history, source masks and instruction visuals, main-thread proposal and retained geometry reconstruction, original metadata and exact chapter audit, tamper controls and actual Chromium worker evidence queued. Actual upload-to-history and automatic terminal route not yet tested.",
             "releaseEligible": false,
             "physicalFitCertified": false
           }
