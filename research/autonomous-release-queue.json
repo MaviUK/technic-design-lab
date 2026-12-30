@@ -20,7 +20,7 @@
     "branch": "release/v3.09-cross-span-deck-verified",
     "head": "0f5906a406a1b467072f323ddc07e584589322a7",
     "tree": "5dae65d25ba5079f5a1df1c7696badee354af457",
-    "status": "15/47 release workflow successes, 5 in progress, 27 queued, zero failures; production v3.08 remains verified."
+    "status": "19/47 successes, 7 in progress, 21 queued, zero failures. Production v3.08 verified. Research jobs queue behind release gate."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -9097,6 +9097,31 @@
               "trailutility"
             ],
             "status": "Frozen independently authored new geometry; textured actual four uploads, full source-only queue, independent four foreground masks, seven holdout cameras, external CAD and instructions.",
+            "releaseEligible": false,
+            "physicalFitCertified": false
+          },
+          "lowwedgeWindow": {
+            "branch": {
+              "branch": "research/lowwedge-late-observed-window",
+              "head": "b06a48c5a5c201622d7ef5b7c9fb0e0faeef8349",
+              "tree": "6e7398f60d925a6236eccd91e0b771b3a5287677",
+              "paths": [
+                {
+                  "path": "scripts/lowwedge-late-window-insert.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "27e1aa214d924b463988e486c8b25983b214a40d"
+                },
+                {
+                  "path": ".github/workflows/lowwedge-late-window-insert.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "7be94fbbea5626b3853d667992d5a49c98577df5"
+                }
+              ]
+            },
+            "run": 52791756999,
+            "status": "Late actual observed-window insert on exact 972-part final lowwedge; prior window stage diagnostic preserved, source-only selection, independent glass role and geometry after selection, exact support and access.",
             "releaseEligible": false,
             "physicalFitCertified": false
           }
@@ -23899,6 +23924,43 @@
         "sourceContinuousMotionAccepted": false,
         "independentCADAccepted": false,
         "releaseEligible": false
+      },
+      "continuousNonMatingBoundaryAudit": {
+        "branch": {
+          "branch": "research/source-continuous-insertion-boundaries",
+          "head": "fa64e58ec8b55f196edd4954a7c68f2fc68c5cd1",
+          "tree": "5efa679bcbbd3949b14bb7b8eff8948302145da6",
+          "paths": [
+            {
+              "path": "cad-nonmating-insertion-path.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "0ccb6cfb3bf49c2e82f20f93350209eed409c7af"
+            },
+            {
+              "path": "cad-nonmating-insertion-path.test.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "de4ce059c7c13589f84b0b51270277fa111dca3e"
+            },
+            {
+              "path": "scripts/lowwedge-continuous-insertion-audit.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "413985b7a5226b1b277a858ee1fb318797619efd"
+            },
+            {
+              "path": ".github/workflows/source-continuous-insertion-boundaries.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "f874aa12935f549b268b6b8924e03b09d01e0eaa"
+            }
+          ]
+        },
+        "run": 52792611417,
+        "status": "Conservative swept AABB + continuous translation separating projection-time intervals on all exact non-mating source triangles for original 972-part guide, independent nominal replay; explicit unresolved, mating, and budget categories. No containment, full motion, or physical certification.",
+        "releaseEligible": false,
+        "physicalFitCertified": false
       }
     },
     "bodyArticulation": {
