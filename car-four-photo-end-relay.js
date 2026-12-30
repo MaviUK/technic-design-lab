@@ -70,8 +70,8 @@ async function run(job,mesh,initial,progress=()=>{}){
     // The repaired structure may now support the usual larger-body pipeline.
     // Evaluate every original retained role and exact source again before
     // accepting any append-only continuation.
-    const large=await Large.run({...job,incumbent:repaired},mesh,progress);
-    if(large.candidate&&Relay.complete(large.access,large.candidate)&&same(large.candidate.placements.slice(0,repaired.placements.length),repaired.placements)&&gated(exact.compare(start,large.candidate))&&protectedGeometry(large.candidate)){
+    let large=null;try{large=await Large.run({...job,incumbent:repaired},mesh,progress);}catch(e){diagnostics.push({end,route,stage:'native-body-withheld',reason:String(e?.message||'candidate rejected')});progress('Larger continuation withheld; retaining only the separately checked relay if eligible.');}
+    if(large?.candidate&&Relay.complete(large.access,large.candidate)&&same(large.candidate.placements.slice(0,repaired.placements.length),repaired.placements)&&gated(exact.compare(start,large.candidate))&&protectedGeometry(large.candidate)){
      const candidate=large.candidate,ids=new Set(ctx.retained.map(q=>q.id)),newIds=candidate.placements.filter(q=>!ids.has(q.id)).map(q=>q.id);
      const support=Support.compare(g0,Support.graph(candidate.placements,roots,targets)),surface=clash.screen(candidate.placements,newIds);
      if(support.nonRegression&&surface.eligible){final=candidate;access=large.access;}

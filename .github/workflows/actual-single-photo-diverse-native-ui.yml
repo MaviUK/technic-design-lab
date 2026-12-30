@@ -24,6 +24,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Verify all actual browser and worker native route dependencies before long-running tests
+        run: |
+          node --test scripts/construction-recovery-worker-closure.test.cjs scripts/diverse-single-photo-worker-closure.test.cjs
       - name: Authenticate exact actual single-photo job and separate untouched verification views
         env:
           GH_TOKEN: ${{ github.token }}

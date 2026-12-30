@@ -31,6 +31,7 @@ jobs:
           node --check car-four-photo-end-relay.js
           node --check car-construction-recovery.js
           node --check car-construction-recovery-worker.js
+          node --test scripts/construction-recovery-worker-closure.test.cjs
           node --check car-photo-ui.js
           node scripts/build.cjs
           for file in car-photo-finish-policy.js car-photo-ui.js index.html; do cmp "$file" "dist/$file"; done
