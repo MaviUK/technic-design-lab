@@ -1,7 +1,7 @@
-name: Frozen original utility retained fascia exact boundary-verified reroute (research)
+name: Frozen original utility exact remaining access blockers (research)
 on:
   push:
-    branches: [research/utility-boundary-verified-reroute]
+    branches: [research/utility-boundary-access-blockers]
 permissions:
   contents: read
   actions: read
@@ -57,6 +57,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-utility-boundary-verified-reroute-${{ matrix.profile }}
+          name: original-utility-boundary-access-blockers-${{ matrix.profile }}
           path: /tmp/native-class-repair/
           if-no-files-found: warn
