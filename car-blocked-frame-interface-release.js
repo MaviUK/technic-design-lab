@@ -2,7 +2,7 @@
  * stock segments. All exact original shaft centres, mates, exterior and
  * provisional access are rechecked before any model is returned. */
 'use strict';
-const [C,B,Native,N,Exact,FR,FV,Sweep,Acc,Skin,Shape,Clash,Support,Access,H]=['connections','cad-bridge','cad-native-parts','car-nine-view-evaluation','car-exact-source-evaluator','car-fascia-replacement','car-fascia-visibility','car-source-role-visibility-sweep','car-accuracy','car-exterior-skin','car-shape-review','cad-graft-source-clash','car-nominal-support-paths','car-candidate-access','car-access-sha256'].map(n=>require('./'+n));
+const [C,B,Native,N,Exact,FR,FV,Sweep,Acc,Skin,Shape,Clash,Support,Access,H,Steer]=['connections','cad-bridge','cad-native-parts','car-nine-view-evaluation','car-exact-source-evaluator','car-fascia-replacement','car-fascia-visibility','car-source-role-visibility-sweep','car-accuracy','car-exterior-skin','car-shape-review','cad-graft-source-clash','car-nominal-support-paths','car-candidate-access','car-access-sha256','car-registered-front-steering'].map(n=>require('./'+n));
 const flags={physicalFitCertified:false,independentCADAccepted:false,heldOutUsedForSelection:false,releaseEligible:false},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),hash=a=>H.hash(JSON.stringify(a)),eps=1e-7,eq=(a,b)=>a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<eps),abs=a=>a.map(Math.abs),mirror=a=>[a[0],a[1],-a[2]],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),round=x=>Math.round(x*1e6)/1e6||0,axis=[[1,0,0],[0,1,0],[0,0,1],[-1,0,0],[0,-1,0],[0,0,-1]],key=m=>JSON.stringify(Object.entries(m).sort(([a],[b])=>a.localeCompare(b))),gated=x=>x?.eligible&&x.guardedViews===4&&x.foreground?.eligible&&x.foreground.guardedViews===4,stock=['43857','32523','32316','32524','40490','32525','41239','32278','60483','6536','32526'].filter(id=>Native.parts[id]),raw=(id,part,position,axis,along,colour_key='unspecified')=>({id,part,position,axis,along,colour_key});
 const inside=(cell,boxes)=>boxes.some(f=>cell.box.min.every((v,i)=>v>=f.box.min[i]-eps&&cell.box.max[i]<=f.box.max[i]+eps));
 const matching=(a,b)=>eq(a.center,b.center)&&eq(abs(a.axis),abs(b.axis))&&a.type===b.type&&Math.abs(a.depth-b.depth)<eps;
@@ -41,14 +41,53 @@ function options(frame,other,req,otherReq,kept){
  return {recipes:ordered,diag};
 }
 function matchesRequired(v,pieces,req){const hosts=new Map(pieces.map(p=>[p.id,C.place(p)]));return req.every(r=>v.mates.some(m=>m.shaft===r.mate.shaft&&m.type===r.mate.type&&m.friction===r.mate.friction&&hosts.has(m.host)&&matching(hosts.get(m.host).ports[m.port],r.port)));}
-function update(o,removed,added,v){
+/* A segmented original frame can only be promoted after its new native
+ * interface carriers reconnect. Search exact free collinear through-bore
+ * seats; mirror each stock shaft and its two keyed outer retainers. The final
+ * original support graph and all actual source geometry gates are unchanged. */
+function repairConnectivity(l,r,left,right,retained,v,diag){
+ const parts=retained.concat(left,right),all=left.concat(right),oldMateKeys=new Set(v.mates.map(key)),used=new Set(v.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),component=new Map(v.components.flatMap((a,i)=>a.map(id=>[id,i]))),leftHosts=new Map(left.map(p=>[p.id,C.place(p)])),rightHosts=new Map(right.map(p=>[p.id,C.place(p)])),ports=[...leftHosts.values()].flatMap(p=>p.ports.filter(t=>['round','cross'].includes(t.type)&&Math.abs(t.depth-1)<eps&&!used.has(t.id)).map(t=>({host:p.id,port:t.index,center:t.center,axis:t.axis,type:t.type,depth:t.depth})));
+ const findRight=t=>{const host=r.id+t.host.slice(l.id.length),p=rightHosts.get(host),q=p?.ports.find(q=>eq(q.center,mirror(t.center))&&eq(abs(q.axis),abs(t.axis))&&q.type===t.type&&Math.abs(q.depth-1)<eps&&!used.has(q.id));return q?{host,port:q.index,center:q.center,axis:q.axis,type:q.type,depth:q.depth}:null;};
+ function span(prefix,a,b){
+  const d=a.axis.findIndex(n=>Math.abs(n)===1);if(d<0||!eq(abs(a.axis),abs(b.axis))||a.center.some((x,i)=>i!==d&&Math.abs(x-b.center[i])>eps))return null;
+  const lo=Math.min(a.center[d],b.center[d])-.5,hi=Math.max(a.center[d],b.center[d])+.5;if(hi-lo<2-eps||hi-lo>9+eps)return null;const axle=Steer.bestShaft((lo-.525)*20,(hi+.525)*20);if(!axle)return null;
+  const dir=axis[d],along=axis[(d+1)%3],at=x=>a.center.map((n,i)=>i===d?x:n),A=raw(prefix+'-axle',axle.part,at(axle.centerLdu/20),dir,along),L=raw(prefix+'-low','4265c',at(lo-.275),dir,along),U=raw(prefix+'-high','4265c',at(hi+.275),dir,along),added=[A,L,U],expected=[{shaft:A.id,host:a.host,port:a.port,type:a.type==='cross'?'keyed':'free-rotation'},{shaft:A.id,host:b.host,port:b.port,type:b.type==='cross'?'keyed':'free-rotation'},{shaft:A.id,host:L.id,port:0,type:'keyed'},{shaft:A.id,host:U.id,port:0,type:'keyed'}];try{added.forEach(C.place);}catch{return null;}return {added,expected,axis:d,line:a.center.map((x,i)=>i===d?0:x),span:hi-lo,margin:axle.minimumKeyMarginLdu};
+ }
+ const candidates=[],seen=new Set();
+ for(let i=0;i<ports.length;i++)for(let j=i+1;j<ports.length;j++){
+  const a=ports[i],b=ports[j];if(a.host===b.host||component.get(a.host)===component.get(b.host))continue;const ar=findRight(a),br=findRight(b);if(!ar||!br||component.get(ar.host)===component.get(br.host))continue;
+  const k=JSON.stringify([a.host,a.port,b.host,b.port].sort());if(seen.has(k))continue;seen.add(k);
+  const tag='-access-segment-bridge-'+candidates.length,x=span(l.id+tag,a,b),y=span(r.id+tag,ar,br);if(!x||!y||x.span!==y.span||x.axis!==y.axis)continue;
+  const p={added:x.added.concat(y.added),expected:x.expected.concat(y.expected),x,y,roots:[a.host+':'+a.port,b.host+':'+b.port,ar.host+':'+ar.port,br.host+':'+br.port]};candidates.push(p);
+ }
+ diag.bridgeOptions+=candidates.length;if(!candidates.length)return [];
+ candidates.sort((a,b)=>Number(b.x.axis===1)-Number(a.x.axis===1)||b.x.span-a.x.span||JSON.stringify(a.roots).localeCompare(JSON.stringify(b.roots)));
+ const valid=[];for(const c of candidates.slice(0,30)){
+  let q;try{q=C.validateAssembly(parts.concat(c.added));}catch{continue;}diag.bridgeTests++;
+  if(q.issues.some(e=>e.code!=='DISCONNECTED')||!v.mates.every(m=>q.mates.some(z=>same(z,m)))||!c.expected.every(m=>q.mates.some(z=>Object.entries(m).every(([k,p])=>z[k]===p)))||q.mates.length!==v.mates.length+c.expected.length){diag.bridgeRejected++;continue;}
+  if(q.components.length>=v.components.length){diag.bridgeRejected++;continue;}
+  valid.push({...c,v:q});
+ }
+ diag.bridgeValid+=valid.length;const results=[];
+ // Two spatially distinct mirrored columns when possible. One symmetric
+ // left/right bridge can reconnect the whole rigid module, but is still
+ // subject to the exact original per-target support-path gate below.
+ for(let i=0;i<valid.length;i++)for(let j=i+1;j<valid.length;j++){
+  const a=valid[i],b=valid[j];if(a.x.axis!==b.x.axis||eq(a.x.line,b.x.line)||new Set([...a.roots,...b.roots]).size!==a.roots.length+b.roots.length)continue;
+  const added=a.added.concat(b.added),expected=a.expected.concat(b.expected);let q;try{q=C.validateAssembly(parts.concat(added));}catch{continue;}diag.bridgeTests++;
+  if(!q.ok||q.components.length!==1||!v.mates.every(m=>q.mates.some(z=>same(z,m)))||!expected.every(m=>q.mates.some(z=>Object.entries(m).every(([k,p])=>z[k]===p)))||q.mates.length!==v.mates.length+expected.length){diag.bridgeRejected++;continue;}results.push({added,expected,v:q,bridge:{nativeAxialColumnsPerSide:2,roots:[...a.roots,...b.roots],margins:[a.x.margin,a.y.margin,b.x.margin,b.y.margin],physicalFitCertified:false}});if(results.length>=4)break;
+ }
+ for(const a of valid.filter(a=>a.v.ok&&a.v.components.length===1).slice(0,4))results.push({added:a.added,expected:a.expected,v:a.v,bridge:{nativeAxialColumnsPerSide:1,roots:a.roots,margins:[a.x.margin,a.y.margin],physicalFitCertified:false}});
+ diag.bridgeConnected+=results.length;return results.slice(0,6);
+}
+function update(o,removed,added,v,bridge=null){
  const upper=JSON.parse(JSON.stringify(o.upperBodywork)),gone=new Set(removed),replacements=removed.map(id=>added.filter(q=>q.id.startsWith(id+'-access-segment-')).map(q=>q.id));
  const expand=a=>a.flatMap(id=>gone.has(id)?replacements[removed.indexOf(id)]:[id]);for(const m of upper.modules??[])for(const fld of ['partIds','supportPartIds','skinPartIds','pinIds','panelIds'])if(Array.isArray(m[fld]))m[fld]=expand(m[fld]);for(const id of removed)delete upper.appearance[id];for(const p of added)upper.appearance[p.id]='support';upper.addedParts=Object.keys(upper.appearance).length;
- const placements=o.placements.filter(p=>!gone.has(p.id)).concat(added);return {...o,placements,validation:v,bom:C.billOfMaterials(placements),upperBodywork:upper,researchBlockedFrameInterfaceRelease:{removed,added:added.map(p=>p.id),...flags}};
+ const placements=o.placements.filter(p=>!gone.has(p.id)).concat(added);return {...o,placements,validation:v,bom:C.billOfMaterials(placements),upperBodywork:upper,researchBlockedFrameInterfaceRelease:{removed,added:added.map(p=>p.id),bridge,...flags}};
 }
 function shellDiagnostic(o,prior,v){const blocked=new Set(prior.report.blockedCore.flatMap(x=>x.partIds??[]));return ['shellBodywork','regionalBodywork'].flatMap(field=>(o[field]?.panels??[]).filter(r=>blocked.has(r.id)).map(r=>{const ids=[r.id,...r.pins],set=new Set(ids);return {field,row:r,appearance:ids.map(id=>[id,o[field].appearance?.[id]]),blocked:ids.map(id=>[id,blocked.has(id)]),incident:v.mates.filter(m=>set.has(m.host)||set.has(m.shaft))};}));}
 async function run(job,prior,mesh,progress=()=>{}){
- const o=job.incumbent,base=job.base.placements,oh=hash(o.placements),sh=hash({target:job.target,source:job.source}),old=C.validateAssembly(o.placements),diag={originalHash:oh,sourceHash:sh,pairs:[],nominal:0,disconnected:0,source:0,exterior:0,region:0,roles:0,preview:0,estimatedRoles:0,support:0,clash:0,access:0,residuals:[],rejected:{},...flags};
+ const o=job.incumbent,base=job.base.placements,oh=hash(o.placements),sh=hash({target:job.target,source:job.source}),old=C.validateAssembly(o.placements),diag={originalHash:oh,sourceHash:sh,pairs:[],nominal:0,disconnected:0,bridgeOptions:0,bridgeTests:0,bridgeRejected:0,bridgeValid:0,bridgeConnected:0,componentSizes:{},source:0,exterior:0,region:0,roles:0,preview:0,estimatedRoles:0,support:0,clash:0,access:0,residuals:[],rejected:{},...flags};
  if(!old.ok||prior.placementHash!==oh||!same(prior.placements,o.placements)||!base.every((p,i)=>same(p,o.placements[i]))||prior.report.status!=='nominal-rigid-sequence-incomplete'||prior.report.stats.residualParts<=0)throw Error('Invalid frozen original frame access');
  diag.shellDiagnostic=shellDiagnostic(o,prior,old);const prep=N.prepare(job.target,job.source),exact=Exact.create(prep,mesh,o.mount.groundPlaneStuds),nominal=N.sourceEvaluator(prep),roles=FR.create(o,prep,mesh),preview=FV.createEstimatedPreviewGuard(o,prep,mesh),sweep=Sweep.create(o,mesh),clash=Clash.create(mesh),roots=base.map(p=>p.id),regions=Shape.regionalReview(o).regions;
  let hidden=null,final=null;
@@ -56,11 +95,14 @@ async function run(job,prior,mesh,progress=()=>{}){
   const removed=[l.id,r.id],gone=new Set(removed),kept=o.placements.filter(p=>!gone.has(p.id)),lr=required(l,old),rr=required(r,old),oldMates=old.mates.filter(m=>!gone.has(m.host)&&!gone.has(m.shaft)),row={removed,left:lr.map(x=>({shaft:x.mate.shaft,center:x.port.center,axis:x.port.axis,type:x.mate.type})),right:rr.map(x=>({shaft:x.mate.shaft,center:x.port.center,axis:x.port.axis,type:x.mate.type})),counts:{}};diag.pairs.push(row);
   if(!lr.length||lr.length!==rr.length)continue;const search=options(l,r,lr,rr,kept);row.atlas=search.diag;const ranked=[];
   for(const recipe of search.recipes){
-   const left=recipe.pieces.map(q=>q.q),right=recipe.pieces.map(q=>q.r),added=left.concat(right),placements=kept.concat(added),v=C.validateAssembly(placements);
-   if(!v.ok){if(v.issues.every(q=>q.code==='DISCONNECTED'))diag.disconnected++;for(const issue of v.issues)diag.rejected[issue.code]=(diag.rejected[issue.code]??0)+1;continue;}
+   const left=recipe.pieces.map(q=>q.q),right=recipe.pieces.map(q=>q.r),segments=left.concat(right),placements=kept.concat(segments),v=C.validateAssembly(placements);
+   if(v.issues.some(q=>q.code!=='DISCONNECTED')){for(const issue of v.issues)diag.rejected[issue.code]=(diag.rejected[issue.code]??0)+1;continue;}
    const m=new Set(v.mates.map(key));if(!oldMates.every(x=>m.has(key(x)))||!matchesRequired(v,left,lr)||!matchesRequired(v,right,rr)||v.mates.length!==oldMates.length+lr.length+rr.length||!B.audit(placements).complete||!B.verifyRoundTrip(placements).unchanged){diag.rejected.interfaces=(diag.rejected.interfaces??0)+1;continue;}
-   diag.nominal++;const n=update(o,removed,added,v),s=exact.compare(o,n);if(!gated(s)||!nominal.compare(o,n).eligible)continue;diag.source++;
-   if(!Shape.preservesRegions(regions,Shape.regionalReview(n).regions))continue;diag.region++;const exterior=Acc.protectExterior(o,n,Skin);diag.exterior+=exterior?1:0;ranked.push({n,removed,source:s,exterior,recipe});
+   let candidates;if(v.ok)candidates=[{added:[],expected:[],v,bridge:null}];else{diag.disconnected++;const k=v.components.map(c=>c.length).sort((a,b)=>b-a).join('/');diag.componentSizes[k]=(diag.componentSizes[k]??0)+1;candidates=repairConnectivity(l,r,left,right,kept,v,diag);}
+   for(const c of candidates){const added=segments.concat(c.added),rows=kept.concat(added),v1=c.v;if(!v1.ok||!B.audit(rows).complete||!B.verifyRoundTrip(rows).unchanged)continue;
+    diag.nominal++;const n=update(o,removed,added,v1,c.bridge),s=exact.compare(o,n);if(!gated(s)||!nominal.compare(o,n).eligible)continue;diag.source++;
+    if(!Shape.preservesRegions(regions,Shape.regionalReview(n).regions))continue;diag.region++;const exterior=Acc.protectExterior(o,n,Skin);diag.exterior+=exterior?1:0;ranked.push({n,removed,source:s,exterior,recipe});
+   }
   }
   ranked.sort((a,b)=>Number(b.exterior)-Number(a.exterior)||a.recipe.size-b.recipe.size||a.n.placements.length-b.n.placements.length);
   const targets=Support.graph(o.placements,roots).targets.filter(id=>!gone.has(id)),oldSupport=Support.graph(o.placements,roots,targets);

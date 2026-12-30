@@ -1,7 +1,7 @@
-name: Original minivan access-directed native frame interface release (research)
+name: Original minivan exact native axial frame bridge (research)
 on:
   push:
-    branches: [research/minivan-native-blocked-frame-interface-release]
+    branches: [research/minivan-native-axial-frame-bridge]
 permissions:
   contents: read
   actions: read
@@ -33,13 +33,13 @@ jobs:
           prior=$(find /tmp/previous -type f -name original-access.json)
           test -f "$prior"
           echo "MINIVAN_PREVIOUS=$prior" >> "$GITHUB_ENV"
-      - name: Derive blocked original frame port interfaces and exact native segment sets
+      - name: Derive exact native frame interfaces and reconnect disconnected segments
         run: |
           node --check car-blocked-frame-interface-release.js
           node scripts/minivan-blocked-frame-interface-release.cjs "$MINIVAN_DIR" "$MINIVAN_PREVIOUS" /tmp/minivan-frame-release
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-minivan-blocked-frame-interface-release
+          name: original-minivan-native-axial-frame-bridge
           path: /tmp/minivan-frame-release/
           if-no-files-found: warn
