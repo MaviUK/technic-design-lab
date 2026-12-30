@@ -1277,7 +1277,7 @@
           "releaseEligible": false
         },
         "independentHoldoutAccepted": true,
-        "independentCADAccepted": false,
+        "independentCADAccepted": true,
         "releaseEligible": false,
         "runtimeIntegrated": false,
         "holdout": {
@@ -1347,7 +1347,7 @@
           "base": "29394fdd8d0fb57c87e8a68c28305efca31a9799",
           "fixtureBlob": "f185d22845d241307140a824610df5124c004ca3"
         },
-        "archivalSourceReplayAndExternalCADPending": true,
+        "archivalSourceReplayAndExternalCADPending": false,
         "genericSupportAtlas": {
           "supports": 12,
           "nominalRows": 36,
@@ -1398,6 +1398,19 @@
           "retainedFrameSupportsProduced": 36,
           "compatibleStoppedAxleSupports": 12,
           "fullRuntimeRouteNotYetIntegrated": true
+        },
+        "externalCAD": {
+          "run": 52732024712,
+          "job": 163203669844,
+          "artifact": 18234995608,
+          "digest": "sha256:8c25df1f9a8e58169e2fdb51447e8c72d01d0d99f604a622328f46e773fe15e1",
+          "originalWeighted": 72.4749,
+          "candidateWeighted": 72.9495,
+          "exactNativeParts": 1070,
+          "exactSourceModels": 50,
+          "chapters": 47,
+          "residual": 0,
+          "renderCount": 9
         }
       },
       "compatibilityBranch": {
@@ -1576,6 +1589,228 @@
         "localChromiumMissingBinary": true,
         "physicalFitCertified": false,
         "releaseEligible": false
+      },
+      "combined1069": {
+        "file": "research/fixtures/van-combined-1069.json",
+        "route": "direct",
+        "parts": 1069,
+        "hash": "6d164cbb3621b44144829e28149e7232089b5512f44cdcfa535bb9ed8c8084e5",
+        "chapters": 47,
+        "residual": 0,
+        "sourceCombined": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 70.8257,
+            "after": 71.566,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 70.7969,
+            "after": 70.8672,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 70.8257,
+            "after": 71.566,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 77.4339,
+            "after": 77.9298,
+            "nonRegression": true
+          }
+        ],
+        "sourceBeforeRear": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 71.5075,
+            "after": 71.566,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 70.8672,
+            "after": 70.8672,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 71.5075,
+            "after": 71.566,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 77.8984,
+            "after": 77.9298,
+            "nonRegression": true
+          }
+        ],
+        "risk": true,
+        "motion": [
+          -10,
+          10
+        ],
+        "boundary": {
+          "strict": 30428,
+          "exactPlane": 6,
+          "remaining": 0
+        },
+        "cross": {
+          "pairs": 551,
+          "margin": 663.3402860345782,
+          "strict": true
+        },
+        "physicalFitCertified": false,
+        "sourceContinuousMotionAccepted": false,
+        "loadedMotionCertified": false,
+        "simultaneousMotionCertified": false,
+        "runningDriveAccepted": false,
+        "differentialMotionAccepted": false,
+        "releaseEligible": false,
+        "holdoutOriginal": {
+          "rows": [
+            {
+              "view": "left",
+              "before": 67.65009850466686,
+              "after": 67.72599554306753,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "right",
+              "before": 67.65009850466686,
+              "after": 67.72599554306753,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "front",
+              "before": 69.07662712407823,
+              "after": 69.60397096498718,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "rear",
+              "before": 69.07662712407823,
+              "after": 69.60397096498718,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "top",
+              "before": 74.71228260559157,
+              "after": 75.11146678861324,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "front-three-quarter",
+              "before": 82.00863013392357,
+              "after": 82.01980906387641,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "rear-three-quarter",
+              "before": 80.93493650972019,
+              "after": 80.93493650972019,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            }
+          ],
+          "eligible": true,
+          "physicalFitCertified": false,
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": false,
+          "sourceContinuousMotionAccepted": false,
+          "transparentGlassVerified": false,
+          "releaseEligible": false
+        },
+        "holdoutPriorFront": {
+          "rows": [
+            {
+              "view": "left",
+              "before": 67.72599554306753,
+              "after": 67.72599554306753,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "right",
+              "before": 67.72599554306753,
+              "after": 67.72599554306753,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "front",
+              "before": 69.55570963784736,
+              "after": 69.60397096498718,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "rear",
+              "before": 69.55570963784736,
+              "after": 69.60397096498718,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "top",
+              "before": 75.08072120467469,
+              "after": 75.11146678861324,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "front-three-quarter",
+              "before": 82.01980906387641,
+              "after": 82.01980906387641,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "rear-three-quarter",
+              "before": 80.93493650972019,
+              "after": 80.93493650972019,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            }
+          ],
+          "eligible": true,
+          "physicalFitCertified": false,
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": false,
+          "sourceContinuousMotionAccepted": false,
+          "transparentGlassVerified": false,
+          "releaseEligible": false
+        },
+        "independentHoldoutAccepted": true,
+        "independentCADPending": true,
+        "mainThreadRuntimeAccepted": true,
+        "freshPinnedRuntimeReplayPending": true
       }
     },
     "crossGroup": {
@@ -1655,8 +1890,8 @@
       "status": "await four-photo open cockpit depth and CAD benchmark"
     },
     "pickup": {
-      "localLastVerifiedCheckpointParts": 759,
-      "chapters": 32,
+      "localLastVerifiedCheckpointParts": 839,
+      "chapters": 37,
       "status": "755-part checkpoint passed all seven independent original/prior geometry and role checks; local exact source and provisional assembly refinement continues to 759, independent comparison pending.",
       "recoveredSeed": {
         "file": "research/fixtures/pickup-recovered-seed.json",
@@ -2364,8 +2599,598 @@
           "support": true,
           "clash": true
         },
-        "independentHoldoutAccepted": false,
+        "independentHoldoutAccepted": true,
         "independentCADAccepted": false,
+        "releaseEligible": false,
+        "holdout": {
+          "parts": 759,
+          "placementHash": "51a216db28e19a8b5796b6ac66051a7618c64e233b6d96a8307f412665c1b53c",
+          "models": 103,
+          "original": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 49.01769574731234,
+                "after": 60.74551095233618,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "right",
+                "before": 49.01769574731234,
+                "after": 60.74551095233618,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front",
+                "before": 49.96019006035701,
+                "after": 59.64308640390294,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear",
+                "before": 49.96019006035701,
+                "after": 59.64308640390294,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "top",
+                "before": 53.32896031485733,
+                "after": 69.92129270765011,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 71.3437541048207,
+                "after": 75.55992344695598,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 73.64844903988183,
+                "after": 76.91962754873256,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              }
+            ],
+            "nonRegression": true,
+            "gain": 9.557300477274051,
+            "eligible": true,
+            "physicalFitCertified": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "transparentGlassVerified": false
+          },
+          "prior": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 49.50999048525214,
+                "after": 60.74551095233618,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "right",
+                "before": 49.50999048525214,
+                "after": 60.74551095233618,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front",
+                "before": 50.16052395017336,
+                "after": 59.64308640390294,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear",
+                "before": 50.16052395017336,
+                "after": 59.64308640390294,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "top",
+                "before": 53.35281314290825,
+                "after": 69.92129270765011,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 71.58019177722318,
+                "after": 75.55992344695598,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 73.57056532832013,
+                "after": 76.91962754873256,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              }
+            ],
+            "nonRegression": true,
+            "gain": 9.333348470930616,
+            "eligible": true,
+            "physicalFitCertified": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "transparentGlassVerified": false
+          },
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": false,
+          "physicalFitCertified": false,
+          "releaseEligible": false
+        },
+        "independentCADBranch": {
+          "head": "7dfe0932646168660c098a531e173b20a99b5c7c",
+          "tree": "3441e88bf3e7ae503a3c62e1392106a0062d2cca",
+          "branch": "research/pickup-759-independent-cad",
+          "base": "eec162bd1ea4995fb07da6184ca66cc026346f20",
+          "fixtureBlob": "e891b8bd78666c1291fe26d45f6025d8604aecd3"
+        }
+      },
+      "refinement807": {
+        "file": "research/fixtures/pickup-role-safe-checkpoint-807.json",
+        "parts": 807,
+        "hash": "ed62bf9d228bc1e41a059f4c640a6e26497b06d2f7d4f1417d2422b90d5c5fc3",
+        "chapters": 35,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 62.0778,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.437,
+            "after": 64.2868,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 62.0778,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 54.8561,
+            "after": 73.2986,
+            "nonRegression": true
+          }
+        ],
+        "checks": {
+          "source": true,
+          "roles": true,
+          "preview": true,
+          "estimated": true,
+          "exterior": true,
+          "regions": true,
+          "support": true,
+          "clash": true
+        },
+        "independentHoldoutAccepted": true,
+        "holdout": {
+          "parts": 807,
+          "placementHash": "ed62bf9d228bc1e41a059f4c640a6e26497b06d2f7d4f1417d2422b90d5c5fc3",
+          "models": 103,
+          "original": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 49.01769574731234,
+                "after": 61.44354611262574,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "right",
+                "before": 49.01769574731234,
+                "after": 61.44354611262574,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front",
+                "before": 49.96019006035701,
+                "after": 60.0179740659905,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear",
+                "before": 49.96019006035701,
+                "after": 60.0179740659905,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "top",
+                "before": 53.32896031485733,
+                "after": 70.65172023135173,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 71.3437541048207,
+                "after": 75.55992344695598,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 73.64844903988183,
+                "after": 76.93281633299043,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              }
+            ],
+            "nonRegression": true,
+            "gain": 9.970080756233155,
+            "eligible": true,
+            "physicalFitCertified": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "transparentGlassVerified": false
+          },
+          "prior": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 49.50999048525214,
+                "after": 61.44354611262574,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "right",
+                "before": 49.50999048525214,
+                "after": 61.44354611262574,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front",
+                "before": 50.16052395017336,
+                "after": 60.0179740659905,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear",
+                "before": 50.16052395017336,
+                "after": 60.0179740659905,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "top",
+                "before": 53.35281314290825,
+                "after": 70.65172023135173,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 71.58019177722318,
+                "after": 75.55992344695598,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 73.57056532832013,
+                "after": 76.93281633299043,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              }
+            ],
+            "nonRegression": true,
+            "gain": 9.74612874988972,
+            "eligible": true,
+            "physicalFitCertified": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "transparentGlassVerified": false
+          },
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": false,
+          "physicalFitCertified": false,
+          "releaseEligible": false
+        },
+        "independentCADAccepted": false,
+        "releaseEligible": false
+      },
+      "refinement839": {
+        "file": "research/fixtures/pickup-role-safe-checkpoint-839.json",
+        "parts": 839,
+        "hash": "9b1a7adf7379e058fc734bc47ee5089a3765e1cec9fd8b8427a6b4f153e07982",
+        "chapters": 37,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 62.4323,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.437,
+            "after": 66.1297,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 62.4323,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 54.8561,
+            "after": 73.3535,
+            "nonRegression": true
+          }
+        ],
+        "checks": {
+          "source": true,
+          "roles": true,
+          "preview": true,
+          "estimated": true,
+          "exterior": true,
+          "regions": true,
+          "support": true,
+          "clash": true
+        },
+        "independentHoldoutAccepted": false,
+        "holdout": null,
+        "independentCADAccepted": false,
+        "releaseEligible": false
+      },
+      "steered783": {
+        "file": "research/fixtures/pickup-steered-783.json",
+        "parts": 783,
+        "chapters": 33,
+        "hash": "9303d1431e271f187ccb005a5c5901bbc27e4d7ef3914eb1edf144cfa23cd673",
+        "retiredTipCoverage": {
+          "schema": "technic-retired-front-shaft-tip-region-v1",
+          "scope": "Nominal target-region samples exclusively occupied by the replaced, protruding original front axle tips beyond unchanged tyre envelopes. Actual whole-design source pixels are never adjusted.",
+          "samples": [
+            {
+              "region": "front-wheelbase",
+              "plane": "top",
+              "x": 15.25,
+              "z": -15.25,
+              "retiredAxleId": "mount-axle-0--1",
+              "tyreOuterZStuds": -15.125
+            },
+            {
+              "region": "front-wheelbase",
+              "plane": "top",
+              "x": 15.25,
+              "z": 15.25,
+              "retiredAxleId": "mount-axle-0-1",
+              "tyreOuterZStuds": 15.125
+            }
+          ],
+          "regionChecks": [
+            {
+              "region": "front-wheelbase",
+              "beforeCovered": 1362,
+              "actualCovered": 1360,
+              "excludedRetiredTipSamples": 2,
+              "beforeProtruding": 12,
+              "actualProtruding": 8
+            }
+          ],
+          "allOtherRegionalChecksPreserved": true,
+          "actualSkinChecksPreserved": true,
+          "actualSourceScoresAdjusted": false,
+          "physicalFitCertified": false,
+          "releaseEligible": false
+        },
+        "freshPinnedSourceReplay": true,
+        "mainThreadVerified": true,
+        "forgeriesRejected": 6,
+        "holdout": {
+          "parts": 783,
+          "placementHash": "9303d1431e271f187ccb005a5c5901bbc27e4d7ef3914eb1edf144cfa23cd673",
+          "models": 105,
+          "original": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 49.01769574731234,
+                "after": 60.846573281940394,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "right",
+                "before": 49.01769574731234,
+                "after": 60.846573281940394,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front",
+                "before": 49.96019006035701,
+                "after": 61.52939669527347,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear",
+                "before": 49.96019006035701,
+                "after": 61.52939669527347,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "top",
+                "before": 53.32896031485733,
+                "after": 70.0268416343573,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 71.3437541048207,
+                "after": 75.66595975792686,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 73.64844903988183,
+                "after": 76.99348474057662,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              }
+            ],
+            "nonRegression": true,
+            "gain": 10.165898716055706,
+            "eligible": true,
+            "physicalFitCertified": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "transparentGlassVerified": false
+          },
+          "prior": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 60.74551095233618,
+                "after": 60.846573281940394,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "right",
+                "before": 60.74551095233618,
+                "after": 60.846573281940394,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front",
+                "before": 59.64308640390294,
+                "after": 61.52939669527347,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear",
+                "before": 59.64308640390294,
+                "after": 61.52939669527347,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "top",
+                "before": 69.92129270765011,
+                "after": 70.0268416343573,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 75.55992344695598,
+                "after": 75.66595975792686,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 76.91962754873256,
+                "after": 76.99348474057662,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              }
+            ],
+            "nonRegression": true,
+            "gain": 0.608598238781657,
+            "eligible": true,
+            "physicalFitCertified": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "transparentGlassVerified": false
+          },
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": false,
+          "physicalFitCertified": false,
+          "releaseEligible": false
+        },
+        "independentHoldoutAccepted": true,
+        "independentCADPending": true,
+        "actualChromiumPending": true,
+        "physicalFitCertified": false,
+        "releaseEligible": false
+      },
+      "derivedPanelRelocation": {
+        "branch": {
+          "head": "9424d3e5babc2345b44b7026369341993539d042",
+          "tree": "2b1e701a3e893abf9c15e5aa24b67754f72822d9",
+          "branch": "research/access-panel-relocation",
+          "base": "fce57f1e3e6c6f30a7040ab10117c6b490092345",
+          "paths": [
+            "car-access-panel-relocation.js",
+            "scripts/access-panel-relocation.test.cjs",
+            "research/fixtures/access-panel-relocation-geometry.json.gz",
+            ".github/workflows/access-panel-relocation.yml",
+            "scripts/local-panel-relocation-atlas.cjs",
+            "scripts/local-panel-relocation-replay.cjs",
+            "car-source-role-visibility-sweep.js",
+            "car-calibrated-holdout-projection.js"
+          ]
+        },
+        "hash": "2112412c06240f9037b42290209468b18ea1ffb13ffe147a896219e10a2994e0",
+        "parts": 481,
+        "chapters": 21,
+        "residual": 0,
+        "mirrorPairs": 480,
+        "connectedLayouts": 48,
+        "guardedNegativeCases": 5,
+        "geometryAtlasUnitPassed": true,
+        "intermediateOnly": true,
+        "fullExteriorNotYetQualified": true,
+        "automaticRefinementReplayPending": true,
         "releaseEligible": false
       }
     },
