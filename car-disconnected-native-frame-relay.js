@@ -29,13 +29,42 @@ function exactExtend(placements,v,g){
  if(!onlyDisconnected(result)||result.components.length!==v.components.length-1)return null;const mates=new Set(result.mates.map(mateKey));if(!v.mates.every(m=>mates.has(mateKey(m)))||!g.mates.every(r=>result.mates.some(m=>Object.entries(r).every(([k,x])=>m[k]===x)))||result.mates.length!==v.mates.length+g.mates.length)return null;
  return {placements:next,validation:result,group:g};
 }
-function search({placements,changedIds,region,meshes,maxStates=12,maxProposals=72,maxDepth=5,maxConnected=6,progress=()=>{}}){
+/* A disconnected retained trim root can have one free axial bore and no
+ * direct cardinal relay. A short, rooted stock beam/turn exposes a second
+ * exact native bore. Do not retain the extension unless a second relay
+ * really uses that new part and merges two existing components. */
+function rootedExtensions(placements,v,region,{tag='e',limit=120}={}){
+ const comp=new Map(v.components.flatMap((ids,i)=>ids.map(id=>[id,i]))),small=new Set(v.components.flatMap(g=>g.length<32?g:[])),used=new Set(v.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),placed=placements.map(C.place),hosts=placed.flatMap(p=>p.cells),within=p=>p[0]>=region.x-5&&p[0]<=region.x+5&&p[1]>=region.y-3&&p[1]<=region.y+3&&Math.abs(p[2])>=2&&Math.abs(p[2])<=10,ports=placed.flatMap(p=>p.ports.filter(t=>['round','cross'].includes(t.type)&&t.depth===1&&norm(t.axis)&&!used.has(t.id)&&within(t.center))),roots=ports.filter(p=>small.has(p.owner)),rows=[],seen=new Set(),stats={roots:roots.map(p=>({id:p.id,type:p.type,center:p.center,axis:p.axis,component:comp.get(p.owner)})),tested:0,solidClear:0,nominal:0,retained:0};let serial=0;
+ const bodyClear=p=>p.cells.every(c=>!hosts.some(d=>C.cellOverlap(c,d))),stock=[[2,'43857'],[3,'32523'],[5,'32316']],makeJoint=(type,shaft,host,port)=>({type,shaft,host,port});
+ function attempt(a,body,seat){
+   stats.tested++;let p;try{p=C.place(body);}catch{return;}if(!bodyClear(p))return;stats.solidClear++;const b=p.ports.find(t=>eq(t.center,seat)&&sameAxis(t.axis,a.axis));if(!b||!['round','cross'].includes(b.type))return;
+   const pin=a.type==='round'&&b.type==='round',shaft=raw(body.id+'-root',pin?'2780':'32062',add(a.center,delta(b.center,a.center),.5),unit(a.axis),other(unit(a.axis))),mates=[makeJoint(pin?'pin-joint':a.type==='cross'?'keyed':'free-rotation',shaft.id,a.owner,a.index),makeJoint(pin?'pin-joint':b.type==='cross'?'keyed':'free-rotation',shaft.id,b.owner,b.index)],parts=[body,shaft],signature=JSON.stringify(parts.map(q=>[q.part,q.position,q.axis,q.along]));
+   if(seen.has(signature)||!B.audit(parts).complete)return;seen.add(signature);const next=placements.concat(parts);let validation;try{validation=C.validateAssembly(next);}catch{return;}if(!onlyDisconnected(validation)||validation.components.length!==v.components.length)return;const actual=new Set(validation.mates.map(mateKey));if(!v.mates.every(x=>actual.has(mateKey(x)))||!mates.every(q=>validation.mates.some(m=>Object.entries(q).every(([k,x])=>m[k]===x)))||validation.mates.length!==v.mates.length+2)return;stats.nominal++;rows.push({placements:next,validation,body:body.id,root:a.id,rootComponent:comp.get(a.owner),group:{kind:'rooted-extension',parts,mates,roots:[a.id,b.id],signature,groups:[comp.get(a.owner)]}});
+ }
+ for(const a of roots){const n=unit(a.axis);
+  for(const side of [-1,1]){const seat=add(a.center,n,side);
+   for(const u of axes.filter(t=>!dot(t,n)))for(const along of [u,neg(u)])for(const [len,part] of stock)for(let k=0;k<len;k++){const body=raw('mount-frame-component-clear-'+tag+'-root-'+serial++,part,add(seat,along,-k),n,along);attempt(a,body,seat);}
+   if(a.type==='round')for(const u of axes.filter(t=>!dot(t,n)))for(const along of [u,neg(u)])for(const axis of [n,neg(n)])attempt(a,raw('mount-frame-component-clear-'+tag+'-root-'+serial++,'6536',add(seat,along,-1),axis,along),seat);
+  }
+ }
+ const bins=new Map();for(const row of rows){const key=row.root;const b=bins.get(key)??[];b.push(row);bins.set(key,b);}const lists=[...bins.values()];for(const l of lists)l.sort((a,b)=>{const da=Number(a.group.parts[0].part==='6536'),db=Number(b.group.parts[0].part==='6536');return da-db||a.group.parts[0].part.localeCompare(b.group.parts[0].part)||a.group.signature.localeCompare(b.group.signature)});const out=[];for(let i=0;out.length<limit&&lists.some(l=>l.length>i);i++)for(const l of lists)if(l[i]&&out.length<limit)out.push(l[i]);stats.retained=out.length;return {rows:out,stats};
+}
+function compoundProposals(placements,v,region,{tag='compound',limit=48,maxExtensions=120}={}){
+ const extensions=rootedExtensions(placements,v,region,{tag,limit:maxExtensions}),rows=[],stats={extensions:extensions.stats,relayTrials:0,nominal:0,retained:0},seen=new Set();
+ for(const [i,a] of extensions.rows.entries()){
+   const r=propose(a.placements,a.validation,region,{limit:72,tag:tag+'-second-'+i});for(const g of r.rows){if(!g.roots.some(p=>p.startsWith(a.body+':')))continue;stats.relayTrials++;const q=exactExtend(a.placements,a.validation,g);if(!q)continue;const added=a.group.parts.concat(g.parts),mates=a.group.mates.concat(g.mates),signature=JSON.stringify(added.map(p=>[p.part,p.position,p.axis,p.along]).sort((x,y)=>JSON.stringify(x).localeCompare(JSON.stringify(y))));if(seen.has(signature))continue;seen.add(signature);stats.nominal++;const group={kind:'rooted-'+g.kind,parts:added,mates,roots:[a.root,...g.roots],groups:g.groups,signature};rows.push({...q,group});}
+ }
+ rows.sort((a,b)=>a.group.parts.length-b.group.parts.length||a.group.signature.localeCompare(b.group.signature));const bins=new Map();for(const q of rows){const k=q.validation.components.map(c=>c.filter(id=>placements.some(p=>p.id===id)).sort().join(',')).sort().join('|'),l=bins.get(k)??[];l.push(q);bins.set(k,l);}const lists=[...bins.values()];const out=[];for(let i=0;out.length<limit&&lists.some(l=>l.length>i);i++)for(const l of lists)if(l[i]&&out.length<limit)out.push(l[i]);stats.retained=out.length;return {rows:out,stats};
+}
+function search({placements,changedIds,region,meshes,maxStates=12,maxProposals=72,maxDepth=5,maxConnected=6,allowRootedExtensions=false,maxExtensions=120,progress=()=>{}}){
  const initial=C.validateAssembly(placements);if(!onlyDisconnected(initial)||initial.components.length<2||!changedIds.length||!changedIds.every(id=>placements.some(p=>p.id===id))||!B.audit(placements).complete)throw Error('Exact disconnected native frame study required.');
  let states=[{placements,validation:initial,groups:[]}],serial=0,found=[];const stats={initialComponents:initial.components.map(g=>({parts:g.length,first:g.slice(0,8)})),levels:[],sourceRejected:[],connected:0,sourceClean:0},screen=Clash.create(meshes);
  for(let depth=0;depth<maxDepth&&states.length&&found.length<maxConnected;depth++){
-   const next=[],level={depth,states:states.length,proposed:0,nominal:0,atlas:[],connected:0};stats.levels.push(level);
+   const next=[],level={depth,states:states.length,proposed:0,nominal:0,atlas:[],compound:[],connected:0};stats.levels.push(level);
    for(const st of states){const tag=depth+'-'+serial++,r=propose(st.placements,st.validation,region,{limit:maxProposals,tag});level.atlas.push(r.stats);level.proposed+=r.rows.length;
-     for(const g of r.rows){const q=exactExtend(st.placements,st.validation,g);if(!q)continue;level.nominal++;const groups=st.groups.concat(g);if(q.validation.ok&&q.validation.components.length===1){level.connected++;stats.connected++;if(!B.audit(q.placements).complete||!B.verifyRoundTrip(q.placements).unchanged)continue;const source=screen.screen(q.placements,changedIds.concat(groups.flatMap(x=>x.parts.map(p=>p.id))));if(!source.eligible){if(stats.sourceRejected.length<8)stats.sourceRejected.push({routes:groups.map(x=>x.kind),blockers:source.nonMatingPositiveSurfaceIntersections.slice(0,8)});continue;}stats.sourceClean++;found.push({placements:q.placements,validation:q.validation,groups,source});if(found.length>=maxConnected)break;}
+     let candidates=r.rows.map(g=>exactExtend(st.placements,st.validation,g)).filter(Boolean);
+     if(allowRootedExtensions&&!candidates.length){const c=compoundProposals(st.placements,st.validation,region,{tag:tag+'-rooted',limit:maxProposals,maxExtensions});level.compound.push(c.stats);candidates=c.rows;level.proposed+=c.rows.length;}
+     for(const q of candidates){const g=q.group;level.nominal++;const groups=st.groups.concat(g);if(q.validation.ok&&q.validation.components.length===1){level.connected++;stats.connected++;if(!B.audit(q.placements).complete||!B.verifyRoundTrip(q.placements).unchanged)continue;const source=screen.screen(q.placements,changedIds.concat(groups.flatMap(x=>x.parts.map(p=>p.id))));if(!source.eligible){if(stats.sourceRejected.length<8)stats.sourceRejected.push({routes:groups.map(x=>x.kind),blockers:source.nonMatingPositiveSurfaceIntersections.slice(0,8)});continue;}stats.sourceClean++;found.push({placements:q.placements,validation:q.validation,groups,source});if(found.length>=maxConnected)break;}
      else next.push({...q,groups});}
      if(found.length>=maxConnected)break;
    }
@@ -43,5 +72,5 @@ function search({placements,changedIds,region,meshes,maxStates=12,maxProposals=7
  }
  return {options:found,stats,...flags};
 }
-return Object.freeze({propose,exactExtend,search});
+return Object.freeze({propose,exactExtend,rootedExtensions,compoundProposals,search});
 });
