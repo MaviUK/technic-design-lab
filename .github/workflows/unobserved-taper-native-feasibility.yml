@@ -1,0 +1,70 @@
+name: Unobserved side-only taper native feasibility probe
+on:
+  push:
+    branches: [research/unobserved-taper-native-feasibility]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  finished-steering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [crossover]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact actual single-photo job and separate untouched verification views
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          get() {
+            local id="$1" name="$2" sha="$3" run="$4" head="$5" dir="$6" file="$7"
+            local api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+            mkdir -p "$dir"
+            curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$dir/meta.json"
+            jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" --arg run "$run" --arg head "$head" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$dir/meta.json"
+            curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$dir/original.zip"
+            printf '%s  %s\n' "$sha" "$dir/original.zip" | sha256sum -c -
+            mkdir "$dir/archive"
+            unzip -q "$dir/original.zip" -d "$dir/archive"
+            if [[ "$file" == */* ]]; then
+              mapfile -t found < <(find "$dir/archive" -type f -path "$file")
+            else
+              mapfile -t found < <(find "$dir/archive" -type f -name "$file")
+            fi
+            test "${#found[@]}" -eq 1
+            printf '%s\n' "$(dirname "${found[0]}")" > "$dir/path"
+          }
+          case "${{ matrix.profile }}" in
+            crossover) get 18194216616 single-photo-stock-generalization-crossover 7da84a0658d2526295ffeb37521ef72ce12c89407b0b150dbdc6cff4bda0be54 52633144958 27209db8d8aa384fc2e35fa36e7291c324d6ee9d "$RUNNER_TEMP/frozen" '*/uncertainty/one-photo-job.json' ;;
+            van) get 18193278366 single-photo-stock-generalization-van d475a4999d2f9db9a99fbfb3a61305570cbbfe80dffce46a20ba8fe7314ece1a 52633144958 27209db8d8aa384fc2e35fa36e7291c324d6ee9d "$RUNNER_TEMP/frozen" '*/uncertainty/one-photo-job.json' ;;
+            *) exit 1 ;;
+          esac
+          cur="$(cat "$RUNNER_TEMP/frozen/path")"
+          cp "$cur/one-photo-job.json" "$RUNNER_TEMP/frozen-job.json"
+      - name: Exact original mounted seed and native source-only alternative
+        run: |
+          set -euo pipefail
+          node --test scripts/unobserved-plan-taper.test.cjs
+          node --check scripts/unobserved-taper-native-feasibility.cjs
+          node scripts/unobserved-taper-native-feasibility.cjs "$RUNNER_TEMP/frozen-job.json" "$RUNNER_TEMP/taper-native"
+          jq -e '.physicalFitCertified == false and .heldOutUsedForSelection == false and .automaticSelection == false and (.eligible|type == "boolean")' "$RUNNER_TEMP/taper-native/report.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: unobserved-taper-native-feasibility-crossover
+          path: ${{ runner.temp }}/taper-native
+          if-no-files-found: warn
