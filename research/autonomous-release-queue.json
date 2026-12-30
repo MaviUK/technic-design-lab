@@ -2,27 +2,25 @@
   "schema": "technic-design-lab-staged-release-state-v1",
   "scope": "Development queue only. Corrected trees are verified against exact prepared content; neither a Git tree nor a research result is a published or release-qualified build.",
   "live": {
-    "version": "3.06",
-    "main": "78360213c79a74968a54f0d17628c8ee7375c8df",
-    "tree": "7c8379715e4dae31f353e354a37da476e6f06df2",
-    "netlifyDeploy": "6b350440085740c3711e0af6",
+    "version": "3.07",
+    "main": "3013f4209184e70edbc950ad107e5be67ddededf",
+    "tree": "a3947fae9dbbb3649e91014e30401ed182bf6030",
+    "netlifyDeploy": "6b3515f25108d0985d8d4d28",
     "state": "ready",
-    "workflowCount": 45,
-    "jobCount": 134,
-    "preview": "6b34f0ca50aa0783b800a69a"
+    "workflowCount": 46,
+    "jobCount": 136,
+    "preview": "6b3504f9498e91a119227f9a",
+    "exactCandidateHead": "d04f1966c7bcecd263205507526d573af1c13b68",
+    "exactPostMergeFileDiff": 0,
+    "publishedAt": "2026-12-30T14:34:10.382Z"
   },
   "next": {
-    "version": "3.07",
-    "pr": 316,
-    "head": "d04f1966c7bcecd263205507526d573af1c13b68",
-    "tree": "a3947fae9dbbb3649e91014e30401ed182bf6030",
-    "status": "18 exact changed paths on verified v3.06 production; exact Netlify preview ready; latest 43/46 successful, 3 running, 0 failure. No merge before all gates.",
-    "preview": {
-      "id": "6b3504f9498e91a119227f9a",
-      "state": "ready",
-      "commit": "d04f1966c7bcecd263205507526d573af1c13b68",
-      "review": 316
-    }
+    "version": "3.08",
+    "pr": 317,
+    "branch": "release/v3.08-native-root-bridge-verified",
+    "head": "68cf115159cc9cdfb9b67b570d7a43c6df207b5f",
+    "tree": "e05378f5cfbeb4af9b4c18a04b825d915ad835a4",
+    "status": "14 exact changed paths match prepared transition after verified v3.07 production; exact PR base/head verified; release checks and preview pending. No merge until gates."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -3226,6 +3224,125 @@
                 "baseHash": "90c7124b5b518dfe0521e4df9bfcac1f7a0e39cda4cff89d242df5492af121e5",
                 "physicalFitCertified": false
               }
+            },
+            "deepSearch": {
+              "branch": {
+                "branch": "research/minivan-exact-residual-search",
+                "head": "b493256e164b733ea3dafae89f3ee99b547a583a",
+                "tree": "d625bc36f19fc40621b9c3db65340554c55f3621",
+                "paths": [
+                  {
+                    "path": "cad-rigid-access-deep-research.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "5482ce50e904d3d9b954719b067fa9a6aa46d354"
+                  },
+                  {
+                    "path": "cad-rigid-access-witness-research.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "6e85b9f8c38f1e0c3f8cc0ccb6bf0f68f431cbda"
+                  },
+                  {
+                    "path": "scripts/minivan-exact-residual-search.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "a249cf3aafa018d5bd8024f4df2b37044ca2ede5"
+                  },
+                  {
+                    "path": ".github/workflows/minivan-exact-residual-search.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "1b1ee827be9fd495c21fdde77e2c9cb2551bc6aa"
+                  }
+                ]
+              },
+              "run": 52770126770,
+              "job": 163332494066,
+              "artifact": 18248318357,
+              "digest": "sha256:a4c564503b4815649bf4c792fb9dae5e14d5e9a938b93e7a5553e491335fb146",
+              "status": "Exact archived residual resume and broader 568 unique cluster evaluations (no search-state/evaluation budget exhausted) leave same 16 unresolved parts; six independent witness tamper controls passed. Geometric redesign needed; no physical fit inference.",
+              "report": {
+                "identity": {
+                  "name": "minivan",
+                  "sourceHash": "fc0d55b182ed9f1c13a2eac875e198f09fd1579cea7044739c1786f432116887",
+                  "parentHash": "6949f9a8c5e647934631c5fb5f750c3e2ac120d3a307111b76334b1ca92d8b6b",
+                  "baseHash": "90c7124b5b518dfe0521e4df9bfcac1f7a0e39cda4cff89d242df5492af121e5",
+                  "physicalFitCertified": false
+                },
+                "parts": 421,
+                "originalResidual": 16,
+                "finalResidual": 16,
+                "unchangedExactGeometry": true,
+                "originalStrictWitnessAccepted": false,
+                "witness": null,
+                "controls": [
+                  "direction",
+                  "chapter",
+                  "policy",
+                  "missing",
+                  "hash",
+                  "instruction"
+                ],
+                "routes": [
+                  {
+                    "name": "exact-previous-partial-prefix",
+                    "status": "nominal-rigid-sequence-incomplete",
+                    "stats": {
+                      "closureHypotheses": 192,
+                      "clusterSizeWithheld": 0,
+                      "uniqueClosures": 2,
+                      "shortlistWithheld": 0,
+                      "staticClusterRejected": 0,
+                      "evaluatedClusters": 2,
+                      "internalBlocked": 2,
+                      "constructibleClusters": 0,
+                      "states": 3,
+                      "innerStates": 2,
+                      "branchWithheld": 0,
+                      "depthLimitWithheld": 0,
+                      "budgetLimited": false,
+                      "scopeLimitsApplied": false,
+                      "singletonResidualParts": 102,
+                      "residualParts": 16,
+                      "removedParts": 405,
+                      "rigidOperations": 6,
+                      "topLevelOperations": 355
+                    }
+                  },
+                  {
+                    "name": "broader-full-original-search",
+                    "status": "nominal-rigid-sequence-incomplete",
+                    "stats": {
+                      "closureHypotheses": 55680,
+                      "clusterSizeWithheld": 6788,
+                      "uniqueClosures": 10622,
+                      "shortlistWithheld": 0,
+                      "staticClusterRejected": 0,
+                      "evaluatedClusters": 568,
+                      "internalBlocked": 232,
+                      "constructibleClusters": 6708,
+                      "states": 332,
+                      "innerStates": 216,
+                      "branchWithheld": 0,
+                      "depthLimitWithheld": 0,
+                      "budgetLimited": false,
+                      "scopeLimitsApplied": true,
+                      "singletonResidualParts": 102,
+                      "residualParts": 16,
+                      "removedParts": 405,
+                      "rigidOperations": 7,
+                      "topLevelOperations": 345
+                    }
+                  }
+                ],
+                "physicalFitCertified": false,
+                "heldOutUsedForSelection": false,
+                "releaseEligible": false,
+                "independentCADAccepted": false
+              },
+              "releaseEligible": false,
+              "physicalFitCertified": false
             }
           }
         }
@@ -15896,9 +16013,61 @@
         "cleared": []
       },
       "physicalFitCertified": false,
-      "releaseEligible": false
+      "releaseEligible": false,
+      "targetedRestraint": {
+        "branch": {
+          "branch": "research/nominal-rotation-restraint-improvement",
+          "head": "cfb7095cde910dca241452cb905ce2d3f85f8faa",
+          "tree": "a2cee27b94db61ccd01922a98b93d188c8b8c7ca",
+          "paths": [
+            {
+              "path": "car-nominal-rotation-reinforcement.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "961021c6cf93d479cf62ecd4771b03a70c045955"
+            },
+            {
+              "path": "car-nominal-rotation-reinforcement.test.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "4c36f0fa640f35495b725eb4d72c5b11101bc828"
+            },
+            {
+              "path": "scripts/pickup-nominal-rotation-restraint.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "00a75a1ee8de741a035c09466dab39f9aaa8ed07"
+            },
+            {
+              "path": ".github/workflows/nominal-rotation-restraint-improvement.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "3b96fa52c9d158add1381b24128aa58c467d2a98"
+            }
+          ]
+        },
+        "run": 52771263540,
+        "status": "Native 3-part stock coupon passed: exact retained original studs and additional two seats cleared both nominal rotation flags. Actual pickup 15 mirrored groups generated, previous run stopped on original vs retained cue metadata identity; retry preserves exact distinct source cues and monotonic preview roles.",
+        "previous": {
+          "run": 52769547658,
+          "job": 163330512476,
+          "reason": "Original cue identity assertion before source acceptance"
+        },
+        "releaseEligible": false,
+        "physicalFitCertified": false
+      }
     }
   },
   "releaseEligible": false,
-  "physicalFitCertified": false
+  "physicalFitCertified": false,
+  "previousPublished": {
+    "version": "3.06",
+    "main": "78360213c79a74968a54f0d17628c8ee7375c8df",
+    "tree": "7c8379715e4dae31f353e354a37da476e6f06df2",
+    "netlifyDeploy": "6b350440085740c3711e0af6",
+    "state": "ready",
+    "workflowCount": 45,
+    "jobCount": 134,
+    "preview": "6b34f0ca50aa0783b800a69a"
+  }
 }
