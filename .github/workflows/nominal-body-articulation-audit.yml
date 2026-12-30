@@ -1,0 +1,40 @@
+name: Exact nominal rotational restraint audit on original pickup source assemblies (research)
+on:
+  push:
+    branches: [research/nominal-body-articulation-audit]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  structural-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Nominal joint rank and actual one-pin versus two-pin stock controls
+        run: node car-nominal-body-articulation-audit.test.cjs
+      - name: Authenticate original, retained, interior and combined source assemblies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/retained-stopped-pickup-860-fixture.cjs /tmp/pickup-exact
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18242870496/zip > /tmp/pickup-interior.zip
+          echo '51a25f9e323e4e565f5076d7608dee04a3f305bc3567130e2672733adef2e0b8  /tmp/pickup-interior.zip' | sha256sum -c -
+          unzip -q /tmp/pickup-interior.zip -d /tmp/neutral
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18242663287/zip > /tmp/pickup-combined.zip
+          echo 'f10e317009e1798df8a822915c50d01dae7d9d8fabf873e40f388a03650dce20  /tmp/pickup-combined.zip' | sha256sum -c -
+          unzip -q /tmp/pickup-combined.zip -d /tmp/selected
+      - name: Audit exact body attachment axes and distinct cut groups without claiming actual movement
+        run: node scripts/pickup-nominal-body-articulation-audit.cjs /tmp/pickup-exact /tmp/neutral /tmp/selected /tmp/nominal-audit
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-pickup-nominal-rotational-restraint-audit
+          path: /tmp/nominal-audit/
+          if-no-files-found: warn
