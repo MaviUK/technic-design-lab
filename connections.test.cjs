@@ -3,12 +3,14 @@ const assert=require('node:assert/strict'), P=require('./parts.js'), C=require('
 const has=(v,code)=>v.issues.some(i=>i.code===code);
 let n=0;
 function test(name,fn){fn();n++;console.log('PASS',name);}
-test('112 unique IDs, source metadata, 108 nominal, 2 visual-only and 1 explicit research-only part',()=>{
- assert.equal(P.catalog.length,112);
- assert.equal(new Set(P.catalog.map(x=>x.id)).size,112);
- assert.equal(P.catalog.filter(x=>x.geometryStatus==="nominal").length,108);
+test('113 unique IDs, source metadata, 109 nominal, 2 visual-only, 1 pitch-only and 1 explicit research-only part',()=>{
+ assert.equal(P.catalog.length,113);
+ assert.equal(new Set(P.catalog.map(x=>x.id)).size,113);
+ assert.equal(P.catalog.filter(x=>x.geometryStatus==="nominal").length,109);
  assert.equal(P.catalog.filter(x=>x.geometryStatus==='preview').length,2);
  assert.equal(P.catalog.filter(x=>x.geometryStatus==='research').length,1);
+ assert.equal(P.catalog.filter(x=>x.geometryStatus==='pitch-only').length,1);
+ assert.equal(P.byId['54200'].kind,'slope');assert.equal(P.byId['54200'].geometryStatus,'nominal');assert.equal(P.byId['3710'].kind,'plate');
  assert.ok(P.catalog.every(x=>x.source.startsWith('https://')));
  assert.equal(P.byId['50450'].kind,'axle');assert.equal(P.byId['50450'].length,32);assert.equal(P.byId['50450'].geometryStatus,'nominal');
  for(const id of ['3031','3032','3035','3958','3036']){assert.equal(P.byId[id].kind,'plate');assert.equal(P.byId[id].geometryStatus,'nominal');}
