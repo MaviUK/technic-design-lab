@@ -16,7 +16,7 @@
     "pr": 316,
     "head": "d04f1966c7bcecd263205507526d573af1c13b68",
     "tree": "a3947fae9dbbb3649e91014e30401ed182bf6030",
-    "status": "18 exact changed paths on verified v3.06 production; exact Netlify preview ready; latest 20/46 successful, 9 running, 17 queued, 0 failure. No merge before all gates.",
+    "status": "18 exact changed paths on verified v3.06 production; exact Netlify preview ready; latest 25/46 successful, 8 running, 13 queued, 0 failure. No merge before all gates.",
     "preview": {
       "id": "6b3504f9498e91a119227f9a",
       "state": "ready",
@@ -12872,9 +12872,267 @@
                 ]
               },
               "run": 52758609872,
-              "status": "Queued exact source archive, 40 chapter and four-layout LeoCAD replay",
+              "status": "Exact original 457, neutral 869, front 893 and combined 892 actual source/independent LeoCAD four-view overlap and nine renders; 53 native geometries, source triangle parity, exact 40-chapter inventory, residual zero. Weighted CAD overlap 52.3498→67.1755→67.7276→67.7609. All digital CAD gates pass; actual Chromium replay pending.",
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "job": 163293319164,
+              "artifact": 18245947382,
+              "digest": "sha256:5cd7f5942447c2f5056b7473d512025cd22687cbc254e8d06abc1ab43de31fcf",
+              "sourceReport": {
+                "profile": "pickup-interior-combined",
+                "fixtureHash": "7501e65302408748f8f4e69f14ee96791c4a0ef8757d98808e36ef3183c710d4",
+                "candidateHash": "0cefd01c3ac59faa4165ec5ebb4bee259f4e05944b4b9187f5547a17d9f4c039",
+                "source": [
+                  {
+                    "parts": 457,
+                    "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+                    "views": [
+                      {
+                        "id": "front",
+                        "score": 51.55
+                      },
+                      {
+                        "id": "left",
+                        "score": 51.44
+                      },
+                      {
+                        "id": "rear",
+                        "score": 51.55
+                      },
+                      {
+                        "id": "overhead",
+                        "score": 54.86
+                      }
+                    ]
+                  },
+                  {
+                    "parts": 869,
+                    "hash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+                    "views": [
+                      {
+                        "id": "front",
+                        "score": 63.45
+                      },
+                      {
+                        "id": "left",
+                        "score": 66.96
+                      },
+                      {
+                        "id": "rear",
+                        "score": 63.45
+                      },
+                      {
+                        "id": "overhead",
+                        "score": 74.85
+                      }
+                    ]
+                  },
+                  {
+                    "parts": 893,
+                    "hash": "6c31a05c3d52c6f2e9c40b660bd106547aed52e913bdf522bc3f9ff08e5be6a2",
+                    "views": [
+                      {
+                        "id": "front",
+                        "score": 64.47
+                      },
+                      {
+                        "id": "left",
+                        "score": 67.04
+                      },
+                      {
+                        "id": "rear",
+                        "score": 64.47
+                      },
+                      {
+                        "id": "overhead",
+                        "score": 74.92
+                      }
+                    ]
+                  },
+                  {
+                    "parts": 892,
+                    "hash": "0cefd01c3ac59faa4165ec5ebb4bee259f4e05944b4b9187f5547a17d9f4c039",
+                    "views": [
+                      {
+                        "id": "front",
+                        "score": 64.53
+                      },
+                      {
+                        "id": "left",
+                        "score": 67.04
+                      },
+                      {
+                        "id": "rear",
+                        "score": 64.53
+                      },
+                      {
+                        "id": "overhead",
+                        "score": 74.95
+                      }
+                    ]
+                  }
+                ],
+                "models": 53,
+                "sourceTriangleParity": true,
+                "chapters": 40,
+                "residual": 0,
+                "chapterInventoryHash": "3790fa612c4c32da9547b059b70385c8eacae1bfceb9a72bc3f05d79db159908",
+                "independentCADAccepted": false,
+                "physicalFitCertified": false,
+                "releaseEligible": false,
+                "heldOutUsedForSelection": false,
+                "sourceMatedContactMotionAccepted": false,
+                "sourceContinuousMotionAccepted": false,
+                "loadedMotionCertified": false,
+                "simultaneousMotionCertified": false,
+                "runningDriveAccepted": false,
+                "differentialMotionAccepted": false
+              },
+              "report": {
+                "profile": "pickup-interior-combined",
+                "results": [
+                  {
+                    "id": "original",
+                    "parts": 457,
+                    "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+                    "views": [
+                      {
+                        "id": "front",
+                        "source": 51.55,
+                        "independent": 51.55
+                      },
+                      {
+                        "id": "left",
+                        "source": 51.44,
+                        "independent": 51.44
+                      },
+                      {
+                        "id": "rear",
+                        "source": 51.55,
+                        "independent": 51.55
+                      },
+                      {
+                        "id": "overhead",
+                        "source": 54.86,
+                        "independent": 54.86
+                      }
+                    ],
+                    "weightedCAD": 52.3498,
+                    "externalCAD": "external-cad-evidence-verified",
+                    "nineViews": true,
+                    "physicalFitCertified": false
+                  },
+                  {
+                    "id": "neutral",
+                    "parts": 869,
+                    "hash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+                    "views": [
+                      {
+                        "id": "front",
+                        "source": 63.45,
+                        "independent": 63.45
+                      },
+                      {
+                        "id": "left",
+                        "source": 66.96,
+                        "independent": 66.96
+                      },
+                      {
+                        "id": "rear",
+                        "source": 63.45,
+                        "independent": 63.45
+                      },
+                      {
+                        "id": "overhead",
+                        "source": 74.85,
+                        "independent": 74.85
+                      }
+                    ],
+                    "weightedCAD": 67.1755,
+                    "externalCAD": "external-cad-evidence-verified",
+                    "nineViews": true,
+                    "physicalFitCertified": false
+                  },
+                  {
+                    "id": "steered",
+                    "parts": 893,
+                    "hash": "6c31a05c3d52c6f2e9c40b660bd106547aed52e913bdf522bc3f9ff08e5be6a2",
+                    "views": [
+                      {
+                        "id": "front",
+                        "source": 64.47,
+                        "independent": 64.47
+                      },
+                      {
+                        "id": "left",
+                        "source": 67.04,
+                        "independent": 67.04
+                      },
+                      {
+                        "id": "rear",
+                        "source": 64.47,
+                        "independent": 64.47
+                      },
+                      {
+                        "id": "overhead",
+                        "source": 74.92,
+                        "independent": 74.92
+                      }
+                    ],
+                    "weightedCAD": 67.7276,
+                    "externalCAD": "external-cad-evidence-verified",
+                    "nineViews": true,
+                    "physicalFitCertified": false
+                  },
+                  {
+                    "id": "combined",
+                    "parts": 892,
+                    "hash": "0cefd01c3ac59faa4165ec5ebb4bee259f4e05944b4b9187f5547a17d9f4c039",
+                    "views": [
+                      {
+                        "id": "front",
+                        "source": 64.53,
+                        "independent": 64.53
+                      },
+                      {
+                        "id": "left",
+                        "source": 67.04,
+                        "independent": 67.04
+                      },
+                      {
+                        "id": "rear",
+                        "source": 64.53,
+                        "independent": 64.53
+                      },
+                      {
+                        "id": "overhead",
+                        "source": 74.95,
+                        "independent": 74.95
+                      }
+                    ],
+                    "weightedCAD": 67.7609,
+                    "externalCAD": "external-cad-evidence-verified",
+                    "nineViews": true,
+                    "physicalFitCertified": false
+                  }
+                ],
+                "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6",
+                "chapters": 40,
+                "residual": 0,
+                "sourceTriangleParity": true,
+                "externalCADArtifactsVerified": true,
+                "independentCADNonRegression": true,
+                "physicalFitCertified": false,
+                "releaseEligible": false,
+                "heldOutUsedForSelection": false,
+                "sourceMatedContactMotionAccepted": false,
+                "sourceContinuousMotionAccepted": false,
+                "loadedMotionCertified": false,
+                "simultaneousMotionCertified": false,
+                "runningDriveAccepted": false,
+                "differentialMotionAccepted": false
+              },
+              "independentCADAccepted": true
             },
             "browser": {
               "branch": {
@@ -14636,6 +14894,55 @@
           "physicalFitCertified": false
         }
       }
+    },
+    "instructionApproach": {
+      "branch": {
+        "branch": "research/nominal-approach-instruction-pairs",
+        "head": "cd67de0a24b73a7769028e4c621337c990e6d68c",
+        "tree": "51b5f3603154bfc1f41ffb8853dad838a3a24d3c",
+        "paths": [
+          {
+            "path": "car-instruction-illustrator.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "18ecedb985df8997bc71ca4517181a2edadc141a"
+          },
+          {
+            "path": "car-instruction-booklet.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "b614f3cf06fd1e7523cf3f085986d81bf9e55214"
+          },
+          {
+            "path": "car-instruction-booklet-worker.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "096d6a42d7e64b64abcca5220077b5671aa6ae77"
+          },
+          {
+            "path": "car-instruction-approach-pair.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "214f7cb5024b1a4cbb5083c642759d0f2b423024"
+          },
+          {
+            "path": "scripts/pickup-nominal-approach-pairs.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "b5dbeb4e977209729dc2edd6a14a5cce8eae3d80"
+          },
+          {
+            "path": ".github/workflows/nominal-approach-instruction-pairs.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "0c2cf06ca673a446ce4471144820794e4adfe7b5"
+          }
+        ]
+      },
+      "run": 52763799886,
+      "status": "Research optional common-camera and common-scale nominal approach/final seated native source geometry pair, exact replayed insertion axis and partial offset, only newly added parts translated; fixed matings retained, two endpoint rings and direction arrow, local visibility scoring, maximum 16 complex operation pairs in booklet. Positive exact coupe190 and pickup869, image bytes, inventory, tamper and isolated worker parity pending; no production UI change.",
+      "releaseEligible": false,
+      "physicalFitCertified": false
     }
   },
   "releaseEligible": false,
