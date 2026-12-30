@@ -2,46 +2,26 @@
   "schema": "technic-design-lab-staged-release-state-v1",
   "scope": "Development queue only. Corrected trees are verified against exact prepared content; neither a Git tree nor a research result is a published or release-qualified build.",
   "live": {
-    "version": "3.09",
-    "main": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "tree": "5dae65d25ba5079f5a1df1c7696badee354af457",
-    "netlifyDeploy": "6b354266e5cb2f548764bae2",
+    "version": "3.10",
+    "main": "650f538a1d67e0f229a89fa3af8f6b7f76fae57d",
+    "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
+    "netlifyDeploy": "6b356402530bc8bb7aad5911",
     "state": "ready",
     "workflowCount": 47,
     "jobCount": 137,
-    "preview": "6b352d2f9649d2b79cf8f9f8",
-    "exactCandidateHead": "0f5906a406a1b467072f323ddc07e584589322a7",
+    "preview": "6b354a6f03a87771db5d811b",
+    "exactCandidateHead": "2cda2001e4221244b01dc925d81b097fc68ab7df",
     "exactPostMergeFileDiff": 0,
-    "publishedAt": "2026-12-30T17:43:52.443Z"
+    "publishedAt": "2026-12-30T20:07:21.941Z"
   },
   "next": {
-    "version": "3.10",
-    "pr": 319,
-    "branch": "release/v3.10-post-deck-broad-shell-verified",
-    "head": "2cda2001e4221244b01dc925d81b097fc68ab7df",
-    "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
-    "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "All 47 exact-head workflows and 137 returned jobs passed, Netlify exact preview ready. PR 319 merged to verified identical-content main commit 650f538a1d67e0f229a89fa3af8f6b7f76fae57d; waiting for matching production Netlify deploy before opening next release.",
-    "previousFailed": {
-      "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
-      "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
-      "run": 52805810118,
-      "job": 163454616937,
-      "reason": "Frozen historic actual roadster dispatch asserted exhaustion before the newly available deck stage; exact artifacts verified but stale policy expectation failed."
-    },
-    "preview": {
-      "id": "6b354a6f03a87771db5d811b",
-      "commit": "2cda2001e4221244b01dc925d81b097fc68ab7df",
-      "state": "ready"
-    },
-    "merge": {
-      "sha": "650f538a1d67e0f229a89fa3af8f6b7f76fae57d",
-      "candidateTree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
-      "compareFiles": [],
-      "gateWorkflows": 47,
-      "gateJobs": 137,
-      "productionVerified": false
-    }
+    "version": "3.11",
+    "pr": 320,
+    "branch": "release/v3.11-stepped-seat-skin-verified",
+    "head": "6d6f98b41d409ce73d0e01deeb127ddf75c48ab4",
+    "tree": "6c34584fa9ddf01816f12ef5e388f78dad118286",
+    "base": "650f538a1d67e0f229a89fa3af8f6b7f76fae57d",
+    "status": "Exact corrected 14-path sequential delta confirmed from live v3.10; fresh release workflows and Netlify preview pending."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -51097,19 +51077,21 @@
   },
   "releaseEligible": false,
   "physicalFitCertified": false,
-  "previousPublished": {
-    "version": "3.08",
-    "main": "185007bc0903ab9c60592444c26351e090b8a35b",
-    "tree": "e05378f5cfbeb4af9b4c18a04b825d915ad835a4",
-    "netlifyDeploy": "6b352c20a1d666bea6b5294c",
-    "state": "ready",
-    "workflowCount": 47,
-    "jobCount": 137,
-    "preview": "6b35170f4620a61e0e8b51d1",
-    "exactCandidateHead": "68cf115159cc9cdfb9b67b570d7a43c6df207b5f",
-    "exactPostMergeFileDiff": 0,
-    "publishedAt": "2026-12-30T16:12:12.214Z"
-  },
+  "previousPublished": [
+    {
+      "version": "3.09",
+      "main": "6e643a3abee39d525a6448a78953dac642116a3d",
+      "tree": "5dae65d25ba5079f5a1df1c7696badee354af457",
+      "netlifyDeploy": "6b354266e5cb2f548764bae2",
+      "state": "ready",
+      "workflowCount": 47,
+      "jobCount": 137,
+      "preview": "6b352d2f9649d2b79cf8f9f8",
+      "exactCandidateHead": "0f5906a406a1b467072f323ddc07e584589322a7",
+      "exactPostMergeFileDiff": 0,
+      "publishedAt": "2026-12-30T17:43:52.443Z"
+    }
+  ],
   "carryForwardReleaseCorrections": [
     {
       "introduced": "3.10",
