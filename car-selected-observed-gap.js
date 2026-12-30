@@ -11,7 +11,7 @@ const ready=()=>routes.every(([,engine])=>typeof engine?.proposals==='function'&
 function identity(job,p){return {sourceHash:hash({target:job.target,source:job.source}),parentHash:hash(p.placements)};}
 function canAttempt(job,p=job?.prior?.candidate){try{return ready()&&!!p&&same(job.parent,p)&&same(job.prior?.candidate,p)&&!!p.researchShallowBentCornerCarrier?.groups?.length&&!p.researchLargestObservedGap&&!p.researchSteering&&!p.mechanicalResearch?.architecture&&p.placements.length<C.MAX&&Accuracy.preservesSeed(job.base,p)&&job.prior?.physicalFitCertified===false&&job.prior?.independentCADAccepted===false&&!!job.prior.access?.chaptersLdr&&job.prior.access.placementHash===hash(p.placements)&&['side','front','oppositeEnd','top'].every(k=>job.source[k]?.basis==='uploaded-photo'&&job.source[k].profile?.foregroundRuns&&!job.source[k].profile?.outlineEvidence);}catch{return false;}}
 function ensure(x,m){if(!x)throw Error('Observed native gap withheld: '+m);}
-async function run(job,mesh,progress=()=>{}){
+async function search(job,mesh,progress,firstSkip){
  const parent=job?.prior,start=parent?.candidate;
  ensure(canAttempt(job,start)&&complete(parent.access,start.placements),'Select a checked retained shallow body with four actual source views and a complete provisional sequence.');
  const ids=identity(job,start),withheld=(reason,diagnostics=[])=>({schema,candidate:null,access:null,instructionEvidence:null,summary:{...ids,starting:start.placements.length,reason,diagnostics,...flags},...flags});
@@ -26,7 +26,7 @@ async function run(job,mesh,progress=()=>{}){
  progress('Targeting '+target.size+' original enclosed '+target.id+' foreground samples; all four views remain protected.');
  let current=start;const models=[start];
  for(let pass=0;pass<4;pass++){
-  const prior=current,before=native.raster(prior.placements)[0],old=C.validateAssembly(prior.placements),ranked=[],stat={pass,byRoute:{},ranked:0,rejected:{}},reject=k=>stat.rejected[k]=(stat.rejected[k]??0)+1;report.diagnostics.push(stat);
+  const prior=current,before=native.raster(prior.placements)[0],old=C.validateAssembly(prior.placements),ranked=[],stat={pass,byRoute:{},ranked:0,rejected:{},firstEligibleSkipped:0},reject=k=>stat.rejected[k]=(stat.rejected[k]??0)+1;report.diagnostics.push(stat);
   for(const [name,engine,options] of routes){
    const p=engine.proposals(prior,'target-body-gap-'+pass+'-'+name,options);stat.byRoute[name]={groups:p.groups.length,targeting:0,ranked:0,bestTarget:0};
    for(const o of p.groups){
@@ -49,6 +49,7 @@ async function run(job,mesh,progress=()=>{}){
    if(a.clipped||increment!==x.n||increment<4||!gated(src)||gain(src)<=0||!gated(total)||!dg.eligible||dg.deepRecovered<=0||!nominal.compare(prior,c).eligible||!nominal.compare(start,c).eligible||!depth.compare(start,c).eligible){reject('exact full original source or depth');continue;}
    if(!Accuracy.protectExterior(start,c,Skin)||!Shape.preservesRegions(regions,Shape.regionalReview(c).regions)||!roles.compare(c).eligible||!glass(c).eligible){reject('retained original roles, glazing or region');continue;}
    const support=Support.compare(graph,Support.graph(rows,roots,graph.targets)),surface=clash.screen(prior.placements,rows);if(!support.nonRegression||!surface.eligible){reject('retained support or nonmating source');continue;}
+   if(pass===0&&stat.firstEligibleSkipped<firstSkip){stat.firstEligibleSkipped++;continue;}
    report.accepted.push({pass,route:x.name,part:x.o.part,added:x.o.added,starting:prior.placements.length,ending:rows.length,targetRecovered:increment,remaining:Component.remaining(target,a.mask),source:src});current=c;models.push(c);save();break;
   }
   if(current===prior)break;
@@ -65,8 +66,26 @@ async function run(job,mesh,progress=()=>{}){
   result={schema,candidate,access,instructionEvidence:I.build(candidate,access,prep,mesh),parentSourceViews,groupSourceViews,wholeSourceClash:whole,targetComponent,summary:{...ids,starting:start.placements.length,ending:rows.length,target:report.target,targetRecovered:coverage,accepted:selected,source:exact.compare(start,c),gap:g,support,surfaces:whole.stats,chapterCount:access.report.chapters.length,placementHash:access.placementHash,...flags},...flags};break;
  }
  report.selected=result?.summary??null;
- if(!result)return withheld('No bounded source-only repair passed every target, retained geometry and conditional sequence gate.',report.diagnostics);
+ if(!result)return withheld('No bounded source-only repair passed every target, retained geometry and conditional sequence gate.',report.diagnostics.concat([{terminal:{target:report.target,accepted:report.accepted.map(x=>({pass:x.pass,route:x.route,starting:x.starting,ending:x.ending,targetRecovered:x.targetRecovered,remaining:x.remaining})),accessTrials:report.accessTrials,firstSkip}}]));
  result.report=report;return result;
+}
+// First retain the existing greedy policy. If it is withheld after at least
+// one fully valid placement group, try at most three other fully checked
+// first groups without changing any target, reserve, source or access gate.
+// No hidden reference inputs participate in this bounded branch search.
+async function run(job,mesh,progress=()=>{}){
+ const first=await search(job,mesh,progress,0);if(first.candidate)return first;
+ const stats=first.summary.diagnostics??[],terminal=stats.at(-1)?.terminal,max=Math.min(3,Math.max(0,(stats[0]?.ranked??0)-1));
+ if(!terminal?.accepted?.length||!max)return first;
+ const attempts=[terminal];
+ for(let skip=1;skip<=max;skip++){
+  progress('Original gap path withheld; checking exact alternate first group '+skip+' of '+max+'…');
+  const next=await search(job,mesh,progress,skip);
+  if(next.candidate){next.report.searchPath={firstGroupSkip:skip,priorWithheldAttempts:attempts};return next;}
+  const t=next.summary.diagnostics?.at(-1)?.terminal;if(t)attempts.push(t);
+  if(!t?.accepted?.length)break;
+ }
+ return {...first,summary:{...first.summary,diagnostics:stats.concat([{alternateFirstGroups:{attempts,allWithheld:true}}])}};
 }
 return Object.freeze({schema,flags,ready,identity,canAttempt,gated,gain,run});
 });
