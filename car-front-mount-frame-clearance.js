@@ -79,7 +79,7 @@ function staggeredCourses(frame,base,requiredKeys,fixed,stationary,inner,outer,s
  return {rows:pairs.slice(0,120),stats};
 }
 
-function replace(retained,front,meshes,{asymmetricFallback=false}={}){
+function replace(retained,front,meshes,{asymmetricFallback=false,inspectDisconnected=null}={}){
  const old=C.validateAssembly(retained),ids=front.map(q=>'mount-frame-'+q.id),frames=ids.map(id=>retained.find(p=>p.id===id)),diag={frames:[],attempted:0,nominal:0,sourceClean:0,rejected:{},sourceBlockers:[],nominalBlockers:[]};
  const reject=k=>diag.rejected[k]=(diag.rejected[k]??0)+1;if(!old.ok||frames.some(p=>p?.part!=='64179')||frames.length!==2)return {options:[],diag,reason:'Expected two paired native 5x7 frames.'};
  const stationary=retained.filter(p=>!ids.includes(p.id)),by=new Map(retained.map(p=>[p.id,C.place(p)])),wanted=old.mates.filter(m=>ids.includes(m.host)).map(m=>({mate:m,port:by.get(m.host).ports[m.port]})),kept=old.mates.filter(m=>!ids.includes(m.host)&&!ids.includes(m.shaft));
@@ -167,7 +167,12 @@ function replace(retained,front,meshes,{asymmetricFallback=false}={}){
  function checkPair(a,b){
    const samePair=sameSettings(a,b),sig=JSON.stringify([a.additions,b.additions]);if(seenPairs.has(sig))return;seenPairs.add(sig);
    diag.attempted++;const additions=a.additions.concat(b.additions),raw=stationary.concat(additions),v=C.validateAssembly(raw);
-   if(!v.ok||v.components.length!==1){reject(v.issues[0]?.code??'disconnected');if(diag.nominalBlockers.length<4)diag.nominalBlockers.push(v.issues.slice(0,4));return;}
+   if(!v.ok||v.components.length!==1){
+     if(v.components.length>1&&v.issues.every(x=>x.code==='DISCONNECTED')&&typeof inspectDisconnected==='function'){
+       const placed=new Map(additions.map(p=>[p.id,C.place(p)])),actual=new Set(v.mates.map(key)),originalSeatsPreserved=kept.every(m=>actual.has(key(m)))&&wanted.every(s=>v.mates.some(m=>m.shaft===s.mate.shaft&&m.type===s.mate.type&&placed.get(m.host)?.ports[m.port]&&match(placed.get(m.host).ports[m.port],s.port)));
+       inspectDisconnected({placements:raw,validation:v,removed:ids,additions,settings:[a.settings,b.settings],originalSeatsPreserved});
+     }
+     reject(v.issues[0]?.code??'disconnected');if(diag.nominalBlockers.length<4)diag.nominalBlockers.push(v.issues.slice(0,4));return;}
    const placed=new Map(additions.map(p=>[p.id,C.place(p)])),actual=new Set(v.mates.map(key));
    if(!kept.every(m=>actual.has(key(m)))||!wanted.every(s=>v.mates.some(m=>m.shaft===s.mate.shaft&&m.type===s.mate.type&&placed.get(m.host)?.ports[m.port]&&match(placed.get(m.host).ports[m.port],s.port)))){reject('original exact retained seat');return;}
    const bridgePins=additions.filter(p=>p.part==='2780').map(p=>p.id),sideKeys=additions.filter(p=>p.part==='32062').map(p=>p.id);
