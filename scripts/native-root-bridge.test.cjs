@@ -1,0 +1,8 @@
+'use strict';
+const A=require('node:assert/strict'),C=require('../connections'),Q=require('../car-native-contour-root-bridge');
+const make=(id,part,position)=>({id,part,position,axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'}),base=make('root','11212',[0,0,-1]),hosts=[-1,1].flatMap(z=>[0,2].map(x=>make('h-'+x+'-'+z,'3024',[x,.4,z]))),placements=[base,...hosts],parent={placements,dimensions:{lengthStuds:3},mount:{groundPlaneStuds:-1},target:{stations:Array.from({length:4},()=>({top:1.8,planWidth:4}))}};
+const v=C.validateAssembly(placements);A(v.ok&&v.components.length===1);
+const groups=Q.enumerate(parent,0),o=groups.find(x=>x.part==='3710'&&x.added.length===2&&x.roots.length===4);A(o);A.equal(o.unsupportedCells,2);const n=C.validateAssembly(placements.concat(o.added));A(n.ok&&n.components.length===1&&Q.exactRoots(o,n));A(v.mates.every(m=>n.mates.some(y=>JSON.stringify(m)===JSON.stringify(y))));A(!Q.exactRoots({...o,roots:o.roots.slice(1)},n));
+A(!Q.enumerate({...parent,placements:placements.filter(p=>p.id!=='h-2-1')},0).some(x=>x.part==='3710'&&x.added.length===2));A(!Q.enumerate({...parent,featureBodywork:{appearance:{'h-2-1':'glass'}}},0).some(x=>x.part==='3710'&&x.added.length===2));
+const nrm=[0,1,0],foot=Q.footprint('3020',[0,0,-1],nrm,[1,0,0]);A.equal(foot.cells.length,8);const a=new Map(),free=new Map();for(const p of [foot.cells[0],foot.cells[1],foot.cells[4],foot.cells[5]]){const s={t:{id:'root-'+p.key},owner:p.i<1?'left':'right'};a.set(p.key,[s]);free.set(p.key,[s]);}A.equal(Q.seats(foot,a,free,'3020').length,4);free.delete(foot.cells[5].key);A.equal(Q.seats(foot,a,free,'3020'),null);
+console.log('Exact mirrored multi-host native root bridge coupons passed.');
