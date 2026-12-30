@@ -1,7 +1,7 @@
-name: Frozen original utility chassis-rooted two-hop route (research)
+name: Original notchback independent grille roots (research)
 on:
   push:
-    branches: [research/utility-chassis-rooted-two-hop]
+    branches: [research/notchback-independent-grille-roots]
 permissions:
   contents: read
   actions: read
@@ -13,11 +13,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - profile: trailutility
-            artifact: 18260203548
-            digest: b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f
-            diagnostic: 18261651226
-            diagnosticDigest: 6ede52bd0b04647ffe27aaaf402d1215e12f81ca1d93a99312bb8df9094681b1
+          - profile: notchback
+            artifact: 18259686215
+            digest: 75ff72da33d619c3902ae721fde9ee7cccbd6f2f6ec27276b78f6ff4bacbec8d
+            diagnostic: 18261312026
+            diagnosticDigest: 4404b65169ae5f959174f38f88849c8dba2788e7d2b0eeb8473b0beab9da1fce
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -48,14 +48,16 @@ jobs:
           echo "CLASS_PRIOR=$prior" >> "$GITHUB_ENV"
       - name: Reproduce local native chassis-rooted atlas and source-only selection, then independent evaluation
         run: |
-          node --check scripts/utility-two-hop-root-atlas.cjs
-          node --check scripts/utility-two-hop-source-gates.cjs
-          node cad-research-two-hop-contact.test.cjs
-          node scripts/utility-two-hop-root-atlas.cjs "$FROZEN_CLASS_DIR" /tmp/utility-atlas
-          node scripts/utility-two-hop-source-gates.cjs "$FROZEN_CLASS_DIR" /tmp/utility-atlas /tmp/native-class-repair
+          node --check scripts/notchback-independent-root-atlas.cjs
+          node --check scripts/notchback-independent-root-gates.cjs
+          node --check cad-research-notch-contact.js
+          node scripts/notchback-independent-root-atlas.cjs "$FROZEN_CLASS_DIR" /tmp/notchback-atlas
+          node scripts/notchback-independent-root-gates.cjs "$FROZEN_CLASS_DIR" /tmp/notchback-atlas /tmp/native-class-repair
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-utility-chassis-rooted-two-hop-${{ matrix.profile }}
-          path: /tmp/native-class-repair/
+          name: original-notchback-independent-grille-roots-${{ matrix.profile }}
+          path: |
+            /tmp/notchback-atlas/
+            /tmp/native-class-repair/
           if-no-files-found: warn
