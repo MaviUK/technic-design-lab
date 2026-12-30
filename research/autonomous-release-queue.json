@@ -16,7 +16,7 @@
     "pr": 316,
     "head": "d04f1966c7bcecd263205507526d573af1c13b68",
     "tree": "a3947fae9dbbb3649e91014e30401ed182bf6030",
-    "status": "18 exact changed paths on verified v3.06 production; exact Netlify preview ready; latest 8/46 successful, 5 running,33 queued, zero failure. No merge before all gates.",
+    "status": "18 exact changed paths on verified v3.06 production; exact Netlify preview ready; latest 12/46 successful, 8 running,26 queued, zero failure. No merge before all gates.",
     "preview": {
       "id": "6b3504f9498e91a119227f9a",
       "state": "ready",
@@ -2869,9 +2869,49 @@
             ]
           },
           "run": 52755718796,
-          "status": "Two freshly authored and frozen original minivan and lowwedge classes. Broad-only novel silhouette pixels must be inside eroded half-stud core in all 16 estimated oblique views; no actual holdout used for selection. Actual full browser/source and independent CAD gates pending.",
+          "status": "Minivan stopped at 421 parts with no source-qualified construction recovery or larger complete assembly; lowwedge reached 972 in actual UI but independent regression test used default maximal instead of actual strict core policy, causing proof identity mismatch; neither released.",
           "releaseEligible": false,
-          "physicalFitCertified": false
+          "physicalFitCertified": false,
+          "results": {
+            "minivan": {
+              "job": 163283584506,
+              "artifact": 18243147373,
+              "digest": "sha256:b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c",
+              "parts": 421,
+              "accepted": false
+            },
+            "lowwedge": {
+              "job": 163283584070,
+              "artifact": 18242969924,
+              "digest": "sha256:4cfb637ecb0d99ddc9189d0022c491b833185226cf502309eee928cdd9e8ff0e",
+              "parts": 972,
+              "accepted": false
+            }
+          },
+          "lowwedgeReplay": {
+            "branch": {
+              "branch": "research/estimated-oblique-core-lowwedge-replay",
+              "head": "0912e142fa7c14c29c4c525d90bd637fd3f5115b",
+              "tree": "cb7b1eca991ce2555e4851974b03683646b8d9d2",
+              "paths": [
+                {
+                  "path": "scripts/perspective-role-portfolio-browser.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "3cd96a85f9c3dcdba5bcabdd808a2a2a0853c809"
+                },
+                {
+                  "path": ".github/workflows/estimated-oblique-core-lowwedge-replay.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "912617948cf0507fffeeec2dc597c9bfa4f0f7db"
+                }
+              ]
+            },
+            "run": 52760779825,
+            "status": "Authenticates original frozen artifact and proves exact same strict core policy, every newly exposed pixel inside eroded core, no gate weakened. Full fresh browser plus independent CAD required.",
+            "releaseEligible": false
+          }
         }
       }
     },
@@ -5995,9 +6035,796 @@
             ]
           },
           "run": 52759270626,
-          "status": "Recheck exact native alternative mirrored bores within existing support range while preserving all motion and source gates; diagnostics include actual free ports.",
+          "status": "All three exact frame replays nominal/source clean; only two available mirrored root ports at (11,5,±3), 36 bearing variants per frame, 72 body-overlap rejects each. No complete bearing option or motion sample. Candidate withheld, no safety gate reduced.",
           "releaseEligible": false,
-          "physicalFitCertified": false
+          "physicalFitCertified": false,
+          "job": 163295556516,
+          "artifact": 18244328945,
+          "digest": "sha256:bd0210a29d299f9001828545551137df0e3766fbc7a4961d6c40d59150fe8681",
+          "report": {
+            "sourceAccepted": false,
+            "independentHoldoutAccepted": false,
+            "reason": "No exact connected steering alternative preserved every retained body, source and support gate.",
+            "frame": {
+              "relayReplay": true,
+              "attempted": 3,
+              "nominal": 3,
+              "sourceClean": 3,
+              "rejected": {}
+            },
+            "bearingAtlas": [
+              {
+                "settings": [
+                  "staggered-native-keyed-component-relay",
+                  [
+                    [
+                      [
+                        "staggered-native-beam-relay",
+                        "-2/0/0>32523|-2,1,-1|0,0,1,32316|-2,2,1|0,0,1,43857|-2,1,4|0,0,1>-2/0/4",
+                        "2/0/0>32316|2,-1,-1|0,0,1,32523|2,0,1|0,0,1,32316|2,1,1|0,0,1>2/0/4"
+                      ],
+                      [
+                        "staggered-native-beam-relay",
+                        "-2/0/0>32523|-2,1,-1|0,0,1,32316|-2,2,1|0,0,1,43857|-2,1,4|0,0,1>-2/0/4",
+                        "2/0/0>32316|2,-1,-1|0,0,1,32523|2,0,1|0,0,1,32316|2,1,1|0,0,1>2/0/4"
+                      ]
+                    ],
+                    "139eca7927df591a100bda4289d69edecefaf8402fbaceae002ac9a4e6a85715",
+                    [
+                      {
+                        "kind": "turn",
+                        "parts": [
+                          {
+                            "id": "mount-frame-component-clear-0-0-31-turn",
+                            "part": "6536",
+                            "position": [
+                              12,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              -1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              -1
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-0-0-31-pin",
+                            "part": "2780",
+                            "position": [
+                              12,
+                              4.5,
+                              -7
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-0-0-31-mount-frame-0--1-clear-end--3-2-key",
+                            "part": "3705",
+                            "position": [
+                              10.5,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          }
+                        ],
+                        "roots": [
+                          "wheelbase-rail-1--1:6",
+                          "mount-frame-0--1-clear-end--3:2"
+                        ]
+                      },
+                      {
+                        "kind": "turn",
+                        "parts": [
+                          {
+                            "id": "mount-frame-component-clear-1-1-78-turn",
+                            "part": "6536",
+                            "position": [
+                              12,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              -1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-1-1-78-pin",
+                            "part": "2780",
+                            "position": [
+                              12,
+                              4.5,
+                              7
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-1-1-78-mount-frame-0-1-clear-end--3-2-key",
+                            "part": "3705",
+                            "position": [
+                              10.5,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          }
+                        ],
+                        "roots": [
+                          "wheelbase-rail-1-1:6",
+                          "mount-frame-0-1-clear-end--3:2"
+                        ]
+                      },
+                      {
+                        "kind": "turn",
+                        "parts": [
+                          {
+                            "id": "mount-frame-component-clear-2-11-510-turn",
+                            "part": "6536",
+                            "position": [
+                              16,
+                              5,
+                              -7
+                            ],
+                            "axis": [
+                              -1,
+                              0,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-2-11-510-pin",
+                            "part": "2780",
+                            "position": [
+                              15.5,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-2-11-510-wheelbase-rail-1--1-10-key",
+                            "part": "32062",
+                            "position": [
+                              16,
+                              4.5,
+                              -7
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          }
+                        ],
+                        "roots": [
+                          "mount-frame-0--1-clear-end-3:2",
+                          "wheelbase-rail-1--1:10"
+                        ]
+                      }
+                    ]
+                  ]
+                ],
+                "options": 0,
+                "variants": 36,
+                "issues": {
+                  "BODY_OVERLAP": 72
+                },
+                "ports": [
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 2,
+                    "center": [
+                      11,
+                      5,
+                      -3
+                    ]
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 2,
+                    "center": [
+                      11,
+                      5,
+                      3
+                    ]
+                  }
+                ]
+              },
+              {
+                "settings": [
+                  "staggered-native-keyed-component-relay",
+                  [
+                    [
+                      [
+                        "staggered-native-beam-relay",
+                        "-2/0/0>32523|-2,1,-1|0,0,1,32316|-2,2,1|0,0,1,43857|-2,1,4|0,0,1>-2/0/4",
+                        "2/0/0>32316|2,-1,-1|0,0,1,32523|2,0,1|0,0,1,32316|2,1,1|0,0,1>2/0/4"
+                      ],
+                      [
+                        "staggered-native-beam-relay",
+                        "-2/0/0>32523|-2,1,-1|0,0,1,32316|-2,2,1|0,0,1,43857|-2,1,4|0,0,1>-2/0/4",
+                        "2/0/0>32316|2,-1,-1|0,0,1,32523|2,0,1|0,0,1,32316|2,1,1|0,0,1>2/0/4"
+                      ]
+                    ],
+                    "a6df88f31fc0269f944249e21f56560a65b5012b298918e0b4c205c90c19cabf",
+                    [
+                      {
+                        "kind": "turn",
+                        "parts": [
+                          {
+                            "id": "mount-frame-component-clear-0-0-31-turn",
+                            "part": "6536",
+                            "position": [
+                              12,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              -1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              -1
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-0-0-31-pin",
+                            "part": "2780",
+                            "position": [
+                              12,
+                              4.5,
+                              -7
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-0-0-31-mount-frame-0--1-clear-end--3-2-key",
+                            "part": "3705",
+                            "position": [
+                              10.5,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          }
+                        ],
+                        "roots": [
+                          "wheelbase-rail-1--1:6",
+                          "mount-frame-0--1-clear-end--3:2"
+                        ]
+                      },
+                      {
+                        "kind": "turn",
+                        "parts": [
+                          {
+                            "id": "mount-frame-component-clear-1-1-78-turn",
+                            "part": "6536",
+                            "position": [
+                              12,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              -1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-1-1-78-pin",
+                            "part": "2780",
+                            "position": [
+                              12,
+                              4.5,
+                              7
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-1-1-78-mount-frame-0-1-clear-end--3-2-key",
+                            "part": "3705",
+                            "position": [
+                              10.5,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          }
+                        ],
+                        "roots": [
+                          "wheelbase-rail-1-1:6",
+                          "mount-frame-0-1-clear-end--3:2"
+                        ]
+                      },
+                      {
+                        "kind": "turn",
+                        "parts": [
+                          {
+                            "id": "mount-frame-component-clear-2-11-506-turn",
+                            "part": "6536",
+                            "position": [
+                              16,
+                              5,
+                              -7
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-2-11-506-pin",
+                            "part": "2780",
+                            "position": [
+                              15.5,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-2-11-506-wheelbase-rail-1--1-10-key",
+                            "part": "32062",
+                            "position": [
+                              16,
+                              4.5,
+                              -7
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          }
+                        ],
+                        "roots": [
+                          "mount-frame-0--1-clear-end-3:2",
+                          "wheelbase-rail-1--1:10"
+                        ]
+                      }
+                    ]
+                  ]
+                ],
+                "options": 0,
+                "variants": 36,
+                "issues": {
+                  "BODY_OVERLAP": 72
+                },
+                "ports": [
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 2,
+                    "center": [
+                      11,
+                      5,
+                      -3
+                    ]
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 2,
+                    "center": [
+                      11,
+                      5,
+                      3
+                    ]
+                  }
+                ]
+              },
+              {
+                "settings": [
+                  "staggered-native-keyed-component-relay",
+                  [
+                    [
+                      [
+                        "staggered-native-beam-relay",
+                        "-2/0/0>32523|-2,1,-1|0,0,1,32316|-2,2,1|0,0,1,43857|-2,1,4|0,0,1>-2/0/4",
+                        "2/0/0>32316|2,-1,-1|0,0,1,32523|2,0,1|0,0,1,32316|2,1,1|0,0,1>2/0/4"
+                      ],
+                      [
+                        "staggered-native-beam-relay",
+                        "-2/0/0>32523|-2,1,-1|0,0,1,32316|-2,2,1|0,0,1,43857|-2,1,4|0,0,1>-2/0/4",
+                        "2/0/0>32316|2,-1,-1|0,0,1,32523|2,0,1|0,0,1,32316|2,1,1|0,0,1>2/0/4"
+                      ]
+                    ],
+                    "6987775803c254e2c27aba9c690eff976cb432595618654b8c742442eed43c45",
+                    [
+                      {
+                        "kind": "turn",
+                        "parts": [
+                          {
+                            "id": "mount-frame-component-clear-0-0-31-turn",
+                            "part": "6536",
+                            "position": [
+                              12,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              -1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              -1
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-0-0-31-pin",
+                            "part": "2780",
+                            "position": [
+                              12,
+                              4.5,
+                              -7
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-0-0-31-mount-frame-0--1-clear-end--3-2-key",
+                            "part": "3705",
+                            "position": [
+                              10.5,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          }
+                        ],
+                        "roots": [
+                          "wheelbase-rail-1--1:6",
+                          "mount-frame-0--1-clear-end--3:2"
+                        ]
+                      },
+                      {
+                        "kind": "turn",
+                        "parts": [
+                          {
+                            "id": "mount-frame-component-clear-1-1-78-turn",
+                            "part": "6536",
+                            "position": [
+                              12,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              -1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-1-1-78-pin",
+                            "part": "2780",
+                            "position": [
+                              12,
+                              4.5,
+                              7
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-1-1-78-mount-frame-0-1-clear-end--3-2-key",
+                            "part": "3705",
+                            "position": [
+                              10.5,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          }
+                        ],
+                        "roots": [
+                          "wheelbase-rail-1-1:6",
+                          "mount-frame-0-1-clear-end--3:2"
+                        ]
+                      },
+                      {
+                        "kind": "turn",
+                        "parts": [
+                          {
+                            "id": "mount-frame-component-clear-2-11-783-turn",
+                            "part": "6536",
+                            "position": [
+                              16,
+                              5,
+                              7
+                            ],
+                            "axis": [
+                              -1,
+                              0,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              -1
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-2-11-783-pin",
+                            "part": "2780",
+                            "position": [
+                              15.5,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          },
+                          {
+                            "id": "mount-frame-component-clear-2-11-783-wheelbase-rail-1-1-10-key",
+                            "part": "32062",
+                            "position": [
+                              16,
+                              4.5,
+                              7
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "colour_key": "unspecified"
+                          }
+                        ],
+                        "roots": [
+                          "mount-frame-0-1-clear-end-3:2",
+                          "wheelbase-rail-1-1:10"
+                        ]
+                      }
+                    ]
+                  ]
+                ],
+                "options": 0,
+                "variants": 36,
+                "issues": {
+                  "BODY_OVERLAP": 72
+                },
+                "ports": [
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 2,
+                    "center": [
+                      11,
+                      5,
+                      -3
+                    ]
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 2,
+                    "center": [
+                      11,
+                      5,
+                      3
+                    ]
+                  }
+                ]
+              }
+            ],
+            "nominal": 0,
+            "motionTested": 0,
+            "rejected": {},
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "actualChromiumAccepted": false
+          }
         }
       }
     },
@@ -11990,6 +12817,43 @@
               },
               "run": 52758609872,
               "status": "Queued exact source archive, 40 chapter and four-layout LeoCAD replay",
+              "releaseEligible": false,
+              "physicalFitCertified": false
+            },
+            "browser": {
+              "branch": {
+                "branch": "research/pickup-interior-combined-browser",
+                "head": "7cc460f5d1d1e2902e7ef3637190b839fda0ee75",
+                "tree": "d11cd6e0362321749c7baf209e9e8abc5a0411dd",
+                "paths": [
+                  {
+                    "path": "scripts/pickup-interior-front-browser.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "b5bf18604377829adbb0ba3b73ef4291d40d4022"
+                  },
+                  {
+                    "path": "scripts/pickup-interior-combined-browser.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "377eaedcb5ac273a33160e6f773b6c6c88a8363d"
+                  },
+                  {
+                    "path": "scripts/pickup-interior-mechanics-browser-proof.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "a1fc9f7a26367502e621ae4b80a29467b219bc24"
+                  },
+                  {
+                    "path": ".github/workflows/pickup-interior-combined-browser.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "a81ca37fb01a3ae7744d93defbe2f74ef1670274"
+                  }
+                ]
+              },
+              "run": 52760413107,
+              "status": "Fresh actual Chromium source worker and main thread replays, cancellation and tamper tests, exact 893/892 placement hashes and 40 chapters, all 9 retained cabin/bed details, strict cross-group source separation. Queued.",
               "releaseEligible": false,
               "physicalFitCertified": false
             }
