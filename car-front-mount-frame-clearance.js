@@ -79,6 +79,48 @@ function staggeredCourses(frame,base,requiredKeys,fixed,stationary,inner,outer,s
  return {rows:pairs.slice(0,120),stats};
 }
 
+/*
+ * Recover an isolated original end-seat beam through a native round pin →
+ * perpendicular 6536 connector → short keyed axle → adjacent main frame
+ * bearing. This is only considered when the normal split-frame option
+ * disconnects retained source attachments; no existing placement is moved.
+ * The final nominal, exact source, motion, support and build gates decide.
+ */
+function endSeatRelayOptions(frame,rows,validation,main,additions){
+ const [fx,y,cz]=frame.position,sg=Math.sign(cz),prefix=frame.id+'-clear-',by=new Map(rows.map(p=>[p.id,C.place(p)])),mainIds=new Set(main),components=new Map(validation.components.flatMap((ids,i)=>ids.map(id=>[id,i]))),used=new Set(validation.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),free=p=>p.type==='round'&&p.depth===1&&!used.has(p.id),all=new Map(),out=[],diag={roots:[],targets:0,trials:0,valid:0};
+ const push=(m,k,p)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(p);};
+ for(const p of by.values())for(const q of p.ports)if(q.type==='round'&&q.depth===1)push(all,pointKey(q),q);
+ const targets=new Set(additions.filter(p=>p.id.startsWith(prefix)&&mainIds.has(p.id)).map(p=>p.id));
+ const unique=q=>all.get(pointKey(q))?.length===1;
+ const roots=additions.filter(p=>p.id.startsWith(prefix+'end-')&&!mainIds.has(p.id)).flatMap(p=>by.get(p.id).ports.filter(q=>free(q)&&unique(q)&&Math.abs(q.axis[0])===1));
+ diag.roots=roots.map(q=>({owner:q.owner,port:q.index,center:q.center,axis:q.axis,component:components.get(q.owner)}));
+ diag.targets=[...targets].flatMap(id=>by.get(id).ports.filter(q=>free(q)&&unique(q)&&Math.abs(q.axis[1])===1)).length;
+ // Test all signed axial and transverse placements around the exact unused
+ // native round hole. The adjacent vertical bearing must belong to the
+ // connected replacement frame, not arbitrary bodywork.
+ for(const root of roots)for(const dx of [-1,1])for(const dz of [-1,1]){
+   const r=root.center,round=[r[0]+dx,r[1],r[2]],along=[0,0,dz],normal=[dx,0,0],origin=[round[0],round[1],round[2]-dz];
+   if(Math.abs(origin[0]-fx)<.5||Math.abs(origin[0]-fx)>4||Math.abs(origin[1]-y)>1||Math.abs(origin[2]-cz)>3||Math.sign(origin[2])!==sg)continue;
+   const id=prefix+'end-relay-'+root.owner.slice(prefix.length)+'-'+root.index+'-'+dx+'-'+dz,turn=raw(id+'-turn','6536',origin,along,normal),placed=C.place(turn),roundPort=placed.ports.find(p=>p.type==='round'),crossPort=placed.ports.find(p=>p.type==='cross');
+   if(!roundPort||!crossPort||!eq(roundPort.center,round)||!axis(roundPort.axis,root.axis)||Math.abs(crossPort.axis[1])!==1||crossPort.depth!==1)continue;
+   for(const dy of [-1,1]){
+     const cc=crossPort.center,centre=[cc[0],cc[1]+dy,cc[2]],ports=all.get(pointKey({center:centre,axis:[0,1,0]}))??[],host=ports.length===1?ports[0]:null;
+     if(!host||!targets.has(host.owner)||!free(host))continue;
+     diag.trials++;
+     const pinId=id+'-pin',keyId=id+'-key-'+dy,pinRow=raw(pinId,'2780',[r[0]+dx/2,r[1],r[2]],[0,1,0],normal),keyRow=raw(keyId,'32062',[cc[0],cc[1]+dy/2,cc[2]],[1,0,0],[0,1,0]),added=[turn,pinRow,keyRow];
+     if(rows.length+added.length>C.MAX)continue;
+     const v=C.validateAssembly(rows.concat(added)),keys=new Set(v.mates.map(key)),pinMates=v.mates.filter(m=>m.shaft===pinId),keyMates=v.mates.filter(m=>m.shaft===keyId);
+     const exact=(list,port,type)=>list.some(m=>m.type===type&&m.host===port.owner&&m.port===port.index);
+     if(v.issues.some(x=>x.code!=='DISCONNECTED')||v.components.length!==validation.components.length-1||!validation.mates.every(m=>keys.has(key(m)))||v.mates.length!==validation.mates.length+4||pinMates.length!==2||keyMates.length!==2||!exact(pinMates,root,'pin-joint')||!exact(pinMates,roundPort,'pin-joint')||!exact(keyMates,crossPort,'keyed')||!exact(keyMates,host,'free-rotation'))continue;
+     diag.valid++;
+     const signature=[root.center[0]-fx,root.center[1]-y,sg*(root.center[2]-cz),dx,dz*sg,dy,host.center[0]-fx,host.center[1]-y,sg*(host.center[2]-cz)];
+     out.push({signature,added,expected:{pin:pinId,key:keyId,turn:turn.id,root:{host:root.owner,port:root.index},roundPort:roundPort.index,crossPort:crossPort.index,target:{host:host.owner,port:host.index}}});
+   }
+ }
+ out.sort((a,b)=>JSON.stringify(a.signature).localeCompare(JSON.stringify(b.signature))||a.expected.pin.localeCompare(b.expected.pin));
+ return {rows:out.slice(0,24),diag};
+}
+
 function replace(retained,front,meshes){
  const old=C.validateAssembly(retained),ids=front.map(q=>'mount-frame-'+q.id),frames=ids.map(id=>retained.find(p=>p.id===id)),diag={frames:[],attempted:0,nominal:0,sourceClean:0,rejected:{},sourceBlockers:[],nominalBlockers:[]};
  const reject=k=>diag.rejected[k]=(diag.rejected[k]??0)+1;if(!old.ok||frames.some(p=>p?.part!=='64179')||frames.length!==2)return {options:[],diag,reason:'Expected two paired native 5x7 frames.'};
@@ -162,20 +204,42 @@ function replace(retained,front,meshes){
    if(!rows.length){const relay=staggeredCourses(frame,beams,requiredKeys,fixed,stationary,inner,outer,sign);diag.frames.at(-1).staggered=relay.stats;rows.push(...relay.rows);}
    templates.push(rows);diag.frames.at(-1).variants=rows.length;
  }
- const options=[];
+ const options=[],disconnected=[];
+ function check(additions,settings,relayExpectations=[]){
+   diag.attempted++;const raw=stationary.concat(additions),v=C.validateAssembly(raw);
+   if(!v.ok||v.components.length!==1){reject(v.issues[0]?.code??'disconnected');if(diag.nominalBlockers.length<4)diag.nominalBlockers.push(v.issues.slice(0,4));
+     if(!relayExpectations.length&&disconnected.length<12&&v.components.length===3&&v.issues.length===1&&v.issues[0].code==='DISCONNECTED')disconnected.push({additions,settings,raw,v});return;
+   }
+   const placed=new Map(additions.map(p=>[p.id,C.place(p)])),actual=new Set(v.mates.map(key));
+   if(!kept.every(m=>actual.has(key(m)))||!wanted.every(s=>v.mates.some(m=>m.shaft===s.mate.shaft&&m.type===s.mate.type&&placed.get(m.host)?.ports[m.port]&&match(placed.get(m.host).ports[m.port],s.port)))){reject('original exact retained seat');return;}
+   const bridgePins=additions.filter(p=>p.part==='2780').map(p=>p.id),sideKeys=additions.filter(p=>p.part==='32062').map(p=>p.id),expectedKeys=new Map(relayExpectations.map(q=>[q.key,q]));
+   const mate=(m,type,host,port)=>m.some(q=>q.type===type&&q.host===host&&q.port===port);
+   if(bridgePins.some(id=>v.mates.filter(m=>m.shaft===id&&m.type==='pin-joint').length!==2)||relayExpectations.some(q=>{const m=v.mates.filter(p=>p.shaft===q.pin);return m.length!==2||!mate(m,'pin-joint',q.root.host,q.root.port)||!mate(m,'pin-joint',q.turn,q.roundPort);})||sideKeys.some(id=>{const m=v.mates.filter(q=>q.shaft===id),q=expectedKeys.get(id);return q?m.length!==2||!mate(m,'keyed',q.turn,q.crossPort)||!mate(m,'free-rotation',q.target.host,q.target.port):m.length!==2||!m.some(q=>q.type==='keyed'&&q.host.endsWith('side-turn'))||!m.some(q=>q.type==='free-rotation'&&(q.host.endsWith('bridge-1')||q.host.endsWith('left-key-bridge')));})||v.mates.length!==kept.length+wanted.length+2*(bridgePins.length+sideKeys.length)){reject('unexpected nominal contact');return;}
+   if(!B.audit(raw).complete||!B.verifyRoundTrip(raw).unchanged){reject('native geometry');return;}diag.nominal++;
+   const source=screen.screen(raw,additions.map(p=>p.id));if(!source.eligible){reject('positive source intersection');if(diag.sourceBlockers.length<5)diag.sourceBlockers.push(source.nonMatingPositiveSurfaceIntersections.slice(0,6));return;}
+   diag.sourceClean++;options.push({placements:raw,validation:v,removed:ids,additions,settings,source});
+ }
  for(const a of templates[0])for(const b of templates[1]){
    if(JSON.stringify(a.settings)!==JSON.stringify(b.settings))continue;
-   diag.attempted++;const additions=a.additions.concat(b.additions),raw=stationary.concat(additions),v=C.validateAssembly(raw);
-   if(!v.ok||v.components.length!==1){reject(v.issues[0]?.code??'disconnected');if(diag.nominalBlockers.length<4)diag.nominalBlockers.push(v.issues.slice(0,4));continue;}
-   const placed=new Map(additions.map(p=>[p.id,C.place(p)])),actual=new Set(v.mates.map(key));
-   if(!kept.every(m=>actual.has(key(m)))||!wanted.every(s=>v.mates.some(m=>m.shaft===s.mate.shaft&&m.type===s.mate.type&&placed.get(m.host)?.ports[m.port]&&match(placed.get(m.host).ports[m.port],s.port)))){reject('original exact retained seat');continue;}
-   const bridgePins=additions.filter(p=>p.part==='2780').map(p=>p.id),sideKeys=additions.filter(p=>p.part==='32062').map(p=>p.id);
-   if(bridgePins.some(id=>v.mates.filter(m=>m.shaft===id&&m.type==='pin-joint').length!==2)||sideKeys.some(id=>{const m=v.mates.filter(q=>q.shaft===id);return m.length!==2||!m.some(q=>q.type==='keyed'&&q.host.endsWith('side-turn'))||!m.some(q=>q.type==='free-rotation'&&(q.host.endsWith('bridge-1')||q.host.endsWith('left-key-bridge')));})||v.mates.length!==kept.length+wanted.length+2*(bridgePins.length+sideKeys.length)){reject('unexpected nominal contact');continue;}
-   if(!B.audit(raw).complete||!B.verifyRoundTrip(raw).unchanged){reject('native geometry');continue;}diag.nominal++;
-   const source=screen.screen(raw,additions.map(p=>p.id));if(!source.eligible){reject('positive source intersection');if(diag.sourceBlockers.length<5)diag.sourceBlockers.push(source.nonMatingPositiveSurfaceIntersections.slice(0,6));continue;}
-   diag.sourceClean++;options.push({placements:raw,validation:v,removed:ids,additions,settings:a.settings,source});
+   check(a.additions.concat(b.additions),a.settings);
+ }
+ // Do not change the ordinary connected result. Where an exact frame-seat
+ // layout disconnects two retained mirrored end assemblies, pair independently
+ // verified opposite-side stock relays. Both must connect to the existing
+ // single largest stationary group; no retained placements or mates are removed.
+ if(!options.length&&disconnected.length){
+   diag.endSeatRelays=[];
+   for(const {raw,v,additions,settings} of disconnected){
+     const main=v.components.slice().sort((a,b)=>b.length-a.length)[0],a=endSeatRelayOptions(frames[0],raw,v,main,additions),b=endSeatRelayOptions(frames[1],raw,v,main,additions),detail={settings,components:v.components.map(x=>x.length),sides:[a.diag,b.diag],pairs:0};diag.endSeatRelays.push(detail);
+     const component=id=>v.components.findIndex(q=>q.includes(id));
+     for(const l of a.rows)for(const r of b.rows){
+       if(detail.pairs>=32||JSON.stringify(l.signature)!==JSON.stringify(r.signature)||component(l.expected.root.host)===component(r.expected.root.host))continue;
+       detail.pairs++;
+       check(additions.concat(l.added,r.added),['staggered-native-end-seat-relay',settings,l.signature],[l.expected,r.expected]);
+     }
+   }
  }
  return {options,diag,reason:options.length?null:'No connected source-safe split course preserved the original frame ports.'};
 }
-return Object.freeze({replace,staggeredCourses});
+return Object.freeze({replace,staggeredCourses,endSeatRelayOptions});
 });

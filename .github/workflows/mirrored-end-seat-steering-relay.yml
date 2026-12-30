@@ -1,0 +1,166 @@
+name: Original van perpendicular retained end support and exact crossover control
+on:
+  push:
+    branches: [research/mirrored-end-seat-steering-relay]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  finished-steering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [van, crossover]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact unchanged original four-picture reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          get() {
+            local id="$1" name="$2" sha="$3" run="$4" head="$5" dir="$6" file="$7"
+            local api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+            mkdir -p "$dir"
+            curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$dir/meta.json"
+            jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" --arg run "$run" --arg head "$head" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$dir/meta.json"
+            curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$dir/original.zip"
+            printf '%s  %s\n' "$sha" "$dir/original.zip" | sha256sum -c -
+            mkdir "$dir/archive"
+            unzip -q "$dir/original.zip" -d "$dir/archive"
+            if [[ "$file" == */* ]]; then
+              mapfile -t found < <(find "$dir/archive" -type f -path "$file")
+            else
+              mapfile -t found < <(find "$dir/archive" -type f -name "$file")
+            fi
+            test "${#found[@]}" -eq 1
+            printf '%s\n' "$(dirname "${found[0]}")" > "$dir/path"
+          }
+          case "${{ matrix.profile }}" in
+            estate) get 18122283029 original-estate-window-then-broad-shell f85b8140d36187e9fbae940904057c5047bd85507a12d7b5d3ffd8872beefee9 52464775230 93da7a29288ef104809cfe0c0cbff99c8ef70b4d "$RUNNER_TEMP/frozen" original-job.json; job=original-job.json ;;
+            roadster) get 18122162053 colour-specific-native-roadster 14a4b5fb632941b44ee535351b6b97bf28725abce31abf7d8ece0d9f256263a2 52462966222 cb03c551d553beb0ecb8b7bbe61654ba17869c71 "$RUNNER_TEMP/frozen" foreground-job.json; job=foreground-job.json ;;
+            crossover) get 18127626248 original-native-crossover-slope-evidence 6d2f7bcc00373eba0b5c979ea91dc59dc7e2f03f2c9eaf7657c909ab9da14548 52476115762 7ab31cd687f7bf064ce385f05b280603c8c82e35 "$RUNNER_TEMP/frozen" foreground-job.json; job=foreground-job.json ;;
+            van) get 18143829805 untraced-full-body-van 2b4f05cd9caf30e366fe8c2b0cd0b426a6cb17d7adf3a00fe5ba58ac6222983d 52513079484 b1cd8476cd57ad5cf33ed14e48b8bff4faf73019 "$RUNNER_TEMP/frozen" foreground-job.json; job=foreground-job.json ;;
+            *) exit 1 ;;
+          esac
+          cp "$(cat "$RUNNER_TEMP/frozen/path")/$job" "$RUNNER_TEMP/frozen-job.json"
+          case "${{ matrix.profile }}" in
+            van) get 18180681750 actual-full-primary-photo-van 097f377a702c25ac5e9b0615e01d40a2cefc00562e698b7677b5fd9140bdfa13 52599704744 0cfcc14045291478e6f2a9f3b9b09d767da02f36 "$RUNNER_TEMP/current" pre-mechanical.json ;;
+            roadster) get 18180330477 actual-full-primary-photo-roadster 752b7ef134b8473fdbf72ed9ec3eec7653ab8932f53c2e6f571ce0615a48dcaa 52599704744 0cfcc14045291478e6f2a9f3b9b09d767da02f36 "$RUNNER_TEMP/current" pre-mechanical.json ;;
+            estate) get 18179788606 actual-full-primary-photo-estate 893527fc86c1ad7a675e29e4836efe85faed98d950b6b0df9bbf3dc3f82c8343 52599704744 0cfcc14045291478e6f2a9f3b9b09d767da02f36 "$RUNNER_TEMP/current" pre-mechanical.json ;;
+            crossover) get 18178972475 actual-full-primary-photo-crossover 436b882536887db38db71460454f3ec2695c0537a82e7d30e6c976620a732ef7 52599704744 0cfcc14045291478e6f2a9f3b9b09d767da02f36 "$RUNNER_TEMP/current" pre-mechanical.json ;;
+            *) exit 1 ;;
+          esac
+          cur="$(cat "$RUNNER_TEMP/current/path")"
+          node -e 'const fs=require("node:fs"),A=require("node:assert/strict"),candidate=JSON.parse(fs.readFileSync(process.argv[1]));A(candidate.placements?.length>500);fs.writeFileSync(process.argv[2],JSON.stringify({candidate}));' "$cur/pre-mechanical.json" "$RUNNER_TEMP/parent.json"
+          if [[ "${{ matrix.profile }}" == crossover ]]; then
+            get 18213479498 full-photo-steering-preserving-body-crossover 32b6fc87a462af8eff80b6f73f80c0f96da4cac2bc6c32fa477e7f297d1aef2b 52682210146 f2426b95925ea336a26c25de8fa0e6477fbf6a7a "$RUNNER_TEMP/control" '*/manual-front-steering/selected-input.json'
+            p="$(cat "$RUNNER_TEMP/control/path")"
+            cp "$p/selected-input.json" "$RUNNER_TEMP/frozen-job.json"
+            cp "$p/result.json" "$RUNNER_TEMP/crossover-expected.json"
+            node -e 'const fs=require("node:fs"),A=require("node:assert/strict"),j=JSON.parse(fs.readFileSync(process.argv[1])),p=JSON.parse(fs.readFileSync(process.argv[2]));A.equal(j.parent.placements.length,1054);A.equal(p.candidate.placements.length,1090);fs.writeFileSync(process.argv[3],JSON.stringify({candidate:j.parent}));' "$RUNNER_TEMP/frozen-job.json" "$RUNNER_TEMP/crossover-expected.json" "$RUNNER_TEMP/parent.json"
+          fi
+      - name: Native staggered frame exact nominal and CAD coupon
+        run: |
+          node --test scripts/staggered-native-front-frame.test.cjs
+      - name: Source-only staggered native frame and calculated steering motion
+        id: steering
+        run: |
+          set -euo pipefail
+          node --check car-front-mount-frame-clearance.js
+          node --check scripts/staggered-native-front-frame.cjs
+          node scripts/staggered-native-front-frame.cjs "$RUNNER_TEMP/frozen-job.json" "$RUNNER_TEMP/parent.json" "$RUNNER_TEMP/staggered-frame"
+          if [[ -f "$RUNNER_TEMP/staggered-frame/withheld.json" ]]; then
+            echo "Research withheld: no eligible source-only candidate."
+            test "${{ matrix.profile }}" != crossover
+            exit 0
+          fi
+          jq -e '.physicalFitCertified == false and .heldOutUsedForSelection == false and .summary.ending > .summary.starting and .summary.boundary.remaining == 0 and .summary.motion.minDegrees <= -8 and .summary.motion.maxDegrees >= 8 and .access.report.stats.residualParts == 0' "$RUNNER_TEMP/staggered-frame/result.json"
+          if [[ "${{ matrix.profile }}" == crossover ]]; then
+            node -e 'const A=require("node:assert/strict"),fs=require("node:fs"),[p,q]=process.argv.slice(1).map(x=>JSON.parse(fs.readFileSync(x)));for(const k of ["placements","mount","validation","bom"])A.deepEqual(p.candidate[k],q.candidate[k]);for(const k of ["placementHash","chaptersLdr"])A.deepEqual(p.access[k],q.access[k]);A.deepEqual(p.summary.motion,q.summary.motion);A.deepEqual(p.summary.frameSettings,q.summary.frameSettings);A.deepEqual(p.summary.boundary,q.summary.boundary);console.log("EXACT_PRIOR_CROSSOVER_STEERING_RETAINED");' "$RUNNER_TEMP/crossover-expected.json" "$RUNNER_TEMP/staggered-frame/result.json"
+          fi
+          node scripts/combined-mechanics-fixed-holdout.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/frozen-job.json" "$RUNNER_TEMP/parent.json" "$RUNNER_TEMP/staggered-frame/result.json" "$RUNNER_TEMP/staggered-frame-holdout"
+          if ! jq -e '.eligible == true and .heldOutUsedForSelection == false' "$RUNNER_TEMP/staggered-frame-holdout/holdout.json"; then
+            echo "Research withheld: at least one independent view or role regressed."
+            test "${{ matrix.profile }}" != crossover
+            exit 0
+          fi
+          echo "selected=true" >> "$GITHUB_OUTPUT"
+      - name: Fetch exact verified pinned catalogue archive
+        if: steps.steering.outputs.selected == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-library"
+          cd "$RUNNER_TEMP/native-library"
+          bash "$GITHUB_WORKSPACE/scripts/acquire-pinned-ldraw.sh" "$GITHUB_WORKSPACE/scripts/ldraw-matched.json" library.zip artifact-first
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          unzip -q library.zip
+          echo "LEOCAD_LIB=$RUNNER_TEMP/native-library/ldraw" >> "$GITHUB_ENV"
+      - name: Prepare CAD runner
+        if: steps.steering.outputs.selected == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact LDraw archive
+        if: steps.steering.outputs.selected == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          # Authenticate only to the public GitHub metadata endpoint to avoid
+          # shared anonymous-runner rate limits. Never send the token to the
+          # release asset host or LDraw. Keep the official digest check.
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          # Only the official x86 Linux release asset; require its GitHub SHA-256.
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+          sha256sum "$RUNNER_TEMP/native-library/library.zip" > "$RUNNER_TEMP/cad-evidence/library.sha256"
+      - name: Independent fixed native source CAD and complete provisional replay
+        if: steps.steering.outputs.selected == 'true'
+        run: |
+          node scripts/finished-photo-steering-cad.cjs "$RUNNER_TEMP/staggered-frame-holdout" "$RUNNER_TEMP/staggered-frame-cad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mirrored-end-seat-steering-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/staggered-frame
+            ${{ runner.temp }}/staggered-frame-holdout
+            ${{ runner.temp }}/staggered-frame-cad
+          if-no-files-found: warn

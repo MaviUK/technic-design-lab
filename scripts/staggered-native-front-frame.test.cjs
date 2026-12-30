@@ -14,3 +14,16 @@ test('an otherwise blocked outer half may use two original fixed seat anchors on
  const q=Frame.staggeredCourses(frame,base,required,w.map(C.place),w,3,7,1);A(q.rows.length>0);A(q.stats.singleRelayCandidates>0);A(q.rows.every(r=>r.settings[0]==='staggered-native-anchored-single-relay'&&r.settings[1]===-1));
  const no=Frame.staggeredCourses(frame,base,new Set(),w.map(C.place),w,3,7,1);A.equal(no.stats.singleRelayCandidates,0);A.equal(no.rows.length,0);
 });
+test('two occupied original end seats retain exact mates through a mirrored perpendicular native relay',()=>{
+ const findings=[];
+ for(const sg of [-1,1]){
+  const f=raw('mount-frame-end-coupon-'+sg,'64179',[0,0,5*sg]),pre=f.id+'-clear-',root=raw(pre+'end-3','32523',[3,0,4*sg],[0,0,sg],[1,0,0]),main=raw(pre+'bridge-1','32316',[2,1,3*sg],[0,0,sg]),held=raw('retained-end-body-'+sg,'32523',[4,0,4*sg],[0,0,sg],[1,0,0]),pins=[4,6].map(z=>raw('retained-end-pin-'+sg+'-'+z,'2780',[3.5,0,z*sg],[0,1,0],[1,0,0])),rows=[main,root,held,...pins],v=C.validateAssembly(rows);
+  A(v.issues.length===1&&v.issues[0].code==='DISCONNECTED'&&v.components.length===2);
+  const q=Frame.endSeatRelayOptions(f,rows,v,[main.id],[main,root]);A.equal(q.diag.roots.length,1);A.deepEqual(q.diag.roots[0].center,[3,0,5*sg]);A(q.rows.length>=1);
+  for(const r of q.rows){const final=rows.concat(r.added),checked=C.validateAssembly(final);A(checked.ok&&checked.components.length===1);A(v.mates.every(m=>checked.mates.some(n=>JSON.stringify(n)===JSON.stringify(m))));A.equal(checked.mates.length,v.mates.length+4);A.deepEqual(r.added.map(p=>p.part),['6536','2780','32062']);A(B.audit(final).complete&&B.verifyRoundTrip(final).unchanged);}
+  const block=raw('occupied-main-course-'+sg,'32523',[2,0,4*sg],[0,0,sg]),blockPins=[4,6].map(z=>raw('occupied-main-pin-'+sg+'-'+z,'2780',[2,.5,z*sg])),blocked=rows.concat(block,blockPins),vb=C.validateAssembly(blocked);A(vb.issues.length===1&&vb.issues[0].code==='DISCONNECTED');A.equal(Frame.endSeatRelayOptions(f,blocked,vb,vb.components.find(a=>a.includes(main.id)),[main,root]).rows.length,0);
+  A.equal(Frame.endSeatRelayOptions(f,rows,v,[main.id],[root]).rows.length,0);
+  findings.push(q.rows.map(r=>r.signature));
+ }
+ A.deepEqual(findings[0],findings[1]);
+});
