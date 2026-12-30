@@ -1,0 +1,39 @@
+name: Actual original pickup hidden frame panel repair and final source construction (research)
+on:
+  push:
+    branches: [research/automatic-frame-panel-source-finish]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-final:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Recover the exact failed actual uploaded photo worker input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18246678214/zip > /tmp/pickup-upload.zip
+          echo '2f60086539a25aa3b67809e0547367f9b85bec72a80300c732f7d6581a2dee09  /tmp/pickup-upload.zip' | sha256sum -c -
+          unzip -q /tmp/pickup-upload.zip -d /tmp/pickup-upload
+          original=$(find /tmp/pickup-upload -type f -name frozen-job.json)
+          test -f "$original"
+          echo "PICKUP_UPLOAD_DIR=$(dirname "$original")" >> "$GITHUB_ENV"
+      - name: Search exact hidden source repair and fully restored original body before independent comparison
+        run: |
+          node --check car-frame-panel-source-finish.js
+          node scripts/automatic-hidden-frame-panel-finish.cjs "$PICKUP_UPLOAD_DIR" /tmp/hidden-final
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: actual-original-pickup-hidden-complete-source-finish
+          path: /tmp/hidden-final/
+          if-no-files-found: warn
