@@ -1,0 +1,135 @@
+{
+  "parts": 1070,
+  "patch": {
+    "id": "patch-skin",
+    "part": "3021",
+    "position": [
+      12,
+      10,
+      -8.3
+    ],
+    "axis": [
+      0,
+      1,
+      0
+    ],
+    "along": [
+      1,
+      0,
+      0
+    ],
+    "colour_key": "unspecified"
+  },
+  "addedMates": [
+    {
+      "shaft": "two-rail-0-rail-185538-plate",
+      "host": "patch-skin",
+      "type": "stud-clutch",
+      "stud": "two-rail-0-rail-185538-plate:stud:16",
+      "socket": "patch-skin:socket:0",
+      "center": [
+        12,
+        10,
+        -7.9
+      ]
+    },
+    {
+      "shaft": "two-rail-0-rail-185538-plate",
+      "host": "patch-skin",
+      "type": "stud-clutch",
+      "stud": "two-rail-0-rail-185538-plate:stud:17",
+      "socket": "patch-skin:socket:1",
+      "center": [
+        12,
+        11,
+        -7.9
+      ]
+    },
+    {
+      "shaft": "two-rail-0-rail-185538-plate",
+      "host": "patch-skin",
+      "type": "stud-clutch",
+      "stud": "two-rail-0-rail-185538-plate:stud:18",
+      "socket": "patch-skin:socket:2",
+      "center": [
+        13,
+        10,
+        -7.9
+      ]
+    },
+    {
+      "shaft": "two-rail-0-rail-185538-plate",
+      "host": "patch-skin",
+      "type": "stud-clutch",
+      "stud": "two-rail-0-rail-185538-plate:stud:19",
+      "socket": "patch-skin:socket:3",
+      "center": [
+        13,
+        11,
+        -7.9
+      ]
+    }
+  ],
+  "lossRecovered": 6,
+  "regions": true,
+  "exterior": true,
+  "source": [
+    {
+      "id": "front",
+      "basis": "uploaded-photo",
+      "advisory": false,
+      "before": 70.8257,
+      "after": 71.5075,
+      "nonRegression": true
+    },
+    {
+      "id": "left",
+      "basis": "uploaded-photo",
+      "advisory": false,
+      "before": 70.7969,
+      "after": 70.8672,
+      "nonRegression": true
+    },
+    {
+      "id": "rear",
+      "basis": "uploaded-photo",
+      "advisory": false,
+      "before": 70.8257,
+      "after": 71.5075,
+      "nonRegression": true
+    },
+    {
+      "id": "overhead",
+      "basis": "uploaded-photo",
+      "advisory": false,
+      "before": 77.4339,
+      "after": 77.8984,
+      "nonRegression": true
+    }
+  ],
+  "role": true,
+  "risk": true,
+  "neutral": true,
+  "motion": [
+    -10,
+    10
+  ],
+  "boundary": {
+    "remaining": 0,
+    "strict": 30457,
+    "exactPlane": 6
+  },
+  "chapters": 47,
+  "residual": 0,
+  "hash": "a1c0b1b7d852d8c3fdc8321d1246a05da999449b3f444be5c7b0bc7666bba2c5",
+  "reject": {
+    "motion": 1
+  },
+  "physicalFitCertified": false,
+  "heldOutUsedForSelection": false,
+  "independentCADAccepted": false,
+  "sourceContinuousMotionAccepted": false,
+  "sourceMatedContactMotionAccepted": false,
+  "loadedMotionCertified": false,
+  "releaseEligible": false
+}

@@ -1018,8 +1018,9 @@
           "exteriorNonRegression": false,
           "frontOverhangSideCoveredSamplesBefore": 783,
           "after": 778,
-          "repairInProgress": true,
-          "releaseEligible": false
+          "repairInProgress": false,
+          "releaseEligible": false,
+          "repairedBy1070": true
         },
         "stoppedAxleGenericCoupon": {
           "mirroredAndTranslated": true,
@@ -1029,6 +1030,217 @@
           "physicalFitCertified": false,
           "runtimeIntegrated": false
         }
+      },
+      "claddingRecovered": {
+        "file": "research/fixtures/van-cladding-recovered-1070.json",
+        "parts": 1070,
+        "hash": "a1c0b1b7d852d8c3fdc8321d1246a05da999449b3f444be5c7b0bc7666bba2c5",
+        "report": {
+          "parts": 1070,
+          "patch": {
+            "id": "patch-skin",
+            "part": "3021",
+            "position": [
+              12,
+              10,
+              -8.3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          "addedMates": [
+            {
+              "shaft": "two-rail-0-rail-185538-plate",
+              "host": "patch-skin",
+              "type": "stud-clutch",
+              "stud": "two-rail-0-rail-185538-plate:stud:16",
+              "socket": "patch-skin:socket:0",
+              "center": [
+                12,
+                10,
+                -7.9
+              ]
+            },
+            {
+              "shaft": "two-rail-0-rail-185538-plate",
+              "host": "patch-skin",
+              "type": "stud-clutch",
+              "stud": "two-rail-0-rail-185538-plate:stud:17",
+              "socket": "patch-skin:socket:1",
+              "center": [
+                12,
+                11,
+                -7.9
+              ]
+            },
+            {
+              "shaft": "two-rail-0-rail-185538-plate",
+              "host": "patch-skin",
+              "type": "stud-clutch",
+              "stud": "two-rail-0-rail-185538-plate:stud:18",
+              "socket": "patch-skin:socket:2",
+              "center": [
+                13,
+                10,
+                -7.9
+              ]
+            },
+            {
+              "shaft": "two-rail-0-rail-185538-plate",
+              "host": "patch-skin",
+              "type": "stud-clutch",
+              "stud": "two-rail-0-rail-185538-plate:stud:19",
+              "socket": "patch-skin:socket:3",
+              "center": [
+                13,
+                11,
+                -7.9
+              ]
+            }
+          ],
+          "lossRecovered": 6,
+          "regions": true,
+          "exterior": true,
+          "source": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 70.8257,
+              "after": 71.5075,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 70.7969,
+              "after": 70.8672,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 70.8257,
+              "after": 71.5075,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 77.4339,
+              "after": 77.8984,
+              "nonRegression": true
+            }
+          ],
+          "role": true,
+          "risk": true,
+          "neutral": true,
+          "motion": [
+            -10,
+            10
+          ],
+          "boundary": {
+            "remaining": 0,
+            "strict": 30457,
+            "exactPlane": 6
+          },
+          "chapters": 47,
+          "residual": 0,
+          "hash": "a1c0b1b7d852d8c3fdc8321d1246a05da999449b3f444be5c7b0bc7666bba2c5",
+          "reject": {
+            "motion": 1
+          },
+          "physicalFitCertified": false,
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": false,
+          "sourceContinuousMotionAccepted": false,
+          "sourceMatedContactMotionAccepted": false,
+          "loadedMotionCertified": false,
+          "releaseEligible": false
+        },
+        "independentHoldoutAccepted": false,
+        "independentCADAccepted": false,
+        "releaseEligible": false,
+        "runtimeIntegrated": false
+      },
+      "compatibilityBranch": {
+        "head": "8b57f8f71272204b13f112d4fccc4779d355c85b",
+        "tree": "4f02bdc41b6c115bbb0e694f9b94cf21abd469b8",
+        "branch": "research/stopped-wheel-catalogue-compatibility",
+        "base": "b34fbb4a55045ae400cbd5272bd6604084a6966c",
+        "paths": [
+          "car-browser-native-assets.test.cjs",
+          "car-photo-finish-auto-ui.test.cjs",
+          "car-uploaded-window-insert-ui.test.cjs",
+          "car-user-traced-guarded-native.test.cjs",
+          "car-window-broad-combination-ui.test.cjs",
+          "scripts/assert-native-catalogue.cjs",
+          "scripts/broad-shell-browser-preflight.cjs",
+          "scripts/compact-native-panels-browser-preflight.cjs",
+          "scripts/complete-photo-auto-browser.cjs",
+          "scripts/complete-photo-primary-browser.cjs",
+          "scripts/cross-span-deck-browser-preflight.cjs",
+          "scripts/expanded-capacity-release-gate.cjs",
+          "scripts/finished-photo-rear-coupling-study.cjs",
+          "scripts/full-cabover-manual-carriers-browser.cjs",
+          "scripts/full-photo-angled-native-panels-browser.cjs",
+          "scripts/full-photo-bent-native-carriers-browser.cjs",
+          "scripts/full-photo-combined-browser.cjs",
+          "scripts/full-photo-detailed-steering-rear-browser.cjs",
+          "scripts/full-photo-manual-steering-browser.cjs",
+          "scripts/full-photo-multiclass-steering-browser.cjs",
+          "scripts/full-photo-observed-gap-browser.cjs",
+          "scripts/full-photo-shallow-native-carriers-browser.cjs",
+          "scripts/full-photo-steering-preserving-body-browser.cjs",
+          "scripts/full-photo-two-level-native-carriers-browser.cjs",
+          "scripts/large-actual-instruction-booklet.cjs",
+          "scripts/large-adaptive-instruction-booklet.cjs",
+          "scripts/large-chapter-stock-guide.cjs",
+          "scripts/mixed-slope-seats-browser-preflight.cjs",
+          "scripts/native-root-bridge-browser-preflight.cjs",
+          "scripts/native-segmented-rear-study.cjs",
+          "scripts/native-stock-contour-browser-preflight.cjs",
+          "scripts/new-original-photo-portfolio-browser.cjs",
+          "scripts/one-click-detailed-photo-body-browser.cjs",
+          "scripts/perpendicular-frame-skins-study.cjs",
+          "scripts/post-deck-broad-shell-browser-preflight.cjs",
+          "scripts/repeat-broad-shell-browser-preflight.cjs",
+          "scripts/stepped-seat-skin-browser-preflight.cjs",
+          "scripts/support-loops-browser-preflight.cjs",
+          "scripts/thousand-piece-stock-gallery.cjs",
+          "scripts/verify-compact-panel-source.cjs",
+          "scripts/wide-native-slopes-browser-preflight.cjs",
+          "connections.test.cjs",
+          "editor-model.test.cjs",
+          "car-registered-front-steering.js",
+          "car-selected-finished-front-steering.js",
+          "scripts/stopped-wheel-stack.test.cjs",
+          "scripts/van-motion-cladding-blockers.test.cjs",
+          "scripts/release-unit-suite.json",
+          ".github/workflows/stopped-wheel-catalogue-compatibility.yml",
+          "research/fixtures/van-motion-cladding-blockers.json.gz"
+        ]
+      },
+      "compatibilityTests": {
+        "exact105NativeAssetAndTamper": true,
+        "mirroredStoppedWheelSourceCoupon": true,
+        "derivedCladdingBlockerProtection": true,
+        "existingSteeringUnitPair": true,
+        "stockCountTestsCorrectedAndReplayed": true,
+        "photoUIChapterStockFixtureCorrectionPending": true,
+        "fullSmokeAccepted": false
       }
     },
     "crossGroup": {
@@ -1108,9 +1320,9 @@
       "status": "await four-photo open cockpit depth and CAD benchmark"
     },
     "pickup": {
-      "localLastVerifiedCheckpointParts": 671,
-      "chapters": 29,
-      "status": "613-part frozen checkpoint passed seven independent holdout and exact archival source/nominal replay; external CAD queued. Continued original-view and estimated-role search to 671; latter held-out verification pending.",
+      "localLastVerifiedCheckpointParts": 724,
+      "chapters": 31,
+      "status": "724-part checkpoint has complete 31-chapter nominal assembly and zero residual; all seven independent geometry and role checks passed against original and prior. 613-part exact archival source and external CAD route queued; 724 external CAD not yet run.",
       "recoveredSeed": {
         "file": "research/fixtures/pickup-recovered-seed.json",
         "parts": 481,
@@ -1422,6 +1634,67 @@
           "clash": true
         },
         "independentHoldoutAccepted": false,
+        "independentCADAccepted": false,
+        "releaseEligible": false
+      },
+      "refinement724": {
+        "file": "research/fixtures/pickup-role-safe-checkpoint-724.json",
+        "parts": 724,
+        "hash": "d9f87005ee3648e4915a9d0490b181fccf2773ef0f720b953822099e0195cb31",
+        "chapters": 31,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 59.8088,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.437,
+            "after": 61.5407,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 59.8088,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 54.8561,
+            "after": 69.5075,
+            "nonRegression": true
+          }
+        ],
+        "checks": {
+          "source": true,
+          "roles": true,
+          "preview": true,
+          "estimated": true,
+          "exterior": true,
+          "regions": true,
+          "support": true,
+          "clash": true
+        },
+        "independentHoldoutAccepted": true,
+        "holdout": {
+          "originalGain": 7.991232708115161,
+          "priorGain": 7.773206556011819,
+          "allSevenViewsGeometryAndRoles": true,
+          "file": "research/evidence/pickup-724-holdout.json",
+          "heldOutUsedForSelection": false
+        },
         "independentCADAccepted": false,
         "releaseEligible": false
       }
