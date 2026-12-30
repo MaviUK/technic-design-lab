@@ -528,6 +528,89 @@
         "car-photo-ui.test.cjs"
       ],
       "chapterStockFixtureCorrectionVerified": true
+    },
+    {
+      "version": "3.42",
+      "branch": "prepared/v3.42-ground-shadow-intake",
+      "originalPreparedHead": "14dd742bd6b7ed3fa0ba2a7dce40c784da820502",
+      "originalPreparedTree": "8300de2b6f4729967c87504a833bb8ccd17e9096",
+      "correctedTree": "8300de2b6f4729967c87504a833bb8ccd17e9096",
+      "base": "adaf45d2047d52d5946c9eb4a27917bcb62d5282",
+      "paths": [
+        {
+          "path": "car-photo-model.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a9917ed67fec58021a8cea3bffec64c1f51c3008"
+        },
+        {
+          "path": "car-photo-ui.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "61bda422f3b54d5db683e03686f25153c479bd8f"
+        },
+        {
+          "path": "scripts/original-mesh-depth-vehicle-fixtures.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "510049e023b9e8c150426a3bbab48dfe064efca2"
+        },
+        {
+          "path": "scripts/wheel-bracketed-shadow-benchmark.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "71b5c091a4d5b43346c1320dd2cb756423377a8a"
+        },
+        {
+          "path": "scripts/wheel-bracketed-shadow-browser.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "4c7d469f58574de03d5b40484228552074dfc731"
+        },
+        {
+          "path": ".github/workflows/wheel-bracketed-shadow-intake.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1f135e90233f1dafe612cba7206d883fe5483679"
+        },
+        {
+          "path": "RELEASE_NOTES/v3.42.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "561810da497ebd878163ad572fbad2655a155e63"
+        },
+        {
+          "path": "package.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "03b578913113603953c7e122ae6b25b05de885d2"
+        },
+        {
+          "path": "package-lock.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "5a56eccc1792413bdd6ef7f262268b44c32d069c"
+        }
+      ],
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs",
+        "car-photo-ui.test.cjs"
+      ],
+      "scope": "conservative broad ground shadow intake, actual Chromium tested; no full release gate yet",
+      "verifiedFiles": 1281,
+      "exactParentDeltaVerified": true,
+      "preliminaryResearchGate": {
+        "run": 52798544621,
+        "job": 163429767093,
+        "artifact": 18260818265,
+        "sourceCases": 416,
+        "browserUploads": 5
+      },
+      "fullFreshReleaseGatePending": true
     }
   ],
   "research": {
@@ -10376,7 +10459,8 @@
               "patternWithheld": true,
               "replacementRestored": true,
               "physicalFitCertified": false
-            }
+            },
+            "preparedVersion": "3.42"
           }
         }
       }
