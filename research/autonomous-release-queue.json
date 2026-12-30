@@ -2,18 +2,21 @@
   "schema": "technic-design-lab-staged-release-state-v1",
   "scope": "Development queue only. Corrected trees are verified against exact prepared content; neither a Git tree nor a research result is a published or release-qualified build.",
   "live": {
-    "version": "3.04",
-    "main": "ce6110145b2d3895c44e4d78d00d82690bb70de0",
-    "tree": "a76726a61755ab4443563b0a3ef97a13b3023fb2",
-    "netlifyDeploy": "6b34c2235d70ec2fe620d827",
-    "state": "ready"
+    "version": "3.05",
+    "main": "7c7e59b6ffdba7a797794a322a86eac1392bc363",
+    "tree": "67cb880e40d417bfab7b525bea47dbb85ca8158c",
+    "netlifyDeploy": "6b34f01114c074c7734f43ef",
+    "state": "ready",
+    "workflowCount": 44,
+    "jobCount": 133,
+    "preview": "6b34cd3079e245f85eec8237"
   },
   "next": {
-    "version": "3.05",
-    "pr": 314,
-    "head": "3860c3c51c9646018e93830ce78081f4bda1790c",
-    "tree": "67cb880e40d417bfab7b525bea47dbb85ca8158c",
-    "status": "await exact revision checks and preview"
+    "version": "3.06",
+    "pr": 315,
+    "head": "739245be72ca32922133a9dceddbe40522cb596c",
+    "tree": "7c8379715e4dae31f353e354a37da476e6f06df2",
+    "status": "exact 10 intended changed paths verified; PR checks and preview pending"
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -2300,6 +2303,74 @@
           "rejected": true
         },
         "releaseEligible": false
+      },
+      "obliqueHull": {
+        "branch": "research/estimated-oblique-hull-broad",
+        "head": "c8cbcdaa04a37a8cc3c7a01cbb3ffab97ec7745b",
+        "tree": "371e10427ffe83f97cd029abbeb8a589709c76b8",
+        "run": 52744425924,
+        "status": "new source-only bounded oblique hull prototype passed local unit checks; complete coupe and fastback browser/independent CAD pending",
+        "changed": [
+          "car-estimated-oblique-hull-guard.js",
+          "car-selected-broad-shell.js",
+          "car-broad-shell-worker.js",
+          "car-repeat-broad-shell-worker.js",
+          "scripts/build.cjs",
+          "scripts/perspective-role-portfolio-browser.cjs",
+          ".github/workflows/estimated-oblique-hull-broad.yml",
+          "car-native-stock-contour-worker.js",
+          "car-native-root-bridge-worker.js",
+          "car-three-hole-native-portfolio-worker.js",
+          "car-cross-span-deck-worker.js",
+          "car-mixed-slope-seats-worker.js",
+          "car-wide-native-slopes-worker.js",
+          "car-support-loops-worker.js",
+          "car-two-level-native-carrier-worker.js",
+          "car-stepped-seat-skin-worker.js",
+          "car-expanded-native-portfolio-worker.js",
+          "car-one-photo-front-relay-worker.js",
+          "car-experimental-angled-native-panel-worker.js",
+          "car-diverse-single-photo-native-worker.js",
+          "car-carriers-after-steering-worker.js",
+          "car-bent-native-corner-carrier-worker.js",
+          "car-provisional-single-photo-native-panel-worker.js",
+          "car-observed-gap-worker.js",
+          "car-shallow-bent-corner-carrier-worker.js",
+          "car-compact-native-panels-worker.js",
+          "car-rear-after-steering-body-worker.js",
+          "car-late-carriers-after-steering-worker.js",
+          "car-short-crest-worker.js",
+          "car-construction-recovery-worker.js",
+          "car-perpendicular-frame-skins-worker.js",
+          "scripts/shallow-bent-corner-carrier-browser.cjs",
+          "car-estimated-oblique-hull-guard.test.cjs"
+        ],
+        "prototypePriorStages": [
+          {
+            "before": 713,
+            "after": 733,
+            "newPixels": 203,
+            "outsideHull": 0,
+            "eligible": true
+          },
+          {
+            "before": 733,
+            "after": 742,
+            "newPixels": 510,
+            "outsideHull": 0,
+            "eligible": true
+          },
+          {
+            "before": 742,
+            "after": 758,
+            "newPixels": 912,
+            "outsideHull": 274,
+            "beyondOnePixelMargin": 104,
+            "eligible": false
+          }
+        ],
+        "releaseEligible": false,
+        "physicalFitCertified": false
       }
     },
     "roadster": {
@@ -5699,11 +5770,148 @@
         },
         "status": "End-to-end automatic frame and trapped panel derivation reproduced preexisting geometry without benchmark IDs; source and nominal chapters verified. Remote first attempt wrong steering-only fixture, corrected with exact original incumbent fixture; final exterior gate not met by intermediate; additive chain continues.",
         "remoteGatePending": true,
-        "releaseEligible": false
+        "releaseEligible": false,
+        "remote": {
+          "job": 163240191979,
+          "report": {
+            "status": "source-recovery-intermediate",
+            "originalHash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+            "frameHash": "09d407b63cb55e59712119368380841ebb7d061b16d8c5ce38e888a83cdccbcd",
+            "seedHash": "2112412c06240f9037b42290209468b18ea1ffb13ffe147a896219e10a2994e0",
+            "parts": 481,
+            "chapters": 21,
+            "residual": 0,
+            "frameInitial": 4,
+            "frameRemaining": 2,
+            "frameResidual": 17,
+            "source": [
+              {
+                "id": "front",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 51.5531,
+                "after": 51.7306,
+                "nonRegression": true
+              },
+              {
+                "id": "left",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 51.437,
+                "after": 51.9279,
+                "nonRegression": true
+              },
+              {
+                "id": "rear",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 51.5531,
+                "after": 51.7306,
+                "nonRegression": true
+              },
+              {
+                "id": "overhead",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 54.8561,
+                "after": 54.8745,
+                "nonRegression": true
+              }
+            ],
+            "priorSource": [
+              {
+                "id": "front",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 51.632,
+                "after": 51.7306,
+                "nonRegression": true
+              },
+              {
+                "id": "left",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 52.0452,
+                "after": 51.9279,
+                "nonRegression": false
+              },
+              {
+                "id": "rear",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 51.632,
+                "after": 51.7306,
+                "nonRegression": true
+              },
+              {
+                "id": "overhead",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 54.8561,
+                "after": 54.8745,
+                "nonRegression": true
+              }
+            ],
+            "originalRegions": true,
+            "originalBody": false,
+            "strictPrior": false,
+            "diagnostics": {
+              "groups": 1,
+              "nominal": 48,
+              "source": 32,
+              "originalBody": 0,
+              "strictPrior": 0,
+              "role": 1,
+              "preview": 1,
+              "estimated": 1,
+              "support": 1,
+              "clash": 1,
+              "access": 1
+            },
+            "physicalFitCertified": false,
+            "independentCADAccepted": false,
+            "heldOutUsedForSelection": false,
+            "releaseEligible": false,
+            "intermediateOnly": true,
+            "renamedIdentifierSelection": true,
+            "protectedFrameWithheld": true,
+            "asymmetricFrameWithheld": true,
+            "noClashWithheld": true
+          },
+          "artifacts": [
+            {
+              "id": 18236339314,
+              "name": "automatic-frame-panel-recovery-intermediate",
+              "size_in_bytes": 79719,
+              "url": "https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18236339314",
+              "archive_download_url": "https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18236339314/zip",
+              "expired": false,
+              "created_at": "2026-12-30T11:45:08Z",
+              "expires_at": "2027-03-30T11:43:23Z",
+              "updated_at": "2026-12-30T11:45:08Z",
+              "digest": "sha256:f2f8a8117d67de83d77f851e02ed16490b8d89b8ed8476bc36fdc4e32b57ffa3",
+              "workflow_run": {
+                "id": 52742861491,
+                "repository_id": 1503250968,
+                "head_repository_id": 1503250968,
+                "head_branch": "research/automatic-frame-panel-recovery",
+                "head_sha": "6cb96ac9da0c3eaf5f7fd04d2fba5c7c0c675910"
+              }
+            }
+          ]
+        }
       },
       "automaticAdditiveProgress": {
         "parts": 755,
-        "status": "Previously derived 481 automatic panel seed additive pipeline reaches 755, all local exact source and access gates, full independent gate pending."
+        "status": "Previously derived 481 automatic panel seed additive pipeline reaches 755, all local exact source and access gates, full independent gate pending.",
+        "originalExteriorAndSupport": {
+          "status": "local exact source check before executor disconnection; original exterior, protected regions and nominal support all survived recovered 755 and manual 860; 481 remains intermediate only",
+          "checkedParts": [
+            755,
+            860
+          ],
+          "physicalFitCertified": false
+        }
       }
     },
     "combinedIntegration": {
