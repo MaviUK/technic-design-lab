@@ -1,7 +1,7 @@
-name: Original lowwedge continuous nominal guide native topology and initial separation screen (research)
+name: Original lowwedge exact native source triangle seam normalization (research)
 on:
   push:
-    branches: [research/native-source-topology-containment-screen]
+    branches: [research/native-exact-topology-seam-normalization]
 permissions:
   contents: read
   actions: read
@@ -21,6 +21,7 @@ jobs:
           node --check cad-nonmating-insertion-path.js
           node cad-nonmating-insertion-path.test.cjs
           node cad-native-source-topology.test.cjs
+          node cad-native-exact-topology-seams.test.cjs
       - name: Authenticate exact original lowwedge guide and frozen four-photo result
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,10 +34,10 @@ jobs:
           test -f "$p"
           echo "LOWWEDGE_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
       - name: Exact access replay and continuous source boundary diagnostics
-        run: node scripts/lowwedge-continuous-insertion-audit.cjs "$LOWWEDGE_DIR" /tmp/guide-audit
+        run: node scripts/lowwedge-exact-native-seams.cjs "$LOWWEDGE_DIR" /tmp/guide-audit
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: lowwedge-native-topology-containment-screen
+          name: lowwedge-exact-native-seam-normalization
           path: /tmp/guide-audit/
           if-no-files-found: warn
