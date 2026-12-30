@@ -1,0 +1,92 @@
+name: Adaptive native instruction cameras and full original high-part-count offline guides
+on:
+  push:
+    branches: [release/v3.36-adaptive-instruction-cameras]
+  pull_request:
+    paths:
+      - 'car-instruction-booklet.js'
+      - 'car-instruction-illustrator.js'
+      - 'car-instruction-booklet.test.cjs'
+      - 'car-photo-ui.js'
+      - 'scripts/adaptive-instruction-camera.test.cjs'
+      - 'scripts/large-adaptive-instruction-booklet.cjs'
+      - '.github/workflows/adaptive-instruction-cameras.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-illustrations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node --test scripts/adaptive-instruction-camera.test.cjs
+      - run: node car-instruction-illustrator.test.cjs
+      - run: node car-instruction-booklet.test.cjs
+      - run: node car-instruction-stock-gallery.test.cjs
+      - run: node scripts/build.cjs && node --check dist/car-photo-ui.js
+  complete-guide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: crossover
+            artifact: 18213479498
+            name: full-photo-steering-preserving-body-crossover
+            digest: 32b6fc87a462af8eff80b6f73f80c0f96da4cac2bc6c32fa477e7f297d1aef2b
+            run: 52682210146
+            head: f2426b95925ea336a26c25de8fa0e6477fbf6a7a
+            stage: manual-steered-late
+          - profile: van
+            artifact: 18209521998
+            name: full-photo-shallow-native-carriers-van
+            digest: 3fd37ce0316eeee15cfa9fbb917657e49cfc31418c6cc33733ab2a41e7e4568b
+            run: 52664361354
+            head: 3992ab2d93fb74673fccfb736a5ffc61d4358b46
+            stage: manual-shallow-carriers
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact independently accepted original source geometry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          ARTIFACT_NAME: ${{ matrix.name }}
+          DIGEST: ${{ matrix.digest }}
+          RUN: ${{ matrix.run }}
+          HEAD: ${{ matrix.head }}
+          STAGE: ${{ matrix.stage }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/frozen" "$RUNNER_TEMP/guide"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e --arg id "$ARTIFACT" --arg name "$ARTIFACT_NAME" --arg digest "sha256:$DIGEST" --arg run "$RUN" --arg head "$HEAD" '(.id|tostring)==$id and .name==$name and .expired==false and .digest==$digest and .workflow_run.id==($run|tonumber) and .workflow_run.head_sha==$head' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/frozen.zip"
+          printf '%s  %s\n' "$DIGEST" "$RUNNER_TEMP/frozen.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/frozen.zip" -d "$RUNNER_TEMP/frozen"
+          mapfile -t models < <(find "$RUNNER_TEMP/frozen" -type f -path "*/$STAGE/result.json")
+          test "${#models[@]}" = 1
+          dir="$(dirname "${models[0]}")"
+          for f in result proof holdout; do test -s "$dir/$f.json"; done
+          echo "FROZEN_RESULT_DIR=$dir" >> "$GITHUB_ENV"
+      - name: Exact local fitted angle comparison and full isolated offline guide
+        run: node scripts/large-adaptive-instruction-booklet.cjs "${{ matrix.profile }}" "$FROZEN_RESULT_DIR" "$RUNNER_TEMP/guide"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: adaptive-provisional-guide-${{ matrix.profile }}
+          path: ${{ runner.temp }}/guide
+          if-no-files-found: warn

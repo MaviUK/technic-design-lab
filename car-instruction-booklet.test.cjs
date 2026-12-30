@@ -14,6 +14,7 @@ function decodePng(bytes){const b=Buffer.from(bytes);A.deepEqual([...b.subarray(
  const tampered=structuredClone(input);tampered.access.report.chapters[0].pop();A.throws(()=>Book.plan(tampered,session.summary),/Chapter placement order/);
  const r=structuredClone(focused);r.addedIds[0]='forged';A.throws(()=>Book.checkRender(r,x,book,design),/membership/);
  const masked=structuredClone(focused);masked.views[0].image.width--;A.throws(()=>Book.checkRender(masked,x,book,design),/dimensions/);
+ const forgedCamera=structuredClone(focused);forgedCamera.views[0].illustrationCamera.visibleAddedCount=forgedCamera.views[0].illustrationCamera.addedCount+1;A.throws(()=>Book.checkRender(forgedCamera,x,book,design),/camera visibility/);
  await A.rejects(Book.create(input,session,{maxBytes:100}),/size budget/);
  await A.rejects(Book.create(input,session,{cancelled:()=>true}),/cancelled/);
  let calls=0;const result=await Book.create(input,session,{progress:progress=>{calls++;A.equal(progress.done,calls);if(calls%24===0||calls===progress.total)console.log('BOOKLET_PROGRESS '+JSON.stringify(progress));}});
