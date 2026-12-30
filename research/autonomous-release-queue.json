@@ -20,7 +20,7 @@
     "branch": "release/v3.09-cross-span-deck-verified",
     "head": "0f5906a406a1b467072f323ddc07e584589322a7",
     "tree": "5dae65d25ba5079f5a1df1c7696badee354af457",
-    "status": "19/47 successes, 7 in progress, 21 queued, zero failures. Production v3.08 verified. Research jobs queue behind release gate."
+    "status": "36/47 successes, 9 in progress, 2 queued, zero failures. Production v3.08 verified. Research remains independent and release ineligible."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -8629,6 +8629,37 @@
                   }
                 }
               }
+            },
+            "targetedBridgeResult": {
+              "branch": "research/minivan-native-axial-frame-bridge",
+              "head": "157dbc3d2ef83108da7c525964ebe6dd7e957564",
+              "tree": "c5254c048c885427710fa2bff3ebc313c7111c36",
+              "paths": [
+                {
+                  "path": "car-blocked-frame-interface-release.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "f2a2270f2429fda68cf332210b1eb51ca697a66e"
+                },
+                {
+                  "path": "scripts/minivan-blocked-frame-interface-release.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "9ae80e64f913bdd2f0c1f3e2f821d50cef673498"
+                },
+                {
+                  "path": ".github/workflows/minivan-blocked-frame-interface-release.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "9570835d34585e20d10db94f79306172f17bd14e"
+                }
+              ],
+              "run": 52790070838,
+              "job": 163400695881,
+              "sourceComplete": false,
+              "connected": 89,
+              "reason": "No source-eligible candidate reached exact retained-region and support gates",
+              "releaseEligible": false
             }
           },
           "backgroundRobustness": {
@@ -9123,7 +9154,481 @@
             "run": 52791756999,
             "status": "Late actual observed-window insert on exact 972-part final lowwedge; prior window stage diagnostic preserved, source-only selection, independent glass role and geometry after selection, exact support and access.",
             "releaseEligible": false,
-            "physicalFitCertified": false
+            "physicalFitCertified": false,
+            "lateNativeResult": {
+              "branch": "research/lowwedge-late-observed-window",
+              "head": "b06a48c5a5c201622d7ef5b7c9fb0e0faeef8349",
+              "tree": "6e7398f60d925a6236eccd91e0b771b3a5287677",
+              "paths": [
+                {
+                  "path": "scripts/lowwedge-late-window-insert.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "27e1aa214d924b463988e486c8b25983b214a40d"
+                },
+                {
+                  "path": ".github/workflows/lowwedge-late-window-insert.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "7be94fbbea5626b3853d667992d5a49c98577df5"
+                }
+              ],
+              "run": 52791756999,
+              "job": 163406529783,
+              "result": {
+                "starting": 972,
+                "ending": 972,
+                "sourceAccepted": false,
+                "independentAccepted": false,
+                "glassGain": 0,
+                "accepted": false,
+                "earlier": {
+                  "stats": {
+                    "freePorts": 1375,
+                    "freeStuds": 820,
+                    "seats": 1687,
+                    "uniqueFootprints": 30206,
+                    "mappedMultiRoot": 2695,
+                    "maskAligned": 632,
+                    "mirrored": 301
+                  },
+                  "ranked": 0,
+                  "reject": {
+                    "native observed colour / estimated depth": 301
+                  },
+                  "reason": "No supported non-regressing window surface with a complete provisional sequence.",
+                  "sourceViews": [
+                    {
+                      "id": "left",
+                      "count": 572,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    },
+                    {
+                      "id": "front",
+                      "count": 2700,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    },
+                    {
+                      "id": "rear",
+                      "count": 839,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    },
+                    {
+                      "id": "overhead",
+                      "count": 1924,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    }
+                  ]
+                },
+                "observations": [
+                  {
+                    "view": "side",
+                    "accepted": true,
+                    "count": 3454,
+                    "reason": null
+                  },
+                  {
+                    "view": "front",
+                    "accepted": true,
+                    "count": 10230,
+                    "reason": null
+                  },
+                  {
+                    "view": "rear",
+                    "accepted": true,
+                    "count": 3306,
+                    "reason": null
+                  },
+                  {
+                    "view": "top",
+                    "accepted": true,
+                    "count": 12253,
+                    "reason": null
+                  }
+                ],
+                "current": {
+                  "stats": {
+                    "freePorts": 1385,
+                    "freeStuds": 1092,
+                    "seats": 1851,
+                    "uniqueFootprints": 32902,
+                    "mappedMultiRoot": 2654,
+                    "maskAligned": 579,
+                    "mirrored": 273
+                  },
+                  "ranked": 0,
+                  "reject": {
+                    "native observed colour / estimated depth": 273
+                  },
+                  "reason": "No supported non-regressing window surface with a complete provisional sequence.",
+                  "sourceViews": [
+                    {
+                      "id": "left",
+                      "count": 572,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    },
+                    {
+                      "id": "front",
+                      "count": 2700,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    },
+                    {
+                      "id": "rear",
+                      "count": 839,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    },
+                    {
+                      "id": "overhead",
+                      "count": 1924,
+                      "observedColour": true,
+                      "sourceBasis": "uploaded-photo"
+                    }
+                  ]
+                },
+                "roles": [
+                  {
+                    "view": "left",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "right",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "top",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  }
+                ],
+                "supportNonRegression": true,
+                "chapters": null,
+                "physicalFitCertified": false,
+                "independentCADAccepted": false,
+                "heldOutUsedForSelection": false,
+                "releaseEligible": false
+              }
+            }
+          },
+          "photoIntakeGroundShadow": {
+            "branch": "research/wheel-bracketed-ground-shadow",
+            "head": "d63a39c38c5e1e43b1a035a88955dd499b5cd470",
+            "tree": "274822b38702596779a81cf977dea5cc3f596703",
+            "run": 52796965171,
+            "status": "Independent V8 before/after source benchmark passed; remote Node exact-source replay queued. No publication.",
+            "baseline": "14ce2d798ddbae5533c7e5fe8cd8c324db9efefe",
+            "overview": {
+              "cases": 416,
+              "improved": 32,
+              "regressions": 0,
+              "wideRecoveries": 33,
+              "withheld": 59,
+              "qualified": 323,
+              "advisories": 23,
+              "falseWarnings": 0,
+              "physicalFitCertified": false,
+              "syntheticOnly": true
+            },
+            "originalPairedSideVariants": {
+              "studio": {
+                "total": 13,
+                "oldQualified": 13,
+                "newQualified": 13,
+                "oldMin": 100,
+                "newMin": 100,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "garage": {
+                "total": 13,
+                "oldQualified": 13,
+                "newQualified": 13,
+                "oldMin": 99.69694099820059,
+                "newMin": 99.69694099820059,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "outdoor": {
+                "total": 13,
+                "oldQualified": 13,
+                "newQualified": 13,
+                "oldMin": 100,
+                "newMin": 100,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "lightPaint": {
+                "total": 13,
+                "oldQualified": 13,
+                "newQualified": 13,
+                "oldMin": 99.56565496053817,
+                "newMin": 99.56565496053817,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "darkExposure": {
+                "total": 13,
+                "oldQualified": 13,
+                "newQualified": 13,
+                "oldMin": 100,
+                "newMin": 100,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "softShadow": {
+                "total": 13,
+                "oldQualified": 7,
+                "newQualified": 13,
+                "oldMin": 74.23836389280677,
+                "newMin": 100,
+                "changed": 6,
+                "regression": [],
+                "wide": 6
+              },
+              "transparent": {
+                "total": 13,
+                "oldQualified": 13,
+                "newQualified": 13,
+                "oldMin": 100,
+                "newMin": 100,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "pattern": {
+                "total": 13,
+                "oldQualified": 0,
+                "newQualified": 0,
+                "oldMin": null,
+                "newMin": null,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "grayPaint": {
+                "total": 13,
+                "oldQualified": 13,
+                "newQualified": 13,
+                "oldMin": 100,
+                "newMin": 100,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "neutralWhite": {
+                "total": 13,
+                "oldQualified": 13,
+                "newQualified": 13,
+                "oldMin": 99.39152686949105,
+                "newMin": 99.39152686949105,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "neutralGrayShadow": {
+                "total": 13,
+                "oldQualified": 2,
+                "newQualified": 2,
+                "oldMin": 74.23836389280677,
+                "newMin": 74.23836389280677,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "brightWhiteShadow": {
+                "total": 13,
+                "oldQualified": 0,
+                "newQualified": 0,
+                "oldMin": 57.92,
+                "newMin": 57.92,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "blackShadow": {
+                "total": 13,
+                "oldQualified": 7,
+                "newQualified": 13,
+                "oldMin": 74.23836389280677,
+                "newMin": 100,
+                "changed": 6,
+                "regression": [],
+                "wide": 6
+              },
+              "narrowShadow": {
+                "total": 13,
+                "oldQualified": 7,
+                "newQualified": 13,
+                "oldMin": 78.48174247277386,
+                "newMin": 100,
+                "changed": 5,
+                "regression": [],
+                "wide": 6
+              },
+              "strongShadow": {
+                "total": 13,
+                "oldQualified": 2,
+                "newQualified": 2,
+                "oldMin": 80.78428363134064,
+                "newMin": 80.78428363134064,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "unevenShadows": {
+                "total": 13,
+                "oldQualified": 4,
+                "newQualified": 4,
+                "oldMin": 84.46601941747574,
+                "newMin": 84.46601941747574,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              },
+              "shiftedShadow": {
+                "total": 13,
+                "oldQualified": 0,
+                "newQualified": 0,
+                "oldMin": 92.39073196419167,
+                "newMin": 92.39073196419167,
+                "changed": 0,
+                "regression": [],
+                "wide": 0
+              }
+            },
+            "physicalFitCertified": false,
+            "releaseEligible": false
           }
         }
       }
@@ -14605,6 +15110,48 @@
             "physicalFitCertified": false
           }
         }
+      },
+      "backingCourse": {
+        "branch": "research/roadster-native-axial-backing-course",
+        "head": "1bfd9ec4d6e90b387d915c51e25b0f391c634178",
+        "tree": "5987b6726a528c2a0c0e7bf2870b6a7f9990dc3d",
+        "paths": [
+          {
+            "path": "car-native-bearing-backing-course.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "ab0ae4f38d194dfbed853e7d58e9d22fc58aefcd"
+          },
+          {
+            "path": "car-native-bearing-backing-course.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "53872d58b5ef31ce451d38307f35cf720d6d7f1a"
+          },
+          {
+            "path": "car-selected-finished-front-steering.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "5f61e557960647674955d890acc906dd6a792681"
+          },
+          {
+            "path": ".github/workflows/roadster-braced-thin-native-bearing.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "6eb3fdb25e29300cea24fd9eb1f280b8cb8f1721"
+          },
+          {
+            "path": "scripts/roadster-braced-thin-native-bearing.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "4b492e43d3155c8f9d6ee27011725d26fb4760d6"
+          }
+        ],
+        "run": 52789644160,
+        "job": 163399233453,
+        "status": "Research completed, source candidate withheld; no exact connected steering alternative preserved every retained body/source/support gate.",
+        "releaseEligible": false,
+        "physicalFitCertified": false
       }
     },
     "pickup": {
@@ -17760,6 +18307,98 @@
               }
             }
           ]
+        },
+        "actualBrowserReplay": {
+          "branch": "research/hidden-frame-panel-full-upload",
+          "head": "875616a40fa1df14f13097c8763e145e26e8fbcd",
+          "tree": "007dd0e18e12e55b1186188bac35b7a4f8b51525",
+          "run": 52786285075,
+          "job": 163387756600,
+          "artifact": 18258664618,
+          "digest": "aa18c1334078382269cac0e265a761f5d3b8b8c20014428f1871b907a4cd0e4e",
+          "result": {
+            "profile": "pickup",
+            "sourceHash": "ff7169d0fc80028ace49dea6eacfc7014509fe0a961079f9b361fc4f95c98d36",
+            "originalParts": 457,
+            "selectedParts": 744,
+            "hash": "6006bf62c1d08567fdd61cf6b9cae9a4688cc956449b040cde7672adc7726cd3",
+            "chapters": 32,
+            "noResidual": true,
+            "actualUploadedPhotos": true,
+            "actualChromium": true,
+            "actualUserHistoryAccepted": true,
+            "originalSelectable": true,
+            "hiddenIntermediateNeverPublished": true,
+            "originalSourceAndNativeEvidenceAccepted": true,
+            "exactArchivedNodeReplay": true,
+            "independentHoldoutAccepted": true,
+            "holdout": {
+              "gain": 10.336567589846604,
+              "rows": [
+                {
+                  "view": "left",
+                  "before": 49.01769574731234,
+                  "after": 62.04820699261078,
+                  "geometryNonRegression": true,
+                  "roleNonRegression": true,
+                  "cockpitDepthNonRegression": true
+                },
+                {
+                  "view": "right",
+                  "before": 49.01769574731234,
+                  "after": 62.04820699261078,
+                  "geometryNonRegression": true,
+                  "roleNonRegression": true,
+                  "cockpitDepthNonRegression": true
+                },
+                {
+                  "view": "front",
+                  "before": 49.96019006035701,
+                  "after": 62.37489441216372,
+                  "geometryNonRegression": true,
+                  "roleNonRegression": true,
+                  "cockpitDepthNonRegression": true
+                },
+                {
+                  "view": "rear",
+                  "before": 49.96019006035701,
+                  "after": 62.37489441216372,
+                  "geometryNonRegression": true,
+                  "roleNonRegression": true,
+                  "cockpitDepthNonRegression": true
+                },
+                {
+                  "view": "top",
+                  "before": 53.32896031485733,
+                  "after": 65.9184403505634,
+                  "geometryNonRegression": true,
+                  "roleNonRegression": true,
+                  "cockpitDepthNonRegression": true
+                },
+                {
+                  "view": "front-three-quarter",
+                  "before": 71.3437541048207,
+                  "after": 75.51889714993804,
+                  "geometryNonRegression": true,
+                  "roleNonRegression": true,
+                  "cockpitDepthNonRegression": true
+                },
+                {
+                  "view": "rear-three-quarter",
+                  "before": 73.64844903988183,
+                  "after": 78.34936789377436,
+                  "geometryNonRegression": true,
+                  "roleNonRegression": true,
+                  "cockpitDepthNonRegression": true
+                }
+              ]
+            },
+            "cancelledFirst": true,
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "independentCADAccepted": false
+          },
+          "status": "Passed actual four-photo Chromium upload, history selection, exact archived replay and all holdouts. Not published; separate CAD and source route gating required."
         }
       },
       "automaticAdditiveProgress": {
@@ -23926,41 +24565,45 @@
         "releaseEligible": false
       },
       "continuousNonMatingBoundaryAudit": {
-        "branch": {
-          "branch": "research/source-continuous-insertion-boundaries",
-          "head": "fa64e58ec8b55f196edd4954a7c68f2fc68c5cd1",
-          "tree": "5efa679bcbbd3949b14bb7b8eff8948302145da6",
-          "paths": [
-            {
-              "path": "cad-nonmating-insertion-path.js",
-              "mode": "100644",
-              "type": "blob",
-              "sha": "0ccb6cfb3bf49c2e82f20f93350209eed409c7af"
-            },
-            {
-              "path": "cad-nonmating-insertion-path.test.cjs",
-              "mode": "100644",
-              "type": "blob",
-              "sha": "de4ce059c7c13589f84b0b51270277fa111dca3e"
-            },
-            {
-              "path": "scripts/lowwedge-continuous-insertion-audit.cjs",
-              "mode": "100644",
-              "type": "blob",
-              "sha": "413985b7a5226b1b277a858ee1fb318797619efd"
-            },
-            {
-              "path": ".github/workflows/source-continuous-insertion-boundaries.yml",
-              "mode": "100644",
-              "type": "blob",
-              "sha": "f874aa12935f549b268b6b8924e03b09d01e0eaa"
-            }
-          ]
-        },
+        "branch": "research/source-continuous-insertion-boundaries",
         "run": 52792611417,
-        "status": "Conservative swept AABB + continuous translation separating projection-time intervals on all exact non-mating source triangles for original 972-part guide, independent nominal replay; explicit unresolved, mating, and budget categories. No containment, full motion, or physical certification.",
+        "status": "Second run reached all 972 operations but report comparison wrongly used 4 multi-part rigid group count; exact recursive operation count corrected and queued. No fit claim.",
         "releaseEligible": false,
-        "physicalFitCertified": false
+        "physicalFitCertified": false,
+        "head": "dba2dc895130049c76cd49c7dd3fdd5144c0da5a",
+        "tree": "d81b0cdf222d6b8132fd230d8b8f3a03229e5fcf",
+        "paths": [
+          {
+            "path": "cad-nonmating-insertion-path.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "0ccb6cfb3bf49c2e82f20f93350209eed409c7af"
+          },
+          {
+            "path": "cad-nonmating-insertion-path.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "de4ce059c7c13589f84b0b51270277fa111dca3e"
+          },
+          {
+            "path": "scripts/lowwedge-continuous-insertion-audit.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "413985b7a5226b1b277a858ee1fb318797619efd"
+          },
+          {
+            "path": ".github/workflows/source-continuous-insertion-boundaries.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "f874aa12935f549b268b6b8924e03b09d01e0eaa"
+          }
+        ],
+        "randomControls": {
+          "knownIntersectionControls": 10000,
+          "knownSeparatedControls": 10000,
+          "falseSeparation": []
+        },
+        "previousRun": 52795847144
       }
     },
     "bodyArticulation": {
