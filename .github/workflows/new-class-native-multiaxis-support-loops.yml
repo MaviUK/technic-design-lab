@@ -44,14 +44,16 @@ jobs:
           node scripts/utility-phased-spur-review.cjs
       - name: Independently test transfer of separated upper rail onto combined vehicle
         run: node scripts/utility-transfer-upper-rail.cjs
+      - name: Stage research outputs in an absolute artifact directory
+        if: always()
+        run: |
+          mkdir -p /tmp/spur-integration-result
+          for p in ../rotor-audit-drive-pitch-*.json ../phased-spur-report.json ../phased-spur-research.ldr ../phased-spur-records.json ../utility-632; do
+            if [ -e "$p" ]; then cp -r "$p" /tmp/spur-integration-result/; fi
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: exact-phased-spur-and-upper-rail-research
-          path: |
-            ../rotor-audit-drive-pitch-*.json
-            ../phased-spur-report.json
-            ../phased-spur-research.ldr
-            ../phased-spur-records.json
-            ../utility-632/
+          path: /tmp/spur-integration-result/
           if-no-files-found: warn
