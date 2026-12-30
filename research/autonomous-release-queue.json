@@ -28,7 +28,7 @@
     "head": "cb0333fdfa45a0283dcf52b0d595a90e61c852eb",
     "tree": "9d89c241dda604f52adb9c051279e3eba4e388ba",
     "base": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
-    "status": "39 of 49 exact workflows passed; 8 running, 2 queued; Netlify exact preview success; no failures seen. Await complete all-job and exact merge gate."
+    "status": "45 of 49 exact workflows passed; 4 running; zero failures and exact Netlify preview passed. No merge until all job and exact comparison gates."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -25558,7 +25558,7 @@
                           }
                         ],
                         "run": 52854006225,
-                        "status": "Exact local 629-piece guide generated, 630 PNG headers/dimensions validated. Browser launch unavailable on local executor (missing Chromium binary); independent workflow queued. Provisional conditional construction only.",
+                        "status": "Independent remote browser smoke passed; provisional guide, support flags remain",
                         "releaseEligible": false,
                         "physicalFitCertified": false,
                         "localResult": {
@@ -25581,12 +25581,15 @@
                           "selectedMaxComponents": 3,
                           "firstRootOperationBefore": 160,
                           "firstRootOperationAfter": 1
-                        }
+                        },
+                        "job": 163618492187,
+                        "artifact": 18283597427,
+                        "digest": "sha256:56968cd5b71b59f0f5aa783ae1c2fb71637840317380916b58a49dc436ba92d6"
                       },
                       "phasedSpur": {
                         "branch": "research/utility-phased-spur-source-integration",
-                        "head": "cab36e9d4a853bb1ec92bd1b8b3eb9290e0c3140",
-                        "tree": "4f07bcead4b5cab3881762359d12d428394e8081",
+                        "head": "56e9147917040fedf7f18abf098e618773bd2919",
+                        "tree": "26fd51fa6ca87e0113468a9eabb6dc7acaea2c76",
                         "paths": [
                           {
                             "path": "car-native-spur-source-separation.js",
@@ -25628,10 +25631,10 @@
                             "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
                             "mode": "100644",
                             "type": "blob",
-                            "sha": "1b5b0c4bd4b1a45c3e1f4b215f3ae6bf57956612"
+                            "sha": "b7a8dfee47d034450d060be8703ee202cadbac3f"
                           }
                         ],
-                        "status": "Ten exact nine-part nominal 16T gear pair candidates locally replayed; all source rotor sweeps satisfy strict outside-bore conditions. All ten withheld on fixed front/rear silhouette regression; no holdout used for placement selection. Independent workflow launched. Exact retained rail transfer test currently checks basic nonregression, independently sourced role, access and holdout gates.",
+                        "status": "Independent exact replay passed source phase geometry and ten 9-part candidates; all withheld on 4 extra gear pixels in protected front/rear silhouette. No running drive accepted.",
                         "sameSourceGear": {
                           "model": "4019",
                           "sourceMeshHash": "8c9688b97a480317e480b2453b5c32cca8e5a8c71d30d8d5d322e4471604a186",
@@ -25669,7 +25672,131 @@
                         "physicalFitCertified": false,
                         "runningDriveAccepted": false,
                         "wholeMechanismAccepted": false,
-                        "releaseEligible": false
+                        "releaseEligible": false,
+                        "run": 52855855205,
+                        "artifact": 18284835982,
+                        "digest": "sha256:24fef243782ab5bbbcc3f728926319fc2380ee561c3780be53200887e078cfeb",
+                        "gearOnlyExtraPixels": [
+                          [
+                            95,
+                            102
+                          ],
+                          [
+                            96,
+                            102
+                          ],
+                          [
+                            95,
+                            103
+                          ],
+                          [
+                            96,
+                            103
+                          ]
+                        ]
+                      },
+                      "upperRail632": {
+                        "status": "Exact 632-part transfer independently verified source guard, 7 holdouts, nominal construction and official CAD; no new movement claim",
+                        "parts": 632,
+                        "hash": "7ba255c8691d36bb0592bb0daf195c9cc2ee839a7c8a32049e9c33368e2588d3",
+                        "chapters": 28,
+                        "residual": 0,
+                        "chapterHash": "d57ff7bae8195a5bec530b7762fa64189b7d4100b88f471febe31babd69d9a0d",
+                        "sourceBefore": [
+                          50.6145,
+                          65.1046,
+                          50.6145,
+                          74.2731
+                        ],
+                        "sourceAfter": [
+                          50.8688,
+                          65.1422,
+                          50.8688,
+                          74.6028
+                        ],
+                        "holdoutGain": 0.2125662252,
+                        "holdoutNonRegression": true,
+                        "artifact": 18284835982,
+                        "digest": "sha256:24fef243782ab5bbbcc3f728926319fc2380ee561c3780be53200887e078cfeb",
+                        "CAD": {
+                          "branch": "research/utility-632-retained-upper-rail-pinned-cad",
+                          "head": "0b2a11eb920ec39424d39f05d02dd6e4ef46e446",
+                          "tree": "fbad3d1098e90b7500d2a9d2f4f63538a2a4d217",
+                          "paths": [
+                            {
+                              "path": ".github/workflows/utility-refined-pinned-source-cad.yml",
+                              "sha": "9304506770cd9941a3d1688e0a1d9c70bcd1fbc0"
+                            }
+                          ],
+                          "run": 52855160012,
+                          "job": 163622425803,
+                          "status": "independent official source CAD passed",
+                          "parts": 632,
+                          "artifact": 18283463144,
+                          "digest": "sha256:0b9082d9ef8d213d96f88de908ccdfd444b08e5b76444ad606de24e89d7ef924",
+                          "releaseEligible": false,
+                          "physicalFitCertified": false
+                        },
+                        "releaseEligible": false,
+                        "physicalFitCertified": false
+                      },
+                      "combinedUpper659": {
+                        "branch": "research/utility-independent-upper-architecture-combination",
+                        "head": "2f5436c547c14a9b4c1c442a126c7f59a0d4f14c",
+                        "run": 52857788574,
+                        "job": 163631391242,
+                        "artifact": 18285281300,
+                        "digest": "sha256:f47459b9bed826c74ec2c492ecf3889c4d41c34fd3359c06ba1fae8c3a12f840",
+                        "hash": "83772e820b99c1913ae52c92ab9d72b1214c7a3c569ed58401dec968619cdf74",
+                        "parts": 659,
+                        "chapters": 30,
+                        "residual": 0,
+                        "sourceBefore": [
+                          50.8688,
+                          65.1422,
+                          50.8688,
+                          74.6028
+                        ],
+                        "sourceAfter": [
+                          51.7157,
+                          65.3932,
+                          51.7157,
+                          76.1145
+                        ],
+                        "holdoutMeanGainFrom632": 0.7601460585468536,
+                        "holdoutNonRegression": true,
+                        "strictGates": [
+                          "nominal",
+                          "native roundtrip",
+                          "mate retention",
+                          "4 source views",
+                          "region",
+                          "exterior",
+                          "support",
+                          "roles",
+                          "estimated preview",
+                          "sweep",
+                          "clash",
+                          "access",
+                          "7 independent views"
+                        ],
+                        "status": "Candidate accepted in independent remote research; exact isolated source CAD launched",
+                        "CAD": {
+                          "branch": "research/utility-659-combined-upper-pinned-cad",
+                          "head": "962ef1d5114bdead7c2aa9b3342e157035e96266",
+                          "tree": "9bd82ce3fd36a5ff11fc485629beb32f296df2a7",
+                          "paths": [
+                            {
+                              "path": ".github/workflows/utility-refined-pinned-source-cad.yml",
+                              "sha": "60ceb5a602cecf1889d4b2985e225826d3f9bd31"
+                            }
+                          ],
+                          "status": "launched, not accepted",
+                          "releaseEligible": false,
+                          "physicalFitCertified": false
+                        },
+                        "releaseEligible": false,
+                        "physicalFitCertified": false
                       }
                     },
                     "upperShellRailCorrection": {
@@ -25705,6 +25832,201 @@
                       "status": "Corrected invalid off-grid passage from occupied native port coordinates. Local rails atlas completed 123894 proposals, 1200 off-grid rejected, 33126 nominal free, 3124 multi-root, 737 mirrored; exact full source gates pending.",
                       "physicalFitCertified": false,
                       "releaseEligible": false
+                    }
+                  },
+                  "neutralUpper624": {
+                    "branch": "research/utility-source-multiplane-upper-shell",
+                    "head": "2839db84234207ab90a307fa3edec292da792b26",
+                    "tree": "86710a26c220c5def759c9ea2320c33003a28ea9",
+                    "paths": [
+                      {
+                        "path": "car-upper-shell-skin.js",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "25cd74f2ec76be8487e01843a7c85d4918ebaf65"
+                      },
+                      {
+                        "path": "car-upper-shell-rails.js",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "04da0bf47916595e25833f03af8f2ebacb6287d2"
+                      },
+                      {
+                        "path": "scripts/utility-upper-shell.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "37d4bde436c5ee2a19235dbc49e553d4c8ba68e1"
+                      },
+                      {
+                        "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "10f0b9355e75706d1f21973869b2c57f5e2cad5d"
+                      }
+                    ],
+                    "run": 52854458417,
+                    "job": 163620030657,
+                    "artifact": 18284133346,
+                    "digest": "sha256:1a1ad93febb2be2edd57d11065460b8b260b8b39b216eea8fcc2a002d33e9f10",
+                    "hash": "90ede5b3c46981ccea554abd98819ac51c4775745e8f53a6cc86162475e675fe",
+                    "parts": 624,
+                    "chapters": 28,
+                    "residual": 0,
+                    "sourceOriginal": [
+                      45.6943,
+                      56.1971,
+                      45.6943,
+                      69.1749
+                    ],
+                    "sourceAfter": [
+                      51.3841,
+                      65.2538,
+                      51.3841,
+                      75.9978
+                    ],
+                    "holdoutMeanGainOriginal": 6.3433088,
+                    "holdoutMeanGainFrom597": 0.76542756,
+                    "status": "Four independent upper shell groups passed strict source, support, construction and heldout",
+                    "releaseEligible": false,
+                    "physicalFitCertified": false
+                  },
+                  "architectureDiagnostics": {
+                    "wheelIntake": {
+                      "branch": "research/larger-wheel-and-spur-source-intake",
+                      "head": "dbdde6626ea1c46c1b1dc5c7b7e33843814f654e",
+                      "tree": "9fec9cfeb90595ea424134418c47ee160d01b886",
+                      "paths": [
+                        {
+                          "path": "scripts/research-native-wheel-gear-intake.py",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "2ed4a7803ca6d1bae7a86723d18a6d04d9c5fb26"
+                        },
+                        {
+                          "path": "scripts/research-native-wheel-gear-intake.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "f9f7c2c8782885f138a884f86033dc845e39720f"
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "423d8376aae2049ca06717f74991f371c6346235"
+                        }
+                      ],
+                      "run": 52855358094,
+                      "job": 163623103480,
+                      "artifact": 18283034777,
+                      "digest": "sha256:b242d561713a0db7aefe9b15fb3a9c79cf2082e91f2a7adae6ee837a4bffb438",
+                      "models": [
+                        "23798",
+                        "54120",
+                        "92912",
+                        "10928",
+                        "3648",
+                        "3648b",
+                        "32269"
+                      ],
+                      "status": "Official source closure parsed, seven model roots tracked; no production mapping or physical fit",
+                      "releaseEligible": false,
+                      "physicalFitCertified": false
+                    },
+                    "wheels": {
+                      "branch": "research/exact-larger-wheel-source-registration",
+                      "head": "c2471bfbe9567e08ced10a49c8a7c67baef23351",
+                      "tree": "f1377330c2a1d16be26d710c2abe7fef1398c7e2",
+                      "paths": [
+                        {
+                          "path": "scripts/research-larger-wheel-source-registration.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "f8e6e0430f07058766be869ecb5ee909493bf6fb"
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "64d23ba2a112ad26588336d8849142383acdfc68"
+                        },
+                        {
+                          "path": "cad-bridge.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "a3f19c44f25981c7033727f9ea770a8804c216a4"
+                        },
+                        {
+                          "path": "connections.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "489e10452eba87f943fafc3f2dc5a54435e0fa77"
+                        }
+                      ],
+                      "run": 52857347624,
+                      "job": 163629879332,
+                      "artifact": 18283189700,
+                      "digest": "sha256:3ca1262ab82cb39a1f69bbab7d3d0ce1a987996c9d24fdf56f72c8bdb9e15583",
+                      "status": "18 full-model variants, all rejected nominal overlap; 107.113 mm tyre reduces scale error from ~29% to ~6.6%, exact source silhouette gain +3.378 points with 1.5-stud shift, 28 body overlaps. 94.53 mm candidate had source gain 2.317, 10 overlaps. Rebuild arch instead of weakening clash gate.",
+                      "accepted": 0,
+                      "releaseEligible": false,
+                      "physicalFitCertified": false
+                    },
+                    "cabin": {
+                      "branch": "research/source-rooted-cross-cabin-frame",
+                      "head": "cffea7f4826b890fb28d281b4c5aa206bb29a859",
+                      "tree": "9e8740780018b57479fdfeb61910df0b0d25d077",
+                      "paths": [
+                        {
+                          "path": "scripts/research-rooted-cabin-crossframe.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "a76eec39444e0fb4c3dfe77a24e4e13ea94c0f33"
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "95c4a743a28603f53a2a2799a84a410bd7e9db4d"
+                        }
+                      ],
+                      "run": 52857058928,
+                      "job": 163628908735,
+                      "artifact": 18284521809,
+                      "digest": "sha256:d4c7a4c9586ce6c74eae144341c839bfcf85e1b335f972ed9cef5d490458fda8",
+                      "localPrototype": {
+                        "parts": 638,
+                        "frontRearBefore": 50.8688,
+                        "frontRearAfter": 61.3583,
+                        "accepted": false
+                      },
+                      "remoteProposals": 22,
+                      "remoteNominal": 0,
+                      "status": "Local visually promising window prototype withheld; 22 independent-root crossframes all failed nominal geometry. Rework cabin support and depth, not merely surface coverage.",
+                      "releaseEligible": false,
+                      "physicalFitCertified": false
+                    },
+                    "archClearance": {
+                      "branch": "research/larger-wheel-arch-reconstruction",
+                      "head": "97f45c773c02fc2fb09ec398ab96c578f0a1c2e9",
+                      "tree": "06ad8711e4a1ac804438558a43e01f42b085a0d4",
+                      "paths": [
+                        {
+                          "path": "scripts/research-larger-wheel-arch-reconstruction.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "2a42143c04fef314ea17258eccc72b8123694681"
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "cfade3b71a6c09443b39c2420d8c120e14568faf"
+                        }
+                      ],
+                      "run": 52858200161,
+                      "status": "Research remote running, protected root and mechanical placements",
+                      "releaseEligible": false,
+                      "physicalFitCertified": false
                     }
                   }
                 },
@@ -26005,6 +26327,37 @@
                     }
                   }
                 }
+              },
+              "earlyCarrierVisibilityResult": {
+                "branch": "research/notchback-early-carrier-visibility",
+                "head": "d3a68197e9d8dff9a988b52700903e0174c883c6",
+                "tree": "08150bba10e186f9394521b28d73940eb8abfd50",
+                "paths": [
+                  {
+                    "path": "scripts/notchback-independent-root-atlas.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "9ff8d3454462ec32cdbcf103204785eb003fc47e"
+                  },
+                  {
+                    "path": "scripts/notchback-independent-root-gates.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "ff091ec2b6f494d1ac79865b5303adcdff7fca3e"
+                  },
+                  {
+                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "c93d0aaf291b0dcd0a28e79fa0dd0ed50c0e3117"
+                  }
+                ],
+                "run": 52851824741,
+                "artifact": 18284415370,
+                "digest": "sha256:bb3f90b2c73f2c882779bfc56f0fe55e1627bf21d2595c4052ef7411ef4746d4",
+                "status": "Completed, zero accepted",
+                "releaseEligible": false,
+                "physicalFitCertified": false
               }
             },
             "genericNativeRootRecovery": {
@@ -26044,7 +26397,7 @@
                 }
               ],
               "run": 52854002557,
-              "status": "Corrected exact residual pin identification, independent local reproduction; remote replay queued",
+              "status": "Independent remote replay passed trailutility 459/zero residual; no accepted notchback repair",
               "releaseEligible": false,
               "physicalFitCertified": false,
               "localResult": {
@@ -26078,7 +26431,11 @@
                   ],
                   "accepted": false
                 }
-              }
+              },
+              "utilityArtifact": 18284046460,
+              "utilityDigest": "sha256:5b7fd28437cf2174b544bc42f8a70a498a6345ae535c6538709fb5d39825ea7d",
+              "notchbackArtifact": 18284266178,
+              "notchbackDigest": "sha256:c2380e0f13748bc861491a3d619118a76105e571b7a39c632ef919fcd333e2bc"
             }
           },
           "lowwedgeWindow": {
@@ -54233,10 +54590,10 @@
     },
     "pr": 321,
     "workflows": 49,
-    "passedAtObservation": 39,
-    "queued": 2,
-    "inProgress": 8,
-    "productionStatus": "Await fresh exact head gate",
+    "passedAtObservation": 45,
+    "queued": 0,
+    "inProgress": 4,
+    "productionStatus": "Await 4 exact workflows, all-job and branch gates",
     "previewPassed": true
   }
 }
