@@ -1,0 +1,12 @@
+'use strict';
+const A=require('node:assert/strict'),S=require('../car-source-invariant-boundary');
+const p=[[-1,-1,-1],[-1,-1,1],[-1,1,-1],[-1,1,1],[1,-1,-1],[1,-1,1],[1,1,-1],[1,1,1]],faces=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]].flatMap(([a,b,c,d])=>[a,b,c,a,c,d]),raw=[];
+for(let i=0;i<faces.length;i+=3)raw.push(...p[faces[i]],...p[faces[i+1]],...p[faces[i+2]],0,0,1);
+const mesh={faces:Float64Array.from(raw)},meshes=new Map([['cube',mesh]]),r=(id,position)=>({id,position,matrix:[1,0,0,0,1,0,0,0,1],modelId:'cube'}),kinematics={groups:{arm:'right'},pivots:{right:[0,0,0]},lever:2},motion={neutral:true,minDegrees:-10,maxDegrees:10};
+A.equal(S.cmp(S.add(S.exact(.1),S.exact(.2)),S.exact(.3)),1);A.equal(S.cmp(S.mul(S.exact(.25),S.exact(4)),S.exact(1)),0);A.equal(S.cmp(S.exact(Number.MIN_VALUE),S.exact(0)),1);
+const q=(a,b)=>S.pairBoundary(S.support(a,mesh),S.support(b,mesh)),a=r('arm',[0,0,0]),touch=r('fixed',[0,2,0]);let z=q(a,touch);A.equal(z.status,'exact-shared-invariant-plane');A.equal(z.a.faces.length,2);A.equal(z.b.faces.length,2);A.equal(S.describe(z.gap).numerator,'0');A(S.sampledContact(z.a,z.b,a,touch).positiveTrianglePairs>0);
+z=q(a,r('fixed',[0,2-2**-40,0]));A.equal(z.status,'invariant-support-overlap');A(S.cmp(z.gap,S.exact(0))<0);
+z=q(a,r('fixed',[0,2+2**-40,0]));A.equal(z.status,'strict-invariant-plane');A(S.cmp(z.gap,S.exact(0))>0);
+z=q(a,r('fixed',[20,2,0]));A.equal(z.status,'exact-shared-invariant-plane');A.equal(S.sampledContact(z.a,z.b,a,r('fixed',[20,2,0])).positiveTrianglePairs,0);
+const report=S.review({records:[a,touch],kinematics,motion,mates:[],meshes});A.equal(report.exactSharedInvariantPlanePairs,1);A.equal(report.remainingUnclassifiedPairs,0);A.equal(report.sampledCoplanarFacePatchPairs,1);A(!report.physicalFitCertified&&!report.sourceContinuousMotionAccepted&&!report.sourceRunningFitCertified);
+console.log('PASS exact dyadic binary coordinates, zero contact half-spaces, sub-epsilon negative/positive gap, sampled face overlap, no physical clearance promotion.');
