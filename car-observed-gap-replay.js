@@ -124,5 +124,12 @@ function verifyRuntime(job,r){
  return true;
 }
 function withheld(job,r){runtimeIdentity(job,r);need(r.candidate===null&&r.access===null&&r.instructionEvidence===null&&!r.parentSourceViews&&!r.groupSourceViews&&!r.targetComponent&&typeof r.summary.reason==='string'&&r.summary.reason.length>0,'withheld reply exposed provisional geometry');return true;}
-return Object.freeze({schema:Stock.schema,reportSchema:schema,bindings,verify,verifyRuntime,withheld,canAttempt:Stock.canAttempt});
+// A production selection may only extend the same genuine shallow-stage
+// evidence retained by the current upload. Offline research imports can use
+// the lower-level canAttempt/verifyRuntime API after external authentication.
+function matchesSelectedPrior(job,p=job?.prior?.candidate){
+ try{const q=job.prior,a=q.access,m=q.summary;return q.schema==='technic-selected-shallow-bent-corner-carrier-v1'&&same(q.candidate,p)&&same(job.parent,p)&&scope(q)&&scope(m)&&m.inputHash===hash({target:job.target,source:job.source})&&m.baseHash===hash(job.base.placements)&&m.ending===p.placements.length&&m.chapterCount===a.report.chapters.length&&a.placementHash===hash(p.placements)&&same(a.placements,p.placements)&&q.instructionEvidence?.candidateId===a.candidateId&&q.instructionEvidence?.placementHash===a.placementHash;}catch{return false;}
+}
+function canAttemptSelected(job,p=job?.prior?.candidate){return matchesSelectedPrior(job,p)&&Stock.canAttempt(job,p);}
+return Object.freeze({schema:Stock.schema,reportSchema:schema,bindings,verify,verifyRuntime,withheld,canAttempt:Stock.canAttempt,matchesSelectedPrior,canAttemptSelected});
 });

@@ -9,6 +9,11 @@ function realm(){
 }
 const a=realm();a.load(worker);A.equal(typeof a.sandbox.onmessage,'function');A(a.sandbox.TechnicSelectedObservedGap.ready(),'worker must provide every stock route');
 a.load(evidence);A.equal(typeof a.sandbox.TechnicObservedGapReplay.verifyRuntime,'function');
+// Bind the exact prior source and base before a visible UI route can start.
+const E=a.sandbox.TechnicObservedGapReplay,H=a.sandbox.TechnicAccessSHA256,hash=x=>H.hash(JSON.stringify(x)),scopeFlags={releaseEligible:false,sourceRunningFitCertified:false,topologyCertified:false,physicalFitCertified:false,heldOutUsedForSelection:false,independentCADAccepted:false,sourceContinuousMotionAccepted:false,transparentGlassVerified:false};
+const p={placements:[{id:'seed'}]},target={x:1},source={side:{basis:'uploaded-photo',frame:1}},base={placements:[{id:'seed'}]},placementHash=hash(p.placements),prior={schema:'technic-selected-shallow-bent-corner-carrier-v1',candidate:p,summary:{inputHash:hash({target,source}),baseHash:hash(base.placements),ending:1,chapterCount:1,...scopeFlags},access:{candidateId:'seed',placements:p.placements,placementHash,report:{chapters:[['seed']]}},instructionEvidence:{candidateId:'seed',placementHash},...scopeFlags},job={target,source,base,parent:p,prior};
+A(E.matchesSelectedPrior(job));
+for(const edit of [j=>j.source.side.frame++,j=>j.target.x++,j=>j.base.placements[0].id='other',j=>j.prior.schema='unbound',j=>j.prior.summary.chapterCount++,j=>j.prior.instructionEvidence.placementHash='wrong',j=>j.prior.access.placements[0].id='forged',j=>j.prior.summary.physicalFitCertified=true]){const copy=JSON.parse(JSON.stringify(job));edit(copy);A(!E.matchesSelectedPrior(copy),'Unbound or forged selected prior matched');}
 const b=realm(),html=read('index.html'),tags=[...html.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1]),selected=tags.filter(x=>a.loaded.includes(x)||x===evidence);
 for(const n of selected)b.load(n);
 A(b.sandbox.TechnicSelectedObservedGap.ready(),'actual page lost a native route');
@@ -23,7 +28,7 @@ function harness(){
  const history=[],largeBodyHistory=history,largeBodyGapStart={disabled:false},largeBodyGapStatus={textContent:''},largeBodyResult={classList:{remove(){}}};
  let largeBodyJob={incumbent:{id:'seed'}},largeBodySelection={candidate:{id:'shallow'},schema:'shallow'},largeBodyWorker=null,largeBodyAuto=null,largeBodyStockActive=false,largeBodyStockMode=null,selectedIndex=-1,created=null,verified=0,withheld=0,allowed=true,controls=0;
  const root={Worker:class{constructor(url){this.url=url;created=this;}postMessage(input){this.input=input;}terminate(){this.dead=true;}}};
- const GapEvidence={canAttempt(input,p){return allowed&&input.prior===largeBodySelection&&p===input.parent;},withheld(input,r){withheld++;if(r.access)throw Error('bad withheld');},verifyRuntime(input,r){verified++;if(!r.valid)throw Error('bad proof');}};
+ const GapEvidence={canAttemptSelected(input,p){return allowed&&input.prior===largeBodySelection&&p===input.parent;},withheld(input,r){withheld++;if(r.access)throw Error('bad withheld');},verifyRuntime(input,r){verified++;if(!r.valid)throw Error('bad proof');}};
  function largeBodyControls(){controls++;}
  function selectLargeBody(i){selectedIndex=i;}
  return {start:startObservedGap,get worker(){return created;},get status(){return largeBodyGapStatus.textContent;},get active(){return largeBodyStockActive;},get history(){return history;},get index(){return selectedIndex;},get verified(){return verified;},get withheld(){return withheld;},disallow(){allowed=false;},cancel(){largeBodyWorker.terminate();largeBodyWorker=null;largeBodyStockActive=false;largeBodyStockMode=null;},replaceParent(){largeBodySelection={candidate:{id:'replacement'}};}};
