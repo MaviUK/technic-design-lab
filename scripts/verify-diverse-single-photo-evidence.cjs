@@ -1,0 +1,21 @@
+'use strict';
+const A=require('node:assert/strict'),fs=require('node:fs'),P=require('node:path'),E=require('../car-diverse-single-photo-evidence'),Assets=require('../car-browser-native-assets');
+(async()=>{
+ const [jobFile,parentFile,resultFile]=process.argv.slice(2),job=JSON.parse(fs.readFileSync(jobFile)),parent=JSON.parse(fs.readFileSync(parentFile)),result=JSON.parse(fs.readFileSync(resultFile));
+ const mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'..',n))));
+ A.equal(E.preflight(job,parent,result),parent.candidate);
+ A.equal(E.verify(job,parent,result,mesh,console.log),true);
+ const bad=(label,change,pattern)=>{const r=structuredClone(result),j=structuredClone(job),p=structuredClone(parent);change(j,p,r);A.throws(()=>E.preflight(j,p,r),pattern,label);};
+ bad('unsupported physical claim',(j,p,r)=>r.physicalFitCertified=true,/scope/);
+ bad('new observed front',(j,p,r)=>j.source.front={basis:'uploaded-photo',profile:j.source.side.profile},/source/);
+ bad('different retained parent',(j,p,r)=>p.candidate.placements[0].position[0]+=.5,/source|parent/);
+ bad('different part geometry',(j,p,r)=>r.candidate.placements.at(-1).position[0]+=.5,/placement/);
+ bad('bad source arithmetic record',(j,p,r)=>r.summary.accepted[0].gain+=1,/selected record/);
+ bad('different route',(j,p,r)=>{r.summary.accepted[0].route='not-native';r.candidate.researchDiverseSinglePhotoNative.groups[0].route='not-native';},/invalid selected/);
+ bad('changed native chapter membership',(j,p,r)=>{const a=r.access.report.chapters;[a[0][0],a[1][0]]=[a[1][0],a[0][0]];},/chapter inventory/);
+ bad('changed chapter transform',(j,p,r)=>{r.access.chaptersLdr=r.access.chaptersLdr.replace(/\n1 (\d+) /,'\n1 999 ');},/chapter inventory/);
+ bad('changed native instruction fingerprint',(j,p,r)=>r.instructionEvidence.placementHash='0'.repeat(64),/construction evidence/);
+ const altered=structuredClone(result);altered.summary.source.foreground.views[0].after+=1;
+ A.throws(()=>E.verify(job,parent,altered,mesh),/final observed contour/);
+ console.log('DIVERSE_SINGLE_PHOTO_REPLAY '+JSON.stringify({parts:[parent.candidate.placements.length,result.candidate.placements.length],nativeGroups:result.summary.accepted.map(x=>({route:x.route,part:x.part,parts:x.added.length})),chapters:result.access.report.chapters.length,proofTamperRejections:10,measuredViews:1,physicalFitCertified:false,independentCADAccepted:false}));
+})().catch(e=>{console.error(e);process.exitCode=1});
