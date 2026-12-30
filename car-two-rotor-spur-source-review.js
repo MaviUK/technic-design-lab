@@ -9,12 +9,12 @@ function triangles(r,mesh){if(!mesh?.faces?.length||mesh.faces.length%12)throw E
 function specs(study,meshes){
  if(study.schema!=='technic-two-rotor-spur-source-research-v1')return null;
  const raw=study.placements,v=C.validateAssembly(raw),route=Route.inspect(raw),gp=route.gearPitchPairs,proof=study.gearProof;
- if(!v.ok||gp.length!==1||!proof?.eligible||!proof.sourcePairContinuousSurfaceSeparation||proof.phaseDegrees!==11.25||proof.physicalFitCertified!==false)return null;
+ if(!v.ok||gp.length!==1||!proof?.eligible||!proof.sourcePairContinuousSurfaceSeparation||!Number.isFinite(proof.phaseDegrees)||!Number.isFinite(proof.ratio)||proof.ratio<=0||proof.physicalFitCertified!==false)return null;
  const outputId=study.outputShaft.id,inputId=study.inputShaft.id,outputGear=study.outputGear.id,inputGear=study.inputGear.id,gear={eligible:true,meshes:[{wheelGear:outputGear,jackshaftGear:inputGear,proof}]},pairMate=v.mates.filter(m=>m.type==='gear-pitch');if(pairMate.length!==1||pair(pairMate[0].shaft,pairMate[0].host)!==pair(outputGear,inputGear))return null;
  const records=B.exportModel(raw).records,by=new Map(records.map(r=>[r.id,r])),placed=new Map(raw.map(r=>[r.id,C.place(r)])),groups=new Map(),groupSpecs=[],rear=route.wheels.filter(w=>study.rearWheelIds.includes(w.rim));
  if(rear.length!==2||rear.some(w=>w.shafts.length!==1)||rear.some(w=>w.shafts[0]!==outputId)||rear[0].group!==rear[1].group)return null;
  const og=route.rotorGroups.find(q=>q.parts.includes(outputId)),ig=route.rotorGroups.find(q=>q.parts.includes(inputId));if(!og||!ig||og.id===ig.id||!og.parts.includes(outputGear)||!ig.parts.includes(inputGear))return null;
- const groupInputs=[[og,outputId,1,0],[ig,inputId,-1,proof.phaseDegrees]];
+ const groupInputs=[[og,outputId,1,0],[ig,inputId,-proof.ratio,proof.phaseDegrees]];
  for(const [g,shaft,speed,phase] of groupInputs){
    const p=by.get(shaft),q=placed.get(shaft);if(!g||!q?.rod||Math.abs(q.rod.axis[2])!==1)return null;
    const group={id:g.id,shaft,pivot:[p.position[0],p.position[1]],speed,phase};groupSpecs.push(group);
