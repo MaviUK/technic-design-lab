@@ -508,7 +508,7 @@
     },
     {
       "version": "3.41",
-      "correctedTree": "8146fe08c378f11d4a0dee35cf88e5e56fa2217b",
+      "correctedTree": "adaf45d2047d52d5946c9eb4a27917bcb62d5282",
       "originalPreparedHead": "fe654ff216737257bcffc38aa9bcdd9f1a564bc7",
       "originalPreparedTree": "8cce4925c6d632bca562c57e28045df4d8242d1c",
       "verifiedFiles": 1276,
@@ -517,8 +517,10 @@
         "connections.test.cjs",
         "editor-model.test.cjs",
         "scripts/native-slope-carrier.cjs",
-        "scripts/cad-registered-body-local-parity.cjs"
-      ]
+        "scripts/cad-registered-body-local-parity.cjs",
+        "car-photo-ui.test.cjs"
+      ],
+      "chapterStockFixtureCorrectionVerified": true
     }
   ],
   "research": {
@@ -1345,11 +1347,62 @@
           "base": "29394fdd8d0fb57c87e8a68c28305efca31a9799",
           "fixtureBlob": "f185d22845d241307140a824610df5124c004ca3"
         },
-        "archivalSourceReplayAndExternalCADPending": true
+        "archivalSourceReplayAndExternalCADPending": true,
+        "genericSupportAtlas": {
+          "supports": 12,
+          "nominalRows": 36,
+          "exactSourceRecordMatches": 2,
+          "matchingSettings": [
+            {
+              "px": 14,
+              "bearingY": 6,
+              "outer": 10,
+              "armY": 8,
+              "lever": 1,
+              "tieSide": 1,
+              "wheelStack": "stopped-flipped-rim",
+              "support": {
+                "px": 14,
+                "cy": 6,
+                "by": 7,
+                "outer": 10,
+                "anchorZ": 6,
+                "spliceSide": -1,
+                "style": "inward-ended",
+                "tieCourse": 1
+              }
+            },
+            {
+              "px": 14,
+              "bearingY": 6,
+              "outer": 10,
+              "armY": 8,
+              "lever": 1,
+              "tieSide": 1,
+              "wheelStack": "stopped-flipped-rim",
+              "support": {
+                "px": 14,
+                "cy": 6,
+                "by": 7,
+                "outer": 10,
+                "anchorZ": 6,
+                "spliceSide": 1,
+                "style": "inward-ended",
+                "tieCourse": 1
+              }
+            }
+          ],
+          "physicalFitCertified": false,
+          "releaseEligible": false,
+          "sourceRecordsExactlyMatchFrozenSteering": true,
+          "retainedFrameSupportsProduced": 36,
+          "compatibleStoppedAxleSupports": 12,
+          "fullRuntimeRouteNotYetIntegrated": true
+        }
       },
       "compatibilityBranch": {
-        "head": "8b57f8f71272204b13f112d4fccc4779d355c85b",
-        "tree": "4f02bdc41b6c115bbb0e694f9b94cf21abd469b8",
+        "head": "304c2c09aa4baaaa93836a3e5d6b54469c670a9b",
+        "tree": "21cf9896480985ed58e79aaa08ec86ed8f6079c0",
         "branch": "research/stopped-wheel-catalogue-compatibility",
         "base": "b34fbb4a55045ae400cbd5272bd6604084a6966c",
         "paths": [
@@ -1402,7 +1455,8 @@
           "scripts/van-motion-cladding-blockers.test.cjs",
           "scripts/release-unit-suite.json",
           ".github/workflows/stopped-wheel-catalogue-compatibility.yml",
-          "research/fixtures/van-motion-cladding-blockers.json.gz"
+          "research/fixtures/van-motion-cladding-blockers.json.gz",
+          "car-photo-ui.test.cjs"
         ]
       },
       "compatibilityTests": {
@@ -1411,8 +1465,19 @@
         "derivedCladdingBlockerProtection": true,
         "existingSteeringUnitPair": true,
         "stockCountTestsCorrectedAndReplayed": true,
-        "photoUIChapterStockFixtureCorrectionPending": true,
-        "fullSmokeAccepted": false
+        "photoUIChapterStockFixtureCorrectionPending": false,
+        "fullSmokeAccepted": false,
+        "photoUIChapterStockFixtureCorrectedAndReplayed": true,
+        "smokeFirstRun": {
+          "passed": 29,
+          "failed": [
+            "connections.test.cjs",
+            "editor-model.test.cjs",
+            "car-photo-ui.test.cjs"
+          ],
+          "allThreeCorrectedAndIndividuallyReplayed": true,
+          "cleanFullRerunPending": true
+        }
       }
     },
     "crossGroup": {
@@ -1492,9 +1557,9 @@
       "status": "await four-photo open cockpit depth and CAD benchmark"
     },
     "pickup": {
-      "localLastVerifiedCheckpointParts": 724,
+      "localLastVerifiedCheckpointParts": 732,
       "chapters": 31,
-      "status": "724-part checkpoint has complete 31-chapter nominal assembly and zero residual; all seven independent geometry and role checks passed against original and prior. 613-part exact archival source and external CAD route queued; 724 external CAD not yet run.",
+      "status": "724-part checkpoint passed all seven independent reference/role and exact archive/nominal source gates, external CAD queued. Role-safe refinement continued to 732, independent checkpoint holdout pending.",
       "recoveredSeed": {
         "file": "research/fixtures/pickup-recovered-seed.json",
         "parts": 481,
@@ -1868,12 +1933,171 @@
           "heldOutUsedForSelection": false
         },
         "independentCADAccepted": false,
+        "releaseEligible": false,
+        "exactSourceReplay": {
+          "sourceTriangleParity": true,
+          "models": 35,
+          "chapters": 31,
+          "residual": 0,
+          "file": "research/evidence/pickup-724-source.json"
+        },
+        "independentCADBranch": {
+          "head": "eec162bd1ea4995fb07da6184ca66cc026346f20",
+          "tree": "b960bafd251b8ac7a71927b74db74e0c75965fa2",
+          "branch": "research/pickup-724-independent-cad",
+          "base": "4dc7321e41ec2e150bddb1dfa4fd5f7e5120e168",
+          "fixtureBlob": "4d670fad77e01f1c693bbe2d9c533755e86c9dc8"
+        },
+        "cadFixture": {
+          "bytes": 12925,
+          "fixtureHash": "170389b654a850d5d0c2350e3ec3c483d9c1f23d0eeb8cfa87fc1df84535a462",
+          "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6",
+          "sourceJobHash": "346aa3e4c61a713c18bb86a74098ca6fb7cdde15b64061cbcfd7eac906a8bae1",
+          "baseHash": "95e6a143df392e79c60ec9cb9dfed816270d197d76c50cbb7f2434056ec1066b",
+          "models": [
+            "11212",
+            "11954",
+            "15458",
+            "2438",
+            "2442",
+            "2445",
+            "2780",
+            "2997",
+            "3020",
+            "3021",
+            "3023b",
+            "3034",
+            "3036",
+            "3070b",
+            "32000",
+            "32123a",
+            "32278",
+            "32316",
+            "32524",
+            "32525",
+            "3713",
+            "3832",
+            "39794",
+            "41239",
+            "4274",
+            "4282",
+            "4477",
+            "44772",
+            "50451",
+            "61070",
+            "61071",
+            "64179",
+            "64782",
+            "71709",
+            "78329"
+          ],
+          "ground": -0.1,
+          "results": [
+            {
+              "parts": 457,
+              "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+              "views": [
+                {
+                  "id": "front",
+                  "score": 51.55
+                },
+                {
+                  "id": "left",
+                  "score": 51.44
+                },
+                {
+                  "id": "rear",
+                  "score": 51.55
+                },
+                {
+                  "id": "overhead",
+                  "score": 54.86
+                }
+              ]
+            },
+            {
+              "parts": 724,
+              "hash": "d9f87005ee3648e4915a9d0490b181fccf2773ef0f720b953822099e0195cb31",
+              "views": [
+                {
+                  "id": "front",
+                  "score": 59.81
+                },
+                {
+                  "id": "left",
+                  "score": 61.54
+                },
+                {
+                  "id": "rear",
+                  "score": 59.81
+                },
+                {
+                  "id": "overhead",
+                  "score": 69.51
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "refinement732": {
+        "file": "research/fixtures/pickup-role-safe-checkpoint-732.json",
+        "parts": 732,
+        "hash": "68bf6b4f5db233bdbe71d6043bee8860c66c015a73f3c22258901fe0c867024a",
+        "chapters": 31,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 60.3409,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.437,
+            "after": 62.3984,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 60.3409,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 54.8561,
+            "after": 70.9202,
+            "nonRegression": true
+          }
+        ],
+        "checks": {
+          "source": true,
+          "roles": true,
+          "preview": true,
+          "estimated": true,
+          "exterior": true,
+          "regions": true,
+          "support": true,
+          "clash": true
+        },
+        "independentHoldoutAccepted": false,
+        "independentCADAccepted": false,
         "releaseEligible": false
       }
     },
     "combinedIntegration": {
-      "tree": "bc7f04f8e46d3ca55790c941690520fda66e6939",
-      "baseTree": "8146fe08c378f11d4a0dee35cf88e5e56fa2217b",
+      "tree": "9f035a773b2be21fdf0e3033664a5c61d1853943",
+      "baseTree": "adaf45d2047d52d5946c9eb4a27917bcb62d5282",
       "sourceTrees": [
         "f1acd999632ce54c366de324d239d95a19c879ee",
         "a57c4e318b4370f6ce891f788fb8da544ee93504"
@@ -1931,7 +2155,8 @@
         "estimatedPerspectiveRoleGuard": true,
         "dependencyClosureConsumers": 27,
         "actualIntegratedBrowserReplayPending": true
-      }
+      },
+      "carriedChapterStockFixtureFix": true
     }
   },
   "releaseEligible": false,

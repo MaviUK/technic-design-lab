@@ -1,0 +1,47 @@
+{
+  "supports": 12,
+  "nominalRows": 36,
+  "exactSourceRecordMatches": 2,
+  "matchingSettings": [
+    {
+      "px": 14,
+      "bearingY": 6,
+      "outer": 10,
+      "armY": 8,
+      "lever": 1,
+      "tieSide": 1,
+      "wheelStack": "stopped-flipped-rim",
+      "support": {
+        "px": 14,
+        "cy": 6,
+        "by": 7,
+        "outer": 10,
+        "anchorZ": 6,
+        "spliceSide": -1,
+        "style": "inward-ended",
+        "tieCourse": 1
+      }
+    },
+    {
+      "px": 14,
+      "bearingY": 6,
+      "outer": 10,
+      "armY": 8,
+      "lever": 1,
+      "tieSide": 1,
+      "wheelStack": "stopped-flipped-rim",
+      "support": {
+        "px": 14,
+        "cy": 6,
+        "by": 7,
+        "outer": 10,
+        "anchorZ": 6,
+        "spliceSide": 1,
+        "style": "inward-ended",
+        "tieCourse": 1
+      }
+    }
+  ],
+  "physicalFitCertified": false,
+  "releaseEligible": false
+}
