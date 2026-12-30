@@ -1,0 +1,31 @@
+'use strict';
+const fs=require('node:fs'),P=require('node:path'),A=require('node:assert/strict'),C=require('../connections'),B=require('../cad-bridge'),Assets=require('../car-browser-native-assets'),N=require('../car-nine-view-evaluation'),Exact=require('../car-exact-source-evaluator'),FV=require('../car-fascia-visibility'),FR=require('../car-fascia-replacement'),Sweep=require('../car-source-role-visibility-sweep'),Acc=require('../car-accuracy'),Skin=require('../car-exterior-skin'),Shape=require('../car-shape-review'),Clash=require('../cad-graft-source-clash'),Support=require('../car-nominal-support-paths'),Access=require('../car-candidate-access'),H=require('../car-access-sha256'),read=p=>JSON.parse(fs.readFileSync(p)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),flags={physicalFitCertified:false,independentCADAccepted:false,heldOutUsedForSelection:false,releaseEligible:false};
+const gated=x=>x?.eligible&&x.guardedViews===4&&x.foreground?.eligible&&x.foreground.guardedViews===4,score=x=>x.foreground.views.filter(v=>!v.advisory).reduce((s,v)=>s+v.after,0);
+function replacement(parent,row,c){
+ const gone=new Set(row.removed),placements=row.kept.concat(c.extra),validation=C.validateAssembly(placements),regional=parent.regionalBodywork,appearance=Object.fromEntries(Object.entries(regional.appearance).filter(([id])=>!gone.has(id))),panels=regional.panels.filter(p=>!gone.has(p.id));
+ for(let i=0;i<2;i++){
+  const panel=c.extra[i*3],pins=c.extra.slice(i*3+1,i*3+3),roots=pins.map(p=>{const pair=c.expected.filter(m=>m.shaft===p.id),h=pair.find(m=>m.host!==panel.id),s=pair.find(m=>m.host===panel.id);return {pinId:p.id,hostPort:h.host+':'+h.port,panelPort:s.host+':'+s.port};});
+  appearance[panel.id]='body';for(const p of pins)appearance[p.id]='pin';panels.push({...row.group[i],id:panel.id,pins:pins.map(p=>p.id),roots});
+ }
+ return {...parent,placements,validation,bom:C.billOfMaterials(placements),regionalBodywork:{...regional,panels,partIds:regional.partIds.filter(id=>!gone.has(id)).concat(c.extra.map(p=>p.id)),appearance},researchAccessPanelRelocation:{removed:row.removed,added:c.extra.map(p=>p.id),...flags}};
+}
+(async()=>{const [jobFile,parentFile,atlasFile,out]=process.argv.slice(2),job=read(jobFile),prior=read(parentFile),p=prior.candidate,original=job.incumbent,base=job.base.placements,atlas=read(atlasFile),mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'..',n)))),prep=N.prepare(job.target,job.source),exact=Exact.create(prep,mesh,p.mount.groundPlaneStuds),role=FR.create(p,prep,mesh),preview=FV.createEstimatedPreviewGuard(p,prep,mesh),sweep=Sweep.create(p,mesh),clash=Clash.create(mesh),roots=base.map(x=>x.id),oldR=Shape.regionalReview(p).regions,baseR=Shape.regionalReview(original).regions,scored=[],diag={nominal:0,source:0,originalBody:0,strictPrior:0,role:0,preview:0,estimated:0,support:0,clash:0,access:0};fs.mkdirSync(out,{recursive:true});
+ for(const row of atlas){const targets=Support.graph(p.placements,roots).targets.filter(x=>!row.removed.includes(x)),risk=Support.graph(p.placements,roots,targets);
+  for(const c of row.accepted){diag.nominal++;const n=replacement(p,row,c);A(n.validation.ok&&n.validation.components.length===1&&same(n.placements.slice(0,base.length),base));const source=exact.compare(original,n),priorSource=exact.compare(p,n);if(!gated(source))continue;diag.source++;
+   const region=Shape.regionalReview(n).regions,originalRegions=Shape.preservesRegions(baseR,region),originalBody=originalRegions&&Acc.protectExterior(original,n,Skin),priorBody=Shape.preservesRegions(oldR,region)&&Acc.protectExterior(p,n,Skin);
+   if(originalBody)diag.originalBody++;if(gated(priorSource)&&priorBody)diag.strictPrior++;
+   scored.push({n,c,source,priorSource,originalRegions,originalBody,priorBody,strictPrior:gated(priorSource)&&priorBody,risk,targets});
+  }
+ }
+ scored.sort((a,b)=>Number(b.strictPrior)-Number(a.strictPrior)||Number(b.originalBody)-Number(a.originalBody)||score(b.source)-score(a.source)||score(b.priorSource)-score(a.priorSource)||b.c.facing-a.c.facing||a.c.delta-b.c.delta);
+ console.log('ACCESS_PANEL_SOURCE_RANK '+JSON.stringify({diag,top:scored.slice(0,8).map(x=>({source:score(x.source),prior:score(x.priorSource),strictPrior:x.strictPrior,originalBody:x.originalBody,poses:x.c.extra.filter(p=>p.part==='15458').map(p=>[p.position,p.axis,p.along])}))}));
+ const decisions=[];
+ for(const t of scored.slice(0,40)){const n=t.n;if(!t.originalRegions)continue;if(!role.compare(n).eligible)continue;diag.role++;if(!preview.full(n).eligible)continue;diag.preview++;if(!sweep.compare(n).eligible)continue;diag.estimated++;
+  if(!Support.compare(t.risk,Support.graph(n.placements,roots,t.targets)).nonRegression)continue;diag.support++;if(!clash.screen(base,n.placements).eligible)continue;diag.clash++;
+  console.log('REPLAY '+JSON.stringify({rank:scored.indexOf(t),strictPrior:t.strictPrior,parts:n.placements.length,source:t.source.foreground.views,priorSource:t.priorSource.foreground.views}));
+  const access=await Access.review({id:'automatic-trapped-panel-relocation-'+scored.indexOf(t),placements:n.placements},console.log);diag.access++;
+  if(access.report.status!==Access.complete||access.report.stats.residualParts||!access.chaptersLdr||!same(B.parseLdr(access.chaptersLdr).inventory,access.report.nativeInventory)){decisions.push({rank:scored.indexOf(t),residual:access.report.stats.residualParts});continue;}
+  const report={parts:n.placements.length,hash:access.placementHash,chapters:access.report.chapters.length,residual:access.report.stats.residualParts,source:t.source.foreground.views,priorSource:t.priorSource.foreground.views,originalRegions:t.originalRegions,originalBody:t.originalBody,strictPrior:t.strictPrior,automaticDerivedBlockerGroup:true,noBenchmarkPlacementIds:true,diag,decisions,intermediateOnly:!t.strictPrior||!t.originalBody,...flags};fs.writeFileSync(P.join(out,'result.json'),JSON.stringify({candidate:n,access,report,...flags}));fs.writeFileSync(P.join(out,'report.json'),JSON.stringify(report,null,2));console.log('ACCESS_PANEL_RECOVERY '+JSON.stringify(report));return;
+ }
+ fs.writeFileSync(P.join(out,'withheld.json'),JSON.stringify({diag,decisions,...flags},null,2));console.log('ACCESS_PANEL_WITHHELD '+JSON.stringify(diag));
+})().catch(e=>{console.error(e);process.exitCode=1});
