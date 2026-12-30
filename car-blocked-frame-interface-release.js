@@ -100,7 +100,10 @@ async function run(job,prior,mesh,progress=()=>{}){
    const m=new Set(v.mates.map(key));if(!oldMates.every(x=>m.has(key(x)))||!matchesRequired(v,left,lr)||!matchesRequired(v,right,rr)||v.mates.length!==oldMates.length+lr.length+rr.length||!B.audit(placements).complete||!B.verifyRoundTrip(placements).unchanged){diag.rejected.interfaces=(diag.rejected.interfaces??0)+1;continue;}
    let candidates;if(v.ok)candidates=[{added:[],expected:[],v,bridge:null}];else{diag.disconnected++;const k=v.components.map(c=>c.length).sort((a,b)=>b-a).join('/');diag.componentSizes[k]=(diag.componentSizes[k]??0)+1;candidates=repairConnectivity(l,r,left,right,kept,v,diag);}
    for(const c of candidates){const added=segments.concat(c.added),rows=kept.concat(added),v1=c.v;if(!v1.ok||!B.audit(rows).complete||!B.verifyRoundTrip(rows).unchanged)continue;
-    diag.nominal++;const n=update(o,removed,added,v1,c.bridge),s=exact.compare(o,n);if(!gated(s)||!nominal.compare(o,n).eligible)continue;diag.source++;
+    diag.nominal++;const n=update(o,removed,added,v1,c.bridge),s=exact.compare(o,n),ns=nominal.compare(o,n);if(!gated(s)||!ns.eligible){
+      diag.failedSource??={exact:0,foreground:0,nominal:0,viewCounts:{},best:[]};const d=diag.failedSource;if(!s.eligible)d.exact++;if(!s.foreground?.eligible)d.foreground++;if(!ns.eligible)d.nominal++;
+      for(const [kind,vv] of [['exact',s.views],['foreground',s.foreground?.views],['nominal',ns.views]])for(const x of vv??[]){if(x.nonRegression===false){const k=kind+':'+x.id;d.viewCounts[k]=(d.viewCounts[k]??0)+1;}}
+      const metrics=[...(s.views??[]),...(s.foreground?.views??[]),...(ns.views??[])].filter(x=>!x.advisory&&Number.isFinite(x.before)&&Number.isFinite(x.after)),loss=metrics.reduce((v,x)=>v+Math.max(0,x.before-x.after),0);const record={loss,recipe:recipe.size,parts:n.placements.length,source:s,nominal:ns,added:added.map(x=>({id:x.id,part:x.part,position:x.position,axis:x.axis,along:x.along}))};d.best.push(record);d.best.sort((a,b)=>a.loss-b.loss);if(d.best.length>4)d.best.pop();continue;}diag.source++;
     if(!Shape.preservesRegions(regions,Shape.regionalReview(n).regions))continue;diag.region++;const exterior=Acc.protectExterior(o,n,Skin);diag.exterior+=exterior?1:0;ranked.push({n,removed,source:s,exterior,recipe});
    }
   }
