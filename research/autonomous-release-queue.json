@@ -1862,14 +1862,64 @@
         },
         "freshRuntimeProofFile": "research/evidence/van-retained-combined-runtime-proof.json",
         "rejectedReplayForgeries": 4,
-        "actualChromiumPending": true
+        "actualChromiumPending": false,
+        "actualChromiumAccepted": true,
+        "browserGate": {
+          "run_id": 52737305767,
+          "jobs": [
+            [
+              163221516876,
+              "source-worker",
+              "success"
+            ]
+          ],
+          "arts": [
+            [
+              18235792138,
+              "retained-combined-runtime-research",
+              "sha256:419c8aeeeeae898b111a577065ac3bcdc85ec37a5f91fe51c66c12921d773bdc"
+            ]
+          ]
+        },
+        "externalCADBranch": {
+          "branch": "research/fixed-mechanism-independent-cad",
+          "head": "d0a5d917afe718b386d50b066c2e8aecc84daff5",
+          "tree": "7bf7f208bf1d06c0d72ec73a65ab44df68820837",
+          "base": "82e22870b1749b95f4aa2e980ff5b06c6fe5e5a3",
+          "paths": [
+            {
+              "path": "scripts/fixed-mechanism-independent-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "eaac7e393d249c547ed6fdf153601c03807fe903"
+            },
+            {
+              "path": ".github/workflows/fixed-mechanism-independent-cad.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "3ef1d4b76fe1883d94943ff920af4fa65df3877d"
+            },
+            {
+              "path": "research/fixtures/fixed-mechanism-pickup.json.gz",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "e8b64523d4e7c7fdd4ef1e683b2ef1bd6c3dd430"
+            },
+            {
+              "path": "research/fixtures/fixed-mechanism-van.json.gz",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "fdc762b450a950f71eef79c0d37e32dc018ace43"
+            }
+          ]
+        }
       }
     },
     "crossGroup": {
-      "head": "c2753b5e11442e1d4e8ff092c2cc375f47ef9d19",
-      "tree": "a57c4e318b4370f6ce891f788fb8da544ee93504",
+      "head": "848851dca9a20e550dda3d2912373fef4ab11b6e",
+      "tree": "b374cfb6a751b5d5dc5a1b9fb30f7267375fd78c",
       "branch": "research/runtime-cross-group-source-motion",
-      "base": "fe654ff216737257bcffc38aa9bcdd9f1a564bc7",
+      "base": "c2753b5e11442e1d4e8ff092c2cc375f47ef9d19",
       "changed": [
         "car-cross-group-source-envelopes.js",
         "car-cross-group-source-envelopes.test.cjs",
@@ -1884,13 +1934,21 @@
         ".github/workflows/runtime-cross-group-source-motion.yml"
       ],
       "previousHead": "04ed0829d8db3bb9a87bbbdae0c29f9511d03431",
-      "status": "await pinned source archive replay, coordinated forgery check, and fresh actual browser qualification"
+      "status": "Crossover prior branch passed; estate negative mirrored crank identity rejected by overly narrow positive-only guard; signed exact {-1,1} bound and unit corrected, remote/local full source rerun pending",
+      "previousFailedHead": "c2753b5e11442e1d4e8ff092c2cc375f47ef9d19",
+      "paths": [
+        "car-cross-group-source-envelopes.js",
+        "car-cross-group-source-envelopes.test.cjs"
+      ],
+      "previousRun": 52721337683,
+      "correctedUnitPassed": true,
+      "releaseEligible": false
     },
     "perspective": {
-      "head": "7fc2769fda9865758cd14cbfacc572b67cc9f2b3",
-      "tree": "f1acd999632ce54c366de324d239d95a19c879ee",
+      "head": "274b9eb79d76c4a30c7eff5e44cf009471a3098f",
+      "tree": "7b68397b2c9656077888ec0d3ef9f58752f21d9e",
       "branch": "research/estimated-perspective-broad-role",
-      "base": "fe654ff216737257bcffc38aa9bcdd9f1a564bc7",
+      "base": "7fc2769fda9865758cd14cbfacc572b67cc9f2b3",
       "changed": [
         "car-calibrated-holdout-projection.js",
         "car-estimated-perspective-role-guard.js",
@@ -1928,7 +1986,15 @@
         "car-experimental-angled-native-panel-worker.js",
         "scripts/shallow-bent-corner-carrier-browser.cjs"
       ],
-      "status": "await fresh four-photo original coupe and fastback research"
+      "status": "Initial coupe/fastback independent role diagnostics exactly matched except identity hash; deterministic fixed sampler v2 locally passed three exact results, remote rerun pending",
+      "previousFailedHead": "7fc2769fda9865758cd14cbfacc572b67cc9f2b3",
+      "paths": [
+        "car-estimated-perspective-role-guard.js",
+        "car-estimated-perspective-role-guard.test.cjs"
+      ],
+      "previousRun": 52718705500,
+      "correctedUnitPassed": true,
+      "releaseEligible": false
     },
     "roadster": {
       "head": "1b2692276b295f2daa85a8c028cf3768b0b40d92",
@@ -1939,7 +2005,369 @@
         "scripts/open-roadster-depth-portfolio-browser.cjs",
         ".github/workflows/original-open-roadster.yml"
       ],
-      "status": "await four-photo open cockpit depth and CAD benchmark"
+      "status": "actual four-photo browser, independent seven-view and external CAD passed; physical and cockpit depth incomplete",
+      "hash": "da1647d9533ccd3811f36ad5911350a176783311d9231c950164d8259b86020e",
+      "parts": 857,
+      "chapters": 37,
+      "residual": 0,
+      "holdout": {
+        "rows": [
+          {
+            "view": "left",
+            "before": 45.69653652182626,
+            "after": 75.27947408816365,
+            "cockpitDepthBefore": {
+              "expectedBed": 743,
+              "visibleBed": 0,
+              "missingBed": 743,
+              "overOneStud": 0,
+              "underOneStud": 0,
+              "withinOneStud": 0,
+              "meanSignedMetres": null,
+              "penalizedMeanAbsoluteMetres": 4.25,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthAfter": {
+              "expectedBed": 743,
+              "visibleBed": 187,
+              "missingBed": 556,
+              "overOneStud": 166,
+              "underOneStud": 19,
+              "withinOneStud": 2,
+              "meanSignedMetres": 0.04477379662802797,
+              "penalizedMeanAbsoluteMetres": 3.203687617724685,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthNonRegression": true,
+            "geometryNonRegression": true,
+            "roleNonRegression": true
+          },
+          {
+            "view": "right",
+            "before": 45.69653652182626,
+            "after": 75.27947408816365,
+            "cockpitDepthBefore": {
+              "expectedBed": 743,
+              "visibleBed": 0,
+              "missingBed": 743,
+              "overOneStud": 0,
+              "underOneStud": 0,
+              "withinOneStud": 0,
+              "meanSignedMetres": null,
+              "penalizedMeanAbsoluteMetres": 4.25,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthAfter": {
+              "expectedBed": 743,
+              "visibleBed": 187,
+              "missingBed": 556,
+              "overOneStud": 166,
+              "underOneStud": 19,
+              "withinOneStud": 2,
+              "meanSignedMetres": 0.04477379662802806,
+              "penalizedMeanAbsoluteMetres": 3.2036876177246874,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthNonRegression": true,
+            "geometryNonRegression": true,
+            "roleNonRegression": true
+          },
+          {
+            "view": "front",
+            "before": 55.90376244061919,
+            "after": 68.00277417174968,
+            "cockpitDepthBefore": {
+              "expectedBed": 0,
+              "visibleBed": 0,
+              "missingBed": 0,
+              "overOneStud": 0,
+              "underOneStud": 0,
+              "withinOneStud": 0,
+              "meanSignedMetres": null,
+              "penalizedMeanAbsoluteMetres": null,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthAfter": {
+              "expectedBed": 0,
+              "visibleBed": 0,
+              "missingBed": 0,
+              "overOneStud": 0,
+              "underOneStud": 0,
+              "withinOneStud": 0,
+              "meanSignedMetres": null,
+              "penalizedMeanAbsoluteMetres": null,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthNonRegression": true,
+            "geometryNonRegression": true,
+            "roleNonRegression": true
+          },
+          {
+            "view": "rear",
+            "before": 55.90376244061919,
+            "after": 68.00277417174968,
+            "cockpitDepthBefore": {
+              "expectedBed": 3264,
+              "visibleBed": 0,
+              "missingBed": 3264,
+              "overOneStud": 0,
+              "underOneStud": 0,
+              "withinOneStud": 0,
+              "meanSignedMetres": null,
+              "penalizedMeanAbsoluteMetres": 4.25,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthAfter": {
+              "expectedBed": 3264,
+              "visibleBed": 1494,
+              "missingBed": 1770,
+              "overOneStud": 76,
+              "underOneStud": 676,
+              "withinOneStud": 742,
+              "meanSignedMetres": -0.4197481844997127,
+              "penalizedMeanAbsoluteMetres": 2.501877989447795,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthNonRegression": true,
+            "geometryNonRegression": true,
+            "roleNonRegression": true
+          },
+          {
+            "view": "top",
+            "before": 58.350479181330876,
+            "after": 82.90243110076344,
+            "cockpitDepthBefore": {
+              "expectedBed": 15840,
+              "visibleBed": 10214,
+              "missingBed": 5626,
+              "overOneStud": 0,
+              "underOneStud": 10214,
+              "withinOneStud": 0,
+              "meanSignedMetres": -0.1581540699045781,
+              "penalizedMeanAbsoluteMetres": 1.611482681187198,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthAfter": {
+              "expectedBed": 15840,
+              "visibleBed": 12106,
+              "missingBed": 3734,
+              "overOneStud": 128,
+              "underOneStud": 10666,
+              "withinOneStud": 1312,
+              "meanSignedMetres": -0.13349395534343414,
+              "penalizedMeanAbsoluteMetres": 1.105853672111353,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthNonRegression": true,
+            "geometryNonRegression": true,
+            "roleNonRegression": true
+          },
+          {
+            "view": "front-three-quarter",
+            "before": 67.46435504384498,
+            "after": 87.0020200682187,
+            "cockpitDepthBefore": {
+              "expectedBed": 2708,
+              "visibleBed": 2178,
+              "missingBed": 530,
+              "overOneStud": 0,
+              "underOneStud": 2178,
+              "withinOneStud": 0,
+              "meanSignedMetres": -0.5204820791105854,
+              "penalizedMeanAbsoluteMetres": 1.2504098848976524,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthAfter": {
+              "expectedBed": 2708,
+              "visibleBed": 2580,
+              "missingBed": 128,
+              "overOneStud": 59,
+              "underOneStud": 2372,
+              "withinOneStud": 149,
+              "meanSignedMetres": -0.421554912795058,
+              "penalizedMeanAbsoluteMetres": 0.6086838577572588,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthNonRegression": true,
+            "geometryNonRegression": true,
+            "roleNonRegression": true
+          },
+          {
+            "view": "rear-three-quarter",
+            "before": 73.75956469988097,
+            "after": 89.77421851340893,
+            "cockpitDepthBefore": {
+              "expectedBed": 3748,
+              "visibleBed": 2724,
+              "missingBed": 1024,
+              "overOneStud": 0,
+              "underOneStud": 2724,
+              "withinOneStud": 0,
+              "meanSignedMetres": -0.6804151661329133,
+              "penalizedMeanAbsoluteMetres": 1.6556699339770737,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthAfter": {
+              "expectedBed": 3748,
+              "visibleBed": 3488,
+              "missingBed": 260,
+              "overOneStud": 80,
+              "underOneStud": 2956,
+              "withinOneStud": 452,
+              "meanSignedMetres": -0.441695153766039,
+              "penalizedMeanAbsoluteMetres": 0.7131348217307639,
+              "missingPenaltyMetres": 4.25,
+              "independentDiagnostic": true,
+              "visibleReferenceRole": "trim",
+              "scope": "Visible synthetic open cockpit deck/seat pixels only; never hidden cavity or physical fit."
+            },
+            "cockpitDepthNonRegression": true,
+            "geometryNonRegression": true,
+            "roleNonRegression": true
+          }
+        ],
+        "cockpitDepthNonRegression": true,
+        "nonRegression": true,
+        "gain": 20.495452764609997,
+        "eligible": true,
+        "physicalFitCertified": false,
+        "heldOutUsedForSelection": false,
+        "independentCADAccepted": false,
+        "sourceContinuousMotionAccepted": false,
+        "transparentGlassVerified": false
+      },
+      "cad": {
+        "profile": "roadster",
+        "summaries": [
+          {
+            "id": "baseline",
+            "parts": 389,
+            "views": [
+              {
+                "id": "front",
+                "source": 60.5,
+                "independent": 60.5
+              },
+              {
+                "id": "left",
+                "source": 48.51,
+                "independent": 48.53
+              },
+              {
+                "id": "rear",
+                "source": 60.5,
+                "independent": 60.5
+              },
+              {
+                "id": "overhead",
+                "source": 61.73,
+                "independent": 61.75
+              }
+            ],
+            "weightedCAD": 57.8191,
+            "externalCAD": "external-cad-evidence-verified",
+            "nineViews": true,
+            "access": {
+              "complete": true,
+              "chapters": 17,
+              "residual": 0
+            },
+            "physicalFitCertified": false
+          },
+          {
+            "id": "refined",
+            "parts": 857,
+            "views": [
+              {
+                "id": "front",
+                "source": 73.74,
+                "independent": 73.74
+              },
+              {
+                "id": "left",
+                "source": 77.81,
+                "independent": 77.81
+              },
+              {
+                "id": "rear",
+                "source": 73.74,
+                "independent": 73.74
+              },
+              {
+                "id": "overhead",
+                "source": 86.84,
+                "independent": 86.86
+              }
+            ],
+            "weightedCAD": 78.0372,
+            "externalCAD": "external-cad-evidence-verified",
+            "nineViews": true,
+            "access": {
+              "complete": true,
+              "chapters": 37,
+              "residual": 0
+            },
+            "physicalFitCertified": false
+          }
+        ],
+        "physicalFitCertified": false
+      },
+      "actualChromium": true,
+      "terminalMechanicalCheck": true,
+      "sourceOnlyQueue": true,
+      "artifact": {
+        "run": 52722891704,
+        "job": 163172841517,
+        "id": 18234735794,
+        "digest": "sha256:ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a7da22c"
+      },
+      "file": "research/fixtures/roadster-857.json",
+      "steeringAttempt": {
+        "parentParts": 854,
+        "withheld": true,
+        "reason": "No connected source-safe split course preserved original frame ports"
+      },
+      "physicalFitCertified": false,
+      "releaseEligible": false
     },
     "pickup": {
       "localLastVerifiedCheckpointParts": 860,
@@ -3232,7 +3660,7 @@
         },
         "independentHoldoutAccepted": true,
         "independentCADPending": true,
-        "actualChromiumPending": true,
+        "actualChromiumPending": false,
         "physicalFitCertified": false,
         "releaseEligible": false,
         "runtimeBranch": {
@@ -3277,6 +3705,24 @@
             "research/fixtures/retained-stopped-original-pickup/chunk-19"
           ],
           "fixtureHash": "0947134857a5543b92bbdd000365e5d82ea7361b313c56111d7e4c3f316409f1"
+        },
+        "actualChromiumAccepted": true,
+        "browserGate": {
+          "run_id": 52737153244,
+          "jobs": [
+            [
+              163221004496,
+              "source-worker",
+              "success"
+            ]
+          ],
+          "arts": [
+            [
+              18233993928,
+              "retired-wheel-tip-pickup-research",
+              "sha256:b01e45d8a695fb704d3cb27fadda7c1494c45e9b765247af1564be79204d0b5c"
+            ]
+          ]
         }
       },
       "derivedPanelRelocation": {
@@ -3503,6 +3949,358 @@
           "releaseEligible": false
         },
         "independentCADPending": true,
+        "releaseEligible": false,
+        "externalCADBranch": {
+          "branch": "research/pickup-860-independent-cad",
+          "head": "82e22870b1749b95f4aa2e980ff5b06c6fe5e5a3",
+          "tree": "a2f3f05c05e13a14a4b6842af593bfb65ba5fcf8",
+          "base": "7dfe0932646168660c098a531e173b20a99b5c7c",
+          "paths": [
+            {
+              "path": "scripts/pickup-860-independent-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "71d5c6b56f1c0c9cea707cb6ca445e9b2e0aac39"
+            },
+            {
+              "path": ".github/workflows/pickup-860-independent-cad.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "e61f350a0cabc784692a5be5d925c6439b7b15a0"
+            },
+            {
+              "path": "research/fixtures/pickup-860-cad-frozen.json.gz",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "418a631a7e2d806df38a8adfd3c995a5bd988f8d"
+            }
+          ],
+          "fixtureHash": "be56f7542bab58cae6156e929f8c2d54ecf4c1bac8957a92c43b6dfbca1fa539",
+          "previousHead": "70a16d7fe37f719bef9cb72ff6cfdea198728f7c",
+          "correctedCheckout": true
+        },
+        "localExactArchiveSource": {
+          "fixtureHash": "be56f7542bab58cae6156e929f8c2d54ecf4c1bac8957a92c43b6dfbca1fa539",
+          "candidateHash": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+          "source": [
+            {
+              "parts": 457,
+              "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+              "views": [
+                {
+                  "id": "front",
+                  "score": 51.55
+                },
+                {
+                  "id": "left",
+                  "score": 51.44
+                },
+                {
+                  "id": "rear",
+                  "score": 51.55
+                },
+                {
+                  "id": "overhead",
+                  "score": 54.86
+                }
+              ]
+            },
+            {
+              "parts": 860,
+              "hash": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+              "views": [
+                {
+                  "id": "front",
+                  "score": 63.39
+                },
+                {
+                  "id": "left",
+                  "score": 66.96
+                },
+                {
+                  "id": "rear",
+                  "score": 63.39
+                },
+                {
+                  "id": "overhead",
+                  "score": 74.54
+                }
+              ]
+            }
+          ],
+          "models": 47,
+          "sourceTriangleParity": true,
+          "sourceGraftEligible": true,
+          "sourceGraftChecks": {
+            "pairs": 359217,
+            "positive": 12,
+            "mating": 1046,
+            "triangleTested": 12,
+            "trianglePairs": 0
+          },
+          "chapters": 38,
+          "residual": 0,
+          "chapterInventoryHash": "a8eca17d5f8c137b576e9b9a9e8e12b24f6a6fc39e5f0f12b7220c8d692e1bdf",
+          "independentCADAccepted": false,
+          "physicalFitCertified": false,
+          "releaseEligible": false,
+          "heldOutUsedForSelection": false,
+          "sourceMatedContactMotionAccepted": false,
+          "loadedMotionCertified": false,
+          "sourceContinuousMotionAccepted": false
+        },
+        "externalCADPending": true
+      },
+      "steered884": {
+        "file": "research/fixtures/pickup-steered-884.json",
+        "hash": "5a51a8b9dce55b627992644485bc034970aa782770eeedab0eee3c51074c27f2",
+        "parts": 884,
+        "chapters": 40,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 63.3868,
+            "after": 64.4154,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 66.9569,
+            "after": 67.044,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 63.3868,
+            "after": 64.4154,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 74.5426,
+            "after": 74.6065,
+            "nonRegression": true
+          }
+        ],
+        "motion": [
+          -9.125,
+          9.125
+        ],
+        "retiredTipCoverage": {
+          "schema": "technic-retired-front-shaft-tip-region-v1",
+          "scope": "Nominal target-region samples exclusively occupied by the replaced, protruding original front axle tips beyond unchanged tyre envelopes. Actual whole-design source pixels are never adjusted.",
+          "samples": [
+            {
+              "region": "front-wheelbase",
+              "plane": "top",
+              "x": 15.25,
+              "z": -15.25,
+              "retiredAxleId": "mount-axle-0--1",
+              "tyreOuterZStuds": -15.125
+            },
+            {
+              "region": "front-wheelbase",
+              "plane": "top",
+              "x": 15.25,
+              "z": 15.25,
+              "retiredAxleId": "mount-axle-0-1",
+              "tyreOuterZStuds": 15.125
+            }
+          ],
+          "regionChecks": [
+            {
+              "region": "front-wheelbase",
+              "beforeCovered": 1444,
+              "actualCovered": 1442,
+              "excludedRetiredTipSamples": 2,
+              "beforeProtruding": 12,
+              "actualProtruding": 8
+            }
+          ],
+          "allOtherRegionalChecksPreserved": true,
+          "actualSkinChecksPreserved": true,
+          "actualSourceScoresAdjusted": false,
+          "physicalFitCertified": false,
+          "releaseEligible": false
+        },
+        "holdout": {
+          "parts": 884,
+          "placementHash": "5a51a8b9dce55b627992644485bc034970aa782770eeedab0eee3c51074c27f2",
+          "models": 105,
+          "original": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 49.01769574731234,
+                "after": 64.09316317657289,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "right",
+                "before": 49.01769574731234,
+                "after": 64.09316317657289,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front",
+                "before": 49.96019006035701,
+                "after": 62.397869016212894,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear",
+                "before": 49.96019006035701,
+                "after": 62.397869016212894,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "top",
+                "before": 53.32896031485733,
+                "after": 71.8461079630182,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 71.3437541048207,
+                "after": 76.28924636631666,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 73.64844903988183,
+                "after": 77.81382712141595,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              }
+            ],
+            "nonRegression": true,
+            "gain": 11.807758680203404,
+            "eligible": true,
+            "physicalFitCertified": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "transparentGlassVerified": false
+          },
+          "prior": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 63.99210322216739,
+                "after": 64.09316317657289,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "right",
+                "before": 63.99210322216739,
+                "after": 64.09316317657289,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front",
+                "before": 61.37653069083254,
+                "after": 62.397869016212894,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear",
+                "before": 61.37653069083254,
+                "after": 62.397869016212894,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "top",
+                "before": 71.73990817482559,
+                "after": 71.8461079630182,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 76.21424507319092,
+                "after": 76.28924636631666,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 77.74524544327504,
+                "after": 77.81382712141595,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              }
+            ],
+            "nonRegression": true,
+            "gain": 0.35636847414728223,
+            "eligible": true,
+            "physicalFitCertified": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "transparentGlassVerified": false
+          },
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": false,
+          "physicalFitCertified": false,
+          "releaseEligible": false
+        },
+        "mainThreadVerified": true,
+        "freshPinnedSourceReplay": true,
+        "forgeriesRejected": 6,
+        "independentHoldoutAccepted": true,
+        "independentCADPending": true,
+        "externalCADBranch": {
+          "branch": "research/fixed-mechanism-independent-cad",
+          "head": "d0a5d917afe718b386d50b066c2e8aecc84daff5",
+          "tree": "7bf7f208bf1d06c0d72ec73a65ab44df68820837",
+          "base": "82e22870b1749b95f4aa2e980ff5b06c6fe5e5a3",
+          "paths": [
+            {
+              "path": "scripts/fixed-mechanism-independent-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "eaac7e393d249c547ed6fdf153601c03807fe903"
+            },
+            {
+              "path": ".github/workflows/fixed-mechanism-independent-cad.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "3ef1d4b76fe1883d94943ff920af4fa65df3877d"
+            },
+            {
+              "path": "research/fixtures/fixed-mechanism-pickup.json.gz",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "e8b64523d4e7c7fdd4ef1e683b2ef1bd6c3dd430"
+            },
+            {
+              "path": "research/fixtures/fixed-mechanism-van.json.gz",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "fdc762b450a950f71eef79c0d37e32dc018ace43"
+            }
+          ]
+        },
+        "physicalFitCertified": false,
         "releaseEligible": false
       }
     },
@@ -3568,6 +4366,173 @@
         "actualIntegratedBrowserReplayPending": true
       },
       "carriedChapterStockFixtureFix": true
+    },
+    "interiorTone": {
+      "branch": {
+        "branch": "research/observed-interior-tone",
+        "head": "7e168b9ca4fc6d1705ac79030a12ffcf87a176f3",
+        "tree": "3e85303d93db799e1df37213952051904f36261f",
+        "base": "8b62f40e1a92f9dcc50652033ee4057a5f9cf300",
+        "paths": [
+          "car-observed-interior-tone.js",
+          "scripts/observed-interior-tone.test.cjs",
+          "scripts/original-mesh-depth-vehicle-fixtures.js",
+          ".github/workflows/observed-interior-tone.yml"
+        ]
+      },
+      "status": "Source-only observed dark interior-like region; two positives, seven closed roof withheld; no actual depth inferred, not runtime integrated",
+      "nineClassTest": [
+        {
+          "name": "roadster",
+          "colour": [
+            149,
+            58,
+            45
+          ],
+          "accepted": true,
+          "region": {
+            "count": 15840,
+            "bounds": {
+              "left": 166,
+              "top": 28,
+              "right": 285,
+              "bottom": 159
+            },
+            "sideBelowPeakFraction": 0.25,
+            "paintSides": [
+              1,
+              1
+            ]
+          },
+          "diagnostic": {
+            "truth": 15840,
+            "count": 15840,
+            "hit": 15840,
+            "falsePositive": 0
+          }
+        },
+        {
+          "name": "pickup",
+          "colour": [
+            143,
+            76,
+            37
+          ],
+          "accepted": true,
+          "region": {
+            "count": 12064,
+            "bounds": {
+              "left": 279,
+              "top": 32,
+              "right": 394,
+              "bottom": 135
+            },
+            "sideBelowPeakFraction": 0.35064935064935066,
+            "paintSides": [
+              1,
+              1
+            ]
+          },
+          "diagnostic": {
+            "truth": 12064,
+            "count": 12064,
+            "hit": 12064,
+            "falsePositive": 0
+          }
+        },
+        {
+          "name": "coupe",
+          "colour": [
+            109,
+            43,
+            122
+          ],
+          "accepted": false,
+          "region": null,
+          "reason": "no-source-corroborated-interior-colour-region",
+          "diagnostic": null
+        },
+        {
+          "name": "fastback",
+          "colour": [
+            111,
+            57,
+            100
+          ],
+          "accepted": false,
+          "region": null,
+          "reason": "no-source-corroborated-interior-colour-region",
+          "diagnostic": null
+        },
+        {
+          "name": "estate",
+          "colour": [
+            38,
+            109,
+            81
+          ],
+          "accepted": false,
+          "region": null,
+          "reason": "no-source-corroborated-interior-colour-region",
+          "diagnostic": null
+        },
+        {
+          "name": "van",
+          "colour": [
+            168,
+            120,
+            47
+          ],
+          "accepted": false,
+          "region": null,
+          "reason": "no-source-corroborated-interior-colour-region",
+          "diagnostic": null
+        },
+        {
+          "name": "crossover",
+          "colour": [
+            74,
+            99,
+            124
+          ],
+          "accepted": false,
+          "region": null,
+          "reason": "no-source-corroborated-interior-colour-region",
+          "diagnostic": null
+        },
+        {
+          "name": "hatchback",
+          "colour": [
+            35,
+            91,
+            139
+          ],
+          "accepted": false,
+          "region": null,
+          "reason": "no-source-corroborated-interior-colour-region",
+          "diagnostic": null
+        },
+        {
+          "name": "cabover",
+          "colour": [
+            49,
+            107,
+            94
+          ],
+          "accepted": false,
+          "region": null,
+          "reason": "no-source-corroborated-interior-colour-region",
+          "diagnostic": null
+        }
+      ],
+      "registrationAndForgeryTestsPassed": true,
+      "roadsterCuePixels": 2592,
+      "roadsterMissingCuePixels": 574,
+      "broadAtlasQualifiedRows": 0,
+      "narrowAtlasQualifiedRows": 2,
+      "narrowNativeSearchPendingFullGates": true,
+      "physicalFitCertified": false,
+      "releaseEligible": false
     }
   },
   "releaseEligible": false,
