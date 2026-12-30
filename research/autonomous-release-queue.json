@@ -21,7 +21,7 @@
     "head": "2cda2001e4221244b01dc925d81b097fc68ab7df",
     "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
     "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "Corrected exact PR head, 39 of 47 workflows success, 80 returned jobs all success, 6 in progress, 2 queued; no failures. All jobs and preview must pass before merge.",
+    "status": "Corrected exact PR head, 43 of 47 workflows success, all 99 returned jobs success, 4 in progress, no failures. All jobs and preview must pass before merge.",
     "previousFailed": {
       "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
       "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
@@ -4034,11 +4034,16 @@
         ],
         "fullFreshGatesRequired": true
       },
-      "scope": "Conservative side-photo extra lower-contour advisory; no source/landmark or model change. Research 468 cases passed; actual Chromium preparatory gate queued.",
+      "scope": "Conservative side-photo extra lower-contour advisory; exact 468-source and four actual Chromium upload gate passed. No source/landmark or model change; full fresh release gate pending.",
       "preliminaryResearchGate": {
         "run": 52821263218,
-        "status": "queued",
-        "originalResearchRun": 52817328869
+        "status": "success",
+        "originalResearchRun": 52817328869,
+        "job": 163507338550,
+        "artifact": 18270617982,
+        "digest": "fd4a545f218a7123d01ff9441c35027a8e45bd55e5027d6563fd8aa60ea2c39e",
+        "sourceCases": 468,
+        "browserUploads": 4
       },
       "fullFreshReleaseGatePending": true
     }
@@ -17716,6 +17721,35 @@
                   "releaseEligible": false,
                   "heldOutUsedForSelection": false
                 }
+              },
+              "directMirroredStudy": {
+                "branch": "research/utility-retained-frame-direct-mirrored-carriers",
+                "head": "a798c2c236b51bba5af3cc113b889a8ab8fc9322",
+                "tree": "b38bfa5793198310db25814c954289f57d953e38",
+                "paths": [
+                  {
+                    "path": "car-retained-frame-crossbeam.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "07dc5d5628523b26b6956afb749e5a5e659a5206"
+                  },
+                  {
+                    "path": "car-retained-frame-crossbeam.test.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "66c1465a0b9ec8f34ba0f940ab18d802899d92b4"
+                  },
+                  {
+                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "50034401723fdfccec3315d85458c9da5234e587"
+                  }
+                ],
+                "run": 52823063107,
+                "status": "Queued direct mirrored option grouping and component-aware recipe search to avoid prior asymmetric budget exhaustion. Same exact source, retained mates, support, clash and access gates.",
+                "releaseEligible": false,
+                "physicalFitCertified": false
               }
             }
           },
@@ -20480,6 +20514,53 @@
                   "releaseEligible": false
                 }
               ]
+            },
+            "unanchoredNativeShapeAtlas": {
+              "branch": "research/lowwedge-unanchored-native-window-shape-atlas",
+              "head": "60d9cd6d5f2c871b17868634f49a1331843eaaac",
+              "tree": "0d3193d7be68ec60add7cf1660cfb035361bcafb",
+              "paths": [
+                {
+                  "path": "car-source-window-insert-research.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "11c647b521b428da16c849693090a4d855447173"
+                },
+                {
+                  "path": "car-cross-view-window-surface-cues.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "957b858c5c3e8f9e62661e7005e42c60e863a776"
+                },
+                {
+                  "path": "car-unanchored-native-window-atlas.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "edde321f0b94ffc3868a31db48af229ea4d8f346"
+                },
+                {
+                  "path": "car-unanchored-native-window-atlas.test.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "63c9d64c743fe6edb7a353e88c898d9c3d849fd3"
+                },
+                {
+                  "path": "scripts/lowwedge-unanchored-native-window-atlas.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "4544d215daaa868cdf6f0260cb1204717938d565"
+                },
+                {
+                  "path": ".github/workflows/lowwedge-late-window-insert.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "514db6bd2a056781b7e05358c937730031260800"
+                }
+              ],
+              "run": 52822545251,
+              "status": "Queued bounded source-only native stock geometry atlas independent of existing seats. Compare bare and retained-owner visibility; never accepts unsupported model or attachment. Four local geometric controls pass.",
+              "releaseEligible": false,
+              "physicalFitCertified": false
             }
           },
           "photoIntakeGroundShadow": {
@@ -20718,7 +20799,7 @@
                 }
               ],
               "run": 52817328869,
-              "status": "Passed 468 exact extracted original synthetic cases: 104 straight controls, zero new warnings; 30 additional high-angle warnings. No actual browser release acceptance yet.",
+              "status": "Passed exact 468-source comparison and four actual built Chromium uploads. Wheel landmarks and source profile unchanged, straight inputs no warning; prepared v3.43 only, full fresh sequential gates pending.",
               "initialDevelopment": {
                 "total": 156,
                 "straight": 26,
@@ -20874,7 +20955,70 @@
                   }
                 ]
               },
-              "preparedRun": 52821263218
+              "preparedRun": 52821263218,
+              "preparedJob": 163507338550,
+              "preparedArtifact": 18270617982,
+              "preparedDigest": "fd4a545f218a7123d01ff9441c35027a8e45bd55e5027d6563fd8aa60ea2c39e",
+              "preparedResult": {
+                "benchmark": {
+                  "development": {
+                    "total": 156,
+                    "qualified": 156,
+                    "withheld": 0,
+                    "straight": 26,
+                    "straightNewWarnings": 0,
+                    "highAngle": 104,
+                    "oldHighAngleWarnings": 91,
+                    "combinedHighAngleWarnings": 104,
+                    "additionalHighAngleWarnings": 13,
+                    "additionalNegativeYaw": 6,
+                    "additionalPositiveYaw": 7,
+                    "additionalClasses": [
+                      "hatchback",
+                      "estate",
+                      "crossover",
+                      "roadster",
+                      "notchback",
+                      "trailutility"
+                    ],
+                    "notAssessed": 0
+                  },
+                  "holdout": {
+                    "total": 312,
+                    "qualified": 312,
+                    "withheld": 0,
+                    "straight": 78,
+                    "straightNewWarnings": 0,
+                    "highAngle": 156,
+                    "oldHighAngleWarnings": 139,
+                    "combinedHighAngleWarnings": 156,
+                    "additionalHighAngleWarnings": 17,
+                    "additionalNegativeYaw": 9,
+                    "additionalPositiveYaw": 8,
+                    "additionalClasses": [
+                      "hatchback",
+                      "pickup",
+                      "estate",
+                      "roadster",
+                      "cabover",
+                      "minivan",
+                      "lowwedge",
+                      "notchback"
+                    ],
+                    "notAssessed": 0
+                  },
+                  "realPhotoValidated": false,
+                  "physicalFitCertified": false
+                },
+                "browser": {
+                  "uploads": 4,
+                  "angledWarnings": true,
+                  "straightControls": true,
+                  "unchangedLandmarks": true,
+                  "replacementRestored": true,
+                  "physicalFitCertified": false
+                }
+              }
             },
             "stableWheelPrefix": {
               "branch": "research/original-wheel-cap-stable-lower-prefix",
@@ -21072,7 +21216,263 @@
                 "physicalFitCertified": false
               },
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "expandedHoldout": {
+                "branch": "research/original-wheel-prefix-expanded-frozen-holdouts",
+                "head": "fc91e87ec215eab072cad120eca8a7b5a73c81a8",
+                "tree": "900c3085f387abb6a5645a7aa6371cec41ecbe09",
+                "paths": [
+                  {
+                    "path": "scripts/wheel-stable-prefix-expanded.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "07ce065bf17d3791c8a36de08c8603005d83b324"
+                  },
+                  {
+                    "path": ".github/workflows/wheel-stable-prefix-expanded.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "2254c50f2fcc5752b29d6a584cf26e20e09d0897"
+                  }
+                ],
+                "run": 52822836523,
+                "job": 163512657340,
+                "artifact": 18271192006,
+                "digest": "49e46a298cc1e21c4787f8a63dfd32029486e7d8c431db389284f527822400f5",
+                "status": "Failed disjoint expanded negative gate: 5 accurate positive recoveries across 3 classes, but 4 tilted lowwedge inputs got new optional estimates. Rejected; no production integration or threshold relaxation.",
+                "result": {
+                  "holdout": {
+                    "total": 91,
+                    "qualified": 91,
+                    "withheld": 0,
+                    "baselineCandidates": 86,
+                    "newCandidates": 5,
+                    "newClasses": [
+                      "fastback",
+                      "lowwedge",
+                      "notchback"
+                    ],
+                    "newMaxDiameterErrorPercent": 0.2902857142857126,
+                    "badNewCandidates": 0,
+                    "gains": [
+                      {
+                        "name": "fastback",
+                        "width": 410,
+                        "yaw": 0,
+                        "pitch": 0,
+                        "error": {
+                          "diameterPercent": 0.13583673469387883,
+                          "centrePixels": 0.13793103448276156
+                        },
+                        "evidence": {
+                          "fullBandDepthPx": [
+                            3,
+                            20
+                          ],
+                          "selectedBandDepthPx": [
+                            3,
+                            19
+                          ],
+                          "stableAdjacentPrefixes": 9,
+                          "upperBandDeparture": true,
+                          "originalEstimateUnavailable": true
+                        }
+                      },
+                      {
+                        "name": "fastback",
+                        "width": 590,
+                        "yaw": 0,
+                        "pitch": 0,
+                        "error": {
+                          "diameterPercent": 0.05390835579514273,
+                          "centrePixels": 0.06034482758622062
+                        },
+                        "evidence": {
+                          "fullBandDepthPx": [
+                            5,
+                            31
+                          ],
+                          "selectedBandDepthPx": [
+                            5,
+                            30
+                          ],
+                          "stableAdjacentPrefixes": 14,
+                          "upperBandDeparture": true,
+                          "originalEstimateUnavailable": true
+                        }
+                      },
+                      {
+                        "name": "fastback",
+                        "width": 810,
+                        "yaw": 0,
+                        "pitch": 0,
+                        "error": {
+                          "diameterPercent": 0.25325714285713513,
+                          "centrePixels": 0.22413793103447688
+                        },
+                        "evidence": {
+                          "fullBandDepthPx": [
+                            7,
+                            44
+                          ],
+                          "selectedBandDepthPx": [
+                            7,
+                            43
+                          ],
+                          "stableAdjacentPrefixes": 21,
+                          "upperBandDeparture": true,
+                          "originalEstimateUnavailable": true
+                        }
+                      },
+                      {
+                        "name": "lowwedge",
+                        "width": 810,
+                        "yaw": 0,
+                        "pitch": 0,
+                        "error": {
+                          "diameterPercent": 0.16623529411764845,
+                          "centrePixels": 0.1958997722094864
+                        },
+                        "evidence": {
+                          "fullBandDepthPx": [
+                            7,
+                            42
+                          ],
+                          "selectedBandDepthPx": [
+                            7,
+                            41
+                          ],
+                          "stableAdjacentPrefixes": 18,
+                          "upperBandDeparture": true,
+                          "originalEstimateUnavailable": true
+                        }
+                      },
+                      {
+                        "name": "notchback",
+                        "width": 410,
+                        "yaw": 0,
+                        "pitch": 0,
+                        "error": {
+                          "diameterPercent": 0.2902857142857126,
+                          "centrePixels": 0.08823529411765207
+                        },
+                        "evidence": {
+                          "fullBandDepthPx": [
+                            3,
+                            21
+                          ],
+                          "selectedBandDepthPx": [
+                            3,
+                            20
+                          ],
+                          "stableAdjacentPrefixes": 10,
+                          "upperBandDeparture": true,
+                          "originalEstimateUnavailable": true
+                        }
+                      }
+                    ]
+                  },
+                  "negative": {
+                    "total": 234,
+                    "qualified": 234,
+                    "withheld": 0,
+                    "baselineCandidates": 74,
+                    "newCandidates": 4,
+                    "newClasses": [
+                      "lowwedge"
+                    ],
+                    "newMaxDiameterErrorPercent": null,
+                    "badNewCandidates": 4,
+                    "gains": [
+                      {
+                        "name": "lowwedge",
+                        "width": 470,
+                        "yaw": 0,
+                        "pitch": 6,
+                        "error": null,
+                        "evidence": {
+                          "fullBandDepthPx": [
+                            4,
+                            25
+                          ],
+                          "selectedBandDepthPx": [
+                            4,
+                            24
+                          ],
+                          "stableAdjacentPrefixes": 12,
+                          "upperBandDeparture": true,
+                          "originalEstimateUnavailable": true
+                        }
+                      },
+                      {
+                        "name": "lowwedge",
+                        "width": 470,
+                        "yaw": 0,
+                        "pitch": -6,
+                        "error": null,
+                        "evidence": {
+                          "fullBandDepthPx": [
+                            4,
+                            25
+                          ],
+                          "selectedBandDepthPx": [
+                            4,
+                            24
+                          ],
+                          "stableAdjacentPrefixes": 12,
+                          "upperBandDeparture": true,
+                          "originalEstimateUnavailable": true
+                        }
+                      },
+                      {
+                        "name": "lowwedge",
+                        "width": 650,
+                        "yaw": 0,
+                        "pitch": 6,
+                        "error": null,
+                        "evidence": {
+                          "fullBandDepthPx": [
+                            5,
+                            36
+                          ],
+                          "selectedBandDepthPx": [
+                            5,
+                            35
+                          ],
+                          "stableAdjacentPrefixes": 18,
+                          "upperBandDeparture": true,
+                          "originalEstimateUnavailable": true
+                        }
+                      },
+                      {
+                        "name": "lowwedge",
+                        "width": 650,
+                        "yaw": 0,
+                        "pitch": -6,
+                        "error": null,
+                        "evidence": {
+                          "fullBandDepthPx": [
+                            5,
+                            36
+                          ],
+                          "selectedBandDepthPx": [
+                            5,
+                            35
+                          ],
+                          "stableAdjacentPrefixes": 18,
+                          "upperBandDeparture": true,
+                          "originalEstimateUnavailable": true
+                        }
+                      }
+                    ]
+                  },
+                  "originalHoldoutGateFailed": true,
+                  "realPhotoValidated": false,
+                  "physicalFitCertified": false
+                },
+                "releaseEligible": false,
+                "physicalFitCertified": false
+              }
             }
           }
         }
