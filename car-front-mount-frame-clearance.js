@@ -79,12 +79,12 @@ function staggeredCourses(frame,base,requiredKeys,fixed,stationary,inner,outer,s
  return {rows:pairs.slice(0,120),stats};
 }
 
-function replace(retained,front,meshes){
+function replace(retained,front,meshes,{asymmetricFallback=false}={}){
  const old=C.validateAssembly(retained),ids=front.map(q=>'mount-frame-'+q.id),frames=ids.map(id=>retained.find(p=>p.id===id)),diag={frames:[],attempted:0,nominal:0,sourceClean:0,rejected:{},sourceBlockers:[],nominalBlockers:[]};
  const reject=k=>diag.rejected[k]=(diag.rejected[k]??0)+1;if(!old.ok||frames.some(p=>p?.part!=='64179')||frames.length!==2)return {options:[],diag,reason:'Expected two paired native 5x7 frames.'};
  const stationary=retained.filter(p=>!ids.includes(p.id)),by=new Map(retained.map(p=>[p.id,C.place(p)])),wanted=old.mates.filter(m=>ids.includes(m.host)).map(m=>({mate:m,port:by.get(m.host).ports[m.port]})),kept=old.mates.filter(m=>!ids.includes(m.host)&&!ids.includes(m.shaft));
  if(old.mates.some(m=>ids.includes(m.shaft)))return {options:[],diag,reason:'Unsupported retained frame-as-shaft interface.'};
- const fixed=stationary.filter(p=>!C.place(p).rod).map(C.place),screen=Clash.create(meshes),match=(a,b)=>a.type===b.type&&Math.abs(a.depth-b.depth)<E&&eq(a.center,b.center)&&axis(a.axis,b.axis), templates=[];
+ const fixed=stationary.filter(p=>!C.place(p).rod).map(C.place),screen=Clash.create(meshes),match=(a,b)=>a.type===b.type&&Math.abs(a.depth-b.depth)<E&&eq(a.center,b.center)&&axis(a.axis,b.axis), templates=[],fallbackSeeds=[];
  for(const frame of frames){
    const p=by.get(frame.id),[fx,y,cz]=frame.position,sign=Math.sign(cz),outer=sign*Math.max(...p.ports.map(q=>Math.abs(q.center[2]))),inner=sign*Math.min(...p.ports.map(q=>Math.abs(q.center[2]))),required=wanted.filter(q=>q.mate.host===frame.id);
    if(Math.abs(outer-inner)!==4||p.ports.some(q=>q.center[1]!==y)){return {options:[],diag,reason:'Unexpected source frame plane.'};}
@@ -159,21 +159,43 @@ function replace(retained,front,meshes){
      const solids=additions.filter(p=>!C.place(p).rod).map(C.place);
      if(!solids.some((q,i)=>[...fixed,...solids.slice(0,i)].some(a=>q.cells.some(c=>a.cells.some(b=>C.cellOverlap(c,b))))))rows.push({settings:['full-double-side-seat-relay',dx],additions});
    }
-   if(!rows.length){const relay=staggeredCourses(frame,beams,requiredKeys,fixed,stationary,inner,outer,sign);diag.frames.at(-1).staggered=relay.stats;rows.push(...relay.rows);}
+   const staggeredAlready=!rows.length;if(staggeredAlready){const relay=staggeredCourses(frame,beams,requiredKeys,fixed,stationary,inner,outer,sign);diag.frames.at(-1).staggered=relay.stats;rows.push(...relay.rows);}
+   fallbackSeeds.push({frame,beams,requiredKeys,inner,outer,sign,staggeredAlready});
    templates.push(rows);diag.frames.at(-1).variants=rows.length;
  }
- const options=[];
- for(const a of templates[0])for(const b of templates[1]){
-   if(JSON.stringify(a.settings)!==JSON.stringify(b.settings))continue;
+ const options=[],seenPairs=new Set(),sameSettings=(a,b)=>JSON.stringify(a.settings)===JSON.stringify(b.settings);
+ function checkPair(a,b){
+   const samePair=sameSettings(a,b),sig=JSON.stringify([a.additions,b.additions]);if(seenPairs.has(sig))return;seenPairs.add(sig);
    diag.attempted++;const additions=a.additions.concat(b.additions),raw=stationary.concat(additions),v=C.validateAssembly(raw);
-   if(!v.ok||v.components.length!==1){reject(v.issues[0]?.code??'disconnected');if(diag.nominalBlockers.length<4)diag.nominalBlockers.push(v.issues.slice(0,4));continue;}
+   if(!v.ok||v.components.length!==1){reject(v.issues[0]?.code??'disconnected');if(diag.nominalBlockers.length<4)diag.nominalBlockers.push(v.issues.slice(0,4));return;}
    const placed=new Map(additions.map(p=>[p.id,C.place(p)])),actual=new Set(v.mates.map(key));
-   if(!kept.every(m=>actual.has(key(m)))||!wanted.every(s=>v.mates.some(m=>m.shaft===s.mate.shaft&&m.type===s.mate.type&&placed.get(m.host)?.ports[m.port]&&match(placed.get(m.host).ports[m.port],s.port)))){reject('original exact retained seat');continue;}
+   if(!kept.every(m=>actual.has(key(m)))||!wanted.every(s=>v.mates.some(m=>m.shaft===s.mate.shaft&&m.type===s.mate.type&&placed.get(m.host)?.ports[m.port]&&match(placed.get(m.host).ports[m.port],s.port)))){reject('original exact retained seat');return;}
    const bridgePins=additions.filter(p=>p.part==='2780').map(p=>p.id),sideKeys=additions.filter(p=>p.part==='32062').map(p=>p.id);
-   if(bridgePins.some(id=>v.mates.filter(m=>m.shaft===id&&m.type==='pin-joint').length!==2)||sideKeys.some(id=>{const m=v.mates.filter(q=>q.shaft===id);return m.length!==2||!m.some(q=>q.type==='keyed'&&q.host.endsWith('side-turn'))||!m.some(q=>q.type==='free-rotation'&&(q.host.endsWith('bridge-1')||q.host.endsWith('left-key-bridge')));})||v.mates.length!==kept.length+wanted.length+2*(bridgePins.length+sideKeys.length)){reject('unexpected nominal contact');continue;}
-   if(!B.audit(raw).complete||!B.verifyRoundTrip(raw).unchanged){reject('native geometry');continue;}diag.nominal++;
-   const source=screen.screen(raw,additions.map(p=>p.id));if(!source.eligible){reject('positive source intersection');if(diag.sourceBlockers.length<5)diag.sourceBlockers.push(source.nonMatingPositiveSurfaceIntersections.slice(0,6));continue;}
-   diag.sourceClean++;options.push({placements:raw,validation:v,removed:ids,additions,settings:a.settings,source});
+   if(bridgePins.some(id=>v.mates.filter(m=>m.shaft===id&&m.type==='pin-joint').length!==2)||sideKeys.some(id=>{const m=v.mates.filter(q=>q.shaft===id);return m.length!==2||!m.some(q=>q.type==='keyed'&&q.host.endsWith('side-turn'))||!m.some(q=>q.type==='free-rotation'&&(q.host.endsWith('bridge-1')||q.host.endsWith('left-key-bridge')));})||v.mates.length!==kept.length+wanted.length+2*(bridgePins.length+sideKeys.length)){reject('unexpected nominal contact');return;}
+   if(!B.audit(raw).complete||!B.verifyRoundTrip(raw).unchanged){reject('native geometry');return;}diag.nominal++;
+   const source=screen.screen(raw,additions.map(p=>p.id));if(!source.eligible){reject('positive source intersection');if(diag.sourceBlockers.length<5)diag.sourceBlockers.push(source.nonMatingPositiveSurfaceIntersections.slice(0,6));return;}
+   diag.sourceClean++;options.push({placements:raw,validation:v,removed:ids,additions,settings:samePair?a.settings:['staggered-native-asymmetric-pair',a.settings,b.settings],source});
+ }
+ // Preserve the original proven mirrored pair ordering and all exact gates.
+ for(const a of templates[0])for(const b of templates[1])if(sameSettings(a,b))checkPair(a,b);
+ if(!options.length&&asymmetricFallback){
+   // An asymmetric *internal* route may be needed to preserve original,
+   // unmatched trim mounts on each half. Do not relax a single original
+   // port, mate, collision, source-surface or downstream motion/support gate.
+   for(const [i,z] of fallbackSeeds.entries())if(!z.staggeredAlready){
+     const r=staggeredCourses(z.frame,z.beams,z.requiredKeys,fixed,stationary,z.inner,z.outer,z.sign);diag.frames[i].fallbackStaggered=r.stats;templates[i].push(...r.rows);
+   }
+   const pairs=[];for(const [i,a] of templates[0].entries())for(const [j,b] of templates[1].entries())pairs.push({i,j,a,b,same:sameSettings(a,b),parts:a.additions.length+b.additions.length});
+   // Bounded breadth-first cross pairing. Preserve mirrored settings first;
+   // then prefer small routes, balanced alternative ranks, stable indices.
+   pairs.sort((a,b)=>Number(b.same)-Number(a.same)||a.parts-b.parts||Math.max(a.i,a.j)-Math.max(b.i,b.j)||a.i-b.i||a.j-b.j);
+   const limit=384,stats={limit,templates:templates.map(r=>r.length),combinations:pairs.length,attempted:0,asymmetric:0,accepted:0};
+   for(const r of pairs){
+     if(stats.attempted>=limit||options.length>=8)break;
+     const before=diag.attempted,count=options.length;checkPair(r.a,r.b);
+     if(diag.attempted===before)continue;stats.attempted++;if(!r.same)stats.asymmetric++;stats.accepted+=options.length-count;
+   }
+   diag.asymmetricFallback=stats;
  }
  return {options,diag,reason:options.length?null:'No connected source-safe split course preserved the original frame ports.'};
 }
