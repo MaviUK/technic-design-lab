@@ -1,0 +1,31 @@
+name: Verified pinned LDraw acquisition replay
+on:
+  push:
+    branches: [research/verify-pinned-ldraw-acquisition]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Confirm exact authenticated archive route
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash -n scripts/acquire-pinned-ldraw.sh
+          bash scripts/acquire-pinned-ldraw.sh scripts/ldraw-matched.json "$RUNNER_TEMP/library.zip" artifact-first | tee "$RUNNER_TEMP/ldraw-acquire.log"
+          grep -F 'LDraw authenticated verified artifact 18214216040' "$RUNNER_TEMP/ldraw-acquire.log"
+          printf '%s  %s\n' 5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241 "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          unzip -tq "$RUNNER_TEMP/library.zip"
+          # Bad pins must not be accidentally interpreted as valid, nor overwrite a previous output.
+          printf '{"archive_sha256":"invalid","release":"2026-11"}\n' > "$RUNNER_TEMP/bad-pin.json"
+          if bash scripts/acquire-pinned-ldraw.sh "$RUNNER_TEMP/bad-pin.json" "$RUNNER_TEMP/library.zip"; then exit 1; fi
+          printf '%s  %s\n' 5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241 "$RUNNER_TEMP/library.zip" | sha256sum -c -
+          echo "PINNED_ACQUISITION_REPLAY_PASSED"
