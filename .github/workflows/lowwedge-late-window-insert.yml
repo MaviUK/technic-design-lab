@@ -1,7 +1,7 @@
-name: Original lowwedge completed-body observed window insert (research)
+name: Original lowwedge whole-native visible window appearance (no geometry change) (research)
 on:
   push:
-    branches: [research/lowwedge-late-observed-window]
+    branches: [research/lowwedge-native-visible-window-appearance]
 permissions:
   contents: read
   actions: read
@@ -29,11 +29,12 @@ jobs:
           echo "LOWWEDGE_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
       - name: Original source-only exact window search, independent evaluation after selection
         run: |
-          node --check scripts/lowwedge-late-window-insert.cjs
-          node scripts/lowwedge-late-window-insert.cjs "$LOWWEDGE_DIR" /tmp/late-window
+          node car-native-visible-window-appearance.test.cjs
+          node --check scripts/lowwedge-native-window-appearance.cjs
+          node scripts/lowwedge-native-window-appearance.cjs "$LOWWEDGE_DIR" /tmp/late-window
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-lowwedge-late-window
+          name: original-lowwedge-native-window-appearance
           path: /tmp/late-window/
           if-no-files-found: warn
