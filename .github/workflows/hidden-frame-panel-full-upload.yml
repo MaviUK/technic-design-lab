@@ -1,0 +1,55 @@
+name: Actual original four-photo full upload hidden native body history (research)
+on:
+  push:
+    branches: [research/hidden-frame-panel-full-upload]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual-upload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Recover the exact failed actual uploaded photo worker input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18246678214/zip > /tmp/pickup-upload.zip
+          echo '2f60086539a25aa3b67809e0547367f9b85bec72a80300c732f7d6581a2dee09  /tmp/pickup-upload.zip' | sha256sum -c -
+          unzip -q /tmp/pickup-upload.zip -d /tmp/pickup-upload
+          original=$(find /tmp/pickup-upload -type f -name frozen-job.json)
+          test -f "$original"
+          echo "PICKUP_UPLOAD_DIR=$(dirname "$original")" >> "$GITHUB_ENV"
+      - name: Authenticate archived exactly accepted source result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18251130146/zip > /tmp/hidden-node.zip
+          echo 'a448afd197dfebb2d7171dcdbd96493844bffb37f26e9e72c4218a721c9c5d02  /tmp/hidden-node.zip' | sha256sum -c -
+          unzip -q /tmp/hidden-node.zip -d /tmp/hidden-node
+          result=$(find /tmp/hidden-node -type f -name source-result.json)
+          test -f "$result"
+          echo "HIDDEN_EXPECTED_DIR=$(dirname "$result")" >> "$GITHUB_ENV"
+      - name: Verify application and exact main history acceptance
+        run: |
+          node --check car-photo-ui.js
+          node --check scripts/hidden-frame-panel-full-upload.cjs
+          node car-photo-ui.test.cjs
+          node car-photo-finish-auto-ui.test.cjs
+          node scripts/build.cjs
+      - name: Actual original uploaded photos to checked final native body
+        run: CHROME_BIN="$(command -v google-chrome)" node scripts/hidden-frame-panel-full-upload.cjs pickup /tmp/hidden-upload "$PICKUP_UPLOAD_DIR/frozen-job.json" "$HIDDEN_EXPECTED_DIR"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: hidden-frame-panel-full-upload-history
+          path: /tmp/hidden-upload/
+          if-no-files-found: warn
