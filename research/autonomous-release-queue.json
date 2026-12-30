@@ -1007,11 +1007,28 @@
           "newChunk": "source-20.json.gz",
           "sha256": "688791164a1fd5a17806e907cc885a0a25312c6af8e4c6df5c4213d496dd1b21",
           "allExactSourceTriangleParity": true,
-          "legacyChunksRetained": true
+          "legacyChunksRetained": true,
+          "coreTamperAndLedgerTest": true
         },
         "physicalFitCertified": false,
         "independentCADAccepted": false,
-        "releaseEligible": false
+        "releaseEligible": false,
+        "runtimeExteriorGate": {
+          "regionalNonRegression": false,
+          "exteriorNonRegression": false,
+          "frontOverhangSideCoveredSamplesBefore": 783,
+          "after": 778,
+          "repairInProgress": true,
+          "releaseEligible": false
+        },
+        "stoppedAxleGenericCoupon": {
+          "mirroredAndTranslated": true,
+          "sourceNeutralGraftScreen": true,
+          "unchangedRimEnvelopeAndTyreContactProof": true,
+          "nominalTipMarginLdu": 0.25,
+          "physicalFitCertified": false,
+          "runtimeIntegrated": false
+        }
       }
     },
     "crossGroup": {
@@ -1091,9 +1108,9 @@
       "status": "await four-photo open cockpit depth and CAD benchmark"
     },
     "pickup": {
-      "localLastVerifiedCheckpointParts": 613,
-      "chapters": 27,
-      "status": "Recovered seed, then role-safe refinement to 613 parts with 27 nominal assembly chapters and zero residual. Independent held-out views and CAD remain required.",
+      "localLastVerifiedCheckpointParts": 671,
+      "chapters": 29,
+      "status": "613-part frozen checkpoint passed seven independent holdout and exact archival source/nominal replay; external CAD queued. Continued original-view and estimated-role search to 671; latter held-out verification pending.",
       "recoveredSeed": {
         "file": "research/fixtures/pickup-recovered-seed.json",
         "parts": 481,
@@ -1228,6 +1245,169 @@
             "advisory": false,
             "before": 54.8561,
             "after": 62.8276,
+            "nonRegression": true
+          }
+        ],
+        "checks": {
+          "source": true,
+          "roles": true,
+          "preview": true,
+          "estimated": true,
+          "exterior": true,
+          "regions": true,
+          "support": true,
+          "clash": true
+        },
+        "independentHoldoutAccepted": true,
+        "independentCADAccepted": false,
+        "releaseEligible": false,
+        "holdout": {
+          "originalGain": 4.548883504848145,
+          "priorGain": 4.330857352744805,
+          "allSevenViewsGeometryAndRoles": true,
+          "heldOutUsedForSelection": false,
+          "file": "research/evidence/pickup-613-holdout.json"
+        },
+        "exactSourceReplay": {
+          "sourceTriangleParity": true,
+          "models": 32,
+          "chapters": 27,
+          "residual": 0,
+          "file": "research/evidence/pickup-613-source.json"
+        },
+        "independentCADBranch": {
+          "tree": "9a9c6b2d1c07b550cc40dce85f159c18fb6ffdd9",
+          "head": "4dc7321e41ec2e150bddb1dfa4fd5f7e5120e168",
+          "branch": "research/pickup-613-independent-cad",
+          "base": "b34fbb4a55045ae400cbd5272bd6604084a6966c",
+          "fixtureBlob": "45ef833479666025364d91aa28422af0138d5556"
+        },
+        "cadFixture": {
+          "bytes": 12008,
+          "fixtureHash": "2fbbd0d2429efaeb03dd95478f527014ba9316931b81c02f1e834bf2c30a0998",
+          "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6",
+          "sourceJobHash": "346aa3e4c61a713c18bb86a74098ca6fb7cdde15b64061cbcfd7eac906a8bae1",
+          "baseHash": "95e6a143df392e79c60ec9cb9dfed816270d197d76c50cbb7f2434056ec1066b",
+          "models": [
+            "11212",
+            "11954",
+            "15458",
+            "2438",
+            "2442",
+            "2445",
+            "2780",
+            "2997",
+            "3020",
+            "3021",
+            "3023b",
+            "3034",
+            "3070b",
+            "32000",
+            "32123a",
+            "32278",
+            "32316",
+            "32524",
+            "32525",
+            "3713",
+            "3832",
+            "39794",
+            "41239",
+            "4274",
+            "44772",
+            "50451",
+            "61070",
+            "61071",
+            "64179",
+            "64782",
+            "71709",
+            "78329"
+          ],
+          "ground": -0.1,
+          "results": [
+            {
+              "parts": 457,
+              "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+              "views": [
+                {
+                  "id": "front",
+                  "score": 51.55
+                },
+                {
+                  "id": "left",
+                  "score": 51.44
+                },
+                {
+                  "id": "rear",
+                  "score": 51.55
+                },
+                {
+                  "id": "overhead",
+                  "score": 54.86
+                }
+              ]
+            },
+            {
+              "parts": 613,
+              "hash": "245c767ad249a712bc3837d3fe6438337ae63c5089a697d47db4990093272e5a",
+              "views": [
+                {
+                  "id": "front",
+                  "score": 58.12
+                },
+                {
+                  "id": "left",
+                  "score": 55.87
+                },
+                {
+                  "id": "rear",
+                  "score": 58.12
+                },
+                {
+                  "id": "overhead",
+                  "score": 62.83
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "refinement671": {
+        "file": "research/fixtures/pickup-role-safe-checkpoint-671.json",
+        "parts": 671,
+        "hash": "cb9567174de68199ab3964435452350c9e68efc00562e972e7f3d1046f42505f",
+        "chapters": 29,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 59.0949,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.437,
+            "after": 58.2026,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 59.0949,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 54.8561,
+            "after": 68.7202,
             "nonRegression": true
           }
         ],

@@ -1,0 +1,70 @@
+{
+  "fixtureHash": "2fbbd0d2429efaeb03dd95478f527014ba9316931b81c02f1e834bf2c30a0998",
+  "candidateHash": "245c767ad249a712bc3837d3fe6438337ae63c5089a697d47db4990093272e5a",
+  "source": [
+    {
+      "parts": 457,
+      "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+      "views": [
+        {
+          "id": "front",
+          "score": 51.55
+        },
+        {
+          "id": "left",
+          "score": 51.44
+        },
+        {
+          "id": "rear",
+          "score": 51.55
+        },
+        {
+          "id": "overhead",
+          "score": 54.86
+        }
+      ]
+    },
+    {
+      "parts": 613,
+      "hash": "245c767ad249a712bc3837d3fe6438337ae63c5089a697d47db4990093272e5a",
+      "views": [
+        {
+          "id": "front",
+          "score": 58.12
+        },
+        {
+          "id": "left",
+          "score": 55.87
+        },
+        {
+          "id": "rear",
+          "score": 58.12
+        },
+        {
+          "id": "overhead",
+          "score": 62.83
+        }
+      ]
+    }
+  ],
+  "models": 32,
+  "sourceTriangleParity": true,
+  "sourceGraftEligible": true,
+  "sourceGraftChecks": {
+    "pairs": 177425,
+    "positive": 12,
+    "mating": 658,
+    "triangleTested": 12,
+    "trianglePairs": 0
+  },
+  "chapters": 27,
+  "residual": 0,
+  "chapterInventoryHash": "3b85d1dd53cdd895099b216489dd2420e827f2d9474bc4151e8a30ca81641f7b",
+  "independentCADAccepted": false,
+  "physicalFitCertified": false,
+  "releaseEligible": false,
+  "heldOutUsedForSelection": false,
+  "sourceMatedContactMotionAccepted": false,
+  "loadedMotionCertified": false,
+  "sourceContinuousMotionAccepted": false
+}

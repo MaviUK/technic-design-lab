@@ -1,0 +1,131 @@
+{
+  "parts": 613,
+  "placementHash": "245c767ad249a712bc3837d3fe6438337ae63c5089a697d47db4990093272e5a",
+  "models": 103,
+  "original": {
+    "rows": [
+      {
+        "view": "left",
+        "before": 49.01769574731234,
+        "after": 53.132730732635586,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "right",
+        "before": 49.01769574731234,
+        "after": 53.132730732635586,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "front",
+        "before": 49.96019006035701,
+        "after": 56.057531783742135,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "rear",
+        "before": 49.96019006035701,
+        "after": 56.057531783742135,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "top",
+        "before": 53.32896031485733,
+        "after": 60.875398789468974,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "front-three-quarter",
+        "before": 71.3437541048207,
+        "after": 73.63917904571939,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "rear-three-quarter",
+        "before": 73.64844903988183,
+        "after": 75.22401674089177,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      }
+    ],
+    "nonRegression": true,
+    "gain": 4.548883504848145,
+    "eligible": true,
+    "physicalFitCertified": false,
+    "heldOutUsedForSelection": false,
+    "independentCADAccepted": false,
+    "sourceContinuousMotionAccepted": false,
+    "transparentGlassVerified": false
+  },
+  "prior": {
+    "rows": [
+      {
+        "view": "left",
+        "before": 49.55042816365366,
+        "after": 53.132730732635586,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "right",
+        "before": 49.55042816365366,
+        "after": 53.132730732635586,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "front",
+        "before": 50.04237832284577,
+        "after": 56.057531783742135,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "rear",
+        "before": 50.04237832284577,
+        "after": 56.057531783742135,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "top",
+        "before": 53.32896031485733,
+        "after": 60.875398789468974,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "front-three-quarter",
+        "before": 71.54341258373834,
+        "after": 73.63917904571939,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      },
+      {
+        "view": "rear-three-quarter",
+        "before": 73.74513226802739,
+        "after": 75.22401674089177,
+        "geometryNonRegression": true,
+        "roleNonRegression": true
+      }
+    ],
+    "nonRegression": true,
+    "gain": 4.330857352744805,
+    "eligible": true,
+    "physicalFitCertified": false,
+    "heldOutUsedForSelection": false,
+    "independentCADAccepted": false,
+    "sourceContinuousMotionAccepted": false,
+    "transparentGlassVerified": false
+  },
+  "heldOutUsedForSelection": false,
+  "independentCADAccepted": false,
+  "physicalFitCertified": false,
+  "releaseEligible": false
+}
