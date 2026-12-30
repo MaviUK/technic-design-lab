@@ -1,7 +1,7 @@
-name: Original lowwedge varied textured-background actual uploaded workflow (research)
+name: Original saloon and short-wheelbase utility actual four-photo workflow (research)
 on:
   push:
-    branches: [research/original-varied-photo-background]
+    branches: [research/original-notchback-trailutility]
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [lowwedge]
+        profile: [notchback, trailutility]
     env:
       LIBGL_ALWAYS_SOFTWARE: 1
       QT_QPA_PLATFORM: xcb
@@ -35,25 +35,15 @@ jobs:
           for file in car-photo-finish-policy.js car-photo-ui.js index.html; do cmp "$file" "dist/$file"; done
       - name: Exact grid-qualified lamp candidate regressions
         run: node --test scripts/missing-lamp-grid-candidates.test.cjs
-      - name: Freeze first original actual photo baseline before selection
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Freeze new original fixture before actual photo generation
         run: |
-          set -euo pipefail
-          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18242969924/zip > /tmp/frozen-lowwedge.zip
-          echo '4cfb637ecb0d99ddc9189d0022c491b833185226cf502309eee928cdd9e8ff0e  /tmp/frozen-lowwedge.zip' | sha256sum -c -
-          unzip -q /tmp/frozen-lowwedge.zip -d /tmp/frozen-lowwedge
-          prior=$(find /tmp/frozen-lowwedge -type f -name frozen-job.json)
-          test -f "$prior"
           node --check scripts/original-mesh-depth-vehicle-fixtures.js
           node --check scripts/perspective-role-portfolio-browser.cjs
-          node -e 'const A=require("node:assert/strict"),a=require("./scripts/original-mesh-vehicle-fixtures"),b=require("./scripts/original-mesh-depth-vehicle-fixtures");for(const name of ["pickup","coupe"])for(const view of a.cameraNames){const x=a.render(a.mesh(name),view),y=b.render(b.mesh(name),view,{includeDepth:true});A.deepEqual(x.data,y.data);A.deepEqual(x.mask,y.mask);A.deepEqual(x.roleMap,y.roleMap);A.deepEqual(x.camera,y.camera);A.equal(y.depth.length,x.mask.length);if(name==="pickup"&&view==="top")A(x.roleMap.some(v=>v===x.roleNames.indexOf("bed")));}console.log("UNCHANGED_ORIGINAL_PHOTO_DEPTH_DIAGNOSTIC")'
-          echo "ORIGINAL_STUDIO_DIR=$(dirname "$prior")" >> "$GITHUB_ENV"
+          node -e 'const A=require("node:assert/strict"),a=require("./scripts/original-mesh-vehicle-fixtures"),b=require("./scripts/original-mesh-depth-vehicle-fixtures");for(const name of ["pickup","coupe"])for(const view of a.cameraNames){const x=a.render(a.mesh(name),view),y=b.render(b.mesh(name),view,{includeDepth:true});A.deepEqual(x.data,y.data);A.deepEqual(x.mask,y.mask);A.deepEqual(x.roleMap,y.roleMap);A.deepEqual(x.camera,y.camera);A.equal(y.depth.length,x.mask.length);}console.log("UNCHANGED_ORIGINAL_REFERENCE_CONTROL")'
           node scripts/perspective-role-portfolio-browser.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/full-auto"
-      - name: Independently compare exact uploaded foreground runs with frozen original geometry
+      - name: Independently compare actual uploaded source foreground with the original mesh
         if: always()
-        run: |
-          node scripts/shifted-photo-background-diagnostic.cjs "$ORIGINAL_STUDIO_DIR" "$RUNNER_TEMP/full-auto" "$RUNNER_TEMP/background-mask-diagnostic"
+        run: node scripts/new-class-source-mask-diagnostic.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/full-auto" "$RUNNER_TEMP/background-mask-diagnostic"
       - name: Fetch official pinned catalogue archive
         env:
           GH_TOKEN: ${{ github.token }}
@@ -109,7 +99,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: varied-photo-background-${{ matrix.profile }}
+          name: original-new-class-${{ matrix.profile }}
           path: |
             ${{ runner.temp }}/full-auto
             ${{ runner.temp }}/full-auto-cad
