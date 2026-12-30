@@ -1,13 +1,14 @@
-name: Official larger wheel and alternative spur source acquisition (research)
+name: Exact larger tyre source registration and original photo wheel architecture (research)
 on:
   push:
-    branches: [research/larger-wheel-and-spur-source-intake]
+    branches: [research/exact-larger-wheel-source-registration]
 permissions:
   contents: read
+  actions: read
 jobs:
-  source-intake:
+  larger-wheel-source:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -15,15 +16,29 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Receive narrow official source catalogue closure with original credits
+      - name: Authenticate exact catalogue and independent frozen photo model
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o /tmp/official-ldraw.zip
-          python3 scripts/research-native-wheel-gear-intake.py /tmp/official-ldraw.zip /tmp/native-wheel-gear-intake
-          node scripts/research-native-wheel-gear-intake.cjs /tmp/native-wheel-gear-intake
+          for spec in "18283034777 b242d561713a0db7aefe9b15fb3a9c79cf2082e91f2a7adae6ee837a4bffb438 intake" "18280677325 a90250c07c7be675ceaeb8b7c47bf266bb6e63dbdb15a66d06a596502bfc422c combined" "18281030132 396c7d9ea03bd75cb140b8f616d84820bfa49261bd1b352379b3ecf576155078 body" "18260203548 b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f frozen"; do
+            read -r id digest name <<< "$spec"
+            gh api repos/MaviUK/technic-design-lab/actions/artifacts/$id/zip > /tmp/$name.zip
+            echo "$digest  /tmp/$name.zip" | sha256sum -c -
+            unzip -q /tmp/$name.zip -d /tmp/$name
+          done
+          node - <<'NODE'
+          const fs=require('fs'),P=require('path'),H=require('./car-access-sha256'),walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]),out=fs.openSync(process.env.GITHUB_ENV,'a');
+          for(const [name,hash] of [['combined','3bbfa90dbbc921fca2589bce66944a3e18921272995280e3ff6a67bb4773e2cd'],['body','aed05f973fb6870856bc41b24125589bf91bac2b2d399d44c8270ec25574fbb6']]){const a=walk('/tmp/'+name).filter(p=>p.endsWith('/candidate.json')).filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))===hash);if(a.length!==1)throw Error('Exact candidate missing '+name);fs.writeSync(out,name.toUpperCase()+'_DIR='+P.dirname(a[0])+'\n');}
+          for(const [name,file] of [['intake','bundles.json'],['frozen','frozen-job.json']]){const a=walk('/tmp/'+name).filter(p=>p.endsWith('/'+file));if(a.length!==1)throw Error('Exact source missing '+name);fs.writeSync(out,name.toUpperCase()+'_DIR='+P.dirname(a[0])+'\n');}
+          NODE
+      - name: Evaluate source-exact larger wheels with all nominal clashes preserved
+        run: |
+          node --check scripts/research-larger-wheel-source-registration.cjs
+          node scripts/research-larger-wheel-source-registration.cjs "$INTAKE_DIR" "$COMBINED_DIR" "$BODY_DIR" "$FROZEN_DIR" /tmp/original-wheel-registration
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-larger-wheel-and-alternative-spur-native-source-intake
-          path: /tmp/native-wheel-gear-intake/
+          name: original-larger-wheel-source-registration
+          path: /tmp/original-wheel-registration/
           if-no-files-found: warn
