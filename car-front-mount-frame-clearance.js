@@ -204,5 +204,23 @@ function replace(retained,front,meshes,{asymmetricFallback=false,inspectDisconne
  }
  return {options,diag,reason:options.length?null:'No connected source-safe split course preserved the original frame ports.'};
 }
-return Object.freeze({replace,staggeredCourses});
+/* Exact research replay of source-selected connected replacements. The
+ * caller supplies the fixed placement set, not a fit certificate. Recheck
+ * every original mate and replaced seat, exact stationary prefix, mapping
+ * and actual positive source intersections before it can enter motion search. */
+function verifiedRelayFrames(retained,front,meshes,records){
+ const old=C.validateAssembly(retained),ids=front.map(q=>'mount-frame-'+q.id),frames=ids.map(id=>retained.find(p=>p.id===id)),diag={relayReplay:true,attempted:0,nominal:0,sourceClean:0,rejected:{}},reject=k=>diag.rejected[k]=(diag.rejected[k]??0)+1,options=[];
+ if(!old.ok||frames.length!==2||frames.some(p=>p?.part!=='64179')||!Array.isArray(records)||records.length>6)return {options,diag,reason:'Exact original two-frame replacement input required.'};
+ const stationary=retained.filter(p=>!ids.includes(p.id)),by=new Map(retained.map(p=>[p.id,C.place(p)])),wanted=old.mates.filter(m=>ids.includes(m.host)).map(m=>({mate:m,port:by.get(m.host).ports[m.port]})),kept=old.mates.filter(m=>!ids.includes(m.shaft)&&!ids.includes(m.host)),match=(a,b)=>a.type===b.type&&Math.abs(a.depth-b.depth)<E&&eq(a.center,b.center)&&axis(a.axis,b.axis),screen=Clash.create(meshes);
+ if(old.mates.some(m=>ids.includes(m.shaft)))return {options,diag,reason:'Unsupported original frame shaft interface.'};
+ for(const rec of records){diag.attempted++;const raw=rec.placements;
+   if(!Array.isArray(raw)||!stationary.every((p,i)=>JSON.stringify(p)===JSON.stringify(raw[i]))||raw.length<=stationary.length){reject('original exact stationary prefix');continue;}
+   const additions=raw.slice(stationary.length),v=C.validateAssembly(raw),placed=new Map(additions.map(p=>[p.id,C.place(p)])),actual=new Set(v.mates.map(key));
+   if(!v.ok||v.components.length!==1||!kept.every(m=>actual.has(key(m)))||!wanted.every(s=>v.mates.some(m=>m.shaft===s.mate.shaft&&m.type===s.mate.type&&placed.get(m.host)?.ports[m.port]&&match(placed.get(m.host).ports[m.port],s.port)))||!B.audit(raw).complete||!B.verifyRoundTrip(raw).unchanged){reject('exact retained seats, native or connectivity');continue;}
+   diag.nominal++;const proof=screen.screen(raw,additions.map(p=>p.id));if(!proof.eligible){reject('positive native source intersection');continue;}
+   diag.sourceClean++;options.push({placements:raw,validation:v,removed:ids,additions,settings:['staggered-native-keyed-component-relay',rec.settings],source:proof});
+ }
+ return {options,diag,reason:options.length?null:'No connected source-safe exact replayed relay preserved original frame contacts.'};
+}
+return Object.freeze({replace,staggeredCourses,verifiedRelayFrames});
 });

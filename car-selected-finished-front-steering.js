@@ -65,7 +65,7 @@ function makeMount(parent,front,c){
 const hash=v=>H.hash(JSON.stringify(v)),four=['front','left','rear','overhead'];
 const {identity,canAttempt,gated}=Contract;
 function motionReview(placements,k,mesh,deep=false){let m=Motion.sweep(placements,k,[],12);if(m.neutral&&(deep||Math.min(-m.minDegrees,m.maxDegrees)>=4)&&Math.min(-m.minDegrees,m.maxDegrees)<8)m=Refined.sweep(placements,k,mesh,8);return m;}
-async function runStandard(job,mesh,progress=()=>{}){
+async function runStandard(job,mesh,progress=()=>{},{relayFrames=null}={}){
  const parent=job.parent??job.incumbent,ids=identity(job,parent),diag={frame:null,frames:[],nominal:0,motionTested:0,sourceAccepted:0,relayTested:0,motionBlockers:[],rejected:{},boundary:0},reject=k=>diag.rejected[k]=(diag.rejected[k]??0)+1,withheld=reason=>({schema,candidate:null,access:null,instructionEvidence:null,summary:{...ids,starting:parent.placements.length,reason,diag,...flags},...flags});
  if(!canAttempt(job,parent))return withheld('Four assigned original source views, an exact mounted body and room for a steering alternative are required.');
  const full=parent.placements,v0=C.validateAssembly(full),by=new Map(full.map(p=>[p.id,p])),records=new Map(B.exportModel(full).records.map(r=>[r.id,r]));if(!v0.ok||v0.components.length!==1||!B.audit(full).complete||!B.verifyRoundTrip(full).unchanged)return withheld('Original native body is not exactly connected.');
@@ -74,7 +74,7 @@ async function runStandard(job,mesh,progress=()=>{}){
  const w=Object.values(J.wheelProfiles).find(q=>front.every(m=>by.get(m.rimId)?.part===q.rim&&by.get(m.tyreId)?.part===q.tyre));if(!w)return withheld('Exact supported source wheel pair is not available.');
  const firstRemoved=new Set(front.flatMap(m=>[m.axleId,m.rimId,m.tyreId,'mount-inboard-stop-'+m.id,'mount-outboard-stop-'+m.id,...full.filter(p=>p.id.startsWith('mount-spacer-'+m.id+'-')).map(p=>p.id)]));if(![...firstRemoved].every(id=>by.has(id)))return withheld('Original front wheel stack identity is incomplete.');
  const plain=full.filter(p=>!firstRemoved.has(p.id)),vp=C.validateAssembly(plain);if(!vp.ok||vp.components.length!==1)return withheld('Removing only the front wheel stack did not preserve the retained body.');
- const frame=Frame.replace(plain,front,mesh,{asymmetricFallback:true});diag.frame=frame.diag;if(!frame.options.length)return withheld(frame.reason??'No exact retained front-frame seats.');
+ const frame=relayFrames?Frame.verifiedRelayFrames(plain,front,mesh,relayFrames):Frame.replace(plain,front,mesh,{asymmetricFallback:true});diag.frame=frame.diag;if(!frame.options.length)return withheld(frame.reason??'No exact retained front-frame seats.');
  const prep=N.prepare(job.target,job.source),exact=Exact.create(prep,mesh,parent.mount.groundPlaneStuds),guard=FV.create(parent,prep,mesh,{protectEstimated:true}),clash=Clash.create(mesh),oldRegion=Shape.regionalReview(parent).regions;
  for(const replacement of frame.options.slice(0,4)){
   const retained=replacement.placements,v=replacement.validation,removed=new Set([...firstRemoved,...replacement.removed]),roots=job.base.placements.filter(p=>!removed.has(p.id)).map(p=>p.id),targets=S.graph(full,roots).targets.filter(id=>!removed.has(id)),baseline=S.graph(full,roots,targets),lost=v0.mates.filter(m=>!removed.has(m.shaft)&&!removed.has(m.host)&&!has(v,m));if(lost.length){reject('retained exact original mates');continue;}
