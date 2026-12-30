@@ -550,8 +550,311 @@
         ".github/workflows/van-retained-frame-full-source.yml"
       ],
       "parts": 1071,
-      "status": "nominal steering and retained support locally checked; independent exact source and access research pending",
-      "physicalFitCertified": false
+      "status": "Spaced shortened wheel axle passed exact source and 47 chapter replay, withheld on front and rear visual regression. Upper tie alternatives preserve source but motion not yet accepted.",
+      "physicalFitCertified": false,
+      "stopGap": {
+        "head": "97b8bceddbd47ff26cfb9940e8d474d3feebfb0f",
+        "tree": "69b5fba1ccc0970f56f59f734777591caa321737",
+        "branch": "research/van-retained-frame-stop-gap",
+        "base": "cdf570d3ccccd2d936cf14b10a3153fa90e9cabf"
+      },
+      "localSourceAndAccess": {
+        "candidateHash": "4e3615bb23fd377656498ac39049454de732e3e5618bc476adf340e12e429b90",
+        "stopGapLdu": 0.25,
+        "nominalTipMarginLdu": 0.25,
+        "parts": 1071,
+        "models": 50,
+        "changed": 44,
+        "nominalSupportNonRegression": true,
+        "accessComplete": true,
+        "chapters": 47,
+        "residual": 0,
+        "sourceNeutralEligible": true,
+        "strict": 30484,
+        "exactPlane": 8,
+        "remaining": 0,
+        "exactMates": 6,
+        "conditionalFacePatches": 8,
+        "physicalFitCertified": false,
+        "sourceMatedContactMotionAccepted": false,
+        "loadedMotionCertified": false,
+        "wholeMechanismAccepted": false,
+        "independentCADAccepted": false,
+        "releaseEligible": false
+      },
+      "visualHoldout": {
+        "source": false,
+        "views": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 70.8257,
+            "after": 69.2705,
+            "nonRegression": false
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 70.7969,
+            "after": 70.8974,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 70.8257,
+            "after": 69.2705,
+            "nonRegression": false
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 77.4339,
+            "after": 77.616,
+            "nonRegression": true
+          }
+        ],
+        "role": true,
+        "preview": true,
+        "holdout": {
+          "rows": [
+            {
+              "view": "left",
+              "before": 67.65009850466686,
+              "after": 67.74214384911024,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "right",
+              "before": 67.65009850466686,
+              "after": 67.74214384911024,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "front",
+              "before": 69.07662712407823,
+              "after": 67.43944816140241,
+              "geometryNonRegression": false,
+              "roleNonRegression": true
+            },
+            {
+              "view": "rear",
+              "before": 69.07662712407823,
+              "after": 67.43944816140241,
+              "geometryNonRegression": false,
+              "roleNonRegression": true
+            },
+            {
+              "view": "top",
+              "before": 74.71228260559157,
+              "after": 74.76069377375204,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "front-three-quarter",
+              "before": 82.00863013392357,
+              "after": 82.06676056967827,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "rear-three-quarter",
+              "before": 80.93493650972019,
+              "after": 80.93493650972019,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            }
+          ],
+          "eligible": false,
+          "physicalFitCertified": false,
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": false,
+          "sourceContinuousMotionAccepted": false,
+          "transparentGlassVerified": false,
+          "releaseEligible": false
+        },
+        "models": 50,
+        "oldN": 1047,
+        "newN": 1071,
+        "physicalFitCertified": false,
+        "heldOutUsedForSelection": false,
+        "independentCADAccepted": false,
+        "sourceContinuousMotionAccepted": false,
+        "transparentGlassVerified": false,
+        "releaseEligible": false
+      },
+      "upperTieSearch": [
+        {
+          "armY": 8,
+          "lever": -1,
+          "tieSide": -1,
+          "course": 1,
+          "nominal": true,
+          "source": true,
+          "motion": [
+            0,
+            0
+          ]
+        },
+        {
+          "armY": 8,
+          "lever": -1,
+          "tieSide": -1,
+          "course": -1,
+          "nominal": true,
+          "source": true,
+          "motion": [
+            0,
+            0
+          ]
+        },
+        {
+          "armY": 8,
+          "lever": -1,
+          "tieSide": 1,
+          "course": 1,
+          "nominal": false,
+          "source": null,
+          "motion": null
+        },
+        {
+          "armY": 8,
+          "lever": -1,
+          "tieSide": 1,
+          "course": -1,
+          "nominal": false,
+          "source": null,
+          "motion": null
+        },
+        {
+          "armY": 8,
+          "lever": 1,
+          "tieSide": -1,
+          "course": 1,
+          "nominal": true,
+          "source": true,
+          "motion": [
+            0,
+            0
+          ]
+        },
+        {
+          "armY": 8,
+          "lever": 1,
+          "tieSide": -1,
+          "course": -1,
+          "nominal": true,
+          "source": true,
+          "motion": [
+            0,
+            0
+          ]
+        },
+        {
+          "armY": 8,
+          "lever": 1,
+          "tieSide": 1,
+          "course": 1,
+          "nominal": true,
+          "source": true,
+          "motion": [
+            0,
+            0
+          ]
+        },
+        {
+          "armY": 8,
+          "lever": 1,
+          "tieSide": 1,
+          "course": -1,
+          "nominal": true,
+          "source": true,
+          "motion": [
+            0,
+            0
+          ]
+        },
+        {
+          "armY": 4,
+          "lever": -1,
+          "tieSide": -1,
+          "course": 1,
+          "nominal": false,
+          "source": null,
+          "motion": null
+        },
+        {
+          "armY": 4,
+          "lever": -1,
+          "tieSide": -1,
+          "course": -1,
+          "nominal": true,
+          "source": false,
+          "motion": null
+        },
+        {
+          "armY": 4,
+          "lever": -1,
+          "tieSide": 1,
+          "course": 1,
+          "nominal": false,
+          "source": null,
+          "motion": null
+        },
+        {
+          "armY": 4,
+          "lever": -1,
+          "tieSide": 1,
+          "course": -1,
+          "nominal": false,
+          "source": null,
+          "motion": null
+        },
+        {
+          "armY": 4,
+          "lever": 1,
+          "tieSide": -1,
+          "course": 1,
+          "nominal": false,
+          "source": null,
+          "motion": null
+        },
+        {
+          "armY": 4,
+          "lever": 1,
+          "tieSide": -1,
+          "course": -1,
+          "nominal": true,
+          "source": false,
+          "motion": null
+        },
+        {
+          "armY": 4,
+          "lever": 1,
+          "tieSide": 1,
+          "course": 1,
+          "nominal": false,
+          "source": null,
+          "motion": null
+        },
+        {
+          "armY": 4,
+          "lever": 1,
+          "tieSide": 1,
+          "course": -1,
+          "nominal": false,
+          "source": null,
+          "motion": null
+        }
+      ],
+      "releaseEligible": false
     },
     "crossGroup": {
       "head": "c2753b5e11442e1d4e8ff092c2cc375f47ef9d19",
@@ -632,7 +935,106 @@
     "pickup": {
       "localLastVerifiedCheckpointParts": 608,
       "chapters": 26,
-      "status": "source-selected connected candidate; post-selection independent heldout/bed depth/CAD incomplete; local workspace offline; no release qualification"
+      "status": "Recovered complete nominal sequence on original 481-part seed; earlier unqualified 481-part repair left 17 residual, original 457 left 38. Role-safe refinement and independent CAD still pending.",
+      "recoveredSeed": {
+        "file": "research/fixtures/pickup-recovered-seed.json",
+        "parts": 481,
+        "chapters": 21,
+        "hash": "d3fd5e86fdda2ee8e4be9ce9bd005ca28e4b4d840f504e258959c4b3e6b84daf",
+        "sourceJobHash": "346aa3e4c61a713c18bb86a74098ca6fb7cdde15b64061cbcfd7eac906a8bae1",
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 51.7306,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.437,
+            "after": 51.9279,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 51.7306,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 54.8561,
+            "after": 54.8745,
+            "nonRegression": true
+          }
+        ],
+        "estimatedRolePreservation": true,
+        "releaseEligible": false
+      }
+    },
+    "combinedIntegration": {
+      "tree": "bc7f04f8e46d3ca55790c941690520fda66e6939",
+      "baseTree": "8146fe08c378f11d4a0dee35cf88e5e56fa2217b",
+      "sourceTrees": [
+        "f1acd999632ce54c366de324d239d95a19c879ee",
+        "a57c4e318b4370f6ce891f788fb8da544ee93504"
+      ],
+      "paths": [
+        ".github/workflows/estimated-perspective-broad-role.yml",
+        ".github/workflows/runtime-cross-group-source-motion.yml",
+        "car-bent-native-corner-carrier-worker.js",
+        "car-broad-shell-worker.js",
+        "car-calibrated-holdout-projection.js",
+        "car-carriers-after-steering-worker.js",
+        "car-compact-native-panels-worker.js",
+        "car-construction-recovery-worker.js",
+        "car-cross-group-source-envelopes.js",
+        "car-cross-group-source-envelopes.test.cjs",
+        "car-cross-span-deck-worker.js",
+        "car-diverse-single-photo-native-worker.js",
+        "car-estimated-perspective-role-guard.js",
+        "car-estimated-perspective-role-guard.test.cjs",
+        "car-expanded-native-portfolio-worker.js",
+        "car-experimental-angled-native-panel-worker.js",
+        "car-late-carriers-after-steering-worker.js",
+        "car-mixed-slope-seats-worker.js",
+        "car-native-root-bridge-worker.js",
+        "car-native-stock-contour-worker.js",
+        "car-observed-gap-worker.js",
+        "car-one-photo-front-relay-worker.js",
+        "car-perpendicular-frame-skins-worker.js",
+        "car-photo-ui.js",
+        "car-provisional-single-photo-native-panel-worker.js",
+        "car-rear-after-steering-body-evidence.js",
+        "car-rear-after-steering-body-worker.js",
+        "car-repeat-broad-shell-worker.js",
+        "car-selected-broad-shell.js",
+        "car-selected-rear-after-steering-body.js",
+        "car-shallow-bent-corner-carrier-worker.js",
+        "car-short-crest-worker.js",
+        "car-stepped-seat-skin-worker.js",
+        "car-support-loops-worker.js",
+        "car-three-hole-native-portfolio-worker.js",
+        "car-two-level-native-carrier-worker.js",
+        "car-wide-native-slopes-worker.js",
+        "index.html",
+        "scripts/build.cjs",
+        "scripts/cross-group-source-envelopes.cjs",
+        "scripts/original-mesh-depth-vehicle-fixtures.js",
+        "scripts/perspective-role-portfolio-browser.cjs",
+        "scripts/runtime-cross-group-motion.cjs",
+        "scripts/shallow-bent-corner-carrier-browser.cjs"
+      ],
+      "files": 1286,
+      "notReleaseEligible": true
     }
   },
   "releaseEligible": false,
