@@ -16,7 +16,7 @@
     "pr": 315,
     "head": "739245be72ca32922133a9dceddbe40522cb596c",
     "tree": "7c8379715e4dae31f353e354a37da476e6f06df2",
-    "status": "exact 10 intended changed paths verified; PR checks and preview pending"
+    "status": "Exact 10 changed paths verified; 20/45 PR workflows passed, 4 in progress, 21 queued, 0 failing at latest check; exact ready preview also required."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -7709,7 +7709,9 @@
         },
         "browserGate": {
           "run": 52745983487,
-          "status": "queued, not yet accepted"
+          "status": "Actual roadster Chromium workflow job succeeded; van queued; artifact independently authenticated inspection pending.",
+          "roadsterArtifactId": 18239047417,
+          "digest": "sha256:015929294f2aae1f49547cce1b897a4b6c03f6d3f92c022f18ff25eaa1e92b9c"
         }
       },
       "pickupStockPortfolio": {
@@ -7942,6 +7944,16 @@
                   }
                 ]
               }
+            },
+            "digitalAccess": {
+              "name": "narrow",
+              "parts": 863,
+              "hash": "762254d8a759181c24ac6f330c58f6ce10d979a2b63c15769a589f174d1628df",
+              "chapters": 39,
+              "residual": 0,
+              "nativeInventoryHash": "1c34842e9d06170033834afcead8e09fbe0ca40bd7fc65e2cf5af35b84dc23a6",
+              "physicalFitCertified": false,
+              "releaseEligible": false
             }
           },
           "paired": {
@@ -8114,6 +8126,16 @@
                   }
                 ]
               }
+            },
+            "digitalAccess": {
+              "name": "paired",
+              "parts": 869,
+              "hash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+              "chapters": 39,
+              "residual": 0,
+              "nativeInventoryHash": "4d9011d7f95eda29b3787a2555f9a8bdc45f4945efce826109fe07cc54b71625",
+              "physicalFitCertified": false,
+              "releaseEligible": false
             }
           },
           "roadsterPaired": {
@@ -8133,9 +8155,620 @@
           "roleMetadataFromSteered": true,
           "strictExactParentMetadataPending": true
         },
-        "status": "Local source-selected 863 and 869 alternatives pass source and independent seven-view geometry/role/visible-depth comparison; role metadata from retained steered version and exact 860 placement hash, full original neutral parent metadata and complete strict browser/digital access replay pending. Roadster paired extension withheld: zero nominal-clear paired stocks.",
+        "status": "Local source-selected 863 and 869 candidates pass source, independent seven-view geometry/role/visible-depth comparison and complete 39-chapter digital replay with zero residual placements. Strict exact parent metadata and full browser confirmation pending; role metadata from retained steered version.",
         "releaseEligible": false,
         "physicalFitCertified": false
+      },
+      "lateralCarrier": {
+        "status": "Source-selected mirrored paired two-pin native 32000 carriers and stock plates; both preliminary candidates passed registered-view/source and nominal assembly/clash selection; independent comparison and digital instructions required before acceptance.",
+        "roadster": {
+          "parts": 865,
+          "hash": "1da243469f098a6f7a5b1b6fc373fab3b53a4da08d9aef1f19f44eac09023c38",
+          "parent": "b27b4e1d6920e4e65a9f9e3fbca94048abd3ace1639f53af27f723d6e1793f66",
+          "nominalSource": [
+            {
+              "id": "front",
+              "before": 73.74,
+              "after": 73.74,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "before": 77.81,
+              "after": 77.81,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "before": 73.74,
+              "after": 73.74,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "before": 87.09,
+              "after": 88.01,
+              "nonRegression": true
+            }
+          ],
+          "missingBefore": 544,
+          "missingAfter": 434,
+          "diagnostics": {
+            "horizontalBores": 816,
+            "borePairs": 948,
+            "carrierTrials": 1896,
+            "freeCarrier": 46,
+            "mirroredCarriers": 23,
+            "capTrials": 2254,
+            "freeCap": 302,
+            "pairedGroups": 151,
+            "centralGroups": 0,
+            "ranked": 121,
+            "source": 1,
+            "assembly": 1,
+            "clash": 1,
+            "retained": 1,
+            "retainedRejections": {}
+          },
+          "proposal": {
+            "part": "3020",
+            "added": [
+              {
+                "id": "interior-lateral-857-282-root-0",
+                "part": "2780",
+                "position": [
+                  29.5,
+                  10,
+                  3
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-857-282-root-1",
+                "part": "2780",
+                "position": [
+                  29.5,
+                  10,
+                  2
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-857-282-carrier",
+                "part": "32000",
+                "position": [
+                  29,
+                  10,
+                  3
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-857-336-root-0",
+                "part": "2780",
+                "position": [
+                  29.5,
+                  10,
+                  -2
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-857-336-root-1",
+                "part": "2780",
+                "position": [
+                  29.5,
+                  10,
+                  -3
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-857-336-carrier",
+                "part": "32000",
+                "position": [
+                  29,
+                  10,
+                  -2
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-857-282-cap-3707",
+                "part": "3020",
+                "position": [
+                  28,
+                  10.9,
+                  4
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-857-336-cap-3823",
+                "part": "3020",
+                "position": [
+                  28,
+                  10.9,
+                  -1
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              }
+            ],
+            "required": [
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-857-282-root-0",
+                "host": "shell-1-0",
+                "port": 1
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-857-282-root-0",
+                "host": "interior-lateral-857-282-carrier",
+                "port": 0
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-857-282-root-1",
+                "host": "shell-1-0",
+                "port": 2
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-857-282-root-1",
+                "host": "interior-lateral-857-282-carrier",
+                "port": 1
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-857-336-root-0",
+                "host": "shell-1-1",
+                "port": 0
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-857-336-root-0",
+                "host": "interior-lateral-857-336-carrier",
+                "port": 0
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-857-336-root-1",
+                "host": "shell-1-1",
+                "port": 1
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-857-336-root-1",
+                "host": "interior-lateral-857-336-carrier",
+                "port": 1
+              },
+              {
+                "type": "stud-clutch",
+                "shaft": "interior-lateral-857-282-carrier",
+                "host": "interior-lateral-857-282-cap-3707",
+                "stud": "interior-lateral-857-282-carrier:stud:0"
+              },
+              {
+                "type": "stud-clutch",
+                "shaft": "interior-lateral-857-282-carrier",
+                "host": "interior-lateral-857-282-cap-3707",
+                "stud": "interior-lateral-857-282-carrier:stud:1"
+              },
+              {
+                "type": "stud-clutch",
+                "shaft": "interior-lateral-857-336-carrier",
+                "host": "interior-lateral-857-336-cap-3823",
+                "stud": "interior-lateral-857-336-carrier:stud:0"
+              },
+              {
+                "type": "stud-clutch",
+                "shaft": "interior-lateral-857-336-carrier",
+                "host": "interior-lateral-857-336-cap-3823",
+                "stud": "interior-lateral-857-336-carrier:stud:1"
+              }
+            ],
+            "skinId": "interior-lateral-857-282-cap-3707",
+            "skinIds": [
+              "interior-lateral-857-282-cap-3707",
+              "interior-lateral-857-336-cap-3823"
+            ],
+            "carrierIds": [
+              "interior-lateral-857-282-carrier",
+              "interior-lateral-857-336-carrier"
+            ],
+            "seatSpan": 1,
+            "sockets": 16,
+            "gain": 110,
+            "visible": 126
+          },
+          "holdout": null
+        },
+        "pickup": {
+          "parts": 877,
+          "hash": "6534b6e79cb57b70a9367d706bc5a8402336bfadb6d71829744fb02339d783e4",
+          "parent": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+          "nominalSource": [
+            {
+              "id": "front",
+              "before": 63.45,
+              "after": 63.45,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "before": 66.96,
+              "after": 66.96,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "before": 63.45,
+              "after": 63.45,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "before": 74.85,
+              "after": 74.96,
+              "nonRegression": true
+            }
+          ],
+          "missingBefore": 120,
+          "missingAfter": 108,
+          "diagnostics": {
+            "horizontalBores": 814,
+            "borePairs": 660,
+            "carrierTrials": 1320,
+            "freeCarrier": 36,
+            "mirroredCarriers": 18,
+            "capTrials": 1764,
+            "freeCap": 230,
+            "pairedGroups": 115,
+            "centralGroups": 0,
+            "ranked": 34,
+            "source": 1,
+            "assembly": 1,
+            "clash": 1,
+            "retained": 1,
+            "retainedRejections": {}
+          },
+          "proposal": {
+            "part": "3021",
+            "added": [
+              {
+                "id": "interior-lateral-869-51-root-0",
+                "part": "2780",
+                "position": [
+                  67.5,
+                  5,
+                  5
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-869-51-root-1",
+                "part": "2780",
+                "position": [
+                  67.5,
+                  5,
+                  4
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-869-51-carrier",
+                "part": "32000",
+                "position": [
+                  68,
+                  5,
+                  5
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-869-33-root-0",
+                "part": "2780",
+                "position": [
+                  67.5,
+                  5,
+                  -4
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-869-33-root-1",
+                "part": "2780",
+                "position": [
+                  67.5,
+                  5,
+                  -5
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-869-33-carrier",
+                "part": "32000",
+                "position": [
+                  68,
+                  5,
+                  -4
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-869-51-cap-3852",
+                "part": "3021",
+                "position": [
+                  68,
+                  5.9,
+                  5
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-lateral-869-33-cap-3970",
+                "part": "3021",
+                "position": [
+                  68,
+                  5.9,
+                  -3
+                ],
+                "axis": [
+                  1,
+                  0,
+                  0
+                ],
+                "along": [
+                  0,
+                  0,
+                  -1
+                ],
+                "colour_key": "unspecified"
+              }
+            ],
+            "required": [
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-869-51-root-0",
+                "host": "mount-frame-1-1",
+                "port": 17
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-869-51-root-0",
+                "host": "interior-lateral-869-51-carrier",
+                "port": 0
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-869-51-root-1",
+                "host": "mount-frame-1-1",
+                "port": 18
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-869-51-root-1",
+                "host": "interior-lateral-869-51-carrier",
+                "port": 1
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-869-33-root-0",
+                "host": "mount-frame-1--1",
+                "port": 16
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-869-33-root-0",
+                "host": "interior-lateral-869-33-carrier",
+                "port": 0
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-869-33-root-1",
+                "host": "mount-frame-1--1",
+                "port": 17
+              },
+              {
+                "type": "pin-joint",
+                "shaft": "interior-lateral-869-33-root-1",
+                "host": "interior-lateral-869-33-carrier",
+                "port": 1
+              },
+              {
+                "type": "stud-clutch",
+                "shaft": "interior-lateral-869-51-carrier",
+                "host": "interior-lateral-869-51-cap-3852",
+                "stud": "interior-lateral-869-51-carrier:stud:0"
+              },
+              {
+                "type": "stud-clutch",
+                "shaft": "interior-lateral-869-51-carrier",
+                "host": "interior-lateral-869-51-cap-3852",
+                "stud": "interior-lateral-869-51-carrier:stud:1"
+              },
+              {
+                "type": "stud-clutch",
+                "shaft": "interior-lateral-869-33-carrier",
+                "host": "interior-lateral-869-33-cap-3970",
+                "stud": "interior-lateral-869-33-carrier:stud:0"
+              },
+              {
+                "type": "stud-clutch",
+                "shaft": "interior-lateral-869-33-carrier",
+                "host": "interior-lateral-869-33-cap-3970",
+                "stud": "interior-lateral-869-33-carrier:stud:1"
+              }
+            ],
+            "skinId": "interior-lateral-869-51-cap-3852",
+            "skinIds": [
+              "interior-lateral-869-51-cap-3852",
+              "interior-lateral-869-33-cap-3970"
+            ],
+            "carrierIds": [
+              "interior-lateral-869-51-carrier",
+              "interior-lateral-869-33-carrier"
+            ],
+            "seatSpan": 1,
+            "sockets": 12,
+            "gain": 12,
+            "visible": 68
+          },
+          "holdout": null
+        },
+        "physicalFitCertified": false,
+        "releaseEligible": false
       }
     }
   },
