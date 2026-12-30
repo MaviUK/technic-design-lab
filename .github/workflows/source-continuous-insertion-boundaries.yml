@@ -1,7 +1,7 @@
-name: Original lowwedge complete nominal guide continuous non-mating source boundary audit (research)
+name: Original lowwedge continuous nominal guide native topology and initial separation screen (research)
 on:
   push:
-    branches: [research/source-continuous-insertion-boundaries]
+    branches: [research/native-source-topology-containment-screen]
 permissions:
   contents: read
   actions: read
@@ -20,6 +20,7 @@ jobs:
         run: |
           node --check cad-nonmating-insertion-path.js
           node cad-nonmating-insertion-path.test.cjs
+          node cad-native-source-topology.test.cjs
       - name: Authenticate exact original lowwedge guide and frozen four-photo result
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,6 +37,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: lowwedge-continuous-nonmating-guide
+          name: lowwedge-native-topology-containment-screen
           path: /tmp/guide-audit/
           if-no-files-found: warn
