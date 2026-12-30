@@ -29,7 +29,7 @@
     "head": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
     "tree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
     "base": "6b1382062a4ef40f487ac623db2e17e69df5d783",
-    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 18 passed, 34 pending; no merge until all strict release gates pass."
+    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 23 passed, 29 pending; no merge until all strict release gates pass."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -25874,8 +25874,8 @@
                         ],
                         "vehicleAtlas": {
                           "branch": "research/source-phased-small-spur-vehicle-atlas",
-                          "head": "ac4e39f5eb5a5681d20a2c77ee2bc92603c3e041",
-                          "tree": "12e801819d9aa3514eb15fc34a98336084656701",
+                          "head": "e6c2eb21ba3f74cd88d9ff0f5d053c02ca978e84",
+                          "tree": "f0887d755e682453726d04a9d36c7ea7e125a04f",
                           "paths": [
                             {
                               "path": "car-two-rotor-spur-source-review.js",
@@ -25887,7 +25887,7 @@
                               "path": "scripts/research-source-phased-small-spur-vehicle-atlas.cjs",
                               "mode": "100644",
                               "type": "blob",
-                              "sha": "b6b60b5ceb74a06b4ea5b6c82966644f42414b7a"
+                              "sha": "5276a63a802f8b31a91589d4faf647755888e8f7"
                             },
                             {
                               "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
@@ -25896,9 +25896,39 @@
                               "sha": "d0a2a5b4ff81eaa8b9d368fb3618cfa44ef64704"
                             }
                           ],
-                          "status": "in_progress",
-                          "physicalFitCertified": false,
-                          "releaseEligible": false
+                          "run": 52863654709,
+                          "status": "queued",
+                          "failedAttempt": {
+                            "branch": "research/source-phased-small-spur-vehicle-atlas",
+                            "head": "ac4e39f5eb5a5681d20a2c77ee2bc92603c3e041",
+                            "tree": "12e801819d9aa3514eb15fc34a98336084656701",
+                            "paths": [
+                              {
+                                "path": "car-two-rotor-spur-source-review.js",
+                                "mode": "100644",
+                                "type": "blob",
+                                "sha": "e7eccb01689abc3b5be5190d0080c1a7358a51ee"
+                              },
+                              {
+                                "path": "scripts/research-source-phased-small-spur-vehicle-atlas.cjs",
+                                "mode": "100644",
+                                "type": "blob",
+                                "sha": "b6b60b5ceb74a06b4ea5b6c82966644f42414b7a"
+                              },
+                              {
+                                "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                                "mode": "100644",
+                                "type": "blob",
+                                "sha": "d0a2a5b4ff81eaa8b9d368fb3618cfa44ef64704"
+                              }
+                            ],
+                            "run": 52862043945,
+                            "job": 163645791291,
+                            "reason": "Raw projected source Y mirrored from local CAD identity mapping; exact triangle equality correctly withheld."
+                          },
+                          "correction": "Proper native source 180-degree rotation around X corrects local projected Y framing; retains exact equality, checks each transformed source vertex and exact native record. Actual vehicle rotor audit and all photo guards pending.",
+                          "releaseEligible": false,
+                          "physicalFitCertified": false
                         },
                         "physicalFitCertified": false,
                         "releaseEligible": false
@@ -26798,6 +26828,38 @@
               "utilityDigest": "sha256:5b7fd28437cf2174b544bc42f8a70a498a6345ae535c6538709fb5d39825ea7d",
               "notchbackArtifact": 18284266178,
               "notchbackDigest": "sha256:c2380e0f13748bc861491a3d619118a76105e571b7a39c632ef919fcd333e2bc"
+            },
+            "earlyFasciaReconstruction": {
+              "branch": "research/source-first-early-fascia-reconstruction",
+              "head": "7f8b0599f2caa844f328de18bf85735775a00d7f",
+              "tree": "353c8a7faf8d9803f13d825edc579fa9ec249d0a",
+              "paths": [
+                {
+                  "path": "scripts/research-early-fascia-reconstruction.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "c7eed8b4e9506db8762f187187e4754a00dc6db9"
+                },
+                {
+                  "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "6abae949cc4afa9922ccd12bb07190373a441e01"
+                }
+              ],
+              "run": 52864457558,
+              "status": "queued",
+              "profiles": [
+                "notchback",
+                "minivan"
+              ],
+              "originalParts": [
+                477,
+                421
+              ],
+              "description": "Reserve source-guided accessible feature groups directly from immutable mounted seed, optionally with supported end beams, ensure complete nominal access of reserved modules then regenerate bonnet/flanks and detailed fascia around them. Strict original source, cue, support, regions, exact clash, static arch, complete instructions, independent holdout all required; no fit claim.",
+              "releaseEligible": false,
+              "physicalFitCertified": false
             }
           },
           "lowwedgeWindow": {
@@ -55134,8 +55196,8 @@
     },
     "pr": 322,
     "workflows": 52,
-    "passedAtObservation": 18,
-    "queuedOrRunning": 34,
+    "passedAtObservation": 23,
+    "queuedOrRunning": 29,
     "productionStatus": "Fresh independent gates running; no failure observed",
     "previewPassed": false
   }
