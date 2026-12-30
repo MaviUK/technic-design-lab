@@ -25183,10 +25183,12 @@
                         "sha": "95d60b0700d6b4ef7ed4e919a38e79630a352aa2"
                       }
                     ],
-                    "status": "remote source-only native raised contours/window/broad/deck route chain, independent heldout after final selection; no result yet",
+                    "status": "Four advanced finishing stages withheld by exact source/support gates; no accepted new placement",
                     "run": 52840552067,
                     "physicalFitCertified": false,
-                    "releaseEligible": false
+                    "releaseEligible": false,
+                    "artifact": 18277978897,
+                    "digest": "sha256:e7056ebc3dc13ffcef7794a48f7cf6bc0f25309e035744b588bafffdc906d1ec"
                   },
                   "steeringAndCombined": {
                     "branch": "research/utility-refined-front-and-combined",
@@ -25206,9 +25208,157 @@
                         "sha": "b985a32146fb45b06254f521c08edaa84b32dd22"
                       }
                     ],
-                    "status": "remote source-only front steering and combined mechanical route on exact 585-part utility; no result yet",
+                    "status": "Exact source verified bounded front steering, combined axle not yet accepted",
                     "physicalFitCertified": false,
-                    "releaseEligible": false
+                    "releaseEligible": false,
+                    "run": 52841186777,
+                    "job": 163574978625,
+                    "parts": 621,
+                    "chapters": 28,
+                    "residual": 0,
+                    "holdoutGain": 0.143902,
+                    "holdoutNonRegression": true,
+                    "frontNominalDegrees": [
+                      -8,
+                      8
+                    ],
+                    "hash": "588a0f018313f0a0087616286084374270972bcf71051c8f93fcc2035cea40dc",
+                    "artifact": 18278736185,
+                    "digest": "sha256:370c2a31d8461a0549ede5e5afdd6c16bc09b1efe2898726c377778a0dcdea54",
+                    "combinedWithheldReason": "Original bounded front clearance regressed in the same neutral assembly.",
+                    "CAD": {
+                      "branch": "research/utility-steered-621-pinned-source-cad",
+                      "head": "8165a61a217a60d754b55b881cc43114539e7ac5",
+                      "tree": "4114861063c15ab2160773fd918c1237f6e2e568",
+                      "paths": [
+                        {
+                          "path": ".github/workflows/utility-refined-pinned-source-cad.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "3c70a9276f34c31476f1995cc3956f31d0aebdf6"
+                        }
+                      ],
+                      "run": 52843499179,
+                      "job": 163582834269,
+                      "artifact": 18279136325,
+                      "digest": "sha256:edbe35be7b3456158b3274af8cea0ec833c457ecb1839e342489c53864c4070f",
+                      "parts": 621,
+                      "faces": 1406968,
+                      "maxBoundsErrorLDU": 0.0046,
+                      "images": 37,
+                      "sourceModels": 38,
+                      "rawDependencies": 210,
+                      "colour": "unspecified 16",
+                      "scope": "Pinned source dependency closure only; no complete archive, material, or physical-fit claim."
+                    },
+                    "combinedDeep": {
+                      "branch": "research/utility-combined-deep-source-replay",
+                      "head": "c81c09964edbd7eb549b4c9738a521aeee309df8",
+                      "tree": "f817c79d55a44002074e82ba1abbaef434994a81",
+                      "paths": [
+                        {
+                          "path": "car-selected-combined-mechanics.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "8107dad1c18ca6144991cd710be2c803ec870a32"
+                        },
+                        {
+                          "path": "car-cross-group-source-envelopes.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "7fc0d991b834e9b214c03320079542a79d26349f"
+                        },
+                        {
+                          "path": "scripts/utility-refined-combined.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "c8ad16691919be84d25ca34624c13eb85128f5c5"
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "41583576e8d716fdd80412589cfbd7650c5679be"
+                        }
+                      ],
+                      "run": 52844269116,
+                      "status": "Pending exact repeated source sweep and independent cross-group moving envelope separation",
+                      "physicalFitCertified": false,
+                      "releaseEligible": false
+                    }
+                  },
+                  "targetedEndSkin": {
+                    "branch": "research/utility-targeted-end-skin",
+                    "head": "9ee3f115535a1577b4ecbaa20ebea0a48cb63dda",
+                    "tree": "67d3d19ab40e19a66154ea65fe3deb024a703bd4",
+                    "paths": [
+                      {
+                        "path": "car-targeted-end-skin.js",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "2cb7f935f4c4ef95af9c344b981cfe92199834a0"
+                      },
+                      {
+                        "path": "scripts/utility-targeted-end-skin.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "d5ce3a862b42329693dd93125f1520bc09012236"
+                      },
+                      {
+                        "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "dfe7532d66bfc488e006d4a96c0d2f35279f6d57"
+                      }
+                    ],
+                    "status": "Two accepted source-only rounds, independent heldout nonregression",
+                    "run": 52842504717,
+                    "job": 163579451629,
+                    "artifact": 18279335802,
+                    "digest": "sha256:632cab7a98ee3c7a866161f6e7202872d58267ed56a6562b5eb6dbb9b554df44",
+                    "parts": 594,
+                    "chapters": 27,
+                    "residual": 0,
+                    "sourceOriginal": {
+                      "frontRear": 50.2684,
+                      "left": 64.9651,
+                      "overhead": 74.1579
+                    },
+                    "holdoutMeanGainFrom585": 0.1745505,
+                    "holdoutMeanGainFrom455": 5.3644236,
+                    "holdoutNonRegression": true,
+                    "hash": "7422c12523c5543eb4ac1983eb8368585fbb8308b19f1a0ffb358df89a74995f",
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "endRail": {
+                      "branch": "research/utility-rooted-end-rails",
+                      "head": "3fcc930effdccab78960c04ec7e460670300d8da",
+                      "tree": "18ea0837405ffdb0fff9e422acaea2fef715fd6f",
+                      "paths": [
+                        {
+                          "path": "car-rooted-end-rails.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "54a531566eb2a43928458ea5453fa9422f0ae7c3"
+                        },
+                        {
+                          "path": "scripts/utility-targeted-end-skin.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "c39544671f557d0d224c8e8cd476002b8aecc428"
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "551e9b95fed8ccccf35ac8d9f691f0373800e817"
+                        }
+                      ],
+                      "priorRun": 52844835256,
+                      "status": "Prior research job failed on diagnostic variable shadowing; corrected source, fresh run pending",
+                      "physicalFitCertified": false,
+                      "releaseEligible": false
+                    }
                   }
                 },
                 "instructionGranularity": {
@@ -25340,6 +25490,98 @@
                 "status": "Backside-only plane avoids foremost grille occlusion. Fascia-1: 34,792 poses, 4,159 free, zero independently rooted single-carrier routes. Fascia-3: 1,979 free,250 rooted,195 pair plans. No candidate; require two-carrier/three-hop route around trapped original vertical frames (source exact, support and role gates remain unchanged).",
                 "releaseEligible": false,
                 "physicalFitCertified": false
+              },
+              "threeHop": {
+                "branch": "research/notchback-hidden-three-hop-routes",
+                "head": "707e8ba76c6c395c09f1eecd8c6a4309909dcbf1",
+                "tree": "c3e0549954553af295b98a6533cff55acec51fba",
+                "paths": [
+                  {
+                    "path": "scripts/notchback-independent-root-atlas.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "5d5cb60920a117e30101d2039b5859b57e8449b9"
+                  },
+                  {
+                    "path": "scripts/notchback-independent-root-gates.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "b3e57e5f15277097ebd733b209c07c2726f6498b"
+                  },
+                  {
+                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "ccfa8706515a102afefdd02b9e4784feba2f5bb8"
+                  }
+                ],
+                "run": 52841916203,
+                "artifact": 18278013212,
+                "digest": "sha256:5ee3add19a2a429a0aa252ae686abab026745212d77762d56dee3fd4f3c1a421",
+                "status": "80 nominal-qualified combinations rejected by exact source comparison",
+                "physicalFitCertified": false,
+                "releaseEligible": false,
+                "sourceRank": {
+                  "branch": "research/notchback-source-ranked-hidden-roots",
+                  "head": "b67c8fa26ee9fae86ed8db65a3fa684f9948ae0a",
+                  "tree": "240558498b53cd19d7a983f4881d8ed896828904",
+                  "paths": [
+                    {
+                      "path": "car-exact-grouped-source-research.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "493f45ac7beaf75f3c3cf92b26284421e6b56620"
+                    },
+                    {
+                      "path": "scripts/notchback-independent-root-atlas.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "61e7bdee903de833693b5e6fe7c510507cbe9331"
+                    },
+                    {
+                      "path": "scripts/notchback-independent-root-gates.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "334c0959d630e284119a037a3d552f35b2fe763a"
+                    },
+                    {
+                      "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "0a826efd662862674b35b36be7d27b936fb4f36b"
+                    }
+                  ],
+                  "run": 52842958693,
+                  "job": 163580985862,
+                  "artifact": 18277719709,
+                  "digest": "sha256:3de6ccc1ab38150a4dd176115bc93780845a0f9e1f08bd2c0ca01ca9e3ac081b",
+                  "status": "633 individually source-qualified fascia-1 paths; fascia-3 direct pairs all reject; 1463 combined candidates reject",
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "both": {
+                    "branch": "research/notchback-both-grilles-three-hop",
+                    "head": "96356b15718f58eafb1c4e2474702dd21c754c91",
+                    "tree": "f06bd7d729b35a7548d9301b8b905f179059647f",
+                    "paths": [
+                      {
+                        "path": "scripts/notchback-independent-root-atlas.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "e1c0eca8e1d726a5816a4ada01f35ccae24869f7"
+                      },
+                      {
+                        "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "290033a837ef796f76b7b2e5293df806161f970e"
+                      }
+                    ],
+                    "run": 52843786849,
+                    "status": "Pending three-hop source ranking of both fascia paths",
+                    "physicalFitCertified": false,
+                    "releaseEligible": false
+                  }
+                }
               }
             }
           },
