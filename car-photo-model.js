@@ -315,5 +315,23 @@ function decode(profile,e=profile?.foregroundRuns){const b=bounds(profile);if(e?
 function attach(profile){const {foregroundMask,...p}=profile;return {...p,foregroundRuns:encode(profile)};}
 return Object.freeze({encode,decode,attach,SCHEMA});
 })();
- return Object.freeze({analyse,analyseWithOutline,tracedMask,proportions,generate,foregroundRuns});
+
+ /* Non-calibrating side-photo intake advisory. A valid foreground mask is
+  * not proof of a level side reference. Compare robust ground-facing
+  * contour samples from the two outer halves, independent of the automatic
+  * common-height wheel detector. Never rewrite pixels or wheel landmarks. */
+ function sideIntakeReview(profile){
+   const w=profile?.bounds?.width,bottom=profile?.bottom;
+   if(!Number.isInteger(w)||w<32||!Array.isArray(bottom)||bottom.length!==w||bottom.some(v=>!Number.isFinite(v)))return {schema:'technic-side-intake-advisory-v1',status:'not-assessed',guidance:'',advisoryOnly:true,calibrated:false};
+   const lowerBand=(lo,hi)=>{
+     const samples=bottom.slice(Math.floor(w*lo),Math.ceil(w*hi)).sort((a,b)=>b-a);
+     return samples[Math.floor(samples.length*.05)];
+   };
+   const left=lowerBand(.06,.46),right=lowerBand(.54,.94),difference=Math.abs(left-right),relative=difference/w;
+   const uneven=difference>=3&&relative>=.025,missingWheelEvidence=!profile.wheels;
+   const status=uneven?'review-lower-edge-level':missingWheelEvidence?'review-wheel-landmarks':'no-obvious-lower-edge-warning';
+   const guidance=uneven?'The two lower contour regions are at noticeably different heights. A tilted or angled photograph, unequal tyres, or uneven ground may distort dimensions. For a better starting model, use a level, straight side view and check both wheel centres.':missingWheelEvidence?'The wheel centres were not reliably estimated. Use a straight, level side view, or check and mark both centres manually.':'';
+   return {schema:'technic-side-intake-advisory-v1',status,lowerEdgeDifferencePixels:difference,lowerEdgeDifferenceFraction:relative,missingWheelEvidence,guidance,advisoryOnly:true,calibrated:false};
+ }
+ return Object.freeze({analyse,analyseWithOutline,tracedMask,proportions,generate,foregroundRuns,sideIntakeReview});
 });

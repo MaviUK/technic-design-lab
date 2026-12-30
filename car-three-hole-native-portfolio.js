@@ -12,7 +12,8 @@ function proposals(layout,tag,{limit=320,carrierLimit=360,carriers=true}={}){
  const placed=layout.placements.map(C.place),by=new Map(placed.map(p=>[p.id,p])),used=new Set(old.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),appearance={...layout.featureBodywork?.appearance,...layout.fascia?.appearance,...layout.cabinGlazing?.appearance,...layout.endGlazing?.appearance},protectedIds=new Set(layout.researchWindowInsert?.skinIds??[]),solid=Skin._solidIndex(placed.flatMap(p=>p.cells)),L=layout.dimensions.lengthStuds,g=layout.mount.groundPlaneStuds,neighbors=new Map(placed.map(p=>[p.id,new Set()])),stats={originalBores:0,carrierTrials:0,carriers:0,choices:0,shapeTrials:0,dualSeat:0,nominalFree:0,mirroredGroups:0,groups:0,byPart:{}};
  for(const m of old.mates){neighbors.get(m.host).add(m.shaft);neighbors.get(m.shaft).add(m.host);}
  const envelope=box=>{const [lo,hi]=[box.min[0],box.max[0]];return lo>=-.5&&hi<=L+.5&&box.min[1]>=g+.5&&[lo,(lo+hi)/2,hi].every(x=>{const s=layout.target.stations[Math.max(0,Math.min(L,Math.round(x)))];return s&&box.max[1]<=g+s.top+.5&&box.min[1]>=g+s.bottom-.5&&Math.max(Math.abs(box.min[2]),Math.abs(box.max[2]))<=s.planWidth/2+.5;});};
- const fits=p=>C.place(p).cells.every(c=>Body.reserveFits(layout,c.box)&&envelope(c.box)&&!Skin._solidHit(c,solid));
+ // Retain existing bore enumeration and deterministic serial allocation; reject only impossible new ordinary stock positions.
+ const fits=p=>p.position.every(v=>Number.isSafeInteger(v*2))&&C.place(p).cells.every(c=>Body.reserveFits(layout,c.box)&&envelope(c.box)&&!Skin._solidHit(c,solid));
  const uniqueRoots=new Map(),original=new Map(),choice=new Map(),push=(map,k,v)=>{if(!map.has(k))map.set(k,[]);map.get(k).push(v);};
  for(const h of placed)for(const p of h.ports)if(p.type==='round'&&p.depth===1)push(uniqueRoots,seatKey(p.center,p.axis),p);
  for(const [k,list] of uniqueRoots){if(list.length!==1)continue;const p=list[0],h=by.get(p.owner);if(!isOldHost(h)||protectedIds.has(h.id)||protectedRoles.has(appearance[h.id])||used.has(p.id)||p.center[1]<g+1)continue;const choiceRow={port:p,carrier:null,original:[p]};original.set(k,choiceRow);push(choice,k,choiceRow);stats.originalBores++;}
@@ -43,7 +44,7 @@ function proposals(layout,tag,{limit=320,carrierLimit=360,carriers=true}={}){
    for(const rows of choice.values()){const p=rows[0].port;if(axisKey(p.axis)!==axisKey(axis))continue;
     for(const normal of [axis,mul(axis,-1)]){const origin=sub(add(p.center,normal),v0),id=tag+'-panel-'+serial++,panel=raw(id,part,origin,axis,along),k=shapeKey(panel);const trialKey=k+'|'+key(normal)+'|'+pair.join('/');if(shapes.has(trialKey))continue;shapes.set(trialKey,true);stats.shapeTrials++;
      const ports2=[add(origin,v0),add(origin,v1)],secondCenter=ports2[1],options=[...[-1,1].flatMap(n=>choice.get(seatKey(add(secondCenter,mul(axis,n)),axis))??[])];if(!options.length)continue;
-     stats.dualSeat++;if(!origin.every(v=>Math.abs(v*2-Math.round(v*2))<1e-6)||!fits(panel))continue;const ps=C.place(panel).ports,panelCells=C.place(panel).cells,variants=[];
+     stats.dualSeat++;if(!origin.every(v=>Number.isSafeInteger(v*2))||!fits(panel))continue;const ps=C.place(panel).ports,panelCells=C.place(panel).cells,variants=[];
      for(const a of rows.slice(0,8))for(const b of options.slice(0,16)){
       if(a.port.id===b.port.id||a.carrier&&dot(normal,a.carrier.normal)!==1||b.carrier&&dot(sub(secondCenter,b.port.center),b.carrier.normal)!==1)continue;
       if(!a.original.some(u=>b.original.some(v=>u.id!==v.id&&independent(u,v))))continue;
