@@ -2,6 +2,9 @@ name: One-action actual single-photo workflow and independent native CAD
 on:
   push:
     branches: [research/one-click-single-photo]
+concurrency:
+  group: one-click-single-photo-research
+  cancel-in-progress: true
 permissions:
   contents: read
   actions: read
