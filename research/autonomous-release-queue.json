@@ -1466,7 +1466,7 @@
         "existingSteeringUnitPair": true,
         "stockCountTestsCorrectedAndReplayed": true,
         "photoUIChapterStockFixtureCorrectionPending": false,
-        "fullSmokeAccepted": false,
+        "fullSmokeAccepted": true,
         "photoUIChapterStockFixtureCorrectedAndReplayed": true,
         "smokeFirstRun": {
           "passed": 29,
@@ -1476,7 +1476,12 @@
             "car-photo-ui.test.cjs"
           ],
           "allThreeCorrectedAndIndividuallyReplayed": true,
-          "cleanFullRerunPending": true
+          "cleanFullRerunPending": false
+        },
+        "cleanFullRerun": {
+          "selected": 32,
+          "passed": 32,
+          "failed": []
         }
       }
     },
@@ -1557,9 +1562,9 @@
       "status": "await four-photo open cockpit depth and CAD benchmark"
     },
     "pickup": {
-      "localLastVerifiedCheckpointParts": 732,
-      "chapters": 31,
-      "status": "724-part checkpoint passed all seven independent reference/role and exact archive/nominal source gates, external CAD queued. Role-safe refinement continued to 732, independent checkpoint holdout pending.",
+      "localLastVerifiedCheckpointParts": 751,
+      "chapters": 32,
+      "status": "732-part checkpoint passed all seven independent geometry and role checks; local source and assembly refinement continued to 751, independent checkpoint holdout pending.",
       "recoveredSeed": {
         "file": "research/fixtures/pickup-recovered-seed.json",
         "parts": 481,
@@ -2077,6 +2082,67 @@
             "advisory": false,
             "before": 54.8561,
             "after": 70.9202,
+            "nonRegression": true
+          }
+        ],
+        "checks": {
+          "source": true,
+          "roles": true,
+          "preview": true,
+          "estimated": true,
+          "exterior": true,
+          "regions": true,
+          "support": true,
+          "clash": true
+        },
+        "independentHoldoutAccepted": true,
+        "independentCADAccepted": false,
+        "releaseEligible": false,
+        "holdout": {
+          "originalGain": 8.39931695755162,
+          "priorGain": 8.18129080544828,
+          "allSevenViewsGeometryAndRoles": true,
+          "file": "research/evidence/pickup-732-holdout.json",
+          "heldOutUsedForSelection": false
+        }
+      },
+      "refinement751": {
+        "file": "research/fixtures/pickup-role-safe-checkpoint-751.json",
+        "parts": 751,
+        "hash": "08e8b044a29e28bfa9b09f6a0b1aa7707a3bcd0428696be11e19943b438d93ca",
+        "chapters": 32,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 60.9518,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.437,
+            "after": 63.2259,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 60.9518,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 54.8561,
+            "after": 71.7435,
             "nonRegression": true
           }
         ],
