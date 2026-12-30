@@ -1,0 +1,96 @@
+name: Original 585-part utility independent pinned-source CAD (research)
+on:
+  push:
+    branches: [research/utility-refined-pinned-source-cad]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  isolated-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact accepted refined model and replayed chapter inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18275033896/zip > /tmp/utility-refinement.zip
+          echo "f0b7c22709f816c542ffb789a7425de0e44b0a20bf939c9555e06bcb036977af  /tmp/utility-refinement.zip" | sha256sum -c -
+          unzip -q /tmp/utility-refinement.zip -d /tmp/refined-input
+          node - <<'NODE'
+          const fs=require('node:fs'),A=require('node:assert/strict'),P=require('node:path'),H=require('./car-access-sha256'),C=require('./connections'),B=require('./cad-bridge');
+          const walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]);
+          const files=walk('/tmp/refined-input').filter(p=>p.endsWith('/candidate.json')),matches=files.map(p=>({p,c:JSON.parse(fs.readFileSync(p))})).filter(x=>H.hash(JSON.stringify(x.c.placements))==='b42249c4e5e3218020d75d5e93c7251ea5e5cfcaec9d515d9ea1363dba9c5f07');A.equal(matches.length,1);
+          const {p,c}=matches[0],dir=P.dirname(p),r=JSON.parse(fs.readFileSync(P.join(dir,'report.json'))),a=JSON.parse(fs.readFileSync(P.join(dir,'access.json')));A(r.accepted&&r.accessOK);A.equal(c.placements.length,585);A.equal(a.placementHash,r.hash);A.equal(a.report.stats.residualParts,0);A.equal(a.report.chapters.length,26);A(C.validateAssembly(c.placements).ok&&B.verifyRoundTrip(c.placements).unchanged);
+          const d={placements:c.placements,cadStepGroups:a.report.chapters,frontEnd:'left',placementHash:r.hash,physicalFitCertified:false,releaseEligible:false};A.equal(d.cadStepGroups.flat().length,585);A.equal(new Set(d.cadStepGroups.flat()).size,585);fs.writeFileSync('/tmp/utility-refined-design.json',JSON.stringify(d));console.log('REFINED_EXACT_CAD_INPUT_PASS');
+          NODE
+      - name: Prepare CAD runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and individually pinned source closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          # Authenticate only to the public GitHub metadata endpoint to avoid
+          # shared anonymous-runner rate limits. Never send the token to the
+          # release asset host or LDraw. Keep the official digest check.
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          # Only the official x86 Linux release asset; require its GitHub SHA-256.
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o library.zip
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/downloaded-library.sha256"
+          # Do not use changed archive's geometry; only verify used RGB.
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('library.zip') as z:
+              candidates=[p for p in z.namelist() if p.lower().endswith('/ldconfig.ldr') or p.lower()=='ldconfig.ldr']
+              assert len(candidates)==1
+              open('official-colours.ldr','wb').write(z.read(candidates[0]))
+          PY
+          node "$GITHUB_WORKSPACE/scripts/pinned-source-cad-library.cjs" /tmp/utility-refined-design.json "$RUNNER_TEMP/leocad/pinned-library" official-colours.ldr "$RUNNER_TEMP/cad-evidence/pinned-source-library.json"
+          echo "LEOCAD_LIB=$RUNNER_TEMP/leocad/pinned-library" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+      - name: Independent LeoCAD native geometry, inventory, nine views and 26 instructional chapters
+        run: |
+          node scripts/leocad-worker.cjs /tmp/utility-refined-design.json /tmp/utility-isolated-cad
+          node - <<'NODE'
+          const A=require('node:assert/strict'),r=require('/tmp/utility-isolated-cad/report.json');A.equal(r.status,'external-cad-evidence-verified');A.equal(r.partCount,585);A(r.explicitSteps);A.equal(r.physicalFitCertified,false);console.log('UTILITY_REFINED_PINNED_SOURCE_CAD_PASS');
+          NODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-utility-refined-pinned-source-cad
+          path: |
+            /tmp/utility-isolated-cad/
+            ${{ runner.temp }}/cad-evidence/
+          if-no-files-found: warn
