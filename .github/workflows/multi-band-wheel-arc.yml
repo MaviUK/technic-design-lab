@@ -1,0 +1,29 @@
+name: Multi-band actual side wheel contour estimate and browser provenance
+on:
+  push:
+    branches: [release/v3.06-multi-band-wheel-fit]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  wheel-arc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Actual original synthetic side silhouettes, negative ambiguity and provenance
+        run: |
+          node scripts/multi-band-wheel-arc.test.cjs
+          node car-photo-model.test.cjs
+          node car-photo-ui.test.cjs
+          node car-reference-ui.test.cjs
+          node scripts/check-package-lock.cjs
+          node scripts/build.cjs
+      - name: Actual Chromium original input, optional apply restore and manual overrides
+        run: node scripts/multi-band-wheel-arc-browser.cjs
