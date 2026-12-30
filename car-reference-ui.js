@@ -4,7 +4,10 @@
  const Sheet=root.TechnicCarReferenceSheet,Review=root.TechnicCarReferenceReview,q=id=>document.getElementById(id);
  if(!Sheet||!q('car-reference-ai-file'))return;
  const ai=q('car-reference-ai-file'),importer=q('car-reference-import-file'),state=q('car-reference-status'),gallery=q('car-reference-gallery'),sheetCanvas=q('car-reference-sheet'),original=q('car-reference-original'),apply=q('car-reference-use'),download=q('car-reference-download'),clear=q('car-reference-clear'),side=q('car-reference-side'),front=q('car-reference-front'),top=q('car-reference-top'),sideDir=q('car-reference-side-dir'),topDir=q('car-reference-top-dir'),otherSide=q('car-reference-other-side'),otherEnd=q('car-reference-other-end'),otherDir=q('car-reference-other-side-dir'),tileGrid=q('car-reference-tiles'),evidenceEl=q('car-reference-evidence');
- let ticket=0,active=null,current=null,basis=null,tiles=null,reviewed=null;
+ const originalPanel=q('car-reference-original-role-panel'),originalRole=q('car-reference-original-role');
+ let ticket=0,active=null,current=null,basis=null,tiles=null,reviewed=null,originalPixels=null;
+ const originalChoices={none:null,'side-left':{role:'side',direction:'left'},'side-right':{role:'side',direction:'right'},front:{role:'front'},rear:{role:'rear'},'top-left':{role:'top',direction:'left'},'top-right':{role:'top',direction:'right'}};
+ function originalEvidence(){if(!originalPixels||basis!=='ai-generated-sheet'||!originalRole||originalRole.value==='none')return null;const choice=originalChoices[originalRole.value];if(!choice)throw Error('Choose a supported original-photo role.');return {...choice,pixels:originalPixels};}
  const say=(msg,error=false)=>{state.textContent=msg;state.classList.toggle('error',error);};
  const options=[side,front,top,otherSide,otherEnd];
  for(const selector of options){
@@ -41,8 +44,8 @@
        if(!v.usable)add(meta,'small',v.reason||'No reliable foreground found.','error');}
      const b=add(meta,'button','Save view','ghost');b.type='button';b.onclick=()=>tileDownload(c,i);
    }
-   if(reviewed){const v=reviewed.evidence.views,count=v.filter(x=>x.usable).length,sideOk=!!reviewed.profiles.side;
-     evidenceEl.textContent=count+' of 9 views yielded a silhouette or appearance cue. '+(sideOk?(reviewed.profiles.side.wheels?'Review the images, then build.':'A side outline is ready; mark wheels in the designer if needed.'):'Choose a clearer primary side view.')+(switched.length?' '+switched.join(' '):'')+(v.some(x=>!x.usable)?' Uncertain views remain available visually.':'');
+   if(reviewed){const v=reviewed.evidence.views,count=v.filter(x=>x.usable).length,actualSide=!!originalPixels&&basis==='ai-generated-sheet'&&['side-left','side-right'].includes(originalRole?.value),sideOk=!!reviewed.profiles.side||actualSide;
+     evidenceEl.textContent=count+' of 9 views yielded a silhouette or appearance cue. '+(sideOk?(reviewed.profiles.side?.wheels?'Review the images, then build.':'A side outline is ready; mark wheels in the designer if needed.'):'Choose a clearer primary side view.')+(actualSide?' The original side photo will be analysed locally when you build.':'')+(switched.length?' '+switched.join(' '):'')+(v.some(x=>!x.usable)?' Uncertain views remain available visually.':'');
      apply.disabled=!sideOk;
    }else if(!Review){evidenceEl.textContent='Check the nine views before building.';apply.disabled=false;}
  }
@@ -53,8 +56,9 @@
    if(input===otherSide&&['2','6'].includes(otherSide.value))otherDir.value=otherSide.value==='2'?'left':'right';
    refresh();
  };
+ if(originalRole)originalRole.onchange=()=>refresh();
  function display(c,p){c.width=p.width;c.height=p.height;c.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0);c.classList.remove('hidden');}
- function reset(){ticket++;active?.abort();active=null;current=basis=tiles=reviewed=null;tileGrid.replaceChildren();evidenceEl.textContent='';gallery.classList.add('hidden');original.classList.add('hidden');apply.disabled=download.disabled=true;defaults();}
+ function reset(){ticket++;active?.abort();active=null;current=basis=tiles=reviewed=originalPixels=null;originalPanel?.classList.add('hidden');if(originalRole)originalRole.value='none';tileGrid.replaceChildren();evidenceEl.textContent='';gallery.classList.add('hidden');original.classList.add('hidden');apply.disabled=download.disabled=true;defaults();}
  function image(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Could not decode the reference image.'));img.src=src;});}
  async function readFile(f,max){
    if(!f||!/^image\/(jpeg|png|webp|avif|bmp)$/i.test(f.type)||f.size>15*1024*1024)throw Error('Choose a supported JPEG, PNG or WebP image up to 15 MB.');
@@ -87,6 +91,7 @@
    const f=ai.files?.[0];if(!f)return;reset();ai.value='';importer.value='';const epoch=ticket,controller=new AbortController();active=controller;
    try{
      say('Reading original photo…');const p=await readFile(f,1200);if(epoch!==ticket)return;display(original,p.pixels);
+     const local=document.createElement('canvas'),ratio=Math.min(1,800/Math.max(p.canvas.width,p.canvas.height));local.width=Math.max(1,Math.round(p.canvas.width*ratio));local.height=Math.max(1,Math.round(p.canvas.height*ratio));const lx=local.getContext('2d',{willReadFrequently:true});lx.drawImage(p.canvas,0,0,local.width,local.height);originalPixels=lx.getImageData(0,0,local.width,local.height);originalPanel?.classList.remove('hidden');
      const auth=await token();if(epoch!==ticket)return;
      const id=crypto.randomUUID(),source=jpeg(p);
      say('Generating nine matching views. This may take a minute or two…');
@@ -117,9 +122,9 @@
    if(!current)return;
    try{
      const chosen=selection(),ids=[chosen.side,chosen.front,chosen.top,chosen.otherSide,chosen.otherEnd].filter(i=>i!==null);if(new Set(ids).size!==ids.length)throw Error('Choose a different cell for each straight-on reference.');
-     const result=root.TechnicCarPhotoUI?.applySheet({side:Sheet.crop(current,ids[0]),front:Sheet.crop(current,ids[1]),top:Sheet.crop(current,ids[2]),tiles,selection:chosen,basis,frontDirection:sideDir.value,topReversed:sideDir.value!==topDir.value});
+     const result=root.TechnicCarPhotoUI?.applySheet({side:Sheet.crop(current,ids[0]),front:Sheet.crop(current,ids[1]),top:Sheet.crop(current,ids[2]),tiles,selection:chosen,basis,frontDirection:sideDir.value,topReversed:sideDir.value!==topDir.value,originalEvidence:originalEvidence()});
      if(result?.cancelled)return;if(!result?.applied)throw Error('The car designer is unavailable.');
-     say((result.generated?'Preliminary design generated using the reviewed nine-view reference.':'Sheet side profile loaded. Review landmarks and generate the model.')+(result.skips.length?' Some views were withheld: '+result.skips.join(' '):'')+' AI or imported views are not verified measurements.');
+     say((result.generated?'Preliminary design generated using the reviewed nine-view reference.':'Sheet side profile loaded. Review landmarks and generate the model.')+(result.skips.length?' Some views were withheld: '+result.skips.join(' '):'')+(result.originalRole?' Original '+(result.originalRole==='top'?'overhead':result.originalRole)+' photo retained as a real assigned reference.':'')+' AI or imported views are not verified measurements.');
    }catch(e){say(e.message,true);}
  };
  download.onclick=()=>{if(current){const a=document.createElement('a');a.href=sheetCanvas.toDataURL('image/png');a.download='car-nine-angle-reference.png';a.click();}};
