@@ -9,13 +9,13 @@
  // Fit only low-order, smooth studio backdrops from the OUTER border.
  // Never estimate an arbitrary foreground mask from a cluttered scene.
  // The old constant-background/transparent path is unchanged.
- function smoothBackground(w,h,d,border,tolerance){
-   const rgb=i=>[d[i*4],d[i*4+1],d[i*4+2]],basis=i=>{const x=2*(i%w)/(w-1)-1,y=2*Math.floor(i/w)/(h-1)-1;return [1,x,y,x*y];};
+ function smoothBackground(w,h,d,border,tolerance,quadratic=false){
+   const rgb=i=>[d[i*4],d[i*4+1],d[i*4+2]],basis=i=>{const x=2*(i%w)/(w-1)-1,y=2*Math.floor(i/w)/(h-1)-1;return quadratic?[1,x,y,x*y,x*x,y*y]:[1,x,y,x*y];},terms=quadratic?6:4;
    const opaque=border.filter(i=>d[i*4+3]>=32);if(opaque.length<border.length*.96)return null;
-   function fit(rows){const a=Array.from({length:4},()=>Array(7).fill(0));for(const i of rows){const k=basis(i),r=rgb(i);for(let x=0;x<4;x++){for(let y=0;y<4;y++)a[x][y]+=k[x]*k[y];for(let j=0;j<3;j++)a[x][4+j]+=k[x]*r[j];}}
-     for(let x=0;x<4;x++){let m=x;for(let y=x+1;y<4;y++)if(Math.abs(a[y][x])>Math.abs(a[m][x]))m=y;if(Math.abs(a[m][x])<1e-8)return null;[a[m],a[x]]=[a[x],a[m]];const t=a[x][x];for(let j=x;j<7;j++)a[x][j]/=t;for(let y=0;y<4;y++){if(y===x)continue;const k=a[y][x];for(let j=x;j<7;j++)a[y][j]-=k*a[x][j];}}
-     return a.map(r=>r.slice(4));}
-   const predict=(c,i)=>{const k=basis(i);return [0,1,2].map(j=>clamp(c.reduce((sum,t,x)=>sum+t[j]*k[x],0),0,255));};
+   function fit(rows){const a=Array.from({length:terms},()=>Array(terms+3).fill(0));for(const i of rows){const k=basis(i),r=rgb(i);for(let x=0;x<terms;x++){for(let y=0;y<terms;y++)a[x][y]+=k[x]*k[y];for(let j=0;j<3;j++)a[x][terms+j]+=k[x]*r[j];}}
+     for(let x=0;x<terms;x++){let m=x;for(let y=x+1;y<terms;y++)if(Math.abs(a[y][x])>Math.abs(a[m][x]))m=y;if(Math.abs(a[m][x])<1e-8)return null;[a[m],a[x]]=[a[x],a[m]];const t=a[x][x];for(let j=x;j<terms+3;j++)a[x][j]/=t;for(let y=0;y<terms;y++){if(y===x)continue;const k=a[y][x];for(let j=x;j<terms+3;j++)a[y][j]-=k*a[x][j];}}
+     return a.map(r=>r.slice(terms));}
+   const rawPrediction=(c,i)=>{const k=basis(i);return [0,1,2].map(j=>c.reduce((sum,t,x)=>sum+t[j]*k[x],0));},predict=(c,i)=>{const k=basis(i);return [0,1,2].map(j=>clamp(c.reduce((sum,t,x)=>sum+t[j]*k[x],0),0,255));};
    let rows=opaque,c=fit(rows);if(!c)return null;
    for(let n=0;n<2;n++){const ranked=opaque.map(i=>({i,e:dist(rgb(i),predict(c,i))})).sort((a,b)=>a.e-b.e);rows=ranked.slice(0,Math.floor(ranked.length*.88)).map(x=>x.i);c=fit(rows);if(!c)return null;}
    const cutoff=Math.min(26,tolerance*.55),errors=opaque.map(i=>dist(rgb(i),predict(c,i))),inlier=errors.filter(e=>e<=cutoff).length/opaque.length;
@@ -25,7 +25,16 @@
    const edges=[i=>Math.floor(i/w)===0,i=>Math.floor(i/w)===h-1,i=>i%w===0,i=>i%w===w-1];
    if(edges.some(edge=>{const ids=opaque.filter(edge);return ids.filter(i=>dist(rgb(i),predict(c,i))<=cutoff).length/ids.length<.90;}))return null;
    const residual=errors.slice().sort((a,b)=>a-b)[Math.floor((errors.length-1)*.995)];
-   return {predict:i=>predict(c,i),inlierFraction:round(inlier),medianBorderResidual:round(median(errors)),adaptiveThreshold:Math.max(7,Math.ceil(residual+5))};
+   const adaptiveThreshold=Math.max(7,Math.ceil(residual+5)),medianBorderResidual=round(median(errors));
+   if(quadratic){
+     // A curved illumination fit is optional and deliberately narrow.
+     // Require significant smooth curvature in both axes, tight all-edge
+     // residuals, and no implausible extrapolation beyond recorded RGB.
+     const curvature=[Math.hypot(...c[4]),Math.hypot(...c[5])],sameCurve=c[4].every((v,j)=>Math.sign(v)===Math.sign(c[5][j])||Math.abs(v)<3||Math.abs(c[5][j])<3);
+     if(inlier<.98||adaptiveThreshold>17||medianBorderResidual>4||Math.min(...curvature)<16||!sameCurve)return null;
+     for(let y=0;y<5;y++)for(let x=0;x<5;x++){const i=Math.round(y*(h-1)/4)*w+Math.round(x*(w-1)/4);if(rawPrediction(c,i).some(v=>v< -3||v>258))return null;}
+   }
+   return {predict:i=>predict(c,i),inlierFraction:round(inlier),medianBorderResidual,adaptiveThreshold,...(quadratic?{method:'smooth-border-quadratic'}:{})};
  }
  // Isolate only thin, nearly chromatically neutral attenuation below an
  // otherwise strong connected vehicle. Never remove interior gray panels or
@@ -56,8 +65,12 @@
    if(!transparent){
      const plain=border.filter(i=>d[i*4+3]>=32&&dist(pix(i),bg)<tolerance).length/border.length>=.85;
      model=smoothBackground(w,h,d,border,tolerance);
+     const curved=model?.adaptiveThreshold<=10?null:smoothBackground(w,h,d,border,tolerance,true);
+     // Keep the established path unless a genuinely curved low-residual
+     // border model has a clear advantage over its bilinear predecessor.
+     if(curved&&(!model||(curved.medianBorderResidual<=model.medianBorderResidual*.5&&curved.adaptiveThreshold<=model.adaptiveThreshold*.65)))model=curved;
      if(!plain&&!model)throw Error('The background is too varied. Use an entire orthogonal car view on a plain or smoothly lit studio background, or a transparent cutout.');
-     smooth=plain?null:model;
+     smooth=plain&&!model?.method?null:model;
    }
    // A reliable, low-residual border fit permits a lower local contrast
    // threshold. Keep the original classification when the difference is
@@ -98,7 +111,7 @@
    const bw=r-l+1,bh=b-t+1;
    const ratio=bw/bh,range=view==='front'?[.85,3.4]:view==='top'?[1.35,6]:[1.6,6];
    if(l<1||r>w-2||t<1||b>h-2||ratio<range[0]||ratio>range[1]||bw<32)throw Error('The silhouette is clipped or has unsuitable '+view+'-view proportions. Leave a margin around the whole car.');
-   const backdrop=smooth?{backgroundEvidence:{method:'smooth-border-bilinear',inlierFraction:smooth.inlierFraction,medianBorderResidual:smooth.medianBorderResidual,...(adaptive?{foregroundThreshold:adaptiveTolerance,adaptiveContrast:true}:{}),notSemanticSegmentation:true}}:{},silhouette=includeMask?{foregroundMask:new Uint8Array(mask.length)}:{};if(includeMask)for(const i of best)silhouette.foregroundMask[i]=1;
+   const backdrop=smooth?{backgroundEvidence:{method:smooth.method??'smooth-border-bilinear',inlierFraction:smooth.inlierFraction,medianBorderResidual:smooth.medianBorderResidual,...(adaptive?{foregroundThreshold:adaptiveTolerance,adaptiveContrast:true}:{}),notSemanticSegmentation:true}}:{},silhouette=includeMask?{foregroundMask:new Uint8Array(mask.length)}:{};if(includeMask)for(const i of best)silhouette.foregroundMask[i]=1;
    if(view!=='side'){
      const columns=upper.slice(l,r+1).map((y,i)=>({min:y-t,max:lower[l+i]-t})),
        rows=Array.from({length:bh},()=>({min:bw,max:-1}));
