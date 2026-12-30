@@ -85,7 +85,12 @@
     {id:'98138',kind:'tile',name:'Tile 1 × 1 round with groove',length:1,width:1,roundFace:true,source:'https://library.ldraw.org/parts/14800'},
     {id:'2412b',kind:'tile',name:'Tile 1 × 2 grille with groove',length:2,width:1,grilleFace:true,source:'https://library.ldraw.org/parts/2234'},
     {id:'3040b',kind:'slope',name:'45° slope 2 × 1',length:2,width:1,height:1.2,lowHeight:.2,plateau:1,source:'https://library.ldraw.org/parts/4579'},
-    {id:'54200',kind:'slope',name:'31° slope 1 × 1, 2/3 brick',length:1,width:1,height:.8,lowHeight:.2,plateau:0,source:'https://library.ldraw.org/parts/10089'}
+    {id:'54200',kind:'slope',name:'31° slope 1 × 1, 2/3 brick',length:1,width:1,height:.8,lowHeight:.2,plateau:0,source:'https://library.ldraw.org/parts/10089'},
+    {"id":"3039","name":"45° slope 2 × 2","length":2,"width":2,"height":1.2,"lowHeight":0.2,"plateau":1,"cellHeights":[1.2,1.2],"kind":"slope","source":"https://library.ldraw.org/parts/list?tableSearch=3039.dat"},
+    {"id":"3298","name":"33° slope 3 × 2","length":3,"width":2,"height":1.2,"lowHeight":0.2,"plateau":1,"cellHeights":[1.2,1.2,0.7],"kind":"slope","source":"https://library.ldraw.org/parts/list?tableSearch=3298.dat"},
+    {"id":"3037","name":"45° slope 2 × 4","length":2,"width":4,"height":1.2,"lowHeight":0.2,"plateau":1,"cellHeights":[1.2,1.2],"kind":"slope","source":"https://library.ldraw.org/parts/list?tableSearch=3037.dat"},
+    {"id":"15068","name":"Curved slope 2 × 2, 2/3 brick","length":2,"width":2,"height":0.8,"lowHeight":0.2,"plateau":0,"cellHeights":[0.8,0.67],"kind":"slope","source":"https://library.ldraw.org/parts/list?tableSearch=15068.dat"},
+    {"id":"11477","name":"Curved slope 2 × 1, 2/3 brick","length":2,"width":1,"height":0.8,"lowHeight":0.2,"plateau":0,"cellHeights":[0.8,0.67],"kind":"slope","source":"https://library.ldraw.org/parts/list?tableSearch=11477.dat"}
   ].map(p=>({...p,geometryStatus:'nominal'}));
   // Official LDraw 2026-11 reference geometry: connhol3/connhole
   // transforms in 71709.dat, 15458.dat, 64782.dat and s/64782s01.dat.
