@@ -25040,12 +25040,12 @@
                     }
                   ],
                   "inputDigest": "2c81e6e4a0b642965789c37493c0d221b96b827a11503a52d6bde297335e0c99",
-                  "status": "Exact CAD design committed; independent official LeoCAD worker pending."
+                  "status": "Original 459-part ordinary full-catalogue archive job failed its pinned LDraw archive checksum; LeoCAD application verified. No CAD claim from that job."
                 },
                 "releaseEligible": false,
                 "physicalFitCertified": false,
                 "bodyRefinement": {
-                  "status": "Local exact worker resumed with source-qualified 459-part incumbent and original four uploaded views. First late contour retained 471 parts with nominal replay, then repeat source contour reached 535 parts before final evidence was available. Workspace disconnected; no final acceptance or independent heldout claim. Reproducible remote research workflow reruns authenticated 455-part frozen artifact, source-qualified repair, body-only selection, protected ordinary access and seven independent heldout geometry/role/cockpit comparisons against original and repaired models. Candidate withheld unless all gates pass.",
+                  "status": "Remote workflow reproduced the 459-piece repair then selected 585-piece connected fuller body; all four uploaded views improved, all seven held-out views and retained support nonregressing, exact ordinary replay zero residual, 26 provisional chapters. Not generalized runtime release or physical fit.",
                   "remote": {
                     "branch": "research/utility-repaired-full-body-refinement",
                     "head": "59c272cd4871d9a091e2645632cc0293fb0c9ce9",
@@ -25076,7 +25076,140 @@
                   "releaseEligible": false,
                   "physicalFitCertified": false,
                   "remoteRun": 52836563186,
-                  "remoteStatus": "in_progress"
+                  "remoteStatus": "completed accepted",
+                  "job": 163559255782,
+                  "artifact": 18275033896,
+                  "digest": "f0b7c22709f816c542ffb789a7425de0e44b0a20bf939c9555e06bcb036977af",
+                  "parts": 585,
+                  "hash": "b42249c4e5e3218020d75d5e93c7251ea5e5cfcaec9d515d9ea1363dba9c5f07",
+                  "residual": 0,
+                  "chapters": 26,
+                  "sourceOriginal": [
+                    [
+                      "front",
+                      45.6943,
+                      49.6028
+                    ],
+                    [
+                      "left",
+                      56.1971,
+                      64.8815
+                    ],
+                    [
+                      "rear",
+                      45.6943,
+                      49.6028
+                    ],
+                    [
+                      "overhead",
+                      69.1749,
+                      74.0961
+                    ]
+                  ],
+                  "holdoutMeanGainOriginal": 5.189873104290858,
+                  "holdoutMeanGainRepaired": 5.1573823606029645,
+                  "holdoutNonRegression": true,
+                  "supportNonRegression": true,
+                  "pinnedSourceCAD": {
+                    "branch": "research/utility-refined-pinned-source-cad",
+                    "head": "6b5e0e6ce494e5b9938e60f5a7336d4cb324f797",
+                    "tree": "ab42fe8f134cfb1e4539f26502b26ad59703a64e",
+                    "paths": [
+                      {
+                        "path": "scripts/pinned-source-cad-library.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "8ce1ca14004e6e5c04e76c33c0aa58761681b334"
+                      },
+                      {
+                        "path": ".github/workflows/utility-refined-pinned-source-cad.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "981f3c5af586b28ebf39049a048e1b965c748ef8"
+                      }
+                    ],
+                    "run": 52839153993,
+                    "job": 163568068516,
+                    "artifact": 18277945395,
+                    "digest": "fc3e56550a0e4e1b0113c2179af1b70b6d8ba1c33d11088dd5cc85e5be097240",
+                    "status": "Independent official LeoCAD 26.09 engine verified 585 exact parts, 1,356,312 faces, max bounds error 0.0046 LDU within 2 LDU tolerance and 35 images (9 views,26 chapter images). Individually pinned 32 mapped source models, 197 raw dependencies; all placements use unspecified colour 16. Changed full archive not trusted; official colour config only, actual used RGB not independently specified for colour 16. No whole archive hash match, physical fit or generic release.",
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "fullArchiveHashVerified": false
+                  },
+                  "rearRoute": {
+                    "branch": "research/utility-refined-body-rear-route",
+                    "head": "15b8cf074bd8fe603a097acf9971ea8e4d9041e3",
+                    "tree": "d5cd17e2d241fa8cc2fb40c3ad4032641b8e62c6",
+                    "paths": [
+                      {
+                        "path": "scripts/utility-rear-route-instructions.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "902b925714a319e90e91e1820ec079fb1c10d6a0"
+                      },
+                      {
+                        "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "ec890517038563ff4261dd6c8b970bd89a937393"
+                      }
+                    ],
+                    "run": 52839604559,
+                    "job": 163569605901,
+                    "artifact": 18277771337,
+                    "digest": "3488f627dba12ee30fedc95a946a0b79db86e764d1a1bd1bbcad1f71e101ad76",
+                    "status": "Combined refined 585-part body and direct rear shaft accepted at 584 parts; all actual source, independent views and ordinary zero-residual access gates passed. Neutral 585-part instruction export 490 operations, five modules sizes 3,23,22,24,24,192 temporary support flags. No independent CAD on 584 combined yet; no running drive, load, physical fit or generalized release.",
+                    "parts": 584,
+                    "runningDriveAccepted": false,
+                    "physicalFitCertified": false,
+                    "releaseEligible": false
+                  },
+                  "advancedFinishing": {
+                    "branch": "research/utility-585-advanced-source-finishing",
+                    "head": "6ba557a082e302cdf095900af1d8fe506849daa2",
+                    "tree": "b0532ab28733ce31494822bbbbf2bebf4b066e19",
+                    "paths": [
+                      {
+                        "path": "scripts/utility-advanced-source-finishing.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "c617392a9a51bb935f88ccd2551cb74b571dee94"
+                      },
+                      {
+                        "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "95d60b0700d6b4ef7ed4e919a38e79630a352aa2"
+                      }
+                    ],
+                    "status": "remote source-only native raised contours/window/broad/deck route chain, independent heldout after final selection; no result yet",
+                    "run": 52840552067,
+                    "physicalFitCertified": false,
+                    "releaseEligible": false
+                  },
+                  "steeringAndCombined": {
+                    "branch": "research/utility-refined-front-and-combined",
+                    "head": "8fc50b4ac3762c4f48a4ecfb8c2d91aaa9b6746a",
+                    "tree": "f53db87b04c7635dc6ee3b79a7ad8ec245946a57",
+                    "paths": [
+                      {
+                        "path": "scripts/utility-refined-combined.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "6625fea2a9e909ef17fe40f03087b405f4ac830a"
+                      },
+                      {
+                        "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "b985a32146fb45b06254f521c08edaa84b32dd22"
+                      }
+                    ],
+                    "status": "remote source-only front steering and combined mechanical route on exact 585-part utility; no result yet",
+                    "physicalFitCertified": false,
+                    "releaseEligible": false
+                  }
                 },
                 "instructionGranularity": {
                   "status": "Local verified source-native 413 top-level operations and five standalone rigid subassembly LDraw step files (3,14,4,5,21 parts); exact whole inventory, poses and step order parsed and matched. Nine alternative reordered plans replayed; no reduced provisional support count, so original proved order retained. 154 support-flagged operations, 151 disconnected prefix steps, zero empty-seat steps, 6 maximum prefix components; first operation cabin support, not chassis. Not physical instructions or independent rendering. Local workspace disconnected after export; durable candidate CAD branch remains authoritative.",
@@ -25091,7 +25224,33 @@
                   ],
                   "baselineSupportFlags": 154,
                   "releaseEligible": false,
-                  "physicalFitCertified": false
+                  "physicalFitCertified": false,
+                  "remote": {
+                    "branch": "research/utility-rear-power-route-instructions",
+                    "head": "0b25159968b5d4e9edbf3b9a704d5680e08e36c8",
+                    "tree": "0cc8109e21e18fbda1031caf269f06e4461b686d",
+                    "paths": [
+                      {
+                        "path": "scripts/utility-rear-route-instructions.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "123dc743b9abbfbadc81d4631003783515754a30"
+                      },
+                      {
+                        "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "cf4dd75efcb95ccf2afdd45fbe66dda45aeb2e80"
+                      }
+                    ],
+                    "run": 52838246643,
+                    "job": 163564950353,
+                    "artifact": 18276407615,
+                    "digest": "4e1d899709a97b3a0ccff8b0486f27106c565300186cf800fcec313b23e000f5",
+                    "status": "Exact ordinary source-native 459-part replay operation export independently reproduced (413 operations, five standalone modules,154 temporary support flags). Direct rear shaft accepted at 458 parts; source, independent heldout and ordinary access true. No running drive or physical fit.",
+                    "physicalFitCertified": false,
+                    "releaseEligible": false
+                  }
                 },
                 "remoteReproduction": {
                   "run": 52833947493,
@@ -25144,7 +25303,41 @@
                   }
                 ],
                 "run": 52836997443,
-                "status": "queued: independently rooted mirrored and hidden asymmetric carrier search, exact support prefilter and source-only selection, then independent heldout check.",
+                "status": "Completed: 80 support-qualified candidates; none passed all source and feature roles (grille/support visibility). Source guard not weakened.",
+                "releaseEligible": false,
+                "physicalFitCertified": false,
+                "artifact": 18277685489,
+                "digest": "6f30291f1b12a7daed380ec39ad0644901b8fae975bb1c8ee84156858278195d"
+              },
+              "backside": {
+                "branch": "research/notchback-backside-independent-roots",
+                "head": "cf055a10330b389e5371b1eea95d4aa9aa5bdb2d",
+                "tree": "204e3bfc5f9eb74072f2b85fe78de9dd233e7c88",
+                "paths": [
+                  {
+                    "path": "scripts/notchback-independent-root-atlas.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "c2de376fb0a80c4dbe7b2e76253111f329b73544"
+                  },
+                  {
+                    "path": "scripts/notchback-independent-root-gates.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "f9d9e27b84d6a07b6b00aab09feaeeb1644bd24e"
+                  },
+                  {
+                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "54d0378f2bc92f975262d4dc7b2e6b1a11213576"
+                  }
+                ],
+                "run": 52839735052,
+                "job": 163570045351,
+                "artifact": 18277042422,
+                "digest": "ffdfc1e8740d66362c491926c558f1141bd1408ea045bfbe6a46966651e5bc5c",
+                "status": "Backside-only plane avoids foremost grille occlusion. Fascia-1: 34,792 poses, 4,159 free, zero independently rooted single-carrier routes. Fascia-3: 1,979 free,250 rooted,195 pair plans. No candidate; require two-carrier/three-hop route around trapped original vertical frames (source exact, support and role gates remain unchanged).",
                 "releaseEligible": false,
                 "physicalFitCertified": false
               }
