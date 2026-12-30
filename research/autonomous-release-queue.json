@@ -21,7 +21,7 @@
     "head": "2cda2001e4221244b01dc925d81b097fc68ab7df",
     "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
     "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "Corrected matching Netlify preview ready; 47 fresh exact workflows: 15 passed, 5 running, 27 queued, no failures. All 32 corrected prepared snapshots archived, full fresh publication gates remain.",
+    "status": "Corrected matching Netlify preview ready; 47 fresh exact workflows: 21 passed, 5 running, 21 queued, no failures. Full fresh release gates required.",
     "previousFailed": {
       "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
       "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
@@ -17320,6 +17320,70 @@
               ],
               "run": 52811777969,
               "status": "Seven local primary view guard controls passed. Queued genuine stock slope, mixed seat, and compact curved native proposal portfolios on unchanged 972-part lowwedge. Strict source-only visible role/depth, native geometry, support, provisional access, then independent seven-view role checks.",
+              "releaseEligible": false,
+              "physicalFitCertified": false
+            },
+            "earlyStageSelection": {
+              "branch": "research/lowwedge-early-native-glazing-stage-selection",
+              "head": "e48d3fef701bd95ca2f697544839722014347e5a",
+              "tree": "b3504f1ba0f51b75801d2c894299a2374259d528",
+              "paths": [
+                {
+                  "path": "scripts/lowwedge-early-native-glazing.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "4ec36b1882dd2041f31fab7e1c7487e42adea1e0"
+                },
+                {
+                  "path": ".github/workflows/lowwedge-late-window-insert.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "bd6747ee5deb2195f22b9f7dc1f0e21b4b92da57"
+                }
+              ],
+              "run": 52815304358,
+              "status": "Queued exact frozen actual browser original 500 and 598/632/658/750 part stages, upright strict window search; if none source eligible, stock sloped-curved search at 500 and 658. One source-only ranked candidate before any independent seven-view diagnostic; no final-model comparison until a valid early geometry exists.",
+              "releaseEligible": false,
+              "physicalFitCertified": false
+            },
+            "crossViewSurfaceCues": {
+              "branch": "research/original-cross-view-window-surface-cues",
+              "head": "3c9296421d92f9bab73cffcaef3569c53857d03b",
+              "tree": "06606bd3fd74ab21d3a5d8bf4680b04ebf520a89",
+              "paths": [
+                {
+                  "path": "car-cross-view-window-surface-cues.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "957b858c5c3e8f9e62661e7005e42c60e863a776"
+                },
+                {
+                  "path": "car-cross-view-window-surface-cues.test.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "9f95a57c9caeb835ad17eb53ae0b1d01bb156b28"
+                },
+                {
+                  "path": "scripts/original-cross-view-window-surface-cues.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "4272ca66d62ec161f181bc77b656def700c58e44"
+                },
+                {
+                  "path": "scripts/original-mesh-depth-vehicle-fixtures.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "510049e023b9e8c150426a3bbab48dfe064efca2"
+                },
+                {
+                  "path": ".github/workflows/original-cross-view-window-surface-cues.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "14a891877b78a046ca5f6e3252e06183a4e6a231"
+                }
+              ],
+              "run": 52815733685,
+              "status": "Ten local projected point and cross-view visibility controls passed. Queued three authenticated actual-upload original classes, source-only estimated window surface hypotheses, fixed source depth classifications, contiguous station bands, independent original role/depth after selection. No observed depth or semantic certification.",
               "releaseEligible": false,
               "physicalFitCertified": false
             }
