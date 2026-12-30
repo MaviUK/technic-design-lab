@@ -1,0 +1,80 @@
+{
+  "results": [
+    {
+      "id": "reference",
+      "parts": 1047,
+      "hash": "b6951296507a8c96f8e7db591d49fa4f8a50d14e84455ced3bb95e9345cf61f2",
+      "views": [
+        {
+          "id": "front",
+          "source": 70.83,
+          "independent": 70.83
+        },
+        {
+          "id": "left",
+          "source": 70.8,
+          "independent": 70.8
+        },
+        {
+          "id": "rear",
+          "source": 70.83,
+          "independent": 70.83
+        },
+        {
+          "id": "overhead",
+          "source": 77.43,
+          "independent": 77.45
+        }
+      ],
+      "weightedCAD": 72.4749,
+      "externalCAD": "external-cad-evidence-verified",
+      "nineViews": true,
+      "physicalFitCertified": false
+    },
+    {
+      "id": "steered",
+      "parts": 1069,
+      "hash": "ebdc169070aaec85de8adb6e31f842b040930453a379b4097406a4ac9e58f076",
+      "views": [
+        {
+          "id": "front",
+          "source": 71.51,
+          "independent": 71.51
+        },
+        {
+          "id": "left",
+          "source": 70.8,
+          "independent": 70.8
+        },
+        {
+          "id": "rear",
+          "source": 71.51,
+          "independent": 71.51
+        },
+        {
+          "id": "overhead",
+          "source": 77.9,
+          "independent": 77.92
+        }
+      ],
+      "weightedCAD": 72.932,
+      "externalCAD": "external-cad-evidence-verified",
+      "nineViews": true,
+      "physicalFitCertified": false
+    }
+  ],
+  "referenceHash": "153116e018c5ecfc719a28b7dbd735f565dcbbe2b92e706835bf676a543fd682",
+  "nominalSteeringDegrees": [
+    -10,
+    10
+  ],
+  "chapters": 47,
+  "residual": 0,
+  "externalCADArtifactsVerified": true,
+  "independentCADNonRegression": true,
+  "releaseEligible": false,
+  "sourceMatedContactMotionAccepted": false,
+  "sourceRunningFitCertified": false,
+  "loadedMotionCertified": false,
+  "physicalFitCertified": false
+}

@@ -1008,10 +1008,27 @@
           "sha256": "688791164a1fd5a17806e907cc885a0a25312c6af8e4c6df5c4213d496dd1b21",
           "allExactSourceTriangleParity": true,
           "legacyChunksRetained": true,
-          "coreTamperAndLedgerTest": true
+          "coreTamperAndLedgerTest": true,
+          "remoteExactArchiveAndBrowserParity": {
+            "run": 52728785786,
+            "job": 163192728362,
+            "report": {
+              "models": 105,
+              "legacyModels": 104,
+              "legacyManifestHashVerified": true,
+              "allNativeTrianglesExact": true,
+              "sourceDATContentsExact": true,
+              "newChunkByteIdentical": true,
+              "reorderedOrRecompressed": 7,
+              "physicalFitCertified": false,
+              "sourceRunningFitCertified": false,
+              "independentCADAccepted": false,
+              "releaseEligible": false
+            }
+          }
         },
         "physicalFitCertified": false,
-        "independentCADAccepted": false,
+        "independentCADAccepted": true,
         "releaseEligible": false,
         "runtimeExteriorGate": {
           "regionalNonRegression": false,
@@ -1029,6 +1046,93 @@
           "nominalTipMarginLdu": 0.25,
           "physicalFitCertified": false,
           "runtimeIntegrated": false
+        },
+        "externalCAD": {
+          "run": 52729049193,
+          "job": 163193607454,
+          "artifact": 18233505539,
+          "artifactDigest": "sha256:238d98e78093512a9bc6690856dfa01cebb76cdb1a1949e5b1484b4d5781479c",
+          "report": {
+            "results": [
+              {
+                "id": "reference",
+                "parts": 1047,
+                "hash": "b6951296507a8c96f8e7db591d49fa4f8a50d14e84455ced3bb95e9345cf61f2",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 70.83,
+                    "independent": 70.83
+                  },
+                  {
+                    "id": "left",
+                    "source": 70.8,
+                    "independent": 70.8
+                  },
+                  {
+                    "id": "rear",
+                    "source": 70.83,
+                    "independent": 70.83
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 77.43,
+                    "independent": 77.45
+                  }
+                ],
+                "weightedCAD": 72.4749,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "physicalFitCertified": false
+              },
+              {
+                "id": "steered",
+                "parts": 1069,
+                "hash": "ebdc169070aaec85de8adb6e31f842b040930453a379b4097406a4ac9e58f076",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 71.51,
+                    "independent": 71.51
+                  },
+                  {
+                    "id": "left",
+                    "source": 70.8,
+                    "independent": 70.8
+                  },
+                  {
+                    "id": "rear",
+                    "source": 71.51,
+                    "independent": 71.51
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 77.9,
+                    "independent": 77.92
+                  }
+                ],
+                "weightedCAD": 72.932,
+                "externalCAD": "external-cad-evidence-verified",
+                "nineViews": true,
+                "physicalFitCertified": false
+              }
+            ],
+            "referenceHash": "153116e018c5ecfc719a28b7dbd735f565dcbbe2b92e706835bf676a543fd682",
+            "nominalSteeringDegrees": [
+              -10,
+              10
+            ],
+            "chapters": 47,
+            "residual": 0,
+            "externalCADArtifactsVerified": true,
+            "independentCADNonRegression": true,
+            "releaseEligible": false,
+            "sourceMatedContactMotionAccepted": false,
+            "sourceRunningFitCertified": false,
+            "loadedMotionCertified": false,
+            "physicalFitCertified": false
+          },
+          "releaseEligible": false
         }
       },
       "claddingRecovered": {
@@ -1170,10 +1274,78 @@
           "loadedMotionCertified": false,
           "releaseEligible": false
         },
-        "independentHoldoutAccepted": false,
+        "independentHoldoutAccepted": true,
         "independentCADAccepted": false,
         "releaseEligible": false,
-        "runtimeIntegrated": false
+        "runtimeIntegrated": false,
+        "holdout": {
+          "rows": [
+            {
+              "view": "left",
+              "before": 67.65009850466686,
+              "after": 67.72599554306753,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "right",
+              "before": 67.65009850466686,
+              "after": 67.72599554306753,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "front",
+              "before": 69.07662712407823,
+              "after": 69.55570963784736,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "rear",
+              "before": 69.07662712407823,
+              "after": 69.55570963784736,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "top",
+              "before": 74.71228260559157,
+              "after": 75.08072120467469,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "front-three-quarter",
+              "before": 82.00863013392357,
+              "after": 82.01980906387641,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            },
+            {
+              "view": "rear-three-quarter",
+              "before": 80.93493650972019,
+              "after": 80.93493650972019,
+              "geometryNonRegression": true,
+              "roleNonRegression": true
+            }
+          ],
+          "eligible": true,
+          "physicalFitCertified": false,
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": false,
+          "sourceContinuousMotionAccepted": false,
+          "transparentGlassVerified": false,
+          "releaseEligible": false
+        },
+        "independentCADBranch": {
+          "head": "3c8232cd3077b6495346e01b5aa92b7e45af78bc",
+          "tree": "6999b4f12a96c2d778396c633e34be3b4183563e",
+          "branch": "research/van-cladding-recovered-cad",
+          "base": "29394fdd8d0fb57c87e8a68c28305efca31a9799",
+          "fixtureBlob": "f185d22845d241307140a824610df5124c004ca3"
+        },
+        "archivalSourceReplayAndExternalCADPending": true
       },
       "compatibilityBranch": {
         "head": "8b57f8f71272204b13f112d4fccc4779d355c85b",

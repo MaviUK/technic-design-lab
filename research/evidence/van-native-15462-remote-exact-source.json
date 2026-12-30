@@ -1,0 +1,13 @@
+{
+  "models": 105,
+  "legacyModels": 104,
+  "legacyManifestHashVerified": true,
+  "allNativeTrianglesExact": true,
+  "sourceDATContentsExact": true,
+  "newChunkByteIdentical": true,
+  "reorderedOrRecompressed": 7,
+  "physicalFitCertified": false,
+  "sourceRunningFitCertified": false,
+  "independentCADAccepted": false,
+  "releaseEligible": false
+}
