@@ -1,0 +1,17 @@
+'use strict';
+const A=require('node:assert/strict'),S=require('../car-source-continuous-steering');
+const points=[[-1,-1,-1],[-1,-1,1],[-1,1,-1],[-1,1,1],[1,-1,-1],[1,-1,1],[1,1,-1],[1,1,1]],faces=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]].flatMap(([a,b,c,d])=>[a,b,c,a,c,d]),raw=[];
+for(let i=0;i<faces.length;i+=3)raw.push(...points[faces[i]],...points[faces[i+1]],...points[faces[i+2]],0,0,1);
+const meshes=new Map([['cube',{faces:Float64Array.from(raw)}]]),r=(id,position)=>({id,position,matrix:[1,0,0,0,1,0,0,0,1],modelId:'cube'}),kinematics={groups:{arm:'right',tie:'tie'},pivots:{right:[0,0,0]},lever:2};
+const run=(records,min=-10,max=10,mates=[])=>S.review({records,kinematics,motion:{neutral:true,minDegrees:min,maxDegrees:max},mates,meshes});
+let q=run([r('arm',[40,0,0]),r('far',[100,0,0])]);A(q.strictAllNonMatingRelativePairs&&q.strictPlanePairs===1&&q.intervalChecks===0&&!q.physicalFitCertified);
+q=run([r('arm',[40,0,0]),r('adaptive',[42.5,0,0])]);A(q.strictAllNonMatingRelativePairs&&q.intervalChecks>1&&q.rows[0].method==='adaptive source support plane'&&q.rows[0].minMarginLdu>0);
+q=run([r('arm',[40,0,0]),r('boundary',[40,2,0])]);A.equal(q.invariantNearBoundaryPairs,1);A(!q.strictAllNonMatingRelativePairs&&!q.sourceContinuousMotionAccepted);
+const theta=5*Math.PI/180,mid=[40*Math.cos(theta),0,40*Math.sin(theta)];
+A(mid[2]>2&&40*Math.sin(10*Math.PI/180)-mid[2]>2,'endpoints are separated from intermediate blocker');
+q=run([r('arm',[40,0,0]),r('hidden',mid)],0,10);A.equal(q.unresolvedPairs,1);A(!q.strictAllNonMatingRelativePairs&&q.rows[0].blocker);
+q=run([r('tie',[0,0,0]),r('fixed',[0,0,3.5])],0,10);A.equal(q.unresolvedPairs,1);
+q=run([r('arm',[40,0,0]),r('fixed',[40,0,0])],-10,10,[{shaft:'arm',host:'fixed',type:'nominal-bearing',port:0}]);A.equal(q.exactMatingPairs,1);A.equal(q.nonMatingRelativePairs,0);A(!q.sourceRunningFitCertified&&!q.physicalFitCertified);
+q=run([r('fixed',[0,0,0]),r('other',[0,0,0]),r('arm',[40,0,0])]);A.equal(q.sameRigidGroupPairs,1);A.equal(q.allPairs,3);A.equal(q.nonMatingRelativePairs,2);
+A.throws(()=>run([r('arm',[0,0,0]),r('fixed',[0,0,0])],-10,10,[{shaft:'invented',host:'fixed',type:'bearing'}]),/Invalid exact mate/);
+console.log('PASS whole source plane, adaptive interval, invariant boundary, missed-intermediate collision, translating tie, explicit mate exclusion, complete pair coverage.');
