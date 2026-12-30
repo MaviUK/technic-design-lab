@@ -4612,7 +4612,1944 @@
                   ]
                 },
                 "releaseEligible": false,
-                "physicalFitCertified": false
+                "physicalFitCertified": false,
+                "diagnostic": {
+                  "run": 52785522060,
+                  "job": 163385120962,
+                  "artifact": 18253584694,
+                  "digest": "sha256:677647e08d1c46bde7d5704cc4c713d3a85877cc36eda03d567a6f793b15b3f2",
+                  "branch": {
+                    "branch": "research/minivan-native-axial-frame-bridge",
+                    "head": "e9e201040a8e7f3b6bdd9a24fb5eac3c1f849d0e",
+                    "tree": "ca6025949114fb1097585eb79b5120e26ce73ff7",
+                    "paths": [
+                      {
+                        "path": "car-blocked-frame-interface-release.js",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "f2a2270f2429fda68cf332210b1eb51ca697a66e"
+                      },
+                      {
+                        "path": "scripts/minivan-blocked-frame-interface-release.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "9ae80e64f913bdd2f0c1f3e2f821d50cef673498"
+                      },
+                      {
+                        "path": ".github/workflows/minivan-blocked-frame-interface-release.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "9570835d34585e20d10db94f79306172f17bd14e"
+                      }
+                    ]
+                  },
+                  "status": "All 89 regress only left side exact/foreground and nominal. Best 0.1561 percentage points exact loss left, no loss other views, exact front and rear gain.",
+                  "stats": {
+                    "exact": 89,
+                    "foreground": 89,
+                    "nominal": 89,
+                    "viewCounts": {
+                      "exact:left": 89,
+                      "foreground:left": 89,
+                      "nominal:left": 89
+                    },
+                    "best": [
+                      {
+                        "loss": 0.48219999999999175,
+                        "recipe": 16,
+                        "parts": 435,
+                        "source": {
+                          "status": "compared",
+                          "eligible": false,
+                          "guardedViews": 4,
+                          "unscoreableStraightOnViews": 0,
+                          "views": [
+                            {
+                              "id": "front",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.91,
+                              "after": 52.0679,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "left",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 56.4488,
+                              "after": 56.2927,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "rear",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.91,
+                              "after": 52.0679,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "overhead",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 50.1745,
+                              "after": 50.1745,
+                              "nonRegression": true
+                            }
+                          ],
+                          "reasons": [
+                            "left straight-on view regressed or became unavailable",
+                            "Preserved foreground: left straight-on view regressed or became unavailable"
+                          ],
+                          "physicalFitCertified": false,
+                          "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance.",
+                          "foreground": {
+                            "status": "compared",
+                            "eligible": false,
+                            "guardedViews": 4,
+                            "unscoreableStraightOnViews": 0,
+                            "views": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.4488,
+                                "after": 56.2927,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.1745,
+                                "after": 50.1745,
+                                "nonRegression": true
+                              }
+                            ],
+                            "reasons": [
+                              "left straight-on view regressed or became unavailable"
+                            ],
+                            "physicalFitCertified": false,
+                            "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance."
+                          }
+                        },
+                        "nominal": {
+                          "status": "compared",
+                          "eligible": false,
+                          "guardedViews": 4,
+                          "unscoreableStraightOnViews": 0,
+                          "views": [
+                            {
+                              "id": "front",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 57.34,
+                              "after": 57.34,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "left",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 58.9,
+                              "after": 58.73,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "rear",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 57.34,
+                              "after": 57.34,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "overhead",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 54.16,
+                              "after": 54.16,
+                              "nonRegression": true
+                            }
+                          ],
+                          "reasons": [
+                            "left straight-on view regressed or became unavailable"
+                          ],
+                          "physicalFitCertified": false,
+                          "scope": "Fixed approximate source silhouettes, not photorealistic or measured surface agreement. Straight-on reviewed views are guarded independently; oblique views remain advisory because their poses are estimates. Generated views are not independent measurements."
+                        },
+                        "added": [
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-30",
+                            "part": "43857",
+                            "position": [
+                              5,
+                              11,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-5",
+                            "part": "43857",
+                            "position": [
+                              6,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-123",
+                            "part": "32523",
+                            "position": [
+                              12,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-532",
+                            "part": "32524",
+                            "position": [
+                              5,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-14",
+                            "part": "43857",
+                            "position": [
+                              10,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-30",
+                            "part": "43857",
+                            "position": [
+                              5,
+                              11,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              -1
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-5",
+                            "part": "43857",
+                            "position": [
+                              6,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-123",
+                            "part": "32523",
+                            "position": [
+                              12,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-532",
+                            "part": "32524",
+                            "position": [
+                              5,
+                              6,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-14",
+                            "part": "43857",
+                            "position": [
+                              10,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              -1
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-bridge-0-axle",
+                            "part": "60485",
+                            "position": [
+                              7,
+                              9,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-bridge-0-low",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              5.225,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-bridge-0-high",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              12.775,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-bridge-0-axle",
+                            "part": "60485",
+                            "position": [
+                              7,
+                              9,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-bridge-0-low",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              5.225,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-bridge-0-high",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              12.775,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "loss": 0.48219999999999175,
+                        "recipe": 16,
+                        "parts": 435,
+                        "source": {
+                          "status": "compared",
+                          "eligible": false,
+                          "guardedViews": 4,
+                          "unscoreableStraightOnViews": 0,
+                          "views": [
+                            {
+                              "id": "front",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.91,
+                              "after": 52.0679,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "left",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 56.4488,
+                              "after": 56.2927,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "rear",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.91,
+                              "after": 52.0679,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "overhead",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 50.1745,
+                              "after": 50.1745,
+                              "nonRegression": true
+                            }
+                          ],
+                          "reasons": [
+                            "left straight-on view regressed or became unavailable",
+                            "Preserved foreground: left straight-on view regressed or became unavailable"
+                          ],
+                          "physicalFitCertified": false,
+                          "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance.",
+                          "foreground": {
+                            "status": "compared",
+                            "eligible": false,
+                            "guardedViews": 4,
+                            "unscoreableStraightOnViews": 0,
+                            "views": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.4488,
+                                "after": 56.2927,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.1745,
+                                "after": 50.1745,
+                                "nonRegression": true
+                              }
+                            ],
+                            "reasons": [
+                              "left straight-on view regressed or became unavailable"
+                            ],
+                            "physicalFitCertified": false,
+                            "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance."
+                          }
+                        },
+                        "nominal": {
+                          "status": "compared",
+                          "eligible": false,
+                          "guardedViews": 4,
+                          "unscoreableStraightOnViews": 0,
+                          "views": [
+                            {
+                              "id": "front",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 57.34,
+                              "after": 57.34,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "left",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 58.9,
+                              "after": 58.73,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "rear",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 57.34,
+                              "after": 57.34,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "overhead",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 54.16,
+                              "after": 54.16,
+                              "nonRegression": true
+                            }
+                          ],
+                          "reasons": [
+                            "left straight-on view regressed or became unavailable"
+                          ],
+                          "physicalFitCertified": false,
+                          "scope": "Fixed approximate source silhouettes, not photorealistic or measured surface agreement. Straight-on reviewed views are guarded independently; oblique views remain advisory because their poses are estimates. Generated views are not independent measurements."
+                        },
+                        "added": [
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-30",
+                            "part": "43857",
+                            "position": [
+                              5,
+                              11,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-5",
+                            "part": "43857",
+                            "position": [
+                              6,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-123",
+                            "part": "32523",
+                            "position": [
+                              12,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-532",
+                            "part": "32524",
+                            "position": [
+                              5,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-3083",
+                            "part": "60483",
+                            "position": [
+                              11,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "along": [
+                              -1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-30",
+                            "part": "43857",
+                            "position": [
+                              5,
+                              11,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              -1
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-5",
+                            "part": "43857",
+                            "position": [
+                              6,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-123",
+                            "part": "32523",
+                            "position": [
+                              12,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-532",
+                            "part": "32524",
+                            "position": [
+                              5,
+                              6,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-3083",
+                            "part": "60483",
+                            "position": [
+                              11,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              -1
+                            ],
+                            "along": [
+                              -1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-bridge-0-axle",
+                            "part": "60485",
+                            "position": [
+                              7,
+                              9,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-bridge-0-low",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              5.225,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-bridge-0-high",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              12.775,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-bridge-0-axle",
+                            "part": "60485",
+                            "position": [
+                              7,
+                              9,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-bridge-0-low",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              5.225,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-bridge-0-high",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              12.775,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "loss": 0.48219999999999175,
+                        "recipe": 16,
+                        "parts": 435,
+                        "source": {
+                          "status": "compared",
+                          "eligible": false,
+                          "guardedViews": 4,
+                          "unscoreableStraightOnViews": 0,
+                          "views": [
+                            {
+                              "id": "front",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.91,
+                              "after": 52.0679,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "left",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 56.4488,
+                              "after": 56.2927,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "rear",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.91,
+                              "after": 52.0679,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "overhead",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 50.1745,
+                              "after": 50.1745,
+                              "nonRegression": true
+                            }
+                          ],
+                          "reasons": [
+                            "left straight-on view regressed or became unavailable",
+                            "Preserved foreground: left straight-on view regressed or became unavailable"
+                          ],
+                          "physicalFitCertified": false,
+                          "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance.",
+                          "foreground": {
+                            "status": "compared",
+                            "eligible": false,
+                            "guardedViews": 4,
+                            "unscoreableStraightOnViews": 0,
+                            "views": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.4488,
+                                "after": 56.2927,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.1745,
+                                "after": 50.1745,
+                                "nonRegression": true
+                              }
+                            ],
+                            "reasons": [
+                              "left straight-on view regressed or became unavailable"
+                            ],
+                            "physicalFitCertified": false,
+                            "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance."
+                          }
+                        },
+                        "nominal": {
+                          "status": "compared",
+                          "eligible": false,
+                          "guardedViews": 4,
+                          "unscoreableStraightOnViews": 0,
+                          "views": [
+                            {
+                              "id": "front",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 57.34,
+                              "after": 57.34,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "left",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 58.9,
+                              "after": 58.73,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "rear",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 57.34,
+                              "after": 57.34,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "overhead",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 54.16,
+                              "after": 54.16,
+                              "nonRegression": true
+                            }
+                          ],
+                          "reasons": [
+                            "left straight-on view regressed or became unavailable"
+                          ],
+                          "physicalFitCertified": false,
+                          "scope": "Fixed approximate source silhouettes, not photorealistic or measured surface agreement. Straight-on reviewed views are guarded independently; oblique views remain advisory because their poses are estimates. Generated views are not independent measurements."
+                        },
+                        "added": [
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-30",
+                            "part": "43857",
+                            "position": [
+                              5,
+                              11,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-5",
+                            "part": "43857",
+                            "position": [
+                              6,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-123",
+                            "part": "32523",
+                            "position": [
+                              12,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-532",
+                            "part": "32524",
+                            "position": [
+                              5,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-3111",
+                            "part": "6536",
+                            "position": [
+                              10,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-30",
+                            "part": "43857",
+                            "position": [
+                              5,
+                              11,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              -1
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-5",
+                            "part": "43857",
+                            "position": [
+                              6,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-123",
+                            "part": "32523",
+                            "position": [
+                              12,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-532",
+                            "part": "32524",
+                            "position": [
+                              5,
+                              6,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-3111",
+                            "part": "6536",
+                            "position": [
+                              10,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              -1
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-bridge-0-axle",
+                            "part": "60485",
+                            "position": [
+                              7,
+                              9,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-bridge-0-low",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              5.225,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-bridge-0-high",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              12.775,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-bridge-0-axle",
+                            "part": "60485",
+                            "position": [
+                              7,
+                              9,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-bridge-0-low",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              5.225,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-bridge-0-high",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              12.775,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "loss": 0.48219999999999175,
+                        "recipe": 16,
+                        "parts": 437,
+                        "source": {
+                          "status": "compared",
+                          "eligible": false,
+                          "guardedViews": 4,
+                          "unscoreableStraightOnViews": 0,
+                          "views": [
+                            {
+                              "id": "front",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.91,
+                              "after": 52.0679,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "left",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 56.4488,
+                              "after": 56.2927,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "rear",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.91,
+                              "after": 52.0679,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "overhead",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 50.1745,
+                              "after": 50.1745,
+                              "nonRegression": true
+                            }
+                          ],
+                          "reasons": [
+                            "left straight-on view regressed or became unavailable",
+                            "Preserved foreground: left straight-on view regressed or became unavailable"
+                          ],
+                          "physicalFitCertified": false,
+                          "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance.",
+                          "foreground": {
+                            "status": "compared",
+                            "eligible": false,
+                            "guardedViews": 4,
+                            "unscoreableStraightOnViews": 0,
+                            "views": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.4488,
+                                "after": 56.2927,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.0679,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.1745,
+                                "after": 50.1745,
+                                "nonRegression": true
+                              }
+                            ],
+                            "reasons": [
+                              "left straight-on view regressed or became unavailable"
+                            ],
+                            "physicalFitCertified": false,
+                            "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance."
+                          }
+                        },
+                        "nominal": {
+                          "status": "compared",
+                          "eligible": false,
+                          "guardedViews": 4,
+                          "unscoreableStraightOnViews": 0,
+                          "views": [
+                            {
+                              "id": "front",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 57.34,
+                              "after": 57.34,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "left",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 58.9,
+                              "after": 58.73,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "rear",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 57.34,
+                              "after": 57.34,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "overhead",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 54.16,
+                              "after": 54.16,
+                              "nonRegression": true
+                            }
+                          ],
+                          "reasons": [
+                            "left straight-on view regressed or became unavailable"
+                          ],
+                          "physicalFitCertified": false,
+                          "scope": "Fixed approximate source silhouettes, not photorealistic or measured surface agreement. Straight-on reviewed views are guarded independently; oblique views remain advisory because their poses are estimates. Generated views are not independent measurements."
+                        },
+                        "added": [
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-30",
+                            "part": "43857",
+                            "position": [
+                              5,
+                              11,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-5",
+                            "part": "43857",
+                            "position": [
+                              6,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-123",
+                            "part": "32523",
+                            "position": [
+                              12,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-276",
+                            "part": "32316",
+                            "position": [
+                              5,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-3",
+                            "part": "43857",
+                            "position": [
+                              10,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-14",
+                            "part": "43857",
+                            "position": [
+                              10,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              1
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-30",
+                            "part": "43857",
+                            "position": [
+                              5,
+                              11,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              -1
+                            ],
+                            "along": [
+                              0,
+                              1,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-5",
+                            "part": "43857",
+                            "position": [
+                              6,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-123",
+                            "part": "32523",
+                            "position": [
+                              12,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-276",
+                            "part": "32316",
+                            "position": [
+                              5,
+                              6,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-3",
+                            "part": "43857",
+                            "position": [
+                              10,
+                              6,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-14",
+                            "part": "43857",
+                            "position": [
+                              10,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              0,
+                              -1
+                            ],
+                            "along": [
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-bridge-0-axle",
+                            "part": "60485",
+                            "position": [
+                              7,
+                              9,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-bridge-0-low",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              5.225,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0--1-access-segment-bridge-0-high",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              12.775,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-bridge-0-axle",
+                            "part": "60485",
+                            "position": [
+                              7,
+                              9,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-bridge-0-low",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              5.225,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          },
+                          {
+                            "id": "upper-bonnet-support-0-1-access-segment-bridge-0-high",
+                            "part": "4265c",
+                            "position": [
+                              7,
+                              12.775,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "along": [
+                              0,
+                              0,
+                              1
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "localRepair": {
+                  "run": 52786847252,
+                  "job": 163389634205,
+                  "artifact": 18256656149,
+                  "digest": "sha256:e8aeaed316b7887bd7ea706b6f4efc319d543ea416839a164ca0f38412876bf2",
+                  "branch": {
+                    "branch": "research/minivan-native-axial-frame-bridge",
+                    "head": "a83c880ea624cfa2a8d4bffea2125941282a61fc",
+                    "tree": "3b9e318d6883af996f9d6f474cd49620189e375e",
+                    "paths": [
+                      {
+                        "path": "car-blocked-frame-interface-release.js",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "f2a2270f2429fda68cf332210b1eb51ca697a66e"
+                      },
+                      {
+                        "path": "scripts/minivan-blocked-frame-interface-release.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "9ae80e64f913bdd2f0c1f3e2f821d50cef673498"
+                      },
+                      {
+                        "path": ".github/workflows/minivan-blocked-frame-interface-release.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "9570835d34585e20d10db94f79306172f17bd14e"
+                      }
+                    ]
+                  },
+                  "status": "236 mirrored two-pin fill options ranked; 18 exact nominal validated; none restored all original source views.",
+                  "fills": {
+                    "withinRim": 2896,
+                    "options": 236,
+                    "ranked": 236,
+                    "nominalTests": 224,
+                    "nominal": 18,
+                    "source": 0,
+                    "parents": 10
+                  },
+                  "secondPassBranch": {
+                    "branch": "research/minivan-native-axial-frame-bridge",
+                    "head": "ff2db0c721033a099a8e5069c39fd11fcce3fbb4",
+                    "tree": "81f2cb38e94012cb51390da2933911e2b7b3aa08",
+                    "paths": [
+                      {
+                        "path": "car-blocked-frame-interface-release.js",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "f2a2270f2429fda68cf332210b1eb51ca697a66e"
+                      },
+                      {
+                        "path": "scripts/minivan-blocked-frame-interface-release.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "9ae80e64f913bdd2f0c1f3e2f821d50cef673498"
+                      },
+                      {
+                        "path": ".github/workflows/minivan-blocked-frame-interface-release.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "9570835d34585e20d10db94f79306172f17bd14e"
+                      }
+                    ]
+                  },
+                  "releaseEligible": false
+                }
               }
             }
           },
@@ -9130,7 +11067,7 @@
             ]
           },
           "run": 52784796336,
-          "status": "Native anchor half-grid coupon fixed; actual research retry in progress.",
+          "status": "14-part exact native spacer coupon passed with 13 mates and non-collinear proof; three source-clean relay frames each 124 valid individual thin bearings, no paired options; 296 shared-root pair rejections each. No actual roadster steering accepted; needs separate fixed anchor/brace.",
           "releaseEligible": false,
           "physicalFitCertified": false,
           "previous": {
@@ -9174,6 +11111,1311 @@
             "run": 52783481810,
             "job": 163378112473,
             "status": "Coupon placed full beams on invalid quarter grid. Corrected fixture only, no part grid relaxation."
+          },
+          "job": 163382642457,
+          "artifact": 18255491161,
+          "digest": "sha256:e33c125a72063fa25eca02d986313d85fe01647d9d40ad13e885c29cb0cb83d9",
+          "report": {
+            "frame": {
+              "relayReplay": true,
+              "attempted": 3,
+              "nominal": 3,
+              "sourceClean": 3,
+              "rejected": {}
+            },
+            "atlas": [
+              {
+                "thinBearingStats": {
+                  "templates": 12,
+                  "poses": 7392,
+                  "envelopeRejected": 1208,
+                  "rootSeatPairs": 124,
+                  "shaftRejected": 0,
+                  "individualValidated": 124,
+                  "individualAccepted": 124,
+                  "pairedValidated": 0,
+                  "pairedAccepted": 0,
+                  "noncollinearPairs": 0,
+                  "coaxialUnusedPairs": 0,
+                  "spacerChoices": 0,
+                  "triangleChoices": 0,
+                  "duplicateRoots": 296,
+                  "tooFewAnchors": 0
+                },
+                "options": 0,
+                "variants": 124,
+                "ports": [
+                  {
+                    "host": "wheelbase-rail-1--1",
+                    "port": 4,
+                    "center": [
+                      10,
+                      4,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-rail-1--1",
+                    "port": 8,
+                    "center": [
+                      14,
+                      4,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-rail-1-1",
+                    "port": 4,
+                    "center": [
+                      10,
+                      4,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-rail-1-1",
+                    "port": 8,
+                    "center": [
+                      14,
+                      4,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-rail-1-1",
+                    "port": 10,
+                    "center": [
+                      16,
+                      4,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-splice-0--1",
+                    "port": 4,
+                    "center": [
+                      8,
+                      3,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-splice-0-1",
+                    "port": 4,
+                    "center": [
+                      8,
+                      3,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 0,
+                    "center": [
+                      9,
+                      5,
+                      -3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 2,
+                    "center": [
+                      11,
+                      5,
+                      -3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 3,
+                    "center": [
+                      12,
+                      5,
+                      -3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 6,
+                    "center": [
+                      15,
+                      5,
+                      -3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-a-bar-0",
+                    "port": 0,
+                    "center": [
+                      10,
+                      6,
+                      -2
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-a-bar-1",
+                    "port": 1,
+                    "center": [
+                      10,
+                      7,
+                      -5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-a-bar-1",
+                    "port": 2,
+                    "center": [
+                      10,
+                      7,
+                      -6
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-a-bar-1",
+                    "port": 3,
+                    "center": [
+                      10,
+                      7,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-0",
+                    "port": 0,
+                    "center": [
+                      14,
+                      4,
+                      -2
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-0",
+                    "port": 2,
+                    "center": [
+                      14,
+                      4,
+                      -4
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-0",
+                    "port": 3,
+                    "center": [
+                      14,
+                      4,
+                      -5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-1",
+                    "port": 1,
+                    "center": [
+                      14,
+                      5,
+                      -5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-2",
+                    "port": 1,
+                    "center": [
+                      14,
+                      6,
+                      -5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-2",
+                    "port": 2,
+                    "center": [
+                      14,
+                      6,
+                      -6
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-2",
+                    "port": 4,
+                    "center": [
+                      14,
+                      6,
+                      -8
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 0,
+                    "center": [
+                      9,
+                      5,
+                      3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 2,
+                    "center": [
+                      11,
+                      5,
+                      3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 3,
+                    "center": [
+                      12,
+                      5,
+                      3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 6,
+                    "center": [
+                      15,
+                      5,
+                      3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-a-bar-0",
+                    "port": 0,
+                    "center": [
+                      10,
+                      6,
+                      2
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-a-bar-1",
+                    "port": 1,
+                    "center": [
+                      10,
+                      7,
+                      5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-a-bar-1",
+                    "port": 2,
+                    "center": [
+                      10,
+                      7,
+                      6
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-a-bar-1",
+                    "port": 3,
+                    "center": [
+                      10,
+                      7,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-0",
+                    "port": 0,
+                    "center": [
+                      14,
+                      4,
+                      2
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-0",
+                    "port": 2,
+                    "center": [
+                      14,
+                      4,
+                      4
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-0",
+                    "port": 3,
+                    "center": [
+                      14,
+                      4,
+                      5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-1",
+                    "port": 1,
+                    "center": [
+                      14,
+                      5,
+                      5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-2",
+                    "port": 1,
+                    "center": [
+                      14,
+                      6,
+                      5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-2",
+                    "port": 2,
+                    "center": [
+                      14,
+                      6,
+                      6
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-2",
+                    "port": 4,
+                    "center": [
+                      14,
+                      6,
+                      8
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  }
+                ]
+              },
+              {
+                "thinBearingStats": {
+                  "templates": 12,
+                  "poses": 7392,
+                  "envelopeRejected": 1208,
+                  "rootSeatPairs": 124,
+                  "shaftRejected": 0,
+                  "individualValidated": 124,
+                  "individualAccepted": 124,
+                  "pairedValidated": 0,
+                  "pairedAccepted": 0,
+                  "noncollinearPairs": 0,
+                  "coaxialUnusedPairs": 0,
+                  "spacerChoices": 0,
+                  "triangleChoices": 0,
+                  "duplicateRoots": 296,
+                  "tooFewAnchors": 0
+                },
+                "options": 0,
+                "variants": 124,
+                "ports": [
+                  {
+                    "host": "wheelbase-rail-1--1",
+                    "port": 4,
+                    "center": [
+                      10,
+                      4,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-rail-1--1",
+                    "port": 8,
+                    "center": [
+                      14,
+                      4,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-rail-1-1",
+                    "port": 4,
+                    "center": [
+                      10,
+                      4,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-rail-1-1",
+                    "port": 8,
+                    "center": [
+                      14,
+                      4,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-rail-1-1",
+                    "port": 10,
+                    "center": [
+                      16,
+                      4,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-splice-0--1",
+                    "port": 4,
+                    "center": [
+                      8,
+                      3,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-splice-0-1",
+                    "port": 4,
+                    "center": [
+                      8,
+                      3,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 0,
+                    "center": [
+                      9,
+                      5,
+                      -3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 2,
+                    "center": [
+                      11,
+                      5,
+                      -3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 3,
+                    "center": [
+                      12,
+                      5,
+                      -3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 6,
+                    "center": [
+                      15,
+                      5,
+                      -3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-a-bar-0",
+                    "port": 0,
+                    "center": [
+                      10,
+                      6,
+                      -2
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-a-bar-1",
+                    "port": 1,
+                    "center": [
+                      10,
+                      7,
+                      -5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-a-bar-1",
+                    "port": 2,
+                    "center": [
+                      10,
+                      7,
+                      -6
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-a-bar-1",
+                    "port": 3,
+                    "center": [
+                      10,
+                      7,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-0",
+                    "port": 0,
+                    "center": [
+                      14,
+                      4,
+                      -2
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-0",
+                    "port": 2,
+                    "center": [
+                      14,
+                      4,
+                      -4
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-0",
+                    "port": 3,
+                    "center": [
+                      14,
+                      4,
+                      -5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-1",
+                    "port": 1,
+                    "center": [
+                      14,
+                      5,
+                      -5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-2",
+                    "port": 1,
+                    "center": [
+                      14,
+                      6,
+                      -5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-2",
+                    "port": 2,
+                    "center": [
+                      14,
+                      6,
+                      -6
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-2",
+                    "port": 4,
+                    "center": [
+                      14,
+                      6,
+                      -8
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 0,
+                    "center": [
+                      9,
+                      5,
+                      3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 2,
+                    "center": [
+                      11,
+                      5,
+                      3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 3,
+                    "center": [
+                      12,
+                      5,
+                      3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 6,
+                    "center": [
+                      15,
+                      5,
+                      3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-a-bar-0",
+                    "port": 0,
+                    "center": [
+                      10,
+                      6,
+                      2
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-a-bar-1",
+                    "port": 1,
+                    "center": [
+                      10,
+                      7,
+                      5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-a-bar-1",
+                    "port": 2,
+                    "center": [
+                      10,
+                      7,
+                      6
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-a-bar-1",
+                    "port": 3,
+                    "center": [
+                      10,
+                      7,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-0",
+                    "port": 0,
+                    "center": [
+                      14,
+                      4,
+                      2
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-0",
+                    "port": 2,
+                    "center": [
+                      14,
+                      4,
+                      4
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-0",
+                    "port": 3,
+                    "center": [
+                      14,
+                      4,
+                      5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-1",
+                    "port": 1,
+                    "center": [
+                      14,
+                      5,
+                      5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-2",
+                    "port": 1,
+                    "center": [
+                      14,
+                      6,
+                      5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-2",
+                    "port": 2,
+                    "center": [
+                      14,
+                      6,
+                      6
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-2",
+                    "port": 4,
+                    "center": [
+                      14,
+                      6,
+                      8
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  }
+                ]
+              },
+              {
+                "thinBearingStats": {
+                  "templates": 12,
+                  "poses": 7392,
+                  "envelopeRejected": 1208,
+                  "rootSeatPairs": 124,
+                  "shaftRejected": 0,
+                  "individualValidated": 124,
+                  "individualAccepted": 124,
+                  "pairedValidated": 0,
+                  "pairedAccepted": 0,
+                  "noncollinearPairs": 0,
+                  "coaxialUnusedPairs": 0,
+                  "spacerChoices": 0,
+                  "triangleChoices": 0,
+                  "duplicateRoots": 296,
+                  "tooFewAnchors": 0
+                },
+                "options": 0,
+                "variants": 124,
+                "ports": [
+                  {
+                    "host": "wheelbase-rail-1--1",
+                    "port": 4,
+                    "center": [
+                      10,
+                      4,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-rail-1--1",
+                    "port": 8,
+                    "center": [
+                      14,
+                      4,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-rail-1--1",
+                    "port": 10,
+                    "center": [
+                      16,
+                      4,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-rail-1-1",
+                    "port": 4,
+                    "center": [
+                      10,
+                      4,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-rail-1-1",
+                    "port": 8,
+                    "center": [
+                      14,
+                      4,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-splice-0--1",
+                    "port": 4,
+                    "center": [
+                      8,
+                      3,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "wheelbase-splice-0-1",
+                    "port": 4,
+                    "center": [
+                      8,
+                      3,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 0,
+                    "center": [
+                      9,
+                      5,
+                      -3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 2,
+                    "center": [
+                      11,
+                      5,
+                      -3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 3,
+                    "center": [
+                      12,
+                      5,
+                      -3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-inner",
+                    "port": 6,
+                    "center": [
+                      15,
+                      5,
+                      -3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-a-bar-0",
+                    "port": 0,
+                    "center": [
+                      10,
+                      6,
+                      -2
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-a-bar-1",
+                    "port": 1,
+                    "center": [
+                      10,
+                      7,
+                      -5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-a-bar-1",
+                    "port": 2,
+                    "center": [
+                      10,
+                      7,
+                      -6
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-a-bar-1",
+                    "port": 3,
+                    "center": [
+                      10,
+                      7,
+                      -7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-0",
+                    "port": 0,
+                    "center": [
+                      14,
+                      4,
+                      -2
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-0",
+                    "port": 2,
+                    "center": [
+                      14,
+                      4,
+                      -4
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-0",
+                    "port": 3,
+                    "center": [
+                      14,
+                      4,
+                      -5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-1",
+                    "port": 1,
+                    "center": [
+                      14,
+                      5,
+                      -5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-2",
+                    "port": 1,
+                    "center": [
+                      14,
+                      6,
+                      -5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-2",
+                    "port": 2,
+                    "center": [
+                      14,
+                      6,
+                      -6
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0--1-clear-relay-b-bar-2",
+                    "port": 4,
+                    "center": [
+                      14,
+                      6,
+                      -8
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 0,
+                    "center": [
+                      9,
+                      5,
+                      3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 2,
+                    "center": [
+                      11,
+                      5,
+                      3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 3,
+                    "center": [
+                      12,
+                      5,
+                      3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-inner",
+                    "port": 6,
+                    "center": [
+                      15,
+                      5,
+                      3
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-a-bar-0",
+                    "port": 0,
+                    "center": [
+                      10,
+                      6,
+                      2
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-a-bar-1",
+                    "port": 1,
+                    "center": [
+                      10,
+                      7,
+                      5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-a-bar-1",
+                    "port": 2,
+                    "center": [
+                      10,
+                      7,
+                      6
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-a-bar-1",
+                    "port": 3,
+                    "center": [
+                      10,
+                      7,
+                      7
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-0",
+                    "port": 0,
+                    "center": [
+                      14,
+                      4,
+                      2
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-0",
+                    "port": 2,
+                    "center": [
+                      14,
+                      4,
+                      4
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-0",
+                    "port": 3,
+                    "center": [
+                      14,
+                      4,
+                      5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-1",
+                    "port": 1,
+                    "center": [
+                      14,
+                      5,
+                      5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-2",
+                    "port": 1,
+                    "center": [
+                      14,
+                      6,
+                      5
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-2",
+                    "port": 2,
+                    "center": [
+                      14,
+                      6,
+                      6
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  },
+                  {
+                    "host": "mount-frame-0-1-clear-relay-b-bar-2",
+                    "port": 4,
+                    "center": [
+                      14,
+                      6,
+                      8
+                    ],
+                    "type": "round",
+                    "depth": 1
+                  }
+                ]
+              }
+            ],
+            "sourceAccepted": false
           }
         }
       }
@@ -16356,7 +19598,21 @@
                   },
                   "job": 163371648396,
                   "artifact": 18255171896,
-                  "digest": "sha256:8b908d3235f2fad4605ef371a32847df74a632dc97c3228e19eb171d2e6e2ad8"
+                  "digest": "sha256:8b908d3235f2fad4605ef371a32847df74a632dc97c3228e19eb171d2e6e2ad8",
+                  "contractCorrection": {
+                    "branch": {
+                      "branch": "research/hidden-frame-panel-full-upload",
+                      "head": "875616a40fa1df14f13097c8763e145e26e8fbcd",
+                      "tree": "007dd0e18e12e55b1186188bac35b7a4f8b51525"
+                    },
+                    "previous": {
+                      "branch": "research/hidden-frame-panel-full-upload",
+                      "head": "3067fd5cc717d04276a76d72b41044608ce9bcad",
+                      "tree": "2bbedc1b86ffcb47e559eb0d426764db9abf7945"
+                    },
+                    "run": 52786285075,
+                    "status": "Actual browser returned ordinary larger body candidate:null with undefined reason; UI fallback needs explicit reason. Producer contract corrected, no gate relaxation, original four-upload test rerunning."
+                  }
                 }
               }
             },
