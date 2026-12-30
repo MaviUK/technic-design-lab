@@ -1,0 +1,39 @@
+name: Original lowwedge completed-body observed window insert (research)
+on:
+  push:
+    branches: [research/lowwedge-late-observed-window]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  late-window:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact four-photo original lowwedge 972 part candidate and earlier stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18254385372/zip > /tmp/lowwedge.zip
+          echo 'b65e5f8436d93366539f181da13848f1a82e3dd35177c912d703fb0fa86d211e  /tmp/lowwedge.zip' | sha256sum -c -
+          unzip -q /tmp/lowwedge.zip -d /tmp/lowwedge
+          p=$(find /tmp/lowwedge -type f -name frozen-job.json)
+          test -f "$p"
+          echo "LOWWEDGE_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
+      - name: Original source-only exact window search, independent evaluation after selection
+        run: |
+          node --check scripts/lowwedge-late-window-insert.cjs
+          node scripts/lowwedge-late-window-insert.cjs "$LOWWEDGE_DIR" /tmp/late-window
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-lowwedge-late-window
+          path: /tmp/late-window/
+          if-no-files-found: warn
