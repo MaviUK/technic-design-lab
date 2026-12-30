@@ -11,15 +11,22 @@ function independent(name,base,candidate,mesh){
 }
 
 (async()=>{
- const [dir,acceptedDir,out]=process.argv.slice(2),read=p=>JSON.parse(fs.readFileSync(p)),job=read(P.join(dir,'frozen-job.json')),base=read(P.join(acceptedDir,'candidate.json')),evidence=read(P.join(acceptedDir,'report.json'));A(evidence.accepted);A.equal(base.placements.length,585);A.equal(H.hash(JSON.stringify(base.placements)),'b42249c4e5e3218020d75d5e93c7251ea5e5cfcaec9d515d9ea1363dba9c5f07');fs.mkdirSync(out,{recursive:true});
- const mesh=await Assets.load(async p=>new Response(fs.readFileSync(P.join(root,p)))),M=require('../car-targeted-end-skin'),Gap=require('../car-fixed-source-gap-study'),GraftClash=require('../cad-graft-source-clash'),prep=N.prepare(job.target,job.source),ground=base.mount.groundPlaneStuds,exact=Exact.create(prep,mesh,ground),nom=N.sourceEvaluator(prep),gap=Gap.create(prep,mesh,ground),roots=job.base.placements.map(p=>p.id),clash=GraftClash.create(mesh),fixedRoles=FR.create(base,prep,mesh),fixedPreview=FV.createEstimatedPreviewGuard(base,prep,mesh),fixedSweep=Sweep.create(base,mesh),regions=Shape.regionalReview(base).regions,diag=[];let current=base;
- for(let pass=0;pass<6;pass++){
-  const proposed=M.proposals(current,'targeted-end-'+pass,{limit:1400}),row={pass,groups:proposed.groups.length,atlas:proposed.stats,ranked:0,rejected:{}};diag.push(row);const reject=k=>row.rejected[k]=(row.rejected[k]??0)+1,ranked=[];
+ const [dir,acceptedDir,out]=process.argv.slice(2),read=p=>JSON.parse(fs.readFileSync(p)),job=read(P.join(dir,'frozen-job.json')),base=read(P.join(acceptedDir,'candidate.json')),evidence=read(P.join(acceptedDir,'report.json'));A(evidence.accepted);A.equal(base.placements.length,594);A.equal(H.hash(JSON.stringify(base.placements)),'7422c12523c5543eb4ac1983eb8368585fbb8308b19f1a0ffb358df89a74995f');fs.mkdirSync(out,{recursive:true});
+ const mesh=await Assets.load(async p=>new Response(fs.readFileSync(P.join(root,p)))),M=require('../car-rooted-end-rails'),Gap=require('../car-fixed-source-gap-study'),GraftClash=require('../cad-graft-source-clash'),prep=N.prepare(job.target,job.source),ground=base.mount.groundPlaneStuds,exact=Exact.create(prep,mesh,ground),nom=N.sourceEvaluator(prep),gap=Gap.create(prep,mesh,ground),roots=job.base.placements.map(p=>p.id),clash=GraftClash.create(mesh),fixedRoles=FR.create(base,prep,mesh),fixedPreview=FV.createEstimatedPreviewGuard(base,prep,mesh),fixedSweep=Sweep.create(base,mesh),regions=Shape.regionalReview(base).regions,diag=[];let current=base;
+ // Compact target-versus-model diagnostic from actual fixed foreground masks.
+ const models=R.createRasters(prep,mesh,ground).raster(base.placements),W=N.WIDTH,H=N.HEIGHT;
+ for(const [i,f] of prep.frames.entries())if(['front','rear','left','overhead'].includes(f.pose.id)&&prep.foregroundRegistered?.[i]){
+  const t=prep.foregroundRegistered[i].mask,m=models[i].mask;let missing=0,excess=0,hit=0;for(let k=0;k<t.length;k++){if(t[k]&&!m[k])missing++;if(!t[k]&&m[k])excess++;if(t[k]&&m[k])hit++;}
+  const map=[];for(let y=0;y<18;y++){let line='';for(let x=0;x<30;x++){let counts=[0,0,0,0];for(let yy=Math.floor(y*H/18);yy<Math.floor((y+1)*H/18);yy++)for(let xx=Math.floor(x*W/30);xx<Math.floor((x+1)*W/30);xx++)counts[(t[yy*W+xx]?1:0)+(m[yy*W+xx]?2:0)]++;const n=counts.indexOf(Math.max(...counts));line+='.+-#'[n];}map.push(line);}
+  console.log('END_GAP_MAP '+JSON.stringify({view:f.pose.id,missing,excess,hit,map}));
+ }
+ for(let pass=0;pass<4;pass++){
+  const proposed=M.proposals(current,'targeted-end-'+pass,(l,a)=>{try{const r=gap.rankAdditions(l,a);return r.rows.filter(x=>['front','rear'].includes(x.id)).reduce((n,x)=>n+x.before.weighted-x.after.weighted,0);}catch{return -Infinity;}}),row={pass,groups:proposed.groups.length,atlas:proposed.stats,ranked:0,rejected:{}};diag.push(row);const reject=k=>row.rejected[k]=(row.rejected[k]??0)+1,ranked=[];
   for(const p of proposed.groups){try{const g=gap.rankAdditions(current,p.added),end=g.rows.filter(r=>r.id==='front'||r.id==='rear').reduce((n,r)=>n+r.before.weighted-r.after.weighted,0);if(!g.eligible||end<=0){reject('no end gap gain');continue;}ranked.push({p,end,total:g.weightedRecovered});}catch(e){reject('clipped or invalid native raster');}}
   row.ranked=ranked.length;ranked.sort((a,b)=>b.end-a.end||b.total-a.total||a.p.added.length-b.p.added.length||String(a.p.skins).localeCompare(String(b.p.skins)));console.log('END_ATLAS '+JSON.stringify(row));
   const old=current,baseFocus=Support.graph(old.placements,roots).targets,priorSupport=Support.graph(old.placements,roots,baseFocus);
   for(const q of ranked.slice(0,45)){
-   const n=M.merge(old,q.p);if(!n){reject('nominal seats');continue;}
+   const n=q.p.result;if(!n){reject('nominal seats');continue;}
    const e=exact.compare(old,n),s=nom.compare(old,n);if(!gate(e)||!s.eligible||!e.views.some(v=>!v.advisory&&['front','rear'].includes(v.id)&&v.after>v.before)){reject('fixed source nonregression and end gain');continue;}
    if(!Acc.protectExterior(old,n,Skin)||!Shape.preservesRegions(regions,Shape.regionalReview(n).regions)){reject('protected exterior');continue;}
    if(!fixedRoles.compare(n).eligible||!fixedPreview.full(n).eligible||!fixedSweep.compare(n).eligible){reject('retained visible features');continue;}
@@ -30,8 +37,8 @@ function independent(name,base,candidate,mesh){
   }
   console.log('END_PASS '+JSON.stringify(row));if(current===old)break;
  }
- if(current===base){fs.writeFileSync(P.join(out,'report.json'),JSON.stringify({accepted:false,diag,reason:'No fully guarded independently rooted end skin',...flags}));console.log('UTILITY_END_FINAL '+JSON.stringify({accepted:false,diag}));return;}
- const placements=current.placements,hash=H.hash(JSON.stringify(placements)),checks=[];for(const [id,old] of [['verified-585',base],['original-455',job.incumbent]]){const e=exact.compare(old,current),ind=independent('trailutility',old,current,mesh);checks.push({id,sourceOK:gate(e)&&nom.compare(old,current).eligible,source:e.views.filter(x=>!x.advisory),independent:ind});}
+ if(current===base){fs.writeFileSync(P.join(out,'report.json'),JSON.stringify({accepted:false,diag,reason:'No fully guarded independently rooted rail and skin',...flags}));console.log('UTILITY_END_FINAL '+JSON.stringify({accepted:false,diag}));return;}
+ const placements=current.placements,hash=H.hash(JSON.stringify(placements)),checks=[];for(const [id,old] of [['verified-594',base],['original-455',job.incumbent]]){const e=exact.compare(old,current),ind=independent('trailutility',old,current,mesh);checks.push({id,sourceOK:gate(e)&&nom.compare(old,current).eligible,source:e.views.filter(x=>!x.advisory),independent:ind});}
  const core=require('../cad-rigid-access').create(H.hash),a=core.verify(placements,core.analyse(placements)),accessOK=a.status==='conditional-nominal-rigid-sequence-found'&&!a.stats.residualParts,accepted=checks.every(x=>x.sourceOK&&x.independent.nonRegression)&&accessOK;
  fs.writeFileSync(P.join(out,'report.json'),JSON.stringify({accepted,parts:placements.length,hash,diag,checks,accessOK,residual:a.stats.residualParts,chapters:a.chapters.length,...flags}));if(accepted){fs.writeFileSync(P.join(out,'candidate.json'),JSON.stringify(current));fs.writeFileSync(P.join(out,'access.json'),JSON.stringify({placements,placementHash:hash,report:a,chaptersLdr:B.exportModel(placements,{steps:a.chapters}).ldr,...flags}));}
  console.log('UTILITY_END_FINAL '+JSON.stringify({accepted,parts:placements.length,hash,checks:checks.map(x=>({id:x.id,sourceOK:x.sourceOK,source:x.source,independent:x.independent.nonRegression,independentGain:x.independent.gain})),residual:a.stats.residualParts,chapters:a.chapters.length,...flags}));
