@@ -20,7 +20,7 @@
  const matrixOk=m=>m.length===9&&m.every(Number.isFinite)&&near(mm(tr(m),m),I,1e-5)&&Math.abs(dot(m.slice(0,3),cross(m.slice(3,6),m.slice(6,9)))-1)<1e-5;
  const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9_.:-]{1,100}$/.test(id);
  const partName=id=>typeof id==='string'&&/^[a-z0-9_-]+$/.test(id);
- const axialWheelParts=new Set(['41896','41897','44772','2997']),axialWheelModels=new Set([...axialWheelParts].map(id=>N.parts[id].modelId)),wheelMarker='!TECHNIC_WHEEL_AXIAL_RESEARCH',obliqueMarker='!TECHNIC_OBLIQUE_PANEL_RESEARCH';
+ const axialWheelParts=new Set(['41896','41897','44772','2997','23798','54120','92912']),axialWheelModels=new Set([...axialWheelParts].map(id=>N.parts[id]?.modelId??id)),wheelMarker='!TECHNIC_WHEEL_AXIAL_RESEARCH',obliqueMarker='!TECHNIC_OBLIQUE_PANEL_RESEARCH';
  const colour=p=>p.colour_key===undefined||p.colour_key==='unspecified'||p.colour_key===null?'16':null;
  function toRecord(p){
    if(!validId(p?.id))throw Error('Invalid placement ID.');
