@@ -1,7 +1,7 @@
-name: Original lowwedge source-selected window carrier owner blocker diagnosis (research)
+name: Original lowwedge native small glazing on diagnosed retained panel seats (research)
 on:
   push:
-    branches: [research/lowwedge-native-window-local-owner-blockers]
+    branches: [research/lowwedge-native-small-window-existing-panel-seats]
 permissions:
   contents: read
   actions: read
@@ -27,20 +27,20 @@ jobs:
           p=$(find /tmp/lowwedge -type f -name frozen-job.json)
           test -f "$p"
           echo "LOWWEDGE_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
-          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18270602252/zip > /tmp/atlas.zip
-          echo '0db399185190c3f420f270112afc05de41e162d620852aa25170f925dce96c59  /tmp/atlas.zip' | sha256sum -c -
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18272185006/zip > /tmp/atlas.zip
+          echo '1bcd80868d126f75fef1e494b96f67eeb98944de3eecd0f42b4890335a13dd5a  /tmp/atlas.zip' | sha256sum -c -
           unzip -q /tmp/atlas.zip -d /tmp/shape-atlas
-          mapfile -t atlas < <(find /tmp/shape-atlas -type f -name report.json)
+          mapfile -t atlas < <(find /tmp/shape-atlas -type f -name source-result.json)
           test "${#atlas[@]}" -eq 1
           echo "WINDOW_ATLAS=${atlas[0]}" >> "$GITHUB_ENV"
       - name: Original source-only exact window search, independent evaluation after selection
         run: |
-          node car-source-selected-window-carrier.test.cjs
-          node --check car-source-selected-window-carrier.js
-          node scripts/lowwedge-source-selected-window-carriers.cjs "$LOWWEDGE_DIR" "$WINDOW_ATLAS" /tmp/late-window
+          node car-window-retained-panel-seats.test.cjs
+          node --check car-window-retained-panel-seats.js
+          node scripts/lowwedge-window-retained-panel-seats.cjs "$LOWWEDGE_DIR" "$WINDOW_ATLAS" /tmp/late-window
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-lowwedge-window-carrier-owner-blockers
+          name: original-lowwedge-window-existing-panel-seats
           path: /tmp/late-window/
           if-no-files-found: warn
