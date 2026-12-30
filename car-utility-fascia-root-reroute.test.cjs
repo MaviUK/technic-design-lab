@@ -1,0 +1,3 @@
+'use strict';const A=require('node:assert/strict'),M=require('./car-utility-fascia-root-reroute');
+const c=M.componentMap([{id:'a'},{id:'b'},{id:'c'}],[{host:'a',shaft:'b'}],['a','b']);A.equal(c.components,2);A.equal(c.labels.get('a'),c.labels.get('b'));A.notEqual(c.labels.get('a'),c.labels.get('c'));A.throws(()=>M.componentMap([{id:'a'},{id:'b'}],[],['a','b']));
+const p={id:'a',part:'2780',position:[5,6,-3],axis:[0,1,0],along:[1,0,0],colour_key:'unspecified'},q={...p,id:'b',position:[5,6,3]};A.equal(M.signature([p],true),M.signature([q]));A.notEqual(M.signature([p]),M.signature([q]));console.log('UTILITY_FASCIA_REROOTE_COMPONENT_MIRROR_CONTROLS_PASS');
