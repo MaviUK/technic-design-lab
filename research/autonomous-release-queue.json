@@ -21,7 +21,7 @@
     "head": "2cda2001e4221244b01dc925d81b097fc68ab7df",
     "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
     "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "Corrected exact PR head, 30 of 47 workflows success, 55 returned jobs all success, 8 in progress, 9 queued; no failures. All jobs and preview must pass before merge.",
+    "status": "Corrected exact PR head, 39 of 47 workflows success, 80 returned jobs all success, 6 in progress, 2 queued; no failures. All jobs and preview must pass before merge.",
     "previousFailed": {
       "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
       "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
@@ -3924,6 +3924,123 @@
         ],
         "fullFreshGatesRequired": true
       }
+    },
+    {
+      "version": "3.43",
+      "branch": "prepared/v3.43-side-view-contour-advisory",
+      "originalPreparedHead": "8974c6dfc1fde1715e5da2e0536b059244bedec8",
+      "originalPreparedTree": "42de2fa8185ee69bba94f1bd959c739f12133691",
+      "correctedTree": "42de2fa8185ee69bba94f1bd959c739f12133691",
+      "base": "04e803b547ee1038c6a84b36d82b83261c606661",
+      "priorCorrectedTree": "279d4fe83b3cda5512ae17115ba8c172f8c0a66b",
+      "paths": [
+        {
+          "path": "car-photo-model.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9281e73c069afb54bb735479a0e97c38e08287fb"
+        },
+        {
+          "path": "car-photo-ui.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3de04da38f75ab908cebbafe84a6d73a6afb9158"
+        },
+        {
+          "path": "scripts/original-mesh-depth-vehicle-fixtures.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7a2c566035b83dcdcf6a375351c856fdf1fec83d"
+        },
+        {
+          "path": "scripts/original-side-view-lobes-release.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1bc847a0b5e382ad9dfacb1f7e21ea12fd99479b"
+        },
+        {
+          "path": "scripts/original-side-view-lobes-browser.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "065fab9e35b976d7bbb946df9c41a8b30f99994d"
+        },
+        {
+          "path": ".github/workflows/side-view-lobes-intake.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "55a09df808f19530c984642e509bfa38d810953d"
+        },
+        {
+          "path": "RELEASE_NOTES/v3.43.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "4c94660ba727d963c059dec8ca812e2182441099"
+        },
+        {
+          "path": "package.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "84b48ed61af82251352edbb0a7c02d19bbe0f5e2"
+        },
+        {
+          "path": "package-lock.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3bd4e967e6463fec22038595e5f9c67a946363a5"
+        }
+      ],
+      "exactParentDeltaVerified": true,
+      "frozenRouteCorrectionPreflight": {
+        "head": "8974c6dfc1fde1715e5da2e0536b059244bedec8",
+        "parent": "04e803b547ee1038c6a84b36d82b83261c606661",
+        "exactExpectedReleaseDelta": true,
+        "paths": [
+          [
+            ".github/workflows/side-view-lobes-intake.yml",
+            "added"
+          ],
+          [
+            "RELEASE_NOTES/v3.43.md",
+            "added"
+          ],
+          [
+            "car-photo-model.js",
+            "modified"
+          ],
+          [
+            "car-photo-ui.js",
+            "modified"
+          ],
+          [
+            "package-lock.json",
+            "modified"
+          ],
+          [
+            "package.json",
+            "modified"
+          ],
+          [
+            "scripts/original-mesh-depth-vehicle-fixtures.js",
+            "modified"
+          ],
+          [
+            "scripts/original-side-view-lobes-browser.cjs",
+            "added"
+          ],
+          [
+            "scripts/original-side-view-lobes-release.cjs",
+            "added"
+          ]
+        ],
+        "fullFreshGatesRequired": true
+      },
+      "scope": "Conservative side-photo extra lower-contour advisory; no source/landmark or model change. Research 468 cases passed; actual Chromium preparatory gate queued.",
+      "preliminaryResearchGate": {
+        "run": 52821263218,
+        "status": "queued",
+        "originalResearchRun": 52817328869
+      },
+      "fullFreshReleaseGatePending": true
     }
   ],
   "research": {
@@ -17107,9 +17224,498 @@
                   }
                 ],
                 "run": 52818655378,
-                "status": "Queued component-aware mirrored original-native carrier search; permits modest local envelope extension, requires exact prior mates, source, region, support, non-mating clash and provisional access gates, audit clash pairs. Eight local component/envelope controls passed.",
+                "status": "Completed bounded search; 5 nominal connected candidates, 3 source-exact, all rejected by source intersections with retained upper-bonnet 39794 frames; search budget reached. No model accepted.",
                 "releaseEligible": false,
-                "physicalFitCertified": false
+                "physicalFitCertified": false,
+                "job": 163498501452,
+                "artifact": 18268717869,
+                "digest": "e5c756e4e02f964a6ba2fa0a52a360a9c27f263f699bdab64ffc0a416899bd00",
+                "result": {
+                  "name": "trailutility",
+                  "sourceComplete": false,
+                  "independentAccepted": false,
+                  "independent": null,
+                  "summary": {
+                    "originalHash": "de9c0ad4388a335e2cf50493ad2c5c53409debe152d50fb9bed42f0e233af146",
+                    "sourceHash": "38f9c65ee6deca4c688a5b46e73689cbbe8755ef7aafdaec9d23cfe9a82daf39",
+                    "atlas": [
+                      {
+                        "beam": "end-front-support",
+                        "part": "41239",
+                        "poses": 2076,
+                        "withinOriginalEnvelope": 172,
+                        "withinLocalEnvelope": 512,
+                        "options": 301,
+                        "nodes": 350001,
+                        "recipes": 344219,
+                        "symmetric": 5,
+                        "connectedRecipe": 17455,
+                        "components": 2,
+                        "requiredComponents": [
+                          0,
+                          0,
+                          1,
+                          1
+                        ],
+                        "limited": true,
+                        "required": [
+                          {
+                            "shaft": "end-front-support-pin--6",
+                            "center": [
+                              7,
+                              7,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 46
+                          },
+                          {
+                            "shaft": "end-front-support-pin-6",
+                            "center": [
+                              7,
+                              7,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 46
+                          },
+                          {
+                            "shaft": "end-front-face-pin--3",
+                            "center": [
+                              7,
+                              7,
+                              -3
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 116
+                          },
+                          {
+                            "shaft": "end-front-face-pin-3",
+                            "center": [
+                              7,
+                              7,
+                              3
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 116
+                          }
+                        ]
+                      }
+                    ],
+                    "connected": 5,
+                    "nominal": 5,
+                    "exact": 3,
+                    "roles": 5,
+                    "region": 3,
+                    "support": 5,
+                    "clash": 0,
+                    "access": 0,
+                    "best": [
+                      {
+                        "parts": 456,
+                        "loss": 0,
+                        "sourceOK": true,
+                        "role": true,
+                        "region": true,
+                        "exterior": true,
+                        "clash": false,
+                        "clashPairs": [
+                          {
+                            "pair": "end-front-support-native-support-201/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32316",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              18,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "end-front-support-native-support-210/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32316",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              18,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "clashPairCount": 2,
+                        "support": true,
+                        "added": [
+                          [
+                            "32316",
+                            [
+                              7,
+                              7,
+                              -6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              1
+                            ]
+                          ],
+                          [
+                            "32316",
+                            [
+                              7,
+                              7,
+                              2
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              1
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "loss": 0,
+                        "sourceOK": true,
+                        "role": true,
+                        "region": true,
+                        "exterior": true,
+                        "clash": false,
+                        "clashPairs": [
+                          {
+                            "pair": "end-front-support-native-support-1059/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "end-front-support-native-support-1170/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "clashPairCount": 2,
+                        "support": true,
+                        "added": [
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              -2
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              2
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "loss": 0,
+                        "sourceOK": true,
+                        "role": true,
+                        "region": true,
+                        "exterior": true,
+                        "clash": false,
+                        "clashPairs": [
+                          {
+                            "pair": "end-front-support-native-support-1157/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "end-front-support-native-support-1060/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "clashPairCount": 2,
+                        "support": true,
+                        "added": [
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              -6
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "loss": 0.0782999999999987,
+                        "sourceOK": false,
+                        "role": true,
+                        "region": false,
+                        "exterior": false,
+                        "clash": false,
+                        "clashPairs": [
+                          {
+                            "pair": "end-front-support-native-support-1077/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "end-front-support-native-support-1188/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "clashPairCount": 2,
+                        "support": true,
+                        "added": [
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              -6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              -1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              6
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              -1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "loss": 0.0782999999999987,
+                        "sourceOK": false,
+                        "role": true,
+                        "region": false,
+                        "exterior": false,
+                        "clash": false,
+                        "clashPairs": [
+                          {
+                            "pair": "end-front-support-native-support-1187/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "end-front-support-native-support-1090/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "clashPairCount": 2,
+                        "support": true,
+                        "added": [
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              -2
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              -1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              2
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              -1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      }
+                    ],
+                    "rejections": {
+                      "retained-source/role/support/clash": 5
+                    },
+                    "physicalFitCertified": false,
+                    "independentCADAccepted": false,
+                    "releaseEligible": false,
+                    "heldOutUsedForSelection": false,
+                    "reason": "No retained-frame local carrier passed all original exact source, region, support, source clash and nominal access checks."
+                  },
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false
+                }
               }
             }
           },
@@ -17987,9 +18593,242 @@
                 }
               ],
               "run": 52811777969,
-              "status": "Seven local primary view guard controls passed. Queued genuine stock slope, mixed seat, and compact curved native proposal portfolios on unchanged 972-part lowwedge. Strict source-only visible role/depth, native geometry, support, provisional access, then independent seven-view role checks.",
+              "status": "Completed actual 972-part lowwedge native sloped/curved test: zero source-ranked proposals and no glass gain; withheld.",
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "job": 163475107178,
+              "artifact": 18268253360,
+              "digest": "daf072ddab4374a75715a033887144af4a465814857c11a93fdc91793551f72c",
+              "result": {
+                "sourceAccepted": false,
+                "accepted": false,
+                "glassGain": 0,
+                "starting": 972,
+                "ending": 972,
+                "stats": {
+                  "wide": {
+                    "atlas": {
+                      "freeSeats": 577,
+                      "footprints": 3098,
+                      "mirrored": 1498,
+                      "nominalFree": 1258,
+                      "selected": 1258
+                    },
+                    "proposals": 1258,
+                    "nearWindow": 380,
+                    "sourceRanked": 0,
+                    "foreground": 0,
+                    "gateFailures": {
+                      "windowRectangle": 878,
+                      "visibleSpill": 379,
+                      "primaryDepth": 274,
+                      "primaryColour": 160
+                    },
+                    "bestMatch": 154
+                  },
+                  "mixed": {
+                    "atlas": {
+                      "freeSeats": 585,
+                      "origins": 48008,
+                      "supported": 2454,
+                      "mirrored": 1168,
+                      "nominalFree": 1168,
+                      "selected": 1168
+                    },
+                    "proposals": 1168,
+                    "nearWindow": 508,
+                    "sourceRanked": 0,
+                    "foreground": 0,
+                    "gateFailures": {
+                      "windowRectangle": 660,
+                      "visibleSpill": 505,
+                      "primaryColour": 204,
+                      "primaryDepth": 394
+                    },
+                    "bestMatch": 164
+                  },
+                  "curved": {
+                    "atlas": {
+                      "originalBores": 377,
+                      "carrierTrials": 3932,
+                      "carriers": 600,
+                      "choices": 2613,
+                      "shapeTrials": 159360,
+                      "dualSeat": 21280,
+                      "nominalFree": 8911,
+                      "mirroredGroups": 197,
+                      "groups": 245,
+                      "byPart": {
+                        "2509": 101,
+                        "4500": 395,
+                        "4527": 1780,
+                        "5426": 1780,
+                        "5427": 179,
+                        "24119": 602,
+                        "42531": 1264,
+                        "42545": 76,
+                        "67142": 1367,
+                        "68196": 1367
+                      }
+                    },
+                    "proposals": 245,
+                    "nearWindow": 19,
+                    "sourceRanked": 0,
+                    "foreground": 0,
+                    "gateFailures": {
+                      "windowRectangle": 226,
+                      "visibleSpill": 19,
+                      "primaryDepth": 19,
+                      "primaryColour": 15
+                    },
+                    "bestMatch": 14
+                  }
+                },
+                "ranked": 0,
+                "reject": {},
+                "reason": "No exact native slope or compact curved surface passed all original source, mate and provisional assembly gates.",
+                "roles": [
+                  {
+                    "view": "left",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "right",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "top",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  }
+                ],
+                "supportNonRegression": true,
+                "chapters": null,
+                "physicalFitCertified": false,
+                "independentCADAccepted": false,
+                "heldOutUsedForSelection": false,
+                "releaseEligible": false
+              }
             },
             "earlyStageSelection": {
               "branch": "research/lowwedge-early-native-glazing-stage-selection",
@@ -18676,9 +19515,971 @@
                 }
               ],
               "run": 52815733685,
-              "status": "Ten local projected point and cross-view visibility controls passed. Queued three authenticated actual-upload original classes, source-only estimated window surface hypotheses, fixed source depth classifications, contiguous station bands, independent original role/depth after selection. No observed depth or semantic certification.",
+              "status": "Completed three original actual-source cue reports. Multi-view support identified but independent depths and visible glass remain ambiguous; no model placement or depth claim.",
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "results": [
+                {
+                  "name": "notchback",
+                  "job": 163488545221,
+                  "artifact": 18269606260,
+                  "digest": "a4182b9661e19458c14e4abaf12cf67bd36cdc982ffc7aa5209a95450c5a2587",
+                  "sourceViews": [
+                    {
+                      "id": "left",
+                      "pixels": 926,
+                      "observedColour": true
+                    },
+                    {
+                      "id": "front",
+                      "pixels": 2628,
+                      "observedColour": true
+                    },
+                    {
+                      "id": "rear",
+                      "pixels": 0,
+                      "observedColour": false
+                    },
+                    {
+                      "id": "overhead",
+                      "pixels": 1632,
+                      "observedColour": true
+                    }
+                  ],
+                  "counts": {
+                    "left": {
+                      "observed": 926,
+                      "missingEstimatedHull": 1,
+                      "multi-view-supported": 46,
+                      "single-view-only": 0,
+                      "source-inconsistent": 879,
+                      "otherViewStatuses": {
+                        "behind-estimated-surface": 350,
+                        "no-observed-colour-cue": 925,
+                        "visible-colour-contradiction": 491,
+                        "outside-or-unregistered": 780,
+                        "ahead-estimated-surface": 95,
+                        "visible-colour-agreement": 134
+                      }
+                    },
+                    "front": {
+                      "observed": 2628,
+                      "missingEstimatedHull": 0,
+                      "multi-view-supported": 1264,
+                      "single-view-only": 0,
+                      "source-inconsistent": 1364,
+                      "otherViewStatuses": {
+                        "behind-estimated-surface": 1351,
+                        "no-observed-colour-cue": 2628,
+                        "visible-colour-contradiction": 93,
+                        "visible-colour-agreement": 2536,
+                        "outside-or-unregistered": 1276
+                      }
+                    },
+                    "rear": {
+                      "observed": 0,
+                      "missingEstimatedHull": 0,
+                      "multi-view-supported": 0,
+                      "single-view-only": 0,
+                      "source-inconsistent": 0,
+                      "otherViewStatuses": {}
+                    },
+                    "overhead": {
+                      "observed": 1632,
+                      "missingEstimatedHull": 0,
+                      "multi-view-supported": 358,
+                      "single-view-only": 228,
+                      "source-inconsistent": 1046,
+                      "otherViewStatuses": {
+                        "outside-or-unregistered": 1051,
+                        "visible-colour-contradiction": 31,
+                        "no-observed-colour-cue": 1632,
+                        "behind-estimated-surface": 1241,
+                        "visible-colour-agreement": 895,
+                        "ahead-estimated-surface": 46
+                      }
+                    }
+                  },
+                  "stationCount": 27,
+                  "windowBands": [
+                    {
+                      "start": 20,
+                      "end": 20,
+                      "count": 230,
+                      "views": {
+                        "front": 92,
+                        "overhead": 138
+                      }
+                    },
+                    {
+                      "start": 23,
+                      "end": 25,
+                      "count": 664,
+                      "views": {
+                        "front": 444,
+                        "overhead": 220
+                      }
+                    }
+                  ],
+                  "independent": {
+                    "left": {
+                      "multi-view-supported": {
+                        "samples": 1668,
+                        "nearSurface": 0,
+                        "glass": 0,
+                        "paintOrOther": 0,
+                        "behind": 1668,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 228,
+                        "nearSurface": 0,
+                        "glass": 0,
+                        "paintOrOther": 0,
+                        "behind": 228,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3289,
+                        "nearSurface": 110,
+                        "glass": 104,
+                        "paintOrOther": 6,
+                        "behind": 3179,
+                        "ahead": 0,
+                        "outside": 0
+                      }
+                    },
+                    "right": {
+                      "multi-view-supported": {
+                        "samples": 1668,
+                        "nearSurface": 46,
+                        "glass": 46,
+                        "paintOrOther": 0,
+                        "behind": 1622,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 228,
+                        "nearSurface": 1,
+                        "glass": 0,
+                        "paintOrOther": 1,
+                        "behind": 227,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3289,
+                        "nearSurface": 956,
+                        "glass": 864,
+                        "paintOrOther": 92,
+                        "behind": 2305,
+                        "ahead": 28,
+                        "outside": 0
+                      }
+                    },
+                    "front": {
+                      "multi-view-supported": {
+                        "samples": 1668,
+                        "nearSurface": 0,
+                        "glass": 0,
+                        "paintOrOther": 0,
+                        "behind": 1668,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 228,
+                        "nearSurface": 0,
+                        "glass": 0,
+                        "paintOrOther": 0,
+                        "behind": 228,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3289,
+                        "nearSurface": 208,
+                        "glass": 188,
+                        "paintOrOther": 20,
+                        "behind": 2991,
+                        "ahead": 90,
+                        "outside": 0
+                      }
+                    },
+                    "rear": {
+                      "multi-view-supported": {
+                        "samples": 1668,
+                        "nearSurface": 0,
+                        "glass": 0,
+                        "paintOrOther": 0,
+                        "behind": 1668,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 228,
+                        "nearSurface": 182,
+                        "glass": 182,
+                        "paintOrOther": 0,
+                        "behind": 46,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3289,
+                        "nearSurface": 199,
+                        "glass": 188,
+                        "paintOrOther": 11,
+                        "behind": 3078,
+                        "ahead": 12,
+                        "outside": 0
+                      }
+                    },
+                    "top": {
+                      "multi-view-supported": {
+                        "samples": 1668,
+                        "nearSurface": 359,
+                        "glass": 315,
+                        "paintOrOther": 44,
+                        "behind": 1309,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 228,
+                        "nearSurface": 228,
+                        "glass": 228,
+                        "paintOrOther": 0,
+                        "behind": 0,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3289,
+                        "nearSurface": 1979,
+                        "glass": 1573,
+                        "paintOrOther": 406,
+                        "behind": 1014,
+                        "ahead": 296,
+                        "outside": 0
+                      }
+                    },
+                    "front-three-quarter": {
+                      "multi-view-supported": {
+                        "samples": 1668,
+                        "nearSurface": 10,
+                        "glass": 0,
+                        "paintOrOther": 10,
+                        "behind": 1658,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 228,
+                        "nearSurface": 0,
+                        "glass": 0,
+                        "paintOrOther": 0,
+                        "behind": 228,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3289,
+                        "nearSurface": 177,
+                        "glass": 147,
+                        "paintOrOther": 30,
+                        "behind": 3112,
+                        "ahead": 0,
+                        "outside": 0
+                      }
+                    },
+                    "rear-three-quarter": {
+                      "multi-view-supported": {
+                        "samples": 1668,
+                        "nearSurface": 46,
+                        "glass": 46,
+                        "paintOrOther": 0,
+                        "behind": 1622,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 228,
+                        "nearSurface": 91,
+                        "glass": 86,
+                        "paintOrOther": 5,
+                        "behind": 137,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3289,
+                        "nearSurface": 1067,
+                        "glass": 907,
+                        "paintOrOther": 160,
+                        "behind": 2178,
+                        "ahead": 44,
+                        "outside": 0
+                      }
+                    }
+                  },
+                  "scope": "Independent original held-out depth and role diagnostic within one stud of visible synthetic surface; no selection feedback or actual depth claim.",
+                  "physicalFitCertified": false,
+                  "semanticRecognitionCertified": false,
+                  "observedDepthRecovered": false,
+                  "heldOutUsedForSelection": false,
+                  "calibratedCameraUsedForSelection": false,
+                  "releaseEligible": false
+                },
+                {
+                  "name": "lowwedge",
+                  "job": 163488545675,
+                  "artifact": 18270195956,
+                  "digest": "9fff9f0ec6faaf656c7f4e81141204f6c055ecfad78efb1b4b2faae04ebfc13f",
+                  "sourceViews": [
+                    {
+                      "id": "left",
+                      "pixels": 572,
+                      "observedColour": true
+                    },
+                    {
+                      "id": "front",
+                      "pixels": 2700,
+                      "observedColour": true
+                    },
+                    {
+                      "id": "rear",
+                      "pixels": 839,
+                      "observedColour": true
+                    },
+                    {
+                      "id": "overhead",
+                      "pixels": 1924,
+                      "observedColour": true
+                    }
+                  ],
+                  "counts": {
+                    "left": {
+                      "observed": 572,
+                      "missingEstimatedHull": 0,
+                      "multi-view-supported": 82,
+                      "single-view-only": 151,
+                      "source-inconsistent": 339,
+                      "otherViewStatuses": {
+                        "outside-or-unregistered": 464,
+                        "visible-colour-contradiction": 314,
+                        "behind-estimated-surface": 856,
+                        "visible-colour-agreement": 82
+                      }
+                    },
+                    "front": {
+                      "observed": 2700,
+                      "missingEstimatedHull": 0,
+                      "multi-view-supported": 1144,
+                      "single-view-only": 0,
+                      "source-inconsistent": 1556,
+                      "otherViewStatuses": {
+                        "behind-estimated-surface": 3944,
+                        "visible-colour-contradiction": 106,
+                        "outside-or-unregistered": 1454,
+                        "visible-colour-agreement": 2596
+                      }
+                    },
+                    "rear": {
+                      "observed": 839,
+                      "missingEstimatedHull": 0,
+                      "multi-view-supported": 212,
+                      "single-view-only": 0,
+                      "source-inconsistent": 627,
+                      "otherViewStatuses": {
+                        "behind-estimated-surface": 1154,
+                        "visible-colour-contradiction": 107,
+                        "outside-or-unregistered": 523,
+                        "visible-colour-agreement": 733
+                      }
+                    },
+                    "overhead": {
+                      "observed": 1924,
+                      "missingEstimatedHull": 0,
+                      "multi-view-supported": 451,
+                      "single-view-only": 74,
+                      "source-inconsistent": 1399,
+                      "otherViewStatuses": {
+                        "behind-estimated-surface": 3305,
+                        "visible-colour-contradiction": 120,
+                        "outside-or-unregistered": 1176,
+                        "visible-colour-agreement": 1029,
+                        "ahead-estimated-surface": 142
+                      }
+                    }
+                  },
+                  "stationCount": 32,
+                  "windowBands": [
+                    {
+                      "start": 21,
+                      "end": 22,
+                      "count": 462,
+                      "views": {
+                        "front": 318,
+                        "overhead": 144
+                      }
+                    },
+                    {
+                      "start": 24,
+                      "end": 28,
+                      "count": 614,
+                      "views": {
+                        "left": 10,
+                        "overhead": 200,
+                        "front": 404
+                      }
+                    },
+                    {
+                      "start": 31,
+                      "end": 43,
+                      "count": 94,
+                      "views": {
+                        "left": 62,
+                        "overhead": 32
+                      }
+                    },
+                    {
+                      "start": 45,
+                      "end": 49,
+                      "count": 28,
+                      "views": {
+                        "left": 10,
+                        "overhead": 18
+                      }
+                    }
+                  ],
+                  "independent": {
+                    "left": {
+                      "multi-view-supported": {
+                        "samples": 1889,
+                        "nearSurface": 19,
+                        "glass": 0,
+                        "paintOrOther": 19,
+                        "behind": 1870,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 225,
+                        "nearSurface": 74,
+                        "glass": 74,
+                        "paintOrOther": 0,
+                        "behind": 151,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3921,
+                        "nearSurface": 50,
+                        "glass": 15,
+                        "paintOrOther": 35,
+                        "behind": 3767,
+                        "ahead": 1,
+                        "outside": 103
+                      }
+                    },
+                    "right": {
+                      "multi-view-supported": {
+                        "samples": 1889,
+                        "nearSurface": 165,
+                        "glass": 155,
+                        "paintOrOther": 10,
+                        "behind": 1724,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 225,
+                        "nearSurface": 110,
+                        "glass": 110,
+                        "paintOrOther": 0,
+                        "behind": 74,
+                        "ahead": 41,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3921,
+                        "nearSurface": 255,
+                        "glass": 199,
+                        "paintOrOther": 56,
+                        "behind": 3433,
+                        "ahead": 130,
+                        "outside": 103
+                      }
+                    },
+                    "front": {
+                      "multi-view-supported": {
+                        "samples": 1889,
+                        "nearSurface": 1050,
+                        "glass": 1050,
+                        "paintOrOther": 0,
+                        "behind": 839,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 225,
+                        "nearSurface": 1,
+                        "glass": 0,
+                        "paintOrOther": 1,
+                        "behind": 183,
+                        "ahead": 41,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3921,
+                        "nearSurface": 1798,
+                        "glass": 1792,
+                        "paintOrOther": 6,
+                        "behind": 1959,
+                        "ahead": 164,
+                        "outside": 0
+                      }
+                    },
+                    "rear": {
+                      "multi-view-supported": {
+                        "samples": 1889,
+                        "nearSurface": 3,
+                        "glass": 2,
+                        "paintOrOther": 1,
+                        "behind": 1857,
+                        "ahead": 29,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 225,
+                        "nearSurface": 1,
+                        "glass": 0,
+                        "paintOrOther": 1,
+                        "behind": 224,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3921,
+                        "nearSurface": 315,
+                        "glass": 157,
+                        "paintOrOther": 158,
+                        "behind": 3605,
+                        "ahead": 1,
+                        "outside": 0
+                      }
+                    },
+                    "top": {
+                      "multi-view-supported": {
+                        "samples": 1889,
+                        "nearSurface": 1834,
+                        "glass": 1821,
+                        "paintOrOther": 13,
+                        "behind": 6,
+                        "ahead": 49,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 225,
+                        "nearSurface": 140,
+                        "glass": 114,
+                        "paintOrOther": 26,
+                        "behind": 28,
+                        "ahead": 57,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3921,
+                        "nearSurface": 3739,
+                        "glass": 3336,
+                        "paintOrOther": 403,
+                        "behind": 11,
+                        "ahead": 171,
+                        "outside": 0
+                      }
+                    },
+                    "front-three-quarter": {
+                      "multi-view-supported": {
+                        "samples": 1889,
+                        "nearSurface": 897,
+                        "glass": 857,
+                        "paintOrOther": 40,
+                        "behind": 992,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 225,
+                        "nearSurface": 74,
+                        "glass": 74,
+                        "paintOrOther": 0,
+                        "behind": 145,
+                        "ahead": 0,
+                        "outside": 6
+                      },
+                      "source-inconsistent": {
+                        "samples": 3921,
+                        "nearSurface": 1754,
+                        "glass": 1699,
+                        "paintOrOther": 55,
+                        "behind": 2145,
+                        "ahead": 0,
+                        "outside": 22
+                      }
+                    },
+                    "rear-three-quarter": {
+                      "multi-view-supported": {
+                        "samples": 1889,
+                        "nearSurface": 226,
+                        "glass": 220,
+                        "paintOrOther": 6,
+                        "behind": 1663,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 225,
+                        "nearSurface": 110,
+                        "glass": 109,
+                        "paintOrOther": 1,
+                        "behind": 74,
+                        "ahead": 41,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 3921,
+                        "nearSurface": 1014,
+                        "glass": 926,
+                        "paintOrOther": 88,
+                        "behind": 2757,
+                        "ahead": 150,
+                        "outside": 0
+                      }
+                    }
+                  },
+                  "scope": "Independent original held-out depth and role diagnostic within one stud of visible synthetic surface; no selection feedback or actual depth claim.",
+                  "physicalFitCertified": false,
+                  "semanticRecognitionCertified": false,
+                  "observedDepthRecovered": false,
+                  "heldOutUsedForSelection": false,
+                  "calibratedCameraUsedForSelection": false,
+                  "releaseEligible": false
+                },
+                {
+                  "name": "trailutility",
+                  "job": 163488545690,
+                  "artifact": 18268878552,
+                  "digest": "4cc29875b4d88a06dec76e85da9123dbb7a405607d4c55f964718ac658c07010",
+                  "sourceViews": [
+                    {
+                      "id": "left",
+                      "pixels": 2425,
+                      "observedColour": true
+                    },
+                    {
+                      "id": "front",
+                      "pixels": 1976,
+                      "observedColour": true
+                    },
+                    {
+                      "id": "rear",
+                      "pixels": 2066,
+                      "observedColour": true
+                    },
+                    {
+                      "id": "overhead",
+                      "pixels": 1286,
+                      "observedColour": true
+                    }
+                  ],
+                  "counts": {
+                    "left": {
+                      "observed": 2425,
+                      "missingEstimatedHull": 0,
+                      "multi-view-supported": 408,
+                      "single-view-only": 0,
+                      "source-inconsistent": 2017,
+                      "otherViewStatuses": {
+                        "behind-estimated-surface": 3480,
+                        "ahead-estimated-surface": 890,
+                        "visible-colour-contradiction": 262,
+                        "visible-colour-agreement": 411,
+                        "outside-or-unregistered": 2232
+                      }
+                    },
+                    "front": {
+                      "observed": 1976,
+                      "missingEstimatedHull": 0,
+                      "multi-view-supported": 350,
+                      "single-view-only": 214,
+                      "source-inconsistent": 1412,
+                      "otherViewStatuses": {
+                        "behind-estimated-surface": 2828,
+                        "visible-colour-contradiction": 154,
+                        "outside-or-unregistered": 1338,
+                        "ahead-estimated-surface": 418,
+                        "visible-colour-agreement": 1190
+                      }
+                    },
+                    "rear": {
+                      "observed": 2066,
+                      "missingEstimatedHull": 0,
+                      "multi-view-supported": 70,
+                      "single-view-only": 358,
+                      "source-inconsistent": 1638,
+                      "otherViewStatuses": {
+                        "outside-or-unregistered": 1496,
+                        "behind-estimated-surface": 2994,
+                        "visible-colour-contradiction": 362,
+                        "ahead-estimated-surface": 640,
+                        "visible-colour-agreement": 706
+                      }
+                    },
+                    "overhead": {
+                      "observed": 1286,
+                      "missingEstimatedHull": 0,
+                      "multi-view-supported": 312,
+                      "single-view-only": 211,
+                      "source-inconsistent": 763,
+                      "otherViewStatuses": {
+                        "behind-estimated-surface": 2009,
+                        "outside-or-unregistered": 798,
+                        "visible-colour-contradiction": 29,
+                        "visible-colour-agreement": 1022
+                      }
+                    }
+                  },
+                  "stationCount": 44,
+                  "windowBands": [
+                    {
+                      "start": 16,
+                      "end": 57,
+                      "count": 930,
+                      "views": {
+                        "front": 210,
+                        "overhead": 312,
+                        "left": 408
+                      }
+                    }
+                  ],
+                  "independent": {
+                    "left": {
+                      "multi-view-supported": {
+                        "samples": 1140,
+                        "nearSurface": 0,
+                        "glass": 0,
+                        "paintOrOther": 0,
+                        "behind": 1140,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 783,
+                        "nearSurface": 211,
+                        "glass": 211,
+                        "paintOrOther": 0,
+                        "behind": 572,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 5830,
+                        "nearSurface": 30,
+                        "glass": 24,
+                        "paintOrOther": 6,
+                        "behind": 5800,
+                        "ahead": 0,
+                        "outside": 0
+                      }
+                    },
+                    "right": {
+                      "multi-view-supported": {
+                        "samples": 1140,
+                        "nearSurface": 612,
+                        "glass": 612,
+                        "paintOrOther": 0,
+                        "behind": 528,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 783,
+                        "nearSurface": 0,
+                        "glass": 0,
+                        "paintOrOther": 0,
+                        "behind": 783,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 5830,
+                        "nearSurface": 2018,
+                        "glass": 1912,
+                        "paintOrOther": 106,
+                        "behind": 3812,
+                        "ahead": 0,
+                        "outside": 0
+                      }
+                    },
+                    "front": {
+                      "multi-view-supported": {
+                        "samples": 1140,
+                        "nearSurface": 458,
+                        "glass": 458,
+                        "paintOrOther": 0,
+                        "behind": 682,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 783,
+                        "nearSurface": 214,
+                        "glass": 214,
+                        "paintOrOther": 0,
+                        "behind": 569,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 5830,
+                        "nearSurface": 1623,
+                        "glass": 1607,
+                        "paintOrOther": 16,
+                        "behind": 4196,
+                        "ahead": 11,
+                        "outside": 0
+                      }
+                    },
+                    "rear": {
+                      "multi-view-supported": {
+                        "samples": 1140,
+                        "nearSurface": 70,
+                        "glass": 70,
+                        "paintOrOther": 0,
+                        "behind": 1070,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 783,
+                        "nearSurface": 358,
+                        "glass": 358,
+                        "paintOrOther": 0,
+                        "behind": 425,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 5830,
+                        "nearSurface": 1846,
+                        "glass": 1769,
+                        "paintOrOther": 77,
+                        "behind": 3873,
+                        "ahead": 111,
+                        "outside": 0
+                      }
+                    },
+                    "top": {
+                      "multi-view-supported": {
+                        "samples": 1140,
+                        "nearSurface": 338,
+                        "glass": 338,
+                        "paintOrOther": 0,
+                        "behind": 802,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 783,
+                        "nearSurface": 88,
+                        "glass": 88,
+                        "paintOrOther": 0,
+                        "behind": 695,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 5830,
+                        "nearSurface": 1405,
+                        "glass": 914,
+                        "paintOrOther": 491,
+                        "behind": 3644,
+                        "ahead": 781,
+                        "outside": 0
+                      }
+                    },
+                    "front-three-quarter": {
+                      "multi-view-supported": {
+                        "samples": 1140,
+                        "nearSurface": 328,
+                        "glass": 322,
+                        "paintOrOther": 6,
+                        "behind": 812,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 783,
+                        "nearSurface": 309,
+                        "glass": 303,
+                        "paintOrOther": 6,
+                        "behind": 474,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 5830,
+                        "nearSurface": 1049,
+                        "glass": 954,
+                        "paintOrOther": 95,
+                        "behind": 4781,
+                        "ahead": 0,
+                        "outside": 0
+                      }
+                    },
+                    "rear-three-quarter": {
+                      "multi-view-supported": {
+                        "samples": 1140,
+                        "nearSurface": 612,
+                        "glass": 612,
+                        "paintOrOther": 0,
+                        "behind": 528,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "single-view-only": {
+                        "samples": 783,
+                        "nearSurface": 1,
+                        "glass": 0,
+                        "paintOrOther": 1,
+                        "behind": 782,
+                        "ahead": 0,
+                        "outside": 0
+                      },
+                      "source-inconsistent": {
+                        "samples": 5830,
+                        "nearSurface": 2244,
+                        "glass": 2079,
+                        "paintOrOther": 165,
+                        "behind": 3586,
+                        "ahead": 0,
+                        "outside": 0
+                      }
+                    }
+                  },
+                  "scope": "Independent original held-out depth and role diagnostic within one stud of visible synthetic surface; no selection feedback or actual depth claim.",
+                  "physicalFitCertified": false,
+                  "semanticRecognitionCertified": false,
+                  "observedDepthRecovered": false,
+                  "heldOutUsedForSelection": false,
+                  "calibratedCameraUsedForSelection": false,
+                  "releaseEligible": false
+                }
+              ]
             }
           },
           "photoIntakeGroundShadow": {
@@ -18917,7 +20718,7 @@
                 }
               ],
               "run": 52817328869,
-              "status": "Queued independent expanded research benchmark; initial 156 actual extracted original renders, 26 straight-on controls with no extra-cap signal; conservative geometry advisory only, threshold and separated lobes await full branch test.",
+              "status": "Passed 468 exact extracted original synthetic cases: 104 straight controls, zero new warnings; 30 additional high-angle warnings. No actual browser release acceptance yet.",
               "initialDevelopment": {
                 "total": 156,
                 "straight": 26,
@@ -18958,6 +20759,318 @@
                   "pass": true
                 }
               ],
+              "releaseEligible": false,
+              "physicalFitCertified": false,
+              "job": 163493974042,
+              "result": {
+                "development": {
+                  "total": 156,
+                  "qualified": 156,
+                  "withheld": 0,
+                  "straight": 26,
+                  "straightNewWarnings": 0,
+                  "highAngle": 104,
+                  "oldHighAngleWarnings": 91,
+                  "combinedHighAngleWarnings": 104,
+                  "additionalHighAngleWarnings": 13,
+                  "additionalNegativeYaw": 6,
+                  "additionalPositiveYaw": 7,
+                  "additionalClasses": [
+                    "hatchback",
+                    "estate",
+                    "crossover",
+                    "roadster",
+                    "notchback",
+                    "trailutility"
+                  ],
+                  "notAssessed": 0
+                },
+                "holdout": {
+                  "total": 312,
+                  "qualified": 312,
+                  "withheld": 0,
+                  "straight": 78,
+                  "straightNewWarnings": 0,
+                  "highAngle": 156,
+                  "oldHighAngleWarnings": 139,
+                  "combinedHighAngleWarnings": 156,
+                  "additionalHighAngleWarnings": 17,
+                  "additionalNegativeYaw": 9,
+                  "additionalPositiveYaw": 8,
+                  "additionalClasses": [
+                    "hatchback",
+                    "pickup",
+                    "estate",
+                    "roadster",
+                    "cabover",
+                    "minivan",
+                    "lowwedge",
+                    "notchback"
+                  ],
+                  "notAssessed": 0
+                },
+                "realPhotoValidated": false,
+                "physicalFitCertified": false
+              },
+              "prepared": {
+                "branch": "prepared/v3.43-side-view-contour-advisory",
+                "head": "8974c6dfc1fde1715e5da2e0536b059244bedec8",
+                "tree": "42de2fa8185ee69bba94f1bd959c739f12133691",
+                "base": "04e803b547ee1038c6a84b36d82b83261c606661",
+                "paths": [
+                  {
+                    "path": "car-photo-model.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "9281e73c069afb54bb735479a0e97c38e08287fb"
+                  },
+                  {
+                    "path": "car-photo-ui.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "3de04da38f75ab908cebbafe84a6d73a6afb9158"
+                  },
+                  {
+                    "path": "scripts/original-mesh-depth-vehicle-fixtures.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "7a2c566035b83dcdcf6a375351c856fdf1fec83d"
+                  },
+                  {
+                    "path": "scripts/original-side-view-lobes-release.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "1bc847a0b5e382ad9dfacb1f7e21ea12fd99479b"
+                  },
+                  {
+                    "path": "scripts/original-side-view-lobes-browser.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "065fab9e35b976d7bbb946df9c41a8b30f99994d"
+                  },
+                  {
+                    "path": ".github/workflows/side-view-lobes-intake.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "55a09df808f19530c984642e509bfa38d810953d"
+                  },
+                  {
+                    "path": "RELEASE_NOTES/v3.43.md",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "4c94660ba727d963c059dec8ca812e2182441099"
+                  },
+                  {
+                    "path": "package.json",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "84b48ed61af82251352edbb0a7c02d19bbe0f5e2"
+                  },
+                  {
+                    "path": "package-lock.json",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "3bd4e967e6463fec22038595e5f9c67a946363a5"
+                  }
+                ]
+              },
+              "preparedRun": 52821263218
+            },
+            "stableWheelPrefix": {
+              "branch": "research/original-wheel-cap-stable-lower-prefix",
+              "head": "b39ffa9d7d6ce552543e23247de6c9e159ed5642",
+              "tree": "005c48707e5a74e97dabd2da78ab7bd6a62fa0b3",
+              "paths": [
+                {
+                  "path": "car-wheel-arc-fit.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "4ac9977c735a4140f65ad91c2059023cde9507ff"
+                },
+                {
+                  "path": "scripts/original-mesh-depth-vehicle-fixtures.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "7a2c566035b83dcdcf6a375351c856fdf1fec83d"
+                },
+                {
+                  "path": "scripts/wheel-stable-prefix-research.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "316b6d0c7481802860848c1090cb607bf26bf324"
+                },
+                {
+                  "path": ".github/workflows/wheel-stable-prefix-research.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "5f8e19d191ab10794e1006284328d0a4a74867e9"
+                }
+              ],
+              "run": 52820383452,
+              "job": 163504353695,
+              "artifact": 18268618384,
+              "digest": "dbed34fb81486503d139576e74068b8501e9291a7ea598a296213739c3783d7b",
+              "status": "Research gate failed independent holdout class-diversity requirement. Four development recoveries across three classes, one holdout recovery, no new candidates on 78 skewed negative controls. No release or automatic use.",
+              "result": {
+                "development": {
+                  "total": 52,
+                  "qualified": 52,
+                  "withheld": 0,
+                  "baselineCandidates": 42,
+                  "newCandidates": 4,
+                  "newClasses": [
+                    "fastback",
+                    "lowwedge",
+                    "notchback"
+                  ],
+                  "newMaxDiameterErrorPercent": 1.136703296703298,
+                  "badNewCandidates": 0,
+                  "gains": [
+                    {
+                      "name": "fastback",
+                      "width": 320,
+                      "yaw": 0,
+                      "pitch": 0,
+                      "error": {
+                        "diameterPercent": 1.136703296703298,
+                        "centrePixels": 0.08620689655174374
+                      },
+                      "evidence": {
+                        "fullBandDepthPx": [
+                          3,
+                          15
+                        ],
+                        "selectedBandDepthPx": [
+                          3,
+                          14
+                        ],
+                        "stableAdjacentPrefixes": 6,
+                        "upperBandDeparture": true,
+                        "originalEstimateUnavailable": true
+                      }
+                    },
+                    {
+                      "name": "fastback",
+                      "width": 720,
+                      "yaw": 0,
+                      "pitch": 0,
+                      "error": {
+                        "diameterPercent": 0.22995670995669376,
+                        "centrePixels": 0.10344827586209249
+                      },
+                      "evidence": {
+                        "fullBandDepthPx": [
+                          6,
+                          39
+                        ],
+                        "selectedBandDepthPx": [
+                          6,
+                          38
+                        ],
+                        "stableAdjacentPrefixes": 19,
+                        "upperBandDeparture": true,
+                        "originalEstimateUnavailable": true
+                      }
+                    },
+                    {
+                      "name": "lowwedge",
+                      "width": 720,
+                      "yaw": 0,
+                      "pitch": 0,
+                      "error": {
+                        "diameterPercent": 0.1294563279857479,
+                        "centrePixels": 0.052391799544466267
+                      },
+                      "evidence": {
+                        "fullBandDepthPx": [
+                          6,
+                          37
+                        ],
+                        "selectedBandDepthPx": [
+                          6,
+                          36
+                        ],
+                        "stableAdjacentPrefixes": 16,
+                        "upperBandDeparture": true,
+                        "originalEstimateUnavailable": true
+                      }
+                    },
+                    {
+                      "name": "notchback",
+                      "width": 480,
+                      "yaw": 0,
+                      "pitch": 0,
+                      "error": {
+                        "diameterPercent": 0.02380952380951366,
+                        "centrePixels": 0.20588235294115975
+                      },
+                      "evidence": {
+                        "fullBandDepthPx": [
+                          4,
+                          25
+                        ],
+                        "selectedBandDepthPx": [
+                          4,
+                          24
+                        ],
+                        "stableAdjacentPrefixes": 12,
+                        "upperBandDeparture": true,
+                        "originalEstimateUnavailable": true
+                      }
+                    }
+                  ]
+                },
+                "holdout": {
+                  "total": 39,
+                  "qualified": 39,
+                  "withheld": 0,
+                  "baselineCandidates": 29,
+                  "newCandidates": 1,
+                  "newClasses": [
+                    "lowwedge"
+                  ],
+                  "newMaxDiameterErrorPercent": 0.09522058823530734,
+                  "badNewCandidates": 0,
+                  "gains": [
+                    {
+                      "name": "lowwedge",
+                      "width": 540,
+                      "yaw": 0,
+                      "pitch": 0,
+                      "error": {
+                        "diameterPercent": 0.09522058823530734,
+                        "centrePixels": 0.26537585421408494
+                      },
+                      "evidence": {
+                        "fullBandDepthPx": [
+                          4,
+                          27
+                        ],
+                        "selectedBandDepthPx": [
+                          4,
+                          26
+                        ],
+                        "stableAdjacentPrefixes": 12,
+                        "upperBandDeparture": true,
+                        "originalEstimateUnavailable": true
+                      }
+                    }
+                  ]
+                },
+                "negative": {
+                  "total": 78,
+                  "qualified": 78,
+                  "withheld": 0,
+                  "baselineCandidates": 26,
+                  "newCandidates": 0,
+                  "newClasses": [],
+                  "newMaxDiameterErrorPercent": null,
+                  "badNewCandidates": 0,
+                  "gains": []
+                },
+                "realPhotoValidated": false,
+                "physicalFitCertified": false
+              },
               "releaseEligible": false,
               "physicalFitCertified": false
             }
