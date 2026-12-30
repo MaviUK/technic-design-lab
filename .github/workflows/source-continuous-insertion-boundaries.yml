@@ -1,0 +1,41 @@
+name: Original lowwedge complete nominal guide continuous non-mating source boundary audit (research)
+on:
+  push:
+    branches: [research/source-continuous-insertion-boundaries]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Conservative continuous triangle interval controls
+        run: |
+          node --check cad-nonmating-insertion-path.js
+          node cad-nonmating-insertion-path.test.cjs
+      - name: Authenticate exact original lowwedge guide and frozen four-photo result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18254385372/zip > /tmp/lowwedge.zip
+          echo 'b65e5f8436d93366539f181da13848f1a82e3dd35177c912d703fb0fa86d211e  /tmp/lowwedge.zip' | sha256sum -c -
+          unzip -q /tmp/lowwedge.zip -d /tmp/lowwedge
+          p=$(find /tmp/lowwedge -type f -name frozen-job.json)
+          test -f "$p"
+          echo "LOWWEDGE_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
+      - name: Exact access replay and continuous source boundary diagnostics
+        run: node scripts/lowwedge-continuous-insertion-audit.cjs "$LOWWEDGE_DIR" /tmp/guide-audit
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: lowwedge-continuous-nonmating-guide
+          path: /tmp/guide-audit/
+          if-no-files-found: warn
