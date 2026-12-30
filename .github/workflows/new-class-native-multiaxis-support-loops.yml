@@ -1,7 +1,7 @@
-name: Original notchback source and angled-role ranked hidden grille paths (research)
+name: Original notchback native carrier atlas with early role-preserving geometry (research)
 on:
   push:
-    branches: [research/notchback-both-grilles-preview-ranked]
+    branches: [research/notchback-early-carrier-visibility]
 permissions:
   contents: read
   actions: read
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-notchback-angled-role-ranked-hidden-grille-roots-${{ matrix.profile }}
+          name: original-notchback-early-carrier-visibility-${{ matrix.profile }}
           path: |
             /tmp/notchback-atlas/
             /tmp/native-class-repair/

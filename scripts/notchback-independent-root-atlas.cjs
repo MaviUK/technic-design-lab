@@ -12,19 +12,22 @@ const sig=(parts,reflect=false)=>parts.map(p=>{const q=C.place(p);return key([p.
 const stock=Object.values(Parts.byId).filter(p=>Native.parts[p.id]&&['beam','connector','frame','panel','curved-panel','technic-brick'].includes(p.kind)).map(p=>p.id),templates=[];
 for(const part of stock)for(const axis of dirs)for(const along of dirs){if(dot(axis,along))continue;try{const p=raw('template',part,[0,0,0],axis,along),q=C.place(p);if(q.ports.filter(eligible).length>=2&&q.cells.length)templates.push({p,q});}catch(e){}}
 let serial=0;const reports=[],groups=[];fs.mkdirSync(out,{recursive:true});
-for(const id of targets){const t=placed.find(p=>p.id===id),seats=t.ports.filter(p=>eligible(p)&&!used.has(p.id)),frontPlane=Math.min(...t.cells.map(c=>c.box.min[0])),seen=new Set(),options=[],firstLinks=new Map(),stats={target:id,frontPlane,seats:seats.length,templateCount:templates.length,poses:0,free:0,rooted:0,pairs:0};
+ const assets=await Assets.load(async p=>new Response(fs.readFileSync(P.join(P.resolve(__dirname,'..'),p)))),prepared=N.prepare(j.target,j.source),exact=Exact.create(prepared,assets,o.mount.groundPlaneStuds),originalScore=exact.score(o),preview=FV.createEstimatedPreviewGuard(o,prepared,assets),sourceGate=x=>x?.eligible&&x.guardedViews===4&&x.foreground?.eligible&&x.foreground.guardedViews===4;
+for(const id of targets){const t=placed.find(p=>p.id===id),seats=t.ports.filter(p=>eligible(p)&&!used.has(p.id)),frontPlane=Math.min(...t.cells.map(c=>c.box.min[0])),seen=new Set(),options=[],firstLinks=new Map(),stats={target:id,frontPlane,seats:seats.length,templateCount:templates.length,poses:0,free:0,rooted:0,pairs:0,firstLinksTested:0,firstLinksVisibleRejected:0,directVisibleRejected:0,relayVisibleRejected:0};
+  const targetPins=[...new Set(v.mates.filter(m=>m.host===id).map(m=>m.shaft))],targetRemoved=new Set(targetPins),partial={...o,placements:o.placements.filter(p=>!targetRemoved.has(p.id))},guardCache=new Map();
+  const preserves=parts=>{const k=key(parts.map(p=>[p.part,p.position,p.axis,p.along]).sort((a,b)=>key(a).localeCompare(key(b))));if(guardCache.has(k))return guardCache.get(k);let ok=false;try{ok=preview.additive({...partial,placements:partial.placements.concat(parts)},targetPins).eligible;}catch{}guardCache.set(k,ok);return ok;};
  for(const a of seats)for(const sign of [-1,1])for(const {p,q} of templates)for(const b of q.ports.filter(p=>eligible(p)&&same(abs(p.axis),abs(a.axis)))){
   const pos=add(add(a.center,a.axis,sign),b.center,-1),k=key([p.part,pos,p.axis,p.along]);if(seen.has(k))continue;seen.add(k);stats.poses++;const carrier=raw('notch-anchor-'+serial++,p.part,pos,p.axis,p.along);let x;try{x=C.place(carrier)}catch(e){continue;}if(x.cells.some(c=>c.box.min[0]<frontPlane-1e-6||cells.some(d=>C.cellOverlap(c,d))||!Body.reserveFits(o,c.box)))continue;stats.free++;
   const hits=[];for(const target of seats)for(const sign of [-1,1]){const seat=x.ports.find(k=>eligible(k)&&same(k.center,add(target.center,target.axis,sign))&&same(abs(k.axis),abs(target.axis)));if(seat)hits.push({target,seat,sign});}
   for(const h of hits)for(const c of x.ports.filter(p=>eligible(p)&&p.id!==h.seat.id))for(const sign of [-1,1]){
    const root=free.get(bore(add(c.center,c.axis,sign),c.axis)),pinA=raw('notch-target-pin-'+serial++,'2780',add(h.target.center,h.target.axis,h.sign*.5),h.target.axis,orth(h.target.axis)),pinB=raw('notch-bridge-pin-'+serial++,'2780',add(c.center,c.axis,sign*.5),c.axis,orth(c.axis));
-   if(root){const parts=[carrier,pinA,{...pinB,id:'notch-root-pin-'+serial++}];if(B.audit(parts).complete){options.push({parts,root:root.id,rootHost:root.owner,target:h.target.id,targetZ:h.target.center[2],carrier:carrier.id,signature:sig(parts),mirror:sig(parts,true),complexity:x.cells.length});stats.rooted++;}}
+   if(root){const parts=[carrier,pinA,{...pinB,id:'notch-root-pin-'+serial++}];if(B.audit(parts).complete&&preserves(parts)){options.push({parts,root:root.id,rootHost:root.owner,target:h.target.id,targetZ:h.target.center[2],carrier:carrier.id,signature:sig(parts),mirror:sig(parts,true),complexity:x.cells.length});stats.rooted++;}else stats.directVisibleRejected++;}
    if(!h.target.center[2]||x.cells.length>20||pinA.position[0]<h.target.center[0])continue;
    // First carrier behind protected grille; record the exact opposite
    // socket centre needed by a second hidden carrier, not guessed holes.
-   const k=bore(add(c.center,c.axis,sign),c.axis),f={parts:[carrier,pinA,pinB],target:h.target.id,targetZ:h.target.center[2],carrier:carrier.id,complexity:x.cells.length,cells:x.cells,shape:key([carrier.part,Math.sign(h.target.center[2]),h.target.center])},rows=firstLinks.get(k)||[];
+   const first=[carrier,pinA,pinB];stats.firstLinksTested++;if(!preserves(first)){stats.firstLinksVisibleRejected++;continue;}const k=bore(add(c.center,c.axis,sign),c.axis),f={parts:first,target:h.target.id,targetZ:h.target.center[2],carrier:carrier.id,complexity:x.cells.length,cells:x.cells,shape:key([carrier.part,Math.sign(h.target.center[2]),h.target.center])},rows=firstLinks.get(k)||[];
    if(!rows.some(q=>q.shape===f.shape&&same(q.parts[0].position,carrier.position)&&same(q.parts[0].axis,carrier.axis)&&same(q.parts[0].along,carrier.along))){
-    rows.push(f);rows.sort((a,b)=>a.complexity-b.complexity||a.shape.localeCompare(b.shape));if(rows.length>18)rows.pop();firstLinks.set(k,rows);
+    rows.push(f);rows.sort((a,b)=>a.complexity-b.complexity||a.shape.localeCompare(b.shape));if(rows.length>36)rows.pop();firstLinks.set(k,rows);
    }
   }
  }
@@ -45,9 +48,9 @@ for(const id of targets){const t=placed.find(p=>p.id===id),seats=t.ports.filter(
     for(const f of firstLinks.get(bore(bridge.center,bridge.axis))){
      if(overlap(rp.cells,f.cells)||same(f.parts[2].position,add(rootSocket.center,rootSocket.axis,rootSign*.5)))continue;
      const rootPin=raw('notch-root-pin-'+serial++,'2780',add(rootSocket.center,rootSocket.axis,rootSign*.5),rootSocket.axis,orth(rootSocket.axis)),parts=f.parts.concat(relay,rootPin);
-     if(!B.audit(parts).complete)continue;
-     const k=rootPort.owner+'|'+Math.sign(f.targetZ)+'|'+f.parts[0].part+'|'+relay.part,row={parts,root:rootPort.id,rootHost:rootPort.owner,target:f.target,targetZ:f.targetZ,carrier:f.carrier,signature:sig(parts),mirror:sig(parts,true),complexity:f.complexity+rp.cells.length},rows=family.get(k)||[];
-     if(rows.some(x=>x.signature===row.signature))continue;rows.push(row);rows.sort((a,b)=>a.complexity-b.complexity||a.signature.localeCompare(b.signature));if(rows.length>18)rows.pop();family.set(k,rows);relayStats.joins++;
+     if(!B.audit(parts).complete)continue;if(!preserves(parts)){stats.relayVisibleRejected++;continue;}
+      const k=rootPort.owner+'|'+Math.sign(f.targetZ)+'|'+f.parts[0].part+'|'+relay.part,row={parts,root:rootPort.id,rootHost:rootPort.owner,target:f.target,targetZ:f.targetZ,carrier:f.carrier,signature:sig(parts),mirror:sig(parts,true),complexity:f.complexity+rp.cells.length},rows=family.get(k)||[];
+     if(rows.some(x=>x.signature===row.signature))continue;rows.push(row);rows.sort((a,b)=>a.complexity-b.complexity||a.signature.localeCompare(b.signature));if(rows.length>30)rows.pop();family.set(k,rows);relayStats.joins++;
     }
    }
   }
@@ -68,7 +71,7 @@ for(const id of targets){const t=placed.find(p=>p.id===id),seats=t.ports.filter(
  // pairs before limiting the structural combinations. No held-out cameras
  // are loaded here. All shortlisted combinations still repeat the ordinary
  // full exact source and role checks later.
- const assets=await Assets.load(async p=>new Response(fs.readFileSync(P.join(P.resolve(__dirname,'..'),p)))),prepared=N.prepare(j.target,j.source),exact=Exact.create(prepared,assets,o.mount.groundPlaneStuds),originalScore=exact.score(o),preview=FV.createEstimatedPreviewGuard(o,prepared,assets),sourceGate=x=>x?.eligible&&x.guardedViews===4&&x.foreground?.eligible&&x.foreground.guardedViews===4;
+ 
  const sourceRank=(layout,parts)=>{const x=N.compareSourceScores(originalScore,exact.groupedScore(layout,parts)),views=x.views.filter(q=>!q.advisory),foreground=x.foreground?.views.filter(q=>!q.advisory)||[],loss=views.concat(foreground).reduce((n,q)=>n+Math.max(0,q.before-q.after),0),gain=views.reduce((n,q)=>n+q.after-q.before,0);return {ok:!!sourceGate(x),loss,gain,views:views.map(q=>({id:q.id,before:q.before,after:q.after}))};};
  const sourceGroups=[];
  for(let index=0;index<groups.length;index++){
