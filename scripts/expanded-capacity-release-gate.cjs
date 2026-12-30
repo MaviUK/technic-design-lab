@@ -18,7 +18,7 @@ function independent(name,base,candidate,mesh){
  A.equal(C.MAX,1300);A.equal(prior.physicalFitCertified,false);A.equal(candidate.physicalFitCertified,false);
  A.deepEqual(prior.dimensions,candidate.dimensions);A.equal(prior.mount.groundPlaneStuds,candidate.mount.groundPlaneStuds);A.deepEqual(prior.target,candidate.target);A.deepEqual(prior.target,job.incumbent.target);
  for(const result of [old,next]){const c=result.candidate,a=result.access;A(C.validateAssembly(c.placements).ok&&B.audit(c.placements).complete&&B.verifyRoundTrip(c.placements).unchanged);A.equal(a.report.stats.residualParts,0);A(same(a.placements,c.placements)&&H.hash(JSON.stringify(c.placements))===a.placementHash&&a.chaptersLdr);A.deepEqual(B.parseLdr(a.chaptersLdr).inventory,a.report.nativeInventory);}
- const mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'..',n))));A.equal(mesh.size,104);
+ const mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'..',n))));require('./assert-native-catalogue.cjs').meshes(mesh);
  const p=N.prepare(job.target,job.source),source=Exact.create(p,mesh,prior.mount.groundPlaneStuds).compare(prior,candidate),holdout=independent(name,prior,candidate,mesh);
  const prev=read(previousCADFile),cur=read(currentCADFile);A.equal(prev.profile,name);A.equal(cur.profile,name);
  const pc=prev.summaries.find(x=>x.id==='refined'),cc=cur.summaries.find(x=>x.id==='refined');A.equal(pc.parts,prior.placements.length);A.equal(cc.parts,candidate.placements.length);A(pc.access.complete&&cc.access.complete&&pc.nineViews&&cc.nineViews);A.equal(pc.externalCAD,'external-cad-evidence-verified');A.equal(cc.externalCAD,'external-cad-evidence-verified');

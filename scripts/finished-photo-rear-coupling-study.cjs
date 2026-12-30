@@ -14,7 +14,7 @@ function independent(name,base,candidate,mesh){
 
 (async()=>{
  const [name,originalFile,finishedFile,out]=process.argv.slice(2),read=p=>JSON.parse(fs.readFileSync(p)),job=read(originalFile),prior=read(finishedFile),parent=prior.candidate,mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'..',n))));
- A.equal(mesh.size,103);A.equal(parent.placements.length,{roadster:542,crossover:563,estate:729,van:606}[name]);A(same(parent.placements.slice(0,job.base.placements.length),job.base.placements)&&same(prior.access.placements,parent.placements)&&H.hash(JSON.stringify(parent.placements))===prior.access.placementHash&&prior.access.report.stats.residualParts===0);
+ require('./assert-native-catalogue.cjs').meshes(mesh);A.equal(parent.placements.length,{roadster:542,crossover:563,estate:729,van:606}[name]);A(same(parent.placements.slice(0,job.base.placements.length),job.base.placements)&&same(prior.access.placements,parent.placements)&&H.hash(JSON.stringify(parent.placements))===prior.access.placementHash&&prior.access.report.stats.residualParts===0);
  const initial=Route.inspect(parent.placements);A.equal(initial.nominalBearingSupportedWheels,4);A.equal(initial.nominalWheelCoupledPairs,0);
  const r=await D.run({...job,parent},mesh,msg=>console.log(name+' '+msg)),report={name,starting:parent.placements.length,proposed:r.candidate?.placements.length??null,reason:r.summary.reason??null,accepted:null,source:r.summary.sourceExact??null,existingWheelSeats:initial.nominalBearingSupportedWheels,initialCoupledPairs:initial.nominalWheelCoupledPairs,...flags};
  if(!r.candidate){A(E.withheld(parent,r));}else{

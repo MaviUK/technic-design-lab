@@ -16,7 +16,7 @@ function independent(name,base,candidate,mesh){
 const D=require('../car-native-segmented-rear-axle'),Selected=require('../car-selected-segmented-rear-axle'),Support=require('../car-nominal-support-paths');
 (async()=>{
  const [dir,origPath,finalPath,kind]=process.argv.slice(2),job=JSON.parse(fs.readFileSync(origPath)),prior=JSON.parse(fs.readFileSync(finalPath)),parent=prior.candidate,mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'..',n))));
- A.equal(mesh.size,104);A.equal(parent.placements.length,{body:542,full:806}[kind]);A(same(parent.placements,prior.access.placements)&&H.hash(JSON.stringify(parent.placements))===prior.access.placementHash);
+ require('./assert-native-catalogue.cjs').meshes(mesh);A.equal(parent.placements.length,{body:542,full:806}[kind]);A(same(parent.placements,prior.access.placements)&&H.hash(JSON.stringify(parent.placements))===prior.access.placementHash);
  const result=await Selected.run({parent,target:job.target,source:job.source},mesh,console.log),c=result.candidate;
  A(result.schema===Selected.schema&&result.physicalFitCertified===false&&result.independentCADAccepted===false);
  if(!c){console.log('GENERIC_SEGMENTED_REAR '+JSON.stringify({kind,eligible:false,summary:result.summary}));throw Error(result.summary.reason);}

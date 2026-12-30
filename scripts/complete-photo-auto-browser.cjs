@@ -67,7 +67,7 @@ function independent(name,base,candidate,mesh){
  });}finally{clearTimeout(watchdog);chrome?.kill('SIGTERM');server?.close();setTimeout(()=>{try{fs.rmSync(profileDir,{recursive:true,force:true});}catch{}},1000).unref();}
  // No known fixture camera is evaluated before the actual browser queue ends.
  A(done.cancelledFirst&&done.physicalFitCertified===false);A.equal(done.workers.length,jobs.size);A.equal(results.size,jobs.size-1);A(!results.has(0));A(done.workers.every(w=>w.ended));
- const mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.join(dist,n))));A.equal(mesh.size,103);
+ const mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.join(dist,n))));require('./assert-native-catalogue.cjs').meshes(mesh);
  const start=frozen.incumbent;A(start?.placements?.length&&frozen.base?.placements?.length);let current=start,retained=null;
  const prep=N.prepare(frozen.target,frozen.source),exact=Exact.create(prep,mesh,start.mount.groundPlaneStuds),models=[{route:'original',candidate:start}],seen=new Set(),rows=[];
  for(const [id,o] of [...results.entries()].sort((a,b)=>a[0]-b[0])){

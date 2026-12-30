@@ -287,6 +287,8 @@
     "scripts/adaptive-instruction-camera.test.cjs",
     "scripts/observed-gap-components.test.cjs",
     "scripts/observed-gap-ui-closure.test.cjs",
+    "scripts/stopped-wheel-stack.test.cjs",
+    "scripts/van-motion-cladding-blockers.test.cjs",
     "scripts/build.cjs",
     "car-native-bundle-rebuild.test.cjs",
     "car-fascia-visibility.test.cjs",

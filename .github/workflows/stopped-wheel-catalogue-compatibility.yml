@@ -1,0 +1,29 @@
+name: Stopped-wheel source catalogue and motion blocker compatibility (research)
+on:
+  push:
+    branches: [research/stopped-wheel-catalogue-compatibility]
+permissions:
+  contents: read
+jobs:
+  native-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact previous catalogue ledger and new source chunk
+        run: node car-browser-native-assets.test.cjs
+      - name: New mirrored stock wheel source and bounded nominal blocker checks
+        run: |
+          node scripts/stopped-wheel-stack.test.cjs
+          node scripts/van-motion-cladding-blockers.test.cjs
+      - name: Existing nominal steering routes unchanged
+        run: |
+          node car-registered-front-steering.test.cjs
+          node car-registered-front-steering-review.test.cjs
+      - name: Existing runtime and static build smoke tests
+        run: node scripts/run-release-tests.cjs --smoke

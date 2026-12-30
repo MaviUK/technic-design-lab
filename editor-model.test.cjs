@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const M=require('./editor-model.js'),C=require('./connections.js'),P=require('./parts.js');
-assert.equal(M.nominal.length,118);assert.equal(M.placeable.length,120);
-assert(M.nominal.some(p=>p.id==='50450'&&p.length===32));assert(M.placeable.some(p=>p.id==='50450'));for(const id of ['3031','3032','3035','3958','3036'])assert(M.nominal.some(p=>p.id===id&&p.kind==='plate'));
+assert.equal(M.nominal.length,119);assert.equal(M.placeable.length,121);
+assert(M.nominal.some(p=>p.id==='50450'&&p.length===32));assert(M.nominal.some(p=>p.id==='15462'&&p.kind==='stopped-axle'&&p.length===5));assert(M.placeable.some(p=>p.id==='15462'));assert(M.placeable.some(p=>p.id==='50450'));for(const id of ['3031','3032','3035','3958','3036'])assert(M.nominal.some(p=>p.id===id&&p.kind==='plate'));
 for(const def of M.placeable){
  const mesh=M.mesh(def);assert(mesh.positions.length>0);assert.equal(mesh.positions.length,mesh.normals.length);
  assert.equal(mesh.positions.length%9,0);assert(mesh.positions.every(Number.isFinite));assert(mesh.normals.every(Number.isFinite));

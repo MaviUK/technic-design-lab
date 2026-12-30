@@ -32,6 +32,31 @@ function candidates(retained,v,fx,y){
  }
  return {supports:out.slice(0,96),ports,variants,issues};
 }
+/* Narrow, bounded repair of only unlabelled socket-attached cladding.
+ * The blocker pair must be reported by the nominal motion sweep, not by
+ * benchmark-specific placement names. No base part, functional role, rod,
+ * beam, or plate with children may be removed. Complete source, exact
+ * support, exterior, role, and access gates are still required downstream. */
+function trimBlockedCladding(parent,retained,extra,k,baseIds,maxRemoved=2){
+ const roots=new Set(baseIds),protectedIds=new Set(Object.keys({...parent.featureBodywork?.appearance,...parent.fascia?.appearance,...parent.cabinGlazing?.appearance,...parent.endGlazing?.appearance})),retainedIds=new Set(retained.map(p=>p.id)),originalValidation=C.validateAssembly(retained),all0=retained.concat(extra),expected=C.validateAssembly(all0);
+ if(!originalValidation.ok||!expected.ok||!Number.isInteger(maxRemoved)||maxRemoved<0||maxRemoved>2)return [];
+ const by=new Map(retained.map(p=>[p.id,p])),canTrim=(id,removed)=>{
+   if(!retainedIds.has(id)||roots.has(id)||protectedIds.has(id)||k.groups[id]&&k.groups[id]!=='fixed'||removed.has(id))return false;
+   const p=by.get(id);if(C.place(p).def.kind!=='plate')return false;
+   const mates=originalValidation.mates.filter(m=>m.host===id||m.shaft===id);
+   return mates.length>=1&&mates.every(m=>m.type==='stud-clutch'&&m.host===id&&retainedIds.has(m.shaft)&&!removed.has(m.shaft)&&(!k.groups[m.shaft]||k.groups[m.shaft]==='fixed'));
+ };
+ const queue=[[]],seen=new Set(),out=[];
+ while(queue.length){const trim=queue.shift(),removed=new Set(trim),key=trim.slice().sort().join('|');if(seen.has(key))continue;seen.add(key);
+   const fixed=retained.filter(p=>!removed.has(p.id)),placements=fixed.concat(extra),validation=C.validateAssembly(placements);
+   if(!validation.ok||validation.components.length!==1||expected.mates.filter(m=>!removed.has(m.host)&&!removed.has(m.shaft)).some(m=>!has(validation,m))||validation.mates.length!==expected.mates.filter(m=>!removed.has(m.host)&&!removed.has(m.shaft)).length)continue;
+   const motion=Motion.sweep(placements,k,[],12);if(motion.neutral&&Math.min(-motion.minDegrees,motion.maxDegrees)>=8){out.push({trim,retained:fixed,placements,validation,motion});continue;}
+   if(!motion.neutral||trim.length>=maxRemoved)continue;
+   const blockers=[motion.negativeBlocker,motion.positiveBlocker].flatMap(b=>{if(!b||b.status!=='envelope-overlap'||b.parts?.length!==2)return [];const [a,d]=b.parts,moving=id=>k.groups[id]&&k.groups[id]!=='fixed';return moving(a)&&!moving(d)?[d]:moving(d)&&!moving(a)?[a]:[]});
+   for(const id of [...new Set(blockers)].sort())if(canTrim(id,removed))queue.push(trim.concat(id));
+ }
+ return out;
+}
 function transformKey(r){return JSON.stringify([r.modelId,r.position,r.matrix]);}
 function makeMount(parent,front,c){
  const mount=JSON.parse(JSON.stringify(parent.mount)),newFront=front.map((q,i)=>{const w=c.wheels[i],old=q,shaft=C.place(c.extra.find(p=>p.id===w.axle));return {...old,axleId:w.axle,rimId:w.rim,tyreId:w.tyre,shaftPart:shaft.part,shaftLengthStuds:shaft.rod.length,roundBearingCount:1,bearingCentresStuds:[Math.sign(q.centre[2])*c.settings.outer],centre:q.centre,nominalUnfilledAxialSpaceStuds:null,nominalShaftEndProtrusionStuds:null,researchSteering:true};});
@@ -88,5 +113,5 @@ async function run(job,mesh,progress=()=>{}){
  }
  return withheld('No exact connected steering alternative preserved every retained body, source and support gate.');
 }
-return Object.freeze({schema,flags,identity,canAttempt,run,gated});
+return Object.freeze({schema,flags,identity,canAttempt,run,gated,trimBlockedCladding,retainedFrameSupportOptions:candidates});
 });
