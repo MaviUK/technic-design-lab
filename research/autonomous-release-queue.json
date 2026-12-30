@@ -2,33 +2,34 @@
   "schema": "technic-design-lab-staged-release-state-v1",
   "scope": "Development queue only. Corrected trees are verified against exact prepared content; neither a Git tree nor a research result is a published or release-qualified build.",
   "live": {
-    "version": "3.11",
-    "main": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
-    "tree": "6c34584fa9ddf01816f12ef5e388f78dad118286",
-    "netlifyDeploy": "6b357ba279d7f7504f1cb68b",
+    "version": "3.12",
+    "main": "6b1382062a4ef40f487ac623db2e17e69df5d783",
+    "tree": "9d89c241dda604f52adb9c051279e3eba4e388ba",
+    "netlifyDeploy": "6b3591fcffdaf21e4572eb69",
     "state": "ready",
-    "workflowCount": 48,
-    "jobCount": 138,
-    "exactCandidateHead": "6d6f98b41d409ce73d0e01deeb127ddf75c48ab4",
+    "workflowCount": 49,
+    "jobCount": 139,
+    "exactCandidateHead": "cb0333fdfa45a0283dcf52b0d595a90e61c852eb",
     "exactPostMergeFileDiff": 0,
+    "publishedAt": "2026-12-30T23:23:28.949Z",
     "verification": {
       "verified": true,
-      "id": "6b357ba279d7f7504f1cb68b",
-      "commit": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
+      "id": "6b3591fcffdaf21e4572eb69",
+      "commit": "6b1382062a4ef40f487ac623db2e17e69df5d783",
       "state": "ready",
       "context": "production",
-      "current": "6b357ba279d7f7504f1cb68b",
+      "current": "6b3591fcffdaf21e4572eb69",
       "url": "https://papaya-otter-4fdc06.netlify.app"
     }
   },
   "next": {
-    "version": "3.12",
-    "pr": 321,
-    "branch": "release/v3.12-nominal-support-loops-verified",
-    "head": "cb0333fdfa45a0283dcf52b0d595a90e61c852eb",
-    "tree": "9d89c241dda604f52adb9c051279e3eba4e388ba",
-    "base": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
-    "status": "45 of 49 exact workflows passed; 4 running; zero failures and exact Netlify preview passed. No merge until all job and exact comparison gates."
+    "version": "3.13",
+    "pr": 322,
+    "branch": "release/v3.13-native-wide-curved-slopes-verified",
+    "head": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
+    "tree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
+    "base": "6b1382062a4ef40f487ac623db2e17e69df5d783",
+    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 2 passed, 50 pending; no merge until all strict release gates pass."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -25805,6 +25806,102 @@
                         },
                         "releaseEligible": false,
                         "physicalFitCertified": false
+                      },
+                      "unequalSpur": {
+                        "branch": "research/unequal-native-spur-common-cycle",
+                        "head": "ed65f8967fc1c46bbfbc00ce864b7bc2d2379cb7",
+                        "tree": "30b399b42c8f04c63ce55f732f2e4b13fe1dea45",
+                        "paths": [
+                          {
+                            "path": "car-unequal-spur-source-separation.js",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "120edec18e637e8352908da2eeb677c449467251"
+                          },
+                          {
+                            "path": "scripts/research-unequal-native-spur-common-cycle.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "49590257b786aa67369e4db61c2a476b283fe87c"
+                          },
+                          {
+                            "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "0d571544007fab61719e4b0a4f97bf642edab40a"
+                          }
+                        ],
+                        "run": 52860981889,
+                        "job": 163642135820,
+                        "artifact": 18285917121,
+                        "digest": "sha256:7ed11d68d4e435567ead75aec6330a764e9935167bb934f2f5d38a9af3b31c82",
+                        "status": "Exact common-period projected source separation on original pinned 8/24 and 8/8 spur; 20/20 double bevel withheld in 16 sampled phases. No running fit.",
+                        "pairs": [
+                          {
+                            "parts": [
+                              "10928",
+                              "3648b"
+                            ],
+                            "angle": 7.5,
+                            "period": 1080,
+                            "ratio": 0.3333333333333333,
+                            "intervals": 2880,
+                            "leaves": 1488,
+                            "trianglePairChecks": 569348,
+                            "accepted": true
+                          },
+                          {
+                            "parts": [
+                              "10928",
+                              "10928"
+                            ],
+                            "angle": 22.5,
+                            "period": 360,
+                            "ratio": 1,
+                            "intervals": 2016,
+                            "leaves": 1024,
+                            "trianglePairChecks": 240928,
+                            "accepted": true
+                          },
+                          {
+                            "parts": [
+                              "32269",
+                              "32269"
+                            ],
+                            "testedPhases": 16,
+                            "accepted": false
+                          }
+                        ],
+                        "vehicleAtlas": {
+                          "branch": "research/source-phased-small-spur-vehicle-atlas",
+                          "head": "ac4e39f5eb5a5681d20a2c77ee2bc92603c3e041",
+                          "tree": "12e801819d9aa3514eb15fc34a98336084656701",
+                          "paths": [
+                            {
+                              "path": "car-two-rotor-spur-source-review.js",
+                              "mode": "100644",
+                              "type": "blob",
+                              "sha": "e7eccb01689abc3b5be5190d0080c1a7358a51ee"
+                            },
+                            {
+                              "path": "scripts/research-source-phased-small-spur-vehicle-atlas.cjs",
+                              "mode": "100644",
+                              "type": "blob",
+                              "sha": "b6b60b5ceb74a06b4ea5b6c82966644f42414b7a"
+                            },
+                            {
+                              "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                              "mode": "100644",
+                              "type": "blob",
+                              "sha": "d0a2a5b4ff81eaa8b9d368fb3618cfa44ef64704"
+                            }
+                          ],
+                          "status": "Launched exact source-phase small-output gear layout atlas in 659 model",
+                          "physicalFitCertified": false,
+                          "releaseEligible": false
+                        },
+                        "physicalFitCertified": false,
+                        "releaseEligible": false
                       }
                     },
                     "upperShellRailCorrection": {
@@ -26040,6 +26137,221 @@
                       "digest": "sha256:c0958ae67fade575cb2b08e2f5ec8a64ff3b1883675ccc9c7a9d245e13acea46",
                       "ranked": 0,
                       "accepted": false
+                    },
+                    "earlyWheel": {
+                      "branch": "research/source-first-wheel-architecture",
+                      "head": "06eebc40e1c3b01b60f3b3c9af63678bfbb7ec77",
+                      "tree": "4efc486fde8cb1e4aa03eb11aed6203a99175ee8",
+                      "paths": [
+                        {
+                          "path": "scripts/research-source-first-wheel-architecture.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "f4ab169c379ec4e0982ce91332806cf91f4cb9b2"
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "c9268d2e088b7796c1784d24aad1b5c5c1e6d765"
+                        }
+                      ],
+                      "run": 52859640649,
+                      "status": "All four wheel-first builds completed nominally connected and arch clear, 107mm wheel is best but full photo gate withheld. Candidate independent CAD/physical fit not established.",
+                      "rows": [
+                        {
+                          "part": "2997",
+                          "diameter": 81.6,
+                          "errorPercent": -28.85,
+                          "parts": 439,
+                          "seedParts": 143,
+                          "hash": "e1ddc9fb03e1ee308fb1e8ad4a16a822d57688fa141582fbf57b818f8894ad3b",
+                          "artifact": 18286385719,
+                          "digest": "sha256:338b2cc7f440dc6d5465c600fa03cf886bf1b5d112c00438c4547d78766f37f6",
+                          "source": [
+                            45.6278,
+                            55.9275,
+                            45.6278,
+                            66.6409
+                          ]
+                        },
+                        {
+                          "part": "92912",
+                          "diameter": 94.530144,
+                          "errorPercent": -17.57,
+                          "parts": 440,
+                          "seedParts": 139,
+                          "hash": "466d9b13d6d5e0a7ac428a3e11521a894e3617692615d64c6f017fb78d8cba3f",
+                          "artifact": 18286320804,
+                          "digest": "sha256:dcb10696a8c51d4081ba8e0ab8ad85da7b080d49bd436ebc5176d0ebc7258cd5",
+                          "source": [
+                            44.5787,
+                            55.5014,
+                            44.5787,
+                            53.1849
+                          ]
+                        },
+                        {
+                          "part": "54120",
+                          "diameter": 94.69256,
+                          "errorPercent": -17.43,
+                          "parts": 440,
+                          "seedParts": 139,
+                          "hash": "dba6e903bd146413d4227ec1bd4ae283733cdcb0fb618d1c4b0bfd2f783fd393",
+                          "artifact": 18285353032,
+                          "digest": "sha256:bd44fef32cc6531efcc86f043216226b6626e2c2f5452ab81964edad4a5b6137",
+                          "source": [
+                            44.9188,
+                            55.567,
+                            44.9188,
+                            54.2053
+                          ]
+                        },
+                        {
+                          "part": "23798",
+                          "diameter": 107.113216,
+                          "errorPercent": -6.6,
+                          "parts": 500,
+                          "seedParts": 139,
+                          "hash": "aad0d2c8c5cdaea07541a1d999f3afa9c259ee2b34251807177334e253d3f3b1",
+                          "artifact": 18286506826,
+                          "digest": "sha256:d41b9a3c988c5bd9054efab62415f7efcb02dc92d39d7b67124bc9cb233e4d29",
+                          "source": [
+                            49.3304,
+                            64.1273,
+                            49.3304,
+                            63.8296
+                          ],
+                          "ground": -0.19,
+                          "sourceMeanGainOriginal": 2.464275,
+                          "sourceMeanGain659": -4.58035
+                        }
+                      ],
+                      "allNominal": true,
+                      "allArchClear": true,
+                      "allSeedAndMatesRetained": true,
+                      "accepted": 0,
+                      "physicalFitCertified": false,
+                      "releaseEligible": false,
+                      "refinement": {
+                        "branch": "research/source-first-107mm-wheel-body-refinement",
+                        "head": "0a00a8f8ae1abe0c152d58a96579d59306542157",
+                        "tree": "76046f35420cffb98de4a2d2f0d944f428248f74",
+                        "paths": [
+                          {
+                            "path": "scripts/research-source-first-107mm-wheel-body-refinement.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "69fdecc2c49f05a0af1694164c0741450002eda5"
+                          },
+                          {
+                            "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "87cd8f8c95785efd6c014de1558f6bbbeda91095"
+                          }
+                        ],
+                        "run": 52861451118,
+                        "status": "Fresh 107mm 500-piece source-corrected body large-graft refinement running; first attempt failed script digest shadowing, corrected. No gates weakened.",
+                        "physicalFitCertified": false,
+                        "releaseEligible": false
+                      }
+                    },
+                    "earlyCabin": {
+                      "branch": "research/source-first-cabin-architecture",
+                      "head": "c352d7beb756778f7bade0c536f5cc0c75d2cebd",
+                      "tree": "2ccfe4c413cc0cd560b659dc4dd7171d98c9b8d7",
+                      "paths": [
+                        {
+                          "path": "car-source-cabin-reference-research.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "fdb7b2e629a9bc2661dc0aaef7831371cc3478c2"
+                        },
+                        {
+                          "path": "car-scale-upper.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "41b66a06174408fb96ec8c99e24d8e84fd4e239a"
+                        },
+                        {
+                          "path": "car-scale-bodywork.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "983f8262f62dc7ead6f9f3f2b5705d9ae00621be"
+                        },
+                        {
+                          "path": "car-cabin-bodywork.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "4b61a6618ccffb8fa66d88e880131d9418ea865e"
+                        },
+                        {
+                          "path": "scripts/research-source-first-cabin-architecture.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "42dc4b10d1c4290b6ae2d055cf513c04274d52f8"
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "2a3ba71dbffd0586b51757d60756b516187c6cf6"
+                        }
+                      ],
+                      "run": 52860224825,
+                      "job": 163639562413,
+                      "artifact": 18285559681,
+                      "digest": "sha256:28ef49f7523e74f9fe95ffe450984b026cf9f46a904a3415138f83447dbeef15",
+                      "status": "Four real frozen source cue masks establish much longer original cabin band: old heuristic 20–45, source-guided 19–59. Open corridor and roof-first method produced poor 332-piece candidate vs 461 control. Withheld. Use source-guided band as diagnostic, not geometry promotion.",
+                      "referenceBand": [
+                        19,
+                        59
+                      ],
+                      "heuristicBand": [
+                        20,
+                        45
+                      ],
+                      "frontCue": {
+                        "foot": [
+                          15.5,
+                          21.584
+                        ],
+                        "crest": [
+                          18.5,
+                          28.827
+                        ],
+                        "halfWidth": 9.126
+                      },
+                      "rearCue": {
+                        "foot": [
+                          62,
+                          21.005
+                        ],
+                        "crest": [
+                          59.5,
+                          28.538
+                        ],
+                        "halfWidth": 9.416
+                      },
+                      "controlParts": 461,
+                      "controlSource": [
+                        42.7292,
+                        38.1604,
+                        42.7292,
+                        47.4351
+                      ],
+                      "guidedParts": 332,
+                      "guidedSource": [
+                        34.7054,
+                        18.9638,
+                        34.7054,
+                        33.0037
+                      ],
+                      "sourceGain": -12.4189,
+                      "accepted": false,
+                      "physicalFitCertified": false,
+                      "releaseEligible": false
                     }
                   }
                 },
@@ -54371,6 +54683,26 @@
       "exactCandidateHead": "2cda2001e4221244b01dc925d81b097fc68ab7df",
       "exactPostMergeFileDiff": 0,
       "publishedAt": "2026-12-30T20:07:21.941Z"
+    },
+    "v311": {
+      "version": "3.11",
+      "main": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
+      "tree": "6c34584fa9ddf01816f12ef5e388f78dad118286",
+      "netlifyDeploy": "6b357ba279d7f7504f1cb68b",
+      "state": "ready",
+      "workflowCount": 48,
+      "jobCount": 138,
+      "exactCandidateHead": "6d6f98b41d409ce73d0e01deeb127ddf75c48ab4",
+      "exactPostMergeFileDiff": 0,
+      "verification": {
+        "verified": true,
+        "id": "6b357ba279d7f7504f1cb68b",
+        "commit": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
+        "state": "ready",
+        "context": "production",
+        "current": "6b357ba279d7f7504f1cb68b",
+        "url": "https://papaya-otter-4fdc06.netlify.app"
+      }
     }
   },
   "carryForwardReleaseCorrections": [
@@ -54603,10 +54935,171 @@
     },
     "pr": 321,
     "workflows": 49,
-    "passedAtObservation": 45,
+    "passedAtObservation": 49,
     "queued": 0,
-    "inProgress": 4,
-    "productionStatus": "Await 4 exact workflows, all-job and branch gates",
-    "previewPassed": true
+    "inProgress": 0,
+    "productionStatus": "Merged exact candidate and verified current production deployment; 15/15 changed file blobs match",
+    "previewPassed": true,
+    "jobCount": 139,
+    "allJobsPassed": true,
+    "merge": "6b1382062a4ef40f487ac623db2e17e69df5d783",
+    "deploy": "6b3591fcffdaf21e4572eb69"
+  },
+  "releaseGateV313": {
+    "candidate": {
+      "head": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
+      "tree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
+      "branch": "release/v3.13-native-wide-curved-slopes-verified",
+      "base": "6b1382062a4ef40f487ac623db2e17e69df5d783",
+      "title": "Release v3.13 — fully seated wider and curved native slopes",
+      "paths": [
+        [
+          ".github/workflows/wide-native-slopes-browser.yml",
+          "added"
+        ],
+        [
+          "cad-native-bundles/manifest.json",
+          "modified"
+        ],
+        [
+          "cad-native-bundles/source-17.json.gz",
+          "added"
+        ],
+        [
+          "cad-native-parts.js",
+          "modified"
+        ],
+        [
+          "car-browser-native-assets.test.cjs",
+          "modified"
+        ],
+        [
+          "car-photo-finish-auto-ui.test.cjs",
+          "modified"
+        ],
+        [
+          "car-photo-ui.js",
+          "modified"
+        ],
+        [
+          "car-selected-wide-native-slopes.js",
+          "added"
+        ],
+        [
+          "car-uploaded-window-insert-ui.test.cjs",
+          "modified"
+        ],
+        [
+          "car-user-traced-guarded-native.test.cjs",
+          "modified"
+        ],
+        [
+          "car-wide-native-slopes-evidence.js",
+          "added"
+        ],
+        [
+          "car-wide-native-slopes-worker.js",
+          "added"
+        ],
+        [
+          "car-wide-native-slopes.js",
+          "added"
+        ],
+        [
+          "car-window-broad-combination-ui.test.cjs",
+          "modified"
+        ],
+        [
+          "connections.js",
+          "modified"
+        ],
+        [
+          "connections.test.cjs",
+          "modified"
+        ],
+        [
+          "editor-model.test.cjs",
+          "modified"
+        ],
+        [
+          "index.html",
+          "modified"
+        ],
+        [
+          "package-lock.json",
+          "modified"
+        ],
+        [
+          "package.json",
+          "modified"
+        ],
+        [
+          "parts.js",
+          "modified"
+        ],
+        [
+          "RELEASE_NOTES/v3.13.md",
+          "added"
+        ],
+        [
+          "scripts/actual-four-input-slope-cad.cjs",
+          "added"
+        ],
+        [
+          "scripts/broad-shell-browser-preflight.cjs",
+          "modified"
+        ],
+        [
+          "scripts/build.cjs",
+          "modified"
+        ],
+        [
+          "scripts/cross-span-deck-browser-preflight.cjs",
+          "modified"
+        ],
+        [
+          "scripts/large-actual-instruction-booklet.cjs",
+          "modified"
+        ],
+        [
+          "scripts/ldraw-cad-source.json",
+          "modified"
+        ],
+        [
+          "scripts/native-root-bridge-browser-preflight.cjs",
+          "modified"
+        ],
+        [
+          "scripts/native-stock-contour-browser-preflight.cjs",
+          "modified"
+        ],
+        [
+          "scripts/post-deck-broad-shell-browser-preflight.cjs",
+          "modified"
+        ],
+        [
+          "scripts/stepped-seat-skin-browser-preflight.cjs",
+          "modified"
+        ],
+        [
+          "scripts/support-loops-browser-preflight.cjs",
+          "modified"
+        ],
+        [
+          "scripts/wide-native-slope.test.cjs",
+          "added"
+        ],
+        [
+          "scripts/wide-native-slopes-browser-preflight.cjs",
+          "added"
+        ]
+      ]
+    },
+    "pr": 322,
+    "workflows": 52,
+    "passedAtObservation": 2,
+    "queuedOrRunning": 50,
+    "productionStatus": "Fresh independent gates running",
+    "previewPassed": false
   }
 }
