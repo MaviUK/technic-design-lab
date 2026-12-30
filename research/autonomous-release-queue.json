@@ -25303,9 +25303,21 @@
                         "branch": "research/utility-620-combined-pinned-source-cad",
                         "head": "584d78d33c442178b9dbe6828833fb1c4147ec50",
                         "tree": "e8ee254ddb44079e5d7bbb279f176c4fa0310a08",
-                        "status": "Independent official native CAD pending",
+                        "status": "Independent official native CAD accepted",
                         "releaseEligible": false,
-                        "physicalFitCertified": false
+                        "physicalFitCertified": false,
+                        "run": 52846758044,
+                        "job": 163593952374,
+                        "artifact": 18279893024,
+                        "digest": "sha256:ab21d559e6f01b79647f0fee897022030e2c05c378b5a07fff5254d6c5a4ac64",
+                        "parts": 620,
+                        "images": 37,
+                        "faces": 1406792,
+                        "maxBoundsErrorLDU": 0.0046,
+                        "sourceModels": 38,
+                        "rawDependencies": 210,
+                        "colour": "unspecified 16",
+                        "fullArchiveHashVerified": false
                       }
                     }
                   },
@@ -25377,10 +25389,60 @@
                         }
                       ],
                       "priorRun": 52844835256,
-                      "status": "Prior research job failed on diagnostic variable shadowing; corrected source, fresh run pending",
+                      "status": "One fully source- and heldout-qualified independently rooted end rail",
                       "physicalFitCertified": false,
                       "releaseEligible": false,
-                      "run": 52845432832
+                      "run": 52845432832,
+                      "job": 163589433349,
+                      "artifact": 18281030132,
+                      "digest": "sha256:396c7d9ea03bd75cb140b8f616d84820bfa49261bd1b352379b3ecf576155078",
+                      "parts": 597,
+                      "hash": "aed05f973fb6870856bc41b24125589bf91bac2b2d399d44c8270ec25574fbb6",
+                      "chapters": 27,
+                      "residual": 0,
+                      "source": {
+                        "frontRear": 50.526,
+                        "left": 65.0028,
+                        "overhead": 74.4876
+                      },
+                      "holdoutMeanGainFrom594": 0.21345763960311054,
+                      "holdoutMeanGainFrom455": 5.57788126121127,
+                      "heldoutNonRegression": true,
+                      "upperShell": {
+                        "branch": "research/utility-source-multiplane-upper-shell",
+                        "head": "7dd8d6756785dae4f0882a77b9485bf849365e8f",
+                        "tree": "156f5e7ed473fa3b797ee9b36f3ba7c58cd008b3",
+                        "paths": [
+                          {
+                            "path": "car-upper-shell-skin.js",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "25cd74f2ec76be8487e01843a7c85d4918ebaf65"
+                          },
+                          {
+                            "path": "car-upper-shell-rails.js",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "c4591946fcfdf4f8175d61f495cc0a6d656848ef"
+                          },
+                          {
+                            "path": "scripts/utility-upper-shell.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "37d4bde436c5ee2a19235dbc49e553d4c8ba68e1"
+                          },
+                          {
+                            "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "10f0b9355e75706d1f21973869b2c57f5e2cad5d"
+                          }
+                        ],
+                        "run": 52847820115,
+                        "status": "Pending multiaxis roof and upper-side shell search, original gate retained",
+                        "physicalFitCertified": false,
+                        "releaseEligible": false
+                      }
                     },
                     "CAD": {
                       "branch": "research/utility-594-end-skin-pinned-cad",
@@ -25420,9 +25482,33 @@
                         }
                       ],
                       "run": 52846055217,
-                      "status": "Exact 594-part body reselected front and rear mechanics pending",
+                      "status": "Accepted combined front steering and direct continuous rear shaft on exact 594 body; no physical/loaded/running-drive certification",
                       "releaseEligible": false,
-                      "physicalFitCertified": false
+                      "physicalFitCertified": false,
+                      "job": 163591550386,
+                      "artifact": 18280677325,
+                      "digest": "sha256:a90250c07c7be675ceaeb8b7c47bf266bb6e63dbdb15a66d06a596502bfc422c",
+                      "parts": 629,
+                      "hash": "3bbfa90dbbc921fca2589bce66944a3e18921272995280e3ff6a67bb4773e2cd",
+                      "residual": 0,
+                      "chapters": 28,
+                      "sourceNonRegression": true,
+                      "heldoutNonRegression": true,
+                      "frontRangeDegrees": [
+                        -8,
+                        8
+                      ],
+                      "crossGroupPairs": 589,
+                      "crossGroupMarginLdu": 522.6778012594036,
+                      "CAD": {
+                        "branch": "research/utility-629-combined-pinned-source-cad",
+                        "head": "86e40a42583b825eec49a87e8baa0e1a1d7071d3",
+                        "tree": "9884cf4ae6e8b98678e4491d2e7cfd9dd5e02f43",
+                        "run": 52847939319,
+                        "status": "Pending independent official native CAD",
+                        "physicalFitCertified": false,
+                        "releaseEligible": false
+                      }
                     }
                   }
                 },
@@ -25642,12 +25728,90 @@
                       }
                     ],
                     "run": 52843786849,
-                    "status": "Pending three-hop source ranking of both fascia paths",
+                    "status": "80 combined nominal/support-qualified plans, 69 pass source; 34 retain actual source roles, all fail estimated role preservation, withheld",
                     "physicalFitCertified": false,
-                    "releaseEligible": false
+                    "releaseEligible": false,
+                    "job": 163583837494,
+                    "artifact": 18280372011,
+                    "digest": "sha256:e698418d52008e465702a359884f89e4bc044b2f150079913890fb6bcc21b58b",
+                    "sourceQualifiedByTarget": [
+                      633,
+                      639
+                    ],
+                    "actualRolesQualified": 34,
+                    "previewRank": {
+                      "branch": "research/notchback-both-grilles-preview-ranked",
+                      "head": "0718493c2a9f007840ccf8edda3571b9a613c9d6",
+                      "tree": "e94e97858e0f2bc4f03edc951da255417a4b90e0",
+                      "paths": [
+                        {
+                          "path": "scripts/notchback-independent-root-atlas.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "9902c704247e9e9366679057308a39dc42187ba7"
+                        },
+                        {
+                          "path": "scripts/notchback-independent-root-gates.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "ff091ec2b6f494d1ac79865b5303adcdff7fca3e"
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "b481b9b333bd159bd60705ff63124cf4fcf80f91"
+                        }
+                      ],
+                      "run": 52848642460,
+                      "status": "Pending per-path exact source and estimated role occlusion prefilter, all combined gates retained",
+                      "releaseEligible": false,
+                      "physicalFitCertified": false
+                    }
                   }
                 }
               }
+            },
+            "genericNativeRootRecovery": {
+              "branch": "research/generic-blocked-native-root-recovery",
+              "head": "a141abbfc0acbef2860fd65d0638362bd61c6cdb",
+              "tree": "f17b59fbc390be42d5a71b532df00911d1b10cf1",
+              "paths": [
+                {
+                  "path": "car-blocked-native-root-atlas.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "51931f333bc3548ff55139616182da33c34ab486"
+                },
+                {
+                  "path": "car-selected-blocked-native-root-repair.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "f96319f2659de77cce28f79b7151d3285d56b779"
+                },
+                {
+                  "path": "car-exact-grouped-source-research.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "493f45ac7beaf75f3c3cf92b26284421e6b56620"
+                },
+                {
+                  "path": "scripts/generic-blocked-native-root-recovery.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "5e8d2fd8ff88e5f0bbf656421a25b70e0d11a11e"
+                },
+                {
+                  "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "d94e95a006f912d898ed782997d54ea34d4d3420"
+                }
+              ],
+              "run": 52849664934,
+              "status": "Pending benchmark both original uploads; residual report discovers beam and pin targets without fixture IDs or coordinates, root path atlas from actual free chassis ports",
+              "releaseEligible": false,
+              "physicalFitCertified": false
             }
           },
           "lowwedgeWindow": {
@@ -53706,6 +53870,92 @@
     "allPassed": true,
     "previewPassed": true,
     "mergeSha": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
-    "productionStatus": "Await exact ready Netlify production deploy"
+    "productionStatus": "Verified current exact ready Netlify production deploy",
+    "production": {
+      "verified": true,
+      "id": "6b357ba279d7f7504f1cb68b",
+      "commit": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
+      "state": "ready",
+      "context": "production",
+      "current": "6b357ba279d7f7504f1cb68b",
+      "url": "https://papaya-otter-4fdc06.netlify.app"
+    }
+  },
+  "releaseGateV312": {
+    "candidate": {
+      "head": "cb0333fdfa45a0283dcf52b0d595a90e61c852eb",
+      "tree": "9d89c241dda604f52adb9c051279e3eba4e388ba",
+      "base": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
+      "branch": "release/v3.12-nominal-support-loops-verified",
+      "title": "Release v3.12 — source-selected nominal support loops",
+      "paths": [
+        [
+          ".github/workflows/support-loops-browser.yml",
+          "added"
+        ],
+        [
+          "car-nominal-support-paths.js",
+          "added"
+        ],
+        [
+          "car-photo-finish-auto-ui.test.cjs",
+          "modified"
+        ],
+        [
+          "car-photo-ui.js",
+          "modified"
+        ],
+        [
+          "car-selected-support-loops.js",
+          "added"
+        ],
+        [
+          "car-support-loops-evidence.js",
+          "added"
+        ],
+        [
+          "car-support-loops-worker.js",
+          "added"
+        ],
+        [
+          "index.html",
+          "modified"
+        ],
+        [
+          "package-lock.json",
+          "modified"
+        ],
+        [
+          "package.json",
+          "modified"
+        ],
+        [
+          "RELEASE_NOTES/v3.12.md",
+          "added"
+        ],
+        [
+          "scripts/actual-four-input-support-cad.cjs",
+          "added"
+        ],
+        [
+          "scripts/build.cjs",
+          "modified"
+        ],
+        [
+          "scripts/nominal-support-paths.test.cjs",
+          "added"
+        ],
+        [
+          "scripts/support-loops-browser-preflight.cjs",
+          "added"
+        ]
+      ]
+    },
+    "pr": 321,
+    "workflows": 49,
+    "passedAtObservation": 11,
+    "queued": 30,
+    "inProgress": 8,
+    "productionStatus": "Await fresh exact head gate"
   }
 }
