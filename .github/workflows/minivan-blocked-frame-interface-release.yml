@@ -1,0 +1,45 @@
+name: Original minivan access-directed native frame interface release (research)
+on:
+  push:
+    branches: [research/minivan-native-blocked-frame-interface-release]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frozen-original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate original actual browser source and body
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18243147373/zip > /tmp/minivan.zip
+          echo 'b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c  /tmp/minivan.zip' | sha256sum -c -
+          unzip -q /tmp/minivan.zip -d /tmp/minivan
+          original=$(find /tmp/minivan -type f -name frozen-job.json)
+          test -f "$original"
+          echo "MINIVAN_DIR=$(dirname "$original")" >> "$GITHUB_ENV"
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18248055420/zip > /tmp/previous.zip
+          echo '3fa7e18e89839faa1bfcafad8bf7bc44d4ce71a79bb3810250af3e2fddc2fd9f  /tmp/previous.zip' | sha256sum -c -
+          unzip -q /tmp/previous.zip -d /tmp/previous
+          prior=$(find /tmp/previous -type f -name original-access.json)
+          test -f "$prior"
+          echo "MINIVAN_PREVIOUS=$prior" >> "$GITHUB_ENV"
+      - name: Derive blocked original frame port interfaces and exact native segment sets
+        run: |
+          node --check car-blocked-frame-interface-release.js
+          node scripts/minivan-blocked-frame-interface-release.cjs "$MINIVAN_DIR" "$MINIVAN_PREVIOUS" /tmp/minivan-frame-release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-minivan-blocked-frame-interface-release
+          path: /tmp/minivan-frame-release/
+          if-no-files-found: warn
