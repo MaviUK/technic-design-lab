@@ -25282,9 +25282,31 @@
                         }
                       ],
                       "run": 52844269116,
-                      "status": "Pending exact repeated source sweep and independent cross-group moving envelope separation",
+                      "status": "Accepted exact combined neutral assembly with independent cross-group separation proof; no physical/loaded/running-drive certification",
                       "physicalFitCertified": false,
-                      "releaseEligible": false
+                      "releaseEligible": false,
+                      "job": 163585452837,
+                      "artifact": 18280525675,
+                      "digest": "sha256:7ace546048bc44a44fa1b8b339d992628a48b4768597a0ed4403a2d68cf83169",
+                      "parts": 620,
+                      "hash": "1438b5b5ffb3df109d45926304ec4ff866c1c5b8dcdbd8934b0a6369c21964de",
+                      "residual": 0,
+                      "chapters": 28,
+                      "heldoutNonRegression": true,
+                      "frontRangeDegrees": [
+                        -8,
+                        8
+                      ],
+                      "crossGroupPairs": 589,
+                      "crossGroupMarginLdu": 522.6778012594036,
+                      "CAD": {
+                        "branch": "research/utility-620-combined-pinned-source-cad",
+                        "head": "584d78d33c442178b9dbe6828833fb1c4147ec50",
+                        "tree": "e8ee254ddb44079e5d7bbb279f176c4fa0310a08",
+                        "status": "Independent official native CAD pending",
+                        "releaseEligible": false,
+                        "physicalFitCertified": false
+                      }
                     }
                   },
                   "targetedEndSkin": {
@@ -25357,7 +25379,50 @@
                       "priorRun": 52844835256,
                       "status": "Prior research job failed on diagnostic variable shadowing; corrected source, fresh run pending",
                       "physicalFitCertified": false,
-                      "releaseEligible": false
+                      "releaseEligible": false,
+                      "run": 52845432832
+                    },
+                    "CAD": {
+                      "branch": "research/utility-594-end-skin-pinned-cad",
+                      "head": "64363960c81e2665d8c94de093a577adf836b55c",
+                      "tree": "c0039d252e3626e19aee34043465d6d37f9817ad",
+                      "status": "Verified independent official native CAD",
+                      "run": 52845878146,
+                      "job": 163590940037,
+                      "artifact": 18281020336,
+                      "digest": "sha256:f0d5f435d438c903fc14e28ae90c0234dc81ac56f4a8575b320ae250cacbecdb",
+                      "parts": 594,
+                      "images": 36,
+                      "faces": 1361004,
+                      "maxBoundsErrorLDU": 0.0046,
+                      "sourceModels": 32,
+                      "rawDependencies": 197,
+                      "colour": "unspecified 16",
+                      "fullArchiveHashVerified": false,
+                      "physicalFitCertified": false
+                    },
+                    "combined": {
+                      "branch": "research/utility-594-end-skin-combined",
+                      "head": "1f2fcb353744eb144f95b679d28d474767e48a2d",
+                      "tree": "9688ec5b5e83f67f2e759bf337fcd936b482ff00",
+                      "paths": [
+                        {
+                          "path": "scripts/utility-refined-combined.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "2e235d51d4920d9dd4212e05ee4b3d5890b24c96"
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "eee36e8c1741b1b3636773e29f47bf89bce0ff52"
+                        }
+                      ],
+                      "run": 52846055217,
+                      "status": "Exact 594-part body reselected front and rear mechanics pending",
+                      "releaseEligible": false,
+                      "physicalFitCertified": false
                     }
                   }
                 },
@@ -53568,5 +53633,79 @@
     ],
     "fullFreshReleaseGatesRequired": true,
     "production": false
+  },
+  "releaseGateV311": {
+    "candidate": {
+      "head": "6d6f98b41d409ce73d0e01deeb127ddf75c48ab4",
+      "tree": "6c34584fa9ddf01816f12ef5e388f78dad118286",
+      "base": "650f538a1d67e0f229a89fa3af8f6b7f76fae57d",
+      "branch": "release/v3.11-stepped-seat-skin-verified",
+      "title": "Release v3.11 — source-selected stepped seat skin refinement",
+      "paths": [
+        [
+          ".github/workflows/stepped-seat-skin-browser.yml",
+          "added"
+        ],
+        [
+          "car-photo-finish-auto-ui.test.cjs",
+          "modified"
+        ],
+        [
+          "car-photo-ui.js",
+          "modified"
+        ],
+        [
+          "car-selected-stepped-seat-skin.js",
+          "added"
+        ],
+        [
+          "car-stepped-seat-skin-evidence.js",
+          "added"
+        ],
+        [
+          "car-stepped-seat-skin-worker.js",
+          "added"
+        ],
+        [
+          "car-stepped-seat-skin.js",
+          "added"
+        ],
+        [
+          "index.html",
+          "modified"
+        ],
+        [
+          "package-lock.json",
+          "modified"
+        ],
+        [
+          "package.json",
+          "modified"
+        ],
+        [
+          "RELEASE_NOTES/v3.11.md",
+          "added"
+        ],
+        [
+          "scripts/build.cjs",
+          "modified"
+        ],
+        [
+          "scripts/stepped-seat-skin-browser-preflight.cjs",
+          "added"
+        ],
+        [
+          "scripts/stepped-seat-skin.test.cjs",
+          "added"
+        ]
+      ]
+    },
+    "pr": 320,
+    "workflows": 48,
+    "jobs": 138,
+    "allPassed": true,
+    "previewPassed": true,
+    "mergeSha": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
+    "productionStatus": "Await exact ready Netlify production deploy"
   }
 }
