@@ -1,0 +1,640 @@
+{
+  "schema": "technic-design-lab-staged-release-state-v1",
+  "scope": "Development queue only. Corrected trees are verified against exact prepared content; neither a Git tree nor a research result is a published or release-qualified build.",
+  "live": {
+    "version": "3.04",
+    "main": "ce6110145b2d3895c44e4d78d00d82690bb70de0",
+    "tree": "a76726a61755ab4443563b0a3ef97a13b3023fb2",
+    "netlifyDeploy": "6b34c2235d70ec2fe620d827",
+    "state": "ready"
+  },
+  "next": {
+    "version": "3.05",
+    "pr": 314,
+    "head": "3860c3c51c9646018e93830ce78081f4bda1790c",
+    "tree": "67cb880e40d417bfab7b525bea47dbb85ca8158c",
+    "status": "await exact revision checks and preview"
+  },
+  "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
+  "prepared": [
+    {
+      "version": "3.06",
+      "correctedTree": "7c8379715e4dae31f353e354a37da476e6f06df2",
+      "originalPreparedHead": "7461e8f4449c3d9f9ce5c20c6403831d3effaca2",
+      "originalPreparedTree": "a4ed3c9499db805ace65dd44b6c47cf13667bbf2",
+      "verifiedFiles": 1005,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.07",
+      "correctedTree": "a3947fae9dbbb3649e91014e30401ed182bf6030",
+      "originalPreparedHead": "eb2b24c98772b8573749b15fbc94a95a4085d2ba",
+      "originalPreparedTree": "b14a8ef1010eb85d3c51f89b2ace981aad65f07e",
+      "verifiedFiles": 1017,
+      "catalogueProfile": 305,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.08",
+      "correctedTree": "e05378f5cfbeb4af9b4c18a04b825d915ad835a4",
+      "originalPreparedHead": "dada1b0c66b1c7602cf5e8c19a0d13b29fa3bc70",
+      "originalPreparedTree": "24811c04b53505d4418462ca50d7c6eb7bc908dc",
+      "verifiedFiles": 1025,
+      "catalogueProfile": 305,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.09",
+      "correctedTree": "5dae65d25ba5079f5a1df1c7696badee354af457",
+      "originalPreparedHead": "e7d3edaf41d02df7c7673423d5baea8af809fb42",
+      "originalPreparedTree": "31f9b78fa58e8ba22e994653bf174efcb577383d",
+      "verifiedFiles": 1033,
+      "catalogueProfile": 305,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.10",
+      "correctedTree": "b963707597eb38ded1fd491eb381cd43a1681775",
+      "originalPreparedHead": "ca65b7ecceed84982f7b6bdcda5018b4c05a4117",
+      "originalPreparedTree": "8d3b3229889c373840ae456cfd3c316d26d83d16",
+      "verifiedFiles": 1036,
+      "catalogueProfile": 305,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.11",
+      "correctedTree": "0b11679b9d4f0eedb39d0ad5e611dcd88b67c390",
+      "originalPreparedHead": "f32cf06bea600f1da5a95c526f573ee354997957",
+      "originalPreparedTree": "c329fddab6b0d8ccb71b6c582f20d42e7f879214",
+      "verifiedFiles": 1044,
+      "catalogueProfile": 305,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.12",
+      "correctedTree": "98dbfa16a2bcfc07f18ae941b9b17fbb47b28dc8",
+      "originalPreparedHead": "c211b5fddfda9aa601d03bdf13a05de1527ed463",
+      "originalPreparedTree": "16082fbee28e77cf90c770b7cf1288fb19f7c2bf",
+      "verifiedFiles": 1053,
+      "catalogueProfile": 305,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.13",
+      "correctedTree": "91f832242233a84ec8c6fb8c1e0c71f1af668565",
+      "originalPreparedHead": "2de340ec26f7124c9a7f3ca8360f7b58012d9e35",
+      "originalPreparedTree": "fb43b77799f094942d9b4497d27b64a14b23afe7",
+      "verifiedFiles": 1063,
+      "catalogueProfile": 313,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.14",
+      "correctedTree": "afc794ac341907545f277219c76847db00827d2f",
+      "originalPreparedHead": "29a630df98ba97c6e2f00f3edc46708a78def9cf",
+      "originalPreparedTree": "4ec175a77f5fefcedf52a256d8d418720d7af60c",
+      "verifiedFiles": 1071,
+      "catalogueProfile": 313,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.15",
+      "correctedTree": "d5ae4a68860e3eabbd635e9ed8d323117be83004",
+      "originalPreparedHead": "a895eab4df7d782367535367a74bfe24fe3db71e",
+      "originalPreparedTree": "72875ccd08779b5c2238c1c2fe9d3ec4818d0e62",
+      "verifiedFiles": 1077,
+      "catalogueProfile": 315,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.16",
+      "correctedTree": "7da707001297675aef2853ef4f8f12c695cb8d00",
+      "originalPreparedHead": "f1dc9052ec680dc2f66063c59473bd9c29fe73b9",
+      "originalPreparedTree": "1a669642e510877471b57413861ff1d02de46a91",
+      "verifiedFiles": 1087,
+      "catalogueProfile": 316,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.17",
+      "correctedTree": "b1d69e5932cca80c056b0753722569e087e9eb5b",
+      "originalPreparedHead": "bdaff572ad70c0d9dbe48207339c3612478e71a1",
+      "originalPreparedTree": "b201add84daf6c51ff1b15acd3f54ace86d1f6c0",
+      "verifiedFiles": 1091,
+      "catalogueProfile": 316,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.18",
+      "correctedTree": "d27b3fd18338b18e080e8807165fa3dd0b858fb3",
+      "originalPreparedHead": "ffa47c9e3610fcdc10c219ba7dd091d6f03ce447",
+      "originalPreparedTree": "3f79afa58f4403b8e8b8e1942e9752313b8eaf38",
+      "verifiedFiles": 1095,
+      "catalogueProfile": 316,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.19",
+      "correctedTree": "aba4589a357249ccf252ddf00ee00ea7627f072b",
+      "originalPreparedHead": "2532b3692dc6e036b2e902da48181de909ba3eea",
+      "originalPreparedTree": "b87abc2808d94ccb83c3104748f50a97878c5000",
+      "verifiedFiles": 1102,
+      "catalogueProfile": 316,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.20",
+      "correctedTree": "b57ced575e1f66b1605f0aac9c130d0a9fb0d9de",
+      "originalPreparedHead": "6942efa97fb11fa220d8b6a0046f8d2bfed231aa",
+      "originalPreparedTree": "0035f73dd780b4c57d043904bd3784c37c7f9735",
+      "verifiedFiles": 1106,
+      "catalogueProfile": 316,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.21",
+      "correctedTree": "50a6267e61214a52f8a289bfac6b44e7ca8e3341",
+      "originalPreparedHead": "e4c7d280c669fb9669176bec5d80097fcfd8510b",
+      "originalPreparedTree": "fb1f13641392c2d28ea4eab5d8ab855a6dd5d9fd",
+      "verifiedFiles": 1116,
+      "catalogueProfile": 321,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.22",
+      "correctedTree": "e713e00b493c57d64ceb80d3528b621d11aff81f",
+      "originalPreparedHead": "abf202afc166b06edbc06ea95639c5319c1fbb12",
+      "originalPreparedTree": "3ec1533e2a8cccdb34a66a7b805865e792d43e0c",
+      "verifiedFiles": 1118,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.23",
+      "correctedTree": "76c84314958993048cc9e06a06840360547d1160",
+      "originalPreparedHead": "8ee86388b77041095021ffd30ead5b626a1e3df2",
+      "originalPreparedTree": "7416e1e91d094322067bcee9e938cb76725e36e0",
+      "verifiedFiles": 1124,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.24",
+      "correctedTree": "57abfac420469b2e153fced125c005ca7f3da6bd",
+      "originalPreparedHead": "f8715ec9846904d689cbe8da851afbacbc366fc1",
+      "originalPreparedTree": "6bcfef3de3f3933592407375bdfff9582e1488e1",
+      "verifiedFiles": 1130,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.25",
+      "correctedTree": "310fd51a900c0996bd07985bbdbac0d9c316d367",
+      "originalPreparedHead": "54301d37d3a87903f12d31f6557f7cb6c392d45d",
+      "originalPreparedTree": "83707a146fa5eda0d2c3ea73363fb02da3da0e7a",
+      "verifiedFiles": 1148,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.26",
+      "correctedTree": "30d76119c3317b914eecfe1c314dec0ce0e39c88",
+      "originalPreparedHead": "4e4cecf1c13bbfc1a015dd6518f8adab47694373",
+      "originalPreparedTree": "c15339fed22a335dcff0cc9bfb378fab57ca4d27",
+      "verifiedFiles": 1158,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.27",
+      "correctedTree": "f05e8748cc99443bd58fc4c610b1c98de9fcf276",
+      "originalPreparedHead": "1c111a94369bd14cb532c46cdf5dca0bb2d9e04a",
+      "originalPreparedTree": "1765087a745691a44585496769c9b29a92a002df",
+      "verifiedFiles": 1165,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.28",
+      "correctedTree": "7cbf2805d537e913aec7ffe18610d4ce9c16ed33",
+      "originalPreparedHead": "81adb28187ef703bf078d381f16efdec9503fa09",
+      "originalPreparedTree": "17f24d287983909971d777e1ed48edbb9c2b97b1",
+      "verifiedFiles": 1169,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.29",
+      "correctedTree": "915254784bfccfb10731dda947b8a62f030b9bb8",
+      "originalPreparedHead": "1a05a43493e87c6b16ba176fad6aa9f2f02814f6",
+      "originalPreparedTree": "6d090d09e9c6be81c32cbfcd533a558f5c45f300",
+      "verifiedFiles": 1173,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.30",
+      "correctedTree": "4af71a29119d87d8d6fa923a26871240b4141c5a",
+      "originalPreparedHead": "8d72803ea123f5dc8f83de400350a35ec7b09d1d",
+      "originalPreparedTree": "6ac27b1518d0dc238c3a2da7bbb88ac8329d0d9b",
+      "verifiedFiles": 1179,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.31",
+      "correctedTree": "8d6499a9b048918e0e1b843a0905653bff04699c",
+      "originalPreparedHead": "7f24e11ec35ec57fad2f462717da71d1bffa3d36",
+      "originalPreparedTree": "0e614c824f75f58b21b7ed3fe02abb34a40eb63d",
+      "verifiedFiles": 1186,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.32",
+      "correctedTree": "42ea90ad16593b5e059c5f0f99259c8b397440a3",
+      "originalPreparedHead": "c8dd07a4c2be8beed72765c8a3bc6c2bad31ff8c",
+      "originalPreparedTree": "2bfd3112cf0b8fe66709681fef7ba4c30b05914c",
+      "verifiedFiles": 1194,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.33",
+      "correctedTree": "6b072838948deb5933c18eac42a6238fbaddde7e",
+      "originalPreparedHead": "6c6ec4c7587e859aeb4fe43724ba2e13b2984704",
+      "originalPreparedTree": "12c59d585deee4c5f2289e3415cd547d81b13474",
+      "verifiedFiles": 1209,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.34",
+      "correctedTree": "62364a87c7b8e87a4f33b7f453df9c4d5ce6f317",
+      "originalPreparedHead": "af197fa5e1b98766e71705f94ed294aec0b6c7ac",
+      "originalPreparedTree": "127182d4a644f0e6b425d76008fad4be573807c4",
+      "verifiedFiles": 1227,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.35",
+      "correctedTree": "34f9be803e011bbda35db232bf5028cc5351d246",
+      "originalPreparedHead": "649e616502fdb35387ad26cd16de820920f255f8",
+      "originalPreparedTree": "3b3a07ec78254e291a6586cba2a43488e58ab356",
+      "verifiedFiles": 1234,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.36",
+      "correctedTree": "7025113d45a4cc8c5c280140f64b77d0bf02a0fe",
+      "originalPreparedHead": "262db72f9e8ed1154052e3bdc3a0aa61ac66e1d5",
+      "originalPreparedTree": "cf41a8ea95f2d6dc4a4738c7dd5755cae650b40d",
+      "verifiedFiles": 1239,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.37",
+      "correctedTree": "d7aa06ec69f08c54e272e60fcd2bce2064022ab1",
+      "originalPreparedHead": "52d569d32d36a12cbb5624d47ffb543bb0b89aa7",
+      "originalPreparedTree": "6f10a2609d57573bc575384452b88fd2f8ab14d6",
+      "verifiedFiles": 1242,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.38",
+      "correctedTree": "70fe0e4f3fc03cbd8ef428117d6d4a6ad567b1db",
+      "originalPreparedHead": "9b482a27908c444d624ed1b65b901c1bd461a0f8",
+      "originalPreparedTree": "d9868ccd9733b04ba6841c0f998fd54918b6f21c",
+      "verifiedFiles": 1252,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.39",
+      "correctedTree": "8ca4dfd053c1cd478e326737300d0818d122cf4f",
+      "originalPreparedHead": "1670eb4ab7e60fecd1393f1ec19f687900994f62",
+      "originalPreparedTree": "19ac0ee4385511c73bbfcdffadb1db8925bf8c1d",
+      "verifiedFiles": 1262,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.40",
+      "correctedTree": "e3bc2dabc96dd04b24175639219f7cb3a0194eb1",
+      "originalPreparedHead": "b1eb43c2a6a15960b579de41b1c6a5fdfc44424c",
+      "originalPreparedTree": "82b0f8773e796806fc116f13307d819335db4b13",
+      "verifiedFiles": 1269,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    },
+    {
+      "version": "3.41",
+      "correctedTree": "8146fe08c378f11d4a0dee35cf88e5e56fa2217b",
+      "originalPreparedHead": "fe654ff216737257bcffc38aa9bcdd9f1a564bc7",
+      "originalPreparedTree": "8cce4925c6d632bca562c57e28045df4d8242d1c",
+      "verifiedFiles": 1276,
+      "catalogueProfile": 322,
+      "carriedFixPaths": [
+        "connections.test.cjs",
+        "editor-model.test.cjs",
+        "scripts/native-slope-carrier.cjs",
+        "scripts/cad-registered-body-local-parity.cjs"
+      ]
+    }
+  ],
+  "research": {
+    "estate": {
+      "head": "386940b42930f7a969e69327441a5a4ba4342115",
+      "run": 52711743273,
+      "artifact": 18228104815,
+      "artifactSha256": "f75896dabf3f2b617d97368a80fde5ab9ca5e124cd3cba0fabb51f56d2f02f44",
+      "status": "complete four-photo browser and independent CAD",
+      "parts": 1056,
+      "chapters": 45,
+      "weightedCAD": [
+        76.1849,
+        79.2898
+      ],
+      "nominalSteeringDegrees": [
+        -8,
+        8
+      ],
+      "physicalFitCertified": false
+    },
+    "van": {
+      "head": "cdf570d3ccccd2d936cf14b10a3153fa90e9cabf",
+      "tree": "8e23f649153c385674cab04de171389fad58c9d0",
+      "branch": "research/van-retained-frame-full-source",
+      "base": "0153049e656f891f1578862b16dccbbfb59610f1",
+      "paths": [
+        "scripts/van-retained-frame-full-source.cjs",
+        ".github/workflows/van-retained-frame-full-source.yml"
+      ],
+      "parts": 1071,
+      "status": "nominal steering and retained support locally checked; independent exact source and access research pending",
+      "physicalFitCertified": false
+    },
+    "crossGroup": {
+      "head": "c2753b5e11442e1d4e8ff092c2cc375f47ef9d19",
+      "tree": "a57c4e318b4370f6ce891f788fb8da544ee93504",
+      "branch": "research/runtime-cross-group-source-motion",
+      "base": "fe654ff216737257bcffc38aa9bcdd9f1a564bc7",
+      "changed": [
+        "car-cross-group-source-envelopes.js",
+        "car-cross-group-source-envelopes.test.cjs",
+        "car-selected-rear-after-steering-body.js",
+        "car-rear-after-steering-body-evidence.js",
+        "car-rear-after-steering-body-worker.js",
+        "scripts/build.cjs",
+        "index.html",
+        "car-photo-ui.js",
+        "scripts/cross-group-source-envelopes.cjs",
+        "scripts/runtime-cross-group-motion.cjs",
+        ".github/workflows/runtime-cross-group-source-motion.yml"
+      ],
+      "previousHead": "04ed0829d8db3bb9a87bbbdae0c29f9511d03431",
+      "status": "await pinned source archive replay, coordinated forgery check, and fresh actual browser qualification"
+    },
+    "perspective": {
+      "head": "7fc2769fda9865758cd14cbfacc572b67cc9f2b3",
+      "tree": "f1acd999632ce54c366de324d239d95a19c879ee",
+      "branch": "research/estimated-perspective-broad-role",
+      "base": "fe654ff216737257bcffc38aa9bcdd9f1a564bc7",
+      "changed": [
+        "car-calibrated-holdout-projection.js",
+        "car-estimated-perspective-role-guard.js",
+        "car-estimated-perspective-role-guard.test.cjs",
+        "car-selected-broad-shell.js",
+        "car-broad-shell-worker.js",
+        "scripts/build.cjs",
+        "scripts/perspective-role-portfolio-browser.cjs",
+        "scripts/original-mesh-depth-vehicle-fixtures.js",
+        ".github/workflows/estimated-perspective-broad-role.yml",
+        "car-construction-recovery-worker.js",
+        "car-rear-after-steering-body-worker.js",
+        "car-stepped-seat-skin-worker.js",
+        "car-one-photo-front-relay-worker.js",
+        "car-carriers-after-steering-worker.js",
+        "car-bent-native-corner-carrier-worker.js",
+        "car-compact-native-panels-worker.js",
+        "car-repeat-broad-shell-worker.js",
+        "car-native-stock-contour-worker.js",
+        "car-observed-gap-worker.js",
+        "car-late-carriers-after-steering-worker.js",
+        "car-mixed-slope-seats-worker.js",
+        "car-diverse-single-photo-native-worker.js",
+        "car-native-root-bridge-worker.js",
+        "car-shallow-bent-corner-carrier-worker.js",
+        "car-three-hole-native-portfolio-worker.js",
+        "car-cross-span-deck-worker.js",
+        "car-perpendicular-frame-skins-worker.js",
+        "car-provisional-single-photo-native-panel-worker.js",
+        "car-support-loops-worker.js",
+        "car-short-crest-worker.js",
+        "car-two-level-native-carrier-worker.js",
+        "car-wide-native-slopes-worker.js",
+        "car-expanded-native-portfolio-worker.js",
+        "car-experimental-angled-native-panel-worker.js",
+        "scripts/shallow-bent-corner-carrier-browser.cjs"
+      ],
+      "status": "await fresh four-photo original coupe and fastback research"
+    },
+    "roadster": {
+      "head": "1b2692276b295f2daa85a8c028cf3768b0b40d92",
+      "tree": "412cbbf144235a0adbf1d08243fc9761bf7986b1",
+      "branch": "research/original-open-roadster",
+      "base": "7fc2769fda9865758cd14cbfacc572b67cc9f2b3",
+      "paths": [
+        "scripts/open-roadster-depth-portfolio-browser.cjs",
+        ".github/workflows/original-open-roadster.yml"
+      ],
+      "status": "await four-photo open cockpit depth and CAD benchmark"
+    },
+    "pickup": {
+      "localLastVerifiedCheckpointParts": 608,
+      "chapters": 26,
+      "status": "source-selected connected candidate; post-selection independent heldout/bed depth/CAD incomplete; local workspace offline; no release qualification"
+    }
+  },
+  "releaseEligible": false,
+  "physicalFitCertified": false
+}

@@ -6,7 +6,7 @@ const A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:p
 const root=path.resolve(__dirname,'..');
 function localTriangles(mesh,info){const f=mesh.faces,r=info.matrix,t=info.offset,tri=[];for(let i=0;i<f.length;i+=12)tri.push([0,3,6].map(j=>t.map((n,k)=>n+r[k*3]*f[i+j]+r[k*3+1]*f[i+j+1]+r[k*3+2]*f[i+j+2])));return tri;}
 function heights(tri,x,z){const ys=[];for(const [a,b,c] of tri){const u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]),dx=x-a[0],dz=z-a[2],det=u[0]*v[2]-u[2]*v[0];if(Math.abs(det)<1e-8)continue;const s=(dx*v[2]-dz*v[0])/det,t=(u[0]*dz-u[2]*dx)/det;if(s>=-1e-7&&t>=-1e-7&&s+t<=1+1e-7)ys.push(a[1]+s*u[1]+t*v[1]);}return ys.sort((a,b)=>a-b);}
-(async()=>{const archive=process.argv[2],mesh=await Assets.load(async n=>new Response(fs.readFileSync(path.resolve(root,n))));A.equal(mesh.size,93);
+(async()=>{const archive=process.argv[2],mesh=await Assets.load(async n=>new Response(fs.readFileSync(path.resolve(root,n))));const expectedModels=[...new Set(Object.values(Native.parts).map(p=>p.modelId))].sort();A(expectedModels.length>=93);A.deepEqual([...mesh.keys()].sort(),expectedModels,'Exact mapped native source set changed.');
 const source=JSON.parse(z.gunzipSync(fs.readFileSync(path.join(root,'cad-native-bundles','source-15.json.gz'))))['3040b'];A.equal(source.root,'parts/3040b.dat');
 if(archive){for(const [name,contents] of Object.entries(source.files)){A(/^(parts|p)\/[a-z0-9_.\/-]+$/.test(name)&&!name.includes('..'));A.equal(fs.readFileSync(path.resolve(archive,name),'utf8'),contents,'Exact official archive dependency changed: '+name);}}
 const slope=localTriangles(mesh.get('3040b'),Native.parts['3040b']),carrier=localTriangles(mesh.get('32000'),Native.parts['32000']);const samples=[];
