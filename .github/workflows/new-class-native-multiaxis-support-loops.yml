@@ -1,7 +1,7 @@
-name: Original 585-part utility front steering and combined mechanics (research)
+name: Original utility combined precise front replay and cross-group separation (research)
 on:
   push:
-    branches: [research/utility-refined-front-and-combined]
+    branches: [research/utility-combined-deep-source-replay]
 permissions:
   contents: read
   actions: read
@@ -44,6 +44,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-utility-refined-front-and-combined
+          name: original-utility-combined-deep-source-replay
           path: /tmp/utility-combined/
           if-no-files-found: warn
