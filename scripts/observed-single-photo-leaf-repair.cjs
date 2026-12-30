@@ -1,0 +1,30 @@
+'use strict';
+// The single real observed side selects geometry; the frozen independent
+// four-view benchmark is read only after a qualified candidate exists.
+const A=require('node:assert/strict'),fs=require('node:fs'),P=require('node:path'),C=require('../connections'),B=require('../cad-bridge'),Assets=require('../car-browser-native-assets'),R=require('../cad-native-raster'),Camera=require('../car-calibrated-holdout-projection'),F=require('./original-mesh-vehicle-fixtures'),Dense=require('../car-diverse-single-photo-evidence'),Repair=require('../car-observed-single-photo-leaf-repair');
+const flags={physicalFitCertified:false,heldOutUsedForSelection:false,independentCADAccepted:false,sourceContinuousMotionAccepted:false,transparentGlassVerified:false},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const role=(layout,p)=>{const a={...layout.featureBodywork?.appearance,...layout.fascia?.appearance,...layout.cabinGlazing?.appearance,...layout.endGlazing?.appearance},r=a[p.id];if(['glass','side-window','windscreen','rear-window'].includes(r))return 'glass';if(['headlight','rear-lamp','grille'].includes(r))return r;const k=C.place(p).def.kind;return k==='tyre'?'tyre':k==='wheel'?'hub':'paint';},roles=['glass','headlight','rear-lamp','grille'];
+function independent(name,base,candidate,mesh){
+ const g=F.mesh(name),truth=Object.fromEntries(F.cameraNames.map(v=>[v,F.render(g,v,{background:'studio'})])),ground=base.mount.groundPlaneStuds,L=base.dimensions.lengthStuds,transform=v=>[(v[0]-L/2)*.064,v[2]*.064,v[1]*.064];
+ function score(l){const ds=F.cameraNames.map(v=>Camera.create(truth[v].camera,truth[v].width,truth[v].height));for(const [i,q] of B.exportModel(l.placements).records.entries()){const m=R.recordMesh(q,mesh.get(q.modelId),ground),label=role(l,l.placements[i]);for(const [j,d] of ds.entries())d.draw(m,transform,truth[F.cameraNames[j]].roleNames.indexOf(label));}
+  return F.cameraNames.map((view,j)=>{const t=truth[view],m=ds[j].result(),geometry=Camera.compare(t,m),details=roles.map(role=>{const k=t.roleNames.indexOf(role);let expected=0,observed=0,match=0,ambiguous=0;for(let i=0;i<t.mask.length;i++){expected+=t.roleMap[i]===k?1:0;if(m.roles[i]===k){if(m.ambiguous[i])ambiguous++;else{observed++;match+=t.roleMap[i]===k?1:0;}}}return {role,expected,observed,match,ambiguous};});return {view,...geometry,roles:details};});}
+ const a=score(base),b=score(candidate),rows=a.map((p,i)=>{const q=b[i];return {view:p.view,before:p.iouPercent,after:q.iouPercent,geometryNonRegression:!q.clipped&&q.hit*(p.target+p.model-p.hit)>=p.hit*(q.target+q.model-q.hit),roleNonRegression:p.roles.every((x,j)=>{const y=q.roles[j];return x.role===y.role&&x.expected===y.expected&&y.match>=x.match&&y.observed-y.match<=x.observed-x.match&&y.ambiguous<=x.ambiguous;})};});
+ return {rows,nonRegression:rows.every(x=>x.geometryNonRegression&&x.roleNonRegression),gain:rows.reduce((n,x)=>n+x.after-x.before,0)/rows.length,eligible:rows.every(x=>x.geometryNonRegression&&x.roleNonRegression)&&rows.some(x=>x.after>x.before),...flags};
+}
+
+const write=(d,f,x)=>{fs.mkdirSync(d,{recursive:true});fs.writeFileSync(P.join(d,f),JSON.stringify(x));};
+(async()=>{
+ const [name,jobFile,priorFile,holdoutFile,out]=process.argv.slice(2),job=JSON.parse(fs.readFileSync(jobFile)),prior=JSON.parse(fs.readFileSync(priorFile)),p=prior.candidate,input={...job,parent:p,prior},parts={van:593,crossover:591}[name];
+ A(parts&&p.placements.length===parts&&Dense.verifyRuntime(job,prior)&&Repair.canAttempt(input),'Exact actual one-photo dense parent and previous proof required');A(C.validateAssembly(p.placements).ok&&B.audit(p.placements).complete&&B.verifyRoundTrip(p.placements).unchanged);
+ const mesh=await Assets.load(async n=>new Response(fs.readFileSync(P.resolve(__dirname,'..',n)))),before=JSON.stringify(p),result=await Repair.run(input,mesh,m=>console.log('OBSERVED_LEAF_PROGRESS',m));A.equal(JSON.stringify(p),before);A(Repair.verify(input,result,mesh));
+ if(!result.candidate){const report={profile:name,parts,reason:result.summary.reason,diagnostics:result.summary.diagnostics,physicalFitCertified:false,unobservedGeometryEstimated:true};write(out,'withheld.json',report);console.log('OBSERVED_LEAF_WITHHELD',JSON.stringify(report));return;}
+ A.equal(result.candidate.placements.length,parts);A(result.summary.delta.eligible&&result.summary.delta.removedOutside>=2&&result.summary.delta.lostRaw===0&&result.summary.delta.lostForeground===0&&result.summary.delta.added===0&&result.summary.support.nonRegression&&result.access.report.stats.residualParts===0);
+ const bad=structuredClone(result);bad.summary.accepted[0].after[0].position[0]+=.1;A.throws(()=>Repair.verify(input,bad,mesh),/withheld/i);
+ write(out,'result.json',result);
+ // Independent camera images and four-view profiles enter only after
+ // source-only search and exact placement/sequence replay have completed.
+ const holdout=independent(name,p,result.candidate,mesh);write(out,'holdout.json',holdout);A(holdout.eligible,'Independent calibrated silhouette or protected role regressed');
+ const independentModel=JSON.parse(fs.readFileSync(holdoutFile,'utf8'));A(independentModel.profile===name&&independentModel.profiles.side?.foregroundRuns&&independentModel.profiles.top?.foregroundRuns&&independentModel.profiles.endProfiles.front?.foregroundRuns&&independentModel.profiles.endProfiles.rear?.foregroundRuns);
+ write(out,'model.json',{...independentModel,result:p});write(out,'large-study.json',{candidate:result.candidate,incumbent:p});fs.writeFileSync(P.join(out,'provisional-chapters.ldr'),result.access.chaptersLdr);
+ const proof={profile:name,actualInputViews:1,actualParentFromFullUpload:true,parts,changed:result.summary.accepted.flatMap(x=>x.ids),removedOutside:result.summary.delta.removedOutside,chapters:result.summary.chapterCount,heldOutUsedForSelection:false,physicalFitCertified:false,unobservedGeometryEstimated:true};write(out,'proof.json',proof);console.log('OBSERVED_LEAF_QUALIFIED',JSON.stringify(proof));
+})().catch(e=>{console.error(e);process.exitCode=1;});
