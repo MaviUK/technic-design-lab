@@ -1,0 +1,34 @@
+name: Exact original pickup interior plus combined native mechanisms (research)
+on:
+  push:
+    branches: [research/pickup-interior-combined]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-mechanics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Establish original input and independently accepted neutral candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/retained-stopped-pickup-860-fixture.cjs /tmp/pickup-exact
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18242870496/zip > /tmp/pickup-interior.zip
+          echo '51a25f9e323e4e565f5076d7608dee04a3f305bc3567130e2672733adef2e0b8  /tmp/pickup-interior.zip' | sha256sum -c -
+          unzip -q /tmp/pickup-interior.zip -d /tmp/selected
+          node scripts/pickup-interior-combined.cjs /tmp/pickup-exact /tmp/selected /tmp/combined
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-pickup-interior-combined
+          path: /tmp/combined/
+          if-no-files-found: warn
