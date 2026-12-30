@@ -2364,6 +2364,7 @@
         ]
       }
     },
+    "15462": {"modelId":"15462","matrix":[0,1,0,0,0,-1,-1,0,0],"offset":[0,0,0],"anchor":"Research mapping: native +X stop faces local -Z; usable keyed shaft local -48 to +49.5 LDU. No mould fit certified.","source":"https://library.ldraw.org/parts/list?tableSearch=15462.dat","sourceRootSha256":"9c3f45c66ed94b70b7a308a24c22e3d79ce0da0d8d3451a05dbc01485c853edd","sourceBundleSha256":"5df3d8bdd3f5a37d23d7b40cd6bdd908907189869208fa952b537d654e941650","boundsLdu":{"center":[0.25,0,0],"size":[99.5,16,16]}},
     "55013": {
       "modelId": "55013",
       "matrix": [
