@@ -17,7 +17,8 @@ function seats(foot,all,free,part){
  // Never infer stiffness or cantilever load capacity from this screen.
  return roots;
 }
-function enumerate(parent,pass,maxPerStock=120){
+function enumerate(parent,pass,maxPerStock=120,focus=null){
+ if(focus&&(!Number.isInteger(maxPerStock)||maxPerStock<1||maxPerStock>240||typeof focus.boxes!=='function'))throw Error('Invalid fixed-source root bridge portfolio.');
  const old=C.validateAssembly(parent.placements);if(!old.ok)return [];
  const used=new Set(old.mates.map(m=>m.stud).filter(Boolean)),appearance={...parent.featureBodywork?.appearance,...parent.fascia?.appearance,...parent.cabinGlazing?.appearance,...parent.endGlazing?.appearance},protectedIds=new Set(parent.researchWindowInsert?.skinIds??[]),all=new Map(),free=new Map(),L=parent.dimensions.lengthStuds,g=parent.mount.groundPlaneStuds;
  for(const p of parent.placements){const q=C.place(p);for(const t of q.studs){const k=key(t.center,t.normal);if(!all.has(k))all.set(k,[]);const a={t,owner:p.id};all.get(k).push(a);
@@ -47,7 +48,8 @@ function enumerate(parent,pass,maxPerStock=120){
    }
   }
  }
- const bins=new Map();for(const o of candidates.sort((a,b)=>a.weight-b.weight||b.unsupportedCells-a.unsupportedCells||a.added[0].id.localeCompare(b.added[0].id))){const k=[o.part,o.region,o.axis].join('/');if(!bins.has(k))bins.set(k,[]);bins.get(k).push(o);}
+ if(focus)for(const o of candidates)o.focus=focus.boxes(o.added.flatMap(p=>C.place(p).cells.map(c=>c.box)));
+ const bins=new Map();for(const o of candidates.sort((a,b)=>(focus?(b.focus.hits-a.focus.hits||a.focus.distance-b.focus.distance):0)||a.weight-b.weight||b.unsupportedCells-a.unsupportedCells||a.added[0].id.localeCompare(b.added[0].id))){const k=[o.part,o.region,o.axis].join('/');if(!bins.has(k))bins.set(k,[]);bins.get(k).push(o);}
  const selected=[];for(const part of stock){const bs=[...bins.entries()].filter(([k])=>k.startsWith(part+'/')).sort(([a],[b])=>a.localeCompare(b)).map(x=>x[1]);for(let i=0,n=0;n<maxPerStock&&bs.some(b=>b.length>i);i++)for(const b of bs){if(b[i]&&n<maxPerStock){selected.push(b[i]);n++;}}}
  return selected;
 }

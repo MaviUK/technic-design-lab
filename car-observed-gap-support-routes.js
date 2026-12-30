@@ -1,0 +1,8 @@
+/* Supplementary observed-gap routes: exact native multi-host and cross-span seats. */
+(function(root,f){const local=typeof module==='object'&&module.exports,api=f(...(local?['connections','car-cross-span-deck','car-native-contour-root-bridge'].map(n=>require('./'+n)):[root.TechnicConnections,root.TechnicCrossSpanDeck,root.TechnicNativeContourRootBridge]));if(local)module.exports=api;else root.TechnicObservedGapSupportRoutes=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,Deck,Root){'use strict';
+const ready=()=>typeof Deck?.proposals==='function'&&typeof Deck?.merge==='function'&&typeof Root?.enumerate==='function'&&typeof Root?.exactRoots==='function';
+const bridge={proposals(parent,tag,{limit=160,focus=null}={}){const p=/^target-body-gap-(\d+)-bridge$/.exec(tag);if(!p)throw Error('Wrong bounded root bridge tag');const groups=Root.enumerate(parent,Number(p[1]),limit,focus);return {groups,stats:{focusedGroups:groups.length,focusedOverlapGroups:groups.filter(q=>q.focus?.hits>0).length}};},merge(prior,o,pass){const rows=prior.placements.concat(o.added),v=C.validateAssembly(rows);if(!v.ok||v.components.length!==1||!Root.exactRoots(o,v))return null;return {...prior,placements:rows,validation:v,bom:C.billOfMaterials(rows),nativeRootBridge:{groups:[...(prior.nativeRootBridge?.groups??[]),{part:o.part,pass,ids:o.added.map(p=>p.id),roots:o.roots,unsupportedCells:o.unsupportedCells}],physicalFitCertified:false},physicalFitCertified:false,buildabilityPromoted:false};}};
+const routes=()=>[['deck',Deck,{limit:900,barLimit:600,pairLimit:1000}],['bridge',bridge,{limit:160}]];
+const isSupplementary=name=>name==='deck'||name==='bridge';
+return Object.freeze({ready,routes,isSupplementary});
+});
