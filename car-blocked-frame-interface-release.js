@@ -78,6 +78,58 @@ function repairConnectivity(l,r,left,right,retained,v,diag){
   if(!q.ok||q.components.length!==1||!v.mates.every(m=>q.mates.some(z=>same(z,m)))||!expected.every(m=>q.mates.some(z=>Object.entries(m).every(([k,p])=>z[k]===p)))||q.mates.length!==v.mates.length+expected.length){diag.bridgeRejected++;continue;}results.push({added,expected,v:q,bridge:{nativeAxialColumnsPerSide:2,roots:[...a.roots,...b.roots],margins:[a.x.margin,a.y.margin,b.x.margin,b.y.margin],physicalFitCertified:false}});if(results.length>=4)break;
  }
  for(const a of valid.filter(a=>a.v.ok&&a.v.components.length===1).slice(0,4))results.push({added:a.added,expected:a.expected,v:a.v,bridge:{nativeAxialColumnsPerSide:1,roots:a.roots,margins:[a.x.margin,a.y.margin],physicalFitCertified:false}});
+ // When the original segmented replacement has more than two isolated
+ // components, a nearby retained bore may be the missing interface. This
+ // alternative is bounded to the original frame envelope and requires at
+ // least one new native segment per mirrored connection.
+ if(!results.length){
+  const segmentIds=new Set(all.map(p=>p.id)),frameCells=C.place(l).cells,box={min:[0,1,2].map(i=>Math.min(...frameCells.map(c=>c.box.min[i]))-1),max:[0,1,2].map(i=>Math.max(...frameCells.map(c=>c.box.max[i]))+1)};
+  const near=p=>p.every((n,i)=>n>=box.min[i]-eps&&n<=box.max[i]+eps);
+  const free=parts.map(C.place).filter(p=>!p.rod).flatMap(p=>p.ports.filter(t=>['round','cross'].includes(t.type)&&Math.abs(t.depth-1)<eps&&!used.has(t.id)).map(t=>({host:p.id,port:t.index,center:t.center,axis:t.axis,type:t.type,depth:t.depth})));
+  const nearLeft=free.filter(t=>near(t.center)),partner=t=>{const q=free.filter(x=>eq(x.center,mirror(t.center))&&eq(abs(x.axis),abs(t.axis))&&x.type===t.type&&Math.abs(x.depth-t.depth)<eps);return q.length===1?q[0]:null;};
+  const pinSpan=(prefix,a,b)=>{
+   const d=a.axis.findIndex(n=>Math.abs(n)===1);if(d<0||a.type!=='round'||b.type!=='round'||!eq(abs(a.axis),abs(b.axis))||a.center.some((x,i)=>i!==d&&Math.abs(x-b.center[i])>eps)||Math.abs(Math.abs(a.center[d]-b.center[d])-1)>eps)return null;
+   const p=raw(prefix+'-pin','2780',a.center.map((n,i)=>(n+b.center[i])/2),axis[d],axis[(d+1)%3]);
+   try{C.place(p);}catch{return null;}return {added:[p],expected:[a,b].map(q=>({shaft:p.id,host:q.host,port:q.port,type:'pin-joint'})),axis:d,line:a.center.map((x,i)=>i===d?0:x),span:2,margin:null};
+  };
+  const extras=[],extSeen=new Set(candidates.map(x=>x.roots.slice().sort().join('|')));
+  for(let i=0;i<nearLeft.length;i++)for(let j=i+1;j<nearLeft.length;j++){
+   const a=nearLeft[i],b=nearLeft[j];if(a.host===b.host||component.get(a.host)===component.get(b.host)||!segmentIds.has(a.host)&&!segmentIds.has(b.host))continue;
+   const ar=partner(a),br=partner(b);if(!ar||!br||ar.host===br.host||component.get(ar.host)===component.get(br.host)||!segmentIds.has(ar.host)&&!segmentIds.has(br.host))continue;
+   const roots=[a.host+':'+a.port,b.host+':'+b.port,ar.host+':'+ar.port,br.host+':'+br.port];if(new Set(roots).size!==4)continue;
+   const key0=roots.slice().sort().join('|'),tag='-access-segment-bridge-ext-'+extras.length;
+   const xpin=pinSpan(l.id+tag,a,b),ypin=pinSpan(r.id+tag,ar,br);
+   if(xpin&&ypin&&!extSeen.has(key0+'/pin')){extSeen.add(key0+'/pin');extras.push({added:xpin.added.concat(ypin.added),expected:xpin.expected.concat(ypin.expected),x:xpin,y:ypin,roots});}
+   if(extSeen.has(key0))continue;const x=span(l.id+tag+'-shaft',a,b),y=span(r.id+tag+'-shaft',ar,br);if(!x||!y||x.span!==y.span||x.axis!==y.axis)continue;extSeen.add(key0);extras.push({added:x.added.concat(y.added),expected:x.expected.concat(y.expected),x,y,roots});
+  }
+  diag.bridgeExtendedOptions=(diag.bridgeExtendedOptions??0)+extras.length;extras.sort((a,b)=>a.added.length-b.added.length||b.x.span-a.x.span||JSON.stringify(a.roots).localeCompare(JSON.stringify(b.roots)));
+  for(const c of extras.slice(0,48)){let q;try{q=C.validateAssembly(parts.concat(c.added));}catch{continue;}diag.bridgeTests++;
+   if(q.issues.some(e=>e.code!=='DISCONNECTED')||q.components.length>=v.components.length||!v.mates.every(m=>q.mates.some(z=>same(z,m)))||!c.expected.every(m=>q.mates.some(z=>Object.entries(m).every(([k,p])=>z[k]===p)))||q.mates.length!==v.mates.length+c.expected.length){diag.bridgeRejected++;continue;}
+   valid.push({...c,v:q});diag.bridgeValid++;diag.bridgeExtendedValid=(diag.bridgeExtendedValid??0)+1;
+   if(q.ok&&q.components.length===1)results.push({added:c.added,expected:c.expected,v:q,bridge:{nativeAxialColumnsPerSide:1,roots:c.roots,margins:[c.x.margin,c.y.margin],retainedCarrier:true,physicalFitCertified:false}});
+  }
+ }
+ // Only open the mixed-axis search after the existing successful one/two
+ // column route has no connected result. Preserve established recipes.
+ if(!results.length){const states=[],seenCombination=new Set(),maxCombinationTests=90;let combinationTests=0;
+ const pack=(a,q,indices)=>({added:a.flatMap(c=>c.added),expected:a.flatMap(c=>c.expected),v:q,bridge:{nativeAxialColumnsPerSide:a.length,roots:a.flatMap(c=>c.roots),margins:a.flatMap(c=>[c.x.margin,c.y.margin]),axes:a.map(c=>c.x.axis),physicalFitCertified:false},indices});
+ for(const [i,a] of valid.entries()){if(!a.v.ok)states.push({i:[i],members:[a],v:a.v});}
+ const oldKeys=new Set(v.mates.map(key)),knownMates=q=>{const k=new Set(q.mates.map(key));return [...oldKeys].every(x=>k.has(x));};
+ for(let depth=2;depth<=4&&states.length&&results.length<8&&combinationTests<maxCombinationTests;depth++){
+  const next=[];states.sort((a,b)=>a.v.components.length-b.v.components.length||a.members.length-b.members.length);for(const state of states.slice(0,18)){
+   const usedRoots=new Set(state.members.flatMap(x=>x.roots));for(const [j,c] of valid.entries()){
+    if(state.i.includes(j)||c.roots.some(r=>usedRoots.has(r))||state.members.some(x=>x.x.axis===c.x.axis&&eq(x.x.line,c.x.line)))continue;
+    const idx=state.i.concat(j).sort((a,b)=>a-b),sig=idx.join(',');if(seenCombination.has(sig))continue;seenCombination.add(sig);
+    const members=state.members.concat(c),added=members.flatMap(x=>x.added),expected=members.flatMap(x=>x.expected);let q;try{q=C.validateAssembly(parts.concat(added));}catch{continue;}diag.bridgeTests++;combinationTests++;
+    if(q.issues.some(e=>e.code!=='DISCONNECTED')||q.components.length>=state.v.components.length||!knownMates(q)||!expected.every(m=>q.mates.some(z=>Object.entries(m).every(([k,p])=>z[k]===p)))||q.mates.length!==v.mates.length+expected.length){diag.bridgeRejected++;}
+    else if(q.ok&&q.components.length===1)results.push(pack(members,q,idx));else next.push({i:idx,members,v:q});
+    if(results.length>=8||combinationTests>=maxCombinationTests)break;
+   }if(results.length>=8||combinationTests>=maxCombinationTests)break;
+  }
+  states.splice(0,states.length,...next);
+ }
+
+ diag.bridgeCombinationTests=(diag.bridgeCombinationTests??0)+combinationTests;}
  diag.bridgeConnected+=results.length;return results.slice(0,6);
 }
 /* Restore lost observed side contour with a mirrored original-rim
@@ -130,6 +182,41 @@ function update(o,removed,added,v,bridge=null){
  const placements=o.placements.filter(p=>!gone.has(p.id)).concat(added);return {...o,placements,validation:v,bom:C.billOfMaterials(placements),upperBodywork:upper,researchBlockedFrameInterfaceRelease:{removed,added:added.map(p=>p.id),bridge,...flags}};
 }
 function shellDiagnostic(o,prior,v){const blocked=new Set(prior.report.blockedCore.flatMap(x=>x.partIds??[]));return ['shellBodywork','regionalBodywork'].flatMap(field=>(o[field]?.panels??[]).filter(r=>blocked.has(r.id)).map(r=>{const ids=[r.id,...r.pins],set=new Set(ids);return {field,row:r,appearance:ids.map(id=>[id,o[field].appearance?.[id]]),blocked:ids.map(id=>[id,blocked.has(id)]),incident:v.mates.filter(m=>set.has(m.host)||set.has(m.shaft))};}));}
+// Keep the same retained target IDs and exact original support thresholds.
+// A failed intermediate is not a result. Monotonically repair only new
+// single-part/mate reachability deficits with genuine native loop proposals.
+function supportDeficit(original,current){
+ const a=original.summary,b=current.summary,sets=['vulnerablePartTargets','vulnerableMateTargets'],fields=['partLossSum','mateLossSum','maxPartLoss','maxMateLoss'];
+ const extra=sets.flatMap(k=>b[k].filter(id=>!a[k].includes(id))),metrics=Object.fromEntries(fields.map(k=>[k,Math.max(0,b[k]-a[k])]));
+ return {extra:[...new Set(extra)],cost:extra.length*100+Object.values(metrics).reduce((n,x)=>n+x,0),metrics};
+}
+function loopRepair(parent,oldSupport,current,roots,targets,check,diag,progress){
+ const d=diag.supportRepair??={parents:0,proposals:0,merged:0,improved:0,checked:0,qualified:0,restored:0,rejections:{},best:[]};d.parents++;
+ const initial=supportDeficit(oldSupport,current),queue=[{n:parent,g:current,deficit:initial,depth:0}],seen=new Set(),ready=[];let merged=0,checks=0;
+ const reject=k=>d.rejections[k]=(d.rejections[k]??0)+1;
+ while(queue.length&&merged<160&&checks<24&&ready.length<3){
+  const state=queue.shift();if(state.depth>=3)continue;
+  const q=Support.proposals(state.n,state.g,'frame-loop-repair-'+d.parents+'-'+state.depth+'-'+merged,{limit:240}),extra=new Set(state.deficit.extra),critical=new Set(state.g.cuts.map((c,i)=>c.lost.some(id=>extra.has(id))||c.count>oldSupport.summary[c.type==='part'?'maxPartLoss':'maxMateLoss']?i:-1).filter(i=>i>=0));
+  const relevance=o=>{const host=[...new Set(o.hosts)],cuts=new Set();for(const a of host)for(const b of host){if(a===b)continue;const A=state.g.membership.get(a),B=state.g.membership.get(b);if(!A||!B)continue;for(const k of A)if(critical.has(k)&&!B.has(k))cuts.add(k);}return [...cuts].reduce((n,k)=>n+state.g.cuts[k].count,0);};
+  const ranked=q.groups.map(o=>({o,relevance:relevance(o)})).sort((a,b)=>b.relevance-a.relevance||b.o.risk.count-a.o.risk.count||a.o.added.length-b.o.added.length),candidates=[];d.proposals+=ranked.length;
+  for(const row of ranked.slice(0,64)){
+   if(merged>=160)break;
+   const o=row.o,sig=JSON.stringify([...state.n.placements.slice(parent.placements.length),...o.added].map(p=>[p.part,p.position,abs(p.axis),abs(p.along)]).sort());if(seen.has(sig))continue;seen.add(sig);
+   const n=Support.merge(state.n,state.g,o);merged++;d.merged++;if(!n){reject('nominal');continue;}
+   let g;try{g=Support.graph(n.placements,roots,targets);}catch{reject('support-graph');continue;}
+   const cmp=Support.compare(state.g,g),deficit=supportDeficit(oldSupport,g);if(!cmp.nonRegression||deficit.cost>=state.deficit.cost){reject('no-deficit-gain');continue;}
+   d.improved++;candidates.push({n,g,deficit,depth:state.depth+1,added:o.added.length,originalSupport:Support.compare(oldSupport,g).nonRegression});
+  }
+  candidates.sort((a,b)=>Number(b.originalSupport)-Number(a.originalSupport)||a.deficit.cost-b.deficit.cost||a.added-b.added);
+  for(const c of candidates.slice(0,10)){
+   if(checks>=24)break;checks++;d.checked++;const gates=check(c.n),fail=Object.keys(gates).filter(k=>!gates[k]);if(fail.length){for(const k of fail)reject(k);continue;}
+   d.qualified++;d.best.push({cost:c.deficit.cost,depth:c.depth,metrics:c.deficit.metrics,extra:c.deficit.extra,parts:c.n.placements.length});d.best.sort((a,b)=>a.cost-b.cost);if(d.best.length>8)d.best.pop();
+   if(c.originalSupport){d.restored++;ready.push(c.n);if(ready.length>=3)break;}else if(c.depth<3)queue.push(c);
+  }
+  queue.sort((a,b)=>a.deficit.cost-b.deficit.cost||a.depth-b.depth||a.n.placements.length-b.n.placements.length);if(queue.length>4)queue.length=4;
+ }
+ progress('Native loop repair: '+initial.cost+' original relative deficit, '+ready.length+' complete support alternatives, '+merged+' bounded proposals…');return ready;
+}
 async function run(job,prior,mesh,progress=()=>{}){
  const o=job.incumbent,base=job.base.placements,oh=hash(o.placements),sh=hash({target:job.target,source:job.source}),old=C.validateAssembly(o.placements),diag={originalHash:oh,sourceHash:sh,pairs:[],nominal:0,disconnected:0,bridgeOptions:0,bridgeTests:0,bridgeRejected:0,bridgeValid:0,bridgeConnected:0,componentSizes:{},source:0,exterior:0,region:0,roles:0,preview:0,estimatedRoles:0,support:0,clash:0,access:0,residuals:[],rejected:{},...flags};
  if(!old.ok||prior.placementHash!==oh||!same(prior.placements,o.placements)||!base.every((p,i)=>same(p,o.placements[i]))||prior.report.status!=='nominal-rigid-sequence-incomplete'||prior.report.stats.residualParts<=0)throw Error('Invalid frozen original frame access');
@@ -155,14 +242,21 @@ async function run(job,prior,mesh,progress=()=>{}){
   pendingSource.sort((a,b)=>a.loss-b.loss||a.n.placements.length-b.n.placements.length);const seenFill=new Set();for(const x of pendingSource){const sig=JSON.stringify(x.added.map(p=>[p.part,p.position,abs(p.axis),abs(p.along)]).sort());if(seenFill.has(sig))continue;seenFill.add(sig);if(diag.fills.parents>=10)break;diag.fills.parents++;progress('Restoring the exact original side contour on connected native frame plan '+diag.fills.parents+'…');const passes=[],queue=[{n:x.n,added:x.added,sourceLoss:x.loss,regionLoss:regionGap(regions,Shape.regionalReview(x.n).regions).loss,depth:0}],visited=new Set();while(queue.length&&passes.length<4){const a=queue.shift();if(a.depth>0){if(diag.fills.deepParents>=36)continue;diag.fills.deepParents++;if(a.depth===1)diag.fills.secondParents++;}for(const y of contourFills(o,l,r,a.n,exact,nominal,diag,regions)){const all=a.added.concat(y.added),n=update(o,removed,all,y.v,{...x.bridge,contourRestored:y.sourcePass,regionRestored:y.regionsPass,restorationPasses:a.depth+1});if(y.sourcePass&&y.regionsPass){passes.push(n);continue;}if(a.depth>=3||y.loss>a.sourceLoss+eps||y.loss>=a.sourceLoss-eps&&y.regionLoss>=a.regionLoss-eps)continue;const key=JSON.stringify(all.map(p=>[p.part,p.position,abs(p.axis),abs(p.along)]).sort());if(visited.has(key))continue;visited.add(key);queue.push({n,added:all,sourceLoss:y.loss,regionLoss:y.regionLoss,depth:a.depth+1});}queue.sort((a,b)=>a.sourceLoss-b.sourceLoss||a.regionLoss-b.regionLoss||a.depth-b.depth);if(queue.length>7)queue.length=7;}for(const n of passes){const source=exact.compare(o,n);if(!gated(source)||!nominal.compare(o,n).eligible)continue;diag.source++;if(!Shape.preservesRegions(regions,Shape.regionalReview(n).regions))continue;diag.region++;const exterior=Acc.protectExterior(o,n,Skin);diag.exterior+=exterior?1:0;ranked.push({n,removed,source,exterior,recipe:x.recipe});}if(ranked.length>=6)break;}
   ranked.sort((a,b)=>Number(b.exterior)-Number(a.exterior)||a.recipe.size-b.recipe.size||a.n.placements.length-b.n.placements.length);
   const targets=Support.graph(o.placements,roots).targets.filter(id=>!gone.has(id)),oldSupport=Support.graph(o.placements,roots,targets);
-  for(const t of ranked.slice(0,36)){const n=t.n;if(!roles.compare(n).eligible)continue;diag.roles++;if(!preview.full(n).eligible)continue;diag.preview++;if(!sweep.compare(n).eligible)continue;diag.estimatedRoles++;
-   if(!Support.compare(oldSupport,Support.graph(n.placements,roots,targets)).nonRegression)continue;diag.support++;if(!clash.screen(base,n.placements).eligible)continue;diag.clash++;
-   progress('Testing exact open native support interface access '+diag.clash+'…');const access=await Access.review({id:'blocked-frame-interface-release-'+diag.clash,placements:n.placements},progress);diag.access++;diag.residuals.push({hash:access.placementHash,residual:access.report.stats.residualParts,parts:n.placements.length,exterior:t.exterior});
-   if(access.report.status!==Access.complete||access.report.stats.residualParts!==0||access.placementHash!==hash(n.placements)||!access.chaptersLdr||!same(B.parseLdr(access.chaptersLdr).inventory,access.report.nativeInventory))continue;
-   const x={candidate:n,access,originalExterior:t.exterior,removed,originalSource:t.source.foreground.views,chapters:access.report.chapters.length,...flags};if(t.exterior){final=x;break;}if(!hidden)hidden=x;
+  for(const t of ranked.slice(0,36)){const originalPlan=t.n;if(!roles.compare(originalPlan).eligible)continue;diag.roles++;if(!preview.full(originalPlan).eligible)continue;diag.preview++;if(!sweep.compare(originalPlan).eligible)continue;diag.estimatedRoles++;
+   const current=Support.graph(originalPlan.placements,roots,targets),support=Support.compare(oldSupport,current),sourceClean=clash.screen(base,originalPlan.placements).eligible;diag.preSupportClash=(diag.preSupportClash??0)+Number(sourceClean);
+   const check=n=>({originalSource:gated(exact.compare(o,n)),nominalSource:nominal.compare(o,n).eligible,region:Shape.preservesRegions(regions,Shape.regionalReview(n).regions),exterior:!t.exterior||Acc.protectExterior(o,n,Skin),roles:roles.compare(n).eligible,preview:preview.full(n).eligible,estimatedRoles:sweep.compare(n).eligible,clash:clash.screen(base,n.placements).eligible});
+   let plans=support.nonRegression?[originalPlan]:[];
+   if(!support.nonRegression&&sourceClean&&(diag.supportRepair?.parents??0)<8){diag.supportDeficits??=[];diag.supportDeficits.push(supportDeficit(oldSupport,current));plans=loopRepair(originalPlan,oldSupport,current,roots,targets,check,diag,progress);}
+   for(const n of plans){
+    if(!Support.compare(oldSupport,Support.graph(n.placements,roots,targets)).nonRegression)continue;diag.support++;if(!clash.screen(base,n.placements).eligible)continue;diag.clash++;
+    const lastSource=exact.compare(o,n),lastExterior=Acc.protectExterior(o,n,Skin);if(!gated(lastSource)||!nominal.compare(o,n).eligible||!Shape.preservesRegions(regions,Shape.regionalReview(n).regions))continue;
+    progress('Testing exact open native support interface access '+diag.clash+'…');const access=await Access.review({id:'blocked-frame-interface-release-'+diag.clash,placements:n.placements},progress);diag.access++;diag.residuals.push({hash:access.placementHash,residual:access.report.stats.residualParts,parts:n.placements.length,exterior:lastExterior});
+    if(access.report.status!==Access.complete||access.report.stats.residualParts!==0||access.placementHash!==hash(n.placements)||!access.chaptersLdr||!same(B.parseLdr(access.chaptersLdr).inventory,access.report.nativeInventory))continue;
+    const x={candidate:n,access,originalExterior:lastExterior,removed,originalSource:lastSource.foreground.views,chapters:access.report.chapters.length,...flags};if(lastExterior){final=x;break;}if(!hidden)hidden=x;
+   }if(final)break;
   }if(final)break;
  }
  if(hash(o.placements)!==oh||hash({target:job.target,source:job.source})!==sh)throw Error('Frozen original source changed');
  return {final,hidden,summary:{...diag,finalAccepted:!!final,hiddenAssemblyOnly:!!hidden,reason:final?null:hidden?'Connected internal access repair needs full original exterior restoration.':'No complete original-source native frame interface release.'},...flags};
 }
-module.exports=Object.freeze({run,blockedFrames,required,options});
+module.exports=Object.freeze({run,blockedFrames,required,options,supportDeficit});
