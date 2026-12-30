@@ -1,0 +1,34 @@
+name: Authentic cabover failed-stage ordinary grid replay
+on:
+  push:
+    branches: [research/cabover-native-grid-replay]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate original failed browser hand-off
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18205063124"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/meta.json"
+          jq -e '.id == 18205063124 and .name == "end-rail-recovered-original-photo-cabover" and .digest == "sha256:205a83e6052b07e293e64e9c2adf740e301a11c364e0472dfa5be30318bcb3e6" and .expired == false and .workflow_run.id == 52661649253 and .workflow_run.head_sha == "02c6ff6bcf038405b286b4f2cfa2a8d142019ab4"' "$RUNNER_TEMP/meta.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/frozen.zip"
+          printf '%s  %s\n' 205a83e6052b07e293e64e9c2adf740e301a11c364e0472dfa5be30318bcb3e6 "$RUNNER_TEMP/frozen.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/frozen.zip" -d "$RUNNER_TEMP/frozen"
+          mapfile -t found < <(find "$RUNNER_TEMP/frozen" -name failed-worker-input.json -type f)
+          test "${#found[@]}" -eq 1
+          node scripts/cabover-native-grid-replay.cjs "${found[0]}"

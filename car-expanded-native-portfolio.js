@@ -15,7 +15,7 @@ function proposals(layout,tag,{limit=320,carrierLimit=360,carriers=true}={}){
  const fits=p=>C.place(p).cells.every(c=>Body.reserveFits(layout,c.box)&&envelope(c.box)&&!Skin._solidHit(c,solid));
  const uniqueRoots=new Map(),original=new Map(),choice=new Map(),push=(map,k,v)=>{if(!map.has(k))map.set(k,[]);map.get(k).push(v);};
  for(const h of placed)for(const p of h.ports)if(p.type==='round'&&p.depth===1)push(uniqueRoots,seatKey(p.center,p.axis),p);
- for(const [k,list] of uniqueRoots){if(list.length!==1)continue;const p=list[0],h=by.get(p.owner);if(!isOldHost(h)||protectedIds.has(h.id)||protectedRoles.has(appearance[h.id])||used.has(p.id)||p.center[1]<g+1)continue;const choiceRow={port:p,carrier:null,original:[p]};original.set(k,choiceRow);push(choice,k,choiceRow);stats.originalBores++;}
+ for(const [k,list] of uniqueRoots){if(list.length!==1)continue;const p=list[0],h=by.get(p.owner);if(!isOldHost(h)||!p.center.every(v=>Number.isSafeInteger(v*2))||protectedIds.has(h.id)||protectedRoles.has(appearance[h.id])||used.has(p.id)||p.center[1]<g+1)continue;const choiceRow={port:p,carrier:null,original:[p]};original.set(k,choiceRow);push(choice,k,choiceRow);stats.originalBores++;}
  const independent=(a,b)=>a.owner!==b.owner||neighbors.get(a.owner)?.size>=2;
  const trialCarriers=new Map();let serial=0;
  if(carriers){
@@ -42,7 +42,7 @@ function proposals(layout,tag,{limit=320,carrierLimit=360,carriers=true}={}){
    for(const rows of choice.values()){const p=rows[0].port;if(axisKey(p.axis)!==axisKey(axis))continue;
     for(const normal of [axis,mul(axis,-1)]){const origin=sub(add(p.center,normal),v0),id=tag+'-panel-'+serial++,panel=raw(id,part,origin,axis,along),k=shapeKey(panel);const trialKey=k+'|'+key(normal);if(shapes.has(trialKey))continue;shapes.set(trialKey,true);stats.shapeTrials++;
      const ports2=[add(origin,v0),add(origin,v1)],secondCenter=ports2[1],options=[...[-1,1].flatMap(n=>choice.get(seatKey(add(secondCenter,mul(axis,n)),axis))??[])];if(!options.length)continue;
-     stats.dualSeat++;if(!origin.every(v=>Math.abs(v*2-Math.round(v*2))<1e-6)||!fits(panel))continue;const ps=C.place(panel).ports,panelCells=C.place(panel).cells,variants=[];
+     stats.dualSeat++;if(!origin.every(v=>Number.isSafeInteger(v*2))||!fits(panel))continue;const ps=C.place(panel).ports,panelCells=C.place(panel).cells,variants=[];
      for(const a of rows.slice(0,8))for(const b of options.slice(0,16)){
       if(a.port.id===b.port.id||a.carrier&&dot(normal,a.carrier.normal)!==1||b.carrier&&dot(sub(secondCenter,b.port.center),b.carrier.normal)!==1)continue;
       if(!a.original.some(u=>b.original.some(v=>u.id!==v.id&&independent(u,v))))continue;
