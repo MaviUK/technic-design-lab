@@ -113,7 +113,7 @@ function endSeatRelayOptions(frame,rows,validation,main,additions){
      const exact=(list,port,type)=>list.some(m=>m.type===type&&m.host===port.owner&&m.port===port.index);
      if(v.issues.some(x=>x.code!=='DISCONNECTED')||v.components.length!==validation.components.length-1||!validation.mates.every(m=>keys.has(key(m)))||v.mates.length!==validation.mates.length+4||pinMates.length!==2||keyMates.length!==2||!exact(pinMates,root,'pin-joint')||!exact(pinMates,roundPort,'pin-joint')||!exact(keyMates,crossPort,'keyed')||!exact(keyMates,host,'free-rotation'))continue;
      diag.valid++;
-     const signature=[root.center[0]-fx,root.center[1]-y,sg*(root.center[2]-cz),dx,dz*sg,dy,host.center[0]-fx,host.center[1]-y,sg*(host.center[2]-cz)];
+     const signature=[root.center[0]-fx,root.center[1]-y,sg*(root.center[2]-cz),dx,dz*sg,dy,host.center[0]-fx,host.center[1]-y,sg*(host.center[2]-cz)].map(n=>n===0?0:n);
      out.push({signature,added,expected:{pin:pinId,key:keyId,turn:turn.id,root:{host:root.owner,port:root.index},roundPort:roundPort.index,crossPort:crossPort.index,target:{host:host.owner,port:host.index}}});
    }
  }
