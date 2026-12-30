@@ -16877,6 +16877,31 @@
             "simultaneousMotionCertified": false,
             "runningDriveAccepted": false,
             "differentialMotionAccepted": false
+          },
+          "external": {
+            "branch": {
+              "branch": "research/pickup-restrained-combined-independent-cad",
+              "head": "a3f146166a188d005291961707cbfc43cb87b1e7",
+              "tree": "b8b96d8d9decf97406ec3700a202612e58adb977",
+              "paths": [
+                {
+                  "path": "scripts/pickup-restrained-combined-cad.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "333638478eb1c8450024ea9eccdfbb56b4a17aa6"
+                },
+                {
+                  "path": ".github/workflows/pickup-restrained-combined-cad.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "3b0b9f29c6c4ba8a617be9da432850f92b36089d"
+                }
+              ]
+            },
+            "run": 52776107501,
+            "status": "Queued; authenticates old Chromium neutral and new restraint proof, verifies exact six replacements and nine interior placements, original/source and native triangle parity, 40-chapter inventory, independent LeoCAD nine views.",
+            "releaseEligible": false,
+            "physicalFitCertified": false
           }
         }
       }
