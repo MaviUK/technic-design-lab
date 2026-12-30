@@ -1,7 +1,7 @@
-name: Frozen original utility native frame source contact classification (research)
+name: Frozen original utility native source boundary-only contact proof (research)
 on:
   push:
-    branches: [research/utility-frame-contact-classification]
+    branches: [research/utility-frame-boundary-proof]
 permissions:
   contents: read
   actions: read
@@ -46,13 +46,13 @@ jobs:
           prior=$(find /tmp/class-diagnostic -type f -name original-access.json)
           test -f "$prior"
           echo "CLASS_PRIOR=$prior" >> "$GITHUB_ENV"
-      - name: Compare nominal envelopes and actual native frame/carrier source-triangle contacts
+      - name: Prove exact continuous source triangle coverage and disjoint cell interiors
         run: |
-          node --check scripts/utility-frame-contact-classification.cjs
-          node scripts/utility-frame-contact-classification.cjs "$FROZEN_CLASS_DIR" /tmp/native-class-repair
+          node --check scripts/utility-frame-boundary-proof.cjs
+          node scripts/utility-frame-boundary-proof.cjs "$FROZEN_CLASS_DIR" /tmp/native-class-repair
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-utility-frame-contact-classification-${{ matrix.profile }}
+          name: original-utility-frame-boundary-proof-${{ matrix.profile }}
           path: /tmp/native-class-repair/
           if-no-files-found: warn
