@@ -51,9 +51,9 @@
  // Each tower option has an odd longitudinal width. A frame supplies several
  // vertical levels efficiently; flat beam courses handle shallow decks and
  // height quantisation. Actual free vertical ports are checked on every layer.
- function recipes(n,maxHeight){
+ function recipes(n,maxHeight,maxBeamLayers=4){
    const beam={part:beamIds[n],height:1,along:X,frame:false},f=frames[n],out=[];
-   for(let k=1;k<=Math.min(4,maxHeight);k++)out.push(Array(k).fill(beam));
+   for(let k=1;k<=Math.min(maxBeamLayers,maxHeight);k++)out.push(Array(k).fill(beam));
    const fs=f?[{...f,frame:true}]:[];
    if(n===7)fs.push({part:'39794',height:11,along:Y,frame:true});
    for(const frame of fs)for(let count=1;count<=2;count++)for(let extra=0;extra<=3;extra++)if(count*frame.height+extra<=maxHeight)out.push([...Array(count).fill(frame),...Array(extra).fill(beam)]);
@@ -226,12 +226,18 @@
      // Leave a modest budget for end-deck sections rather than consuming it
      // all on the highest cabin. One band may still be withheld if it lacks
      // enough supported coordinates or parts.
-     const remainingBands=bandOrder.length-bandIndex-1,available=limit-parts.length,
-       bandBudget=largeContours?Math.min(available,Math.max(24,available-remainingBands*34),90):Math.min(available,Math.max(21,available-remainingBands*29),band.role==='cabin'?(preferPeak?58:40):36);
+     const remainingBands=bandOrder.length-bandIndex-1,available=limit-parts.length,mode=layout.constructionRecovery?.openEndSupports,
+       openEnd=(mode==='bonnet'&&band.role==='bonnet')||(mode==='both'&&band.role!=='cabin'),
+       openLayers=openEnd&&[6,8].includes(layout.constructionRecovery?.maxOpenBeamLayers)?layout.constructionRecovery.maxOpenBeamLayers:4,
+       bandBudget=largeContours?Math.min(available,Math.max(24,available-remainingBands*34),90):Math.min(available,Math.max(21,available-remainingBands*29),band.role==='cabin'?(preferPeak?58:40):openEnd?Math.min(63,15+openLayers*6):36);
      for(const n of widths)for(let start=band.start;start+n-1<=band.end;start++)for(const offset of [false,true]){
+       if(openEnd&&layout.constructionRecovery?.forceOpenInset===true&&!offset)continue;
        const end=start+n-1,stations=s.slice(Math.max(0,start-1),Math.min(s.length,end+2)),minTop=Math.min(...stations.map(t=>t.top))+g,maxHeight=Math.floor(minTop-railY-2.5-(offset?1:0)+EPS),target=stations.reduce((sum,t)=>sum+t.top+g,0)/stations.length;
        if(maxHeight<1||stations.some(t=>t.planWidth<d.railWidthStuds-EPS))continue;
-       for(const recipe of recipes(n,Math.min(maxHeight,18))){
+       for(const recipe of recipes(n,Math.min(maxHeight,18),openLayers)){
+         // Research-only frame-free end support, built from fully seated
+         // native longitudinal beam layers. Default generation is unchanged.
+         if(openEnd&&recipe.some(s=>s.frame))continue;
          // Research only: leave an outward attachment face inside the estimated
          // body length rather than placing the closed structural frame at x=1.
          const setback=[2,3].includes(layout.constructionRecovery?.endFrameSetback)?layout.constructionRecovery.endFrameSetback:0;

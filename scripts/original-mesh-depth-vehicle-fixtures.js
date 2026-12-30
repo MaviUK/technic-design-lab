@@ -17,7 +17,16 @@ const config=Object.freeze({
  // Frozen original shape probes: a short-nose high-cabin delivery carrier
  // and a low fastback with a progressively tapered tail. Not replicas.
  cabover:{length:4.38,width:1.86,axles:[-1.40,1.24],rad:.36,paint:[60,132,116],body:[[-2.19,.72,.42,1.12],[-2.03,.88,.33,1.19],[-1.40,.93,.32,1.23],[-.62,.92,.31,1.24],[.72,.91,.31,1.23],[1.60,.91,.34,1.23],[2.01,.88,.39,1.19],[2.19,.76,.47,1.12]],cabin:[[-2.05,.78,1.22],[-1.91,.78,1.80],[-1.61,.77,1.98],[-.94,.76,1.97],[-.48,.79,1.71],[-.20,.80,1.22]]},
- fastback:{length:4.64,width:1.92,axles:[-1.48,1.34],rad:.35,paint:[137,70,123],body:[[-2.32,.67,.37,.77],[-2.12,.85,.29,.85],[-1.48,.96,.27,.92],[-.73,.93,.28,.95],[.53,.93,.28,.97],[1.34,.96,.31,.90],[1.97,.85,.34,.81],[2.32,.68,.39,.72]],cabin:[[-1.09,.82,.94],[-.56,.76,1.29],[-.20,.72,1.39],[.38,.72,1.36],[.94,.75,1.25],[1.49,.78,1.06],[1.89,.79,.84]]}
+ fastback:{length:4.64,width:1.92,axles:[-1.48,1.34],rad:.35,paint:[137,70,123],body:[[-2.32,.67,.37,.77],[-2.12,.85,.29,.85],[-1.48,.96,.27,.92],[-.73,.93,.28,.95],[.53,.93,.28,.97],[1.34,.96,.31,.90],[1.97,.85,.34,.81],[2.32,.68,.39,.72]],cabin:[[-1.09,.82,.94],[-.56,.76,1.29],[-.20,.72,1.39],[.38,.72,1.36],[.94,.75,1.25],[1.49,.78,1.06],[1.89,.79,.84]]},
+ // Independently authored long-cabin family vehicle and low-nose wedge.
+ // Frozen before running any candidate selection; not copies of real vehicles.
+ minivan:{length:4.91,width:1.87,axles:[-1.52,1.49],rad:.36,paint:[67,126,97],body:[[-2.455,.70,.37,.86],[-2.26,.86,.32,.98],[-1.52,.935,.31,1.12],[-.62,.92,.30,1.15],[.92,.92,.30,1.16],[1.49,.935,.31,1.15],[2.21,.88,.35,1.09],[2.455,.73,.41,1.00]],cabin:[[-1.94,.77,.98],[-1.46,.79,1.39],[-1.05,.77,1.69],[-.42,.75,1.81],[1.20,.76,1.80],[1.91,.78,1.62],[2.29,.80,1.10]]},
+ lowwedge:{length:4.39,width:1.91,axles:[-1.39,1.31],rad:.34,paint:[177,106,52],body:[[-2.195,.60,.36,.63],[-2.01,.79,.27,.71],[-1.39,.955,.25,.84],[-.56,.92,.25,.85],[.49,.91,.27,.95],[1.31,.955,.30,.99],[1.91,.84,.32,.88],[2.195,.68,.37,.76]],cabin:[[-.99,.78,.83],[-.55,.71,1.15],[-.12,.66,1.28],[.44,.66,1.24],[1.02,.72,1.08],[1.56,.79,.97]]},
+ // These two original meshes are frozen before any construction run. A
+ // distinct booted saloon and high-clearance short-wheelbase utility.
+ notchback:{length:4.76,width:1.85,axles:[-1.47,1.32],rad:.35,paint:[69,109,166],body:[[-2.38,.66,.38,.81],[-2.19,.84,.30,.91],[-1.47,.925,.29,1.00],[-.57,.90,.30,1.04],[.49,.89,.31,1.06],[1.32,.925,.31,1.09],[2.15,.86,.35,1.01],[2.38,.72,.41,.94]],cabin:[[-1.30,.80,1.02],[-.76,.75,1.43],[-.38,.71,1.53],[.57,.71,1.52],[.88,.75,1.39],[1.24,.79,1.06]]},
+ trailutility:{length:4.16,width:1.92,axles:[-1.22,1.18],rad:.47,paint:[158,114,67],body:[[-2.08,.77,.62,1.23],[-1.92,.90,.53,1.30],[-1.22,.96,.48,1.37],[-.49,.92,.51,1.39],[.70,.92,.51,1.40],[1.18,.96,.49,1.39],[1.92,.90,.55,1.34],[2.08,.78,.62,1.22]],cabin:[[-1.13,.82,1.34],[-.91,.78,1.91],[-.59,.76,2.04],[1.48,.76,2.03],[1.79,.79,1.89],[1.95,.83,1.32]]}
+
 });
 const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((x,v,i)=>x+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const l=Math.hypot(...a);return l?a.map(v=>v/l):a},clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const materials={glass:[35,53,65],tyre:[30,32,34],hub:[142,148,154],headlight:[225,224,195],'rear-lamp':[191,28,38],grille:[32,33,35],trim:[74,77,79],bed:[79,72,65]};
@@ -75,7 +84,13 @@ function render(m,view,{width=480,height=260,background='studio',includeDepth=fa
  const depth=new Float64Array(width*height);depth.fill(-Infinity);const data=new Uint8ClampedArray(width*height*4),mask=new Uint8Array(width*height),roleMap=new Uint8Array(width*height),roleNames=['background','paint',...Object.keys(materials)];
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   const i=(y*width+x)*4,n=background==='white'?255:background==='studio'?clamp(235+Math.round(12*y/height)-Math.round(7*Math.cos(x/width*Math.PI)),0,255):[211,177,146,194][(Math.floor(x/29)+3*Math.floor(y/17))%4];
-  data.set([n,n,background==='pattern'?Math.min(255,n+9):n,255],i);
+  if(background==='garage'){
+   const wave=3*Math.sin(x/18)+2*Math.cos((x+y)/23),seam=(x%83<2)?-11:0,floor=y>height*.63,base=(floor?188+17*(y/height):217-12*y/height)+wave+seam;
+   data.set([clamp(Math.round(base+4),0,255),clamp(Math.round(base+1),0,255),clamp(Math.round(base-3),0,255),255],i);
+  }else if(background==='outdoor'){
+   const floor=y>height*.58,noise=2*Math.sin(1.7*x+2.3*y)+2*Math.cos(x/5-y/3),base=(floor?170+36*y/height:225-18*y/height)+noise;
+   data.set([clamp(Math.round(base+(floor?8:-6)),0,255),clamp(Math.round(base+(floor?4:0)),0,255),clamp(Math.round(base+(floor?-5:8)),0,255),255],i);
+  }else data.set([n,n,background==='pattern'?Math.min(255,n+9):n,255],i);
  }
  for(const t of m.triangles){
   const [a,b,c]=t.p.map(toScreen),area=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(area)<1e-9)continue;
