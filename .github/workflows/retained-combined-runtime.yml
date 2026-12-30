@@ -1,0 +1,37 @@
+name: Retained stopped front and long rear coupling source/browser checks (research)
+on:
+  push:
+    branches: [research/retained-combined-runtime]
+permissions:
+  contents: read
+jobs:
+  source-worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact pinned native stock and selected synthetic benchmark
+        run: |
+          node car-browser-native-assets.test.cjs
+          node scripts/retained-stopped-original-fixture.cjs /tmp/retained-original
+          node car-photo-ui.test.cjs
+          node scripts/build.cjs
+      - name: Actual Chromium automatic front and fresh native source replay
+        run: |
+          CHROME_BIN="$(command -v google-chrome)" node scripts/retained-stopped-browser.cjs /tmp/retained-original/job.json /tmp/retained-original/parent.json /tmp/retained-front
+      - name: Actual Chromium rear coupling and fresh cross-group source replay
+        run: |
+          CHROME_BIN="$(command -v google-chrome)" node scripts/retained-combined-browser.cjs /tmp/retained-original/job.json /tmp/retained-original/parent.json /tmp/retained-front/result.json /tmp/retained-combined
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: retained-combined-runtime-research
+          path: |
+            /tmp/retained-front/
+            /tmp/retained-combined/
+          if-no-files-found: warn
