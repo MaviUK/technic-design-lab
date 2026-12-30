@@ -1,5 +1,7 @@
 name: Complete release unit suite
 on:
+  push:
+    branches: [release/v3.21-segmented-rear-coupling]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -10,7 +12,7 @@ permissions:
   contents: read
 jobs:
   unit:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:

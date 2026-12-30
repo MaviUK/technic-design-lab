@@ -4,6 +4,7 @@
     "scripts/check-package-lock.cjs",
     "test.cjs",
     "connections.test.cjs",
+    "scripts/inline-joiner-central-stop.test.cjs",
     "connection-spatial-index.test.cjs",
     "cad-large-capacity.test.cjs",
     "editor-model.test.cjs",

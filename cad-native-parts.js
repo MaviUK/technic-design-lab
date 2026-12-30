@@ -3028,6 +3028,41 @@
           20
         ]
       }
+    },
+    "59443": {
+      "modelId": "59443",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "Exact native centered Z, two separate nominal 1L key seats; no through-shaft permitted.",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=59443.dat",
+      "sourceRootSha256": "4c451f31b44a80755de7ed364ddf606a472bdbdf4b36a410646b09b3623911f5",
+      "sourceBundleSha256": "8d09a476f8b0ef5f5864b867c072ac3c88434b92fb4986a6d49f021f7c0262f4",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          17,
+          17.448773864000003,
+          40
+        ]
+      }
     }
   }
 };if(typeof module==='object'&&module.exports)module.exports=data;else root.TechnicCadNativeParts=data;})(typeof globalThis!=='undefined'?globalThis:this);
