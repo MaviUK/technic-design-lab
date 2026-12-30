@@ -36,8 +36,9 @@
  // candidate (including paint-only changes) against the current exterior.
  // Keep original placements and mates; a cue cannot buy detail by
  // sacrificing the already accepted body silhouette or roof/deck skin.
- function protectExteriorSkin(a,b,skin){
-     if(!fixedSkin(skin.review(a),skin.review(b))||!fixedSkin(skin.reviewDecks(a),skin.reviewDecks(b))||(a.taperedContours?.groups.length||a.supportedContours?.groups.length)&&typeof skin.reviewContours==='function'&&!fixedSkin(skin.reviewContours(a),skin.reviewContours(b)))return false;
+ function protectExteriorSkin(a,b,skin,observedInterior=null){
+     const ordinary=fixedSkin(skin.review(a),skin.review(b))&&fixedSkin(skin.reviewDecks(a),skin.reviewDecks(b)),cueProof=!ordinary&&observedInterior&&typeof skin.observedInteriorDeckGuard==='function'?skin.observedInteriorDeckGuard(a,b,observedInterior.cue,observedInterior.skinIds):null;
+     if((!ordinary&&!cueProof?.eligible)||(a.taperedContours?.groups.length||a.supportedContours?.groups.length)&&typeof skin.reviewContours==='function'&&!fixedSkin(skin.reviewContours(a),skin.reviewContours(b)))return false;
      if(a.quarterSkin?.groups.length&&typeof skin.reviewQuarters==='function'&&!fixedSkin(skin.reviewQuarters(a),skin.reviewQuarters(b)))return false;
      if(a.transitionSkin?.groups.length&&typeof skin.reviewTransitions==='function'&&!fixedSkin(skin.reviewTransitions(a),skin.reviewTransitions(b)))return false;
      if(a.archArcSkin?.groups.length&&typeof skin.reviewArchArcs==='function'&&!skin.compareArchArcs(skin.reviewArchArcs(a),skin.reviewArchArcs(b)).eligible)return false;
@@ -54,7 +55,7 @@
      if(a.endCentreSkin?.groups.length&&F?.reviewEndCentre&&!fixedSkin(F.reviewEndCentre(a,skin),F.reviewEndCentre(b,skin)))return false;
      const x=skin.reviewRoof(a),y=skin.reviewRoof(b);return !x||!!y&&fixedSkin([x],[y]);
  }
- function protectExterior(a,b,skin){return protectExteriorSkin(a,b,skin)&&(!a.regionalBodywork?.panels.length||Shape.preservesRegions(Shape.regionalReview(a).regions,Shape.regionalReview(b).regions));}
+ function protectExterior(a,b,skin,observedInterior=null){return protectExteriorSkin(a,b,skin,observedInterior)&&(!a.regionalBodywork?.panels.length||Shape.preservesRegions(Shape.regionalReview(a).regions,Shape.regionalReview(b).regions));}
  function refineBodyFascia(layout,skin,cues,fascia,options={}){
    if(!fascia||typeof fascia.refine!=='function')return layout;
    const actual={...cues,features:(cues?.features||[]).filter(f=>fasciaRoles.has(f.role))};

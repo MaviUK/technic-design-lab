@@ -255,11 +255,48 @@
      for(let x=Math.max(0,Math.floor(b.min[0]/pitch));x<Math.min(v.nx,Math.ceil(b.max[0]/pitch));x++)for(let j=Math.max(v.t0,Math.floor(b.min[k]/pitch));j<Math.min(v.t1,Math.ceil(b.max[k]/pitch));j++){
        const xx=(x+.5)*pitch,u=(j+.5)*pitch,i=(j-v.t0)*v.nx+x;if(!Number.isFinite(v.target[i])||xx<b.min[0]||xx>b.max[0]||u<b.min[k]||u>b.max[k])continue;
        if(c.radial&&Math.abs(c.radial.axis[v.axis])===1&&Math.hypot(xx-c.radial.center[0],u-c.radial.center[k])>c.radial.radius)continue;
-       if(dep>r.depth[i]+1e-8){r.depth[i]=dep;r.body[i]=skin?1:0;if(r.owner)r.owner[i]=skin?p.id:null;}
+       if(dep>r.depth[i]+1e-8){r.depth[i]=dep;r.body[i]=skin?1:0;if(r.owner)r.owner[i]=skin?p.id:null;if(r.partOwner)r.partOwner[i]=p.id;}
      }
    }}return r;
  }
  function score(v,r){let near=0,skin=0,excess=0;for(let i=0;i<v.target.length;i++){const d=v.target[i];if(!Number.isFinite(d))continue;if(r.depth[i]>d+.5){excess++;continue;}if(r.depth[i]<d-(v.nearTolerance??1.5))continue;near++;skin+=r.body[i];}return {samples:v.samples,nearSamples:near,cladSamples:skin,nearPercent:v.samples?round(100*near/v.samples):0,cladPercent:v.samples?round(100*skin/v.samples):0,...(v.transition?{continuousEdges:seamEdges(v,r).links}:{}),...(v.section?{excessSamples:excess}:{})};}
+
+ /* Strict diagnostic for a separately observed lower-deck colour region.
+  * Preserve each previous near/exterior ray; a loss of body-painted skin
+  * is permitted ONLY where a new neutral stock plate is the actual outer
+  * owner and the entire half-stud sample is inside the registered photo
+  * cue. Counts are never re-labelled as body-painted. This is not colour
+  * availability, semantic material, measured depth or physical fit. */
+ function observedInteriorDeckGuard(a,b,cue,skinIds){
+   const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y),scope='Per-ray retained side and deck geometry. A visible neutral plate may replace a previously painted near sample only if its entire half-stud footprint is within the actual registered overhead tone cue. Original paint counts retained in evidence; no colour/semantic/fit certification.',flags={physicalFitCertified:false,releaseEligible:false,semanticRecognitionCertified:false,depthEstimated:false,heldOutUsedForSelection:false},fail=reason=>({schema:'technic-observed-interior-deck-rays-v1',eligible:false,reason,views:[],scope,...flags});
+   if(!Array.isArray(a?.placements)||!Array.isArray(b?.placements)||!same(a.dimensions,b.dimensions)||a.mount?.groundPlaneStuds!==b.mount?.groundPlaneStuds||b.placements.length<=a.placements.length||!a.placements.every((p,i)=>same(p,b.placements[i])))return fail('strictly additive original geometry required');
+   const f=cue?.frame,mask=cue?.mask;if(cue?.schema!=='technic-registered-interior-tone-v1'||mask?.length!==192*128||cue.count!==mask.reduce((n,v)=>n+(v===1?1:0),0)||!cue.count||!/^([a-f0-9]{64})$/.test(cue.sourceIdentity??'')||!/^([a-f0-9]{64})$/.test(cue.observationIdentity??'')||mask.some(v=>v!==0&&v!==1)||f?.pose?.id!=='overhead'||!f.n||f.n[1]!==1||!f.u||!f.v||f.u[1]!==0||f.v[1]!==0||![f.scale,f.ox,f.oy].every(Number.isFinite)||f.scale<=0)return fail('bounded registered overhead cue required');
+   const added=b.placements.slice(a.placements.length),ids=new Set(skinIds??[]),extra=new Map(added.map(p=>[p.id,C.place(p)])),pa=a.placements.map(C.place),pb=b.placements.map(C.place);
+   if(!Array.isArray(skinIds)||!ids.size||ids.size!==skinIds.length||[...ids].some(id=>!extra.has(id)||extra.get(id).def.kind!=='plate'||bodyPaint(b,extra.get(id)))||pa.some((p,i)=>bodyPaint(a,p)!==bodyPaint(b,pb[i])))return fail('actual new neutral plate ownership and retained paint identity required');
+   const dot=(x,y)=>x.reduce((n,v,i)=>n+v*y[i],0),project=(x,z)=>[f.ox+f.scale*dot([x,0,z],f.u),f.oy-f.scale*dot([x,0,z],f.v)],allObserved=(x,z)=>{const pts=[project(x-pitch/2,z-pitch/2),project(x-pitch/2,z+pitch/2),project(x+pitch/2,z-pitch/2),project(x+pitch/2,z+pitch/2)],loX=Math.floor(Math.min(...pts.map(q=>q[0]))+1e-8),hiX=Math.ceil(Math.max(...pts.map(q=>q[0]))-1e-8)-1,loY=Math.floor(Math.min(...pts.map(q=>q[1]))+1e-8),hiY=Math.ceil(Math.max(...pts.map(q=>q[1]))-1e-8)-1;if(loX<0||loY<0||hiX>=192||hiY>=128||hiX<loX||hiY<loY)return false;for(let y=loY;y<=hiY;y++)for(let x=loX;x<=hiX;x++)if(mask[y*192+x]!==1)return false;return true;};
+   const va=grids(a).concat(deckGrids(a)),vb=grids(b).concat(deckGrids(b)),views=[];
+   if(va.length!==vb.length)return fail('fixed exterior grid count changed');
+   for(const [j,v] of va.entries()){
+     const w=vb[j];if(!w||!['name','axis','sign','nx','t0','t1','samples','nearTolerance'].every(k=>v[k]===w[k])||v.target.length!==w.target.length||v.target.some((d,i)=>Number.isNaN(d)?!Number.isNaN(w.target[i]):d!==w.target[i]))return fail('fixed exterior grid definition changed');
+     const before=draw(v,blank(v),pa,p=>bodyPaint(a,p)),nextRaster=blank(v);nextRaster.partOwner=new Array(v.target.length).fill(null);
+     const after=draw(v,nextRaster,pb,p=>bodyPaint(b,p)),prevScore=score(v,before),newScore=score(v,after),near=(r,i)=>r.depth[i]>=v.target[i]-(v.nearTolerance??1.5)&&r.depth[i]<=v.target[i]+.5;
+     let protectedNearLost=0,newExcess=0,unapprovedPaintLost=0,observedNeutralReplacement=0;const failures=[];
+     for(let i=0;i<v.target.length;i++){
+       const d=v.target[i];if(!Number.isFinite(d))continue;
+       const oldNear=near(before,i),newNear=near(after,i),x=(i%v.nx+.5)*pitch,z=(Math.floor(i/v.nx)+v.t0+.5)*pitch,owner=after.partOwner[i];
+       const record=k=>{if(failures.length<20)failures.push({kind:k,index:i,x,coordinate:z,owner,oldDepth:before.depth[i],newDepth:after.depth[i],target:d});};
+       if(oldNear&&!newNear){protectedNearLost++;record('previous near sample lost');}
+       if(before.depth[i]<=d+.5&&after.depth[i]>d+.5){newExcess++;record('new excessive sample');}
+       if(oldNear&&before.body[i]&&!(newNear&&after.body[i])){
+         if(newNear&&v.axis===1&&['deck','bonnet','boot'].includes(v.name)&&ids.has(owner)&&allObserved(x,z))observedNeutralReplacement++;
+         else {unapprovedPaintLost++;record('unapproved retained paint loss');}
+       }
+     }
+     const eligible=!protectedNearLost&&!newExcess&&!unapprovedPaintLost&&newScore.nearSamples>=prevScore.nearSamples&&newScore.cladSamples+observedNeutralReplacement>=prevScore.cladSamples;
+     views.push({view:v.name,eligible,previousNear:prevScore.nearSamples,newNear:newScore.nearSamples,previousPaint:prevScore.cladSamples,newPaint:newScore.cladSamples,protectedNearLost,newExcess,unapprovedPaintLost,observedNeutralReplacement,failures});
+   }
+   return {schema:'technic-observed-interior-deck-rays-v1',eligible:views.every(v=>v.eligible),reason:null,views,cueIdentity:cue.observationIdentity,skinIds:[...ids],scope,...flags};
+ }
  function reviewRoof(l){const t=roofGrid(l);if(!t)return null;return {view:'roof',...score(t,draw(t,blank(t),l.placements.map(C.place),p=>bodyPaint(l,p)))};}
  function reviewDecks(l){const p=l.placements.map(C.place);return deckGrids(l).map(t=>({view:t.name,...score(t,draw(t,blank(t),p,q=>bodyPaint(l,q)))}));}
  function reviewContours(l){const p=l.placements.map(C.place);return contourGrids(l).map(t=>({view:t.name,...score(t,draw(t,blank(t),p,q=>bodyPaint(l,q)))}));}
@@ -1100,6 +1137,6 @@
  const t=deckGrids(original).find(v=>v.name===role);if(!t)throw Error('Missing fixed deck');const drawOne=l=>draw(t,{...blank(t),owner:new Array(t.target.length).fill(null)},l.placements.map(C.place),p=>bodyPaint(l,p)),a=drawOne(original),b=drawOne(candidate),is=(r,i)=>Number.isFinite(t.target[i])&&r.body[i]&&r.depth[i]>=t.target[i]-t.nearTolerance&&r.depth[i]<=t.target[i]+.5,rows=[];
  for(let i=0;i<t.target.length;i++)if(is(a,i)&&!is(b,i))rows.push({x:(i%t.nx+.5)*pitch,z:(Math.floor(i/t.nx)+t.t0+.5)*pitch,target:t.target[i],oldDepth:a.depth[i],newDepth:Number.isFinite(b.depth[i])?b.depth[i]:null,oldOwner:a.owner[i],newOwner:b.owner[i]});return rows;
  }
- return Object.freeze({recoveredDeckDeficit,review,reviewArchArcs,compareArchArcs,refineArchArcs:(l,cues,options={})=>refine(l,cues,{maxGroups:1,...options,archArcOnly:true}),sectionPlan,reviewCrossSections,sectionPass,sectionEvaluator,refineCurvedLeaves,refineCrossSections:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,crossSectionOnly:true}),continuityEvaluator,continuityRaster,reviewRoof,reviewDecks,reviewContours,reviewQuarters,reviewTransitions,refine,refineTransitions:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,transitionOnly:true}),refineQuarters:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,quarterOnly:true}),refineSupportedContours:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,taperOnly:true,supportOnly:true}),refineTapered:(l,cues,options={})=>refine(l,cues,{maxGroups:3,...options,taperOnly:true}),refineWiderDecks:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,deckOnly:true}),refineWiderRoof:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,roofOnly:true}),refineArchSupports:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,archSupportOnly:true}),refineShaped:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,shapedOnly:true}),refineRelays:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,relayOnly:true}),refineExtensions:(l,cues,options={})=>refine(l,cues,{maxGroups:12,...options,overlayOnly:true}),refineHalfPins:(l,cues,options={})=>refine(l,cues,{maxGroups:8,...options,halfPinOnly:true}),refineFlanks:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,flankOnly:true}),isBodyPaint:bodyPaint,_solidIndex:solidIndex,_solidHit:solidHit});
+ return Object.freeze({recoveredDeckDeficit,review,reviewArchArcs,compareArchArcs,refineArchArcs:(l,cues,options={})=>refine(l,cues,{maxGroups:1,...options,archArcOnly:true}),sectionPlan,reviewCrossSections,sectionPass,sectionEvaluator,refineCurvedLeaves,refineCrossSections:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,crossSectionOnly:true}),continuityEvaluator,continuityRaster,reviewRoof,reviewDecks,reviewContours,reviewQuarters,reviewTransitions,refine,refineTransitions:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,transitionOnly:true}),refineQuarters:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,quarterOnly:true}),refineSupportedContours:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,taperOnly:true,supportOnly:true}),refineTapered:(l,cues,options={})=>refine(l,cues,{maxGroups:3,...options,taperOnly:true}),refineWiderDecks:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,deckOnly:true}),refineWiderRoof:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,roofOnly:true}),refineArchSupports:(l,cues,options={})=>refine(l,cues,{maxGroups:2,...options,archSupportOnly:true}),refineShaped:(l,cues,options={})=>refine(l,cues,{maxGroups:4,...options,shapedOnly:true}),refineRelays:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,relayOnly:true}),refineExtensions:(l,cues,options={})=>refine(l,cues,{maxGroups:12,...options,overlayOnly:true}),refineHalfPins:(l,cues,options={})=>refine(l,cues,{maxGroups:8,...options,halfPinOnly:true}),refineFlanks:(l,cues,options={})=>refine(l,cues,{maxGroups:6,...options,flankOnly:true}),observedInteriorDeckGuard,isBodyPaint:bodyPaint,_solidIndex:solidIndex,_solidHit:solidHit});
 });
 
