@@ -14,10 +14,10 @@ function independent(name,base,candidate,mesh){
  const [dir,acceptedDir,out]=process.argv.slice(2),read=p=>JSON.parse(fs.readFileSync(p)),job=read(P.join(dir,'frozen-job.json')),base=read(P.join(acceptedDir,'candidate.json')),evidence=read(P.join(acceptedDir,'report.json'));A(evidence.accepted);A.equal(base.placements.length,594);A.equal(H.hash(JSON.stringify(base.placements)),'7422c12523c5543eb4ac1983eb8368585fbb8308b19f1a0ffb358df89a74995f');fs.mkdirSync(out,{recursive:true});
  const mesh=await Assets.load(async p=>new Response(fs.readFileSync(P.join(root,p)))),M=require('../car-rooted-end-rails'),Gap=require('../car-fixed-source-gap-study'),GraftClash=require('../cad-graft-source-clash'),prep=N.prepare(job.target,job.source),ground=base.mount.groundPlaneStuds,exact=Exact.create(prep,mesh,ground),nom=N.sourceEvaluator(prep),gap=Gap.create(prep,mesh,ground),roots=job.base.placements.map(p=>p.id),clash=GraftClash.create(mesh),fixedRoles=FR.create(base,prep,mesh),fixedPreview=FV.createEstimatedPreviewGuard(base,prep,mesh),fixedSweep=Sweep.create(base,mesh),regions=Shape.regionalReview(base).regions,diag=[];let current=base;
  // Compact target-versus-model diagnostic from actual fixed foreground masks.
- const models=R.createRasters(prep,mesh,ground).raster(base.placements),W=N.WIDTH,H=N.HEIGHT;
+ const models=R.createRasters(prep,mesh,ground).raster(base.placements),W=N.WIDTH,HEIGHT=N.HEIGHT;
  for(const [i,f] of prep.frames.entries())if(['front','rear','left','overhead'].includes(f.pose.id)&&prep.foregroundRegistered?.[i]){
   const t=prep.foregroundRegistered[i].mask,m=models[i].mask;let missing=0,excess=0,hit=0;for(let k=0;k<t.length;k++){if(t[k]&&!m[k])missing++;if(!t[k]&&m[k])excess++;if(t[k]&&m[k])hit++;}
-  const map=[];for(let y=0;y<18;y++){let line='';for(let x=0;x<30;x++){let counts=[0,0,0,0];for(let yy=Math.floor(y*H/18);yy<Math.floor((y+1)*H/18);yy++)for(let xx=Math.floor(x*W/30);xx<Math.floor((x+1)*W/30);xx++)counts[(t[yy*W+xx]?1:0)+(m[yy*W+xx]?2:0)]++;const n=counts.indexOf(Math.max(...counts));line+='.+-#'[n];}map.push(line);}
+  const map=[];for(let y=0;y<18;y++){let line='';for(let x=0;x<30;x++){let counts=[0,0,0,0];for(let yy=Math.floor(y*HEIGHT/18);yy<Math.floor((y+1)*HEIGHT/18);yy++)for(let xx=Math.floor(x*W/30);xx<Math.floor((x+1)*W/30);xx++)counts[(t[yy*W+xx]?1:0)+(m[yy*W+xx]?2:0)]++;const n=counts.indexOf(Math.max(...counts));line+='.+-#'[n];}map.push(line);}
   console.log('END_GAP_MAP '+JSON.stringify({view:f.pose.id,missing,excess,hit,map}));
  }
  for(let pass=0;pass<4;pass++){
