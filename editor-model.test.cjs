@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const M=require('./editor-model.js'),C=require('./connections.js'),P=require('./parts.js');
 assert.equal(M.nominal.length,118);assert.equal(M.placeable.length,120);
-assert(M.nominal.some(p=>p.id==='50450'&&p.length===32));assert(M.placeable.some(p=>p.id==='50450'));for(const id of ['3031','3032','3035','3958','3036'])assert(M.nominal.some(p=>p.id===id&&p.kind==='plate'));
+for(const id of ["54200","3039","3298","3037","15068","11477"])assert(M.nominal.some(p=>p.id===id&&p.kind==='slope'));assert(M.nominal.some(p=>p.id==='3710'&&p.kind==='plate'));assert(M.nominal.some(p=>p.id==='50450'&&p.length===32));assert(M.placeable.some(p=>p.id==='50450'));for(const id of ['3031','3032','3035','3958','3036'])assert(M.nominal.some(p=>p.id===id&&p.kind==='plate'));
 for(const def of M.placeable){
  const mesh=M.mesh(def);assert(mesh.positions.length>0);assert.equal(mesh.positions.length,mesh.normals.length);
  assert.equal(mesh.positions.length%9,0);assert(mesh.positions.every(Number.isFinite));assert(mesh.normals.every(Number.isFinite));
@@ -27,7 +27,7 @@ const parts=[a,b2,pin2,{...pin2,id:'p2',colour_key:'rb:1',position:[6,0,.5]}],s=
 assert(s.result.validation.ok);assert.equal(s.parts.length,3);assert.equal(s.parts.find(p=>p.id==='32524').quantity,2);
 assert.deepEqual(M.restore(s),parts);assert.equal(M.restore({kind:'custom',parameters:{mode:'beam'}}),null);
 assert.equal(M.snapshot([]),null);assert(M.bounds(parts).size.every(v=>v>0));
-console.log('PASS all 108 nominal meshes; half-stud placement, cardinal rotations, snap geometry, compatible holes, validation, bounds, coloured BOM, snapshot/restore and limits.');
+console.log('PASS all 118 nominal meshes; half-stud placement, cardinal rotations, snap geometry, compatible holes, validation, bounds, coloured BOM, snapshot/restore and limits.');
 const half=M.create('half','4274'), host=M.create('half-host','32316');
 const halfSeated=M.snap(half,host,{targetHole:2,side:-1});assert.deepEqual(halfSeated.position,[2,0,0]);assert.deepEqual(halfSeated.axis,[0,0,-1]);assert(C.validateAssembly([host,halfSeated]).ok);
 assert.throws(()=>M.snap(half,host,{targetHole:2,axialOffset:.5}),/half pin/i);
