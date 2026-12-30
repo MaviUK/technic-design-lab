@@ -21,7 +21,7 @@
     "head": "2cda2001e4221244b01dc925d81b097fc68ab7df",
     "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
     "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "Corrected exact PR head, 45 of 47 workflows passed, all 131 returned completed-workflow jobs successful, 2 in progress. Preview ready. Exact final gates required before merge.",
+    "status": "46 of 47 exact workflows successful, all 134 returned completed-workflow jobs successful, one still running (actual uploaded deeper source contours). Preview ready; do not merge until all gates pass.",
     "previousFailed": {
       "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
       "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
@@ -19234,6 +19234,2052 @@
                   "heldOutUsedForSelection": false
                 },
                 "releaseEligible": false
+              },
+              "contactClassification": {
+                "branch": "research/utility-frame-contact-classification",
+                "head": "04cb98d256e3f1c65cf46f470a6336a60fd8ceca",
+                "tree": "928a4f7ac463fdccf196792e56f549a23e129415",
+                "paths": [
+                  {
+                    "path": "scripts/utility-frame-contact-classification.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "d5eb8d8bf830cc189dba87faae0b356ea178f826"
+                  },
+                  {
+                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "3b152d94bb982ed13faabcdfa0fa798383f2b916"
+                  }
+                ],
+                "run": 52828179365,
+                "job": 163530812346,
+                "artifact": 18273575077,
+                "digest": "c970458e8cb786c8badd2bc80d0e1a911e78141b6d0df2b05a6c5f831ed7e0d9",
+                "status": "16 rejected source pairs audited; all frame and carrier source sample points contained in nominal cell union, zero nominal overlaps. 7,791 triangle intersections including 70 both-plane-straddling; demonstrated witnesses on shared nominal boundary plane. No safety gate relaxed.",
+                "result": {
+                  "frames": [
+                    {
+                      "placement": {
+                        "id": "upper-bonnet-support-0--1",
+                        "part": "39794",
+                        "position": [
+                          7,
+                          9,
+                          -6
+                        ],
+                        "axis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "along": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "colour_key": "unspecified"
+                      },
+                      "record": {
+                        "id": "upper-bonnet-support-0--1",
+                        "part": "39794",
+                        "modelId": "39794",
+                        "colour": "16",
+                        "position": [
+                          140,
+                          -180,
+                          120
+                        ],
+                        "matrix": [
+                          0,
+                          0,
+                          1,
+                          -1,
+                          0,
+                          0,
+                          0,
+                          -1,
+                          0
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          30,
+                          -250,
+                          110
+                        ],
+                        "max": [
+                          250,
+                          -110,
+                          130
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          30,
+                          -250,
+                          110
+                        ],
+                        "max": [
+                          250,
+                          -110,
+                          130
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 50688,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      }
+                    },
+                    {
+                      "placement": {
+                        "id": "upper-bonnet-support-0-1",
+                        "part": "39794",
+                        "position": [
+                          7,
+                          9,
+                          6
+                        ],
+                        "axis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "along": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "colour_key": "unspecified"
+                      },
+                      "record": {
+                        "id": "upper-bonnet-support-0-1",
+                        "part": "39794",
+                        "modelId": "39794",
+                        "colour": "16",
+                        "position": [
+                          140,
+                          -180,
+                          -120
+                        ],
+                        "matrix": [
+                          0,
+                          0,
+                          1,
+                          -1,
+                          0,
+                          0,
+                          0,
+                          -1,
+                          0
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          30,
+                          -250,
+                          -130
+                        ],
+                        "max": [
+                          250,
+                          -110,
+                          -110
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          30,
+                          -250,
+                          -130
+                        ],
+                        "max": [
+                          250,
+                          -110,
+                          -110
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 50688,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      }
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "case": {
+                        "sourceOK": false,
+                        "frameId": "upper-bonnet-support-0--1",
+                        "part": "32271",
+                        "position": [
+                          7,
+                          7,
+                          -8
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "along": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          6.000000000000001
+                        ],
+                        "max": [
+                          182,
+                          -130,
+                          170
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          130.9995,
+                          -150,
+                          7.0905
+                        ],
+                        "max": [
+                          180.9095,
+                          -130,
+                          169
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 13624,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 424,
+                        "bothStraddle": 4,
+                        "oneStraddles": 126,
+                        "coplanar": 198,
+                        "boundaryOrTangent": 96,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            149,
+                            -130,
+                            110
+                          ],
+                          "max": [
+                            149,
+                            -130,
+                            110
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            148,
+                            -130,
+                            110
+                          ],
+                          [
+                            150,
+                            -130,
+                            110
+                          ],
+                          [
+                            152.9287,
+                            -127.0715,
+                            110
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            149,
+                            -130,
+                            44.5
+                          ],
+                          [
+                            149,
+                            -130,
+                            160
+                          ],
+                          [
+                            149,
+                            -150,
+                            160
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": false,
+                        "frameId": "upper-bonnet-support-0-1",
+                        "part": "32271",
+                        "position": [
+                          7,
+                          7,
+                          8
+                        ],
+                        "axis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "along": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          -170
+                        ],
+                        "max": [
+                          182,
+                          -130,
+                          -6.000000000000001
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          130.9995,
+                          -150,
+                          -169
+                        ],
+                        "max": [
+                          180.9095,
+                          -130,
+                          -7.0905
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 13624,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 424,
+                        "bothStraddle": 4,
+                        "oneStraddles": 126,
+                        "coplanar": 200,
+                        "boundaryOrTangent": 94,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            149,
+                            -130,
+                            -130
+                          ],
+                          "max": [
+                            149,
+                            -130,
+                            -130
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            148,
+                            -130,
+                            -130
+                          ],
+                          [
+                            150,
+                            -130,
+                            -130
+                          ],
+                          [
+                            152.9287,
+                            -127.0715,
+                            -130
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            149,
+                            -150,
+                            -44.5
+                          ],
+                          [
+                            149,
+                            -130,
+                            -160
+                          ],
+                          [
+                            149,
+                            -130,
+                            -44.5
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": true,
+                        "frameId": "upper-bonnet-support-0--1",
+                        "part": "32524",
+                        "position": [
+                          7,
+                          7,
+                          -7
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "along": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          10
+                        ],
+                        "max": [
+                          150,
+                          -130,
+                          150
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          11
+                        ],
+                        "max": [
+                          149,
+                          -130,
+                          149
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 11504,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 424,
+                        "bothStraddle": 4,
+                        "oneStraddles": 126,
+                        "coplanar": 198,
+                        "boundaryOrTangent": 96,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            149,
+                            -130,
+                            110
+                          ],
+                          "max": [
+                            149,
+                            -130,
+                            110
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            148,
+                            -130,
+                            110
+                          ],
+                          [
+                            150,
+                            -130,
+                            110
+                          ],
+                          [
+                            152.9287,
+                            -127.0715,
+                            110
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            149,
+                            -150,
+                            140
+                          ],
+                          [
+                            149,
+                            -130,
+                            140
+                          ],
+                          [
+                            149,
+                            -130,
+                            20
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": true,
+                        "frameId": "upper-bonnet-support-0-1",
+                        "part": "32524",
+                        "position": [
+                          7,
+                          7,
+                          1
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "along": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          -150
+                        ],
+                        "max": [
+                          150,
+                          -130,
+                          -10
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          -149
+                        ],
+                        "max": [
+                          149,
+                          -130,
+                          -11
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 11504,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 424,
+                        "bothStraddle": 4,
+                        "oneStraddles": 126,
+                        "coplanar": 198,
+                        "boundaryOrTangent": 96,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            149,
+                            -130,
+                            -130
+                          ],
+                          "max": [
+                            149,
+                            -130,
+                            -130
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            148,
+                            -130,
+                            -130
+                          ],
+                          [
+                            150,
+                            -130,
+                            -130
+                          ],
+                          [
+                            152.9287,
+                            -127.0715,
+                            -130
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            149,
+                            -150,
+                            -20
+                          ],
+                          [
+                            149,
+                            -130,
+                            -20
+                          ],
+                          [
+                            149,
+                            -130,
+                            -140
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": false,
+                        "frameId": "upper-bonnet-support-0--1",
+                        "part": "32524",
+                        "position": [
+                          7,
+                          7,
+                          -8
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "along": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          30
+                        ],
+                        "max": [
+                          150,
+                          -130,
+                          170
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          31
+                        ],
+                        "max": [
+                          149,
+                          -130,
+                          169
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 11504,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 423,
+                        "bothStraddle": 4,
+                        "oneStraddles": 126,
+                        "coplanar": 197,
+                        "boundaryOrTangent": 96,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            149,
+                            -130,
+                            110
+                          ],
+                          "max": [
+                            149,
+                            -130,
+                            110
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            148,
+                            -130,
+                            110
+                          ],
+                          [
+                            150,
+                            -130,
+                            110
+                          ],
+                          [
+                            152.9287,
+                            -127.0715,
+                            110
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            149,
+                            -150,
+                            160
+                          ],
+                          [
+                            149,
+                            -130,
+                            160
+                          ],
+                          [
+                            149,
+                            -130,
+                            40
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": false,
+                        "frameId": "upper-bonnet-support-0-1",
+                        "part": "32524",
+                        "position": [
+                          7,
+                          7,
+                          2
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "along": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          -170
+                        ],
+                        "max": [
+                          150,
+                          -130,
+                          -30
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          -169
+                        ],
+                        "max": [
+                          149,
+                          -130,
+                          -31
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 11504,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 469,
+                        "bothStraddle": 4,
+                        "oneStraddles": 135,
+                        "coplanar": 215,
+                        "boundaryOrTangent": 115,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            149,
+                            -130,
+                            -130
+                          ],
+                          "max": [
+                            149,
+                            -130,
+                            -130
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            148,
+                            -130,
+                            -130
+                          ],
+                          [
+                            150,
+                            -130,
+                            -130
+                          ],
+                          [
+                            152.9287,
+                            -127.0715,
+                            -130
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            149,
+                            -150,
+                            -40
+                          ],
+                          [
+                            149,
+                            -130,
+                            -40
+                          ],
+                          [
+                            149,
+                            -130,
+                            -160
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": true,
+                        "frameId": "upper-bonnet-support-0--1",
+                        "part": "32526",
+                        "position": [
+                          7,
+                          7,
+                          -3
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "along": [
+                          1,
+                          0,
+                          0
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          50
+                        ],
+                        "max": [
+                          190,
+                          -130,
+                          150
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          51
+                        ],
+                        "max": [
+                          189,
+                          -130,
+                          149
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 11392,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 469,
+                        "bothStraddle": 4,
+                        "oneStraddles": 135,
+                        "coplanar": 215,
+                        "boundaryOrTangent": 115,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            131,
+                            -130,
+                            110
+                          ],
+                          "max": [
+                            131,
+                            -130,
+                            110
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            132,
+                            -130,
+                            110
+                          ],
+                          [
+                            130,
+                            -130,
+                            110
+                          ],
+                          [
+                            127.0713,
+                            -127.0715,
+                            110
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            131,
+                            -150,
+                            60
+                          ],
+                          [
+                            131,
+                            -130,
+                            60
+                          ],
+                          [
+                            131,
+                            -130,
+                            140
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": true,
+                        "frameId": "upper-bonnet-support-0-1",
+                        "part": "32526",
+                        "position": [
+                          7,
+                          7,
+                          3
+                        ],
+                        "axis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "along": [
+                          1,
+                          0,
+                          0
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          -150
+                        ],
+                        "max": [
+                          190,
+                          -130,
+                          -50
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          -149
+                        ],
+                        "max": [
+                          189,
+                          -130,
+                          -51
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 11392,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 423,
+                        "bothStraddle": 4,
+                        "oneStraddles": 126,
+                        "coplanar": 199,
+                        "boundaryOrTangent": 94,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            131,
+                            -130,
+                            -130
+                          ],
+                          "max": [
+                            131,
+                            -130,
+                            -130
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            132,
+                            -130,
+                            -130
+                          ],
+                          [
+                            130,
+                            -130,
+                            -130
+                          ],
+                          [
+                            127.0713,
+                            -127.0715,
+                            -130
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            131,
+                            -130,
+                            -60
+                          ],
+                          [
+                            131,
+                            -150,
+                            -140
+                          ],
+                          [
+                            131,
+                            -130,
+                            -140
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": true,
+                        "frameId": "upper-bonnet-support-0--1",
+                        "part": "32526",
+                        "position": [
+                          7,
+                          7,
+                          -2
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "along": [
+                          1,
+                          0,
+                          0
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          30
+                        ],
+                        "max": [
+                          190,
+                          -130,
+                          130
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          31
+                        ],
+                        "max": [
+                          189,
+                          -130,
+                          129
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 11392,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 428,
+                        "bothStraddle": 2,
+                        "oneStraddles": 139,
+                        "coplanar": 144,
+                        "boundaryOrTangent": 143,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            131,
+                            -130,
+                            110
+                          ],
+                          "max": [
+                            131,
+                            -130,
+                            110
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            132,
+                            -130,
+                            110
+                          ],
+                          [
+                            130,
+                            -130,
+                            110
+                          ],
+                          [
+                            127.0713,
+                            -127.0715,
+                            110
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            131,
+                            -150,
+                            40
+                          ],
+                          [
+                            131,
+                            -130,
+                            40
+                          ],
+                          [
+                            131,
+                            -130,
+                            120
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": true,
+                        "frameId": "upper-bonnet-support-0-1",
+                        "part": "32526",
+                        "position": [
+                          7,
+                          7,
+                          2
+                        ],
+                        "axis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "along": [
+                          1,
+                          0,
+                          0
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          -130
+                        ],
+                        "max": [
+                          190,
+                          -130,
+                          -30
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          -129
+                        ],
+                        "max": [
+                          189,
+                          -130,
+                          -31
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 11392,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 496,
+                        "bothStraddle": 4,
+                        "oneStraddles": 153,
+                        "coplanar": 216,
+                        "boundaryOrTangent": 123,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            148,
+                            -130,
+                            -126.3639
+                          ],
+                          "max": [
+                            148,
+                            -130,
+                            -123.4443
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            148,
+                            -128,
+                            -130
+                          ],
+                          [
+                            148,
+                            -130,
+                            -120
+                          ],
+                          [
+                            148,
+                            -130,
+                            -130
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            146.3639,
+                            -130,
+                            -126.3639
+                          ],
+                          [
+                            148.3151,
+                            -150,
+                            -123.4443
+                          ],
+                          [
+                            148.3151,
+                            -130,
+                            -123.4443
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": true,
+                        "frameId": "upper-bonnet-support-0-1",
+                        "part": "32526",
+                        "position": [
+                          7,
+                          7,
+                          6
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "along": [
+                          1,
+                          0,
+                          0
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          -130
+                        ],
+                        "max": [
+                          190,
+                          -130,
+                          -30
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          -129
+                        ],
+                        "max": [
+                          189,
+                          -130,
+                          -31
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 11392,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 966,
+                        "bothStraddle": 10,
+                        "oneStraddles": 373,
+                        "coplanar": 443,
+                        "boundaryOrTangent": 140,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            131,
+                            -130,
+                            -110
+                          ],
+                          "max": [
+                            131,
+                            -130,
+                            -110
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            130,
+                            -130,
+                            -110
+                          ],
+                          [
+                            140,
+                            -130,
+                            -110
+                          ],
+                          [
+                            140,
+                            -127.071,
+                            -110
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            131,
+                            -150,
+                            -120
+                          ],
+                          [
+                            131,
+                            -130,
+                            -120
+                          ],
+                          [
+                            131,
+                            -130,
+                            -40
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": true,
+                        "frameId": "upper-bonnet-support-0--1",
+                        "part": "32526",
+                        "position": [
+                          7,
+                          7,
+                          -6
+                        ],
+                        "axis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "along": [
+                          1,
+                          0,
+                          0
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          30
+                        ],
+                        "max": [
+                          190,
+                          -130,
+                          130
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          31
+                        ],
+                        "max": [
+                          189,
+                          -130,
+                          129
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 11392,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 905,
+                        "bothStraddle": 8,
+                        "oneStraddles": 349,
+                        "coplanar": 408,
+                        "boundaryOrTangent": 140,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            131,
+                            -130,
+                            110
+                          ],
+                          "max": [
+                            131,
+                            -130,
+                            110
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            132,
+                            -130,
+                            110
+                          ],
+                          [
+                            130,
+                            -130,
+                            110
+                          ],
+                          [
+                            127.0713,
+                            -127.0715,
+                            110
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            131,
+                            -130,
+                            120
+                          ],
+                          [
+                            131,
+                            -150,
+                            40
+                          ],
+                          [
+                            131,
+                            -130,
+                            40
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": true,
+                        "frameId": "upper-bonnet-support-0-1",
+                        "part": "32526",
+                        "position": [
+                          7,
+                          7,
+                          7
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "along": [
+                          1,
+                          0,
+                          0
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          -150
+                        ],
+                        "max": [
+                          190,
+                          -130,
+                          -50
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          -149
+                        ],
+                        "max": [
+                          189,
+                          -130,
+                          -51
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 11392,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 407,
+                        "bothStraddle": 4,
+                        "oneStraddles": 133,
+                        "coplanar": 194,
+                        "boundaryOrTangent": 76,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            131,
+                            -130,
+                            -130
+                          ],
+                          "max": [
+                            131,
+                            -130,
+                            -130
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            132,
+                            -130,
+                            -130
+                          ],
+                          [
+                            130,
+                            -130,
+                            -130
+                          ],
+                          [
+                            127.0713,
+                            -127.0715,
+                            -130
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            131,
+                            -150,
+                            -140
+                          ],
+                          [
+                            131,
+                            -130,
+                            -140
+                          ],
+                          [
+                            131,
+                            -130,
+                            -60
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": true,
+                        "frameId": "upper-bonnet-support-0--1",
+                        "part": "32526",
+                        "position": [
+                          7,
+                          7,
+                          -7
+                        ],
+                        "axis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "along": [
+                          1,
+                          0,
+                          0
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          50
+                        ],
+                        "max": [
+                          190,
+                          -130,
+                          150
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          51
+                        ],
+                        "max": [
+                          189,
+                          -130,
+                          149
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 11392,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 409,
+                        "bothStraddle": 4,
+                        "oneStraddles": 130,
+                        "coplanar": 189,
+                        "boundaryOrTangent": 86,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            131,
+                            -130,
+                            110
+                          ],
+                          "max": [
+                            131,
+                            -130,
+                            110
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            132,
+                            -130,
+                            110
+                          ],
+                          [
+                            130,
+                            -130,
+                            110
+                          ],
+                          [
+                            127.0713,
+                            -127.0715,
+                            110
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            131,
+                            -130,
+                            140
+                          ],
+                          [
+                            131,
+                            -150,
+                            60
+                          ],
+                          [
+                            131,
+                            -130,
+                            60
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": true,
+                        "frameId": "upper-bonnet-support-0--1",
+                        "part": "32316",
+                        "position": [
+                          7,
+                          7,
+                          -6
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "along": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          30
+                        ],
+                        "max": [
+                          150,
+                          -130,
+                          130
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          31
+                        ],
+                        "max": [
+                          149,
+                          -130,
+                          129
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 8016,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 316,
+                        "bothStraddle": 2,
+                        "oneStraddles": 108,
+                        "coplanar": 118,
+                        "boundaryOrTangent": 88,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            131,
+                            -130,
+                            110
+                          ],
+                          "max": [
+                            131,
+                            -130,
+                            110
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            132,
+                            -130,
+                            110
+                          ],
+                          [
+                            130,
+                            -130,
+                            110
+                          ],
+                          [
+                            127.0713,
+                            -127.0715,
+                            110
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            131,
+                            -130,
+                            40
+                          ],
+                          [
+                            131,
+                            -150,
+                            120
+                          ],
+                          [
+                            131,
+                            -130,
+                            120
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "case": {
+                        "sourceOK": true,
+                        "frameId": "upper-bonnet-support-0-1",
+                        "part": "32316",
+                        "position": [
+                          7,
+                          7,
+                          2
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "along": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      "nominalBounds": {
+                        "min": [
+                          130,
+                          -150,
+                          -130
+                        ],
+                        "max": [
+                          150,
+                          -130,
+                          -30
+                        ]
+                      },
+                      "sourceBounds": {
+                        "min": [
+                          131,
+                          -150,
+                          -129
+                        ],
+                        "max": [
+                          149,
+                          -130,
+                          -31
+                        ]
+                      },
+                      "coverage": {
+                        "samples": 8016,
+                        "outside": 0,
+                        "over1Ldu": 0,
+                        "over3Ldu": 0,
+                        "maxOutsideLdu": 0
+                      },
+                      "nominalOverlap": false,
+                      "counts": {
+                        "intersections": 384,
+                        "bothStraddle": 4,
+                        "oneStraddles": 126,
+                        "coplanar": 178,
+                        "boundaryOrTangent": 76,
+                        "overlapBoxOutsideBothNominal": 0
+                      },
+                      "first": {
+                        "kind": "bothStraddle",
+                        "overlapBox": {
+                          "min": [
+                            132,
+                            -130,
+                            -126.3639
+                          ],
+                          "max": [
+                            132,
+                            -130,
+                            -123.4443
+                          ]
+                        },
+                        "boxCenterNominalDistanceLdu": [
+                          0,
+                          0
+                        ],
+                        "frameTriangle": [
+                          [
+                            132,
+                            -130,
+                            -130
+                          ],
+                          [
+                            132,
+                            -130,
+                            -120
+                          ],
+                          [
+                            132,
+                            -128,
+                            -120
+                          ]
+                        ],
+                        "carrierTriangle": [
+                          [
+                            133.6361,
+                            -150,
+                            -126.3639
+                          ],
+                          [
+                            133.6361,
+                            -130,
+                            -126.3639
+                          ],
+                          [
+                            131.6849,
+                            -130,
+                            -123.4443
+                          ]
+                        ]
+                      }
+                    }
+                  ],
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false,
+                  "diagnosticOnly": true
+                },
+                "releaseEligible": false
+              },
+              "continuousBoundaryProof": {
+                "branch": "research/utility-frame-boundary-proof",
+                "head": "cf73d27dd7549bc89a54ce48813ec1c539f7e18c",
+                "tree": "ed647e24a7a5fc7f17d9ceca3a928efb0d0b99cc",
+                "paths": [
+                  {
+                    "path": "scripts/utility-frame-boundary-proof.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "7ce26df4867621639ade1de6dcdac7ee1b7f2963"
+                  },
+                  {
+                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "e3dfda5a78407fada0048105a534ba5bceb57193"
+                  }
+                ],
+                "status": "Exact full triangle partition by nominal cell grid and strict AABB interior disjointness, in progress. Research-only, no closed-solid or fit claim.",
+                "releaseEligible": false
               }
             }
           },
@@ -27515,10 +29561,1931 @@
               "branch": "research/lowwedge-window-local-panel-replacement",
               "head": "07ed5a41abcdf54144594ab49effd3bac278f273",
               "tree": "dec50ad8f1c44c61b74ca69df50957dc06871c27",
-              "status": "Corrected exact dual-root replacement exploration: original run aborted on an off-grid speculative stud-pin; invalid candidate poses now excluded rather than aborting, with no fit gate relaxed.",
+              "status": "2,431 replacements; 23 exact connected dual-root substitutes. Moving the blocking panel clears 652/582/962 carrier poses in three packages but no two-root supported window assembly. Invalid off-grid candidates safely excluded. No model produced.",
               "previousRun": 52826918121,
               "previousJob": 163526525032,
-              "releaseEligible": false
+              "releaseEligible": false,
+              "run": 52827494411,
+              "job": 163528474069,
+              "artifact": 18273545376,
+              "digest": "c838b3b1e03ac523786fc22d9bde168952eab41d70ccdc97f43b7abf175bd770",
+              "result": {
+                "sourceAccepted": false,
+                "accepted": false,
+                "glassGain": 0,
+                "starting": 972,
+                "ending": 972,
+                "panel": {
+                  "id": "depth-repeat-0-ext-0-panel-0",
+                  "part": "15458",
+                  "position": [
+                    23,
+                    13,
+                    0
+                  ],
+                  "axis": [
+                    0,
+                    1,
+                    0
+                  ],
+                  "along": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                "stats": {
+                  "atlas": {
+                    "rootPorts": [
+                      {
+                        "shaft": "depth-repeat-0-ext-0-panel-0-pin-0",
+                        "center": [
+                          24,
+                          13,
+                          -4
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ]
+                      },
+                      {
+                        "shaft": "depth-repeat-0-ext-0-panel-0-pin-1",
+                        "center": [
+                          24,
+                          13,
+                          4
+                        ],
+                        "axis": [
+                          0,
+                          1,
+                          0
+                        ]
+                      }
+                    ],
+                    "poses": 2431,
+                    "bothPorts": 79,
+                    "nominalSymmetry": 31,
+                    "free": 23,
+                    "connected": 23,
+                    "exactMates": 23
+                  },
+                  "replacementProbes": [
+                    {
+                      "part": "15458",
+                      "position": [
+                        23,
+                        13,
+                        0
+                      ],
+                      "axis": [
+                        0,
+                        1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        -1
+                      ],
+                      "intermediateLoss": 0,
+                      "intermediateSourceEligible": true,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "15458",
+                      "position": [
+                        23,
+                        13,
+                        0
+                      ],
+                      "axis": [
+                        0,
+                        -1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        1
+                      ],
+                      "intermediateLoss": 0,
+                      "intermediateSourceEligible": true,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "15458",
+                      "position": [
+                        23,
+                        13,
+                        0
+                      ],
+                      "axis": [
+                        0,
+                        -1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        -1
+                      ],
+                      "intermediateLoss": 0,
+                      "intermediateSourceEligible": true,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "64782",
+                      "position": [
+                        22,
+                        13,
+                        0
+                      ],
+                      "axis": [
+                        0,
+                        1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        1
+                      ],
+                      "intermediateLoss": 0,
+                      "intermediateSourceEligible": true,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "64782",
+                      "position": [
+                        22,
+                        13,
+                        0
+                      ],
+                      "axis": [
+                        0,
+                        1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        -1
+                      ],
+                      "intermediateLoss": 0,
+                      "intermediateSourceEligible": true,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "64782",
+                      "position": [
+                        22,
+                        13,
+                        0
+                      ],
+                      "axis": [
+                        0,
+                        -1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        1
+                      ],
+                      "intermediateLoss": 0,
+                      "intermediateSourceEligible": true,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "64782",
+                      "position": [
+                        22,
+                        13,
+                        0
+                      ],
+                      "axis": [
+                        0,
+                        -1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        -1
+                      ],
+                      "intermediateLoss": 0,
+                      "intermediateSourceEligible": true,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 0,
+                          "targetCarrierPoses": 0,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "15458",
+                      "position": [
+                        25,
+                        13,
+                        0
+                      ],
+                      "axis": [
+                        0,
+                        1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        1
+                      ],
+                      "intermediateLoss": 0.036200000000008004,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "15458",
+                      "position": [
+                        25,
+                        13,
+                        0
+                      ],
+                      "axis": [
+                        0,
+                        1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        -1
+                      ],
+                      "intermediateLoss": 0.036200000000008004,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "15458",
+                      "position": [
+                        25,
+                        13,
+                        0
+                      ],
+                      "axis": [
+                        0,
+                        -1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        1
+                      ],
+                      "intermediateLoss": 0.036200000000008004,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "15458",
+                      "position": [
+                        25,
+                        13,
+                        0
+                      ],
+                      "axis": [
+                        0,
+                        -1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        -1
+                      ],
+                      "intermediateLoss": 0.036200000000008004,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "32525",
+                      "position": [
+                        24,
+                        13,
+                        -5
+                      ],
+                      "axis": [
+                        0,
+                        1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        1
+                      ],
+                      "intermediateLoss": 0.20370000000001198,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "32525",
+                      "position": [
+                        24,
+                        13,
+                        5
+                      ],
+                      "axis": [
+                        0,
+                        1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        -1
+                      ],
+                      "intermediateLoss": 0.20370000000001198,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "32525",
+                      "position": [
+                        24,
+                        13,
+                        -5
+                      ],
+                      "axis": [
+                        0,
+                        -1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        1
+                      ],
+                      "intermediateLoss": 0.20370000000001198,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "32525",
+                      "position": [
+                        24,
+                        13,
+                        5
+                      ],
+                      "axis": [
+                        0,
+                        -1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        -1
+                      ],
+                      "intermediateLoss": 0.20370000000001198,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "40490",
+                      "position": [
+                        24,
+                        13,
+                        -4
+                      ],
+                      "axis": [
+                        0,
+                        1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        1
+                      ],
+                      "intermediateLoss": 0.20370000000001198,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "40490",
+                      "position": [
+                        24,
+                        13,
+                        4
+                      ],
+                      "axis": [
+                        0,
+                        1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        -1
+                      ],
+                      "intermediateLoss": 0.20370000000001198,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "40490",
+                      "position": [
+                        24,
+                        13,
+                        -4
+                      ],
+                      "axis": [
+                        0,
+                        -1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        1
+                      ],
+                      "intermediateLoss": 0.20370000000001198,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "40490",
+                      "position": [
+                        24,
+                        13,
+                        4
+                      ],
+                      "axis": [
+                        0,
+                        -1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        -1
+                      ],
+                      "intermediateLoss": 0.20370000000001198,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "41239",
+                      "position": [
+                        24,
+                        13,
+                        -6
+                      ],
+                      "axis": [
+                        0,
+                        1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        1
+                      ],
+                      "intermediateLoss": 0.20370000000001198,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "41239",
+                      "position": [
+                        24,
+                        13,
+                        6
+                      ],
+                      "axis": [
+                        0,
+                        1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        -1
+                      ],
+                      "intermediateLoss": 0.20370000000001198,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "41239",
+                      "position": [
+                        24,
+                        13,
+                        -6
+                      ],
+                      "axis": [
+                        0,
+                        -1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        1
+                      ],
+                      "intermediateLoss": 0.20370000000001198,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "part": "41239",
+                      "position": [
+                        24,
+                        13,
+                        6
+                      ],
+                      "axis": [
+                        0,
+                        -1,
+                        0
+                      ],
+                      "along": [
+                        0,
+                        0,
+                        -1
+                      ],
+                      "intermediateLoss": 0.20370000000001198,
+                      "intermediateSourceEligible": false,
+                      "packages": [
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1788,
+                          "nominalFreeCarriers": 652,
+                          "targetCarrierPoses": 652,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2464,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 2,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 1820,
+                          "nominalFreeCarriers": 582,
+                          "targetCarrierPoses": 582,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 2204,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "surfaceCount": 4,
+                          "symmetricSourceEligible": true,
+                          "direct": 0,
+                          "carrierPoses": 3032,
+                          "nominalFreeCarriers": 962,
+                          "targetCarrierPoses": 962,
+                          "dualRootCarriers": 0,
+                          "choices": 0,
+                          "combined": 0,
+                          "offGridStudPin": 5848,
+                          "combinationLimited": false,
+                          "perTarget": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "finalNominal": 0,
+                  "finalColour": 0,
+                  "finalSource": 0
+                },
+                "ranked": 0,
+                "reject": {},
+                "reason": "No native local panel replacement and supported window passed the exact original geometry, role, support, source-clash and provisional access gates.",
+                "roles": [
+                  {
+                    "view": "left",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "right",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "top",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  }
+                ],
+                "supportNonRegression": true,
+                "chapters": null,
+                "physicalFitCertified": false,
+                "independentCADAccepted": false,
+                "heldOutUsedForSelection": false,
+                "releaseEligible": false
+              }
             }
           },
           "photoIntakeGroundShadow": {
