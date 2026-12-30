@@ -2370,7 +2370,38 @@
           }
         ],
         "releaseEligible": false,
-        "physicalFitCertified": false
+        "physicalFitCertified": false,
+        "restoredExactRegression": {
+          "artifact": 18237640776,
+          "digest": "sha256:685543324dbce8b14d9474fcde982c9aa3334bec9a71abc4888543609576ae07",
+          "status": "exact new integrated guard on actual previous browser stages passes both earlier changes and rejects 742→758",
+          "rows": [
+            {
+              "before": 713,
+              "after": 733,
+              "eligible": true,
+              "newPixels": 203,
+              "outside": 0,
+              "beyond": 0
+            },
+            {
+              "before": 733,
+              "after": 742,
+              "eligible": true,
+              "newPixels": 510,
+              "outside": 0,
+              "beyond": 0
+            },
+            {
+              "before": 742,
+              "after": 758,
+              "eligible": false,
+              "newPixels": 912,
+              "outside": 274,
+              "beyond": 104
+            }
+          ]
+        }
       }
     },
     "roadster": {
@@ -7061,6 +7092,314 @@
         ],
         "status": "Exact browser raw PNG decode, local cue registration and stale orientation rejection; no raw image forwarded in proposal.",
         "releaseEligible": false
+      },
+      "sourceSelectedStock": {
+        "branch": {
+          "branch": "research/observed-interior-stock-worker",
+          "head": "63f618db1e80f44909a2bd04c176caf198e80d3c",
+          "tree": "5fe95efae564b691fe7244876d3db91d7b4f462f",
+          "paths": [
+            "car-observed-interior-stock.js",
+            "car-observed-interior-stock-worker.js",
+            "scripts/build.cjs",
+            "scripts/observed-interior-stock-browser.cjs",
+            ".github/workflows/observed-interior-stock-worker.yml"
+          ]
+        },
+        "local": {
+          "proposal": {
+            "part": "11212",
+            "added": [
+              {
+                "id": "interior-stock-854-16-pin-0",
+                "part": "4274",
+                "position": [
+                  39,
+                  10,
+                  -1
+                ],
+                "axis": [
+                  0,
+                  1,
+                  0
+                ],
+                "along": [
+                  1,
+                  0,
+                  0
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-stock-854-16-pin-1",
+                "part": "4274",
+                "position": [
+                  39,
+                  10,
+                  1
+                ],
+                "axis": [
+                  0,
+                  1,
+                  0
+                ],
+                "along": [
+                  1,
+                  0,
+                  0
+                ],
+                "colour_key": "unspecified"
+              },
+              {
+                "id": "interior-stock-854-16-skin",
+                "part": "11212",
+                "position": [
+                  39,
+                  10.9,
+                  -1
+                ],
+                "axis": [
+                  0,
+                  0,
+                  1
+                ],
+                "along": [
+                  1,
+                  0,
+                  0
+                ],
+                "colour_key": "unspecified"
+              }
+            ],
+            "required": [
+              {
+                "type": "stud-pin-joint",
+                "shaft": "interior-stock-854-16-pin-0",
+                "host": "shell-1-1",
+                "port": 19
+              },
+              {
+                "type": "stud-clutch",
+                "shaft": "interior-stock-854-16-pin-0",
+                "host": "interior-stock-854-16-skin",
+                "stud": "interior-stock-854-16-pin-0:stud:0"
+              },
+              {
+                "type": "stud-pin-joint",
+                "shaft": "interior-stock-854-16-pin-1",
+                "host": "shell-1-0",
+                "port": 20
+              },
+              {
+                "type": "stud-clutch",
+                "shaft": "interior-stock-854-16-pin-1",
+                "host": "interior-stock-854-16-skin",
+                "stud": "interior-stock-854-16-pin-1:stud:0"
+              }
+            ],
+            "skinId": "interior-stock-854-16-skin",
+            "seatSpan": 2,
+            "sockets": 9,
+            "gain": 30,
+            "visible": 64
+          },
+          "hash": "b27b4e1d6920e4e65a9f9e3fbca94048abd3ace1639f53af27f723d6e1793f66",
+          "missingBefore": 574,
+          "missingAfter": 544,
+          "diagnostics": {
+            "freeSeats": 12,
+            "mirroredPairs": 2,
+            "footprints": 216,
+            "inCue": 10,
+            "nominalFree": 5,
+            "ranked": 5,
+            "source": 1,
+            "assembly": 1,
+            "clash": 1
+          },
+          "source": [
+            {
+              "id": "front",
+              "before": 73.74,
+              "after": 73.74,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "before": 77.81,
+              "after": 77.81,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "before": 73.74,
+              "after": 73.74,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "before": 86.84,
+              "after": 87.09,
+              "nonRegression": true
+            }
+          ],
+          "geometry": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 75.27947408816365,
+                "after": 75.27947408816365,
+                "original": 45.69653652182626,
+                "depthBefore": 3.203687617724685,
+                "depthAfter": 3.203687617724685,
+                "missingBefore": 556,
+                "missingAfter": 556,
+                "geometryPass": true,
+                "depthPass": true
+              },
+              {
+                "view": "right",
+                "before": 75.27947408816365,
+                "after": 75.27947408816365,
+                "original": 45.69653652182626,
+                "depthBefore": 3.2036876177246874,
+                "depthAfter": 3.2036876177246874,
+                "missingBefore": 556,
+                "missingAfter": 556,
+                "geometryPass": true,
+                "depthPass": true
+              },
+              {
+                "view": "front",
+                "before": 68.00277417174968,
+                "after": 68.00277417174968,
+                "original": 55.90376244061919,
+                "depthBefore": null,
+                "depthAfter": null,
+                "missingBefore": 0,
+                "missingAfter": 0,
+                "geometryPass": true,
+                "depthPass": true
+              },
+              {
+                "view": "rear",
+                "before": 68.00277417174968,
+                "after": 68.00277417174968,
+                "original": 55.90376244061919,
+                "depthBefore": 2.501877989447795,
+                "depthAfter": 2.501877989447795,
+                "missingBefore": 1770,
+                "missingAfter": 1770,
+                "geometryPass": true,
+                "depthPass": true
+              },
+              {
+                "view": "top",
+                "before": 82.90243110076344,
+                "after": 83.20022740808923,
+                "original": 58.350479181330876,
+                "depthBefore": 1.105853672111353,
+                "depthAfter": 1.0489862723231576,
+                "missingBefore": 3734,
+                "missingAfter": 3514,
+                "geometryPass": true,
+                "depthPass": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 87.0020200682187,
+                "after": 87.0020200682187,
+                "original": 67.46435504384498,
+                "depthBefore": 0.6086838577572588,
+                "depthAfter": 0.60134034649628,
+                "missingBefore": 128,
+                "missingAfter": 128,
+                "geometryPass": true,
+                "depthPass": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 89.77421851340893,
+                "after": 89.77421851340893,
+                "original": 73.75956469988097,
+                "depthBefore": 0.7131348217307639,
+                "depthAfter": 0.7128858286493157,
+                "missingBefore": 260,
+                "missingAfter": 260,
+                "geometryPass": true,
+                "depthPass": true
+              }
+            ],
+            "access": {
+              "chapters": 37,
+              "residual": 0
+            },
+            "physicalFitCertified": false,
+            "roleNonRegressionNotTested": true
+          },
+          "holdout": {
+            "original": {
+              "gain": 20.53799509422797,
+              "eligible": true
+            },
+            "prior": {
+              "gain": 0.04254232961797096,
+              "eligible": true
+            },
+            "allSeven": [
+              {
+                "view": "left",
+                "geometryNonRegression": true,
+                "roleNonRegression": true,
+                "cockpitDepthNonRegression": true
+              },
+              {
+                "view": "right",
+                "geometryNonRegression": true,
+                "roleNonRegression": true,
+                "cockpitDepthNonRegression": true
+              },
+              {
+                "view": "front",
+                "geometryNonRegression": true,
+                "roleNonRegression": true,
+                "cockpitDepthNonRegression": true
+              },
+              {
+                "view": "rear",
+                "geometryNonRegression": true,
+                "roleNonRegression": true,
+                "cockpitDepthNonRegression": true
+              },
+              {
+                "view": "top",
+                "geometryNonRegression": true,
+                "roleNonRegression": true,
+                "cockpitDepthNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "geometryNonRegression": true,
+                "roleNonRegression": true,
+                "cockpitDepthNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "geometryNonRegression": true,
+                "roleNonRegression": true,
+                "cockpitDepthNonRegression": true
+              }
+            ]
+          }
+        },
+        "strictInitialWithheld": "An additional absolute estimated original-role guard found prior inherited rear oblique grille/headlight pixels occluded after original sparse-body finishing; actual original front cue pixels unchanged; strict prior estimates and all seven independent original and prior geometry, role and visible depth comparisons passed. Revised experimental test separately preserves original observed cues and disallows further estimated losses versus retained model while reporting inherited discrepancy; requires actual remote replay. Not production, no physical test.",
+        "sourceArtifact": {
+          "id": 18234735794,
+          "digest": "sha256:ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a7da22c",
+          "directRetainedHash": "ab930912f37a5d5bede3fe874a24e6236405338f9f7a5b79d6f9d5c8a547fb19"
+        },
+        "releaseEligible": false,
+        "physicalFitCertified": false
       }
     }
   },
