@@ -1,0 +1,29 @@
+name: Exact development source snapshot for local validation
+on:
+  push:
+    branches: [research/exact-development-source-snapshot]
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Archive exact pre-snapshot tree (no local settings or credentials)
+        run: |
+          set -euo pipefail
+          git archive --format=tar.gz --output="$RUNNER_TEMP/exact-source.tar.gz" "130fa61a5bd39dcf8e272ab1f2d845d2c3b555a4"
+          git rev-parse "130fa61a5bd39dcf8e272ab1f2d845d2c3b555a4^{tree}" > "$RUNNER_TEMP/exact-source.tree"
+          sha256sum "$RUNNER_TEMP/exact-source.tar.gz"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exact-development-source-snapshot
+          path: |
+            ${{ runner.temp }}/exact-source.tar.gz
+            ${{ runner.temp }}/exact-source.tree
+          if-no-files-found: error
+          retention-days: 3
