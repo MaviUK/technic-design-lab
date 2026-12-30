@@ -21,7 +21,7 @@
     "head": "2cda2001e4221244b01dc925d81b097fc68ab7df",
     "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
     "base": "6e643a3abee39d525a6448a78953dac642116a3d",
-    "status": "Corrected exact PR head, 43 of 47 workflows success, all 99 returned jobs success, 4 in progress, no failures. All jobs and preview must pass before merge.",
+    "status": "Corrected exact PR head, 44 of 47 workflows success, all 101 returned jobs success, 3 in progress, no failures. All jobs and preview must pass before merge.",
     "previousFailed": {
       "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
       "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
@@ -17747,9 +17747,501 @@
                   }
                 ],
                 "run": 52823063107,
-                "status": "Queued direct mirrored option grouping and component-aware recipe search to avoid prior asymmetric budget exhaustion. Same exact source, retained mates, support, clash and access gates.",
+                "status": "Completed full bounded direct mirror group enumeration: 2,082 symmetric recipes, 5 connected, no search or selection limit; same exact 3 source-qualified, all five fail retained upper bonnet frame source clashes. No candidate accepted.",
                 "releaseEligible": false,
-                "physicalFitCertified": false
+                "physicalFitCertified": false,
+                "job": 163513433335,
+                "artifact": 18270722269,
+                "digest": "53e391760d2f84e32b0b82091e3e95ae37ceafb5c667fcbb6e9cc0549501ffc3",
+                "result": {
+                  "name": "trailutility",
+                  "sourceComplete": false,
+                  "independentAccepted": false,
+                  "independent": null,
+                  "summary": {
+                    "originalHash": "de9c0ad4388a335e2cf50493ad2c5c53409debe152d50fb9bed42f0e233af146",
+                    "sourceHash": "38f9c65ee6deca4c688a5b46e73689cbbe8755ef7aafdaec9d23cfe9a82daf39",
+                    "atlas": [
+                      {
+                        "beam": "end-front-support",
+                        "part": "41239",
+                        "poses": 2076,
+                        "withinOriginalEnvelope": 172,
+                        "withinLocalEnvelope": 512,
+                        "options": 301,
+                        "nodes": 2121,
+                        "recipes": 2082,
+                        "symmetric": 2082,
+                        "connectedRecipe": 5,
+                        "components": 2,
+                        "requiredComponents": [
+                          0,
+                          0,
+                          1,
+                          1
+                        ],
+                        "limited": false,
+                        "required": [
+                          {
+                            "shaft": "end-front-support-pin--6",
+                            "center": [
+                              7,
+                              7,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 46
+                          },
+                          {
+                            "shaft": "end-front-support-pin-6",
+                            "center": [
+                              7,
+                              7,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 46
+                          },
+                          {
+                            "shaft": "end-front-face-pin--3",
+                            "center": [
+                              7,
+                              7,
+                              -3
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 116
+                          },
+                          {
+                            "shaft": "end-front-face-pin-3",
+                            "center": [
+                              7,
+                              7,
+                              3
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 116
+                          }
+                        ],
+                        "directMirroredGroups": 118,
+                        "selectedConnectedSymmetric": 5,
+                        "selectionLimited": false
+                      }
+                    ],
+                    "connected": 5,
+                    "nominal": 5,
+                    "exact": 3,
+                    "roles": 5,
+                    "region": 3,
+                    "support": 5,
+                    "clash": 0,
+                    "access": 0,
+                    "best": [
+                      {
+                        "parts": 456,
+                        "loss": 0,
+                        "sourceOK": true,
+                        "role": true,
+                        "region": true,
+                        "exterior": true,
+                        "clash": false,
+                        "clashPairs": [
+                          {
+                            "pair": "end-front-support-native-support-201/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32316",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              18,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "end-front-support-native-support-210/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32316",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              18,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "clashPairCount": 2,
+                        "support": true,
+                        "added": [
+                          [
+                            "32316",
+                            [
+                              7,
+                              7,
+                              -6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              1
+                            ]
+                          ],
+                          [
+                            "32316",
+                            [
+                              7,
+                              7,
+                              2
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              0,
+                              0,
+                              1
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "loss": 0,
+                        "sourceOK": true,
+                        "role": true,
+                        "region": true,
+                        "exterior": true,
+                        "clash": false,
+                        "clashPairs": [
+                          {
+                            "pair": "end-front-support-native-support-1059/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "end-front-support-native-support-1170/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "clashPairCount": 2,
+                        "support": true,
+                        "added": [
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              -2
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              2
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "loss": 0,
+                        "sourceOK": true,
+                        "role": true,
+                        "region": true,
+                        "exterior": true,
+                        "clash": false,
+                        "clashPairs": [
+                          {
+                            "pair": "end-front-support-native-support-1060/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "end-front-support-native-support-1157/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "clashPairCount": 2,
+                        "support": true,
+                        "added": [
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              -6
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "loss": 0.0782999999999987,
+                        "sourceOK": false,
+                        "role": true,
+                        "region": false,
+                        "exterior": false,
+                        "clash": false,
+                        "clashPairs": [
+                          {
+                            "pair": "end-front-support-native-support-1077/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "end-front-support-native-support-1188/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "clashPairCount": 2,
+                        "support": true,
+                        "added": [
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              -6
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              -1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              6
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              -1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "parts": 456,
+                        "loss": 0.0782999999999987,
+                        "sourceOK": false,
+                        "role": true,
+                        "region": false,
+                        "exterior": false,
+                        "clash": false,
+                        "clashPairs": [
+                          {
+                            "pair": "end-front-support-native-support-1090/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "end-front-support-native-support-1187/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32526",
+                              "39794"
+                            ],
+                            "spansLdu": [
+                              58,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "clashPairCount": 2,
+                        "support": true,
+                        "added": [
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              2
+                            ],
+                            [
+                              0,
+                              1,
+                              0
+                            ],
+                            [
+                              -1,
+                              0,
+                              0
+                            ]
+                          ],
+                          [
+                            "32526",
+                            [
+                              7,
+                              7,
+                              -2
+                            ],
+                            [
+                              0,
+                              -1,
+                              0
+                            ],
+                            [
+                              -1,
+                              0,
+                              0
+                            ]
+                          ]
+                        ]
+                      }
+                    ],
+                    "rejections": {
+                      "retained-source/role/support/clash": 5
+                    },
+                    "physicalFitCertified": false,
+                    "independentCADAccepted": false,
+                    "releaseEligible": false,
+                    "heldOutUsedForSelection": false,
+                    "reason": "No retained-frame local carrier passed all original exact source, region, support, source clash and nominal access checks."
+                  },
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false
+                }
               }
             }
           },
@@ -20558,9 +21050,1032 @@
                 }
               ],
               "run": 52822545251,
-              "status": "Queued bounded source-only native stock geometry atlas independent of existing seats. Compare bare and retained-owner visibility; never accepts unsupported model or attachment. Four local geometric controls pass.",
+              "status": "Completed: 319,412 bounded poses, 2,484 exact native shape probes; zero bare source-eligible, two 54200 retained-owner zero-spill with no nominal overlap; unsupported. No accepted model.",
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "job": 163511662501,
+              "artifact": 18270602252,
+              "digest": "0db399185190c3f420f270112afc05de41e162d620852aa25170f925dce96c59",
+              "result": {
+                "stats": {
+                  "templates": 552,
+                  "views": {
+                    "left": {
+                      "cueBins": 45,
+                      "qualified": 51816
+                    },
+                    "front": {
+                      "cueBins": 139,
+                      "qualified": 178976
+                    },
+                    "rear": {
+                      "cueBins": 21,
+                      "qualified": 22194
+                    }
+                  },
+                  "testedPoses": 319412,
+                  "rectangleQualified": 252986,
+                  "selected": 2484,
+                  "skippedStock": [],
+                  "nativeEvaluated": 2484,
+                  "bareEligible": 0,
+                  "retainedEligible": 2,
+                  "retainedNonoverlap": 2,
+                  "rootAttachmentAssessed": false,
+                  "bareByPart": {},
+                  "retainedByPart": {
+                    "54200": 2
+                  },
+                  "gate": {
+                    "retainedVisibleSpill": 2482,
+                    "retainedPrimaryColourDepth": 1313,
+                    "retainedAmbiguity": 25
+                  },
+                  "sourceOnly": true
+                },
+                "bestBare": [
+                  {
+                    "part": "67142",
+                    "position": [
+                      23.5,
+                      17,
+                      -1
+                    ],
+                    "axis": [
+                      0,
+                      1,
+                      0
+                    ],
+                    "along": [
+                      0,
+                      0,
+                      1
+                    ],
+                    "primary": null,
+                    "seedView": "front",
+                    "match": 1659,
+                    "spill": 737,
+                    "nominalRetainedOverlap": true,
+                    "rows": [
+                      {
+                        "id": "left",
+                        "match": 13,
+                        "spill": 16,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 29,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "front",
+                        "match": 1155,
+                        "spill": 11,
+                        "near": 852,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 1166,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "rear",
+                        "match": 456,
+                        "spill": 710,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 1166,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "overhead",
+                        "match": 35,
+                        "spill": 0,
+                        "near": 35,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 35,
+                        "priorLoss": 0
+                      }
+                    ]
+                  },
+                  {
+                    "part": "67142",
+                    "position": [
+                      23.5,
+                      17,
+                      1
+                    ],
+                    "axis": [
+                      0,
+                      1,
+                      0
+                    ],
+                    "along": [
+                      0,
+                      0,
+                      1
+                    ],
+                    "primary": null,
+                    "seedView": "front",
+                    "match": 1659,
+                    "spill": 737,
+                    "nominalRetainedOverlap": true,
+                    "rows": [
+                      {
+                        "id": "left",
+                        "match": 13,
+                        "spill": 16,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 29,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "front",
+                        "match": 1155,
+                        "spill": 11,
+                        "near": 852,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 1166,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "rear",
+                        "match": 456,
+                        "spill": 710,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 1166,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "overhead",
+                        "match": 35,
+                        "spill": 0,
+                        "near": 35,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 35,
+                        "priorLoss": 0
+                      }
+                    ]
+                  },
+                  {
+                    "part": "68196",
+                    "position": [
+                      23.5,
+                      17,
+                      -1
+                    ],
+                    "axis": [
+                      0,
+                      -1,
+                      0
+                    ],
+                    "along": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "primary": null,
+                    "seedView": "front",
+                    "match": 1659,
+                    "spill": 737,
+                    "nominalRetainedOverlap": true,
+                    "rows": [
+                      {
+                        "id": "left",
+                        "match": 13,
+                        "spill": 16,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 29,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "front",
+                        "match": 1155,
+                        "spill": 11,
+                        "near": 852,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 1166,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "rear",
+                        "match": 456,
+                        "spill": 710,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 1166,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "overhead",
+                        "match": 35,
+                        "spill": 0,
+                        "near": 35,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 35,
+                        "priorLoss": 0
+                      }
+                    ]
+                  },
+                  {
+                    "part": "68196",
+                    "position": [
+                      23.5,
+                      17,
+                      1
+                    ],
+                    "axis": [
+                      0,
+                      -1,
+                      0
+                    ],
+                    "along": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "primary": null,
+                    "seedView": "front",
+                    "match": 1659,
+                    "spill": 737,
+                    "nominalRetainedOverlap": true,
+                    "rows": [
+                      {
+                        "id": "left",
+                        "match": 13,
+                        "spill": 16,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 29,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "front",
+                        "match": 1155,
+                        "spill": 11,
+                        "near": 852,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 1166,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "rear",
+                        "match": 456,
+                        "spill": 710,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 1166,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "overhead",
+                        "match": 35,
+                        "spill": 0,
+                        "near": 35,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 35,
+                        "priorLoss": 0
+                      }
+                    ]
+                  }
+                ],
+                "bestRetained": [
+                  {
+                    "part": "54200",
+                    "position": [
+                      21.5,
+                      13.5,
+                      -3
+                    ],
+                    "axis": [
+                      0,
+                      0,
+                      1
+                    ],
+                    "along": [
+                      0,
+                      1,
+                      0
+                    ],
+                    "primary": "front",
+                    "seedView": "front",
+                    "match": 34,
+                    "spill": 0,
+                    "nominalRetainedOverlap": false,
+                    "rows": [
+                      {
+                        "id": "left",
+                        "match": 3,
+                        "spill": 0,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 3,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "front",
+                        "match": 25,
+                        "spill": 0,
+                        "near": 25,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 25,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "rear",
+                        "match": 0,
+                        "spill": 0,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 0,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "overhead",
+                        "match": 6,
+                        "spill": 0,
+                        "near": 6,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 6,
+                        "priorLoss": 0
+                      }
+                    ]
+                  },
+                  {
+                    "part": "54200",
+                    "position": [
+                      21.5,
+                      13.5,
+                      -5
+                    ],
+                    "axis": [
+                      0,
+                      0,
+                      1
+                    ],
+                    "along": [
+                      0,
+                      1,
+                      0
+                    ],
+                    "primary": "front",
+                    "seedView": "front",
+                    "match": 34,
+                    "spill": 0,
+                    "nominalRetainedOverlap": false,
+                    "rows": [
+                      {
+                        "id": "left",
+                        "match": 3,
+                        "spill": 0,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 3,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "front",
+                        "match": 25,
+                        "spill": 0,
+                        "near": 25,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 25,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "rear",
+                        "match": 0,
+                        "spill": 0,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 0,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "overhead",
+                        "match": 6,
+                        "spill": 0,
+                        "near": 6,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 6,
+                        "priorLoss": 0
+                      }
+                    ]
+                  },
+                  {
+                    "part": "67142",
+                    "position": [
+                      24,
+                      17,
+                      3
+                    ],
+                    "axis": [
+                      0,
+                      1,
+                      0
+                    ],
+                    "along": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "primary": null,
+                    "seedView": "front",
+                    "match": 1206,
+                    "spill": 56,
+                    "nominalRetainedOverlap": true,
+                    "rows": [
+                      {
+                        "id": "left",
+                        "match": 4,
+                        "spill": 24,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 28,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "front",
+                        "match": 1132,
+                        "spill": 20,
+                        "near": 834,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 1152,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "rear",
+                        "match": 38,
+                        "spill": 12,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 50,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "overhead",
+                        "match": 32,
+                        "spill": 0,
+                        "near": 23,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 32,
+                        "priorLoss": 0
+                      }
+                    ]
+                  },
+                  {
+                    "part": "68196",
+                    "position": [
+                      24,
+                      17,
+                      -3
+                    ],
+                    "axis": [
+                      0,
+                      -1,
+                      0
+                    ],
+                    "along": [
+                      0,
+                      0,
+                      1
+                    ],
+                    "primary": null,
+                    "seedView": "front",
+                    "match": 1205,
+                    "spill": 56,
+                    "nominalRetainedOverlap": true,
+                    "rows": [
+                      {
+                        "id": "left",
+                        "match": 3,
+                        "spill": 24,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 27,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "front",
+                        "match": 1132,
+                        "spill": 20,
+                        "near": 834,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 1152,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "rear",
+                        "match": 38,
+                        "spill": 12,
+                        "near": 0,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 50,
+                        "priorLoss": 0
+                      },
+                      {
+                        "id": "overhead",
+                        "match": 32,
+                        "spill": 0,
+                        "near": 23,
+                        "uncertain": 0,
+                        "occluded": 0,
+                        "clipped": false,
+                        "visible": 32,
+                        "priorLoss": 0
+                      }
+                    ]
+                  }
+                ],
+                "modelProduced": false,
+                "physicalFitCertified": false,
+                "releaseEligible": false
+              }
+            },
+            "sourceSelectedCarriers": {
+              "branch": "research/lowwedge-exact-source-selected-window-carriers",
+              "head": "9c3d1fbdfcb2cf6f7226283ac4e6316e44f9351d",
+              "tree": "eba0ad036491db9259267c1a54f056b2d1110afc",
+              "paths": [
+                {
+                  "path": "car-source-selected-window-carrier.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "794409d3fb72356645a1efed3bcd631c0c891824"
+                },
+                {
+                  "path": "car-source-selected-window-carrier.test.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "3c1cfb966f55274da614a6b30122545de0e6cdda"
+                },
+                {
+                  "path": "scripts/lowwedge-source-selected-window-carriers.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "25b67642eaf7a66891e697729b85514bfc544336"
+                },
+                {
+                  "path": ".github/workflows/lowwedge-late-window-insert.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "2137ae03f7941118ee1bd9779e3a11e378b94e54"
+                }
+              ],
+              "run": 52824349164,
+              "job": 163517801964,
+              "artifact": 18270873032,
+              "digest": "30b2fb8acd00e9f8ed4fcae89c41c5bd8f5e1fc10e2057746e4c90be902ba6cd",
+              "status": "Completed mirrored source shape test; 3 symmetric packages source-eligible, 6,640 carrier poses screened, no direct or nominal-free carrier. No connected native window or model change.",
+              "result": {
+                "sourceAccepted": false,
+                "accepted": false,
+                "glassGain": 0,
+                "starting": 972,
+                "ending": 972,
+                "stats": [
+                  {
+                    "skins": [
+                      {
+                        "part": "54200",
+                        "position": [
+                          21.5,
+                          13.5,
+                          -3
+                        ],
+                        "axis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "along": [
+                          0,
+                          1,
+                          0
+                        ]
+                      },
+                      {
+                        "part": "54200",
+                        "position": [
+                          21.5,
+                          13.5,
+                          3
+                        ],
+                        "axis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "along": [
+                          0,
+                          1,
+                          0
+                        ]
+                      }
+                    ],
+                    "symmetricSourceEligible": true,
+                    "direct": 0,
+                    "carrierPoses": 1788,
+                    "nominalFreeCarriers": 0,
+                    "targetCarrierPoses": 0,
+                    "dualRootCarriers": 0,
+                    "choices": 0,
+                    "combined": 0,
+                    "nominal": 0,
+                    "sourceRanked": 0,
+                    "exact": 0,
+                    "combinationNodes": 0,
+                    "combinationLimited": false,
+                    "perTarget": [
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "skins": [
+                      {
+                        "part": "54200",
+                        "position": [
+                          21.5,
+                          13.5,
+                          -5
+                        ],
+                        "axis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "along": [
+                          0,
+                          1,
+                          0
+                        ]
+                      },
+                      {
+                        "part": "54200",
+                        "position": [
+                          21.5,
+                          13.5,
+                          5
+                        ],
+                        "axis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "along": [
+                          0,
+                          1,
+                          0
+                        ]
+                      }
+                    ],
+                    "symmetricSourceEligible": true,
+                    "direct": 0,
+                    "carrierPoses": 1820,
+                    "nominalFreeCarriers": 0,
+                    "targetCarrierPoses": 0,
+                    "dualRootCarriers": 0,
+                    "choices": 0,
+                    "combined": 0,
+                    "nominal": 0,
+                    "sourceRanked": 0,
+                    "exact": 0,
+                    "combinationNodes": 0,
+                    "combinationLimited": false,
+                    "perTarget": [
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "skins": [
+                      {
+                        "part": "54200",
+                        "position": [
+                          21.5,
+                          13.5,
+                          -3
+                        ],
+                        "axis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "along": [
+                          0,
+                          1,
+                          0
+                        ]
+                      },
+                      {
+                        "part": "54200",
+                        "position": [
+                          21.5,
+                          13.5,
+                          3
+                        ],
+                        "axis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "along": [
+                          0,
+                          1,
+                          0
+                        ]
+                      },
+                      {
+                        "part": "54200",
+                        "position": [
+                          21.5,
+                          13.5,
+                          -5
+                        ],
+                        "axis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "along": [
+                          0,
+                          1,
+                          0
+                        ]
+                      },
+                      {
+                        "part": "54200",
+                        "position": [
+                          21.5,
+                          13.5,
+                          5
+                        ],
+                        "axis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "along": [
+                          0,
+                          1,
+                          0
+                        ]
+                      }
+                    ],
+                    "symmetricSourceEligible": true,
+                    "direct": 0,
+                    "carrierPoses": 3032,
+                    "nominalFreeCarriers": 0,
+                    "targetCarrierPoses": 0,
+                    "dualRootCarriers": 0,
+                    "choices": 0,
+                    "combined": 0,
+                    "nominal": 0,
+                    "sourceRanked": 0,
+                    "exact": 0,
+                    "combinationNodes": 0,
+                    "combinationLimited": false,
+                    "perTarget": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                ],
+                "ranked": 0,
+                "reject": {},
+                "reason": "No symmetric, dual-root carrier passed all original source, exact mate, nominal support, clash and provisional access gates.",
+                "roles": [
+                  {
+                    "view": "left",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "right",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3522,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 10376,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 3449,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "top",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 12338,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "front-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4847,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  },
+                  {
+                    "view": "rear-three-quarter",
+                    "geometryNonRegression": true,
+                    "roleNonRegression": true,
+                    "glassBefore": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    },
+                    "glassAfter": {
+                      "role": "glass",
+                      "expected": 4015,
+                      "observed": 0,
+                      "match": 0,
+                      "ambiguous": 0
+                    }
+                  }
+                ],
+                "supportNonRegression": true,
+                "chapters": null,
+                "physicalFitCertified": false,
+                "independentCADAccepted": false,
+                "heldOutUsedForSelection": false,
+                "releaseEligible": false
+              },
+              "releaseEligible": false,
+              "physicalFitCertified": false,
+              "ownerBlockerDiagnosis": {
+                "branch": "research/lowwedge-native-window-local-owner-blockers",
+                "head": "d30478b60161a4f6a743ee08a8138199a463fec9",
+                "tree": "0ea10435b5c7e6e41629706eaad9f33cde51d5f7",
+                "paths": [
+                  {
+                    "path": "car-source-selected-window-carrier.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "2ed60b77a3ed98cd1df847e7fe1241daaeb69156"
+                  },
+                  {
+                    "path": ".github/workflows/lowwedge-late-window-insert.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "90354d531e5d4077f69eb9becdfa07b3a16babde"
+                  }
+                ],
+                "run": 52824792173,
+                "status": "In progress exact carrier overlap and motion reservation owner diagnosis with free stud and bore proximity. No source changes.",
+                "releaseEligible": false,
+                "physicalFitCertified": false
+              }
             }
           },
           "photoIntakeGroundShadow": {
