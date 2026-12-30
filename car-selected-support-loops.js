@@ -5,7 +5,7 @@ same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),eps=1e-6,normalKey=(p,n)=>p.ma
 const hash=o=>H.hash(JSON.stringify(o)),four=['front','left','rear','overhead'];
 function validIdentity(job,parent){return !!parent?.bodyFirstStudy&&parent.mount?.status==='nominal-mounted'&&Array.isArray(parent.placements)&&!!job?.base?.placements?.length&&!!job.target&&!!job.source&&same(parent.placements.slice(0,job.base.placements.length),job.base.placements);}
 function identity(job,p=job.parent??job.incumbent){return {parentHash:hash(p.placements),baseHash:hash(job.base.placements),inputHash:hash({target:job.target,source:job.source})};}
-function canAttempt(job,parent=job?.parent??job?.incumbent){try{if(!validIdentity(job,parent)||parent.placements.length>=C.MAX||parent.researchSupportLoops||['side','front','oppositeEnd','top'].some(k=>job.source[k]?.profile?.outlineEvidence?.method?.startsWith('user-traced')))return false;const p=N.prepare(job.target,job.source);return four.every(id=>p.frames.some((f,i)=>f.pose.id===id&&p.refs[i]?.basis==='uploaded-photo'&&p.registered[i]&&!p.registered[i].clipped&&p.foregroundRegistered?.[i]&&!p.foregroundRegistered[i].clipped&&p.foregroundRegistered[i].mask.some(Boolean)));}catch{return false;}}
+function canAttempt(job,parent=job?.parent??job?.incumbent){try{if(!validIdentity(job,parent)||parent.placements.length>=C.LEGACY_GENERATION_MAX||parent.researchSupportLoops||['side','front','oppositeEnd','top'].some(k=>job.source[k]?.profile?.outlineEvidence?.method?.startsWith('user-traced')))return false;const p=N.prepare(job.target,job.source);return four.every(id=>p.frames.some((f,i)=>f.pose.id===id&&p.refs[i]?.basis==='uploaded-photo'&&p.registered[i]&&!p.registered[i].clipped&&p.foregroundRegistered?.[i]&&!p.foregroundRegistered[i].clipped&&p.foregroundRegistered[i].mask.some(Boolean)));}catch{return false;}}
 async function run(job={},mesh,progress=()=>{}){
  const start=job.parent??job.incumbent;if(!validIdentity(job,start))throw Error('Select an exactly retained mounted body.');
  const ids=identity(job,start),withheld=(reason,diagnostics=[])=>({schema,candidate:null,access:null,instructionEvidence:null,summary:{...ids,starting:start.placements.length,reason,diagnostics,...flags},...flags});
@@ -17,7 +17,7 @@ async function run(job={},mesh,progress=()=>{}){
    const proposals=Support.proposals(parent,g,'support-loop-'+parent.placements.length+'-'+pass,{limit:180}),d={pass,...proposals.stats,rejected:{},ranked:0,full:0},reject=k=>d.rejected[k]=(d.rejected[k]??0)+1;diagnostics.push(d);
    progress('Checking '+proposals.groups.length+' real alternate support paths (pass '+(pass+1)+' of 2)…');
    const ranked=[];for(const o of proposals.groups){
-     if(parent.placements.length+o.added.length>C.MAX){reject('part capacity');continue;}
+     if(parent.placements.length+o.added.length>C.LEGACY_GENERATION_MAX){reject('part capacity');continue;}
      if(!Mount.screenCladding(parent,o.added).ok){reject('static wheel reserve');continue;}
      if(!nominal.rankAdditions(parent,o.added).eligible||!gated(exact.rankAdditions(parent,o.added))){reject('raw source or nominal envelope regression');continue;}
      if(!depth.rankAdditions(parent,o.added).eligible||!gap.rankAdditions(parent,o.added).eligible){reject('estimated depth or occupied gap regression');continue;}

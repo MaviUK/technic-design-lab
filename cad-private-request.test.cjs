@@ -13,7 +13,7 @@ const shifted=structuredClone(request);shifted.design.placements[0].position[0]+
 const wrongGround=structuredClone(request);wrongGround.design.ground=2;assert.throws(()=>A.validate(wrongGround),/differs/);
 const finiteGround=structuredClone(request);finiteGround.design.ground=2;finiteGround.nominal=A.nominal(reference,finiteGround.design);assert(A.validate(finiteGround).staticReport.ok);
 assert.throws(()=>A.validate({...request,design:{...design,ground:101}}),/Invalid unsequenced/);
-assert.throws(()=>A.validate({...request,design:{...design,placements:Array.from({length:1001},()=>({}))}}),/1–1000/);
+assert.throws(()=>A.validate({...request,design:{...design,placements:Array.from({length:1301},()=>({}))}}),/1–1300/);
 const fabricated=structuredClone(request);fabricated.nominal.weightedIoUPercent=99;assert.throws(()=>A.validate(fabricated),/differs/);
 const invalid=structuredClone(request);invalid.reference.views[0].scale+=1;assert.throws(()=>A.validate(invalid),/refitted/);
 const disconnected=structuredClone(request);disconnected.design.placements.push({...design.placements[0],id:'disconnected',position:[25,4,0]});assert.throws(()=>A.validate(disconnected),/re-audit failed/);
