@@ -1495,6 +1495,18 @@
           "selected": 32,
           "passed": 32,
           "failed": []
+        },
+        "actualCIPassed": true,
+        "gate": {
+          "run_id": 52732210619,
+          "jobs": [
+            {
+              "id": 163204285606,
+              "name": "native-regression",
+              "conclusion": "success"
+            }
+          ],
+          "artifacts": []
         }
       },
       "retainedStoppedRuntime": {
@@ -1585,10 +1597,29 @@
         "rejectedSourceReplayForgeries": 4,
         "rejectedGeometryForgeries": 7,
         "photoUIUnitPassed": true,
-        "actualChromiumPending": true,
+        "actualChromiumPending": false,
         "localChromiumMissingBinary": true,
         "physicalFitCertified": false,
-        "releaseEligible": false
+        "releaseEligible": false,
+        "actualChromiumAccepted": true,
+        "browserGate": {
+          "run_id": 52734328310,
+          "jobs": [
+            {
+              "id": 163211475505,
+              "name": "source-worker",
+              "conclusion": "success"
+            }
+          ],
+          "artifacts": [
+            {
+              "id": 18234504071,
+              "name": "retained-stopped-runtime-research",
+              "digest": "sha256:c8fb7231edcc9bdfcc46b49ff46e8c467c79a7de8e95e5fd9bd90b62d5363b73",
+              "size": 213023
+            }
+          ]
+        }
       },
       "combined1069": {
         "file": "research/fixtures/van-combined-1069.json",
@@ -1810,7 +1841,28 @@
         "independentHoldoutAccepted": true,
         "independentCADPending": true,
         "mainThreadRuntimeAccepted": true,
-        "freshPinnedRuntimeReplayPending": true
+        "freshPinnedRuntimeReplayPending": false,
+        "freshPinnedRuntimeReplayAccepted": true,
+        "runtimeBranch": {
+          "branch": "research/retained-combined-runtime",
+          "head": "12d8cb4edd052134c3d5c555a1cbcc66c970e18f",
+          "tree": "8fcca32f56fec0cad03bd0838465201bd89875a4",
+          "base": "fce57f1e3e6c6f30a7040ab10117c6b490092345",
+          "paths": [
+            "car-selected-combined-mechanics.js",
+            "car-combined-mechanics-evidence.js",
+            "car-combined-mechanics-worker.js",
+            "car-cross-group-source-envelopes.js",
+            "index.html",
+            "scripts/build.cjs",
+            "car-photo-ui.js",
+            "scripts/retained-combined-browser.cjs",
+            ".github/workflows/retained-combined-runtime.yml"
+          ]
+        },
+        "freshRuntimeProofFile": "research/evidence/van-retained-combined-runtime-proof.json",
+        "rejectedReplayForgeries": 4,
+        "actualChromiumPending": true
       }
     },
     "crossGroup": {
@@ -1890,8 +1942,8 @@
       "status": "await four-photo open cockpit depth and CAD benchmark"
     },
     "pickup": {
-      "localLastVerifiedCheckpointParts": 839,
-      "chapters": 37,
+      "localLastVerifiedCheckpointParts": 860,
+      "chapters": 38,
       "status": "755-part checkpoint passed all seven independent original/prior geometry and role checks; local exact source and provisional assembly refinement continues to 759, independent comparison pending.",
       "recoveredSeed": {
         "file": "research/fixtures/pickup-recovered-seed.json",
@@ -2600,7 +2652,7 @@
           "clash": true
         },
         "independentHoldoutAccepted": true,
-        "independentCADAccepted": false,
+        "independentCADAccepted": true,
         "releaseEligible": false,
         "holdout": {
           "parts": 759,
@@ -2739,6 +2791,27 @@
           "branch": "research/pickup-759-independent-cad",
           "base": "eec162bd1ea4995fb07da6184ca66cc026346f20",
           "fixtureBlob": "e891b8bd78666c1291fe26d45f6025d8604aecd3"
+        },
+        "externalCAD": {
+          "run_id": 52735692394,
+          "jobs": [
+            {
+              "id": 163216127668,
+              "name": "exact-original-pickup-cad",
+              "conclusion": "success"
+            }
+          ],
+          "artifacts": [
+            {
+              "id": 18234552694,
+              "name": "original-pickup-759-independent-cad",
+              "digest": "sha256:53e100fe1147b61e8a86c91fa30b4e4c5b9447b06e39b2d62fe7dffdec0cc0db",
+              "size": 34999787
+            }
+          ],
+          "originalWeighted": 52.3498,
+          "refinedWeighted": 64.8423,
+          "nineViews": true
         }
       },
       "refinement807": {
@@ -3161,7 +3234,50 @@
         "independentCADPending": true,
         "actualChromiumPending": true,
         "physicalFitCertified": false,
-        "releaseEligible": false
+        "releaseEligible": false,
+        "runtimeBranch": {
+          "branch": "research/retired-wheel-tip-coverage",
+          "head": "8b62f40e1a92f9dcc50652033ee4057a5f9cf300",
+          "tree": "cf1881319f9708e69a8b0806a2f6be1cfc83024e",
+          "base": "fce57f1e3e6c6f30a7040ab10117c6b490092345",
+          "paths": [
+            "car-accuracy.js",
+            "car-retired-wheel-tip-coverage.js",
+            "car-selected-finished-front-steering.js",
+            "car-finished-front-steering-evidence.js",
+            "car-finished-front-steering-worker.js",
+            "car-combined-mechanics-worker.js",
+            "car-rear-after-steering-body-worker.js",
+            "index.html",
+            "scripts/build.cjs",
+            "scripts/retained-stopped-pickup-fixture.cjs",
+            "scripts/retained-stopped-pickup-browser.cjs",
+            "scripts/retired-tip-coverage.test.cjs",
+            ".github/workflows/retired-wheel-tip-coverage.yml",
+            "research/fixtures/retired-wheel-tip-geometry.json.gz",
+            "research/fixtures/retained-stopped-original-pickup/chunk-00",
+            "research/fixtures/retained-stopped-original-pickup/chunk-01",
+            "research/fixtures/retained-stopped-original-pickup/chunk-02",
+            "research/fixtures/retained-stopped-original-pickup/chunk-03",
+            "research/fixtures/retained-stopped-original-pickup/chunk-04",
+            "research/fixtures/retained-stopped-original-pickup/chunk-05",
+            "research/fixtures/retained-stopped-original-pickup/chunk-06",
+            "research/fixtures/retained-stopped-original-pickup/chunk-07",
+            "research/fixtures/retained-stopped-original-pickup/chunk-08",
+            "research/fixtures/retained-stopped-original-pickup/chunk-09",
+            "research/fixtures/retained-stopped-original-pickup/chunk-10",
+            "research/fixtures/retained-stopped-original-pickup/chunk-11",
+            "research/fixtures/retained-stopped-original-pickup/chunk-12",
+            "research/fixtures/retained-stopped-original-pickup/chunk-13",
+            "research/fixtures/retained-stopped-original-pickup/chunk-14",
+            "research/fixtures/retained-stopped-original-pickup/chunk-15",
+            "research/fixtures/retained-stopped-original-pickup/chunk-16",
+            "research/fixtures/retained-stopped-original-pickup/chunk-17",
+            "research/fixtures/retained-stopped-original-pickup/chunk-18",
+            "research/fixtures/retained-stopped-original-pickup/chunk-19"
+          ],
+          "fixtureHash": "0947134857a5543b92bbdd000365e5d82ea7361b313c56111d7e4c3f316409f1"
+        }
       },
       "derivedPanelRelocation": {
         "branch": {
@@ -3191,6 +3307,202 @@
         "intermediateOnly": true,
         "fullExteriorNotYetQualified": true,
         "automaticRefinementReplayPending": true,
+        "releaseEligible": false,
+        "remoteGeometryGate": {
+          "run_id": 52736345092,
+          "jobs": [
+            {
+              "id": 163218317454,
+              "name": "exact-derived-panel",
+              "conclusion": "success"
+            }
+          ],
+          "artifacts": []
+        }
+      },
+      "refinement860": {
+        "file": "research/fixtures/pickup-role-safe-checkpoint-860.json",
+        "parts": 860,
+        "hash": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+        "chapters": 38,
+        "residual": 0,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 63.3868,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.437,
+            "after": 66.9569,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 51.5531,
+            "after": 63.3868,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 54.8561,
+            "after": 74.5426,
+            "nonRegression": true
+          }
+        ],
+        "checks": {
+          "source": true,
+          "roles": true,
+          "preview": true,
+          "estimated": true,
+          "exterior": true,
+          "regions": true,
+          "support": true,
+          "clash": true
+        },
+        "independentHoldoutAccepted": true,
+        "holdout": {
+          "parts": 860,
+          "placementHash": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+          "models": 103,
+          "original": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 49.01769574731234,
+                "after": 63.99210322216739,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "right",
+                "before": 49.01769574731234,
+                "after": 63.99210322216739,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front",
+                "before": 49.96019006035701,
+                "after": 61.37653069083254,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear",
+                "before": 49.96019006035701,
+                "after": 61.37653069083254,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "top",
+                "before": 53.32896031485733,
+                "after": 71.73990817482559,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 71.3437541048207,
+                "after": 76.21424507319092,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 73.64844903988183,
+                "after": 77.74524544327504,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              }
+            ],
+            "nonRegression": true,
+            "gain": 11.451390206056121,
+            "eligible": true,
+            "physicalFitCertified": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "transparentGlassVerified": false
+          },
+          "prior": {
+            "rows": [
+              {
+                "view": "left",
+                "before": 49.50999048525214,
+                "after": 63.99210322216739,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "right",
+                "before": 49.50999048525214,
+                "after": 63.99210322216739,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front",
+                "before": 50.16052395017336,
+                "after": 61.37653069083254,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear",
+                "before": 50.16052395017336,
+                "after": 61.37653069083254,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "top",
+                "before": 53.35281314290825,
+                "after": 71.73990817482559,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 71.58019177722318,
+                "after": 76.21424507319092,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 73.57056532832013,
+                "after": 77.74524544327504,
+                "geometryNonRegression": true,
+                "roleNonRegression": true
+              }
+            ],
+            "nonRegression": true,
+            "gain": 11.227438199712692,
+            "eligible": true,
+            "physicalFitCertified": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "sourceContinuousMotionAccepted": false,
+            "transparentGlassVerified": false
+          },
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": false,
+          "physicalFitCertified": false,
+          "releaseEligible": false
+        },
+        "independentCADPending": true,
         "releaseEligible": false
       }
     },
