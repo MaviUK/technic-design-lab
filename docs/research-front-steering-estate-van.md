@@ -1,0 +1,3 @@
+# Original class mechanical generalisation (research)
+
+Run the unchanged exact native steering stock search on the authentic pre-rear-coupling estate and delivery-van geometries created through the original four-photo browser workflow. An alternative must meet full nominal assembly, retained support, four source views, ±8 degree isolated nominal steering clearance, zero remaining source-boundary pairs and the complete provisional sequence contract. Separate held-out source and independent CAD gates run only after selection. A withheld result is not eligible for release; physical fit, loaded or simultaneous motion are not claimed.
