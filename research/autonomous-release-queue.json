@@ -25780,7 +25780,7 @@
                           "access",
                           "7 independent views"
                         ],
-                        "status": "Candidate accepted in independent remote research; exact isolated source CAD launched",
+                        "status": "Source, heldout, assembly and independently pinned official LeoCAD all passed; research only, no new continuous movement or fit certification",
                         "CAD": {
                           "branch": "research/utility-659-combined-upper-pinned-cad",
                           "head": "962ef1d5114bdead7c2aa9b3342e157035e96266",
@@ -25791,9 +25791,17 @@
                               "sha": "60ceb5a602cecf1889d4b2985e225826d3f9bd31"
                             }
                           ],
-                          "status": "launched, not accepted",
+                          "status": "Independent official source-pinned LeoCAD accepted exact 659-piece model and 30 chapters",
                           "releaseEligible": false,
-                          "physicalFitCertified": false
+                          "physicalFitCertified": false,
+                          "run": 52858519113,
+                          "job": 163633813304,
+                          "artifact": 18284994944,
+                          "digest": "sha256:a7d196b7e01ee7f8eb51b89e3a1f0b2615bfdc7bfc94a2493108280e00b16f73",
+                          "parts": 659,
+                          "images": 39,
+                          "faces": 1489484,
+                          "maxBoundsErrorLdu": 0.0046
                         },
                         "releaseEligible": false,
                         "physicalFitCertified": false
@@ -26024,9 +26032,14 @@
                         }
                       ],
                       "run": 52858200161,
-                      "status": "Research remote running, protected root and mechanical placements",
+                      "status": "Six trimming variants rejected; 107 mm tyre has protected original shell roots in 16 blocker IDs and 37 residual issues after removal; 94.53/94.69 have four protected side-transition IDs and 15 residual issues each. Must rebuild early shell/arch architecture around wheel envelope.",
                       "releaseEligible": false,
-                      "physicalFitCertified": false
+                      "physicalFitCertified": false,
+                      "job": 163632745547,
+                      "artifact": 18286050210,
+                      "digest": "sha256:c0958ae67fade575cb2b08e2f5ec8a64ff3b1883675ccc9c7a9d245e13acea46",
+                      "ranked": 0,
+                      "accepted": false
                     }
                   }
                 },
