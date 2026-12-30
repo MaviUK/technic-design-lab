@@ -16,7 +16,7 @@
     "pr": 315,
     "head": "739245be72ca32922133a9dceddbe40522cb596c",
     "tree": "7c8379715e4dae31f353e354a37da476e6f06df2",
-    "status": "Exact 10 changed paths and exact ready Netlify preview verified; latest 42/45 workflows success, 3 running, zero failure; no merge before all gate success.",
+    "status": "Exact 10 changed paths and exact ready Netlify preview verified; latest 43/45 workflows success, 2 running, zero failure; no merge before all gate success.",
     "preview": {
       "id": "6b34f0ca50aa0783b800a69a",
       "state": "ready",
@@ -2823,6 +2823,55 @@
           "independentCADAccepted": true,
           "releaseEligible": false,
           "physicalFitCertified": false
+        },
+        "erodedCoreNewClasses": {
+          "branch": {
+            "branch": "research/estimated-oblique-core-new-classes",
+            "head": "2ee9080a64641cb5ea1c755d243b9688e04ac078",
+            "tree": "855f338f465090042c3e4483c5d44ab11dbd2755",
+            "paths": [
+              {
+                "path": "car-estimated-oblique-hull-guard.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "d0b3d5f42655b182bc9214dc43d39b1f3156b9c9"
+              },
+              {
+                "path": "car-selected-broad-shell.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "0f8e7c79cfd35264bbbcfc8ad34f1f82a8ef543d"
+              },
+              {
+                "path": "car-estimated-oblique-hull-guard.test.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "ea7dc96822b27d1883389385e17893872156f6b5"
+              },
+              {
+                "path": "scripts/original-mesh-depth-vehicle-fixtures.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "f8777c6213a1eaaf64249d8b817a628951bb2971"
+              },
+              {
+                "path": "scripts/perspective-role-portfolio-browser.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "0e1e725b501743b3e085882980f20b88b3f3b8de"
+              },
+              {
+                "path": ".github/workflows/estimated-oblique-core-new-classes.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "c5624db10daa7b86cbdbc8a8243560339aa6d374"
+              }
+            ]
+          },
+          "run": 52755718796,
+          "status": "Two freshly authored and frozen original minivan and lowwedge classes. Broad-only novel silhouette pixels must be inside eroded half-stud core in all 16 estimated oblique views; no actual holdout used for selection. Actual full browser/source and independent CAD gates pending.",
+          "releaseEligible": false,
+          "physicalFitCertified": false
         }
       }
     },
@@ -3684,9 +3733,884 @@
           ]
         },
         "run": 52754250259,
-        "status": "Bounded native direct pin, parallel beam and perpendicular keyed relay search on first exact four-component frame option preserving every original seat; must retain each previous mate, exact transforms, and source-positive-intersection gate. It does not yet attempt steering motion or independent CAD.",
+        "status": "First exact four-component frame pair had 8 nominal single-turn relays reconnecting only the 5-part panel group, no complete candidate. Rooted extension approach also had zero complete candidate.",
         "physicalFitCertified": false,
-        "releaseEligible": false
+        "releaseEligible": false,
+        "direct": {
+          "run": 52754250259,
+          "job": 163278640790,
+          "artifact": 18242652140,
+          "digest": "sha256:7192fd026d4b25ef818c35a2978d6ae07f8bca36faba9ac304805fe5896c2576",
+          "report": {
+            "original": "2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5",
+            "parent": "b27b4e1d6920e4e65a9f9e3fbca94048abd3ace1639f53af27f723d6e1793f66",
+            "capturedHash": "7b710ecd4579d8f39d85f456b0967369f81a68df12aee0996e6e996e7820fadc",
+            "seen": 1,
+            "options": [],
+            "stats": {
+              "initialComponents": [
+                {
+                  "parts": 862,
+                  "first": [
+                    "wheelbase-rail-0--1",
+                    "upper-bonnet-riser-pin--1-2",
+                    "upper-bonnet-riser--1-2",
+                    "upper-bonnet-support-pin-0--1-2",
+                    "upper-bonnet-support-0--1",
+                    "regional-shell-0-1-pin-0",
+                    "regional-shell-0-1",
+                    "end-face-592-0-b-pin-1"
+                  ]
+                },
+                {
+                  "parts": 4,
+                  "first": [
+                    "end-face-592-1-a-pin-0",
+                    "end-face-592-1-a",
+                    "end-face-592-1-a-pin-1",
+                    "mount-frame-0-1-clear-end--3"
+                  ]
+                },
+                {
+                  "parts": 4,
+                  "first": [
+                    "end-face-592-1-b-pin-0",
+                    "end-face-592-1-b",
+                    "end-face-592-1-b-pin-1",
+                    "mount-frame-0--1-clear-end--3"
+                  ]
+                },
+                {
+                  "parts": 5,
+                  "first": [
+                    "compact-panel-791-1-panel-6380-a",
+                    "mount-frame-0--1-clear-end-3",
+                    "compact-panel-791-1-panel-6380",
+                    "compact-panel-791-1-panel-6380-b",
+                    "mount-frame-0-1-clear-end-3"
+                  ]
+                }
+              ],
+              "levels": [
+                {
+                  "depth": 0,
+                  "states": 1,
+                  "proposed": 8,
+                  "nominal": 8,
+                  "atlas": [
+                    {
+                      "availablePorts": 64,
+                      "byComponent": [
+                        58,
+                        1,
+                        1,
+                        4
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 1024,
+                      "nominalBodies": 564,
+                      "retained": 8,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 8
+                      }
+                    }
+                  ],
+                  "connected": 0,
+                  "retained": 8
+                },
+                {
+                  "depth": 1,
+                  "states": 8,
+                  "proposed": 0,
+                  "nominal": 0,
+                  "atlas": [
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    }
+                  ],
+                  "connected": 0,
+                  "retained": 0
+                }
+              ],
+              "sourceRejected": [],
+              "connected": 0,
+              "sourceClean": 0
+            },
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "steeringValidated": false
+          }
+        },
+        "rooted": {
+          "branch": {
+            "branch": "research/roadster-rooted-frame-relay",
+            "head": "78d9bac97a405e1d463300b84d1f52f63dfd1e69",
+            "tree": "98540b759bc094199836a9c79544e592490f8ca3",
+            "paths": [
+              {
+                "path": "car-disconnected-native-frame-relay.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "cd66e27d7bac04c665a751b2a7ea53a6a3900f5b"
+              },
+              {
+                "path": "scripts/roadster-rooted-frame-relay.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "871ec399c9e709dd501d80a801df72b01411c91e"
+              },
+              {
+                "path": ".github/workflows/roadster-rooted-frame-relay.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "cdb947b33d23f554ec57cb300cf4b2dbe180049b"
+              }
+            ]
+          },
+          "run": 52755360786,
+          "job": 163282381192,
+          "artifact": 18241149861,
+          "digest": "sha256:69a9bbd8638dbb62dc6401ba637942596994ac8f6f1f37f2738109fd5bfb7c74",
+          "report": {
+            "original": "2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5",
+            "parent": "b27b4e1d6920e4e65a9f9e3fbca94048abd3ace1639f53af27f723d6e1793f66",
+            "capturedHash": "7b710ecd4579d8f39d85f456b0967369f81a68df12aee0996e6e996e7820fadc",
+            "seen": 1,
+            "options": [],
+            "stats": {
+              "initialComponents": [
+                {
+                  "parts": 862,
+                  "first": [
+                    "wheelbase-rail-0--1",
+                    "upper-bonnet-riser-pin--1-2",
+                    "upper-bonnet-riser--1-2",
+                    "upper-bonnet-support-pin-0--1-2",
+                    "upper-bonnet-support-0--1",
+                    "regional-shell-0-1-pin-0",
+                    "regional-shell-0-1",
+                    "end-face-592-0-b-pin-1"
+                  ]
+                },
+                {
+                  "parts": 4,
+                  "first": [
+                    "end-face-592-1-a-pin-0",
+                    "end-face-592-1-a",
+                    "end-face-592-1-a-pin-1",
+                    "mount-frame-0-1-clear-end--3"
+                  ]
+                },
+                {
+                  "parts": 4,
+                  "first": [
+                    "end-face-592-1-b-pin-0",
+                    "end-face-592-1-b",
+                    "end-face-592-1-b-pin-1",
+                    "mount-frame-0--1-clear-end--3"
+                  ]
+                },
+                {
+                  "parts": 5,
+                  "first": [
+                    "compact-panel-791-1-panel-6380-a",
+                    "mount-frame-0--1-clear-end-3",
+                    "compact-panel-791-1-panel-6380",
+                    "compact-panel-791-1-panel-6380-b",
+                    "mount-frame-0-1-clear-end-3"
+                  ]
+                }
+              ],
+              "levels": [
+                {
+                  "depth": 0,
+                  "states": 1,
+                  "proposed": 8,
+                  "nominal": 8,
+                  "atlas": [
+                    {
+                      "availablePorts": 64,
+                      "byComponent": [
+                        58,
+                        1,
+                        1,
+                        4
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 1024,
+                      "nominalBodies": 564,
+                      "retained": 8,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 8
+                      }
+                    }
+                  ],
+                  "compound": [],
+                  "connected": 0,
+                  "retained": 8
+                },
+                {
+                  "depth": 1,
+                  "states": 8,
+                  "proposed": 0,
+                  "nominal": 0,
+                  "atlas": [
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    },
+                    {
+                      "availablePorts": 62,
+                      "byComponent": [
+                        60,
+                        1,
+                        1
+                      ],
+                      "directTrials": 0,
+                      "beamTrials": 0,
+                      "turnTrials": 992,
+                      "nominalBodies": 542,
+                      "retained": 0,
+                      "proposed": {
+                        "direct": 0,
+                        "beam": 0,
+                        "turn": 0
+                      }
+                    }
+                  ],
+                  "compound": [
+                    {
+                      "extensions": {
+                        "roots": [
+                          {
+                            "id": "mount-frame-0--1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 2
+                          },
+                          {
+                            "id": "mount-frame-0-1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 1
+                          }
+                        ],
+                        "tested": 192,
+                        "solidClear": 28,
+                        "nominal": 28,
+                        "retained": 28
+                      },
+                      "relayTrials": 0,
+                      "nominal": 0,
+                      "retained": 0
+                    },
+                    {
+                      "extensions": {
+                        "roots": [
+                          {
+                            "id": "mount-frame-0--1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 2
+                          },
+                          {
+                            "id": "mount-frame-0-1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 1
+                          }
+                        ],
+                        "tested": 192,
+                        "solidClear": 28,
+                        "nominal": 28,
+                        "retained": 28
+                      },
+                      "relayTrials": 0,
+                      "nominal": 0,
+                      "retained": 0
+                    },
+                    {
+                      "extensions": {
+                        "roots": [
+                          {
+                            "id": "mount-frame-0--1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 2
+                          },
+                          {
+                            "id": "mount-frame-0-1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 1
+                          }
+                        ],
+                        "tested": 192,
+                        "solidClear": 28,
+                        "nominal": 28,
+                        "retained": 28
+                      },
+                      "relayTrials": 0,
+                      "nominal": 0,
+                      "retained": 0
+                    },
+                    {
+                      "extensions": {
+                        "roots": [
+                          {
+                            "id": "mount-frame-0--1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 2
+                          },
+                          {
+                            "id": "mount-frame-0-1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 1
+                          }
+                        ],
+                        "tested": 192,
+                        "solidClear": 28,
+                        "nominal": 28,
+                        "retained": 28
+                      },
+                      "relayTrials": 0,
+                      "nominal": 0,
+                      "retained": 0
+                    },
+                    {
+                      "extensions": {
+                        "roots": [
+                          {
+                            "id": "mount-frame-0--1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 2
+                          },
+                          {
+                            "id": "mount-frame-0-1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 1
+                          }
+                        ],
+                        "tested": 192,
+                        "solidClear": 28,
+                        "nominal": 28,
+                        "retained": 28
+                      },
+                      "relayTrials": 0,
+                      "nominal": 0,
+                      "retained": 0
+                    },
+                    {
+                      "extensions": {
+                        "roots": [
+                          {
+                            "id": "mount-frame-0--1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 2
+                          },
+                          {
+                            "id": "mount-frame-0-1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 1
+                          }
+                        ],
+                        "tested": 192,
+                        "solidClear": 28,
+                        "nominal": 28,
+                        "retained": 28
+                      },
+                      "relayTrials": 0,
+                      "nominal": 0,
+                      "retained": 0
+                    },
+                    {
+                      "extensions": {
+                        "roots": [
+                          {
+                            "id": "mount-frame-0--1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 2
+                          },
+                          {
+                            "id": "mount-frame-0-1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 1
+                          }
+                        ],
+                        "tested": 192,
+                        "solidClear": 28,
+                        "nominal": 28,
+                        "retained": 28
+                      },
+                      "relayTrials": 0,
+                      "nominal": 0,
+                      "retained": 0
+                    },
+                    {
+                      "extensions": {
+                        "roots": [
+                          {
+                            "id": "mount-frame-0--1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 2
+                          },
+                          {
+                            "id": "mount-frame-0-1-clear-end--3:2",
+                            "type": "round",
+                            "center": [
+                              9,
+                              5,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "component": 1
+                          }
+                        ],
+                        "tested": 192,
+                        "solidClear": 28,
+                        "nominal": 28,
+                        "retained": 28
+                      },
+                      "relayTrials": 0,
+                      "nominal": 0,
+                      "retained": 0
+                    }
+                  ],
+                  "connected": 0,
+                  "retained": 0
+                }
+              ],
+              "sourceRejected": [],
+              "connected": 0,
+              "sourceClean": 0
+            },
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "heldOutUsedForSelection": false,
+            "independentCADAccepted": false,
+            "steeringValidated": false
+          },
+          "finding": "Only remaining free round seats at [9,5,-6] and [9,5,6], axis X. Each eight states tested 192 rooted extension geometries, 28 nominal, zero second relay; no physical or motion claim."
+        }
       }
     },
     "pickup": {
@@ -9189,9 +10113,400 @@
             ]
           },
           "run": 52753434173,
-          "status": "Remote strict original full metadata, exact source and independent comparison in progress",
+          "status": "Strict original full metadata gates pass for both 863 and 869 parts, actual Chromium and exact Node replay, all seven independent geometry/role/visible bed depth checks, 39 chapters; separate source archive and LeoCAD verification passed. Product integration and physical fit not claimed.",
           "physicalFitCertified": false,
-          "releaseEligible": false
+          "releaseEligible": false,
+          "browser": {
+            "run": 52753434173,
+            "job": 163275870604,
+            "artifact": 18242870496,
+            "digest": "sha256:51a25f9e323e4e565f5076d7608dee04a3f305bc3567130e2672733adef2e0b8",
+            "report": {
+              "parts": 869,
+              "hash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+              "missingBefore": 154,
+              "missingAfter": 120,
+              "chapters": 39,
+              "stages": [
+                {
+                  "name": "narrow",
+                  "parts": 863,
+                  "hash": "762254d8a759181c24ac6f330c58f6ce10d979a2b63c15769a589f174d1628df",
+                  "checks": {
+                    "exact": true,
+                    "originalExact": true,
+                    "nominal": true,
+                    "originalNominal": true,
+                    "depth": true,
+                    "originalDepth": true,
+                    "roles": true,
+                    "originalObservedRoles": true,
+                    "originalEstimatedNoNewLoss": true,
+                    "exterior": true,
+                    "originalExterior": true,
+                    "regions": true,
+                    "reserved": true,
+                    "support": true
+                  },
+                  "ordinaryExteriorEligible": false,
+                  "observedInteriorDeckEvidence": [
+                    {
+                      "view": "left",
+                      "previousPaint": 2155,
+                      "newPaint": 2155,
+                      "observedNeutralReplacement": 0,
+                      "eligible": true
+                    },
+                    {
+                      "view": "right",
+                      "previousPaint": 2155,
+                      "newPaint": 2155,
+                      "observedNeutralReplacement": 0,
+                      "eligible": true
+                    },
+                    {
+                      "view": "deck",
+                      "previousPaint": 3224,
+                      "newPaint": 3208,
+                      "observedNeutralReplacement": 16,
+                      "eligible": true
+                    },
+                    {
+                      "view": "bonnet",
+                      "previousPaint": 362,
+                      "newPaint": 362,
+                      "observedNeutralReplacement": 0,
+                      "eligible": true
+                    },
+                    {
+                      "view": "boot",
+                      "previousPaint": 2286,
+                      "newPaint": 2270,
+                      "observedNeutralReplacement": 16,
+                      "eligible": true
+                    }
+                  ],
+                  "original": true,
+                  "prior": true
+                },
+                {
+                  "name": "paired",
+                  "parts": 869,
+                  "hash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+                  "checks": {
+                    "exact": true,
+                    "originalExact": true,
+                    "nominal": true,
+                    "originalNominal": true,
+                    "depth": true,
+                    "originalDepth": true,
+                    "roles": true,
+                    "originalObservedRoles": true,
+                    "originalEstimatedNoNewLoss": true,
+                    "exterior": true,
+                    "originalExterior": true,
+                    "regions": true,
+                    "reserved": true,
+                    "support": true
+                  },
+                  "ordinaryExteriorEligible": false,
+                  "observedInteriorDeckEvidence": [
+                    {
+                      "view": "left",
+                      "previousPaint": 2155,
+                      "newPaint": 2155,
+                      "observedNeutralReplacement": 0,
+                      "eligible": true
+                    },
+                    {
+                      "view": "right",
+                      "previousPaint": 2155,
+                      "newPaint": 2155,
+                      "observedNeutralReplacement": 0,
+                      "eligible": true
+                    },
+                    {
+                      "view": "deck",
+                      "previousPaint": 3208,
+                      "newPaint": 3144,
+                      "observedNeutralReplacement": 64,
+                      "eligible": true
+                    },
+                    {
+                      "view": "bonnet",
+                      "previousPaint": 362,
+                      "newPaint": 362,
+                      "observedNeutralReplacement": 0,
+                      "eligible": true
+                    },
+                    {
+                      "view": "boot",
+                      "previousPaint": 2270,
+                      "newPaint": 2206,
+                      "observedNeutralReplacement": 64,
+                      "eligible": true
+                    }
+                  ],
+                  "original": true,
+                  "prior": true
+                }
+              ],
+              "physicalFitCertified": false
+            }
+          },
+          "externalCAD": {
+            "branch": {
+              "branch": "research/interior-selected-pickup-cue-cad",
+              "head": "4f449ccaac1d142c8ce9982aa91344e4ecdf30e6",
+              "tree": "ea344ac2bcdc53b9f3a51f2cdd18ad5f694ed738",
+              "paths": [
+                {
+                  "path": "scripts/interior-selected-pickup-cue-cad.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "91c1fbdf85c1c7e08d660a1815f141514c0504e0"
+                },
+                {
+                  "path": ".github/workflows/interior-selected-pickup-cue-cad.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "c0580b0cb322754c8a826d8537ff28ef963dda0b"
+                }
+              ]
+            },
+            "run": 52755046708,
+            "job": 163281382612,
+            "artifact": 18242322492,
+            "digest": "sha256:ea8c082b5b8221e2a0f190e6086c864aeb37dd4619286d65c8934d8e039bbd6e",
+            "source": {
+              "profile": "pickup-cue-ray-interior",
+              "fixtureHash": "5ce43443b51c18ae618d679a74ab7292a37570b5d9e431cd86dcbd9ae4f1729d",
+              "candidateHash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+              "source": [
+                {
+                  "parts": 457,
+                  "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+                  "views": [
+                    {
+                      "id": "front",
+                      "score": 51.55
+                    },
+                    {
+                      "id": "left",
+                      "score": 51.44
+                    },
+                    {
+                      "id": "rear",
+                      "score": 51.55
+                    },
+                    {
+                      "id": "overhead",
+                      "score": 54.86
+                    }
+                  ]
+                },
+                {
+                  "parts": 860,
+                  "hash": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+                  "views": [
+                    {
+                      "id": "front",
+                      "score": 63.39
+                    },
+                    {
+                      "id": "left",
+                      "score": 66.96
+                    },
+                    {
+                      "id": "rear",
+                      "score": 63.39
+                    },
+                    {
+                      "id": "overhead",
+                      "score": 74.54
+                    }
+                  ]
+                },
+                {
+                  "parts": 869,
+                  "hash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+                  "views": [
+                    {
+                      "id": "front",
+                      "score": 63.45
+                    },
+                    {
+                      "id": "left",
+                      "score": 66.96
+                    },
+                    {
+                      "id": "rear",
+                      "score": 63.45
+                    },
+                    {
+                      "id": "overhead",
+                      "score": 74.85
+                    }
+                  ]
+                }
+              ],
+              "models": 47,
+              "sourceTriangleParity": true,
+              "chapters": 39,
+              "residual": 0,
+              "chapterInventoryHash": "4d9011d7f95eda29b3787a2555f9a8bdc45f4945efce826109fe07cc54b71625",
+              "independentCADAccepted": false,
+              "physicalFitCertified": false,
+              "releaseEligible": false,
+              "heldOutUsedForSelection": false,
+              "sourceMatedContactMotionAccepted": false,
+              "sourceContinuousMotionAccepted": false,
+              "loadedMotionCertified": false,
+              "simultaneousMotionCertified": false,
+              "runningDriveAccepted": false,
+              "differentialMotionAccepted": false
+            },
+            "external": {
+              "profile": "pickup-cue-ray-interior",
+              "results": [
+                {
+                  "id": "original",
+                  "parts": 457,
+                  "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 51.55,
+                      "independent": 51.55
+                    },
+                    {
+                      "id": "left",
+                      "source": 51.44,
+                      "independent": 51.44
+                    },
+                    {
+                      "id": "rear",
+                      "source": 51.55,
+                      "independent": 51.55
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 54.86,
+                      "independent": 54.86
+                    }
+                  ],
+                  "weightedCAD": 52.3498,
+                  "externalCAD": "external-cad-evidence-verified",
+                  "nineViews": true,
+                  "physicalFitCertified": false
+                },
+                {
+                  "id": "prior",
+                  "parts": 860,
+                  "hash": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 63.39,
+                      "independent": 63.39
+                    },
+                    {
+                      "id": "left",
+                      "source": 66.96,
+                      "independent": 66.96
+                    },
+                    {
+                      "id": "rear",
+                      "source": 63.39,
+                      "independent": 63.39
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 74.54,
+                      "independent": 74.54
+                    }
+                  ],
+                  "weightedCAD": 67.0683,
+                  "externalCAD": "external-cad-evidence-verified",
+                  "nineViews": true,
+                  "physicalFitCertified": false
+                },
+                {
+                  "id": "candidate",
+                  "parts": 869,
+                  "hash": "87045189dfe574082282d32e2dc9cf937dfed0812710ab0951b18f52f8bbf661",
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 63.45,
+                      "independent": 63.45
+                    },
+                    {
+                      "id": "left",
+                      "source": 66.96,
+                      "independent": 66.96
+                    },
+                    {
+                      "id": "rear",
+                      "source": 63.45,
+                      "independent": 63.45
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 74.85,
+                      "independent": 74.85
+                    }
+                  ],
+                  "weightedCAD": 67.1755,
+                  "externalCAD": "external-cad-evidence-verified",
+                  "nineViews": true,
+                  "physicalFitCertified": false
+                }
+              ],
+              "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6",
+              "chapters": 39,
+              "residual": 0,
+              "sourceTriangleParity": true,
+              "externalCADArtifactsVerified": true,
+              "independentCADNonRegression": true,
+              "physicalFitCertified": false,
+              "releaseEligible": false,
+              "heldOutUsedForSelection": false,
+              "sourceMatedContactMotionAccepted": false,
+              "sourceContinuousMotionAccepted": false,
+              "loadedMotionCertified": false,
+              "simultaneousMotionCertified": false,
+              "runningDriveAccepted": false,
+              "differentialMotionAccepted": false
+            },
+            "independentCADAccepted": true,
+            "physicalFitCertified": false
+          },
+          "combinedIntegration": {
+            "branch": {
+              "branch": "research/pickup-interior-combined",
+              "head": "38b2953dd2cbe8ae652bf4733052d866dd154232",
+              "tree": "b9e204d2b74f746ab07e3b1f6bd12e1cdc8f6726",
+              "paths": [
+                {
+                  "path": "scripts/pickup-interior-combined.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "417049038921e9dd32a14aa904c1caf90123c722"
+                },
+                {
+                  "path": ".github/workflows/pickup-interior-combined.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "9ecb1e84a52c1e1e42dd101d067ffcf50cea4b67"
+                }
+              ]
+            },
+            "run": 52756236997,
+            "status": "Exact 869 neutral parent, strict front and rear selection; original, neutral, and immediate independent camera comparison after freeze; preserve 9 interior parts, source and role checks, complete instruction inventory, cross-group and motion checks. Running.",
+            "releaseEligible": false,
+            "physicalFitCertified": false
+          }
         }
       },
       "lateralCarrier": {
