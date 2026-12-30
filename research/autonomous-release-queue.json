@@ -2,26 +2,33 @@
   "schema": "technic-design-lab-staged-release-state-v1",
   "scope": "Development queue only. Corrected trees are verified against exact prepared content; neither a Git tree nor a research result is a published or release-qualified build.",
   "live": {
-    "version": "3.10",
-    "main": "650f538a1d67e0f229a89fa3af8f6b7f76fae57d",
-    "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
-    "netlifyDeploy": "6b356402530bc8bb7aad5911",
+    "version": "3.11",
+    "main": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
+    "tree": "6c34584fa9ddf01816f12ef5e388f78dad118286",
+    "netlifyDeploy": "6b357ba279d7f7504f1cb68b",
     "state": "ready",
-    "workflowCount": 47,
-    "jobCount": 137,
-    "preview": "6b354a6f03a87771db5d811b",
-    "exactCandidateHead": "2cda2001e4221244b01dc925d81b097fc68ab7df",
+    "workflowCount": 48,
+    "jobCount": 138,
+    "exactCandidateHead": "6d6f98b41d409ce73d0e01deeb127ddf75c48ab4",
     "exactPostMergeFileDiff": 0,
-    "publishedAt": "2026-12-30T20:07:21.941Z"
+    "verification": {
+      "verified": true,
+      "id": "6b357ba279d7f7504f1cb68b",
+      "commit": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
+      "state": "ready",
+      "context": "production",
+      "current": "6b357ba279d7f7504f1cb68b",
+      "url": "https://papaya-otter-4fdc06.netlify.app"
+    }
   },
   "next": {
-    "version": "3.11",
-    "pr": 320,
-    "branch": "release/v3.11-stepped-seat-skin-verified",
-    "head": "6d6f98b41d409ce73d0e01deeb127ddf75c48ab4",
-    "tree": "6c34584fa9ddf01816f12ef5e388f78dad118286",
-    "base": "650f538a1d67e0f229a89fa3af8f6b7f76fae57d",
-    "status": "8 of 48 exact v3.11 workflows completed successfully; nine running, 31 queued; no failures reported. Exact Netlify preview and all gates required."
+    "version": "3.12",
+    "pr": 321,
+    "branch": "release/v3.12-nominal-support-loops-verified",
+    "head": "cb0333fdfa45a0283dcf52b0d595a90e61c852eb",
+    "tree": "9d89c241dda604f52adb9c051279e3eba4e388ba",
+    "base": "bec8ba0e1c2cb85c9f8255699f28d09b89b49325",
+    "status": "39 of 49 exact workflows passed; 8 running, 2 queued; Netlify exact preview success; no failures seen. Await complete all-job and exact merge gate."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -25522,8 +25529,8 @@
                       },
                       "operationGuide": {
                         "branch": "research/utility-629-native-illustrated-operations",
-                        "head": "d0d7cf73fe3d66d3c0bd40e2ceab18ea483b57dd",
-                        "tree": "182e67a16d4e888f0fc207e3d64e8836ee0fb537",
+                        "head": "c08d784775e6cc931c933c81fd320b20088a627d",
+                        "tree": "ae5c8d80a27a64bc669a1890e826b370874ba2aa",
                         "paths": [
                           {
                             "path": "cad-rigid-access-ordered-research.js",
@@ -25541,7 +25548,7 @@
                             "path": "scripts/utility-operation-guide.cjs",
                             "mode": "100644",
                             "type": "blob",
-                            "sha": "c14eeaa0850c2c753dc50df0dfdb39e344d1d197"
+                            "sha": "58cca5f900e9e2293f91dcbb85f9464e7fd2219d"
                           },
                           {
                             "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
@@ -25550,11 +25557,154 @@
                             "sha": "473b0ec60d0883274a205dc2e3411ef007e65eb8"
                           }
                         ],
-                        "run": 52851241591,
-                        "status": "Pending exact ordinary and alternative rigid operation replay, nonregressing support metric selection, per-operation native source image guide and browser smoke; no real fit or actual motion demonstration",
+                        "run": 52854006225,
+                        "status": "Exact local 629-piece guide generated, 630 PNG headers/dimensions validated. Browser launch unavailable on local executor (missing Chromium binary); independent workflow queued. Provisional conditional construction only.",
                         "releaseEligible": false,
-                        "physicalFitCertified": false
+                        "physicalFitCertified": false,
+                        "localResult": {
+                          "parts": 629,
+                          "operations": 534,
+                          "moduleOperations": 96,
+                          "modules": 5,
+                          "chapters": 29,
+                          "images": 630,
+                          "imagesChecked": 630,
+                          "imageBytes": 17530132,
+                          "allNewPiecesVisibleInModel": 617,
+                          "operationsWithHiddenPieces": 13,
+                          "order": "components",
+                          "baselineDisconnectedSteps": 228,
+                          "selectedDisconnectedSteps": 88,
+                          "baselineSupportFlags": 230,
+                          "selectedSupportFlags": 93,
+                          "baselineMaxComponents": 11,
+                          "selectedMaxComponents": 3,
+                          "firstRootOperationBefore": 160,
+                          "firstRootOperationAfter": 1
+                        }
+                      },
+                      "phasedSpur": {
+                        "branch": "research/utility-phased-spur-source-integration",
+                        "head": "cab36e9d4a853bb1ec92bd1b8b3eb9290e0c3140",
+                        "tree": "4f07bcead4b5cab3881762359d12d428394e8081",
+                        "paths": [
+                          {
+                            "path": "car-native-spur-source-separation.js",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "c5b6a7f5b76c0aedc6fa569f9bc0aebb565a6f58"
+                          },
+                          {
+                            "path": "car-two-rotor-spur-source-review.js",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "805a2cb6df333da81b39cc5e23adbe0105cd5e26"
+                          },
+                          {
+                            "path": "scripts/utility-spur-pitches.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "474ec3e24159e16faac21e02ccf6f134bacddab2"
+                          },
+                          {
+                            "path": "scripts/utility-spur-rotor-local.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "0feb97468a531dc2774c1a8adc85e49ab68e0e6b"
+                          },
+                          {
+                            "path": "scripts/utility-phased-spur-review.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "a0b1eb6df213d1c6846bb2cd3f1290a0b5149912"
+                          },
+                          {
+                            "path": "scripts/utility-transfer-upper-rail.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "a8e9b9b3398be5dbb5f3d0141081d24516eb79e0"
+                          },
+                          {
+                            "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "1b5b0c4bd4b1a45c3e1f4b215f3ae6bf57956612"
+                          }
+                        ],
+                        "status": "Ten exact nine-part nominal 16T gear pair candidates locally replayed; all source rotor sweeps satisfy strict outside-bore conditions. All ten withheld on fixed front/rear silhouette regression; no holdout used for placement selection. Independent workflow launched. Exact retained rail transfer test currently checks basic nonregression, independently sourced role, access and holdout gates.",
+                        "sameSourceGear": {
+                          "model": "4019",
+                          "sourceMeshHash": "8c9688b97a480317e480b2453b5c32cca8e5a8c71d30d8d5d322e4471604a186",
+                          "sourceFaces": 1288,
+                          "projectedTriangles": 1056,
+                          "phaseDegrees": 11.25,
+                          "unphasedRejected": true,
+                          "intervals": 736,
+                          "certifiedLeaves": 384,
+                          "trianglePairChecks": 450704,
+                          "fullRevolution": true
+                        },
+                        "local": {
+                          "parts": 638,
+                          "nominalCandidates": 10,
+                          "gearDirectionProofs": 2,
+                          "addedPairsPerCandidate": 3,
+                          "continuousGearPair": 1,
+                          "conditionalBearingPairs": 2,
+                          "unresolvedPositiveOrOtherPairs": 0,
+                          "axialBoundaryPairs": 0,
+                          "exactPhasedSourceAccepted": 0,
+                          "frontRearIoUBefore": 50.61453697817334,
+                          "frontRearIoUAfter": 50.5930946833298,
+                          "retainedRail": {
+                            "baseParts": 629,
+                            "proposedParts": 632,
+                            "basicPassed": true,
+                            "frontRearAfter": 50.8688,
+                            "leftAfter": 65.1422,
+                            "topAfter": 74.6028,
+                            "status": "Visibility and insertion gates still running"
+                          }
+                        },
+                        "physicalFitCertified": false,
+                        "runningDriveAccepted": false,
+                        "wholeMechanismAccepted": false,
+                        "releaseEligible": false
                       }
+                    },
+                    "upperShellRailCorrection": {
+                      "branch": "research/utility-source-multiplane-upper-shell",
+                      "head": "2839db84234207ab90a307fa3edec292da792b26",
+                      "tree": "86710a26c220c5def759c9ea2320c33003a28ea9",
+                      "paths": [
+                        {
+                          "path": "car-upper-shell-skin.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "25cd74f2ec76be8487e01843a7c85d4918ebaf65"
+                        },
+                        {
+                          "path": "car-upper-shell-rails.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "04da0bf47916595e25833f03af8f2ebacb6287d2"
+                        },
+                        {
+                          "path": "scripts/utility-upper-shell.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "37d4bde436c5ee2a19235dbc49e553d4c8ba68e1"
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "10f0b9355e75706d1f21973869b2c57f5e2cad5d"
+                        }
+                      ],
+                      "status": "Corrected invalid off-grid passage from occupied native port coordinates. Local rails atlas completed 123894 proposals, 1200 off-grid rejected, 33126 nominal free, 3124 multi-root, 737 mirrored; exact full source gates pending.",
+                      "physicalFitCertified": false,
+                      "releaseEligible": false
                     }
                   }
                 },
@@ -25859,14 +26009,14 @@
             },
             "genericNativeRootRecovery": {
               "branch": "research/generic-blocked-native-root-recovery",
-              "head": "a141abbfc0acbef2860fd65d0638362bd61c6cdb",
-              "tree": "f17b59fbc390be42d5a71b532df00911d1b10cf1",
+              "head": "6d77862a258ff05d4a3c6f9480b091d14eb7c033",
+              "tree": "29990fb3aebc190db156ec41eceabe2244e5559b",
               "paths": [
                 {
                   "path": "car-blocked-native-root-atlas.js",
                   "mode": "100644",
                   "type": "blob",
-                  "sha": "51931f333bc3548ff55139616182da33c34ab486"
+                  "sha": "5a0ed3bbc159133c882a9e03b813c6f178e37b3a"
                 },
                 {
                   "path": "car-selected-blocked-native-root-repair.js",
@@ -25893,10 +26043,42 @@
                   "sha": "d94e95a006f912d898ed782997d54ea34d4d3420"
                 }
               ],
-              "run": 52849664934,
-              "status": "Pending benchmark both original uploads; residual report discovers beam and pin targets without fixture IDs or coordinates, root path atlas from actual free chassis ports",
+              "run": 52854002557,
+              "status": "Corrected exact residual pin identification, independent local reproduction; remote replay queued",
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "localResult": {
+                "trailutility": {
+                  "parts": 459,
+                  "hash": "5f9dadf4196ec64b940980c6924f10e9cfecd89b3468e2a014c28b018e335655",
+                  "rootPorts": 39,
+                  "targetPorts": 11,
+                  "poses": 662,
+                  "nominalFree": 466,
+                  "validated": 13,
+                  "sourceAndPreview": 2,
+                  "residual": 0,
+                  "chapters": 20,
+                  "independentNonRegression": true,
+                  "meanHoldoutGain": 0.032490743687893495
+                },
+                "notchback": {
+                  "originalResidual": 8,
+                  "targets": [
+                    "fascia-1",
+                    "fascia-3"
+                  ],
+                  "nominalCandidates": [
+                    0,
+                    3
+                  ],
+                  "sourceAndPreview": [
+                    0,
+                    0
+                  ],
+                  "accepted": false
+                }
+              }
             }
           },
           "lowwedgeWindow": {
@@ -53793,8 +53975,8 @@
   },
   "releaseEligible": false,
   "physicalFitCertified": false,
-  "previousPublished": [
-    {
+  "previousPublished": {
+    "0": {
       "version": "3.09",
       "main": "6e643a3abee39d525a6448a78953dac642116a3d",
       "tree": "5dae65d25ba5079f5a1df1c7696badee354af457",
@@ -53806,8 +53988,21 @@
       "exactCandidateHead": "0f5906a406a1b467072f323ddc07e584589322a7",
       "exactPostMergeFileDiff": 0,
       "publishedAt": "2026-12-30T17:43:52.443Z"
+    },
+    "v310": {
+      "version": "3.10",
+      "main": "650f538a1d67e0f229a89fa3af8f6b7f76fae57d",
+      "tree": "db64fcc9bdecccf672cc81ac7134b6b55e9210b0",
+      "netlifyDeploy": "6b356402530bc8bb7aad5911",
+      "state": "ready",
+      "workflowCount": 47,
+      "jobCount": 137,
+      "preview": "6b354a6f03a87771db5d811b",
+      "exactCandidateHead": "2cda2001e4221244b01dc925d81b097fc68ab7df",
+      "exactPostMergeFileDiff": 0,
+      "publishedAt": "2026-12-30T20:07:21.941Z"
     }
-  ],
+  },
   "carryForwardReleaseCorrections": [
     {
       "introduced": "3.10",
@@ -54038,9 +54233,10 @@
     },
     "pr": 321,
     "workflows": 49,
-    "passedAtObservation": 19,
-    "queued": 24,
-    "inProgress": 6,
-    "productionStatus": "Await fresh exact head gate"
+    "passedAtObservation": 39,
+    "queued": 2,
+    "inProgress": 8,
+    "productionStatus": "Await fresh exact head gate",
+    "previewPassed": true
   }
 }
