@@ -4,6 +4,26 @@
 (function(root,f){const local=typeof module==='object'&&module.exports,api=f(...(local?['connections','cad-bridge','parts','car-exterior-skin','car-scale-bodywork'].map(n=>require('./'+n)):[root.TechnicConnections,root.TechnicCadBridge,root.TechnicParts,root.TechnicCarExteriorSkin,root.TechnicCarScaleBodywork]));if(local)module.exports=api;else root.TechnicBentNativeCornerCarriers=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,B,P,Skin,Body){'use strict';
 const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,n)=>a.map(x=>x*n||0),sub=(a,b)=>add(a,mul(b,-1)),mir=a=>[a[0],a[1],-a[2]||0],key=a=>a.map(x=>Math.round(x*1e6)).join('/'),axisKey=a=>a.findIndex(x=>Math.abs(x)===1),seat=(a,n)=>key(a)+'|'+axisKey(n),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),raw=(id,part,position,axis,along)=>({id,part,position,axis,along,colour_key:'unspecified'}),stock=['2438','2442','61070','61071','2459','80267','80268','4527','5426','67142','68196','24119','4500','5427','42531','2509','42545','11954'],beams=[[3,'32523'],[5,'32316'],[7,'32524'],[9,'40490']],bentStock=['32526','32140','71708','32009'],flags={physicalFitCertified:false,independentCADAccepted:false,releaseEligible:false},roles=new Set(['glass','side-window','windscreen','rear-window','headlight','rear-lamp','grille','front-bumper','rear-bumper']),shape=p=>[p.part,key(p.position),key(p.axis),key(p.along)].join('|'),cellKey=c=>key(c.box.min)+'|'+key(c.box.max),mirrorCell=c=>key([c.box.min[0],c.box.min[1],-c.box.max[2]])+'|'+key([c.box.max[0],c.box.max[1],-c.box.min[2]]),mat=(pin,host)=>({type:'pin-joint',shaft:pin.id,host:host.owner,port:host.index}),mk=m=>JSON.stringify(Object.entries(m).sort(([a],[b])=>a.localeCompare(b))),compatible=(a,b)=>!a.some(c=>b.some(d=>C.cellOverlap(c,d))),pin=(id,a,b,n)=>raw(id,'2780',mul(add(a,b),.5),n,dirs.find(d=>dot(d,n)===0)),distinct=a=>new Set(a).size===a.length;
 function reflect(p){const d=P.byId[p.part];return raw(p.id,d.cadHandedMate||p.part,mir(p.position),d.cadHandedMate?mul(mir(p.axis),-1):mir(p.axis),d.cadHandedMate?mir(p.along):mul(mir(p.along),-1));}
+// Construct the counterpart directly from exact nominal cells and ports.
+ // A reflected 90-degree liftarm may need a different cardinal orientation
+ // and anchor; requiring an independently enumerated counterpart before
+ // the beam/bridge caps can systematically starve mirror pairs.
+const mirrorCache=new Map(),sigGeom=(g,reflecting=false,delta=[0,0,0])=>{
+ const p=v=>add(reflecting?mir(v):v,delta),c=g.cells.map(x=>{const a=x.box.min,b=x.box.max,mn=reflecting?[a[0],a[1],-b[2]]:a,mx=reflecting?[b[0],b[1],-a[2]]:b;return key(add(mn,delta))+'|'+key(add(mx,delta))+'|'+(x.port?.type??'body');}).sort(),ports=g.ports.map(x=>seat(p(x.center),reflecting?mir(x.axis):x.axis)+'|'+x.type+'|'+x.depth).sort();
+ return JSON.stringify([c,ports]);
+};
+function mirrorPart(p,id=p.id){
+ if(p.part==='2780')return {...reflect(p),id};
+ const k=[p.part,key(p.axis),key(p.along)].join('|');
+ if(!mirrorCache.has(k)){
+  const src=C.place({...p,id:'template',position:[0,0,0]}),part=P.byId[p.part].cadHandedMate||p.part;
+  const bounds=g=>[0,1,2].map(i=>Math.min(...g.cells.map(c=>c.box.min[i]))),targetMin=[Math.min(...src.cells.map(c=>c.box.min[0])),Math.min(...src.cells.map(c=>c.box.min[1])),-Math.max(...src.cells.map(c=>c.box.max[2]))],target=sigGeom(src,true);
+  let found=null;const wanted=reflect({...p,position:[0,0,0]});const variants=[{axis:wanted.axis,along:wanted.along},...dirs.flatMap(axis=>dirs.filter(along=>dot(axis,along)===0).map(along=>({axis,along})))];
+  for(const {axis,along} of variants){const g=C.place(raw('template',part,[0,0,0],axis,along)),offset=sub(targetMin,bounds(g));if(offset.some(v=>!Number.isFinite(v)||Math.abs(v*2-Math.round(v*2))>1e-8))continue;if(sigGeom(g,false,offset)===target){found={part,axis,along,offset};break;}}
+  mirrorCache.set(k,found);
+ }
+ const o=mirrorCache.get(k);return o?raw(id,o.part,add(mir(p.position),o.offset),o.axis,o.along):null;
+}
 function stratified(rows,limit,group,sort){const bins=new Map();for(const a of rows){const k=group(a),l=bins.get(k)??[];l.push(a);bins.set(k,l);}const lists=[...bins.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v.sort(sort)),out=[];for(let i=0;out.length<limit&&lists.some(l=>l.length>i);i++)for(const l of lists)if(out.length<limit&&l[i])out.push(l[i]);return out;}
 function proposals(layout,tag,{primaryLimit=500,bridgeLimit=1200,groupLimit=480}={}){
  const old=C.validateAssembly(layout.placements);if(!old.ok||old.components.length!==1)throw Error('Connected incumbent required');
@@ -67,9 +87,22 @@ function proposals(layout,tag,{primaryLimit=500,bridgeLimit=1200,groupLimit=480}
    }
   }
  }}
- const groups=[],seen=new Set();for(const [id,l] of panels)for(const a of l){const mid=shape(reflect(a.panel))+'|'+a.cells.map(mirrorCell).sort().join(';'),gid=[id,mid].sort().join('>');if(seen.has(gid))continue;const mirrorRoots=a.rootIds.map(id=>{const j=id.lastIndexOf(':'),p=by.get(id.slice(0,j)).ports[Number(id.slice(j+1))];return original.get(seat(mir(p.center),p.axis))?.id;}).sort();
-  if(mid===id&&same(mirrorRoots,a.rootIds)){groups.push({...a,part:a.panel.part});seen.add(gid);continue;}
-  for(const b of panels.get(mid)??[]){if(!same(mirrorRoots,b.rootIds)||a.rootIds.some(id=>b.rootIds.includes(id))||!compatible(a.cells,b.cells)||!distinct(a.added.concat(b.added).map(p=>p.id)))continue;groups.push({part:[...new Set([a.panel.part,b.panel.part])].sort().join('+'),added:a.added.concat(b.added),roots:a.roots.concat(b.roots),layer:a.layer.concat(b.layer),rootIds:a.rootIds.concat(b.rootIds),originalHosts:[...new Set(a.originalHosts.concat(b.originalHosts))].sort(),skins:a.skins.concat(b.skins),mirrored:true});seen.add(gid);stats.mirrored++;break;}
+ const groups=[],seen=new Set(),mirrorPartCandidates=[...panels.values()].flat(),mirrors=new Map(),hasBend=a=>a.added.some(p=>bentStock.includes(p.part));
+ const records=stratified(mirrorPartCandidates.filter(hasBend),Math.min(mirrorPartCandidates.length,6000),a=>a.panel.part+'|'+axisKey(a.panel.axis)+'|'+Math.floor(a.panel.position[0]/Math.max(1,L/4)),(a,b)=>a.added.length-b.added.length||a.panel.id.localeCompare(b.panel.id));
+ function counterpart(a){
+  const addMap=new Map(),portMap=new Map(),newRows=[],sourceRows=new Map(a.added.map(p=>[p.id,p]));
+  for(const p of a.added){const m=mirrorPart(p,p.id+'-reflected');if(!m)return null;addMap.set(p.id,m.id);newRows.push(m);const g=C.place(m);if(m.part!=='2780'&&!fit(g))return null;for(const old of C.place(p).ports){const q=g.ports.find(x=>seat(x.center,x.axis)===seat(mir(old.center),mir(old.axis))&&x.type===old.type&&x.depth===old.depth);if(!q)return null;portMap.set(old.id,q);}}
+  for(const id of a.rootIds){const j=id.lastIndexOf(':'),p=by.get(id.slice(0,j)).ports[Number(id.slice(j+1))],q=original.get(seat(mir(p.center),mir(p.axis)));if(!q)return null;portMap.set(id,q);}
+  const roots=a.roots.map(m=>{const p=portMap.get(m.host+':'+m.port);return p&&{type:m.type,shaft:addMap.get(m.shaft),host:p.owner,port:p.index};});if(roots.some(x=>!x||!x.shaft))return null;
+  const layers=a.layer.map(l=>{const child=l.childPorts.map(k=>portMap.get(l.id+':'+k)),parent=l.ports.map(k=>portMap.get(k));return child.every(Boolean)&&parent.every(Boolean)?{id:addMap.get(l.id),depth:l.depth,parents:parent.map(p=>p.owner),pinIds:l.pinIds.map(id=>addMap.get(id)),ports:parent.map(p=>p.id),childPorts:child.map(p=>p.index)}:null;});if(layers.some(x=>!x))return null;
+  const rootIds=a.rootIds.map(id=>portMap.get(id).id).sort(),cells=newRows.flatMap(p=>C.place(p).cells),panel=newRows.find(p=>p.id===addMap.get(a.panel.id));
+  if(!B.audit(newRows).complete||!distinct(rootIds)||rootIds.length!==4)return null;
+  return {panel,added:newRows,roots,layer:layers,cells,rootIds,originalHosts:[...new Set(rootIds.map(id=>id.slice(0,id.lastIndexOf(':'))))].sort(),skins:[panel.id],mirrored:false};
+ }
+ for(const a of records){const b=counterpart(a);if(!b)continue;const sig=r=>r.panel.part+'|'+r.cells.map(cellKey).sort().join(';')+'|'+r.rootIds.join(';'),id=sig(a),mid=sig(b),gid=[id,mid].sort().join('>');if(seen.has(gid))continue;
+  if(id===mid){groups.push({...a,part:a.panel.part});seen.add(gid);continue;}
+  if(a.rootIds.some(id=>b.rootIds.includes(id))||!compatible(a.cells,b.cells)||!distinct(a.added.concat(b.added).map(p=>p.id)))continue;
+  groups.push({part:[...new Set([a.panel.part,b.panel.part])].sort().join('+'),added:a.added.concat(b.added),roots:a.roots.concat(b.roots),layer:a.layer.concat(b.layer),rootIds:a.rootIds.concat(b.rootIds),originalHosts:[...new Set(a.originalHosts.concat(b.originalHosts))].sort(),skins:a.skins.concat(b.skins),mirrored:true});seen.add(gid);stats.mirrored++;
  }
  const hasBent=o=>o.added.some(p=>bentStock.includes(p.part));stats.bentGroups=groups.filter(hasBent).length;const result=stratified(groups.filter(hasBent),groupLimit,q=>q.part+'|'+axisKey(q.added.find(p=>q.skins.includes(p.id)).axis)+'|'+Math.floor(q.added.find(p=>q.skins.includes(p.id)).position[0]/Math.max(1,L/4)),(a,b)=>a.added.length-b.added.length);stats.groups=result.length;return {groups:result,stats};
 }
@@ -84,9 +117,9 @@ function merge(parent,o,pass){
    pinUse.add(p);const m=actual.filter(m=>m.shaft===p);if(m.length!==2||!m.some(m=>m.host===l.id&&m.port===l.childPorts[i]&&m.type==='pin-joint')||!m.some(m=>m.host===parent&&m.port===k&&m.type==='pin-joint'))return null;
   }
  }
- if(pinUse.size+layers.size!==ids.size||o.mirrored&&shape(reflect(by.get(o.skins[0])))!==shape(by.get(o.skins[1])))return null;
+ if(pinUse.size+layers.size!==ids.size||o.mirrored&&(!mirrorPart(by.get(o.skins[0]))||sigGeom(C.place(mirrorPart(by.get(o.skins[0]))))!==sigGeom(C.place(by.get(o.skins[1])))))return null;
  const ext=parent.exteriorSkin??{},partIds=[...(ext.partIds??[]),...ids],record={mode:'two-layer-bent-native-corner-carriers',part:o.part,pass,partIds:[...ids],skinIds:o.skins,carrierIds:o.layer.filter(l=>l.depth<3).map(l=>l.id),originalHosts:o.originalHosts,rootIds:o.rootIds,roots:o.roots,layers:o.layer,mirrored:o.mirrored,...flags};
  return {...parent,placements:rows,validation:v,bom:C.billOfMaterials(rows),exteriorSkin:{...ext,partIds,groups:[...(ext.groups??[]),record],appearance:{...ext.appearance,...Object.fromEntries(o.layer.map(x=>[x.id,'body']))},addedParts:partIds.length},researchBentNativeCornerCarrier:{groups:[...(parent.researchBentNativeCornerCarrier?.groups??[]),record],...flags},...flags};
 }
-return Object.freeze({proposals,merge,reflect});
+return Object.freeze({proposals,merge,reflect,mirrorPart,sigGeom});
 });
