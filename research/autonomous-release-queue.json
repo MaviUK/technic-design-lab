@@ -2,25 +2,26 @@
   "schema": "technic-design-lab-staged-release-state-v1",
   "scope": "Development queue only. Corrected trees are verified against exact prepared content; neither a Git tree nor a research result is a published or release-qualified build.",
   "live": {
-    "version": "3.08",
-    "main": "185007bc0903ab9c60592444c26351e090b8a35b",
-    "tree": "e05378f5cfbeb4af9b4c18a04b825d915ad835a4",
-    "netlifyDeploy": "6b352c20a1d666bea6b5294c",
+    "version": "3.09",
+    "main": "6e643a3abee39d525a6448a78953dac642116a3d",
+    "tree": "5dae65d25ba5079f5a1df1c7696badee354af457",
+    "netlifyDeploy": "6b354266e5cb2f548764bae2",
     "state": "ready",
     "workflowCount": 47,
     "jobCount": 137,
-    "preview": "6b35170f4620a61e0e8b51d1",
-    "exactCandidateHead": "68cf115159cc9cdfb9b67b570d7a43c6df207b5f",
+    "preview": "6b352d2f9649d2b79cf8f9f8",
+    "exactCandidateHead": "0f5906a406a1b467072f323ddc07e584589322a7",
     "exactPostMergeFileDiff": 0,
-    "publishedAt": "2026-12-30T16:12:12.214Z"
+    "publishedAt": "2026-12-30T17:43:52.443Z"
   },
   "next": {
-    "version": "3.09",
-    "pr": 318,
-    "branch": "release/v3.09-cross-span-deck-verified",
-    "head": "0f5906a406a1b467072f323ddc07e584589322a7",
-    "tree": "5dae65d25ba5079f5a1df1c7696badee354af457",
-    "status": "44/47 workflows passed; 3 in progress, 0 failed. Exact preview ready, deploy 6b352d2f9649d2b79cf8f9f8, commit 0f5906a406a1b467072f323ddc07e584589322a7. Production v3.08 untouched."
+    "version": "3.10",
+    "pr": 319,
+    "branch": "release/v3.10-post-deck-broad-shell-verified",
+    "head": "e903ff9f00f6e5d53073f9e77fa46a138fba39ca",
+    "tree": "b963707597eb38ded1fd491eb381cd43a1681775",
+    "base": "6e643a3abee39d525a6448a78953dac642116a3d",
+    "status": "Exact eight-path candidate opened after v3.09 current production verified; 47 workflows discovered (6 running, 41 queued), full fresh gates required."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -9949,7 +9950,2008 @@
                 }
               ]
             },
-            "multiAxisRun": 52800663063
+            "multiAxisRun": 52800663063,
+            "multiAxisResult": {
+              "run": 52800663063,
+              "results": [
+                {
+                  "name": "notchback",
+                  "job": 163437011417,
+                  "artifact": 18260867866,
+                  "digest": "764c2118fbaa02ab79f768e76c0029e2dbc449e9db5eefd0a50f8a811eb5fcd8",
+                  "report": {
+                    "name": "notchback",
+                    "sourceComplete": false,
+                    "hiddenAssemblyOnly": false,
+                    "independentAccepted": false,
+                    "independentReport": null,
+                    "pairs": [
+                      {
+                        "removed": [
+                          "upper-bonnet-support-0--1",
+                          "upper-bonnet-support-0-1"
+                        ],
+                        "left": [
+                          {
+                            "shaft": "upper-bonnet-support-pin-0--1-8",
+                            "center": [
+                              8,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "upper-bonnet-support-pin-0--1-10",
+                            "center": [
+                              10,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "upper-bonnet-cross-pin-6--1",
+                            "center": [
+                              6,
+                              10,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "upper-bonnet-cross-pin-10--1",
+                            "center": [
+                              10,
+                              10,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "regional-shell-0-1-pin-0",
+                            "center": [
+                              5,
+                              9,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "regional-shell-0-1-pin-1",
+                            "center": [
+                              5,
+                              7,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "fascia-1-pin-0",
+                            "center": [
+                              5,
+                              8,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "fascia-3-pin-0",
+                            "center": [
+                              8,
+                              10,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          }
+                        ],
+                        "right": [
+                          {
+                            "shaft": "upper-bonnet-support-pin-0-1-8",
+                            "center": [
+                              8,
+                              6,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "upper-bonnet-support-pin-0-1-10",
+                            "center": [
+                              10,
+                              6,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "upper-bonnet-cross-pin-6-1",
+                            "center": [
+                              6,
+                              10,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "upper-bonnet-cross-pin-10-1",
+                            "center": [
+                              10,
+                              10,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "regional-shell-0-0-pin-0",
+                            "center": [
+                              5,
+                              9,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "regional-shell-0-0-pin-1",
+                            "center": [
+                              5,
+                              7,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "fascia-1-pin-1",
+                            "center": [
+                              5,
+                              8,
+                              6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "fascia-3-pin-1",
+                            "center": [
+                              8,
+                              10,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          }
+                        ],
+                        "atlas": {
+                          "poses": 3596,
+                          "withinOriginalRim": 204,
+                          "mirrored": 204,
+                          "options": 67,
+                          "covered": [
+                            {
+                              "shaft": "upper-bonnet-support-pin-0--1-8",
+                              "center": [
+                                8,
+                                6,
+                                -6
+                              ],
+                              "axis": [
+                                0,
+                                1,
+                                0
+                              ],
+                              "choices": 13
+                            },
+                            {
+                              "shaft": "upper-bonnet-support-pin-0--1-10",
+                              "center": [
+                                10,
+                                6,
+                                -6
+                              ],
+                              "axis": [
+                                0,
+                                1,
+                                0
+                              ],
+                              "choices": 11
+                            },
+                            {
+                              "shaft": "upper-bonnet-cross-pin-6--1",
+                              "center": [
+                                6,
+                                10,
+                                -6
+                              ],
+                              "axis": [
+                                0,
+                                1,
+                                0
+                              ],
+                              "choices": 11
+                            },
+                            {
+                              "shaft": "upper-bonnet-cross-pin-10--1",
+                              "center": [
+                                10,
+                                10,
+                                -6
+                              ],
+                              "axis": [
+                                0,
+                                1,
+                                0
+                              ],
+                              "choices": 11
+                            },
+                            {
+                              "shaft": "regional-shell-0-1-pin-0",
+                              "center": [
+                                5,
+                                9,
+                                -6
+                              ],
+                              "axis": [
+                                1,
+                                0,
+                                0
+                              ],
+                              "choices": 9
+                            },
+                            {
+                              "shaft": "regional-shell-0-1-pin-1",
+                              "center": [
+                                5,
+                                7,
+                                -6
+                              ],
+                              "axis": [
+                                1,
+                                0,
+                                0
+                              ],
+                              "choices": 9
+                            },
+                            {
+                              "shaft": "fascia-1-pin-0",
+                              "center": [
+                                5,
+                                8,
+                                -6
+                              ],
+                              "axis": [
+                                1,
+                                0,
+                                0
+                              ],
+                              "choices": 10
+                            },
+                            {
+                              "shaft": "fascia-3-pin-0",
+                              "center": [
+                                8,
+                                10,
+                                -6
+                              ],
+                              "axis": [
+                                0,
+                                1,
+                                0
+                              ],
+                              "choices": 13
+                            }
+                          ],
+                          "nodes": 1608,
+                          "budgetLimited": false,
+                          "recipes": 1200
+                        }
+                      }
+                    ],
+                    "nominal": 0,
+                    "connected": 0,
+                    "source": 0,
+                    "region": 0,
+                    "exterior": 0,
+                    "roles": 0,
+                    "support": 0,
+                    "clash": 0,
+                    "access": 0,
+                    "residuals": [],
+                    "reason": "No complete original-source native frame interface release.",
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "heldOutUsedForSelection": false
+                  },
+                  "gateAudit": {
+                    "name": "notchback",
+                    "summary": {
+                      "nominal": 0,
+                      "disconnected": 140,
+                      "bridgeOptions": 169,
+                      "bridgeTests": 184,
+                      "bridgeRejected": 70,
+                      "bridgeValid": 114,
+                      "bridgeConnected": 0,
+                      "componentSizes": {
+                        "412/46/23": 4,
+                        "412/48/23": 36,
+                        "414/46/23": 12,
+                        "412/45/23/5": 54,
+                        "414/45/23/5": 34
+                      },
+                      "source": 0,
+                      "exterior": 0,
+                      "region": 0,
+                      "roles": 0,
+                      "preview": 0,
+                      "estimatedRoles": 0,
+                      "support": 0,
+                      "clash": 0,
+                      "access": 0,
+                      "residuals": [],
+                      "rejected": {},
+                      "failedSource": null,
+                      "fills": {
+                        "withinRim": 0,
+                        "options": 0,
+                        "ranked": 0,
+                        "nominalTests": 0,
+                        "nominal": 0,
+                        "source": 0,
+                        "parents": 0,
+                        "secondParents": 0,
+                        "regionPass": 0,
+                        "deepParents": 0
+                      },
+                      "shellDiagnostic": []
+                    }
+                  }
+                },
+                {
+                  "name": "trailutility",
+                  "job": 163437011986,
+                  "artifact": 18261504446,
+                  "digest": "137fce8bebd9be68942d7b1a525791e42a9cb8b7f10b2ac65a0984ac63d18a38",
+                  "report": {
+                    "name": "trailutility",
+                    "sourceComplete": false,
+                    "hiddenAssemblyOnly": false,
+                    "independentAccepted": false,
+                    "independentReport": null,
+                    "pairs": [
+                      {
+                        "removed": [
+                          "upper-bonnet-support-0--1",
+                          "upper-bonnet-support-0-1"
+                        ],
+                        "left": [
+                          {
+                            "shaft": "upper-bonnet-support-pin-0--1-3",
+                            "center": [
+                              3,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "upper-bonnet-support-pin-0--1-9",
+                            "center": [
+                              9,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "upper-bonnet-cross-pin-3--1",
+                            "center": [
+                              3,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "upper-bonnet-cross-pin-11--1",
+                            "center": [
+                              11,
+                              12,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "end-front-support-pin--6",
+                            "center": [
+                              7,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          }
+                        ],
+                        "right": [
+                          {
+                            "shaft": "upper-bonnet-support-pin-0-1-3",
+                            "center": [
+                              3,
+                              6,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "upper-bonnet-support-pin-0-1-9",
+                            "center": [
+                              9,
+                              6,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "upper-bonnet-cross-pin-3-1",
+                            "center": [
+                              3,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "upper-bonnet-cross-pin-11-1",
+                            "center": [
+                              11,
+                              12,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          },
+                          {
+                            "shaft": "end-front-support-pin-6",
+                            "center": [
+                              7,
+                              6,
+                              6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "type": "pin-joint"
+                          }
+                        ],
+                        "atlas": {
+                          "poses": 2536,
+                          "withinOriginalRim": 236,
+                          "mirrored": 236,
+                          "options": 69,
+                          "covered": [
+                            {
+                              "shaft": "upper-bonnet-support-pin-0--1-3",
+                              "center": [
+                                3,
+                                6,
+                                -6
+                              ],
+                              "axis": [
+                                0,
+                                1,
+                                0
+                              ],
+                              "choices": 15
+                            },
+                            {
+                              "shaft": "upper-bonnet-support-pin-0--1-9",
+                              "center": [
+                                9,
+                                6,
+                                -6
+                              ],
+                              "axis": [
+                                0,
+                                1,
+                                0
+                              ],
+                              "choices": 21
+                            },
+                            {
+                              "shaft": "upper-bonnet-cross-pin-3--1",
+                              "center": [
+                                3,
+                                12,
+                                -6
+                              ],
+                              "axis": [
+                                0,
+                                1,
+                                0
+                              ],
+                              "choices": 15
+                            },
+                            {
+                              "shaft": "upper-bonnet-cross-pin-11--1",
+                              "center": [
+                                11,
+                                12,
+                                -6
+                              ],
+                              "axis": [
+                                0,
+                                1,
+                                0
+                              ],
+                              "choices": 15
+                            },
+                            {
+                              "shaft": "end-front-support-pin--6",
+                              "center": [
+                                7,
+                                6,
+                                -6
+                              ],
+                              "axis": [
+                                0,
+                                1,
+                                0
+                              ],
+                              "choices": 23
+                            }
+                          ],
+                          "nodes": 1337,
+                          "budgetLimited": false,
+                          "recipes": 1200
+                        }
+                      }
+                    ],
+                    "nominal": 149,
+                    "connected": 149,
+                    "source": 6,
+                    "region": 6,
+                    "exterior": 6,
+                    "roles": 6,
+                    "support": 0,
+                    "clash": 0,
+                    "access": 0,
+                    "residuals": [],
+                    "reason": "No complete original-source native frame interface release.",
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "heldOutUsedForSelection": false
+                  },
+                  "gateAudit": {
+                    "name": "trailutility",
+                    "summary": {
+                      "nominal": 149,
+                      "disconnected": 140,
+                      "bridgeOptions": 139,
+                      "bridgeTests": 185,
+                      "bridgeRejected": 36,
+                      "bridgeValid": 103,
+                      "bridgeConnected": 149,
+                      "componentSizes": {
+                        "422/37": 72,
+                        "424/37": 68
+                      },
+                      "source": 6,
+                      "exterior": 6,
+                      "region": 6,
+                      "roles": 6,
+                      "preview": 6,
+                      "estimatedRoles": 6,
+                      "support": 0,
+                      "clash": 0,
+                      "access": 0,
+                      "residuals": [],
+                      "rejected": {},
+                      "failedSource": {
+                        "exact": 149,
+                        "foreground": 149,
+                        "nominal": 149,
+                        "viewCounts": {
+                          "exact:left": 149,
+                          "exact:overhead": 117,
+                          "foreground:left": 149,
+                          "foreground:overhead": 117,
+                          "nominal:left": 148,
+                          "nominal:overhead": 82
+                        },
+                        "best": [
+                          {
+                            "loss": 0.202799999999975,
+                            "parts": 471
+                          },
+                          {
+                            "loss": 0.3021999999999778,
+                            "parts": 471
+                          },
+                          {
+                            "loss": 0.3021999999999778,
+                            "parts": 471
+                          },
+                          {
+                            "loss": 0.3021999999999778,
+                            "parts": 471
+                          }
+                        ]
+                      },
+                      "fills": {
+                        "withinRim": 14353,
+                        "options": 281,
+                        "ranked": 281,
+                        "nominalTests": 281,
+                        "nominal": 141,
+                        "source": 6,
+                        "parents": 4,
+                        "secondParents": 12,
+                        "regionPass": 6,
+                        "deepParents": 23,
+                        "sampleMasks": [
+                          [
+                            {
+                              "plane": "top",
+                              "x": 1.75,
+                              "t": -6.25,
+                              "region": "front-overhang"
+                            },
+                            {
+                              "plane": "top",
+                              "x": 1.75,
+                              "t": -5.75,
+                              "region": "front-overhang"
+                            },
+                            {
+                              "plane": "top",
+                              "x": 1.75,
+                              "t": 5.75,
+                              "region": "front-overhang"
+                            },
+                            {
+                              "plane": "top",
+                              "x": 1.75,
+                              "t": 6.25,
+                              "region": "front-overhang"
+                            }
+                          ]
+                        ],
+                        "best": [
+                          {
+                            "loss": 0.030799999999999272,
+                            "parts": 477,
+                            "exact": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 45.6943,
+                                "after": 45.8235,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.1971,
+                                "after": 56.2506,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 45.6943,
+                                "after": 45.8235,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 69.1749,
+                                "after": 69.1595,
+                                "nonRegression": false
+                              }
+                            ],
+                            "nominal": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.01,
+                                "after": 51.01,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 58.39,
+                                "after": 58.49,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.01,
+                                "after": 51.01,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 71.86,
+                                "after": 71.86,
+                                "nonRegression": true
+                              }
+                            ],
+                            "added": [
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-766",
+                                "part": "32523",
+                                "position": [
+                                  2,
+                                  11,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-766",
+                                "part": "32523",
+                                "position": [
+                                  2,
+                                  11,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-766-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  2,
+                                  11.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-766-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  2,
+                                  11.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-766-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  4,
+                                  11.5,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-766-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  4,
+                                  11.5,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              }
+                            ]
+                          },
+                          {
+                            "loss": 0.030799999999999272,
+                            "parts": 483,
+                            "exact": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 45.6943,
+                                "after": 45.8235,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.1971,
+                                "after": 56.2599,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 45.6943,
+                                "after": 45.8235,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 69.1749,
+                                "after": 69.1595,
+                                "nonRegression": false
+                              }
+                            ],
+                            "nominal": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.01,
+                                "after": 51.01,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 58.39,
+                                "after": 58.49,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.01,
+                                "after": 51.01,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 71.86,
+                                "after": 71.86,
+                                "nonRegression": true
+                              }
+                            ],
+                            "added": [
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-1997",
+                                "part": "32316",
+                                "position": [
+                                  7,
+                                  8,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "along": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-1997",
+                                "part": "32316",
+                                "position": [
+                                  7,
+                                  8,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  -1
+                                ],
+                                "along": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-1997-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  7,
+                                  9,
+                                  -5.5
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-1997-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  7,
+                                  9,
+                                  5.5
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  -1
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-1997-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  7,
+                                  11,
+                                  -5.5
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-1997-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  7,
+                                  11,
+                                  5.5
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  -1
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              }
+                            ]
+                          },
+                          {
+                            "loss": 0.030799999999999272,
+                            "parts": 483,
+                            "exact": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 45.6943,
+                                "after": 45.8235,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.1971,
+                                "after": 56.2599,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 45.6943,
+                                "after": 45.8235,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 69.1749,
+                                "after": 69.1595,
+                                "nonRegression": false
+                              }
+                            ],
+                            "nominal": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.01,
+                                "after": 51.01,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 58.39,
+                                "after": 58.49,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.01,
+                                "after": 51.01,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 71.86,
+                                "after": 71.86,
+                                "nonRegression": true
+                              }
+                            ],
+                            "added": [
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-943",
+                                "part": "32523",
+                                "position": [
+                                  7,
+                                  9,
+                                  -6
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "along": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-943",
+                                "part": "32523",
+                                "position": [
+                                  7,
+                                  9,
+                                  6
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  -1
+                                ],
+                                "along": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-943-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  7,
+                                  9,
+                                  -5.5
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-943-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  7,
+                                  9,
+                                  5.5
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  -1
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-943-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  7,
+                                  11,
+                                  -5.5
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-943-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  7,
+                                  11,
+                                  5.5
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  -1
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              }
+                            ]
+                          },
+                          {
+                            "loss": 0.030799999999999272,
+                            "parts": 483,
+                            "exact": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 45.6943,
+                                "after": 45.9957,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.1971,
+                                "after": 56.4365,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 45.6943,
+                                "after": 45.9957,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 69.1749,
+                                "after": 69.1595,
+                                "nonRegression": false
+                              }
+                            ],
+                            "nominal": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.01,
+                                "after": 51.01,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 58.39,
+                                "after": 58.78,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.01,
+                                "after": 51.01,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 71.86,
+                                "after": 71.86,
+                                "nonRegression": true
+                              }
+                            ],
+                            "added": [
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-12492",
+                                "part": "32526",
+                                "position": [
+                                  7,
+                                  10,
+                                  -7
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  -1
+                                ],
+                                "along": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-12492",
+                                "part": "32526",
+                                "position": [
+                                  7,
+                                  10,
+                                  7
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "along": [
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-12492-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  7,
+                                  10,
+                                  -6.5
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  -1
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-12492-pin-0",
+                                "part": "2780",
+                                "position": [
+                                  7,
+                                  10,
+                                  6.5
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0--1-access-segment-contour-12492-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  7,
+                                  12,
+                                  -6.5
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  -1
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              },
+                              {
+                                "id": "upper-bonnet-support-0-1-access-segment-contour-12492-pin-1",
+                                "part": "2780",
+                                "position": [
+                                  7,
+                                  12,
+                                  6.5
+                                ],
+                                "axis": [
+                                  0,
+                                  0,
+                                  1
+                                ],
+                                "along": [
+                                  1,
+                                  0,
+                                  0
+                                ],
+                                "colour_key": "unspecified"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "shellDiagnostic": []
+                    }
+                  }
+                }
+              ],
+              "archiveAudit": {
+                "branch": "research/new-class-frame-repair-outcome-audit",
+                "head": "55b077080f1ca6a211e035fdae93fee05e04b7c8",
+                "tree": "bbf87d0c36875b75e3b1e620719e65cca2f83327",
+                "run": 52802322106,
+                "job": 163442677245
+              },
+              "status": "Both source repairs withheld. Utility six exact source candidates passed role and contour gates but failed retained support; saloon remained disconnected."
+            },
+            "multiAxisSupportRepair": {
+              "branch": "research/new-class-native-multiaxis-support-loops",
+              "head": "f59987c32dfe61413df460ec0729179c5d3091ce",
+              "tree": "2d33972f6f4e1821c813f752a4380c0e94bddcdf",
+              "paths": [
+                {
+                  "path": "car-blocked-frame-interface-release.js",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "88f037bea3c07451d18483b33a23c803f2a32f1a"
+                },
+                {
+                  "path": "car-frame-support-deficit.test.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "fc383adfaefe0b8b5e051e81eee25cb03363f5ee"
+                },
+                {
+                  "path": "scripts/new-class-native-multiaxis-frame-repair.cjs",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "11da181583caeef244979eae4503bec9fe762a60"
+                },
+                {
+                  "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "511b422ba160ad35de2b2c8fb1fb38c91e8181ea"
+                }
+              ],
+              "run": 52803669123,
+              "status": "Mixed-axis and near retained free-bore fallback did not connect notchback; utility support-loop search still running.",
+              "notchback": {
+                "job": 163447327246,
+                "artifact": 18262158609,
+                "digest": "009e4824f224058c70123944f29d4a194b7912c795fa7a9c6ad15e95c954c581",
+                "result": {
+                  "name": "notchback",
+                  "sourceComplete": false,
+                  "hiddenAssemblyOnly": false,
+                  "independentAccepted": false,
+                  "independentReport": null,
+                  "pairs": [
+                    {
+                      "removed": [
+                        "upper-bonnet-support-0--1",
+                        "upper-bonnet-support-0-1"
+                      ],
+                      "left": [
+                        {
+                          "shaft": "upper-bonnet-support-pin-0--1-8",
+                          "center": [
+                            8,
+                            6,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "upper-bonnet-support-pin-0--1-10",
+                          "center": [
+                            10,
+                            6,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "upper-bonnet-cross-pin-6--1",
+                          "center": [
+                            6,
+                            10,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "upper-bonnet-cross-pin-10--1",
+                          "center": [
+                            10,
+                            10,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "regional-shell-0-1-pin-0",
+                          "center": [
+                            5,
+                            9,
+                            -6
+                          ],
+                          "axis": [
+                            1,
+                            0,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "regional-shell-0-1-pin-1",
+                          "center": [
+                            5,
+                            7,
+                            -6
+                          ],
+                          "axis": [
+                            1,
+                            0,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "fascia-1-pin-0",
+                          "center": [
+                            5,
+                            8,
+                            -6
+                          ],
+                          "axis": [
+                            1,
+                            0,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "fascia-3-pin-0",
+                          "center": [
+                            8,
+                            10,
+                            -6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        }
+                      ],
+                      "right": [
+                        {
+                          "shaft": "upper-bonnet-support-pin-0-1-8",
+                          "center": [
+                            8,
+                            6,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "upper-bonnet-support-pin-0-1-10",
+                          "center": [
+                            10,
+                            6,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "upper-bonnet-cross-pin-6-1",
+                          "center": [
+                            6,
+                            10,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "upper-bonnet-cross-pin-10-1",
+                          "center": [
+                            10,
+                            10,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "regional-shell-0-0-pin-0",
+                          "center": [
+                            5,
+                            9,
+                            6
+                          ],
+                          "axis": [
+                            1,
+                            0,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "regional-shell-0-0-pin-1",
+                          "center": [
+                            5,
+                            7,
+                            6
+                          ],
+                          "axis": [
+                            1,
+                            0,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "fascia-1-pin-1",
+                          "center": [
+                            5,
+                            8,
+                            6
+                          ],
+                          "axis": [
+                            1,
+                            0,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        },
+                        {
+                          "shaft": "fascia-3-pin-1",
+                          "center": [
+                            8,
+                            10,
+                            6
+                          ],
+                          "axis": [
+                            0,
+                            1,
+                            0
+                          ],
+                          "type": "pin-joint"
+                        }
+                      ],
+                      "atlas": {
+                        "poses": 3596,
+                        "withinOriginalRim": 204,
+                        "mirrored": 204,
+                        "options": 67,
+                        "covered": [
+                          {
+                            "shaft": "upper-bonnet-support-pin-0--1-8",
+                            "center": [
+                              8,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 13
+                          },
+                          {
+                            "shaft": "upper-bonnet-support-pin-0--1-10",
+                            "center": [
+                              10,
+                              6,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 11
+                          },
+                          {
+                            "shaft": "upper-bonnet-cross-pin-6--1",
+                            "center": [
+                              6,
+                              10,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 11
+                          },
+                          {
+                            "shaft": "upper-bonnet-cross-pin-10--1",
+                            "center": [
+                              10,
+                              10,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 11
+                          },
+                          {
+                            "shaft": "regional-shell-0-1-pin-0",
+                            "center": [
+                              5,
+                              9,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "choices": 9
+                          },
+                          {
+                            "shaft": "regional-shell-0-1-pin-1",
+                            "center": [
+                              5,
+                              7,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "choices": 9
+                          },
+                          {
+                            "shaft": "fascia-1-pin-0",
+                            "center": [
+                              5,
+                              8,
+                              -6
+                            ],
+                            "axis": [
+                              1,
+                              0,
+                              0
+                            ],
+                            "choices": 10
+                          },
+                          {
+                            "shaft": "fascia-3-pin-0",
+                            "center": [
+                              8,
+                              10,
+                              -6
+                            ],
+                            "axis": [
+                              0,
+                              1,
+                              0
+                            ],
+                            "choices": 13
+                          }
+                        ],
+                        "nodes": 1608,
+                        "budgetLimited": false,
+                        "recipes": 1200
+                      }
+                    }
+                  ],
+                  "nominal": 0,
+                  "connected": 0,
+                  "bridgeExtendedOptions": 1,
+                  "bridgeExtendedValid": 1,
+                  "bridgeCombinationTests": 16,
+                  "source": 0,
+                  "region": 0,
+                  "exterior": 0,
+                  "roles": 0,
+                  "support": 0,
+                  "clash": 0,
+                  "access": 0,
+                  "residuals": [],
+                  "reason": "No complete original-source native frame interface release.",
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false
+                }
+              }
+            }
           },
           "lowwedgeWindow": {
             "branch": {
@@ -25526,6 +27528,147 @@
           },
           "status": "Two additional operations source boundaries separated on exact nominal permitted alternative directions; 332 unresolved and 329 have no other nominal direction.",
           "releaseEligible": false
+        },
+        "sourceAwareFixedPartitionOrder": {
+          "branch": "research/source-aware-native-rigid-order",
+          "head": "01bccb133f3548cf7d8fc8dc373602dc614c3845",
+          "tree": "a50430dad6cc4d3cd1467771640c53cb59788803",
+          "paths": [
+            {
+              "path": "cad-source-aware-rigid-order.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "686f40e8d1516854e683b7d9ddf0792e75e96fa7"
+            },
+            {
+              "path": "cad-source-aware-rigid-order.test.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "7800ee6b6a0cb3002825d800c094ff23a24ecf0c"
+            },
+            {
+              "path": "scripts/lowwedge-source-aware-rigid-order.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "446ec8400e063c59ef3f154cb2ae100990bceac9"
+            },
+            {
+              "path": ".github/workflows/source-aware-native-rigid-order.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "03bdb495193c5193e45349f84c596dc6cde0b142"
+            }
+          ],
+          "run": 52802827562,
+          "job": 163444477311,
+          "artifact": 18263011595,
+          "digest": "cb94fe26fa78a34534d4b61678ae0db3dd3fee1b5b691753c8eeb5723cf8bfa7",
+          "report": {
+            "parts": 972,
+            "originalChapters": 41,
+            "originalOperations": 972,
+            "originalWithheld": 334,
+            "recoveredNonmatingBoundaryOperations": 4,
+            "stillWithheld": 330,
+            "regressions": 0,
+            "reorderedRemovalOperations": 34,
+            "changedDirections": 2,
+            "sourceTrials": 1280,
+            "sourceReplayPairs": {
+              "intentional-mating-pair-not-certified": 1350,
+              "separated-swept-part-bounds": 469587,
+              "withheld-boundary-interval": 620,
+              "separated-swept-source-triangles": 345
+            },
+            "placementHash": "eb52ebc1e1f2b342bbcc0133dd7d4b2a2391a3945ebc1f9eb18243365f2d2c93",
+            "exactOriginalGuideRetained": true,
+            "originalPartitionUnchanged": true,
+            "alternativeSequenceResearchOnly": true,
+            "physicalFitCertified": false,
+            "sourceContinuousMotionAccepted": false,
+            "matingSurfaceClearanceCertified": false,
+            "solidContainmentCertified": false,
+            "releaseEligible": false
+          },
+          "releaseEligible": false
+        },
+        "terminalRangeDiagnostic": {
+          "branch": "research/source-continuous-terminal-intervals",
+          "head": "56e6094ecbd11ab3d514d06594fac210d4440388",
+          "tree": "ba8bfc3772046175801553065f970067abf5d39f",
+          "paths": [
+            {
+              "path": "cad-nonmating-insertion-path.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "82c0be5cda920f7dd35957b8bedd88610b450ae2"
+            },
+            {
+              "path": "cad-native-translation-range.test.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "ca226c1a2d9f9379e8c06f3879130bc21759d058"
+            },
+            {
+              "path": "scripts/lowwedge-terminal-native-intervals.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "1fc238ab84f351e2a81267707e06f78265164f64"
+            },
+            {
+              "path": ".github/workflows/source-continuous-terminal-intervals.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "f3bcea6375fc85eb0e80e5f5c0a062ef7ec76e01"
+            }
+          ],
+          "run": 52804337125,
+          "job": 163449602359,
+          "artifact": 18262734585,
+          "digest": "d43d4c4c81a3860ea35365d25ca00d79d1b933a942d7674f09343f966064c18e",
+          "report": {
+            "placementHash": "eb52ebc1e1f2b342bbcc0133dd7d4b2a2391a3945ebc1f9eb18243365f2d2c93",
+            "parts": 972,
+            "chapters": 41,
+            "operations": 972,
+            "originalWithheldOperations": 334,
+            "originalWithheldPartPairs": 625,
+            "checkedPrefixQueries": 1311,
+            "checkedFinalPoseQueries": 625,
+            "pairClassifications": {
+              "prefix-separated-except-final-0.01-studs": 395,
+              "earlier-interval-not-separated": 98,
+              "prefix-separated-except-final-1-studs": 128,
+              "prefix-separated-except-final-0.25-studs": 4
+            },
+            "operationClassifications": {
+              "prefix-separated-except-final-0.01-studs": 209,
+              "at-least-one-earlier-interval-unresolved": 58,
+              "prefix-separated-except-final-1-studs": 65,
+              "prefix-separated-except-final-0.25-studs": 2
+            },
+            "finalPoseClassifications": {
+              "withheld-boundary-interval": 560,
+              "separated-swept-part-bounds": 39,
+              "separated-swept-source-triangles": 26
+            },
+            "thresholdsStuds": [
+              0.01,
+              0.05,
+              0.25,
+              1
+            ],
+            "scope": "Closed prefix of the same original non-mating straight translation only. The final unchecked distance is still withheld. Candidate contact is not an asserted collision, solid-volume clearance or physical fit.",
+            "sourceGeometryUnchanged": true,
+            "exactOriginalGuideRetained": true,
+            "physicalFitCertified": false,
+            "sourceContinuousMotionAccepted": false,
+            "matingSurfaceClearanceCertified": false,
+            "solidContainmentCertified": false,
+            "releaseEligible": false
+          },
+          "status": "209/334 original withheld operations have all nonmating prefix boundaries separated up to last 0.01 stud; 65 up to last 1 stud, 2 up to last 0.25 stud, 58 still unresolved earlier. Terminal, mating and solid containment remain uncertified; none promoted.",
+          "releaseEligible": false
         }
       }
     },
@@ -26121,16 +28264,16 @@
   "releaseEligible": false,
   "physicalFitCertified": false,
   "previousPublished": {
-    "version": "3.07",
-    "main": "3013f4209184e70edbc950ad107e5be67ddededf",
-    "tree": "a3947fae9dbbb3649e91014e30401ed182bf6030",
-    "netlifyDeploy": "6b3515f25108d0985d8d4d28",
+    "version": "3.08",
+    "main": "185007bc0903ab9c60592444c26351e090b8a35b",
+    "tree": "e05378f5cfbeb4af9b4c18a04b825d915ad835a4",
+    "netlifyDeploy": "6b352c20a1d666bea6b5294c",
     "state": "ready",
-    "workflowCount": 46,
-    "jobCount": 136,
-    "preview": "6b3504f9498e91a119227f9a",
-    "exactCandidateHead": "d04f1966c7bcecd263205507526d573af1c13b68",
+    "workflowCount": 47,
+    "jobCount": 137,
+    "preview": "6b35170f4620a61e0e8b51d1",
+    "exactCandidateHead": "68cf115159cc9cdfb9b67b570d7a43c6df207b5f",
     "exactPostMergeFileDiff": 0,
-    "publishedAt": "2026-12-30T14:34:10.382Z"
+    "publishedAt": "2026-12-30T16:12:12.214Z"
   }
 }
