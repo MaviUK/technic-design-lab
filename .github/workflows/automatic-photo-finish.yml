@@ -1,0 +1,84 @@
+name: Automatic source detail dispatch on actual uploaded model history
+on:
+  push:
+    branches: [release/v3.03-auto-photo-finish]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          node car-short-crest-ui.test.cjs
+          node car-photo-ui.test.cjs
+          node scripts/build.cjs
+  actual-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Retrieve exact independently checked original four-photo window and broad model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18122283029"
+          digest="f85b8140d36187e9fbae940904057c5047bd85507a12d7b5d3ffd8872beefee9"
+          curl --fail --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e --arg digest "sha256:$digest" '.id==18122283029 and .name=="original-estate-window-then-broad-shell" and .expired==false and .digest==$digest and .workflow_run.id==52464775230 and .workflow_run.head_sha=="93da7a29288ef104809cfe0c0cbff99c8ef70b4d"' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --retry-all-errors --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/frozen.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/frozen.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/frozen"
+          unzip -q "$RUNNER_TEMP/frozen.zip" -d "$RUNNER_TEMP/frozen"
+          mapfile -t models < <(find "$RUNNER_TEMP/frozen" -type f -name original-model.json)
+          test "${#models[@]}" = 1
+          dir="$(dirname "${models[0]}")"
+          for file in original-model original-job initial-worker-result worker-result independent-known-camera-review; do test -s "$dir/$file.json"; done
+          echo "COMBINED_FROZEN_DIR=$dir" >> "$GITHUB_ENV"
+      - name: Actual uploaded original estate, automatically retain window then broad shell, cancellation and stale proof
+        run: node car-photo-finish-auto-ui.test.cjs "$COMBINED_FROZEN_DIR" "$RUNNER_TEMP/combined-ui"
+      - name: Pin exact original roadster and release v3.02 selected contour artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          get() {
+            local id="$1" name="$2" sha="$3" run="$4" head="$5" dir="$6" file="$7"
+            local api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+            mkdir -p "$dir"
+            curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$dir/meta.json"
+            jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" --arg run "$run" --arg head "$head" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$dir/meta.json"
+            curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$dir/original.zip"
+            printf '%s  %s\n' "$sha" "$dir/original.zip" | sha256sum -c -
+            mkdir "$dir/archive"
+            unzip -q "$dir/original.zip" -d "$dir/archive"
+            mapfile -t found < <(find "$dir/archive" -type f -name "$file")
+            test "${#found[@]}" -eq 1
+            printf '%s\n' "$(dirname "${found[0]}")" > "$dir/path"
+          }
+          get 18122162053 colour-specific-native-roadster 14a4b5fb632941b44ee535351b6b97bf28725abce31abf7d8ece0d9f256263a2 52462966222 cb03c551d553beb0ecb8b7bbe61654ba17869c71 "$RUNNER_TEMP/road" foreground-job.json
+          get 18127174490 release-short-crest-original-photo-evidence 86baab89590cfe343868b996d8a74c00b718ebce279ee5780c8db8b84f722886 52479721805 46be4dfa062e3e519b2fc6f7d4a67ceae2caa96c "$RUNNER_TEMP/crest" selected-result.json
+          node scripts/photo-finish-policy-original.cjs "$(cat "$RUNNER_TEMP/road/path")" "$(cat "$RUNNER_TEMP/crest/path")"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: automatic-photo-finish-browser-evidence
+          path: ${{ runner.temp }}/combined-ui
+          if-no-files-found: warn
