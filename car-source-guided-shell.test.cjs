@@ -61,5 +61,5 @@ const capture=()=>structuredClone(vm.runInNewContext(oppositeHelper+';'+helper+'
 const snapshot=capture();assert.equal(snapshot.uploadedEndRole,'rear');assert.equal(snapshot.front.file,undefined);assert.equal(snapshot.oppositeEnd,null);assert(Nine.references(snapshot)[4].mask);assert(!Nine.references(snapshot)[0].mask);
 ctx.refs.opposite={...uploaded,state:'ready',file:{secret:'not a profile'}};const paired=capture();assert.equal(paired.oppositeEnd.role,'front');assert.equal(paired.oppositeEnd.file,undefined);assert(Nine.references(paired)[0].mask&&Nine.references(paired)[4].mask);
 ctx.refs.front.basis='generated-sheet';const sheet=capture();assert.equal(sheet.uploadedEndRole,null);assert.equal(sheet.oppositeEnd,null);
-assert.equal((ui.match(/fixedSource\(\)/g)||[]).length,8);assert.equal((ui.match(/frontDirection:frontEnd\.value/g)||[]).length,1);
-console.log('One structured-clone-safe role-specific source snapshot shared across all seven view/generation/worker call sites.');
+assert.equal((ui.match(/fixedSource\(\)/g)||[]).length,9);assert.equal((ui.match(/frontDirection:frontEnd\.value/g)||[]).length,1);
+console.log('One structured-clone-safe role-specific source snapshot shared across all eight view/generation/worker call sites.');
