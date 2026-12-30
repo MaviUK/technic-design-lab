@@ -32,7 +32,7 @@ function skinPackages(probes){
 function designChoices(parent,old,skins,stats){
  const inventory=rootInventory(parent,old),sockets=skins.map(p=>{const q=C.place(p);if(q.sockets.length!==1||q.studs.length)throw Error('Expected single-socket native surface');return q.sockets[0];}),skinCells=skins.map(C.place).flatMap(p=>p.cells),choices=[],seen=new Set(),rootKeys=new Set(),newKey=p=>key([p.part,p.position,p.axis,p.along]);let serial=0;
  const oldStudRoots=(s,id)=>{const rows=[],a=inventory.studs.get(pointKey(s.center,s.normal));if(a)rows.push({parts:[],mates:[mStud(a.owner,id,a.id,s.id)],host:a.owner,key:a.id});
-   const p=studPinFor(s,'window-support-stud-pin-'+serial++),q=C.place(p),t=inventory.ports.get(boreKey(p.position,p.axis));if(t&&q.studs.length===1&&same(pointKey(q.studs[0].center,q.studs[0].normal),pointKey(s.center,s.normal)))rows.push({parts:[p],mates:[mPin(p.id,t.owner,t.index,'stud-pin-joint'),mStud(p.id,id,q.studs[0].id,s.id)],host:t.owner,key:t.id});return rows;};
+   const p=studPinFor(s,'window-support-stud-pin-'+serial++);let q;try{q=C.place(p);}catch(error){stats.offGridStudPin=(stats.offGridStudPin??0)+1;return rows;}const t=inventory.ports.get(boreKey(p.position,p.axis));if(t&&q.studs.length===1&&same(pointKey(q.studs[0].center,q.studs[0].normal),pointKey(s.center,s.normal)))rows.push({parts:[p],mates:[mPin(p.id,t.owner,t.index,'stud-pin-joint'),mStud(p.id,id,q.studs[0].id,s.id)],host:t.owner,key:t.id});return rows;};
  function addChoice(r){if(!r.cover.length)return;const k=key([r.cover.slice().sort(),r.parts.map(newKey).sort(),r.roots.map(x=>x.key).sort()]);if(seen.has(k))return;seen.add(k);choices.push(r);}
  for(const [i,s] of sockets.entries())for(const r of oldStudRoots(s,skins[i].id)){stats.direct++;addChoice({cover:[i],parts:r.parts,mates:r.mates,roots:[r]});}
  const templates=[];
@@ -50,14 +50,14 @@ function designChoices(parent,old,skins,stats){
    for(const [i,s] of sockets.entries()){
      const options=[];
      for(const stud of x.studs.filter(t=>same(pointKey(t.center,t.normal),pointKey(s.center,s.normal))))options.push({i,parts:[],mates:[mStud(carrier.id,skins[i].id,stud.id,s.id)],used:stud.id});
-     const p=studPinFor(s,'window-carrier-skin-pin-'+serial++),t=x.ports.find(u=>u.type==='round'&&u.depth===1&&same(boreKey(u.center,u.axis),boreKey(p.position,p.axis)));if(t){const q=C.place(p);options.push({i,parts:[p],mates:[mPin(p.id,carrier.id,t.index,'stud-pin-joint'),mStud(p.id,skins[i].id,q.studs[0].id,s.id)],used:t.id});}
+     const p=studPinFor(s,'window-carrier-skin-pin-'+serial++),t=x.ports.find(u=>u.type==='round'&&u.depth===1&&same(boreKey(u.center,u.axis),boreKey(p.position,p.axis)));if(t){let q;try{q=C.place(p);}catch(error){stats.offGridStudPin=(stats.offGridStudPin??0)+1;}if(q)options.push({i,parts:[p],mates:[mPin(p.id,carrier.id,t.index,'stud-pin-joint'),mStud(p.id,skins[i].id,q.studs[0].id,s.id)],used:t.id});}
      if(options.length)attachments.push(options);
    }
    if(!attachments.length)continue;stats.targetCarrierPoses++;
    const attachSets=[];function sets(i,chosen){if(i===attachments.length){if(chosen.length)attachSets.push(chosen);return;}sets(i+1,chosen);for(const a of attachments[i])if(!chosen.some(b=>b.used===a.used))sets(i+1,chosen.concat(a));}sets(0,[]);
    for(const aa of attachSets){const used=new Set(aa.map(q=>q.used)),roots=[];
      for(const s of x.sockets)for(const r of oldStudRoots(s,carrier.id))roots.push({...r,carrierSeat:s.id});
-     for(const t of x.ports.filter(p=>p.type==='round'&&p.depth===1&&!used.has(p.id)))for(const sign of [-1,1]){const q=inventory.ports.get(boreKey(add(t.center,t.axis,sign),t.axis));if(!q)continue;const p=raw('window-carrier-root-pin-'+serial++,'2780',add(t.center,t.axis,sign*.5),t.axis,orth(t.axis));roots.push({parts:[p],mates:[mPin(p.id,carrier.id,t.index),mPin(p.id,q.owner,q.index)],host:q.owner,key:q.id,carrierSeat:t.id});}
+     for(const t of x.ports.filter(p=>p.type==='round'&&p.depth===1&&!used.has(p.id)))for(const sign of [-1,1]){const q=inventory.ports.get(boreKey(add(t.center,t.axis,sign),t.axis));if(!q)continue;const p=raw('window-carrier-root-pin-'+serial++,'2780',add(t.center,t.axis,sign*.5),t.axis,orth(t.axis));try{C.place(p);}catch(error){stats.offGridRootPin=(stats.offGridRootPin??0)+1;continue;}roots.push({parts:[p],mates:[mPin(p.id,carrier.id,t.index),mPin(p.id,q.owner,q.index)],host:q.owner,key:q.id,carrierSeat:t.id});}
      // Every new carrier must have two distinct retained roots; do not rely on
      // one loose decorative stud or a single idealised pivot.
      for(let i=0;i<roots.length;i++)for(let j=i+1;j<roots.length;j++){
