@@ -1,0 +1,36 @@
+name: Curved studio backdrop exact original silhouette and source regression
+on:
+  push:
+    branches: [research/curved-studio-backdrop, release/v3.00-curved-backdrop]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  exact-original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: c99b8ae4f1cd63ef498ec393109e0d2bd378244d
+          path: .photo-backdrop-predecessor
+          persist-credentials: false
+      - name: Verify exact precursor and evaluate original source controls
+        run: |
+          cp .photo-backdrop-predecessor/car-photo-model.js .prior-photo-model.cjs
+          test "$(git hash-object .prior-photo-model.cjs)" = 765493a038bd8389667d2080e0cb2b6abc522419
+          rm -rf .photo-backdrop-predecessor
+          node car-photo-model.test.cjs
+          node car-user-traced-outline.test.cjs
+          node car-source-aspect-closure.test.cjs
+          node scripts/original-curved-backdrop.test.cjs
+          rm .prior-photo-model.cjs
+          node scripts/build.cjs
