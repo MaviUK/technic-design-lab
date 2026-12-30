@@ -20,7 +20,12 @@
     "branch": "release/v3.08-native-root-bridge-verified",
     "head": "68cf115159cc9cdfb9b67b570d7a43c6df207b5f",
     "tree": "e05378f5cfbeb4af9b4c18a04b825d915ad835a4",
-    "status": "46/47 workflows passed; 107 individual jobs across 46 verified workflows; last isolated LeoCAD in progress. Exact 14 paths and exact Netlify deploy preview commit ready (6b35170f4620a61e0e8b51d1); no merge before final success."
+    "status": "All 47 workflows success and 137 returned individual jobs success. Exact 14-path diff, Netlify preview ready for exact tested head, expected-head merge completed and post-merge file diff zero. Production deployment pending.",
+    "mergedMain": "185007bc0903ab9c60592444c26351e090b8a35b",
+    "workflowCount": 47,
+    "jobCount": 137,
+    "preview": "6b35170f4620a61e0e8b51d1",
+    "exactPostMergeFileDiff": 0
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
