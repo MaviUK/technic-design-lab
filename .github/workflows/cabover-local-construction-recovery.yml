@@ -1,7 +1,7 @@
-name: Frozen original four-photo cab-over blocked construction and local relay research
+name: Frozen original cab-over rear rail interlock recovery
 on:
   push:
-    branches: [research/cabover-local-construction-recovery]
+    branches: [research/cabover-rear-rail-interlock-recovery]
 permissions:
   contents: read
   actions: read

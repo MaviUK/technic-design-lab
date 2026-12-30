@@ -9,7 +9,16 @@ function identify(job,p,end,blocked){
  const other=faceMates.map(m=>prior.mates.filter(q=>q.shaft===m.shaft&&q.host!==face.id));if(other.some(a=>a.length!==1)||other[0][0].host!==other[1][0].host)return null;
  const bar=by.get(other[0][0].host);if(!bar||C.place(bar).def.kind!=='beam'||!p.endBodywork.partIds.includes(bar.id))return null;
  const supportMates=prior.mates.filter(m=>m.host===bar.id);if(supportMates.length!==4||supportMates.some(m=>m.type!=='pin-joint'||by.get(m.shaft)?.part!=='2780'))return null;
- const pins=supportMates.map(m=>m.shaft),removed=new Set([bar.id,...pins]);if(removed.size!==5||[...removed].some(id=>baseIds.has(id)||!p.endBodywork.partIds.includes(id)||!blocked.has(id))||pins.some(id=>prior.mates.filter(m=>m.shaft===id).length!==2)||prior.mates.some(m=>removed.has(m.host)&&!removed.has(m.shaft)))return null;
+ const pins=supportMates.map(m=>m.shaft),removed=new Set([bar.id,...pins]);if(removed.size!==5||[...removed].some(id=>baseIds.has(id)||!p.endBodywork.partIds.includes(id))||pins.some(id=>prior.mates.filter(m=>m.shaft===id).length!==2)||prior.mates.some(m=>removed.has(m.host)&&!removed.has(m.shaft)))return null;
+ // The frozen obstruction is the support bar, its two external support
+ // pins and both retained longitudinal rails. The fascia pins themselves
+ // were already removable. Repair precisely that interlock, keeping the
+ // rail placements and every retained mate intact.
+ const fasciaPins=new Set(faceMates.map(m=>m.shaft)),supportPins=pins.filter(id=>!fasciaPins.has(id)),railMates=supportPins.map(id=>prior.mates.find(m=>m.shaft===id&&m.host!==bar.id)),railIds=railMates.map(m=>m?.host);
+ if(supportPins.length!==2||railIds.some(id=>!id||removed.has(id)||id===face.id||baseIds.has(id)||!by.has(id))||new Set(railIds).size!==2)return null;
+ if(!railIds.every(id=>C.place(by.get(id)).def.kind==='frame'||C.place(by.get(id)).def.kind==='beam'))return null;
+ const expected=new Set([bar.id,...supportPins,...railIds]);
+ if(expected.size!==5||blocked.size!==expected.size||[...blocked].some(id=>!expected.has(id)))return null;
  const retained=p.placements.filter(q=>!removed.has(q.id)),oldMates=prior.mates.filter(m=>!removed.has(m.host)&&!removed.has(m.shaft)),used=new Set(oldMates.map(m=>m.host+':'+m.port)),solid=retained.map(C.place).flatMap(q=>q.cells),free=new Map();
  for(const q of retained.map(C.place))for(const t of q.ports)if(t.type==='round'&&t.depth===1&&!used.has(t.id)&&q.id!==face.id){const k=key(t.center)+'|'+t.axis.findIndex(v=>Math.abs(v)===1),l=free.get(k)??[];l.push(t);free.set(k,l);}
  return {end,face:C.place(face),bar:bar.id,p,prior,removed,retained,oldMates,solid,free};
@@ -35,8 +44,9 @@ function compactRecovery(r){return {reason:r.summary?.reason,originalAccess:r.su
  const save=()=>fs.writeFileSync(P.join(out,'report.json'),JSON.stringify(report));
  save();console.log('CABOVER_BLOCKED_CORE '+JSON.stringify({residual:report.originalResidual,blocked:blockedDetails,endRoles:report.endRoles}));
  let selected=null;
+ console.log('REAR_RAIL_INTERLOCK_REPAIR: retain both original rails; replace only the crossbar and its four pin joints.');
  for(const end of ['front','rear']){
-   const ctx=identify(job,start,end,blocked);if(!ctx){report.attempts.push({end,reason:'No exact unresolved five-part end crossbar topology'});continue;}
+   const ctx=identify(job,start,end,blocked);if(!ctx){report.attempts.push({end,reason:'No exact five-part rear-rail interlock matching the independently measured blocked core'});continue;}
    const targets=graph.targets.filter(id=>!ctx.removed.has(id)),g0=Support.graph(start.placements,roots,targets);
    for(const route of ['broad','stack']){
      const options=Relay.options(ctx,route),stat={end,route,candidates:options.length,nominal:0,source:0,support:0,access:0,bestResidual:report.originalResidual};report.attempts.push(stat);save();
