@@ -50,7 +50,7 @@
    }
    const retainedFeatures=featureGuard.compare(result.candidate??incumbent);if(!retainedFeatures.eligible)throw Error('Final retained fascia visibility failed.');
    const tracePreviewExact=featureGuard.compareExact?.(result.candidate??incumbent);if(tracePreviewExact&&!tracePreviewExact.eligible)return {schema,candidate:null,summary:{original:incumbent.placements.length,final:incumbent.placements.length,reason:'Retained preview detail visibility changed in the fixed or estimated guard views; original preserved.',tracePreviewExact,physicalFitCertified:false},physicalFitCertified:false,independentCADAccepted:false};
-   result.summary={...result.summary,retainedFeatures,...(tracePreviewExact?{tracePreviewExact}:{}),selectedRoute:route,alternatives,selection:'Mean exact silhouette gain among completed candidates, each source-guarded against the same original; a further optional estimated hull-depth pass retains all previous geometry and non-regressive assigned silhouettes.'};
+   result.summary={...result.summary,...(!result.candidate?{reason:typeof result.summary.reason==='string'&&result.summary.reason.trim()?result.summary.reason:'No larger candidate passed every contour and complete assembly gate; original retained.'}:{}),retainedFeatures,...(tracePreviewExact?{tracePreviewExact}:{}),selectedRoute:route,alternatives,selection:'Mean exact silhouette gain among completed candidates, each source-guarded against the same original; a further optional estimated hull-depth pass retains all previous geometry and non-regressive assigned silhouettes.'};
    return {...result,schema,physicalFitCertified:false,independentCADAccepted:false};
  }
  return Object.freeze({schema,eligible,run});
