@@ -1,0 +1,61 @@
+name: Strict acquisition of the existing pinned LDraw archive
+on:
+  push:
+    branches: [research/pinned-ldraw-archive-replay]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Download only from the official archive URL and retain exactly pinned bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/pinned-ldraw"
+          mkdir -p "$dir"
+          expected="$(jq -er '.archive_sha256 | select(test("^[0-9a-f]{64}$"))' scripts/ldraw-matched.json)"
+          release="$(jq -er '.release' scripts/ldraw-matched.json)"
+          test "$expected" = 5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241
+          test "$release" = 2026-11
+          url="https://library.ldraw.org/library/updates/complete.zip"
+          verified=no
+          for attempt in 1 2 3 4 5 6; do
+            rm -f "$dir/candidate.zip"
+            args=()
+            if (( attempt % 2 == 0 )); then args+=(--header 'Cache-Control: no-cache' --header 'Accept-Encoding: identity'); fi
+            if curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "${args[@]}" "$url" -o "$dir/candidate.zip"; then
+              actual="$(sha256sum "$dir/candidate.zip" | cut -d' ' -f1)"
+              bytes="$(stat -c%s "$dir/candidate.zip")"
+              printf 'attempt=%s bytes=%s sha256=%s expected=%s\n' "$attempt" "$bytes" "$actual" "$expected" | tee -a "$dir/acquisition.log"
+              if test "$actual" = "$expected"; then
+                unzip -tq "$dir/candidate.zip"
+                mv "$dir/candidate.zip" "$dir/library.zip"
+                jq -n --arg release "$release" --arg sha "$expected" --arg url "$url" --argjson bytes "$bytes" '{release:$release,archive_sha256:$sha,official_url:$url,size_bytes:$bytes,verified_exact_pinned_bytes:true}' > "$dir/metadata.json"
+                verified=yes
+                break
+              fi
+            else
+              printf 'attempt=%s download failed\n' "$attempt" | tee -a "$dir/acquisition.log"
+            fi
+            rm -f "$dir/candidate.zip"
+            sleep 3
+          done
+          rm -f "$dir/candidate.zip"
+          test "$verified" = yes
+          printf '%s  %s\n' "$expected" "$dir/library.zip" | sha256sum -c -
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pinned-ldraw-2026-11-exact-acquisition
+          path: |
+            ${{ runner.temp }}/pinned-ldraw/acquisition.log
+            ${{ runner.temp }}/pinned-ldraw/metadata.json
+            ${{ runner.temp }}/pinned-ldraw/library.zip
+          compression-level: 0
+          retention-days: 90
+          if-no-files-found: error
