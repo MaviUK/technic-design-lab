@@ -102585,6 +102585,194 @@
       },
       "physicalFitCertified": false,
       "releaseEligible": false
+    },
+    "turn52": {
+      "release": {
+        "pr": 326,
+        "head": "f4f7349fccbddc2f13fe5ee818fb554466579569",
+        "workflowCounts": {
+          "queued": 23,
+          "success": 24,
+          "in_progress": 11
+        },
+        "publication": "held pending all relevant workflows and exact deploy preview"
+      },
+      "researchRuns": [
+        {
+          "run": 52997075749,
+          "keys": [
+            "jobs"
+          ],
+          "jobs": [
+            {
+              "id": 164093729804,
+              "name": "composed-hatchback (fastener-repair, 18340855115, 9b49ad0705827e69efd553a1465a691302d5d3b0a3ce377...",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "id": 164093730361,
+              "name": "composed-hatchback (rear-depth, 18331972176, 8c6eb05bbebc6b71ecd62b7d2ed1b6be6bf312251858f1a00594...",
+              "status": "queued",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "run": 52997833970,
+          "keys": [
+            "jobs"
+          ],
+          "jobs": [
+            {
+              "id": 164096259240,
+              "name": "exact-original-pickup-cad",
+              "status": "queued",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "run": 52998883823,
+          "keys": [
+            "jobs"
+          ],
+          "jobs": [
+            {
+              "id": 164099789753,
+              "name": "actual-differential",
+              "status": "queued",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "run": 52999802355,
+          "keys": [
+            "jobs"
+          ],
+          "jobs": [
+            {
+              "id": 164102882572,
+              "name": "native-panel-search (van, 18328206233, 692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d2208...",
+              "status": "queued",
+              "conclusion": null
+            },
+            {
+              "id": 164102882892,
+              "name": "native-panel-search (pickup, 18326742553, 7c0ff4961fb35368bf58e12c0d1fe5599bddf62af560a49bac1873d...",
+              "status": "queued",
+              "conclusion": null
+            },
+            {
+              "id": 164102882925,
+              "name": "native-panel-search (hatchback, 18326909883, edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401f...",
+              "status": "queued",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "run": 53000836257,
+          "keys": [
+            "jobs"
+          ],
+          "jobs": [
+            {
+              "id": 164106325317,
+              "name": "early-steering (roadster, 18234735794, ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a...",
+              "status": "queued",
+              "conclusion": null
+            },
+            {
+              "id": 164106325745,
+              "name": "early-steering (van, 18328206233, 692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d220880893...",
+              "status": "queued",
+              "conclusion": null
+            },
+            {
+              "id": 164106325793,
+              "name": "early-steering (hatchback, 18326909883, edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830...",
+              "status": "queued",
+              "conclusion": null
+            },
+            {
+              "id": 164106325803,
+              "name": "early-steering (pickup, 18326742553, 7c0ff4961fb35368bf58e12c0d1fe5599bddf62af560a49bac1873d2d59f...",
+              "status": "queued",
+              "conclusion": null
+            }
+          ]
+        }
+      ],
+      "nativePanelSearch": {
+        "branch": "research/multiclass-access-preserving-native-panels",
+        "head": "1d6b52d91bd09e0976020c00f7adf93de3571cec",
+        "tree": "adc2a48f130f989a7a3788c59ca7c31762d5c614",
+        "files": [
+          {
+            "path": "scripts/multiclass-native-panels.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "33bce25dc017adb32f99442de321de3e27694396"
+          },
+          {
+            "path": "scripts/multiclass-native-panels-cad.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "9f2d37f8ead1dc606884ee2f2203132dec3db826"
+          },
+          {
+            "path": ".github/workflows/multiclass-access-preserving-native-panels.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "117814e0cb2dfb0a5a7ea6b23e9b8b4a9b6978ec"
+          },
+          {
+            "path": "car-visible-shell-coverage.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "019b96bc699c8abb32bd97ec10227dd01ffb9e20"
+          }
+        ],
+        "created": true,
+        "run": 52999802355,
+        "parents": {
+          "hatchback": 708,
+          "pickup": 616,
+          "van": 670
+        },
+        "policy": "exact fixed-source four views, estimated depth, native parts and mates, role identity, shell/reserve, static mesh, exact additive access differential with full replay and independent CAD; pending evidence"
+      },
+      "earlySteering": {
+        "branch": "research/early-mounted-body-steering",
+        "head": "688151b8a42710a40328bd0dad32e85719a05aff",
+        "tree": "d257d161d5782566eca28cab3cba341b998dea3b",
+        "files": [
+          {
+            "path": "scripts/early-mounted-body-steering.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "7406de970b66ad03dab91d38f27bb1885f80f158"
+          },
+          {
+            "path": ".github/workflows/early-mounted-body-steering.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "fb19c7e23d19cd495eb0d0c95da2206c74f9210d"
+          }
+        ],
+        "created": true,
+        "run": 53000836257,
+        "parents": {
+          "roadster": 389,
+          "hatchback": 447,
+          "pickup": 445,
+          "van": 477
+        },
+        "policy": "try original mounted-body mechanism before dense finish; require source and fitted mechanism evidence, role identity, strict cardinal access nonregression and independent CAD; sampled nominal geometry only; no continuous, loaded or physical claim; pending evidence"
+      },
+      "limitations": "Executor offline; verified improvements retained but new remote candidates are unverified until results arrive. No physical buildability certification."
     }
   },
   "executorRestored31": {
