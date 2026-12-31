@@ -1,0 +1,4788 @@
+{
+  "baseHash": "1976ef7acb2ba7b238b1b9593722bbf40e28fa2994db28806220a324268a7863",
+  "baseParts": 441,
+  "report": [
+    {
+      "z": -6,
+      "requiredSeats": 8,
+      "stockOptions": 136,
+      "proposals": 32,
+      "connected": 32,
+      "lowerStockFootprint": 32,
+      "searchComplete": false,
+      "results": [
+        {
+          "i": 0,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-0-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-0-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                14,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-0-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "295416bbb29ee02e6c73bfd9b7ff7b2dea3c214fd7d7154a081332393a05418c"
+        },
+        {
+          "i": 1,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-1-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-1-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                8,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-1-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "6de80824938bc17ef50c3a7a2b46aaf074034c1773a64db063b2884ab4ce5ef8"
+        },
+        {
+          "i": 2,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-2-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-2-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-2-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "b810e90c5ed109553be973c6ccb4ac313f0622ca5664d3641ce13247ad939a81"
+        },
+        {
+          "i": 3,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-3-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-3-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                15,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-3-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "ff3d92f1e2a75b9878cd2297fe81ccc56d0f677388df2ba953b36707206908c1"
+        },
+        {
+          "i": 4,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-4-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-4-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-4-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "2fbcd30d74633a511231c5c79191d5f4c8074f90bb40a0b0be861a36699f4498"
+        },
+        {
+          "i": 5,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-5-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-5-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                7,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-5-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "722bfe7b5f7b3ff6e079eb79f973ea3278841a9cd7e756bf92aca6b5d68b69ce"
+        },
+        {
+          "i": 6,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-6-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-6-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                15,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-6-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "21c0cf1b7ea33f6ee5350c441d5a29fea4e58947c526be5881886078cf99a494"
+        },
+        {
+          "i": 7,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-7-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-7-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                5,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-7-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "65428f36625eaaf0cbd927fb29e97b22b0164b0b4c9191899717cbe63e0a8921"
+        },
+        {
+          "i": 8,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-8-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-8-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                14,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-8-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "2c674bed4470767c5b6570116ca1d998355274d4c2782c45d534cdfb77392a40"
+        },
+        {
+          "i": 9,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-9-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-9-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                8,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-9-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "59a30c81727afe801c39c79b16d8e37160979c3d1d306785ddcf8d23a654f6ad"
+        },
+        {
+          "i": 10,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-10-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-10-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-10-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "7cf4652f9fbfbe2d75249c634e0f993c85dcf6343fc9d4d0d2895740748db0f3"
+        },
+        {
+          "i": 11,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-11-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-11-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                15,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-11-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "68b56bf5e07fa189f32dfece63c12da743f26083fbefec4653ed2a2877ef2f46"
+        },
+        {
+          "i": 12,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-12-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-12-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-12-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "2eb39499ddc8c0d3314afc44bc465eecaa2bde54ce23d4d27e505f0d46c353ba"
+        },
+        {
+          "i": 13,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-13-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-13-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                7,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-13-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "3e1d0eb4240356a253e05714893631c10d639b5d2d93d9bab8049b78492e6e7b"
+        },
+        {
+          "i": 14,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-14-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-14-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                15,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-14-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "6f3fcf90db4e3dae38012d9b6b5e43175d982ba6011b077772ca506c79283c8c"
+        },
+        {
+          "i": 15,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail--6-15-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-15-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                5,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-15-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "b59bc8415dd6ab73e99c02a5ed5db51ad6f7a7c20a80815df3e7a8cc718fd993"
+        },
+        {
+          "i": 16,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-16-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-16-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                14,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-16-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "35891b45e3dd8c298966613b6b8fe16be94abe2e08911a26bfa20cac66f714ff"
+        },
+        {
+          "i": 17,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-17-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-17-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                8,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-17-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "392368df06f05738c0962d7aff37fcf4801890215183965c5a36871ec1e8008d"
+        },
+        {
+          "i": 18,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-18-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-18-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-18-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "2c9061e25c5e7c98a0159ae34f2b6656a0dfdc8497e5f1f3333916e7b3da8027"
+        },
+        {
+          "i": 19,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-19-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-19-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                15,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-19-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "e7d3ec17113b2797c4ad9bbec70628a76df14f6695df6975799822d55dd3369c"
+        },
+        {
+          "i": 20,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-20-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-20-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-20-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "cd8cdd006f6dc2705b472b956cd2637d5dfbd469d74407d5515edd824a7cb386"
+        },
+        {
+          "i": 21,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-21-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-21-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                7,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-21-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "ff6804df6e7dc34061aa21d87f46a0a97a359d0325443d959c82d8a93ff6a11f"
+        },
+        {
+          "i": 22,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-22-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-22-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                15,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-22-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "4b7452e0747b82bc52cea1a96679139edbca61aca81150e0191ff2019cf270c6"
+        },
+        {
+          "i": 23,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-23-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-23-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                5,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-23-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "28975677932e975488e1591d1222540b8c85a8f4e327ddc693b22ff1ed6385bf"
+        },
+        {
+          "i": 24,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-24-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-24-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                14,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-24-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "287c9c26507eb3603e55d9628952b65163c7e7ac49b61f3f81160b80199b505c"
+        },
+        {
+          "i": 25,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-25-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-25-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                8,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-25-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "3a859557695902a5a1c62ec597bdac6c232008f5b3b9a9772e7893ca8572df3e"
+        },
+        {
+          "i": 26,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-26-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-26-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-26-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "428e9f96b211770470f6427b420d1b14dc90079833f873ab988e89d18ce827ed"
+        },
+        {
+          "i": 27,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-27-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-27-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                15,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-27-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "3bb50fecc569c07e086a5ba1a968197383dfb22016cbe8eb145d701dbb3511f0"
+        },
+        {
+          "i": 28,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-28-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-28-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-28-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "9cbca466e6504ca0e9c8940cbe0c3e2c07c0cd7cef08496cf700fbd15d6ba75c"
+        },
+        {
+          "i": 29,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-29-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-29-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                7,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-29-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "787bdc0b0cf7b5366618b7a14ac90d5f353f954f78d53b69263d1d9d41a6903c"
+        },
+        {
+          "i": 30,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-30-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-30-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                15,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-30-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "34c92234369a5c4d18af8e84e81271a2f027676fb20b62f696ecae64eb0d2446"
+        },
+        {
+          "i": 31,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail--6-31-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-31-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                5,
+                6,
+                -6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail--6-31-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "587fe2d8783a68377ef4b5fcc2b065a38abe96324f6d93323c6b7c4a51c915b2"
+        }
+      ]
+    },
+    {
+      "z": 6,
+      "requiredSeats": 8,
+      "stockOptions": 136,
+      "proposals": 32,
+      "connected": 32,
+      "lowerStockFootprint": 32,
+      "searchComplete": false,
+      "results": [
+        {
+          "i": 0,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-0-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-0-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                14,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-0-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "4d613718a583a548fb2ffc46a94ce74fb7f5645d8cf1ac264bb261b110e9f332"
+        },
+        {
+          "i": 1,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-1-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-1-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                8,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-1-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "43624c21da4ed6c3f0e0dacabf116ccece709ed9c040a74dc8eb1e00065ecdd4"
+        },
+        {
+          "i": 2,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-2-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-2-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-2-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "b5d6ff94257aadb6af4b1d6514952d63855be561e1924c14166aa5734614a180"
+        },
+        {
+          "i": 3,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-3-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-3-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                15,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-3-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "199bb80e629a17dc7f1a5761e2e8de46ee96a6bdec95fed90140f92fc5bbb735"
+        },
+        {
+          "i": 4,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-4-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-4-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-4-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "61b5ef3d29b6fdbcf2140a25f0fc0f81ddd3b383da11c6a9d6dac83dad726424"
+        },
+        {
+          "i": 5,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-5-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-5-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                7,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-5-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "6ce53da962b66668d48c74ef64f269da5b7fb4e7aed7f9c5152fd5acb8cf6d81"
+        },
+        {
+          "i": 6,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-6-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-6-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                15,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-6-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "910b5c391cdfcd230b97e375ec2963eee0ed3361a0414bc0530b6c0b5b85127d"
+        },
+        {
+          "i": 7,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-7-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-7-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                5,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-7-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "06cc68cc2230a1ad0f1559042f3d06203b8f1394fae47802d448012758b26e91"
+        },
+        {
+          "i": 8,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-8-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-8-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                14,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-8-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "a50a813eba458f4637eae1f53a9e2d4bcce11ea6ddeea99d4665f36fad6a1223"
+        },
+        {
+          "i": 9,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-9-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-9-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                8,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-9-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "cdde80e94c96bf84552c8069164b593e9bd168b1c3360d9b501d0fcd1dd031fc"
+        },
+        {
+          "i": 10,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-10-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-10-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-10-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "81cee38c6131279531f1bb4490ae01fafc2283f68b1dcb1f9f7c41c15fe0d6d8"
+        },
+        {
+          "i": 11,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-11-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-11-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                15,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-11-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "68e80e6349e8b9a992ba1c0aad4643550839d63f13ee4e0bf6f48512c994c361"
+        },
+        {
+          "i": 12,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-12-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-12-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-12-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "3516fe3b0321a1a0239c3ebcd70671e82ffc90a94a353783602ecec59890d460"
+        },
+        {
+          "i": 13,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-13-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-13-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                7,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-13-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "63a0fe21679fba1a06e134627ffae26ec2d7622e38f0e3f326df9939df816f94"
+        },
+        {
+          "i": 14,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-14-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-14-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                15,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-14-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "5dac40ea2cf72d117c4f7135ef9b9b45545dfbf846e853699f9333ff6d7877a1"
+        },
+        {
+          "i": 15,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                11,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                1,
+                0
+              ],
+              "id": "generic-441-rail-6-15-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-15-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                5,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-15-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "5d01723ebeb91b83984dc9291738780e92235d65afa18d7b594d26f90cf65bf5"
+        },
+        {
+          "i": 16,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-16-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-16-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                14,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-16-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "43a0cdcf3c5236ea0296999422514d26c0e46e2e49f75a951ca5d3e0921c3eee"
+        },
+        {
+          "i": 17,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-17-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-17-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                8,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-17-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "9d2331b26922eea9da6e0dc49fcbba3de25000d110c37fbfa420daf89b67d90c"
+        },
+        {
+          "i": 18,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-18-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-18-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-18-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "a23bb58e00d27fc82805c25860f4a4b82ea1e360e15f149f94a32939dd796d58"
+        },
+        {
+          "i": 19,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-19-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-19-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                15,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-19-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "a992838f3c573fd48aa437a829b266cb2c50a4749ec6de9b57f91a261c8807c5"
+        },
+        {
+          "i": 20,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-20-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-20-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-20-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "981fdcb71ae6ba53fce9938b87ffc4cae0a9ef5b916acca9074c99018704fa04"
+        },
+        {
+          "i": 21,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-21-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-21-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                7,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-21-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "cbf32d1a228ba68f480528c0e26546f876990ca530e8b12b702fa90ffa9f88eb"
+        },
+        {
+          "i": 22,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-22-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-22-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                15,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-22-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "a36eae20b51912f53e96175b1f6a8b4d577c880bfe0804d51c720545f9e4067c"
+        },
+        {
+          "i": 23,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-23-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-23-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                5,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-23-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "16f645dce88ddc21f0d86dcd0bd808ab4c1ff03647b2f5982836435cdaa6b930"
+        },
+        {
+          "i": 24,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-24-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-24-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                14,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-24-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "ee98c9f2d35456bc0c1e25ffdca8b75985e5d069d20ab2f3801b2161c943156d"
+        },
+        {
+          "i": 25,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 18,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-25-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-25-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32524",
+              "position": [
+                8,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-25-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "654156116476ae8b35649e21821fd01a95b6afcd1aae0e7fb8e2d9bbef6e7c89"
+        },
+        {
+          "i": 26,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-26-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-26-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                14,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-26-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "c7956e5f1da7bfb8ba88b04984661f15f19a898bd9200c2e71bd8d17dd8fe279"
+        },
+        {
+          "i": 27,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-27-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-27-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                15,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-27-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "7d080293ef653c7abd6397d7b92bfb71aa480a67002009373c74687f1d7aa119"
+        },
+        {
+          "i": 28,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-28-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-28-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-28-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "0996595dc6677b06a142d1eeb19bc59cc336559aae5ce2e7443eefbf7f148a9f"
+        },
+        {
+          "i": 29,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 20,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-29-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-29-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                7,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-29-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "bf99b2399ed9e3da96a6f2a0c9bbc6660c024d14fb94a9b321e3422858064b92"
+        },
+        {
+          "i": 30,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-30-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-30-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                15,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                -1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-30-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "2927ced6cceb09562a9f8037ebc2a3f7dbbdc6bab49330f08a92f231391cc36a"
+        },
+        {
+          "i": 31,
+          "connected": true,
+          "roundtrip": true,
+          "seatExact": true,
+          "retain": true,
+          "parts": 441,
+          "oldHoles": 25,
+          "newHoles": 22,
+          "changed": [
+            {
+              "part": "43857",
+              "position": [
+                5,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "along": [
+                0,
+                -1,
+                0
+              ],
+              "id": "generic-441-rail-6-31-0",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "40490",
+              "position": [
+                6,
+                12,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-31-1",
+              "colour_key": "unspecified"
+            },
+            {
+              "part": "32525",
+              "position": [
+                5,
+                6,
+                6
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                1,
+                0,
+                0
+              ],
+              "id": "generic-441-rail-6-31-2",
+              "colour_key": "unspecified"
+            }
+          ],
+          "issues": [],
+          "hash": "7bf69349709eac23c72d8f290e68bf3903080af3549f712d3faaf082767e2207"
+        }
+      ]
+    }
+  ],
+  "physicalFitCertified": false,
+  "sourceRoleAccepted": false,
+  "assemblyAccessAccepted": false,
+  "releaseEligible": false,
+  "selected": {
+    "hash": "76a03437b5cddfff375709e42f868844690bff822da69558e6c7e22eeb8730a9",
+    "status": "conditional-nominal-rigid-sequence-found",
+    "residual": 0,
+    "chapters": 20,
+    "steps": 390,
+    "verified": true,
+    "chapterLdrHash": "6f75758ee3c3ac2b88d80571d98cac6edd876be0f762967bdb87b9f1ee521f98",
+    "partCount": 441,
+    "physicalFitCertified": false,
+    "releaseEligible": false,
+    "sourceRoleAccepted": false,
+    "independentCADAccepted": false,
+    "requiredSeats": 16,
+    "stockHoleCountBefore": 50,
+    "stockHoleCountAfter": 36,
+    "nativeRoundTrip": true,
+    "nominalConnected": true,
+    "selection": "First symmetric result sorted by exact seat cover and stock port count; no source or holdout used."
+  }
+}
