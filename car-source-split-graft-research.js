@@ -32,6 +32,10 @@ function attach(current,d,group,set,shared){
  const app={...current.exteriorSkin?.appearance};for(const id of set)if(Skin.isBodyPaint(d.l,C.place(d.by.get(id))))app[map.get(id)]='body';
  return {next:{...current,placements,validation:v,bom:C.billOfMaterials(placements),exteriorSkin:{...current.exteriorSkin,appearance:app},largeBodyRefinement:{groups:[...(current.largeBodyRefinement?.groups||[]),{source:group.name,ids:added.map(p=>p.id),safeSubset:true}],...flags}},added:added.map(p=>p.id)};
 }
+// A nominally impossible row cannot exhaust the expensive full-verification allowance.
+function* feasibleTrials(ranked,attachCandidate,limit,counters,reject){
+ for(const row of ranked){if(counters.fullTrials>=limit)break;counters.nominalExamined++;const t=attachCandidate(row);if(!t.next){reject(t.reason);continue;}counters.fullTrials++;yield {row,t};}
+}
 const complete=q=>q?.eligible===true&&q.guardedViews===4&&q.foreground?.eligible===true&&q.foreground.guardedViews===4,mean=q=>q.views.filter(v=>!v.advisory).reduce((n,v)=>n+v.after-v.before,0)/q.views.filter(v=>!v.advisory).length;
 async function run(job,mesh,progress=()=>{},{route='split-upper',maxRounds=10,rankLimit=300,trialLimit=30}={}){
  const start=job.parent??job.incumbent,base=job.base,prepared=N.prepare(job.target,job.source),exact=Exact.create(prepared,mesh,start.mount.groundPlaneStuds),nom=N.sourceEvaluator(prepared),featureGuard=Guard.create(start,prepared,mesh),continuity=Skin.continuityEvaluator(start),clash=Clash.create(mesh),rawClash=RawClash.create(mesh),roots=base.placements.map(p=>p.id),support=Support.graph(start.placements,roots);
@@ -46,7 +50,8 @@ async function run(job,mesh,progress=()=>{},{route='split-upper',maxRounds=10,ra
      let rank;try{rank=exact.rankAdditions(current,m.added);}catch(e){count('source rank error');continue;}if(!complete(rank)||!(rank.gain>1e-8)){count('no strict four-source gain');continue;}ranked.push({group,set,rank,key});
    }
    ranked.sort((a,b)=>b.rank.gain-a.rank.gain||b.rank.recoveredPixels-a.rank.recoveredPixels||a.set.size-b.set.size||a.key.localeCompare(b.key));let selected=null;
-   for(const row of ranked.slice(0,trialLimit)){const t=attach(current,d,row.group,row.set,shared);if(!t.next){count(t.reason);continue;}const n=t.next;
+   const feasibility={nominalExamined:0,fullTrials:0};
+   for(const {row,t} of feasibleTrials(ranked,row=>attach(current,d,row.group,row.set,shared),trialLimit,feasibility,count)){const n=t.next;
      if(!B.audit(n.placements).complete||!B.verifyRoundTrip(n.placements).unchanged){count('native mapping');continue;}
      if(!Acc.preservesSeed(base,n)||!Acc.protectExterior(start,n,Skin)||!Acc.protectExterior(current,n,Skin)||!Shape.preservesRegions(Shape.regionalReview(current).regions,Shape.regionalReview(n).regions)||!continuity.compare(start,n,{exact:false}).eligible){count('protected exterior, region or continuity');continue;}
      const e=exact.compare(current,n),e0=exact.compare(start,n);if(!complete(e)||!complete(e0)||mean(e)<=1e-8||!nom.compare(current,n).eligible||!nom.compare(start,n).eligible){count('exact/nominal source non-regression');continue;}
@@ -55,11 +60,11 @@ async function run(job,mesh,progress=()=>{},{route='split-upper',maxRounds=10,ra
      const retained=Support.compare(support,Support.graph(n.placements,roots,support.targets));if(!retained.nonRegression){count('retained support reduced');continue;}
      selected={layout:n,record:{group:row.group.name,ids:t.added,parts:t.added.length,gain:mean(e),source:e,sourceFromStart:e0,retainedSupport:retained.nonRegression}};break;
    }
-   rounds.push({round,seeds:seeds.length,uniqueClosures:seen.size,examined,sourcePositive:ranked.length,accepted:!!selected});
+   rounds.push({round,seeds:seeds.length,uniqueClosures:seen.size,examined,sourcePositive:ranked.length,...feasibility,accepted:!!selected});
    if(!selected)break;current=selected.layout;accepted.push(selected.record);checkpoints.push({layout:current,accepted:accepted.slice()});progress('Accepted safe donor subset '+selected.record.group+' · '+current.placements.length+' connected parts');
  }
  const evidence={route,starting:start.placements.length,donor:donor.placements.length,shared:initialShared.size,screened:extra.length,forbidden:[...forbidden],forbiddenEvidence:pre.filter(p=>!p.eligible),rounds,stats,accepted,featureGuardSearch:featureGuard.diagnostics(),...flags},accessTrials=[];
  for(const cp of checkpoints.slice(-6).reverse()){const guard=featureGuard.compareExact(cp.layout);if(!guard.eligible){accessTrials.push({parts:cp.layout.placements.length,roles:false});continue;}const access=await Access.review({id:'safe-split-graft-'+hash(cp.layout.placements).slice(0,16),placements:cp.layout.placements},progress);const ok=access.report.status===Access.complete&&!!access.chaptersLdr&&access.report.stats.residualParts===0&&(!job.parentAccess||Access.compareReviewed(job.parentAccess,access).ok);accessTrials.push({parts:cp.layout.placements.length,roles:true,status:access.report.status,residual:access.report.stats.residualParts,chapters:access.report.chapters.length,ok});if(ok)return {candidate:cp.layout,access,summary:{...evidence,accepted:cp.accepted,accessTrials,exactSource:exact.compare(start,cp.layout),selected:cp.layout.placements.length},...flags};}
  return {candidate:null,access:null,summary:{...evidence,accessTrials,reason:'No source-qualified connected donor subset with complete protected role and provisional access checks.'},...flags};
 }
-module.exports={safeClosure,groupSeeds,run};
+module.exports={safeClosure,groupSeeds,feasibleTrials,run};
