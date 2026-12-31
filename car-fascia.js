@@ -409,6 +409,12 @@
    if(layout.mount?.status!=='nominal-mounted'){r.reason='Mounted-wheel nominal layout required.';return out;}
    const {g,ts}=prepare(layout,cues);if(!ts.length){r.reason='No usable labelled end-feature cue.';return out;}
    let parts=M.validate(layout.placements),v=C.validateAssembly(parts),shape=Shape.review(layout),paint={...layout.featureBodywork?.appearance};
+   // Research early-access features are genuine retained painted placements.
+   // Later replacement searches may extend them, but may not silently repaint
+   // them neutral or another role. The normal final visibility score remains
+   // mandatory, so metadata alone cannot certify a surviving cue.
+   const earlyRoles=new Map((layout.researchEarlyFascia?.details??[]).flatMap(g=>(g.visibleIds??[]).map(id=>[id,g.role])));
+   if([...earlyRoles].some(([id,role])=>!parts.some(p=>p.id===id)||paint[id]!==role))throw Error('Reserved early detail identity changed before late fascia search.');
    if(!v.ok)throw Error('Fascia detail requires valid nominal connections.');
    r.overlapBefore=shape.meanOverlapPercent;
    const L=layout.dimensions.lengthStuds,axles=layout.dimensions.axlesStuds,visual=(t,x)=>t.sign<0?x<=axles[0]-1:x>=axles[1]+1,nearEnd=(t,x)=>visual(t,x)&&Math.abs(x-(t.sign<0?0:L))<=Math.max(6,t.sign<0?axles[0]:L-axles[1]);
@@ -433,6 +439,7 @@
    function barPreserved(now,old){return !old.lightBar||!!now.lightBar&&now.lightBar.visibleColumns>=old.lightBar.visibleColumns&&now.lightBar.longestUninterruptedColumns>=old.lightBar.longestUninterruptedColumns;}
    function candidateScore(t,sc,o,baseline){
      const removed=o.removed||[];if(parts.length+o.added.length-removed.length>maxParts)return null;
+     if(removed.some(id=>earlyRoles.has(id))||Object.entries(o.patch).some(([id,role])=>earlyRoles.has(id)&&earlyRoles.get(id)!==role))return null;
      const newPaint={...paint,...o.patch},added=o.added.map(C.place),kept=removed.length?sc.placed.filter(p=>!removed.includes(p.id)):null;
      const raster=(name,sign)=>kept?draw(g,blank(g),kept.concat(added),sign):added.length?draw(g,{owner:sc.views[name].owner.slice(),depth:sc.views[name].depth.slice()},added,sign):sc.views[name];
      const rr=raster(t.view,t.sign);
@@ -448,7 +455,7 @@
      }
      return {score:now.overlapPercent-baseline.overlapPercent+now.coveragePercent*.03-o.added.length*.012+(now.lightBar?(now.lightBar.uninterruptedPercent-baseline.lightBar.uninterruptedPercent)*.4:0),now};
    }
-   function patchFor(role,ids,{replace=false}={}){const patch={};if(replace)for(const [id,k] of Object.entries(paint))if(k===role&&!ids.includes(id))patch[id]='neutral';for(const id of ids)patch[id]=role;return patch;}
+   function patchFor(role,ids,{replace=false}={}){const patch={};if(replace)for(const [id,k] of Object.entries(paint))if(k===role&&!ids.includes(id)&&!earlyRoles.has(id))patch[id]='neutral';for(const id of ids)patch[id]=role;return patch;}
    function existingOptions(t,sc){if(isLamp(t.role))return [];const opts=[],counts=new Map();
      for(let i=0;i<g.size;i++){const id=sc.views[t.view].owner[i];if(!id)continue;const n=counts.get(id)||[0,0];n[0]++;if(t.flags[i])n[1]++;counts.set(id,n);}
      for(const p of sc.placed){
@@ -696,7 +703,7 @@
    const initial=scene(),initialPaint={...paint},before=Object.fromEntries(ts.map(t=>[t.role,score(t,initial.views[t.view],initialPaint)]));
    // Suppress a wholly mislocated old lamp preview without deleting its
    // connected geometry. It remains a neutral part, not a credited light.
-   for(const t of ts){const b=before[t.role];if(!protectBody&&isLamp(t.role)&&b.matchedSamples===0&&b.visibleSamples>0)for(const [id,role] of Object.entries(paint))if(role===t.role){paint[id]='neutral';r.appearance[id]='neutral';}}
+   for(const t of ts){const b=before[t.role];if(!protectBody&&isLamp(t.role)&&b.matchedSamples===0&&b.visibleSamples>0)for(const [id,role] of Object.entries(paint))if(role===t.role&&!earlyRoles.has(id)){paint[id]='neutral';r.appearance[id]='neutral';}}
    for(let pass=0;pass<maxPasses;pass++){
      let won=false;const sc=scene();
      // Round-robin roles so grille and bumper cannot exhaust all trials.

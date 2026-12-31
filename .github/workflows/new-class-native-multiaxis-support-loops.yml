@@ -1,7 +1,7 @@
-name: Original notchback and minivan fascia-first assembly architecture (research)
+name: Original accessible early fascia and full source contour recovery (research)
 on:
   push:
-    branches: [research/source-first-early-fascia-reconstruction]
+    branches: [research/protected-early-fascia-source-refinement]
 permissions:
   contents: read
   actions: read
@@ -39,14 +39,14 @@ jobs:
           p=$(find /tmp/frozen-class -type f -name frozen-job.json)
           test -f "$p"
           echo "FROZEN_CLASS_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
-      - name: Early connected fascia reserve followed by full source-gated body construction
+      - name: Preserved early detail followed by complete source contour and carrier recovery
         run: |
           node --check car-scale-upper.js
-          node --check scripts/research-early-fascia-reconstruction.cjs
-          node scripts/research-early-fascia-reconstruction.cjs "${{ matrix.profile }}" "$FROZEN_CLASS_DIR" /tmp/early-fascia-reconstruction
+          node --check scripts/research-protected-early-fascia-refinement.cjs
+          node scripts/research-protected-early-fascia-refinement.cjs "${{ matrix.profile }}" "$FROZEN_CLASS_DIR" /tmp/early-fascia-refinement
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-early-fascia-reconstruction-${{ matrix.profile }}
-          path: /tmp/early-fascia-reconstruction/
+          name: original-early-fascia-refinement-${{ matrix.profile }}
+          path: /tmp/early-fascia-refinement/
           if-no-files-found: warn
