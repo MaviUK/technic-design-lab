@@ -87045,7 +87045,134 @@
         "actualGenerationImproved": false
       },
       "physicalFitCertified": false,
-      "releaseEligible": false
+      "releaseEligible": false,
+      "crossover": {
+        "job": 163983183839,
+        "run": 52963904735,
+        "artifact": 18330495139,
+        "digest": "sha256:3926e662abb1b00c2d190d4360bdf9de9581e401a751c55e63d5d9e3cf10be0e",
+        "status": "Independent pinned original source archive replay succeeded",
+        "placementHash": "3c3bb6306b2e24d8768aee0b6fd9e2d016a2ea1bc0b6a7b96e688025665f8239",
+        "parts": 1137,
+        "sourceArchiveMeshParity": true,
+        "steeringRange": [
+          -8,
+          8
+        ],
+        "sourceModels": 52,
+        "frontSamples": 744,
+        "rearSamples": 1368,
+        "kinds": {
+          "beam": {
+            "total": 112,
+            "separated": 106,
+            "unresolved": 6
+          },
+          "pin": {
+            "total": 534,
+            "separated": 524,
+            "unresolved": 10
+          },
+          "frame": {
+            "total": 22,
+            "separated": 20,
+            "unresolved": 2
+          },
+          "panel": {
+            "total": 74,
+            "separated": 74,
+            "unresolved": 0
+          },
+          "curved-panel": {
+            "total": 27,
+            "separated": 27,
+            "unresolved": 0
+          },
+          "technic-brick": {
+            "total": 34,
+            "separated": 28,
+            "unresolved": 6
+          },
+          "plate": {
+            "total": 94,
+            "separated": 88,
+            "unresolved": 6
+          },
+          "slope": {
+            "total": 2,
+            "separated": 2,
+            "unresolved": 0
+          },
+          "stud-pin": {
+            "total": 178,
+            "separated": 178,
+            "unresolved": 0
+          },
+          "tile": {
+            "total": 4,
+            "separated": 4,
+            "unresolved": 0
+          },
+          "connector": {
+            "total": 6,
+            "separated": 6,
+            "unresolved": 0
+          }
+        },
+        "fixed": 1087,
+        "moving": 50,
+        "checkedIntervals": 765248,
+        "separated": 1057,
+        "unresolved": 30,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "sourceContinuousMotionAccepted": false,
+        "sourceMatedContactMotionAccepted": false,
+        "runningDriveAccepted": false,
+        "differentialMotionAccepted": false,
+        "loadedMotionCertified": false,
+        "simultaneousMotionCertified": false,
+        "axialRetentionCertified": false,
+        "wholeMechanismAccepted": false,
+        "releaseEligible": false,
+        "incrementalOnly": true
+      },
+      "refinedProjection": {
+        "branch": "research/refined-body-motion-clearance",
+        "head": "8c1f955433be214ff92f74358b8d7c5d88226b4b",
+        "tree": "0c90e82e999417f7af46526e28c4c6cd0e8715fd",
+        "files": [
+          {
+            "path": "car-refined-fixed-body-motion.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "1494f57a1958fcdb5900697e48ac2b31f507f973"
+          },
+          {
+            "path": "car-refined-fixed-body-motion.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "bb08483ec40082ebae98302ad68a068f2554e80c"
+          },
+          {
+            "path": "scripts/refined-fixed-body-motion.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "20b9cc72f686f6b8147e03eef7017f22e55d8dae"
+          },
+          {
+            "path": ".github/workflows/refined-body-motion-clearance.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "738442a6277d816e6cb0a05f9c1d0f8d5de9ed21"
+          }
+        ],
+        "run": 52966899302,
+        "status": "V8 exact analytic directional projection controls passed; 46 directions; independent crossover/estate source replay pending.",
+        "scope": "Continuous conservative convex-enclosure disjointness proof. Existing exact mated pairs remain explicitly withheld; no physical contact or load claim.",
+        "releaseEligible": false,
+        "physicalFitCertified": false
+      }
     },
     "sourceGuidedBodyTileFinish": {
       "branch": "research/source-guided-body-tile-finish",
@@ -87120,7 +87247,183 @@
       },
       "scope": "Only exact two-stud cosmetic tiles on painted body plates; source selection fixes original foreground, protects shell and every measured source/feature/depth/support/access gate and refuses moving-mechanism parents until a dedicated guard is applied.",
       "physicalFitCertified": false,
-      "releaseEligible": false
+      "releaseEligible": false,
+      "fixedOriginalReplays": {
+        "sourceBundleCount": 11,
+        "verifiedModels": 33,
+        "sourceReferenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6",
+        "originalFixtureSha256": "2fbbd0d2429efaeb03dd95478f527014ba9316931b81c02f1e834bf2c30a0998",
+        "historicalScoreParity": true,
+        "scores": [
+          {
+            "id": "original",
+            "parts": 457,
+            "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+            "views": [
+              [
+                "front",
+                51.55
+              ],
+              [
+                "left",
+                51.44
+              ],
+              [
+                "rear",
+                51.55
+              ],
+              [
+                "overhead",
+                54.86
+              ]
+            ],
+            "mean": 52.349999999999994
+          },
+          {
+            "id": "refined613",
+            "parts": 613,
+            "hash": "245c767ad249a712bc3837d3fe6438337ae63c5089a697d47db4990093272e5a",
+            "views": [
+              [
+                "front",
+                58.12
+              ],
+              [
+                "left",
+                55.87
+              ],
+              [
+                "rear",
+                58.12
+              ],
+              [
+                "overhead",
+                62.83
+              ]
+            ],
+            "mean": 58.735
+          },
+          {
+            "id": "tile501",
+            "parts": 501,
+            "hash": "6e5a34663373480f8a950f7c4176c5cb7f1549fa2b098f12db74d3a43ec287f9",
+            "views": [
+              [
+                "front",
+                51.86
+              ],
+              [
+                "left",
+                51.6
+              ],
+              [
+                "rear",
+                51.86
+              ],
+              [
+                "overhead",
+                54.86
+              ]
+            ],
+            "mean": 52.545
+          }
+        ],
+        "scope": "Exact fixed original registered silhouette only; full source roles/foreground and depth not checked."
+      },
+      "retained613To651": {
+        "branch": "research/pickup-651-finish-cad",
+        "head": "ab27da40e049267b810bedd7ebabe94925df9af1",
+        "tree": "50781bdadd4586bbccf7cac4545fb4867fc71c0c",
+        "files": [
+          {
+            "path": "research/fixtures/pickup-651-finish-additions.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "3262a2fa60df3332c75d7578462ca9c7d0c30cf7"
+          },
+          {
+            "path": "scripts/pickup-651-finish-cad.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "40cbd742a1faa8d848863381943d2685eaacfc75"
+          },
+          {
+            "path": ".github/workflows/pickup-651-finish-cad.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "26a36573415a31f7c7c0c1b11f2f019e144dfdb7"
+          }
+        ],
+        "run": 52968790877,
+        "fixtureHash": "1e45c9121baaaa72c59340c86a92e0318af5166d9c1f5b6939f54d1bdb1dcdda",
+        "baselineHash": "245c767ad249a712bc3837d3fe6438337ae63c5089a697d47db4990093272e5a",
+        "candidateHash": "084a3ba52e287926ff76a09a6f7ef467d2be169fc9ef62a64401005277c89310",
+        "parts": 651,
+        "baselineParts": 613,
+        "viewsBefore": [
+          [
+            "front",
+            58.12,
+            58.120500936791245
+          ],
+          [
+            "left",
+            55.87,
+            55.87157308312564
+          ],
+          [
+            "rear",
+            58.12,
+            58.120500936791245
+          ],
+          [
+            "overhead",
+            62.83,
+            62.82756093091442
+          ]
+        ],
+        "viewsAfter": [
+          [
+            "front",
+            58.28,
+            58.284926651570345
+          ],
+          [
+            "left",
+            56.02,
+            56.018179152616916
+          ],
+          [
+            "rear",
+            58.28,
+            58.284926651570345
+          ],
+          [
+            "overhead",
+            62.83,
+            62.82756093091442
+          ]
+        ],
+        "meanIoUGain": 0.118864374762369,
+        "options": 106,
+        "sourceClash": true,
+        "staticReservations": true,
+        "nominalSupport": true,
+        "access": {
+          "status": "conditional-nominal-rigid-sequence-found",
+          "chapters": 28,
+          "residual": 0,
+          "replay": true
+        },
+        "compare": {
+          "ok": true,
+          "newTrappedIds": [],
+          "reason": null
+        },
+        "scope": "Exact source outline and nominal access only. Original source foreground, role and inferred hull-depth need additional checks. Independent CAD pending. Not a production candidate.",
+        "physicalFitCertified": false,
+        "releaseEligible": false
+      }
     }
   },
   "releaseEligible": false,
@@ -100593,6 +100896,22 @@
       },
       "executor": "recheck explicitly returned environment_offline 409; recovered exact frozen fixture and continued remote/V8 work",
       "newResearchRun": 52966176791
+    },
+    "turn45": {
+      "release": {
+        "pr": 325,
+        "head": "f92bb852f0b3f96b83bffa56521768249529aa32",
+        "success": 44,
+        "inProgress": 6,
+        "queued": 6,
+        "total": 56,
+        "failures": 0
+      },
+      "executor": "offline; independently recovered authenticated source meshes and compact fixed original masks via repository connector; verified exact source triangle and placement identities locally",
+      "researchRuns": {
+        "motionRefinement": 52966899302,
+        "finish651": 52968790877
+      }
     }
   },
   "executorRestored31": {
