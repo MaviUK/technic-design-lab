@@ -26,6 +26,7 @@ function create(original,prepared,meshes){
    for(let i=0;i<views.length;i++){if(label===1&&!protectedViews[i])continue;counts.individualRenders++;const r=singleAddition(views[i],seeds[i],m,label);if(!r.eligible)failures.push({view:views[i].id,...r});}
    const r={eligible:failures.length===0,failures};if(cache.size>=4096)cache.delete(cache.keys().next().value);cache.set(key,r);return r;
  }
+ function neutralPlacements(rows){if(!Array.isArray(rows))throw Error('Native neutral donor placement list required');if(!rows.length)return [];return B.exportModel(rows).records.map((r,i)=>({...part(r,1),id:rows[i].id,partId:r.part}));}
  function compare(candidate,replaceIds=[]){
    counts.comparisons++;const rows=candidate?.placements;
    if(!Array.isArray(rows)||replaceIds.length||!same(candidate.dimensions,original.dimensions)||candidate.mount?.groundPlaneStuds!==ground||rows.length<priorRaw.length||!priorRaw.every((p,i)=>p===JSON.stringify(rows[i]))||original.placements.some(p=>role(candidate,p.id)!==rolesById.get(p.id))){counts.retainedChanged++;return {eligible:false,status:'retained-source-placement-or-role-identity-changed',physicalFitCertified:false};}
@@ -36,6 +37,6 @@ function create(original,prepared,meshes){
  }
  function compareExact(candidate){const a=base.compareExact?.(candidate),b=Sweep.create(original,meshes).compare(candidate);return {eligible:(!a||a.eligible)&&b.eligible,estimatedPreview:a??null,dimensionSweep:b,summary:diagnostics(),physicalFitCertified:false,heldOutUsedForSelection:false};}
  function diagnostics(){return {identity,views:views.length,protectedViews:protectedViews.filter(Boolean).length,counts:{...counts},offenders:[...worst.values()].slice(0,40),physicalFitCertified:false};}
- return Object.freeze({active:true,compare,compareExact,diagnostics});
+ return Object.freeze({active:true,compare,compareExact,diagnostics,neutralPlacements});
 }
 module.exports=Object.freeze({create,strictMap,singleAddition});
