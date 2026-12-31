@@ -1,0 +1,30 @@
+/* Fixed-camera changed-ray visibility diagnostics. No source image/role or physical-fit acceptance. */
+'use strict';
+const EPS=1e-7,dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),corners=b=>{const a=[];for(const x of [b.min[0],b.max[0]])for(const y of [b.min[1],b.max[1]])for(const z of [b.min[2],b.max[2]])a.push([x,y,z]);return a;};
+function create(B,N,R,Cam,Native,meshes){
+ const info=new Map(Object.values(Native.parts).map(p=>[p.modelId,p])),recordMesh=r=>R.recordMesh(r,meshes.get(r.modelId),0),bounds=r=>{const p=info.get(r.modelId).boundsLdu,m=p.size.map(v=>v/2+0.00003),out=[];for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1]){const q=[x,y,z].map((v,i)=>p.center[i]+v*m[i]),t=r.position.map((v,a)=>v+q.reduce((s,n,k)=>s+n*r.matrix[a*3+k],0));out.push([t[0]/20,-t[1]/20,-t[2]/20]);}return {min:[0,1,2].map(k=>Math.min(...out.map(a=>a[k]))),max:[0,1,2].map(k=>Math.max(...out.map(a=>a[k])))};};
+ function review(old,newParts,oldIds,newIds,{w=768,h=512,bruteView=null}={}){
+   const oi=new Set(oldIds),ni=new Set(newIds),or=B.exportModel(old).records,nr=B.exportModel(newParts).records,common=or.filter(r=>!oi.has(r.id)),commonNew=nr.filter(r=>!ni.has(r.id));if(JSON.stringify(common)!==JSON.stringify(commonNew))throw Error('Retained native pose identity changed');
+   const oldChanged=or.filter(r=>oi.has(r.id)),newChanged=nr.filter(r=>ni.has(r.id));if(oldChanged.length!==oi.size||newChanged.length!==ni.size)throw Error('Changed native identity missing');
+   const allBounds=or.map(bounds),box={min:[0,1,2].map(k=>Math.min(...allBounds.map(b=>b.min[k]))),max:[0,1,2].map(k=>Math.max(...allBounds.map(b=>b.max[k])))},commonBounds=common.map(bounds),centre=box.min.map((x,k)=>(x+box.max[k])/2),allCorners=corners(box),oldMesh=oldChanged.map(recordMesh),newMesh=newChanged.map(recordMesh);
+   const rows=[];
+   for(const p of [...N.poses,{id:'bottom',side:0,end:0}]){
+     const c=p.id==='bottom'?{u:[1,0,0],v:[0,0,1],n:[0,-1,0]}:N.camera({frontEnd:'left'},p,45,15),dx=allCorners.map(v=>dot(v,c.u)),dy=allCorners.map(v=>dot(v,c.v)),scale=Math.min((w-48)/(Math.max(...dx)-Math.min(...dx)),(h-48)/(Math.max(...dy)-Math.min(...dy))),camera={projection:'orthographic',forward:c.n,right:c.u,vertical:c.v,centre,scale,distance:null},a=Cam.create(camera,w,h,{ownerIds:true}),b=Cam.create(camera,w,h,{ownerIds:true});
+     for(const m of oldMesh)a.draw(m,v=>v,1);for(const m of newMesh)b.draw(m,v=>v,1);const x=a.result(),y=b.result();if(x.clipped||y.clipped)throw Error('Changed geometry clipped');
+     const pitch=w+1,prefix=new Int32Array((w+1)*(h+1)),rays=[];let localMaskChanged=0,localDepthChanged=0;
+     for(let j=0;j<h;j++){let sum=0;for(let i=0;i<w;i++){const k=j*w+i,active=x.mask[k]||y.mask[k];if(active){rays.push(k);sum++;if(x.mask[k]!==y.mask[k])localMaskChanged++;else if(Math.abs(x.depth[k]-y.depth[k])>EPS)localDepthChanged++;}prefix[(j+1)*pitch+i+1]=prefix[j*pitch+i+1]+sum;}}
+     const overlaps=bb=>{const pts=corners(bb).map(a.point),xx=pts.map(v=>v[0]),yy=pts.map(v=>v[1]),l=Math.max(0,Math.floor(Math.min(...xx))-1),r=Math.min(w,Math.ceil(Math.max(...xx))+1),t=Math.max(0,Math.floor(Math.min(...yy))-1),d=Math.min(h,Math.ceil(Math.max(...yy))+1);return r>l&&d>t&&prefix[d*pitch+r]-prefix[t*pitch+r]-prefix[d*pitch+l]+prefix[t*pitch+l]>0;};
+     const z=Cam.create(camera,w,h,{ownerIds:true}),selected=[];for(let i=0;i<common.length;i++)if(overlaps(commonBounds[i])){z.draw(recordMesh(common[i]),v=>v,i+2);selected.push(i);}const z0=z.result();
+     let bruteParity=null;if(p.id===bruteView){const f=Cam.create(camera,w,h,{ownerIds:true});common.forEach((r,i)=>f.draw(recordMesh(r),v=>v,i+2));const all=f.result();bruteParity=rays.every(k=>all.mask[k]===z0.mask[k]&&all.depth[k]===z0.depth[k]&&all.roles[k]===z0.roles[k]&&all.ambiguous[k]===z0.ambiguous[k]);if(!bruteParity)throw Error('Conservative projected bounds missed a visible retained source ray');}
+     let lost=0,gained=0,visibleDepthChanged=0,maxVisibleDepthDifference=0,oldVisible=0,newVisible=0,oldTopTies=0,newTopTies=0,ownerVisibilityChanged=0,commonOccludedLocalDepth=0;const examples=[];
+     for(const k of rays){const d0=x.depth[k],d1=y.depth[k],dc=z0.depth[k],v0=Math.max(d0,dc),v1=Math.max(d1,dc),m0=Number.isFinite(v0),m1=Number.isFinite(v1),a0=Number.isFinite(d0)&&d0>=dc-EPS,a1=Number.isFinite(d1)&&d1>=dc-EPS;
+       oldVisible+=a0?1:0;newVisible+=a1?1:0;if(a0!==a1)ownerVisibilityChanged++;if(Number.isFinite(d0)&&Number.isFinite(dc)&&Math.abs(d0-dc)<=EPS)oldTopTies++;if(Number.isFinite(d1)&&Number.isFinite(dc)&&Math.abs(d1-dc)<=EPS)newTopTies++;
+       if(m0&&!m1)lost++;if(m1&&!m0)gained++;if(m0&&m1){const d=Math.abs(v0-v1);maxVisibleDepthDifference=Math.max(maxVisibleDepthDifference,d);if(d>EPS){visibleDepthChanged++;if(examples.length<12)examples.push({x:k%w,y:Math.floor(k/w),differenceStuds:d,before:v0,after:v1});}else if((x.mask[k]!==y.mask[k])||Number.isFinite(d0)&&Number.isFinite(d1)&&Math.abs(d0-d1)>EPS)commonOccludedLocalDepth++;}
+     }
+     rows.push({view:p.id,changedRays:rays.length,retainedRendered:selected.length,retainedSkipped:common.length-selected.length,localMaskChanged,localDepthChanged,commonOccludedLocalDepth,oldVisible,newVisible,oldTopTies,newTopTies,ownerVisibilityChanged,lost,gained,visibleDepthChanged,maxVisibleDepthDifferenceStuds:maxVisibleDepthDifference,bruteParity,clipped:z0.clipped,examples});
+   }
+   return {resolution:[w,h],bounds:box,rows,completeSampledSilhouetteUnchanged:rows.every(r=>!r.clipped&&!r.lost&&!r.gained),sampledVisibleDepthUnchanged:rows.every(r=>!r.clipped&&!r.visibleDepthChanged),retainedNativePoseIdentity:true,scope:'Orthographic fixed old-model framing. Exact changed-part native triangles and conservative projected-bound retained-part ray occlusion. No actual camera registration, role/color, whole-model mould fit or physical acceptance.',physicalFitCertified:false,sourcePhotoAccepted:false,independentCADAccepted:false,releaseEligible:false};
+ }
+ return {review};
+}
+module.exports=Object.freeze({create});
