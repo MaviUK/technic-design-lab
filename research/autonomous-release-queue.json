@@ -18,10 +18,10 @@
     "version": "3.20",
     "pr": 326,
     "branch": "release/v3.20-independent-checkpoint",
-    "head": "053601e8d4db672e57c2e9dd1a1d6ee4737347ad",
-    "tree": "af2f1e673180c231c3904cc57a629e24192c7793",
+    "head": "f4f7349fccbddc2f13fe5ee818fb554466579569",
+    "tree": "c3f25257e4c75768f1820998a9518740b0457ece",
     "base": "02f122f0358e1c9da1cbcf9423753138ce5547ca",
-    "status": "Fresh exact v3.18–3.20 checkpoint opened; 38 changed paths match expected union, validated v3.17 test correction carried. No merge until applicable workflow jobs and exact preview succeed."
+    "status": "Corrected two legacy UI harness dependency registrations only, preserving all assertions. Exact fresh 40-path delta (38 source paths plus two test paths), PR326 open; no merge until all applicable jobs and exact preview pass."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -87557,6 +87557,26 @@
       "sourceHead": "2cda2001e4221244b01dc925d81b097fc68ab7df",
       "scope": "Review and carry across future prepared versions; do not revert later intentional changes.",
       "fullFreshGatesRequired": true
+    },
+    {
+      "introduced": "3.20",
+      "paths": [
+        {
+          "path": "car-selected-deeper-photo-ui.test.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b565ad36685794d114bd7a83028448848d0004c1"
+        },
+        {
+          "path": "car-selected-all-photo-ui.test.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "fe5733674ccdd4d166c358f3af4b68edfacf97a1"
+        }
+      ],
+      "sourceHead": "f4f7349fccbddc2f13fe5ee818fb554466579569",
+      "scope": "Carry the production finishing policy registration in both selected-history harnesses into later versions only after inspecting their exact later test changes. No assertions removed; do not replace intentional later modifications.",
+      "fullFreshGatesRequired": true
     }
   ],
   "carriedCorrectionSnapshotChain": {
@@ -102390,6 +102410,178 @@
             "newlyTrappedAdded": 3
           }
         }
+      },
+      "physicalFitCertified": false,
+      "releaseEligible": false
+    },
+    "turn51": {
+      "release": {
+        "branch": "release/v3.20-independent-checkpoint",
+        "pr": 326,
+        "head": "f4f7349fccbddc2f13fe5ee818fb554466579569",
+        "tree": "c3f25257e4c75768f1820998a9518740b0457ece",
+        "base": "02f122f0358e1c9da1cbcf9423753138ce5547ca",
+        "files": [
+          {
+            "path": "car-selected-deeper-photo-ui.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "b565ad36685794d114bd7a83028448848d0004c1"
+          },
+          {
+            "path": "car-selected-all-photo-ui.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "fe5733674ccdd4d166c358f3af4b68edfacf97a1"
+          }
+        ],
+        "updated": true,
+        "checks": {
+          "queued": 36,
+          "success": 12,
+          "in_progress": 10
+        },
+        "exactChangedPaths": 40,
+        "correctionOnlyPaths": 2,
+        "assertionsRemoved": 0,
+        "diagnosis": "Both legacy test harnesses omitted root.TechnicPhotoFinishPolicy while production index already loaded it. v3.20 remains withheld until fresh gates and exact preview."
+      },
+      "composedHatchback": {
+        "branch": "research/composed-hatchback-body-finish",
+        "head": "47fc40801036486efc8708dd65a4e6959593acb1",
+        "tree": "6902a18e0ebe950e12f99b2b1d826789901702bf",
+        "files": [
+          {
+            "path": "scripts/source-guided-body-tile-composed.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "89a53ca35aaff365f66bf5819b5a9ed6100709ec"
+          },
+          {
+            "path": "scripts/source-guided-body-tile-composed-cad.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "5f2314df79f009f8ccbb5dd837ed167bc6d4b794"
+          },
+          {
+            "path": ".github/workflows/composed-hatchback-body-finish.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "bfd96e6236b2df74581b94b2ef93058b54059852"
+          }
+        ],
+        "created": true,
+        "run": 52997075749,
+        "status": "queued",
+        "parentHashes": [
+          "03a5f9c1b4f8b5f8aff9efec56eafb55ed9436bd80c61656fa0d789bc0c9b543",
+          "b7362018caf907f8a43d90d737573a450d2e22c9ec3a2815d546ab9329b8569c"
+        ],
+        "strictAccessNonRegressionRequired": true
+      },
+      "pickup877": {
+        "branch": "research/pickup-877-access-preserving-panel-cad",
+        "head": "730b783184afc3dcab9abc716367bb9a0047717b",
+        "tree": "78d496b9c3c2e33391e7b11d1ee6f0af30fc4393",
+        "files": [
+          {
+            "path": "scripts/pickup-877-access-preserving-panel-cad.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "9512bbbf1d2ecc9e27566b98dd10ac14e3cdb461"
+          },
+          {
+            "path": ".github/workflows/pickup-877-access-preserving-panel-cad.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "92c1cd56d3847c91e4b34bf0016a2cd88c946cb2"
+          },
+          {
+            "path": "research/fixtures/pickup-original-source-reconstruction-rle.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "2abe99345f5cbf601073c00440585dd078927aa9"
+          },
+          {
+            "path": "car-native-panel-seat-research.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "adbe249f575bb2466692dcac2d9945054212fd1a"
+          },
+          {
+            "path": "car-native-panel-mirror-portfolio.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "411d7a725709a1efab88b3254f397dba8ad60a95"
+          },
+          {
+            "path": "car-visible-shell-coverage.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "2fd2346e3839a3ffc50eca3762b67b3599cb3ac4"
+          },
+          {
+            "path": "research/fixtures/pickup-877-access-preserving-panel.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "1f4b4e127890c28970ad1e5af427d3d873d5b320"
+          }
+        ],
+        "created": true,
+        "run": 52997833970,
+        "status": "queued",
+        "fixtureHash": "26f81f85585b91edd7d320904cf908684f8f0c09713ce914947ea3bd2f1c67a3",
+        "sourceReconstructionHash": "efbf5744f19183841081844736085e9c6a69e94d35a66fe67b1dc4676b10003d",
+        "locallyVerifiedExactFourMasksAndMetadata": true,
+        "staticReserve": true,
+        "originalFullJobHashNotReproduced": true,
+        "independentCADAccepted": false
+      },
+      "completeAdditionDifferential": {
+        "branch": "research/complete-additive-access-differential",
+        "head": "a504fcd7c05054e049eac074a10097639f5543e7",
+        "tree": "d680afc7f61bb07dbb92f48118d605be7f510f06",
+        "files": [
+          {
+            "path": "cad-assembly-access.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "67d5ba1752062f287d8bf90b019545f40d54c046"
+          },
+          {
+            "path": "scripts/test-exact-additive-access-differential.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "97c245b8c69bb7139a3a6588f4c05184e637ea64"
+          },
+          {
+            "path": ".github/workflows/complete-additive-access-differential.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "884b7ada0dfad03fb2c1b203174b1e1ec9838481"
+          },
+          {
+            "path": "research/fixtures/pickup-874-additive-access-differential-cases.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "2d5029bbe5a2723736256a7054707de4641f7852"
+          }
+        ],
+        "created": true,
+        "run": 52998883823,
+        "status": "queued",
+        "fixtureHash": "80e0f3f44ddf81c9ab7c2ae3a870fcb6822afda882547c50d6302671fb729239",
+        "local": {
+          "checked": 41,
+          "scored": 37,
+          "fallback": 4,
+          "accepted": 25,
+          "rejected": 12,
+          "mismatch": 0,
+          "pairChecks": 7624
+        },
+        "baselinePairChecks": 27600,
+        "scope": "Exact residual prediction for unchanged whole-model bounds and supplied exact new mates; full geometric/association and access replay still mandatory. Expansion falls back; no physical fit claim."
       },
       "physicalFitCertified": false,
       "releaseEligible": false
