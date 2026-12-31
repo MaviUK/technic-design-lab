@@ -2,43 +2,26 @@
   "schema": "technic-design-lab-staged-release-state-v1",
   "scope": "Development queue only. Corrected trees are verified against exact prepared content; neither a Git tree nor a research result is a published or release-qualified build.",
   "live": {
-    "version": "3.14",
-    "main": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
-    "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
-    "netlifyDeploy": "6b35d525530bc8bb7adf24ce",
+    "version": "3.17",
+    "main": "02f122f0358e1c9da1cbcf9423753138ce5547ca",
+    "tree": "00e0e4fe00a5a82a8ef9e29768f7ea29c7da3695",
+    "netlifyDeploy": "6b36629c1455596777bf7fc9",
     "state": "ready",
-    "workflowCount": 51,
-    "jobCount": 141,
-    "exactCandidateHead": "84bce73473dbab377616993e9ea29fec5be8f0c5",
+    "workflowCount": 56,
+    "jobCount": 149,
+    "exactCandidateHead": "f92bb852f0b3f96b83bffa56521768249529aa32",
     "exactPostMergeFileDiff": 0,
-    "publishedAt": "2026-12-31T04:09:47.139Z",
-    "verification": {
-      "id": "6b35d525530bc8bb7adf24ce",
-      "state": "ready",
-      "commit": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
-      "context": "production",
-      "publishedAt": "2026-12-31T04:09:47.139Z",
-      "permalink": "https://6b35d525530bc8bb7adf24ce--papaya-otter-4fdc06.netlify.app",
-      "site": "c97cb0f3-b4a1-40cf-a7ad-82e5c9560dd3",
-      "url": "https://papaya-otter-4fdc06.netlify.app",
-      "current": {
-        "state": "current",
-        "currentDeploy": {
-          "id": "6b35d525530bc8bb7adf24ce",
-          "state": "ready"
-        }
-      },
-      "exact": true
-    }
+    "publishedAt": "2026-12-31T14:13:32.821Z",
+    "verification": "All 56 workflow runs, all 149 applicable jobs succeeded; one push-only staged-unit job explicitly skipped. Matching preview and exact production deployment ready."
   },
   "next": {
-    "version": "3.43",
-    "pr": 324,
-    "branch": "release/v3.43-cumulative-quality-gate",
-    "head": "6d15447460b1611b9f66dda6d7d3c0c68d30d3a7",
-    "tree": "2b3b38d1d68e725dd5a1f81373bfc7bbb1daf179",
-    "base": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
-    "status": "v3.17 exact preview ready; 15 of 56 fresh workflow gates successful, 10 running and 31 queued, no failures so far. Strict research pickup 672 independently verified with all 29 chapters/38 images, all four historical silhouette views restored; historical estimated side/overhead depth still short. Local executor offline, four exact authenticated remote depth/panel tests and separate visible shell metric run queued. Nominal 21-family mirrored native panel controls passed."
+    "version": "3.20",
+    "pr": 326,
+    "branch": "release/v3.20-independent-checkpoint",
+    "head": "053601e8d4db672e57c2e9dd1a1d6ee4737347ad",
+    "tree": "af2f1e673180c231c3904cc57a629e24192c7793",
+    "base": "02f122f0358e1c9da1cbcf9423753138ce5547ca",
+    "status": "Fresh exact v3.18–3.20 checkpoint opened; 38 changed paths match expected union, validated v3.17 test correction carried. No merge until applicable workflow jobs and exact preview succeed."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -87522,6 +87505,36 @@
         },
         "exact": true
       }
+    },
+    "v314": {
+      "version": "3.14",
+      "main": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
+      "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
+      "netlifyDeploy": "6b35d525530bc8bb7adf24ce",
+      "state": "ready",
+      "workflowCount": 51,
+      "jobCount": 141,
+      "exactCandidateHead": "84bce73473dbab377616993e9ea29fec5be8f0c5",
+      "exactPostMergeFileDiff": 0,
+      "publishedAt": "2026-12-31T04:09:47.139Z",
+      "verification": {
+        "id": "6b35d525530bc8bb7adf24ce",
+        "state": "ready",
+        "commit": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
+        "context": "production",
+        "publishedAt": "2026-12-31T04:09:47.139Z",
+        "permalink": "https://6b35d525530bc8bb7adf24ce--papaya-otter-4fdc06.netlify.app",
+        "site": "c97cb0f3-b4a1-40cf-a7ad-82e5c9560dd3",
+        "url": "https://papaya-otter-4fdc06.netlify.app",
+        "current": {
+          "state": "current",
+          "currentDeploy": {
+            "id": "6b35d525530bc8bb7adf24ce",
+            "state": "ready"
+          }
+        },
+        "exact": true
+      }
     }
   },
   "carryForwardReleaseCorrections": [
@@ -101220,6 +101233,746 @@
       "releaseEligible": false,
       "physicalFitCertified": false,
       "terminalOffline": true
+    },
+    "turn48": {
+      "release": {
+        "published": {
+          "version": "3.17",
+          "main": "02f122f0358e1c9da1cbcf9423753138ce5547ca",
+          "tree": "00e0e4fe00a5a82a8ef9e29768f7ea29c7da3695",
+          "netlifyDeploy": "6b36629c1455596777bf7fc9",
+          "state": "ready",
+          "workflowCount": 56,
+          "jobCount": 149,
+          "exactCandidateHead": "f92bb852f0b3f96b83bffa56521768249529aa32",
+          "exactPostMergeFileDiff": 0,
+          "publishedAt": "2026-12-31T14:13:32.821Z",
+          "verification": "All 56 workflow runs, all 149 applicable jobs succeeded; one push-only staged-unit job explicitly skipped. Matching preview and exact production deployment ready."
+        },
+        "success": 56,
+        "applicableJobs": 149,
+        "skippedPushOnly": 1
+      },
+      "nextCheckpoint": {
+        "branch": "release/v3.20-independent-checkpoint",
+        "base": "02f122f0358e1c9da1cbcf9423753138ce5547ca",
+        "head": "053601e8d4db672e57c2e9dd1a1d6ee4737347ad",
+        "tree": "af2f1e673180c231c3904cc57a629e24192c7793",
+        "fixtureTree": "90a5b63a1f2632d544b98291c5dd177a9708112b",
+        "carriedPath": "car-photo-finish-auto-ui.test.cjs",
+        "carriedBlob": "f91098d9922f2abf9c138aa78918865fef954046",
+        "expected": 38,
+        "actual": 38,
+        "missing": [],
+        "unexpected": [],
+        "behind": 0,
+        "tooLarge": null,
+        "pushed": true,
+        "pr": 326,
+        "prHead": "053601e8d4db672e57c2e9dd1a1d6ee4737347ad",
+        "workflowRuns": [
+          {
+            "id": 52982961861,
+            "name": "Automatic source detail dispatch on actual uploaded model history",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961806,
+            "name": "Alternate nominal connection paths, isolated workers and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961803,
+            "name": "Photo visual CAD button and neutral export separation",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961907,
+            "name": "Registered local body optimisation parity",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961850,
+            "name": "Actual uploaded connected end cladding, independent CAD and illustrated operations",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961865,
+            "name": "Perpendicular real-stock frame skin release gates on four frozen original vehicles",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961811,
+            "name": "Coordinated whole-vehicle estate source and CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961856,
+            "name": "Rigid rear coupling on four independently checked original-photo finished bodies",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961813,
+            "name": "Registered structural route support and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961867,
+            "name": "Registered body clash repair source and CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961911,
+            "name": "Offset three-beam rear mounting source and CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961869,
+            "name": "Complete automatic four-photo body generation in actual Chromium and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961917,
+            "name": "Automatic deck and repeated supported body workflow, isolated workers and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961870,
+            "name": "Complete primary four-photo construction and finishing in actual Chromium and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961272,
+            "name": "Multi-band actual side wheel contour estimate and browser provenance",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961246,
+            "name": "Complete release unit suite",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961324,
+            "name": "Mixed-height supported body panels, isolated workers and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961501,
+            "name": "Registered local four-wheel steering and estate CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961303,
+            "name": "Coupled rear axle exact browser and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961554,
+            "name": "Traced actual photo provenance, protected detail and independent native CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961312,
+            "name": "Partial and lifted stock slopes, isolated workers and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961247,
+            "name": "Full provisional offline guide on independently checked 752 and 777 part original models",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961348,
+            "name": "Isolated LeoCAD acceptance",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961280,
+            "name": "Actual Chromium compound and estimated hull-depth non-regression",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961261,
+            "name": "Actual uploaded photo construction recovery, independent CAD and illustrated operations",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961757,
+            "name": "Actual uploaded window insertion interface and exact retained geometry",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961733,
+            "name": "Actual uploaded deeper source contours, independent CAD and illustrated operations",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961703,
+            "name": "Actual original four-photo detail finishing, complete history and independent source/CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961749,
+            "name": "Printable guide browser transport and exact isolated booklet worker",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961358,
+            "name": "Compact staggered full-key rail and supported pinion CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961287,
+            "name": "Exact compact source raster cache and complete original van differential",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961738,
+            "name": "Automatic whole-vehicle portfolio source and CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961690,
+            "name": "Supported front kingpin crossmember source and CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961619,
+            "name": "Four-view body refinement source and CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961512,
+            "name": "Actual observed window then broad body browser selection",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961741,
+            "name": "Pinned stock slope mapping, original crossover source and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961767,
+            "name": "Dark paint actual uploaded cue and original control",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961787,
+            "name": "Actual uploaded foreground browser gate",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961636,
+            "name": "Actual selected short contour browser worker, main-thread replay and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961710,
+            "name": "Registered body source and fixed-view CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961789,
+            "name": "Learned source clash rebuild and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961788,
+            "name": "Bounded broad shell continuation, isolated workers and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961723,
+            "name": "Actual uploaded broad body refinement with independent UI acceptance",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961662,
+            "name": "Arched native stock panels, source bore parity, isolated workers and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961645,
+            "name": "Native fascia source and coloured four-view baseline CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961739,
+            "name": "Registered four-wheel steering source and CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961720,
+            "name": "Fully seated curved and wider slopes, isolated workers and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961666,
+            "name": "Original uploaded photograph retained without promoting generated views",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961708,
+            "name": "Four-input coloured feature visibility, compound refinement and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961693,
+            "name": "Registered continuous front steering exact source worker and evidence",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961656,
+            "name": "Registered local body source parity",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961746,
+            "name": "Actual cross-span roof deck workers, original cameras and independent CAD",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 52982961337,
+            "name": "Registered chassis mount source and CAD",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 52982961319,
+            "name": "Curved studio backdrop exact original silhouette and source regression",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 52982961278,
+            "name": "Registered local rear source and estate CAD",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 52982961223,
+            "name": "Registered body end panel source and CAD",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 52982961244,
+            "name": "Registered body end ladder source and CAD",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 52982961221,
+            "name": "Adaptive contrast original photo masks and four-view source registration",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      "independentPickup869": {
+        "branch": {
+          "branch": "research/pickup-869-native-smooth-cad",
+          "head": "16fbe0b0d2d99b9b48034d22c0b1e3fd014b1209",
+          "tree": "4e626a3ab029b094e92fa2d0107de6434181e0bc",
+          "entries": [
+            {
+              "path": "scripts/pickup-869-native-smooth-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "7cedc4bb18a9dd2ddc32dcfc3f653a263f03f351"
+            },
+            {
+              "path": ".github/workflows/pickup-869-native-smooth-cad.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "f401a967d214a6018292c8b17d9e6d1c9dd97846"
+            },
+            {
+              "path": "research/fixtures/pickup-869-native-smooth-panel-trial.json",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "d4ba1e41b496130a5e035405a38cc5e3ef68c1e0"
+            }
+          ],
+          "pushed": true
+        },
+        "run": 52975010469,
+        "job": 164019981298,
+        "artifact": 18334695604,
+        "artifactSha256": "55f74e29058cd9c92a567697649e7891c03cf60f36281d47a837063f94b42e1b",
+        "report": {
+          "results": [
+            {
+              "id": "retained860",
+              "parts": 860,
+              "hash": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 63.39,
+                  "independent": 63.39
+                },
+                {
+                  "id": "left",
+                  "source": 66.96,
+                  "independent": 66.96
+                },
+                {
+                  "id": "rear",
+                  "source": 63.39,
+                  "independent": 63.39
+                },
+                {
+                  "id": "overhead",
+                  "source": 74.54,
+                  "independent": 74.54
+                }
+              ],
+              "weightedCAD": 67.0683,
+              "externalCAD": "external-cad-evidence-verified",
+              "nineViews": true,
+              "physicalFitCertified": false
+            },
+            {
+              "id": "finish869",
+              "parts": 869,
+              "hash": "5e253abd6f735d109e5f21230023bfe6e9fa1041c547e14cb4c0e94cc2ed4108",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 63.68,
+                  "independent": 63.68
+                },
+                {
+                  "id": "left",
+                  "source": 67.12,
+                  "independent": 67.12
+                },
+                {
+                  "id": "rear",
+                  "source": 63.68,
+                  "independent": 63.68
+                },
+                {
+                  "id": "overhead",
+                  "source": 75.02,
+                  "independent": 75.02
+                }
+              ],
+              "weightedCAD": 67.3746,
+              "externalCAD": "external-cad-evidence-verified",
+              "nineViews": true,
+              "physicalFitCertified": false
+            }
+          ],
+          "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6",
+          "chapters": 39,
+          "residual": 0,
+          "sourceTriangleParity": true,
+          "strictCardinalResidual": 354,
+          "strictCardinalNonRegression": true,
+          "externalCADArtifactsVerified": true,
+          "independentCADNonRegression": true,
+          "fullRoleProtectionVerified": false,
+          "physicalFitCertified": false,
+          "releaseEligible": false,
+          "heldOutUsedForSelection": false,
+          "sourceMatedContactMotionAccepted": false,
+          "loadedMotionCertified": false,
+          "sourceContinuousMotionAccepted": false
+        }
+      },
+      "pickup890": {
+        "branch": {
+          "branch": "research/pickup-890-access-first-cad",
+          "head": "183541fe48ce525b38fad3d465a8860a6cd00a9d",
+          "tree": "07af247486f2f7fcc132e9acf3cfef271ecabfb7",
+          "pushed": true,
+          "entries": [
+            {
+              "path": "scripts/pickup-890-access-first-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "7bcac3e718431212af3a68cd9bdb7f96d86dc254"
+            },
+            {
+              "path": ".github/workflows/pickup-890-access-first-cad.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "d71f2b62f223277b9c49865913cb3cf79cad2b4d"
+            },
+            {
+              "path": "cad-assembly-access.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "feaabf46a8f4663d71c553ee59c3e8d03bba7a0d"
+            },
+            {
+              "path": "research/fixtures/pickup-890-access-first-native-panel.json",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "4a8e035304ea84705f8a6ddf06d2ce8278d86759"
+            }
+          ]
+        },
+        "run": 52982631811,
+        "sha256": "e3462f33c3f1fd5a5ccdfaacd5f37daccfe6a2ad52bdea1605136a5927322628",
+        "fixtureSha256": "192ab41d81c2e5eb3197cece4a90294bce585b2cab716bcb278fd3b6e18427ae",
+        "local": {
+          "source": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.682,
+              "after": 63.9575,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 67.1161,
+              "after": 67.4685,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.682,
+              "after": 63.9575,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 75.0183,
+              "after": 77.296,
+              "nonRegression": true
+            }
+          ],
+          "foreground": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.682,
+              "after": 63.9575,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 67.1161,
+              "after": 67.4685,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.682,
+              "after": 63.9575,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 75.0183,
+              "after": 77.296,
+              "nonRegression": true
+            }
+          ],
+          "depth": [
+            {
+              "id": "front",
+              "change": 0,
+              "samples": 9308,
+              "gain": 0
+            },
+            {
+              "id": "left",
+              "change": 221.1988348474798,
+              "samples": 6310,
+              "gain": 0.035055282860139425
+            },
+            {
+              "id": "rear",
+              "change": 353.13683704947545,
+              "samples": 9308,
+              "gain": 0.03793906715185598
+            },
+            {
+              "id": "overhead",
+              "change": 234.63462741116768,
+              "samples": 10748,
+              "gain": 0.021830538464008904
+            }
+          ],
+          "shell": [
+            [
+              "front",
+              32,
+              32
+            ],
+            [
+              "left",
+              30,
+              62
+            ],
+            [
+              "rear",
+              28,
+              28
+            ],
+            [
+              "overhead",
+              258,
+              258
+            ]
+          ],
+          "smoothGain": 1.0416,
+          "shellGain": 0.9019,
+          "clash": true,
+          "clashStats": {
+            "pairs": 18459,
+            "positive": 0,
+            "mating": 28,
+            "triangleTested": 0,
+            "trianglePairs": 0
+          },
+          "knownRoles": true,
+          "cues": 3,
+          "support": true,
+          "retainedMates": true,
+          "mates": [
+            1652,
+            1680
+          ],
+          "roundTrip": true
+        },
+        "rigid": [
+          {
+            "status": "conditional-nominal-rigid-sequence-found",
+            "chapters": 39,
+            "residual": 0,
+            "removed": 869
+          },
+          {
+            "status": "conditional-nominal-rigid-sequence-found",
+            "chapters": 40,
+            "residual": 0,
+            "removed": 890
+          }
+        ],
+        "rigidReplay": true,
+        "strict": [
+          {
+            "status": "nominal-cardinal-sequence-blocked",
+            "chapters": 0,
+            "residual": 354,
+            "removed": 515
+          },
+          {
+            "status": "nominal-cardinal-sequence-blocked",
+            "chapters": 0,
+            "residual": 354,
+            "removed": 536
+          }
+        ],
+        "strictCompare": {
+          "ok": true,
+          "beforeResidualParts": 354,
+          "afterResidualParts": 354,
+          "residualChange": 0,
+          "newlyTrappedRetainedIds": [],
+          "newTrappedIds": [],
+          "releasedRetainedIds": [],
+          "reason": null,
+          "physicalFitCertified": false
+        },
+        "strictReplay": true,
+        "independentCADAccepted": false,
+        "physicalFitCertified": false,
+        "releaseEligible": false
+      },
+      "accessFirst": {
+        "rejected85": 85,
+        "eligible114": 114,
+        "prior869ControlPassed": true,
+        "prior875ControlRejected6": true,
+        "prior887ControlRejected18": true,
+        "necessaryScreenOnly": true,
+        "fullReplayRequired": true
+      },
+      "cumulative": {
+        "pr": 324,
+        "head": "6d15447460b1611b9f66dda6d7d3c0c68d30d3a7",
+        "passed": 79,
+        "total": 81,
+        "failed": [
+          52922485290,
+          52922485231
+        ],
+        "sourceRegressionStillWithheld": true
+      },
+      "terminalOffline": true
     }
   },
   "executorRestored31": {
@@ -101235,6 +101988,1219 @@
     "assetChunks": 20,
     "assetModels": 104,
     "terminalConnection": "disconnected after local research; uncollected commands not treated as results",
+    "physicalFitCertified": false
+  },
+  "releaseGateV317": {
+    "candidate": "f92bb852f0b3f96b83bffa56521768249529aa32",
+    "pr": 325,
+    "base": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
+    "workflows": [
+      {
+        "id": 52954998662,
+        "name": "Pinned stock slope mapping, original crossover source and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998892,
+        "name": "Offset three-beam rear mounting source and CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998626,
+        "name": "Actual selected short contour browser worker, main-thread replay and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998514,
+        "name": "Registered body clash repair source and CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998831,
+        "name": "Curved studio backdrop exact original silhouette and source regression",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999071,
+        "name": "Compact staggered full-key rail and supported pinion CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998918,
+        "name": "Photo visual CAD button and neutral export separation",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998665,
+        "name": "Coordinated whole-vehicle estate source and CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998710,
+        "name": "Native fascia source and coloured four-view baseline CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998494,
+        "name": "Supported front kingpin crossmember source and CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998582,
+        "name": "Registered local rear source and estate CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999083,
+        "name": "Actual uploaded window insertion interface and exact retained geometry",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998942,
+        "name": "Alternate nominal connection paths, isolated workers and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998462,
+        "name": "Actual Chromium compound and estimated hull-depth non-regression",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998976,
+        "name": "Learned source clash rebuild and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999069,
+        "name": "Automatic source detail dispatch on actual uploaded model history",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998792,
+        "name": "Registered structural route support and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999106,
+        "name": "Actual cross-span roof deck workers, original cameras and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998904,
+        "name": "Automatic deck and repeated supported body workflow, isolated workers and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999103,
+        "name": "Traced actual photo provenance, protected detail and independent native CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998473,
+        "name": "Registered continuous front steering exact source worker and evidence",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998987,
+        "name": "Registered chassis mount source and CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998611,
+        "name": "Full provisional offline guide on independently checked 752 and 777 part original models",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998584,
+        "name": "Actual multi-support contour bridge worker and independent original CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999107,
+        "name": "Actual observed window then broad body browser selection",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999078,
+        "name": "Printable guide browser transport and exact isolated booklet worker",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999100,
+        "name": "Original uploaded photograph retained without promoting generated views",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998985,
+        "name": "Exact compact source raster cache and complete original van differential",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998991,
+        "name": "Mixed-height supported body panels, isolated workers and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999080,
+        "name": "Adaptive contrast original photo masks and four-view source registration",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998535,
+        "name": "Registered body end ladder source and CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998488,
+        "name": "Registered body source and fixed-view CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998553,
+        "name": "Automatic whole-vehicle portfolio source and CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999000,
+        "name": "Registered local body optimisation parity",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998613,
+        "name": "Four-view body refinement source and CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998513,
+        "name": "Arched native stock panels, source bore parity, isolated workers and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998883,
+        "name": "Multi-band actual side wheel contour estimate and browser provenance",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998986,
+        "name": "Dark paint actual uploaded cue and original control",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998757,
+        "name": "Four-input coloured feature visibility, compound refinement and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998700,
+        "name": "Actual uploaded photo construction recovery, independent CAD and illustrated operations",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999005,
+        "name": "Actual uploaded foreground browser gate",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999137,
+        "name": "Complete release unit suite",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998995,
+        "name": "Bounded broad shell continuation, isolated workers and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999128,
+        "name": "Actual uploaded broad body refinement with independent UI acceptance",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998574,
+        "name": "Registered local body source parity",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998945,
+        "name": "Registered body end panel source and CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999038,
+        "name": "Coupled rear axle exact browser and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999247,
+        "name": "Partial and lifted stock slopes, isolated workers and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998474,
+        "name": "Fully seated curved and wider slopes, isolated workers and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999022,
+        "name": "Registered four-wheel steering source and CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999002,
+        "name": "Complete automatic four-photo body generation in actual Chromium and independent CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954998661,
+        "name": "Actual original four-photo detail finishing, complete history and independent source/CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999028,
+        "name": "Registered local four-wheel steering and estate CAD",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999109,
+        "name": "Isolated LeoCAD acceptance",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999204,
+        "name": "Actual uploaded connected end cladding, independent CAD and illustrated operations",
+        "conclusion": "success"
+      },
+      {
+        "id": 52954999067,
+        "name": "Actual uploaded deeper source contours, independent CAD and illustrated operations",
+        "conclusion": "success"
+      }
+    ],
+    "jobs": [
+      {
+        "id": 163953648309,
+        "name": "native-crossover",
+        "conclusion": "success",
+        "run": 52954998662
+      },
+      {
+        "id": 163953648922,
+        "name": "research",
+        "conclusion": "success",
+        "run": 52954998892
+      },
+      {
+        "id": 163953648601,
+        "name": "full-roadster",
+        "conclusion": "success",
+        "run": 52954998626
+      },
+      {
+        "id": 163953648076,
+        "name": "research (2)",
+        "conclusion": "success",
+        "run": 52954998514
+      },
+      {
+        "id": 163953648624,
+        "name": "exact-original",
+        "conclusion": "success",
+        "run": 52954998831
+      },
+      {
+        "id": 163953649281,
+        "name": "research",
+        "conclusion": "success",
+        "run": 52954999071
+      },
+      {
+        "id": 163953649286,
+        "name": "ui",
+        "conclusion": "success",
+        "run": 52954998918
+      },
+      {
+        "id": 163953648403,
+        "name": "research",
+        "conclusion": "success",
+        "run": 52954998665
+      },
+      {
+        "id": 163953648595,
+        "name": "refine (hatchback)",
+        "conclusion": "success",
+        "run": 52954998710
+      },
+      {
+        "id": 163953648726,
+        "name": "refine (van)",
+        "conclusion": "success",
+        "run": 52954998710
+      },
+      {
+        "id": 163953648829,
+        "name": "refine (pickup)",
+        "conclusion": "success",
+        "run": 52954998710
+      },
+      {
+        "id": 163953647350,
+        "name": "research",
+        "conclusion": "success",
+        "run": 52954998494
+      },
+      {
+        "id": 163953648031,
+        "name": "research (rear)",
+        "conclusion": "success",
+        "run": 52954998582
+      },
+      {
+        "id": 163953648437,
+        "name": "research (front)",
+        "conclusion": "success",
+        "run": 52954998582
+      },
+      {
+        "id": 163953649188,
+        "name": "ui (no-glass)",
+        "conclusion": "success",
+        "run": 52954999083
+      },
+      {
+        "id": 163953649795,
+        "name": "ui (observed-glass)",
+        "conclusion": "success",
+        "run": 52954999083
+      },
+      {
+        "id": 163953649009,
+        "name": "post-deck-shell",
+        "conclusion": "success",
+        "run": 52954998942
+      },
+      {
+        "id": 163953647501,
+        "name": "browser (pickup)",
+        "conclusion": "success",
+        "run": 52954998462
+      },
+      {
+        "id": 163953647879,
+        "name": "browser (van)",
+        "conclusion": "success",
+        "run": 52954998462
+      },
+      {
+        "id": 163953647894,
+        "name": "browser (hatchback)",
+        "conclusion": "success",
+        "run": 52954998462
+      },
+      {
+        "id": 163953649045,
+        "name": "research",
+        "conclusion": "success",
+        "run": 52954998976
+      },
+      {
+        "id": 163953649980,
+        "name": "actual-browser",
+        "conclusion": "success",
+        "run": 52954999069
+      },
+      {
+        "id": 163953650333,
+        "name": "unit",
+        "conclusion": "success",
+        "run": 52954999069
+      },
+      {
+        "id": 163953648892,
+        "name": "research",
+        "conclusion": "success",
+        "run": 52954998792
+      },
+      {
+        "id": 163953649501,
+        "name": "cross-span-deck",
+        "conclusion": "success",
+        "run": 52954999106
+      },
+      {
+        "id": 163953649127,
+        "name": "post-deck-shell",
+        "conclusion": "success",
+        "run": 52954998904
+      },
+      {
+        "id": 163953649262,
+        "name": "trace-controls",
+        "conclusion": "success",
+        "run": 52954999103
+      },
+      {
+        "id": 163953649584,
+        "name": "diagnostics (hatchback, 18121899777, 4d8a066f51e5d315e74a994eabb2a1e42670fa4d631a556a2d486a67809b...",
+        "conclusion": "success",
+        "run": 52954999103
+      },
+      {
+        "id": 163953649822,
+        "name": "diagnostics (van, 18122512621, a8c0ed9bc50aacd474c935d3467d057f2b79c51c52dfbf0ce22187b1de494cb2)",
+        "conclusion": "success",
+        "run": 52954999103
+      },
+      {
+        "id": 163953647505,
+        "name": "registered-continuous-worker (estate-a)",
+        "conclusion": "success",
+        "run": 52954998473
+      },
+      {
+        "id": 163953647895,
+        "name": "registered-continuous-worker (pinned-a)",
+        "conclusion": "success",
+        "run": 52954998473
+      },
+      {
+        "id": 163953649329,
+        "name": "research (1)",
+        "conclusion": "success",
+        "run": 52954998987
+      },
+      {
+        "id": 163953649606,
+        "name": "research (0)",
+        "conclusion": "success",
+        "run": 52954998987
+      },
+      {
+        "id": 163953649864,
+        "name": "research (2)",
+        "conclusion": "success",
+        "run": 52954998987
+      },
+      {
+        "id": 163953648407,
+        "name": "guides (hatchback, 18113838888, original-broad-shell-hatchback, 802fff48839a19c7fe2689c6706ea3aa8...",
+        "conclusion": "success",
+        "run": 52954998611
+      },
+      {
+        "id": 163953648835,
+        "name": "guides (van, 18114647339, original-broad-shell-van, 458b815cd5fff085ad3a951142e4e26a610709c82d1e8...",
+        "conclusion": "success",
+        "run": 52954998611
+      },
+      {
+        "id": 163953648367,
+        "name": "native-stock",
+        "conclusion": "success",
+        "run": 52954998584
+      },
+      {
+        "id": 163953649418,
+        "name": "actual-browser",
+        "conclusion": "success",
+        "run": 52954999107
+      },
+      {
+        "id": 163953649843,
+        "name": "unit",
+        "conclusion": "success",
+        "run": 52954999107
+      },
+      {
+        "id": 163953649644,
+        "name": "exact-worker",
+        "conclusion": "success",
+        "run": 52954999078
+      },
+      {
+        "id": 163953650061,
+        "name": "ui",
+        "conclusion": "success",
+        "run": 52954999078
+      },
+      {
+        "id": 163953649386,
+        "name": "original-photo-intake",
+        "conclusion": "success",
+        "run": 52954999100
+      },
+      {
+        "id": 163953649604,
+        "name": "exact-raster",
+        "conclusion": "success",
+        "run": 52954998985
+      },
+      {
+        "id": 163953649185,
+        "name": "post-deck-shell",
+        "conclusion": "success",
+        "run": 52954998991
+      },
+      {
+        "id": 163953649541,
+        "name": "photo",
+        "conclusion": "success",
+        "run": 52954999080
+      },
+      {
+        "id": 163953654889,
+        "name": "research (1)",
+        "conclusion": "success",
+        "run": 52954998535
+      },
+      {
+        "id": 163953655228,
+        "name": "research (0)",
+        "conclusion": "success",
+        "run": 52954998535
+      },
+      {
+        "id": 163953655501,
+        "name": "research (2)",
+        "conclusion": "success",
+        "run": 52954998535
+      },
+      {
+        "id": 163953652458,
+        "name": "research (1)",
+        "conclusion": "success",
+        "run": 52954998488
+      },
+      {
+        "id": 163953652712,
+        "name": "research (0)",
+        "conclusion": "success",
+        "run": 52954998488
+      },
+      {
+        "id": 163953652955,
+        "name": "research (2)",
+        "conclusion": "success",
+        "run": 52954998488
+      },
+      {
+        "id": 163953647605,
+        "name": "nominal",
+        "conclusion": "success",
+        "run": 52954998553
+      },
+      {
+        "id": 163953647976,
+        "name": "research",
+        "conclusion": "success",
+        "run": 52954998553
+      },
+      {
+        "id": 163953656346,
+        "name": "refinement (1)",
+        "conclusion": "success",
+        "run": 52954999000
+      },
+      {
+        "id": 163953656764,
+        "name": "refinement (0)",
+        "conclusion": "success",
+        "run": 52954999000
+      },
+      {
+        "id": 163953656964,
+        "name": "refinement (2)",
+        "conclusion": "success",
+        "run": 52954999000
+      },
+      {
+        "id": 163953648450,
+        "name": "refine (coupe)",
+        "conclusion": "success",
+        "run": 52954998613
+      },
+      {
+        "id": 163953648812,
+        "name": "refine (utility)",
+        "conclusion": "success",
+        "run": 52954998613
+      },
+      {
+        "id": 163953648861,
+        "name": "refine (estate)",
+        "conclusion": "success",
+        "run": 52954998613
+      },
+      {
+        "id": 163953648231,
+        "name": "arched-stock-panel",
+        "conclusion": "success",
+        "run": 52954998513
+      },
+      {
+        "id": 163953650149,
+        "name": "staged-unit",
+        "conclusion": "skipped",
+        "run": 52954998513
+      },
+      {
+        "id": 163953648787,
+        "name": "wheel-arc",
+        "conclusion": "success",
+        "run": 52954998883
+      },
+      {
+        "id": 163953649118,
+        "name": "actual-upload (no-glass)",
+        "conclusion": "success",
+        "run": 52954998986
+      },
+      {
+        "id": 163953649436,
+        "name": "original-pixel-cues",
+        "conclusion": "success",
+        "run": 52954998986
+      },
+      {
+        "id": 163953649512,
+        "name": "actual-upload (dark-coupe)",
+        "conclusion": "success",
+        "run": 52954998986
+      },
+      {
+        "id": 163953648716,
+        "name": "refine (hatchback)",
+        "conclusion": "success",
+        "run": 52954998757
+      },
+      {
+        "id": 163953648995,
+        "name": "refine (pickup)",
+        "conclusion": "success",
+        "run": 52954998757
+      },
+      {
+        "id": 163953649053,
+        "name": "refine (van)",
+        "conclusion": "success",
+        "run": 52954998757
+      },
+      {
+        "id": 163953648415,
+        "name": "refine (pickup)",
+        "conclusion": "success",
+        "run": 52954998700
+      },
+      {
+        "id": 163953648891,
+        "name": "refine (van)",
+        "conclusion": "success",
+        "run": 52954998700
+      },
+      {
+        "id": 163953649525,
+        "name": "exact-original-photo-workflow (van)",
+        "conclusion": "success",
+        "run": 52954999005
+      },
+      {
+        "id": 163953649924,
+        "name": "exact-original-photo-workflow (hatchback)",
+        "conclusion": "success",
+        "run": 52954999005
+      },
+      {
+        "id": 163953650237,
+        "name": "exact-original-photo-workflow (pickup)",
+        "conclusion": "success",
+        "run": 52954999005
+      },
+      {
+        "id": 163953776946,
+        "name": "unit (3)",
+        "conclusion": "success",
+        "run": 52954999137
+      },
+      {
+        "id": 163953777143,
+        "name": "unit (1)",
+        "conclusion": "success",
+        "run": 52954999137
+      },
+      {
+        "id": 163953777241,
+        "name": "unit (4)",
+        "conclusion": "success",
+        "run": 52954999137
+      },
+      {
+        "id": 163953777296,
+        "name": "unit (6)",
+        "conclusion": "success",
+        "run": 52954999137
+      },
+      {
+        "id": 163953777308,
+        "name": "unit (2)",
+        "conclusion": "success",
+        "run": 52954999137
+      },
+      {
+        "id": 163953777335,
+        "name": "unit (9)",
+        "conclusion": "success",
+        "run": 52954999137
+      },
+      {
+        "id": 163953777384,
+        "name": "unit (7)",
+        "conclusion": "success",
+        "run": 52954999137
+      },
+      {
+        "id": 163953777414,
+        "name": "unit (5)",
+        "conclusion": "success",
+        "run": 52954999137
+      },
+      {
+        "id": 163953777423,
+        "name": "unit (8)",
+        "conclusion": "success",
+        "run": 52954999137
+      },
+      {
+        "id": 163953777518,
+        "name": "unit (0)",
+        "conclusion": "success",
+        "run": 52954999137
+      },
+      {
+        "id": 163953649131,
+        "name": "post-deck-shell",
+        "conclusion": "success",
+        "run": 52954998995
+      },
+      {
+        "id": 163953649621,
+        "name": "unit-and-withhold",
+        "conclusion": "success",
+        "run": 52954999128
+      },
+      {
+        "id": 163953649953,
+        "name": "real-ui (van, 18114647339, original-broad-shell-van, 458b815cd5fff085ad3a951142e4e26a610709c82d1e...",
+        "conclusion": "success",
+        "run": 52954999128
+      },
+      {
+        "id": 163953649986,
+        "name": "real-ui (hatchback, 18113838888, original-broad-shell-hatchback, 802fff48839a19c7fe2689c6706ea3aa...",
+        "conclusion": "success",
+        "run": 52954999128
+      },
+      {
+        "id": 163953648066,
+        "name": "body-source (2)",
+        "conclusion": "success",
+        "run": 52954998574
+      },
+      {
+        "id": 163953648293,
+        "name": "body-source (1)",
+        "conclusion": "success",
+        "run": 52954998574
+      },
+      {
+        "id": 163953648488,
+        "name": "body-source (0)",
+        "conclusion": "success",
+        "run": 52954998574
+      },
+      {
+        "id": 163953656407,
+        "name": "research (2)",
+        "conclusion": "success",
+        "run": 52954998945
+      },
+      {
+        "id": 163953656837,
+        "name": "research (1)",
+        "conclusion": "success",
+        "run": 52954998945
+      },
+      {
+        "id": 163953649358,
+        "name": "exact-browser-full-body (pickup)",
+        "conclusion": "success",
+        "run": 52954999038
+      },
+      {
+        "id": 163953649661,
+        "name": "exact-browser-full-body (hatchback)",
+        "conclusion": "success",
+        "run": 52954999038
+      },
+      {
+        "id": 163953649736,
+        "name": "actual-photo-ui",
+        "conclusion": "success",
+        "run": 52954999038
+      },
+      {
+        "id": 163953649757,
+        "name": "source-and-regressions",
+        "conclusion": "success",
+        "run": 52954999038
+      },
+      {
+        "id": 163953649823,
+        "name": "exact-browser-full-body (van)",
+        "conclusion": "success",
+        "run": 52954999038
+      },
+      {
+        "id": 163953649776,
+        "name": "post-deck-shell",
+        "conclusion": "success",
+        "run": 52954999247
+      },
+      {
+        "id": 163953647481,
+        "name": "post-deck-shell",
+        "conclusion": "success",
+        "run": 52954998474
+      },
+      {
+        "id": 163953649424,
+        "name": "research (1)",
+        "conclusion": "success",
+        "run": 52954999022
+      },
+      {
+        "id": 163953649877,
+        "name": "research (2)",
+        "conclusion": "success",
+        "run": 52954999022
+      },
+      {
+        "id": 163953649890,
+        "name": "research (0)",
+        "conclusion": "success",
+        "run": 52954999022
+      },
+      {
+        "id": 163953649322,
+        "name": "complete-photo-body (estate)",
+        "conclusion": "success",
+        "run": 52954999002
+      },
+      {
+        "id": 163953649495,
+        "name": "complete-photo-body (roadster)",
+        "conclusion": "success",
+        "run": 52954999002
+      },
+      {
+        "id": 163953649714,
+        "name": "complete-photo-body (crossover)",
+        "conclusion": "success",
+        "run": 52954999002
+      },
+      {
+        "id": 163953649847,
+        "name": "complete-photo-body (van)",
+        "conclusion": "success",
+        "run": 52954999002
+      },
+      {
+        "id": 163953648243,
+        "name": "refine (van)",
+        "conclusion": "success",
+        "run": 52954998661
+      },
+      {
+        "id": 163953648547,
+        "name": "refine (hatchback)",
+        "conclusion": "success",
+        "run": 52954998661
+      },
+      {
+        "id": 163953648629,
+        "name": "refine (pickup)",
+        "conclusion": "success",
+        "run": 52954998661
+      },
+      {
+        "id": 163953650067,
+        "name": "research (pinned-b)",
+        "conclusion": "success",
+        "run": 52954999028
+      },
+      {
+        "id": 163953650314,
+        "name": "research (pinned-c)",
+        "conclusion": "success",
+        "run": 52954999028
+      },
+      {
+        "id": 163953650320,
+        "name": "research (estate-b)",
+        "conclusion": "success",
+        "run": 52954999028
+      },
+      {
+        "id": 163953650343,
+        "name": "research (pinned-a)",
+        "conclusion": "success",
+        "run": 52954999028
+      },
+      {
+        "id": 163953650639,
+        "name": "research (estate-a)",
+        "conclusion": "success",
+        "run": 52954999028
+      },
+      {
+        "id": 163953660995,
+        "name": "external-cad (split-rail-longitudinal)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661254,
+        "name": "external-cad (rear-architecture-overlays)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661305,
+        "name": "external-cad (articulation-1, 1)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661314,
+        "name": "external-cad (articulation-0, 0)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661317,
+        "name": "palette-candidates",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661340,
+        "name": "external-cad (portfolio-pickup, pickup)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661354,
+        "name": "external-cad (direct-axle-81.6-21.25, 81.6, 21.25)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661355,
+        "name": "external-cad (suspension-targeted-81, 81)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661383,
+        "name": "external-cad (direct-axle-56-11.5, 56, 11.5)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661392,
+        "name": "external-cad (suspension-codesign-81, 81)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661399,
+        "name": "external-cad (suspension-targeted-56, 56)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661400,
+        "name": "external-cad (mount-frontier-81, 81.6, 81)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661414,
+        "name": "external-cad (travel-source)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661427,
+        "name": "external-cad (feedback-body-hatchback, hatchback)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661428,
+        "name": "external-cad (direct-axle-56-14, 56, 14)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661431,
+        "name": "external-cad (feedback-body-van, van)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661442,
+        "name": "external-cad (direct-axle-81.6-17.75, 81.6, 17.75)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661448,
+        "name": "external-cad (shock-mount-81, 81)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661488,
+        "name": "external-cad (portfolio-estate, estate)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661508,
+        "name": "external-cad (portfolio, coupe)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661524,
+        "name": "external-cad (mount-frontier-56, 56, 56)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661532,
+        "name": "external-cad (feedback)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661544,
+        "name": "external-cad (articulation-2, 2)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661550,
+        "name": "external-cad (articulation-3, 3)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661570,
+        "name": "external-cad (suspension-reserve-56, 56)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661682,
+        "name": "external-cad (shock-mount-56, 56)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661761,
+        "name": "external-cad (suspension-reserve-81, 81)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661811,
+        "name": "external-cad (suspension-codesign-56, 56)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661812,
+        "name": "external-cad (support-topology-81, 81)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953661957,
+        "name": "external-cad (support-topology-56, 56)",
+        "conclusion": "success",
+        "run": 52954999109
+      },
+      {
+        "id": 163953650177,
+        "name": "refine (hatchback)",
+        "conclusion": "success",
+        "run": 52954999204
+      },
+      {
+        "id": 163953650614,
+        "name": "refine (pickup)",
+        "conclusion": "success",
+        "run": 52954999204
+      },
+      {
+        "id": 163953650926,
+        "name": "refine (van)",
+        "conclusion": "success",
+        "run": 52954999204
+      },
+      {
+        "id": 163953649470,
+        "name": "refine (hatchback)",
+        "conclusion": "success",
+        "run": 52954999067
+      },
+      {
+        "id": 163953649706,
+        "name": "refine (pickup)",
+        "conclusion": "success",
+        "run": 52954999067
+      },
+      {
+        "id": 163953649819,
+        "name": "refine (van)",
+        "conclusion": "success",
+        "run": 52954999067
+      }
+    ],
+    "applicablePassed": 149,
+    "expectedSkip": {
+      "id": 163953650149,
+      "name": "staged-unit",
+      "reason": "if github.event_name == 'push' in compact-native-panels-browser.yml"
+    },
+    "preview": {
+      "id": "6b3639e5c8e4906533f55388",
+      "status": "ready",
+      "commit": "f92bb852f0b3f96b83bffa56521768249529aa32"
+    },
+    "exactChangedPaths": 49,
+    "postMergeChangedPaths": 0,
+    "merge": "02f122f0358e1c9da1cbcf9423753138ce5547ca",
+    "production": {
+      "id": "6b36629c1455596777bf7fc9",
+      "state": "ready",
+      "commit": "02f122f0358e1c9da1cbcf9423753138ce5547ca",
+      "context": "production",
+      "branch": "main",
+      "published_at": "2026-12-31T14:13:32.821Z",
+      "ssl_url": "https://papaya-otter-4fdc06.netlify.app"
+    },
     "physicalFitCertified": false
   }
 }
