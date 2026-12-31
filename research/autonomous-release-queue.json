@@ -35,7 +35,7 @@
     "head": "84bce73473dbab377616993e9ea29fec5be8f0c5",
     "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
     "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
-    "status": "51 workflows: 36 successful with exact job lists; remaining queued/in progress."
+    "status": "51 workflows: 40 successful with exact 73 jobs; remaining queued/in progress."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -26912,6 +26912,170 @@
                                 ],
                                 "sourceEligible": 0,
                                 "interpretation": "Coordinated relative gear rotation did not resolve source contour protrusion. Withheld, no metric relaxation, no physical or whole mechanism acceptance."
+                              },
+                              "bodyRefinementRecovery": {
+                                "branch": "research/utility-669-phased-spur-body-cad",
+                                "head": "cc071934207cfe756a6386e5392ad47d55e91653",
+                                "tree": "9a893415ecc8b94d861ee8a97552aca9cb8d15fa",
+                                "paths": [
+                                  {
+                                    "path": "scripts/research-open-rear-frame-first-phase.cjs",
+                                    "mode": "100644",
+                                    "type": "blob",
+                                    "sha": "151b29dfd28051678ecc281ebccd9b4373103138"
+                                  },
+                                  {
+                                    "path": "scripts/research-utility-spur-body-recovery.cjs",
+                                    "mode": "100644",
+                                    "type": "blob",
+                                    "sha": "86025c43d0fef1cb29869ecb5680270fba926b9f"
+                                  },
+                                  {
+                                    "path": "scripts/research-utility-body-phase-audit.cjs",
+                                    "mode": "100644",
+                                    "type": "blob",
+                                    "sha": "987c73a0cd3c86d3abd6f59020b507dddd55edbb"
+                                  },
+                                  {
+                                    "path": "scripts/research-phase-chapter-export.cjs",
+                                    "mode": "100644",
+                                    "type": "blob",
+                                    "sha": "cfd12973582e831f7326bd12fd1834656bd19194"
+                                  },
+                                  {
+                                    "path": "scripts/research-phased-pinned-library.cjs",
+                                    "mode": "100644",
+                                    "type": "blob",
+                                    "sha": "eb1bffb574f0408f7aeecf52dbe3ce091976f118"
+                                  },
+                                  {
+                                    "path": "scripts/research-phased-leocad-worker.cjs",
+                                    "mode": "100644",
+                                    "type": "blob",
+                                    "sha": "be982bbfea6317444614a88da67051aa79422800"
+                                  },
+                                  {
+                                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                                    "mode": "100644",
+                                    "type": "blob",
+                                    "sha": "913183ad0ea20d2810423c626f03786f20c59fbd"
+                                  }
+                                ],
+                                "run": 52883051379,
+                                "status": "queued isolated source and phase-aware LeoCAD replay",
+                                "local": {
+                                  "parts": 669,
+                                  "hash": "fa31da52c9f40bf34f43afb25f97c6cfaf1f69819df52f7d8b513a8c6ea175dc",
+                                  "chapters": 30,
+                                  "residual": 0,
+                                  "source": [
+                                    {
+                                      "view": "front",
+                                      "geometry": {
+                                        "before": 53.05020122855327,
+                                        "after": 53.10249894112664,
+                                        "nonRegression": true
+                                      },
+                                      "foreground": {
+                                        "before": 53.05020122855327,
+                                        "after": 53.10249894112664,
+                                        "nonRegression": true
+                                      }
+                                    },
+                                    {
+                                      "view": "left",
+                                      "geometry": {
+                                        "before": 65.44322616614012,
+                                        "after": 65.49897788515146,
+                                        "nonRegression": true
+                                      },
+                                      "foreground": {
+                                        "before": 65.43393421297156,
+                                        "after": 65.4896859319829,
+                                        "nonRegression": true
+                                      }
+                                    },
+                                    {
+                                      "view": "rear",
+                                      "geometry": {
+                                        "before": 53.05020122855327,
+                                        "after": 53.10249894112664,
+                                        "nonRegression": true
+                                      },
+                                      "foreground": {
+                                        "before": 53.05020122855327,
+                                        "after": 53.10249894112664,
+                                        "nonRegression": true
+                                      }
+                                    },
+                                    {
+                                      "view": "overhead",
+                                      "geometry": {
+                                        "before": 76.1761530155792,
+                                        "after": 76.25327780348604,
+                                        "nonRegression": true
+                                      },
+                                      "foreground": {
+                                        "before": 76.1761530155792,
+                                        "after": 76.25327780348604,
+                                        "nonRegression": true
+                                      }
+                                    }
+                                  ],
+                                  "roleSweepViews": 21,
+                                  "heldoutViews": 7,
+                                  "heldoutAll": true,
+                                  "rotor": {
+                                    "pairs": 5,
+                                    "separated": 1,
+                                    "localizedBearingPairs": 4,
+                                    "axialBoundaryPairs": 0,
+                                    "unresolvedPositiveOrOtherPairs": 0,
+                                    "completeRelativeSourceClearance": false
+                                  },
+                                  "frontClearanceMin": 204.61463165283212,
+                                  "bodyRecovery": {
+                                    "groups": 776,
+                                    "rejected": {
+                                      "geared source": 57,
+                                      "nominal silhouette": 21,
+                                      "body source": 447,
+                                      "depth": 38,
+                                      "body role exterior": 80
+                                    },
+                                    "sourceQualified": 213
+                                  },
+                                  "phaseChapterEvidence": {
+                                    "schema": "technic-phased-research-chapters-v1",
+                                    "placementHash": "fa31da52c9f40bf34f43afb25f97c6cfaf1f69819df52f7d8b513a8c6ea175dc",
+                                    "recordHash": "1d48dd937da1d5bd9b8b72883f3392cf5503fb68efc5f6355787c0290bf66313",
+                                    "chapterCount": 30,
+                                    "partCount": 669,
+                                    "chapterHash": "bdb2241bc73c36cb1c52f2b92f2f0deaad277488a92f22cb12da10ca1fe0663f",
+                                    "ldrSha256": "c3b08abf44e7e67390c1e98fcd893b5d4f172d5897648b0cb4119e05070b5135",
+                                    "sourcePhaseDegrees": 22.5,
+                                    "phaseAwareCADPrepared": true,
+                                    "physicalFitCertified": false,
+                                    "ordinaryRoundTripAccepted": false,
+                                    "independentCADAccepted": false,
+                                    "physicalInstructionsAccepted": false,
+                                    "runningDriveAccepted": false,
+                                    "wholeMechanismAccepted": false,
+                                    "releaseEligible": false
+                                  },
+                                  "phaseSourceQualified": true,
+                                  "independentHoldoutQualified": true,
+                                  "selectedBeforeHeldouts": true,
+                                  "ordinaryRoundTripAccepted": false,
+                                  "physicalInstructionsAccepted": false,
+                                  "independentCADAccepted": false,
+                                  "runningDriveAccepted": false,
+                                  "wholeMechanismAccepted": false,
+                                  "physicalFitCertified": false,
+                                  "releaseEligible": false
+                                },
+                                "physicalFitCertified": false,
+                                "releaseEligible": false
                               }
                             }
                           }
@@ -29997,6 +30161,119 @@
                         }
                       }
                     ]
+                  },
+                  "minivanLocal": {
+                    "originalResidual": 16,
+                    "selectedMirroredRedundantPins": [
+                      "shell-3-0-pin-0",
+                      "shell-3-1-pin-0"
+                    ],
+                    "parts": 419,
+                    "residual": 14,
+                    "hash": "8fce544d9c4c2d0d424ee9980d02a2394e8852985feadc0df30ad8d6e1707a05",
+                    "sourceExactFourViews": true,
+                    "role": true,
+                    "clash": true,
+                    "support": true,
+                    "notComplete": true
+                  },
+                  "splitCoreMinivan": {
+                    "parts": 423,
+                    "seats": 12,
+                    "components": [
+                      361,
+                      62
+                    ],
+                    "sourceDiagnostic": {
+                      "i": 2,
+                      "row": {
+                        "front": [
+                          "32524",
+                          6
+                        ],
+                        "bottom": [
+                          "40490",
+                          6
+                        ],
+                        "parts": 423,
+                        "ok": false,
+                        "components": [
+                          361,
+                          62
+                        ],
+                        "issues": [
+                          {
+                            "code": "DISCONNECTED",
+                            "parts": [
+                              "wheelbase-rail-0--1",
+                              "upper-bonnet-cross-6"
+                            ]
+                          }
+                        ],
+                        "retained": true,
+                        "exactSeats": 12,
+                        "expectedSeats": 12
+                      },
+                      "scores": [
+                        {
+                          "view": "front",
+                          "geometry": {
+                            "before": 51.90997927154279,
+                            "after": 52.0679103740993,
+                            "eligible": true
+                          },
+                          "foreground": {
+                            "before": 51.90997927154279,
+                            "after": 52.0679103740993,
+                            "eligible": true
+                          }
+                        },
+                        {
+                          "view": "left",
+                          "geometry": {
+                            "before": 56.44880715705765,
+                            "after": 56.28727634194831,
+                            "eligible": false
+                          },
+                          "foreground": {
+                            "before": 56.44880715705765,
+                            "after": 56.28727634194831,
+                            "eligible": false
+                          }
+                        },
+                        {
+                          "view": "rear",
+                          "geometry": {
+                            "before": 51.90997927154279,
+                            "after": 52.0679103740993,
+                            "eligible": true
+                          },
+                          "foreground": {
+                            "before": 51.90997927154279,
+                            "after": 52.0679103740993,
+                            "eligible": true
+                          }
+                        },
+                        {
+                          "view": "overhead",
+                          "geometry": {
+                            "before": 50.17453610141466,
+                            "after": 50.17453610141466,
+                            "eligible": true
+                          },
+                          "foreground": {
+                            "before": 50.17453610141466,
+                            "after": 50.17453610141466,
+                            "eligible": true
+                          }
+                        }
+                      ],
+                      "min": -0.1615308151093373,
+                      "total": 0.30866278000736713
+                    },
+                    "bridgeAtlasRunning": true,
+                    "constructionNotAccepted": true,
+                    "releaseEligible": false
                   }
                 },
                 "directedClosure": {
@@ -31151,7 +31428,13 @@
                     "valid": 172
                   },
                   "physicalFitCertified": false,
-                  "releaseEligible": false
+                  "releaseEligible": false,
+                  "sourcePrefilter": {
+                    "proposals": 62,
+                    "sourceEligible": 57,
+                    "sourceQualifiedOnly": true,
+                    "rankedFullGatesRunning": true
+                  }
                 }
               }
             },
@@ -32415,6 +32698,15 @@
                     "options": 0,
                     "valid": 0
                   },
+                  "releaseEligible": false,
+                  "physicalFitCertified": false
+                },
+                "leafPruning": {
+                  "groups": 166,
+                  "proposals": 39,
+                  "sourceImproving": 0,
+                  "neutral": 17,
+                  "result": "No symmetric removal with positive exact source gain. Keep 972-part candidate; 17 neutral proposals are not evidence for safe removal.",
                   "releaseEligible": false,
                   "physicalFitCertified": false
                 }
@@ -60619,16 +60911,108 @@
         "physicalFitCertified": false,
         "integrationLocal": {
           "base": "368208523bf390b642c1af80f4a30bba7b830798",
-          "exactSnapshotFiles": 50,
+          "exactSnapshotFiles": 56,
           "stage": "Selected native stock contour",
           "minivanBaseline": {
             "groups": 0,
             "sourceCalls": 0,
             "reason": "No source-qualified native bevel or four-seat strip group; uninformative for optimization."
           },
-          "lowwedge": {
-            "groups": 436,
-            "status": "running baseline then proposed default-enabled delta stage parity."
+          "deltaOnly": {
+            "lowwedge": {
+              "baselineMs": 83534.38656500001,
+              "optimizedMs": 89810.605597,
+              "completeResultParity": true,
+              "compareMsBefore": 5866.282532999916,
+              "compareMsAfter": 545.6997870000305,
+              "totalSpeedImproved": false
+            }
+          },
+          "earlyExterior": {
+            "branch": "research/stock-contour-exterior-preflight-parity",
+            "head": "ef6e1b1bf820a703bbe2b21472bedf785981f397",
+            "tree": "540de53e003105e3208f3aa9df0a93bab33ae840",
+            "paths": [
+              {
+                "path": "cad-bridge.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "520eece5c9a523353955314d594bdd76304b1397"
+              },
+              {
+                "path": "cad-native-raster.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "167b73df025b5d7dc45814d4ceab5a508c2998d7"
+              },
+              {
+                "path": "car-exact-source-evaluator.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "2dbf75e7958e8f0297c2e71c751e417fe58a4a6c"
+              },
+              {
+                "path": "car-selected-native-stock-contour.js",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "be458cac6df3c09feef5d12a3a4d8710f392054e"
+              },
+              {
+                "path": "scripts/research-stock-contour-early-parity.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "de4e9939bfdd2e43e8503ad0ebca2268203e044a"
+              },
+              {
+                "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "9964519dc9c87b510c4d827dd453a09d5dade547"
+              }
+            ],
+            "run": 52883419457,
+            "status": "queued independent actual Chromium and Node complete result parity",
+            "local": {
+              "lowwedge": {
+                "baselineMs": 83534.38656500001,
+                "optimizedMs": 50018.083654,
+                "resultHash": "9e22b5bb82adea7de23128483f0515044621e7935d790cb8b43435aa6567d648",
+                "exact": true,
+                "candidate": {
+                  "parts": 502,
+                  "hash": "83d04a93fdac199a87cb03fed374031f798cb72680e352a08eaa252f3cc63e67"
+                },
+                "baselineCalls": {
+                  "score": 0,
+                  "compare": 189,
+                  "rankAdditions": 747
+                },
+                "optimizedCalls": {
+                  "score": 0,
+                  "compare": 3,
+                  "rankAdditions": 747
+                }
+              },
+              "utility-frozen": {
+                "baselineMs": 42410.976395,
+                "optimizedMs": 19056.903782,
+                "resultHash": "7ce8946673de0e67fe80182d0fb69a04619ad8b5b525ce801aa9ce60163eed1f",
+                "exact": true,
+                "candidate": null,
+                "baselineCalls": {
+                  "score": 0,
+                  "compare": 112,
+                  "rankAdditions": 112
+                },
+                "optimizedCalls": {
+                  "score": 0,
+                  "compare": 0,
+                  "rankAdditions": 112
+                }
+              }
+            },
+            "localChromium": "wrapper present; real binary missing after executor restore; independently test via CI",
+            "releaseEligible": false
           },
           "releaseEligible": false,
           "physicalFitCertified": false
@@ -61199,12 +61583,12 @@
     "pr": 323,
     "workflows": 51,
     "passedAtObservation": {
-      "success": 36,
-      "queued": 7,
-      "in_progress": 8
+      "success": 40,
+      "queued": 5,
+      "in_progress": 6
     },
-    "verifiedWorkflows": 36,
-    "verifiedJobs": 68,
+    "verifiedWorkflows": 40,
+    "verifiedJobs": 73,
     "productionStatus": "v3.13 exact production remains live"
   },
   "cumulativeReleaseCandidate": {
@@ -62416,9 +62800,9 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "queued": 69,
-      "success": 7,
-      "in_progress": 5
+      "queued": 64,
+      "success": 9,
+      "in_progress": 8
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Consolidate overlapping prepared version checks without dropping any change or release note."
