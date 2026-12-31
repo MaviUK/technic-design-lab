@@ -68,6 +68,7 @@ function construct(config){
  return {tag,added,shafts,config};
 }
 function proofFull(layout,old,added,proposal){
+ if(layout.placements.length+added.length>C.MAX)return {ok:false,reason:'Part capacity'};
  const rows=layout.placements.concat(added),oldIds=new Set(layout.placements.map(p=>p.id)),v=C.validateAssembly(rows),screen=Mount.screenCladding(layout,added);
  if(!v.ok||v.components.length!==1||!screen.ok)return {ok:false,reason:'Nominal assembly or reservation',issues:v.issues.slice(0,8),reservations:screen.conflicts};
  const mates=new Set(v.mates.map(m=>JSON.stringify(m)));
