@@ -1,7 +1,7 @@
-name: Source ranked exact open frame seat coverage (research)
+name: Source ranked blocked shaft seat recovery scenarios on actual current photo jobs (research)
 on:
   push:
-    branches: [research/source-ranked-open-frame-seat-cover]
+    branches: [research/source-ranked-blocked-shaft-seat-scenarios]
 permissions:
   contents: read
   actions: read
@@ -14,19 +14,19 @@ jobs:
       matrix:
         include:
           - profile: minivan
-            artifact: 18243147373
-            name: oblique-core-new-vehicle-minivan
-            sha: b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c
-            run: 52755718796
-            head: 2ee9080a64641cb5ea1c755d243b9688e04ac078
-            file: frozen-job.json
+            artifact: 18312131375
+            name: exact-cumulative-additional-original-minivan
+            sha: 0939d6dfa0334c87ae9d1306ca0ea7836ea1762ea62e8a872b12f776502105bf
+            run: 52921126044
+            head: e467bf0af90d4d39f31627e27cb50d9595fb0fdb
+            file: actual-first-job.json
           - profile: notchback
-            artifact: 18259686215
-            name: original-new-class-notchback
-            sha: 75ff72da33d619c3902ae721fde9ee7cccbd6f2f6ec27276b78f6ff4bacbec8d
-            run: 52790663548
-            head: 14ce2d798ddbae5533c7e5fe8cd8c324db9efefe
-            file: frozen-job.json
+            artifact: 18311274343
+            name: exact-cumulative-additional-original-notchback
+            sha: e359d09d8a93e91bc67581b57cdd45c788fbbacd46960093d62508dcb00a867f
+            run: 52921126044
+            head: e467bf0af90d4d39f31627e27cb50d9595fb0fdb
+            file: actual-first-job.json
     env:
       NAME: ${{ matrix.profile }}
       ID: ${{ matrix.artifact }}
@@ -73,6 +73,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: exact-source-ranked-frame-${{ matrix.profile }}
+          name: exact-source-ranked-blocked-shaft-${{ matrix.profile }}
           path: /tmp/source-ranked-seat-cover
           if-no-files-found: warn
