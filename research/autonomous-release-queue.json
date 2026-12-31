@@ -29,7 +29,7 @@
     "head": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
     "tree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
     "base": "6b1382062a4ef40f487ac623db2e17e69df5d783",
-    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 28 passed and 50 successful jobs individually checked, 24 pending; exact Netlify preview passed; no merge until all strict release gates pass."
+    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 39 passed and 78 successful jobs individually checked, 13 pending; exact Netlify preview passed; no merge until all strict release gates pass."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -25874,8 +25874,8 @@
                         ],
                         "vehicleAtlas": {
                           "branch": "research/source-phased-small-spur-vehicle-atlas",
-                          "head": "e6c2eb21ba3f74cd88d9ff0f5d053c02ca978e84",
-                          "tree": "f0887d755e682453726d04a9d36c7ea7e125a04f",
+                          "head": "e18fb0d23daafc6d17d2b68426460acb37d82b64",
+                          "tree": "916151c9693ef34fa1d0a1b531eef80c3635e64b",
                           "paths": [
                             {
                               "path": "car-two-rotor-spur-source-review.js",
@@ -25887,7 +25887,7 @@
                               "path": "scripts/research-source-phased-small-spur-vehicle-atlas.cjs",
                               "mode": "100644",
                               "type": "blob",
-                              "sha": "5276a63a802f8b31a91589d4faf647755888e8f7"
+                              "sha": "537022c881bad044c99dd52ce923722ff401df54"
                             },
                             {
                               "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
@@ -25896,8 +25896,8 @@
                               "sha": "d0a2a5b4ff81eaa8b9d368fb3618cfa44ef64704"
                             }
                           ],
-                          "run": 52863654709,
-                          "status": "queued",
+                          "run": 52867918983,
+                          "status": "in_progress",
                           "failedAttempt": {
                             "branch": "research/source-phased-small-spur-vehicle-atlas",
                             "head": "ac4e39f5eb5a5681d20a2c77ee2bc92603c3e041",
@@ -25926,9 +25926,49 @@
                             "job": 163645791291,
                             "reason": "Raw projected source Y mirrored from local CAD identity mapping; exact triangle equality correctly withheld."
                           },
-                          "correction": "Proper native source 180-degree rotation around X corrects local projected Y framing; retains exact equality, checks each transformed source vertex and exact native record. Actual vehicle rotor audit and all photo guards pending.",
-                          "releaseEligible": false,
-                          "physicalFitCertified": false
+                          "failedAttempt2": {
+                            "branch": "research/source-phased-small-spur-vehicle-atlas",
+                            "head": "e6c2eb21ba3f74cd88d9ff0f5d053c02ca978e84",
+                            "tree": "f0887d755e682453726d04a9d36c7ea7e125a04f",
+                            "paths": [
+                              {
+                                "path": "car-two-rotor-spur-source-review.js",
+                                "mode": "100644",
+                                "type": "blob",
+                                "sha": "e7eccb01689abc3b5be5190d0080c1a7358a51ee"
+                              },
+                              {
+                                "path": "scripts/research-source-phased-small-spur-vehicle-atlas.cjs",
+                                "mode": "100644",
+                                "type": "blob",
+                                "sha": "5276a63a802f8b31a91589d4faf647755888e8f7"
+                              },
+                              {
+                                "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                                "mode": "100644",
+                                "type": "blob",
+                                "sha": "d0a2a5b4ff81eaa8b9d368fb3618cfa44ef64704"
+                              }
+                            ],
+                            "run": 52863654709,
+                            "job": 163651255488,
+                            "verifiedProjection": [
+                              [
+                                "10928",
+                                1632,
+                                0
+                              ],
+                              [
+                                "3648b",
+                                7704,
+                                0
+                              ]
+                            ],
+                            "reason": "Quarter-stud gear Z offset rejected by existing ordinary half-stud placement rules; legal offsets verified separately via exact source validator."
+                          },
+                          "correction": "Proper axial source rotation verified zero per-vertex deviation on both source gears. Restrict search to existing legal half-stud gear positions. All continuous exact rotor and source photo gates retained.",
+                          "physicalFitCertified": false,
+                          "releaseEligible": false
                         },
                         "physicalFitCertified": false,
                         "releaseEligible": false
@@ -26282,9 +26322,477 @@
                           }
                         ],
                         "run": 52861451118,
-                        "status": "queued",
+                        "status": "completed-successful-diagnostic-withheld",
                         "physicalFitCertified": false,
-                        "releaseEligible": false
+                        "releaseEligible": false,
+                        "job": 163643746002,
+                        "artifact": 18289002014,
+                        "digest": "d033e2c2a5230b1b9b8d5a1834e48fdf923ea7e924008bc063b18deb5636ff21",
+                        "result": {
+                          "accepted": false,
+                          "reason": "no candidate",
+                          "alternatives": [
+                            {
+                              "route": "upper-first",
+                              "parts": null,
+                              "meanGain": 0,
+                              "source": {
+                                "status": "compared",
+                                "eligible": true,
+                                "guardedViews": 4,
+                                "unscoreableStraightOnViews": 0,
+                                "views": [
+                                  {
+                                    "id": "front",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 49.3304,
+                                    "after": 49.4154,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "left",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 64.1273,
+                                    "after": 64.642,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "rear",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 49.3304,
+                                    "after": 49.4154,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "overhead",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 63.8296,
+                                    "after": 64.2625,
+                                    "nonRegression": true
+                                  }
+                                ],
+                                "reasons": [],
+                                "physicalFitCertified": false,
+                                "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance.",
+                                "foreground": {
+                                  "status": "compared",
+                                  "eligible": true,
+                                  "guardedViews": 4,
+                                  "unscoreableStraightOnViews": 0,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 49.3304,
+                                      "after": 49.4154,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 64.1179,
+                                      "after": 64.6327,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 49.3304,
+                                      "after": 49.4154,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.8296,
+                                      "after": 64.2625,
+                                      "nonRegression": true
+                                    }
+                                  ],
+                                  "reasons": [],
+                                  "physicalFitCertified": false,
+                                  "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance."
+                                }
+                              }
+                            },
+                            {
+                              "route": "side-first-ranked",
+                              "parts": null,
+                              "meanGain": 0,
+                              "source": {
+                                "status": "compared",
+                                "eligible": true,
+                                "guardedViews": 4,
+                                "unscoreableStraightOnViews": 0,
+                                "views": [
+                                  {
+                                    "id": "front",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 49.3304,
+                                    "after": 49.3304,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "left",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 64.1273,
+                                    "after": 64.1741,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "rear",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 49.3304,
+                                    "after": 49.3304,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "overhead",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 63.8296,
+                                    "after": 64.1234,
+                                    "nonRegression": true
+                                  }
+                                ],
+                                "reasons": [],
+                                "physicalFitCertified": false,
+                                "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance.",
+                                "foreground": {
+                                  "status": "compared",
+                                  "eligible": true,
+                                  "guardedViews": 4,
+                                  "unscoreableStraightOnViews": 0,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 49.3304,
+                                      "after": 49.3304,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 64.1179,
+                                      "after": 64.1647,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 49.3304,
+                                      "after": 49.3304,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.8296,
+                                      "after": 64.1234,
+                                      "nonRegression": true
+                                    }
+                                  ],
+                                  "reasons": [],
+                                  "physicalFitCertified": false,
+                                  "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance."
+                                }
+                              }
+                            },
+                            {
+                              "route": "late-contour",
+                              "parts": null,
+                              "meanGain": 0,
+                              "source": {
+                                "status": "compared",
+                                "eligible": true,
+                                "guardedViews": 4,
+                                "unscoreableStraightOnViews": 0,
+                                "views": [
+                                  {
+                                    "id": "front",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 49.3304,
+                                    "after": 50.3697,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "left",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 64.1273,
+                                    "after": 65.8212,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "rear",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 49.3304,
+                                    "after": 50.3697,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "overhead",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 63.8296,
+                                    "after": 67.0959,
+                                    "nonRegression": true
+                                  }
+                                ],
+                                "reasons": [],
+                                "physicalFitCertified": false,
+                                "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance.",
+                                "foreground": {
+                                  "status": "compared",
+                                  "eligible": true,
+                                  "guardedViews": 4,
+                                  "unscoreableStraightOnViews": 0,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 49.3304,
+                                      "after": 50.3697,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 64.1179,
+                                      "after": 65.8119,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 49.3304,
+                                      "after": 50.3697,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.8296,
+                                      "after": 67.0959,
+                                      "nonRegression": true
+                                    }
+                                  ],
+                                  "reasons": [],
+                                  "physicalFitCertified": false,
+                                  "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance."
+                                }
+                              }
+                            },
+                            {
+                              "route": "repeat-source",
+                              "parts": null,
+                              "meanGain": 0,
+                              "source": {
+                                "status": "compared",
+                                "eligible": true,
+                                "guardedViews": 4,
+                                "unscoreableStraightOnViews": 0,
+                                "views": [
+                                  {
+                                    "id": "front",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 49.3304,
+                                    "after": 53.9647,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "left",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 64.1273,
+                                    "after": 66.3173,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "rear",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 49.3304,
+                                    "after": 53.9647,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "overhead",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 63.8296,
+                                    "after": 67.3427,
+                                    "nonRegression": true
+                                  }
+                                ],
+                                "reasons": [],
+                                "physicalFitCertified": false,
+                                "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance.",
+                                "foreground": {
+                                  "status": "compared",
+                                  "eligible": true,
+                                  "guardedViews": 4,
+                                  "unscoreableStraightOnViews": 0,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 49.3304,
+                                      "after": 53.9647,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 64.1179,
+                                      "after": 66.3079,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 49.3304,
+                                      "after": 53.9647,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.8296,
+                                      "after": 67.3427,
+                                      "nonRegression": true
+                                    }
+                                  ],
+                                  "reasons": [],
+                                  "physicalFitCertified": false,
+                                  "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance."
+                                }
+                              },
+                              "increment": {
+                                "status": "compared",
+                                "eligible": true,
+                                "guardedViews": 4,
+                                "unscoreableStraightOnViews": 0,
+                                "views": [
+                                  {
+                                    "id": "front",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 49.3304,
+                                    "after": 53.9647,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "left",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 64.1273,
+                                    "after": 66.3173,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "rear",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 49.3304,
+                                    "after": 53.9647,
+                                    "nonRegression": true
+                                  },
+                                  {
+                                    "id": "overhead",
+                                    "basis": "uploaded-photo",
+                                    "advisory": false,
+                                    "before": 63.8296,
+                                    "after": 67.3427,
+                                    "nonRegression": true
+                                  }
+                                ],
+                                "reasons": [],
+                                "physicalFitCertified": false,
+                                "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance.",
+                                "foreground": {
+                                  "status": "compared",
+                                  "eligible": true,
+                                  "guardedViews": 4,
+                                  "unscoreableStraightOnViews": 0,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 49.3304,
+                                      "after": 53.9647,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 64.1179,
+                                      "after": 66.3079,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 49.3304,
+                                      "after": 53.9647,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.8296,
+                                      "after": 67.3427,
+                                      "nonRegression": true
+                                    }
+                                  ],
+                                  "reasons": [],
+                                  "physicalFitCertified": false,
+                                  "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance."
+                                }
+                              }
+                            }
+                          ],
+                          "physicalFitCertified": false,
+                          "releaseEligible": false,
+                          "ordinaryMappingAccepted": false,
+                          "runningDriveAccepted": false,
+                          "heldOutUsedForSelection": false,
+                          "sourceContinuousMotionAccepted": false,
+                          "buildabilityPromoted": false
+                        },
+                        "accepted": false,
+                        "reason": "No full candidate; additive repeat source score improved all four views, but construction gate withheld. Exact larger-wheel initial access remains to be examined."
                       },
                       "overheadRecovery": {
                         "branch": "research/source-first-wheel-overhead-recovery",
@@ -26317,7 +26825,7 @@
                           }
                         ],
                         "run": 52863129649,
-                        "status": "queued",
+                        "status": "in_progress",
                         "sourceModelHash": "aad0d2c8c5cdaea07541a1d999f3afa9c259ee2b34251807177334e253d3f3b1",
                         "description": "Source-only overhead gap-weighted independent upper skin rail groups on exact full-size wheel mounted body; strict per-view source, role, arch, support, source clash, assembly access and post-selection held-out gates. Separate comparison to 659-piece small-wheel model; no physical or release assertion.",
                         "physicalFitCertified": false,
@@ -26848,7 +27356,7 @@
                 }
               ],
               "run": 52864457558,
-              "status": "queued",
+              "status": "in_progress",
               "profiles": [
                 "notchback",
                 "minivan"
@@ -26859,7 +27367,35 @@
               ],
               "description": "Reserve source-guided accessible feature groups directly from immutable mounted seed, optionally with supported end beams, ensure complete nominal access of reserved modules then regenerate bonnet/flanks and detailed fascia around them. Strict original source, cue, support, regions, exact clash, static arch, complete instructions, independent holdout all required; no fit claim.",
               "releaseEligible": false,
-              "physicalFitCertified": false
+              "physicalFitCertified": false,
+              "isolatedSourceComponentTests": {
+                "scope": "Exact repo source modules in isolated JavaScript environment, freshly generated same original synthetic reference class images but not archived original browser job; nominal and CAD roundtrip only.",
+                "rows": [
+                  {
+                    "name": "notchback",
+                    "parts": 168,
+                    "hash": "3f45251e730570cea3d86560085c731f14489e06c4263141a51a439159a47e7d",
+                    "nominal": true,
+                    "nativeRoundTrip": true,
+                    "status": "conditional-nominal-rigid-sequence-found",
+                    "residual": 0,
+                    "chapters": 7,
+                    "blocked": []
+                  },
+                  {
+                    "name": "minivan",
+                    "parts": 172,
+                    "hash": "ecbd4e57f5bd4b8952692aaddca786ced286a7c43ff14490885199cf8b20f7ca",
+                    "nominal": true,
+                    "nativeRoundTrip": true,
+                    "status": "conditional-nominal-rigid-sequence-found",
+                    "residual": 0,
+                    "chapters": 8,
+                    "blocked": []
+                  }
+                ],
+                "fullBodyLocal": "Duplicate non-frozen reconstruction timed out locally, no result; exact frozen matrix is running."
+              }
             },
             "sourceChromaSkinDemand": {
               "branch": "research/source-chroma-skin-demand",
@@ -26886,7 +27422,7 @@
                 }
               ],
               "run": 52865484423,
-              "status": "queued",
+              "status": "completed-successful-diagnostic-withheld-as-new-guard",
               "profiles": [
                 "trailutility",
                 "lowwedge"
@@ -26905,7 +27441,460 @@
               "description": "Actual four original input-pixel colour similarity masks; immutable foreground registration and identity; conservative abstention on low-chroma/uncertain evidence. Exact visible native owner classes distinguish body skin from frame, missing and wrong role. Independent synthetic role-map precision diagnostic on input rasters only; no holdout selection. Controls detect recolour-only loss despite identical silhouette and modified registered mask.",
               "physicalFitCertified": false,
               "releaseEligible": false,
-              "semanticRecognitionCertified": false
+              "semanticRecognitionCertified": false,
+              "artifacts": [
+                {
+                  "id": 18289736472,
+                  "digest": "sha256:c0bd88d61cec8c9b955da42823142d0e4159e6c522e7a232b0a7502494427d2f",
+                  "name": "source-chroma-skin-demand-trailutility"
+                },
+                {
+                  "id": 18289585570,
+                  "digest": "sha256:1546192d3c9a5eae1847eaa658c03f97df6f7a73e852ff54bfd7be17b57a48f8",
+                  "name": "source-chroma-skin-demand-lowwedge"
+                }
+              ],
+              "results": [
+                {
+                  "name": "lowwedge",
+                  "originalParts": 500,
+                  "candidateParts": 972,
+                  "sourceSwatch": [
+                    143,
+                    86,
+                    42
+                  ],
+                  "qualified": true,
+                  "semanticProxyQualified": true,
+                  "rawValidation": [
+                    {
+                      "id": "side",
+                      "paintCount": 21401,
+                      "observed": 21401,
+                      "hit": 21401,
+                      "precision": 1,
+                      "recall": 1,
+                      "confusion": {},
+                      "qualified": true
+                    },
+                    {
+                      "id": "front",
+                      "paintCount": 29435,
+                      "observed": 29435,
+                      "hit": 29435,
+                      "precision": 1,
+                      "recall": 1,
+                      "confusion": {},
+                      "qualified": true
+                    },
+                    {
+                      "id": "rear",
+                      "paintCount": 41214,
+                      "observed": 41214,
+                      "hit": 41214,
+                      "precision": 1,
+                      "recall": 1,
+                      "confusion": {},
+                      "qualified": true
+                    },
+                    {
+                      "id": "top",
+                      "paintCount": 59564,
+                      "observed": 59564,
+                      "hit": 59564,
+                      "precision": 1,
+                      "recall": 1,
+                      "confusion": {},
+                      "qualified": true
+                    }
+                  ],
+                  "sourceComparison": [
+                    {
+                      "id": "left",
+                      "eligible": false,
+                      "before": 43.35075493612079,
+                      "after": 68.3507549361208,
+                      "skinBefore": 1493,
+                      "skinAfter": 2354,
+                      "structureBefore": 526,
+                      "structureAfter": 504,
+                      "missingBefore": 1418,
+                      "missingAfter": 577,
+                      "wrongRoleBefore": 7,
+                      "wrongRoleAfter": 9
+                    },
+                    {
+                      "id": "front",
+                      "eligible": true,
+                      "before": 47.9334477749901,
+                      "after": 65.03367225670144,
+                      "skinBefore": 3630,
+                      "skinAfter": 4925,
+                      "structureBefore": 768,
+                      "structureAfter": 673,
+                      "missingBefore": 2198,
+                      "missingAfter": 998,
+                      "wrongRoleBefore": 977,
+                      "wrongRoleAfter": 977
+                    },
+                    {
+                      "id": "rear",
+                      "eligible": true,
+                      "before": 49.29643527204503,
+                      "after": 68.41463414634147,
+                      "skinBefore": 5255,
+                      "skinAfter": 7293,
+                      "structureBefore": 1626,
+                      "structureAfter": 1502,
+                      "missingBefore": 2905,
+                      "missingAfter": 1055,
+                      "wrongRoleBefore": 874,
+                      "wrongRoleAfter": 810
+                    },
+                    {
+                      "id": "overhead",
+                      "eligible": true,
+                      "before": 62.85596368138671,
+                      "after": 80.901774659513,
+                      "skinBefore": 6092,
+                      "skinAfter": 7841,
+                      "structureBefore": 394,
+                      "structureAfter": 305,
+                      "missingBefore": 2733,
+                      "missingAfter": 1208,
+                      "wrongRoleBefore": 473,
+                      "wrongRoleAfter": 338
+                    }
+                  ],
+                  "control": {
+                    "skinIds": 216,
+                    "samePlacements": true,
+                    "beforeTotal": 22413,
+                    "afterTotal": 0,
+                    "roleRegressionDetected": true,
+                    "maskTamperRejected": true
+                  },
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false,
+                  "semanticRecognitionCertified": false
+                },
+                {
+                  "name": "trailutility",
+                  "originalParts": 455,
+                  "candidateParts": 659,
+                  "sourceSwatch": [
+                    129,
+                    93,
+                    54
+                  ],
+                  "qualified": true,
+                  "semanticProxyQualified": true,
+                  "rawValidation": [
+                    {
+                      "id": "side",
+                      "paintCount": 32030,
+                      "observed": 32030,
+                      "hit": 32030,
+                      "precision": 1,
+                      "recall": 1,
+                      "confusion": {},
+                      "qualified": true
+                    },
+                    {
+                      "id": "front",
+                      "paintCount": 18225,
+                      "observed": 18225,
+                      "hit": 18225,
+                      "precision": 1,
+                      "recall": 1,
+                      "confusion": {},
+                      "qualified": true
+                    },
+                    {
+                      "id": "rear",
+                      "paintCount": 19782,
+                      "observed": 19782,
+                      "hit": 19782,
+                      "precision": 1,
+                      "recall": 1,
+                      "confusion": {},
+                      "qualified": true
+                    },
+                    {
+                      "id": "top",
+                      "paintCount": 70423,
+                      "observed": 70423,
+                      "hit": 70423,
+                      "precision": 1,
+                      "recall": 1,
+                      "confusion": {},
+                      "qualified": true
+                    }
+                  ],
+                  "sourceComparison": [
+                    {
+                      "id": "left",
+                      "eligible": false,
+                      "before": 59.36649825106879,
+                      "after": 73.5328410415857,
+                      "skinBefore": 3055,
+                      "skinAfter": 3784,
+                      "structureBefore": 223,
+                      "structureAfter": 194,
+                      "missingBefore": 1839,
+                      "missingAfter": 1139,
+                      "wrongRoleBefore": 29,
+                      "wrongRoleAfter": 29
+                    },
+                    {
+                      "id": "front",
+                      "eligible": false,
+                      "before": 34.97256226255804,
+                      "after": 39.193752638243986,
+                      "skinBefore": 1657,
+                      "skinAfter": 1857,
+                      "structureBefore": 580,
+                      "structureAfter": 927,
+                      "missingBefore": 2335,
+                      "missingAfter": 1780,
+                      "wrongRoleBefore": 166,
+                      "wrongRoleAfter": 174
+                    },
+                    {
+                      "id": "rear",
+                      "eligible": false,
+                      "before": 43.407550822846076,
+                      "after": 44.56921587608906,
+                      "skinBefore": 2242,
+                      "skinAfter": 2302,
+                      "structureBefore": 596,
+                      "structureAfter": 1109,
+                      "missingBefore": 2201,
+                      "missingAfter": 1626,
+                      "wrongRoleBefore": 126,
+                      "wrongRoleAfter": 128
+                    },
+                    {
+                      "id": "overhead",
+                      "eligible": false,
+                      "before": 65.58015943312667,
+                      "after": 68.38795394154118,
+                      "skinBefore": 7404,
+                      "skinAfter": 7721,
+                      "structureBefore": 410,
+                      "structureAfter": 814,
+                      "missingBefore": 3176,
+                      "missingAfter": 2509,
+                      "wrongRoleBefore": 300,
+                      "wrongRoleAfter": 246
+                    }
+                  ],
+                  "control": {
+                    "skinIds": 117,
+                    "samePlacements": true,
+                    "beforeTotal": 15664,
+                    "afterTotal": 0,
+                    "roleRegressionDetected": true,
+                    "maskTamperRejected": true
+                  },
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false,
+                  "semanticRecognitionCertified": false
+                }
+              ],
+              "isolatedFourClassInputs": [
+                {
+                  "name": "notchback",
+                  "colour": [
+                    56,
+                    89,
+                    135
+                  ],
+                  "identity": "098b3f79f33c07e70ac194f2883bf7b1da5246c4f8f8e2bb8b6bc8406205e8ec",
+                  "qualified": true,
+                  "raw": [
+                    {
+                      "view": "side",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 24190,
+                      "qualified": true,
+                      "confusion": {}
+                    },
+                    {
+                      "view": "front",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 24061,
+                      "qualified": true,
+                      "confusion": {}
+                    },
+                    {
+                      "view": "rear",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 30277,
+                      "qualified": true,
+                      "confusion": {}
+                    },
+                    {
+                      "view": "top",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 55464,
+                      "qualified": true,
+                      "confusion": {}
+                    }
+                  ],
+                  "tamperRejected": true,
+                  "semanticProxyQualified": true,
+                  "sourceHash": "0aa7fa848430c6a6e342fd32a62e86ebfaa0b178cecaab3cb9f0178635498745"
+                },
+                {
+                  "name": "minivan",
+                  "colour": [
+                    54,
+                    102,
+                    79
+                  ],
+                  "identity": "5109a1e875e9f8555f07756d560eca3ce7e50a349db0a6febdae62f6738e24a6",
+                  "qualified": true,
+                  "raw": [
+                    {
+                      "view": "side",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 27563,
+                      "qualified": true,
+                      "confusion": {}
+                    },
+                    {
+                      "view": "front",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 24750,
+                      "qualified": true,
+                      "confusion": {}
+                    },
+                    {
+                      "view": "rear",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 23891,
+                      "qualified": true,
+                      "confusion": {}
+                    },
+                    {
+                      "view": "top",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 55333,
+                      "qualified": true,
+                      "confusion": {}
+                    }
+                  ],
+                  "tamperRejected": true,
+                  "semanticProxyQualified": true,
+                  "sourceHash": "e8e22d35d75327db187fe3ebfde0dc3fa6f32719cb441f8a2fc2dbd76df43e95"
+                },
+                {
+                  "name": "trailutility",
+                  "colour": [
+                    129,
+                    93,
+                    54
+                  ],
+                  "identity": "c700a8a5cb22d5c01371190090a032a0f1e1aa402e1254f634aebdd9a3ce5cf6",
+                  "qualified": true,
+                  "raw": [
+                    {
+                      "view": "side",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 32030,
+                      "qualified": true,
+                      "confusion": {}
+                    },
+                    {
+                      "view": "front",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 18225,
+                      "qualified": true,
+                      "confusion": {}
+                    },
+                    {
+                      "view": "rear",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 19782,
+                      "qualified": true,
+                      "confusion": {}
+                    },
+                    {
+                      "view": "top",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 70423,
+                      "qualified": true,
+                      "confusion": {}
+                    }
+                  ],
+                  "tamperRejected": true,
+                  "semanticProxyQualified": true,
+                  "sourceHash": "8039cbc27931ea1d2924741fbf16d116cfdaef4058c2a889b67a48afe6ddc1dc"
+                },
+                {
+                  "name": "lowwedge",
+                  "colour": [
+                    143,
+                    86,
+                    42
+                  ],
+                  "identity": "6ed279db96bf1281bb83c73a4c6a3b742e39e5f74da25b5c629b10ec4545a021",
+                  "qualified": true,
+                  "raw": [
+                    {
+                      "view": "side",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 21401,
+                      "qualified": true,
+                      "confusion": {}
+                    },
+                    {
+                      "view": "front",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 29435,
+                      "qualified": true,
+                      "confusion": {}
+                    },
+                    {
+                      "view": "rear",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 41214,
+                      "qualified": true,
+                      "confusion": {}
+                    },
+                    {
+                      "view": "top",
+                      "precision": 1,
+                      "recall": 1,
+                      "observed": 59564,
+                      "qualified": true,
+                      "confusion": {}
+                    }
+                  ],
+                  "tamperRejected": true,
+                  "semanticProxyQualified": true,
+                  "sourceHash": "84639adb7da020e2edc12732b9364d5e0143834f510adc01742e96bb6d22dae6"
+                }
+              ],
+              "sourceQualification": "16 original synthetic input views: chroma match precision and recall exactly 100%, tamper checks on each. Actual archived utility and lowwedge independent owner maps completed, visible skin improved in all four views but strict per-region/incorrect role non-regression withheld overall. New diagnostic, no claim real-world semantics or physical fit."
             }
           },
           "lowwedgeWindow": {
@@ -55242,12 +56231,12 @@
     },
     "pr": 322,
     "workflows": 52,
-    "passedAtObservation": 28,
-    "queuedOrRunning": 24,
+    "passedAtObservation": 39,
+    "queuedOrRunning": 13,
     "productionStatus": "Fresh independent gates running; no failure observed",
     "previewPassed": true,
-    "verifiedWorkflows": 28,
-    "verifiedJobs": 50,
+    "verifiedWorkflows": 39,
+    "verifiedJobs": 78,
     "previewContext": [
       {
         "context": "netlify/papaya-otter-4fdc06/deploy-preview",
