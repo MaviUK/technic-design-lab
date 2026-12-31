@@ -34,7 +34,7 @@ async function browserTest(){
  const autoCount=workers.length,autoWorkers=workers.map(w=>({id:w.id,route:w.route,ended:w.ended,reply:!!w.reply}));
  const parentChoice=labels.find(o=>o.text.endsWith(' · 1054 parts')&&o.text.includes('Alternate-seat curved panels'));check(fixture.name==='crossover'&&parentChoice&&parentChoice.value!==selected,'Exact genuine crossover neutral history unavailable');
  check(carriers.disabled&&late.disabled,'Rear-coupled alternative enabled stationary panel revision');
- history.value=parentChoice.value;history.onchange();check(!steering.disabled&&carriers.disabled&&late.disabled,'Neutral body is not eligible for its steering route: '+steeringStatus.textContent);
+ history.value=parentChoice.value;history.onchange();check(!steering.disabled&&carriers.disabled&&late.disabled&&q('car-large-body-combined-start').disabled,'Neutral body is not eligible for its steering-only route: '+steeringStatus.textContent);
  steps.click();const neutralLdr=downloaded.at(-1).data;
  const run=async(button,node,route,i,parts,minutes)=>{
    const before=history.value;button.click();const stopped=workers.at(-1);check(stopped.id===autoCount+i&&stopped.route===route&&history.disabled&&!cancel.disabled,'Route did not lock exact selected history: '+route);
@@ -48,11 +48,11 @@ async function browserTest(){
  };
  const steered=await run(steering,steeringStatus,'car-finished-front-steering-worker.js',0,1090,65);check(!carriers.disabled&&late.disabled&&steering.disabled,'Steering-preserving route missing after checked front revision');
  const layered=await run(carriers,carrierStatus,'car-carriers-after-steering-worker.js',2,1102,60);check(carriers.disabled&&!late.disabled&&steering.disabled&&q('car-large-body-combined-start').disabled&&q('car-large-body-steering-inspection-start').disabled,'Layered body enabled unchecked mechanics or withheld further body route');
- const lateBody=await run(late,lateStatus,'car-late-carriers-after-steering-worker.js',4,1138,75);check(carriers.disabled&&late.disabled&&steering.disabled&&q('car-large-body-combined-start').disabled,'Late body enabled unchecked revision');
+ const lateBody=await run(late,lateStatus,'car-late-carriers-after-steering-worker.js',4,1138,75);check(carriers.disabled&&late.disabled&&steering.disabled&&q('car-large-body-steering-inspection-start').disabled,'Late body enabled unchecked revision');const combined=q('car-large-body-combined-start');check(!!window.TechnicRearAfterSteeringBodyEvidence&&!combined.disabled&&!combined.classList.contains('hidden')&&combined.textContent==='Couple rear wheels, keep detailed steering body','Exact checked late stage must offer its dedicated rear-coupling route');
  for(const record of [layered,steered,lateBody]){history.value=record.choice;history.onchange();steps.click();check(history.value===record.choice&&downloaded.at(-1).data===record.ldr,'Checked history or instruction export changed');}
- history.value=parentChoice.value;history.onchange();steps.click();check(downloaded.at(-1).data===neutralLdr&&!steering.disabled,'Original neutral branch changed after steering');
- history.value=selected;history.onchange();steps.click();check(history.value===selected&&downloaded.at(-1).data===downloaded[0].data&&carriers.disabled&&late.disabled,'Original automatic body/rear result changed');
- history.value=lateBody.choice;history.onchange();steps.click();check(downloaded.at(-1).data===lateBody.ldr&&late.disabled,'Final steering-preserving stage did not restore exact export');
+ history.value=parentChoice.value;history.onchange();steps.click();check(downloaded.at(-1).data===neutralLdr&&!steering.disabled&&combined.disabled,'Original neutral branch changed after steering or exposed unproven combined route');
+ history.value=selected;history.onchange();steps.click();check(history.value===selected&&downloaded.at(-1).data===downloaded[0].data&&carriers.disabled&&late.disabled&&combined.disabled,'Original automatic body/rear result changed or exposed unproven combined route');
+ history.value=lateBody.choice;history.onchange();steps.click();check(downloaded.at(-1).data===lateBody.ldr&&late.disabled&&!combined.disabled&&combined.textContent==='Couple rear wheels, keep detailed steering body','Final steering-preserving stage did not restore exact export and verified route');
  await Promise.all(pending);
  await send('done',{name:fixture.name,status:status.textContent,finalSelected:selected,history:labels,downloads:downloaded.slice(0,2),workers:autoWorkers,cancelledFirst:cancelled.ended&&!cancelled.reply,manual:{autoCount,parentChoice:parentChoice.value,neutralLdr,steered,layered,lateBody,allWorkers:workers.map(w=>({id:w.id,route:w.route,ended:w.ended,reply:!!w.reply})),sourceConstructedWithoutRestoreHook:true,finalRestored:history.value===lateBody.choice},physicalFitCertified:false});
 }
