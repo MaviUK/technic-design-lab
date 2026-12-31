@@ -1,0 +1,5231 @@
+{
+  "schema": "original-pickup-exact-additive-access-differential-v1",
+  "baselineHash": "73c952bedc6c29f893fede6807cd17304b566d23b85b5ef303daa861b46f54e1",
+  "baselineParts": 874,
+  "baselineResidual": 233,
+  "cases": [
+    {
+      "row": 0,
+      "option": {
+        "part": "2509",
+        "added": [
+          {
+            "id": "access-repair-shell-front-4426-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4426-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              11
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4426-panel",
+            "part": "2509",
+            "position": [
+              1,
+              10,
+              7
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4426-pin-0-0",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4426-pin-0-0",
+            "host": "access-repair-shell-front-4426-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4426-pin-0-1",
+            "host": "regional-shell-2-0",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4426-pin-0-1",
+            "host": "access-repair-shell-front-4426-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-4426-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 167,
+          "score": 248,
+          "outside": 12
+        },
+        "sig": "2509|1,10,7|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "regional-shell-2-0"
+        ],
+        "spread": 8,
+        "span": 12,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 1,
+      "option": {
+        "part": "15458",
+        "added": [
+          {
+            "id": "access-repair-shell-left-9462-pin-0-0",
+            "part": "2780",
+            "position": [
+              1,
+              5.5,
+              -3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-9462-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-9462-panel",
+            "part": "15458",
+            "position": [
+              1,
+              11,
+              -3
+            ],
+            "axis": [
+              0,
+              0,
+              -1
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-9463-pin-0-0",
+            "part": "2780",
+            "position": [
+              1,
+              5.5,
+              3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-9463-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-9463-panel",
+            "part": "15458",
+            "position": [
+              1,
+              11,
+              3
+            ],
+            "axis": [
+              0,
+              0,
+              -1
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-9462-pin-0-0",
+            "host": "wheelbase-cross-1",
+            "port": 4
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-9462-pin-0-0",
+            "host": "access-repair-shell-left-9462-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-9462-pin-0-1",
+            "host": "shell-0-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-9462-pin-0-1",
+            "host": "access-repair-shell-left-9462-panel",
+            "port": 16
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-9463-pin-0-0",
+            "host": "wheelbase-cross-1",
+            "port": 10
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-9463-pin-0-0",
+            "host": "access-repair-shell-left-9463-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-9463-pin-0-1",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-9463-pin-0-1",
+            "host": "access-repair-shell-left-9463-panel",
+            "port": 16
+          }
+        ],
+        "skins": [
+          "access-repair-shell-left-9462-panel",
+          "access-repair-shell-left-9463-panel"
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ],
+        "face": "side",
+        "metric": {
+          "hit": 194,
+          "outside": 180,
+          "score": 155
+        },
+        "sig": "15458|1,11,-3|0,0,-1|0,1,0|0|mirror|15458|1,11,3|0,0,-1|0,1,0|0",
+        "rootCount": 4,
+        "hosts": [
+          "wheelbase-cross-1",
+          "shell-0-1",
+          "shell-0-0"
+        ],
+        "spread": 8.06225774829855,
+        "span": 22,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false,
+        "mirrored": true
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": null,
+      "expectedResidual": null,
+      "expectedNewlyTrapped": null,
+      "expectedAddedTrapped": null
+    },
+    {
+      "row": 2,
+      "option": {
+        "part": "42545",
+        "added": [
+          {
+            "id": "access-repair-shell-front-4785-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4785-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              11
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4785-panel",
+            "part": "42545",
+            "position": [
+              1,
+              10,
+              7
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4785-pin-0-0",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4785-pin-0-0",
+            "host": "access-repair-shell-front-4785-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4785-pin-0-1",
+            "host": "regional-shell-2-0",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4785-pin-0-1",
+            "host": "access-repair-shell-front-4785-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-4785-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 172,
+          "score": 245.5,
+          "outside": 22
+        },
+        "sig": "42545|1,10,7|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "regional-shell-2-0"
+        ],
+        "spread": 8,
+        "span": 14,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 3,
+      "option": {
+        "part": "67142",
+        "added": [
+          {
+            "id": "access-repair-shell-front-2261-pin-0-0",
+            "part": "2780",
+            "position": [
+              17.5,
+              5,
+              6
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-2261-pin-0-1",
+            "part": "2780",
+            "position": [
+              17.5,
+              5,
+              -6
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-2261-panel",
+            "part": "67142",
+            "position": [
+              17,
+              5,
+              0
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2261-pin-0-0",
+            "host": "mount-frame-0-1",
+            "port": 16
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2261-pin-0-0",
+            "host": "access-repair-shell-front-2261-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2261-pin-0-1",
+            "host": "mount-frame-0--1",
+            "port": 18
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2261-pin-0-1",
+            "host": "access-repair-shell-front-2261-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-2261-panel"
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 102,
+          "score": 102,
+          "outside": 0
+        },
+        "sig": "67142|17,5,0|1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "mount-frame-0-1",
+          "mount-frame-0--1"
+        ],
+        "spread": 12,
+        "span": 13,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": false,
+      "expectedDifferential": false,
+      "expectedResidual": 249,
+      "expectedNewlyTrapped": 13,
+      "expectedAddedTrapped": 3
+    },
+    {
+      "row": 4,
+      "option": {
+        "part": "68196",
+        "added": [
+          {
+            "id": "access-repair-shell-front-2607-pin-0-0",
+            "part": "2780",
+            "position": [
+              17.5,
+              5,
+              -6
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-2607-pin-0-1",
+            "part": "2780",
+            "position": [
+              17.5,
+              5,
+              6
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-2607-panel",
+            "part": "68196",
+            "position": [
+              17,
+              5,
+              0
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2607-pin-0-0",
+            "host": "mount-frame-0--1",
+            "port": 18
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2607-pin-0-0",
+            "host": "access-repair-shell-front-2607-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2607-pin-0-1",
+            "host": "mount-frame-0-1",
+            "port": 16
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2607-pin-0-1",
+            "host": "access-repair-shell-front-2607-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-2607-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 102,
+          "score": 102,
+          "outside": 0
+        },
+        "sig": "68196|17,5,0|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "mount-frame-0--1",
+          "mount-frame-0-1"
+        ],
+        "spread": 12,
+        "span": 13,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": false,
+      "expectedDifferential": false,
+      "expectedResidual": 249,
+      "expectedNewlyTrapped": 13,
+      "expectedAddedTrapped": 3
+    },
+    {
+      "row": 5,
+      "option": {
+        "part": "5427",
+        "added": [
+          {
+            "id": "access-repair-shell-front-3512-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-3512-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-3512-panel",
+            "part": "5427",
+            "position": [
+              2,
+              14,
+              0
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3512-pin-0-0",
+            "host": "shell-0-1",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3512-pin-0-0",
+            "host": "access-repair-shell-front-3512-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3512-pin-0-1",
+            "host": "shell-0-0",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3512-pin-0-1",
+            "host": "access-repair-shell-front-3512-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-3512-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 91,
+          "score": 88.75,
+          "outside": 3
+        },
+        "sig": "5427|2,14,0|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-1",
+          "shell-0-0"
+        ],
+        "spread": 8,
+        "span": 9,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": null,
+      "expectedResidual": null,
+      "expectedNewlyTrapped": null,
+      "expectedAddedTrapped": null
+    },
+    {
+      "row": 6,
+      "option": {
+        "part": "2459",
+        "added": [
+          {
+            "id": "access-repair-shell-front-97-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-97-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              11
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-97-panel",
+            "part": "2459",
+            "position": [
+              2,
+              14,
+              7
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-97-pin-0-0",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-97-pin-0-0",
+            "host": "access-repair-shell-front-97-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-97-pin-0-1",
+            "host": "regional-shell-2-0",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-97-pin-0-1",
+            "host": "access-repair-shell-front-97-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-97-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 75,
+          "score": 86.25,
+          "outside": 1
+        },
+        "sig": "2459|2,14,7|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "regional-shell-2-0"
+        ],
+        "spread": 8,
+        "span": 9,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 7,
+      "option": {
+        "part": "5427",
+        "added": [
+          {
+            "id": "access-repair-shell-front-3514-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -5
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-3514-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-3514-panel",
+            "part": "5427",
+            "position": [
+              2,
+              14,
+              -1
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3514-pin-0-0",
+            "host": "shell-0-1",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3514-pin-0-0",
+            "host": "access-repair-shell-front-3514-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3514-pin-0-1",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3514-pin-0-1",
+            "host": "access-repair-shell-front-3514-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-3514-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 90,
+          "score": 87,
+          "outside": 4
+        },
+        "sig": "5427|2,14,-1|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-1",
+          "shell-0-0"
+        ],
+        "spread": 8,
+        "span": 9,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": null,
+      "expectedResidual": null,
+      "expectedNewlyTrapped": null,
+      "expectedAddedTrapped": null
+    },
+    {
+      "row": 8,
+      "option": {
+        "part": "2459",
+        "added": [
+          {
+            "id": "access-repair-shell-left-138-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-138-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -5
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-138-panel",
+            "part": "2459",
+            "position": [
+              2,
+              14,
+              -1
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-138-pin-0-0",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-138-pin-0-0",
+            "host": "access-repair-shell-left-138-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-138-pin-0-1",
+            "host": "shell-0-1",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-138-pin-0-1",
+            "host": "access-repair-shell-left-138-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-left-138-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 68,
+          "score": 124,
+          "outside": 0
+        },
+        "sig": "2459|2,14,-1|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "shell-0-1"
+        ],
+        "spread": 8,
+        "span": 9,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 9,
+      "option": {
+        "part": "2459",
+        "added": [
+          {
+            "id": "access-repair-shell-left-136-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-136-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-136-panel",
+            "part": "2459",
+            "position": [
+              2,
+              14,
+              0
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-136-pin-0-0",
+            "host": "shell-0-0",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-136-pin-0-0",
+            "host": "access-repair-shell-left-136-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-136-pin-0-1",
+            "host": "shell-0-1",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-136-pin-0-1",
+            "host": "access-repair-shell-left-136-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-left-136-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 68,
+          "score": 124,
+          "outside": 0
+        },
+        "sig": "2459|2,14,0|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "shell-0-1"
+        ],
+        "spread": 8,
+        "span": 9,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 10,
+      "option": {
+        "part": "11954",
+        "added": [
+          {
+            "id": "access-repair-shell-front-13580-pin-0-0",
+            "part": "2780",
+            "position": [
+              18,
+              5.5,
+              -3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-13580-pin-0-1",
+            "part": "2780",
+            "position": [
+              18,
+              5.5,
+              3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-13580-panel",
+            "part": "11954",
+            "position": [
+              16,
+              7,
+              1
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-13580-pin-0-0",
+            "host": "mount-frame-0--1",
+            "port": 15
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-13580-pin-0-0",
+            "host": "access-repair-shell-front-13580-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-13580-pin-0-1",
+            "host": "mount-frame-0-1",
+            "port": 19
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-13580-pin-0-1",
+            "host": "access-repair-shell-front-13580-panel",
+            "port": 6
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-13580-panel"
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "face": "upper",
+        "metric": {
+          "hit": 80,
+          "score": 80,
+          "outside": 0
+        },
+        "sig": "11954|16,7,1|0,1,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "mount-frame-0--1",
+          "mount-frame-0-1"
+        ],
+        "spread": 6,
+        "span": 11,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": false,
+      "expectedDifferential": false,
+      "expectedResidual": 249,
+      "expectedNewlyTrapped": 13,
+      "expectedAddedTrapped": 3
+    },
+    {
+      "row": 11,
+      "option": {
+        "part": "24119",
+        "added": [
+          {
+            "id": "access-repair-shell-left-2912-pin-0-0",
+            "part": "2780",
+            "position": [
+              76.5,
+              16,
+              -7
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-2912-pin-0-1",
+            "part": "2780",
+            "position": [
+              76.5,
+              12,
+              -7
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-2912-panel",
+            "part": "24119",
+            "position": [
+              78,
+              14,
+              -5
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              -1,
+              0
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-2912-pin-0-0",
+            "host": "shell-3-1",
+            "port": 22
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-2912-pin-0-0",
+            "host": "access-repair-shell-left-2912-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-2912-pin-0-1",
+            "host": "upper-boot-support-1--1",
+            "port": 17
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-2912-pin-0-1",
+            "host": "access-repair-shell-left-2912-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-left-2912-panel"
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 60,
+          "score": 121.75,
+          "outside": 17
+        },
+        "sig": "24119|78,14,-5|1,0,0|0,-1,0|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-3-1",
+          "upper-boot-support-1--1"
+        ],
+        "spread": 4,
+        "span": 8,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 12,
+      "option": {
+        "part": "11954",
+        "added": [
+          {
+            "id": "access-repair-shell-front-13314-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-13314-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -11
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-13314-panel",
+            "part": "11954",
+            "position": [
+              1,
+              16,
+              -7
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-13314-pin-0-0",
+            "host": "shell-0-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-13314-pin-0-0",
+            "host": "access-repair-shell-front-13314-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-13314-pin-0-1",
+            "host": "regional-shell-2-1",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-13314-pin-0-1",
+            "host": "access-repair-shell-front-13314-panel",
+            "port": 9
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-13314-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 83,
+          "score": 81.75,
+          "outside": 15
+        },
+        "sig": "11954|1,16,-7|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-1",
+          "regional-shell-2-1"
+        ],
+        "spread": 8,
+        "span": 11,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 13,
+      "option": {
+        "part": "42531",
+        "added": [
+          {
+            "id": "access-repair-shell-overhead-3914-pin-0-0",
+            "part": "2780",
+            "position": [
+              69.5,
+              16,
+              -3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-overhead-3914-pin-0-1",
+            "part": "2780",
+            "position": [
+              69.5,
+              16,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-overhead-3914-panel",
+            "part": "42531",
+            "position": [
+              68,
+              14,
+              0
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-3914-pin-0-0",
+            "host": "upper-boot-panel-0",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-3914-pin-0-0",
+            "host": "access-repair-shell-overhead-3914-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-3914-pin-0-1",
+            "host": "upper-boot-panel-2",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-3914-pin-0-1",
+            "host": "access-repair-shell-overhead-3914-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-overhead-3914-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 68,
+          "score": 184,
+          "outside": 0
+        },
+        "sig": "42531|68,14,0|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "upper-boot-panel-0",
+          "upper-boot-panel-2"
+        ],
+        "spread": 6,
+        "span": 10,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": false,
+      "expectedDifferential": false,
+      "expectedResidual": 258,
+      "expectedNewlyTrapped": 22,
+      "expectedAddedTrapped": 3
+    },
+    {
+      "row": 14,
+      "option": {
+        "part": "11954",
+        "added": [
+          {
+            "id": "access-repair-shell-front-13625-pin-0-0",
+            "part": "2780",
+            "position": [
+              16,
+              5.5,
+              3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-13625-pin-0-1",
+            "part": "2780",
+            "position": [
+              16,
+              5.5,
+              -3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-13625-panel",
+            "part": "11954",
+            "position": [
+              18,
+              7,
+              -1
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-13625-pin-0-0",
+            "host": "mount-frame-0-1",
+            "port": 12
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-13625-pin-0-0",
+            "host": "access-repair-shell-front-13625-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-13625-pin-0-1",
+            "host": "mount-frame-0--1",
+            "port": 11
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-13625-pin-0-1",
+            "host": "access-repair-shell-front-13625-panel",
+            "port": 6
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-13625-panel"
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "face": "upper",
+        "metric": {
+          "hit": 80,
+          "score": 80,
+          "outside": 0
+        },
+        "sig": "11954|18,7,-1|0,1,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "mount-frame-0-1",
+          "mount-frame-0--1"
+        ],
+        "spread": 6,
+        "span": 11,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": false,
+      "expectedDifferential": false,
+      "expectedResidual": 249,
+      "expectedNewlyTrapped": 13,
+      "expectedAddedTrapped": 3
+    },
+    {
+      "row": 15,
+      "option": {
+        "part": "11954",
+        "added": [
+          {
+            "id": "access-repair-shell-left-13248-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-13248-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-13248-panel",
+            "part": "11954",
+            "position": [
+              1,
+              12,
+              0
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13248-pin-0-0",
+            "host": "shell-0-1",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13248-pin-0-0",
+            "host": "access-repair-shell-left-13248-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13248-pin-0-1",
+            "host": "shell-0-0",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13248-pin-0-1",
+            "host": "access-repair-shell-left-13248-panel",
+            "port": 9
+          }
+        ],
+        "skins": [
+          "access-repair-shell-left-13248-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 62,
+          "score": 106,
+          "outside": 0
+        },
+        "sig": "11954|1,12,0|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-1",
+          "shell-0-0"
+        ],
+        "spread": 8,
+        "span": 11,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 16,
+      "option": {
+        "part": "11954",
+        "added": [
+          {
+            "id": "access-repair-shell-left-13250-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -5
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-13250-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-13250-panel",
+            "part": "11954",
+            "position": [
+              1,
+              12,
+              -1
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13250-pin-0-0",
+            "host": "shell-0-1",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13250-pin-0-0",
+            "host": "access-repair-shell-left-13250-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13250-pin-0-1",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13250-pin-0-1",
+            "host": "access-repair-shell-left-13250-panel",
+            "port": 9
+          }
+        ],
+        "skins": [
+          "access-repair-shell-left-13250-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 62,
+          "score": 106,
+          "outside": 0
+        },
+        "sig": "11954|1,12,-1|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-1",
+          "shell-0-0"
+        ],
+        "spread": 8,
+        "span": 11,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 17,
+      "option": {
+        "part": "42531",
+        "added": [
+          {
+            "id": "access-repair-shell-left-3930-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-3930-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-3930-panel",
+            "part": "42531",
+            "position": [
+              1,
+              12,
+              0
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3930-pin-0-0",
+            "host": "shell-0-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3930-pin-0-0",
+            "host": "access-repair-shell-left-3930-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3930-pin-0-1",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3930-pin-0-1",
+            "host": "access-repair-shell-left-3930-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-left-3930-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 62,
+          "score": 106,
+          "outside": 0
+        },
+        "sig": "42531|1,12,0|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-1",
+          "shell-0-0"
+        ],
+        "spread": 6,
+        "span": 10,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 18,
+      "option": {
+        "part": "42531",
+        "added": [
+          {
+            "id": "access-repair-shell-left-3963-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-3963-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-3963-panel",
+            "part": "42531",
+            "position": [
+              1,
+              16,
+              0
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3963-pin-0-0",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3963-pin-0-0",
+            "host": "access-repair-shell-left-3963-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3963-pin-0-1",
+            "host": "shell-0-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3963-pin-0-1",
+            "host": "access-repair-shell-left-3963-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-left-3963-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 70,
+          "score": 112,
+          "outside": 8
+        },
+        "sig": "42531|1,16,0|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "shell-0-1"
+        ],
+        "spread": 6,
+        "span": 10,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 19,
+      "option": {
+        "part": "11954",
+        "added": [
+          {
+            "id": "access-repair-shell-left-13304-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-13304-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-13304-panel",
+            "part": "11954",
+            "position": [
+              1,
+              16,
+              0
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13304-pin-0-0",
+            "host": "shell-0-0",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13304-pin-0-0",
+            "host": "access-repair-shell-left-13304-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13304-pin-0-1",
+            "host": "shell-0-1",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13304-pin-0-1",
+            "host": "access-repair-shell-left-13304-panel",
+            "port": 9
+          }
+        ],
+        "skins": [
+          "access-repair-shell-left-13304-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 70,
+          "score": 112,
+          "outside": 8
+        },
+        "sig": "11954|1,16,0|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "shell-0-1"
+        ],
+        "spread": 8,
+        "span": 11,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 20,
+      "option": {
+        "part": "11954",
+        "added": [
+          {
+            "id": "access-repair-shell-left-13306-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-13306-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -5
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-13306-panel",
+            "part": "11954",
+            "position": [
+              1,
+              16,
+              -1
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13306-pin-0-0",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13306-pin-0-0",
+            "host": "access-repair-shell-left-13306-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13306-pin-0-1",
+            "host": "shell-0-1",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-13306-pin-0-1",
+            "host": "access-repair-shell-left-13306-panel",
+            "port": 9
+          }
+        ],
+        "skins": [
+          "access-repair-shell-left-13306-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 70,
+          "score": 112,
+          "outside": 8
+        },
+        "sig": "11954|1,16,-1|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "shell-0-1"
+        ],
+        "spread": 8,
+        "span": 11,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 21,
+      "option": {
+        "part": "5427",
+        "added": [
+          {
+            "id": "access-repair-shell-front-3506-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-3506-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              11
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-3506-panel",
+            "part": "5427",
+            "position": [
+              2,
+              14,
+              7
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3506-pin-0-0",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3506-pin-0-0",
+            "host": "access-repair-shell-front-3506-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3506-pin-0-1",
+            "host": "regional-shell-2-0",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3506-pin-0-1",
+            "host": "access-repair-shell-front-3506-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-3506-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 83,
+          "score": 77.5,
+          "outside": 10
+        },
+        "sig": "5427|2,14,7|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "regional-shell-2-0"
+        ],
+        "spread": 8,
+        "span": 9,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": null,
+      "expectedResidual": null,
+      "expectedNewlyTrapped": null,
+      "expectedAddedTrapped": null
+    },
+    {
+      "row": 22,
+      "option": {
+        "part": "4527",
+        "added": [
+          {
+            "id": "access-repair-shell-front-1613-pin-0-0",
+            "part": "2780",
+            "position": [
+              17.5,
+              5,
+              6
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-1613-pin-0-1",
+            "part": "2780",
+            "position": [
+              17.5,
+              5,
+              -6
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-1613-panel",
+            "part": "4527",
+            "position": [
+              17,
+              5,
+              0
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-1613-pin-0-0",
+            "host": "mount-frame-0-1",
+            "port": 16
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-1613-pin-0-0",
+            "host": "access-repair-shell-front-1613-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-1613-pin-0-1",
+            "host": "mount-frame-0--1",
+            "port": 18
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-1613-pin-0-1",
+            "host": "access-repair-shell-front-1613-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-1613-panel"
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 84,
+          "score": 84,
+          "outside": 0
+        },
+        "sig": "4527|17,5,0|1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "mount-frame-0-1",
+          "mount-frame-0--1"
+        ],
+        "spread": 12,
+        "span": 13,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": false,
+      "expectedDifferential": false,
+      "expectedResidual": 249,
+      "expectedNewlyTrapped": 13,
+      "expectedAddedTrapped": 3
+    },
+    {
+      "row": 23,
+      "option": {
+        "part": "5426",
+        "added": [
+          {
+            "id": "access-repair-shell-front-1959-pin-0-0",
+            "part": "2780",
+            "position": [
+              17.5,
+              5,
+              -6
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-1959-pin-0-1",
+            "part": "2780",
+            "position": [
+              17.5,
+              5,
+              6
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-1959-panel",
+            "part": "5426",
+            "position": [
+              17,
+              5,
+              0
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-1959-pin-0-0",
+            "host": "mount-frame-0--1",
+            "port": 18
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-1959-pin-0-0",
+            "host": "access-repair-shell-front-1959-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-1959-pin-0-1",
+            "host": "mount-frame-0-1",
+            "port": 16
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-1959-pin-0-1",
+            "host": "access-repair-shell-front-1959-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-1959-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 84,
+          "score": 84,
+          "outside": 0
+        },
+        "sig": "5426|17,5,0|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "mount-frame-0--1",
+          "mount-frame-0-1"
+        ],
+        "spread": 12,
+        "span": 13,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": false,
+      "expectedDifferential": false,
+      "expectedResidual": 249,
+      "expectedNewlyTrapped": 13,
+      "expectedAddedTrapped": 3
+    },
+    {
+      "row": 24,
+      "option": {
+        "part": "42531",
+        "added": [
+          {
+            "id": "access-repair-shell-front-3920-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-3920-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              10
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-3920-panel",
+            "part": "42531",
+            "position": [
+              1,
+              12,
+              7
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3920-pin-0-0",
+            "host": "shell-0-0",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3920-pin-0-0",
+            "host": "access-repair-shell-front-3920-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3920-pin-0-1",
+            "host": "regional-shell-2-0",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3920-pin-0-1",
+            "host": "access-repair-shell-front-3920-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-3920-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 74,
+          "score": 83.75,
+          "outside": 3
+        },
+        "sig": "42531|1,12,7|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "regional-shell-2-0"
+        ],
+        "spread": 6,
+        "span": 10,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 25,
+      "option": {
+        "part": "71709",
+        "added": [
+          {
+            "id": "access-repair-shell-overhead-6314-pin-0-0",
+            "part": "2780",
+            "position": [
+              68,
+              16,
+              -4.5
+            ],
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-overhead-6314-pin-0-1",
+            "part": "2780",
+            "position": [
+              69.5,
+              16,
+              0
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-overhead-6314-panel",
+            "part": "71709",
+            "position": [
+              68,
+              16,
+              -1
+            ],
+            "axis": [
+              0,
+              -1,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-6314-pin-0-0",
+            "host": "shell-3-1",
+            "port": 5
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-6314-pin-0-0",
+            "host": "access-repair-shell-overhead-6314-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-6314-pin-0-1",
+            "host": "upper-boot-panel-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-6314-pin-0-1",
+            "host": "access-repair-shell-overhead-6314-panel",
+            "port": 7
+          }
+        ],
+        "skins": [
+          "access-repair-shell-overhead-6314-panel"
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "face": "upper",
+        "metric": {
+          "hit": 60,
+          "score": 168,
+          "outside": 0
+        },
+        "sig": "71709|68,16,-1|0,-1,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-3-1",
+          "upper-boot-panel-1"
+        ],
+        "spread": 4.123105625617661,
+        "span": 7,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": false,
+      "expectedDifferential": false,
+      "expectedResidual": 257,
+      "expectedNewlyTrapped": 21,
+      "expectedAddedTrapped": 3
+    },
+    {
+      "row": 26,
+      "option": {
+        "part": "71709",
+        "added": [
+          {
+            "id": "access-repair-shell-overhead-6454-pin-0-0",
+            "part": "2780",
+            "position": [
+              68,
+              16,
+              4.5
+            ],
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-overhead-6454-pin-0-1",
+            "part": "2780",
+            "position": [
+              69.5,
+              16,
+              0
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-overhead-6454-panel",
+            "part": "71709",
+            "position": [
+              68,
+              16,
+              1
+            ],
+            "axis": [
+              0,
+              -1,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-6454-pin-0-0",
+            "host": "shell-3-0",
+            "port": 6
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-6454-pin-0-0",
+            "host": "access-repair-shell-overhead-6454-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-6454-pin-0-1",
+            "host": "upper-boot-panel-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-6454-pin-0-1",
+            "host": "access-repair-shell-overhead-6454-panel",
+            "port": 8
+          }
+        ],
+        "skins": [
+          "access-repair-shell-overhead-6454-panel"
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "face": "upper",
+        "metric": {
+          "hit": 60,
+          "score": 168,
+          "outside": 0
+        },
+        "sig": "71709|68,16,1|0,-1,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-3-0",
+          "upper-boot-panel-1"
+        ],
+        "spread": 4.123105625617661,
+        "span": 7,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": false,
+      "expectedDifferential": false,
+      "expectedResidual": 257,
+      "expectedNewlyTrapped": 21,
+      "expectedAddedTrapped": 3
+    },
+    {
+      "row": 27,
+      "option": {
+        "part": "42545",
+        "added": [
+          {
+            "id": "access-repair-shell-front-4829-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4829-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -5
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4829-panel",
+            "part": "42545",
+            "position": [
+              1,
+              18,
+              -1
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4829-pin-0-0",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4829-pin-0-0",
+            "host": "access-repair-shell-front-4829-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4829-pin-0-1",
+            "host": "shell-0-1",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4829-pin-0-1",
+            "host": "access-repair-shell-front-4829-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-4829-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 130,
+          "score": 167,
+          "outside": 28
+        },
+        "sig": "42545|1,18,-1|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "shell-0-1"
+        ],
+        "spread": 8,
+        "span": 14,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 28,
+      "option": {
+        "part": "42545",
+        "added": [
+          {
+            "id": "access-repair-shell-front-4825-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              5
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4825-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4825-panel",
+            "part": "42545",
+            "position": [
+              1,
+              18,
+              1
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4825-pin-0-0",
+            "host": "shell-0-0",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4825-pin-0-0",
+            "host": "access-repair-shell-front-4825-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4825-pin-0-1",
+            "host": "shell-0-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4825-pin-0-1",
+            "host": "access-repair-shell-front-4825-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-4825-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 130,
+          "score": 167,
+          "outside": 28
+        },
+        "sig": "42545|1,18,1|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "shell-0-1"
+        ],
+        "spread": 8,
+        "span": 14,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 29,
+      "option": {
+        "part": "42545",
+        "added": [
+          {
+            "id": "access-repair-shell-front-4827-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4827-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4827-panel",
+            "part": "42545",
+            "position": [
+              1,
+              18,
+              0
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4827-pin-0-0",
+            "host": "shell-0-0",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4827-pin-0-0",
+            "host": "access-repair-shell-front-4827-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4827-pin-0-1",
+            "host": "shell-0-1",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4827-pin-0-1",
+            "host": "access-repair-shell-front-4827-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-4827-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 126,
+          "score": 161,
+          "outside": 28
+        },
+        "sig": "42545|1,18,0|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "shell-0-1"
+        ],
+        "spread": 8,
+        "span": 14,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 30,
+      "option": {
+        "part": "2509",
+        "added": [
+          {
+            "id": "access-repair-shell-front-4470-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4470-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -5
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4470-panel",
+            "part": "2509",
+            "position": [
+              1,
+              18,
+              -1
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4470-pin-0-0",
+            "host": "shell-0-0",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4470-pin-0-0",
+            "host": "access-repair-shell-front-4470-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4470-pin-0-1",
+            "host": "shell-0-1",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4470-pin-0-1",
+            "host": "access-repair-shell-front-4470-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-4470-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 126,
+          "score": 161,
+          "outside": 28
+        },
+        "sig": "2509|1,18,-1|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "shell-0-1"
+        ],
+        "spread": 8,
+        "span": 12,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 31,
+      "option": {
+        "part": "2509",
+        "added": [
+          {
+            "id": "access-repair-shell-front-4466-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              5
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4466-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4466-panel",
+            "part": "2509",
+            "position": [
+              1,
+              18,
+              1
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4466-pin-0-0",
+            "host": "shell-0-0",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4466-pin-0-0",
+            "host": "access-repair-shell-front-4466-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4466-pin-0-1",
+            "host": "shell-0-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4466-pin-0-1",
+            "host": "access-repair-shell-front-4466-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-4466-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 126,
+          "score": 161,
+          "outside": 28
+        },
+        "sig": "2509|1,18,1|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "shell-0-1"
+        ],
+        "spread": 8,
+        "span": 12,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 32,
+      "option": {
+        "part": "2509",
+        "added": [
+          {
+            "id": "access-repair-shell-front-4468-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4468-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4468-panel",
+            "part": "2509",
+            "position": [
+              1,
+              18,
+              0
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4468-pin-0-0",
+            "host": "shell-0-0",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4468-pin-0-0",
+            "host": "access-repair-shell-front-4468-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4468-pin-0-1",
+            "host": "shell-0-1",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4468-pin-0-1",
+            "host": "access-repair-shell-front-4468-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-4468-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 126,
+          "score": 161,
+          "outside": 28
+        },
+        "sig": "2509|1,18,0|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "shell-0-1"
+        ],
+        "spread": 8,
+        "span": 12,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 33,
+      "option": {
+        "part": "2509",
+        "added": [
+          {
+            "id": "access-repair-shell-front-4478-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4478-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -11
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4478-panel",
+            "part": "2509",
+            "position": [
+              1,
+              18,
+              -7
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4478-pin-0-0",
+            "host": "shell-0-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4478-pin-0-0",
+            "host": "access-repair-shell-front-4478-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4478-pin-0-1",
+            "host": "regional-shell-2-1",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4478-pin-0-1",
+            "host": "access-repair-shell-front-4478-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-4478-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 118,
+          "score": 130,
+          "outside": 40
+        },
+        "sig": "2509|1,18,-7|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-1",
+          "regional-shell-2-1"
+        ],
+        "spread": 8,
+        "span": 12,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 34,
+      "option": {
+        "part": "67142",
+        "added": [
+          {
+            "id": "access-repair-shell-front-2282-pin-0-0",
+            "part": "2780",
+            "position": [
+              12.5,
+              5,
+              -6
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-2282-pin-0-1",
+            "part": "2780",
+            "position": [
+              12.5,
+              5,
+              6
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-2282-panel",
+            "part": "67142",
+            "position": [
+              13,
+              5,
+              0
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2282-pin-0-0",
+            "host": "mount-frame-0--1",
+            "port": 3
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2282-pin-0-0",
+            "host": "access-repair-shell-front-2282-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2282-pin-0-1",
+            "host": "mount-frame-0-1",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2282-pin-0-1",
+            "host": "access-repair-shell-front-2282-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-2282-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 102,
+          "score": 102,
+          "outside": 0
+        },
+        "sig": "67142|13,5,0|-1,0,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "mount-frame-0--1",
+          "mount-frame-0-1"
+        ],
+        "spread": 12,
+        "span": 13,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": false,
+      "expectedDifferential": false,
+      "expectedResidual": 249,
+      "expectedNewlyTrapped": 13,
+      "expectedAddedTrapped": 3
+    },
+    {
+      "row": 35,
+      "option": {
+        "part": "68196",
+        "added": [
+          {
+            "id": "access-repair-shell-front-2584-pin-0-0",
+            "part": "2780",
+            "position": [
+              12.5,
+              5,
+              6
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-2584-pin-0-1",
+            "part": "2780",
+            "position": [
+              12.5,
+              5,
+              -6
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-2584-panel",
+            "part": "68196",
+            "position": [
+              13,
+              5,
+              0
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2584-pin-0-0",
+            "host": "mount-frame-0-1",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2584-pin-0-0",
+            "host": "access-repair-shell-front-2584-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2584-pin-0-1",
+            "host": "mount-frame-0--1",
+            "port": 3
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-2584-pin-0-1",
+            "host": "access-repair-shell-front-2584-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-2584-panel"
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 102,
+          "score": 102,
+          "outside": 0
+        },
+        "sig": "68196|13,5,0|1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "mount-frame-0-1",
+          "mount-frame-0--1"
+        ],
+        "spread": 12,
+        "span": 13,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": false,
+      "expectedDifferential": false,
+      "expectedResidual": 249,
+      "expectedNewlyTrapped": 13,
+      "expectedAddedTrapped": 3
+    },
+    {
+      "row": 36,
+      "option": {
+        "part": "42545",
+        "added": [
+          {
+            "id": "access-repair-shell-front-4837-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4837-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -11
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-4837-panel",
+            "part": "42545",
+            "position": [
+              1,
+              18,
+              -7
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4837-pin-0-0",
+            "host": "shell-0-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4837-pin-0-0",
+            "host": "access-repair-shell-front-4837-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4837-pin-0-1",
+            "host": "regional-shell-2-1",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-4837-pin-0-1",
+            "host": "access-repair-shell-front-4837-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-4837-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 155,
+          "score": 182.5,
+          "outside": 56
+        },
+        "sig": "42545|1,18,-7|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-1",
+          "regional-shell-2-1"
+        ],
+        "spread": 8,
+        "span": 14,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 37,
+      "option": {
+        "part": "42531",
+        "added": [
+          {
+            "id": "access-repair-shell-front-3969-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -4
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-3969-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -10
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-front-3969-panel",
+            "part": "42531",
+            "position": [
+              1,
+              16,
+              -7
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3969-pin-0-0",
+            "host": "shell-0-1",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3969-pin-0-0",
+            "host": "access-repair-shell-front-3969-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3969-pin-0-1",
+            "host": "regional-shell-2-1",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-front-3969-pin-0-1",
+            "host": "access-repair-shell-front-3969-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-front-3969-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 80,
+          "score": 81.75,
+          "outside": 11
+        },
+        "sig": "42531|1,16,-7|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-1",
+          "regional-shell-2-1"
+        ],
+        "spread": 6,
+        "span": 10,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 38,
+      "option": {
+        "part": "42531",
+        "added": [
+          {
+            "id": "access-repair-shell-overhead-4059-pin-0-0",
+            "part": "2780",
+            "position": [
+              18,
+              5.5,
+              -3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-overhead-4059-pin-0-1",
+            "part": "2780",
+            "position": [
+              18,
+              5.5,
+              3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-overhead-4059-panel",
+            "part": "42531",
+            "position": [
+              16,
+              7,
+              0
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-4059-pin-0-0",
+            "host": "mount-frame-0--1",
+            "port": 15
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-4059-pin-0-0",
+            "host": "access-repair-shell-overhead-4059-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-4059-pin-0-1",
+            "host": "mount-frame-0-1",
+            "port": 19
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-overhead-4059-pin-0-1",
+            "host": "access-repair-shell-overhead-4059-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-overhead-4059-panel"
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "face": "upper",
+        "metric": {
+          "hit": 70,
+          "score": 198,
+          "outside": 0
+        },
+        "sig": "42531|16,7,0|0,1,0|0,0,1|0",
+        "rootCount": 2,
+        "hosts": [
+          "mount-frame-0--1",
+          "mount-frame-0-1"
+        ],
+        "spread": 6,
+        "span": 10,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": false,
+      "expectedDifferential": false,
+      "expectedResidual": 249,
+      "expectedNewlyTrapped": 13,
+      "expectedAddedTrapped": 3
+    },
+    {
+      "row": 39,
+      "option": {
+        "part": "42531",
+        "added": [
+          {
+            "id": "access-repair-shell-left-3967-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -3
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-3967-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -9
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-3967-panel",
+            "part": "42531",
+            "position": [
+              1,
+              16,
+              -6
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3967-pin-0-0",
+            "host": "shell-0-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3967-pin-0-0",
+            "host": "access-repair-shell-left-3967-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3967-pin-0-1",
+            "host": "regional-shell-2-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3967-pin-0-1",
+            "host": "access-repair-shell-left-3967-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-left-3967-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 66,
+          "score": 108,
+          "outside": 8
+        },
+        "sig": "42531|1,16,-6|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-1",
+          "regional-shell-2-1"
+        ],
+        "spread": 6,
+        "span": 10,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    },
+    {
+      "row": 40,
+      "option": {
+        "part": "24119",
+        "added": [
+          {
+            "id": "access-repair-shell-left-3018-pin-0-0",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -5
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-3018-pin-0-1",
+            "part": "2780",
+            "position": [
+              2.5,
+              14,
+              -9
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              1,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "access-repair-shell-left-3018-panel",
+            "part": "24119",
+            "position": [
+              1,
+              16,
+              -7
+            ],
+            "axis": [
+              -1,
+              0,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3018-pin-0-0",
+            "host": "shell-0-1",
+            "port": 2
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3018-pin-0-0",
+            "host": "access-repair-shell-left-3018-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3018-pin-0-1",
+            "host": "regional-shell-2-1",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "access-repair-shell-left-3018-pin-0-1",
+            "host": "access-repair-shell-left-3018-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "access-repair-shell-left-3018-panel"
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "face": "end",
+        "metric": {
+          "hit": 56,
+          "score": 98,
+          "outside": 8
+        },
+        "sig": "24119|1,16,-7|-1,0,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-1",
+          "regional-shell-2-1"
+        ],
+        "spread": 4,
+        "span": 8,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      },
+      "expectedFullEligible": true,
+      "expectedDifferential": true,
+      "expectedResidual": 233,
+      "expectedNewlyTrapped": 0,
+      "expectedAddedTrapped": 0
+    }
+  ],
+  "stats": {
+    "checked": 41,
+    "scored": 37,
+    "fallback": 4,
+    "accepted": 25,
+    "rejected": 12,
+    "mismatch": 0,
+    "pairChecks": 7624
+  },
+  "physicalFitCertified": false,
+  "releaseEligible": false
+}

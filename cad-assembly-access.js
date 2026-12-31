@@ -109,6 +109,41 @@ function fixedCoreAdditionScreen(raw,report){
  };
 }
 
+
+// Conservative exact blocker differential for additions contained within the
+// prior whole-model access bounds. Under this restriction every old-old
+// cardinal sweep has precisely its original travel and pair geometry; new
+// interactions are evaluated both directions, then the full monotone core is
+// peeled. If bounds grow, no inference is made: run the complete reviewer.
+// Expected new mates must subsequently be validated by the full assembler.
+function completeAdditionScreen(raw,report){
+ if(!Array.isArray(raw)||report.designHash!==fingerprint(raw)||!report.staticValid||!report.nativeMapped||!Array.isArray(report.blockedCore))throw Error('Exact valid original cardinal report required.');
+ const graph=prepare(raw),exact=planPrepared(graph);if(JSON.stringify(exact)!==JSON.stringify(report))throw Error('Differential access baseline replay differs.');
+ const existing=new Set(raw.map(p=>p.id)),priorCore=new Set(report.blockedCore.flatMap(g=>g.partIds)),old=graph.groups,oldById=new Map(old.map(g=>[g.id,g])),whole=bounds(old.flatMap(g=>g.parts.flatMap(cells))),baseRows=[];
+ function sweep(g,a,d){const ss=g.parts.map(p=>({p,sc:cells(p).map(c=>swept(c,a,d))}));return {ss,box:bounds(ss.flatMap(x=>x.sc))};}
+ for(const g of old)for(const p of graph.paths.get(g.id)){const sw=sweep(g,p.direction,p.travelStuds);baseRows.push({id:g.id,a:p.direction,blockers:p.blockers.map(b=>b.groupId),...sw});}
+ return function screen(added,mates){
+  if(!Array.isArray(added)||!added.length||raw.length+added.length>largePolicy.maxParts||new Set(added.map(p=>p.id)).size!==added.length||added.some(p=>existing.has(p.id))||!Array.isArray(mates))throw Error('Unique bounded additive placement and expected new mates required.');
+  const ids=new Set(added.map(p=>p.id)),placed=added.map(C.place);if(placed.some(p=>['wheel','tyre'].includes(p.def.kind)))throw Error('Rim and tyre grouping changes require complete access replay.');
+  if(mates.some(m=>m.type==='rim-tyre'||!ids.has(m.shaft)&&!ids.has(m.host)||!ids.has(m.shaft)&&!existing.has(m.shaft)||!ids.has(m.host)&&!existing.has(m.host)))throw Error('Only admitted exact addition mate endpoints.');
+  const newGroups=groupsFor(placed,mates),all=old.concat(newGroups),extraBounds=bounds(placed.flatMap(cells));
+  if(extraBounds.min.some((v,i)=>v<whole.min[i]||extraBounds.max[i]>whole.max[i]))return {status:'requires-full-replay',eligible:null,reason:'Additions extend prior access bounds; exact differential not used.',physicalFitCertified:false};
+  const groupOf=new Map(all.flatMap(g=>g.ids.map(id=>[id,g.id]))),pairMap=new Map(),linked=new Map(all.map(g=>[g.id,new Set()]));
+  for(const m of mates){const k=[m.shaft,m.host].sort().join('\0'),a=pairMap.get(k)??[];a.push(m);pairMap.set(k,a);const u=groupOf.get(m.shaft),v=groupOf.get(m.host);if(!u||!v)throw Error('Unmapped addition mate.');if(u!==v){linked.get(u).add(v);linked.get(v).add(u);}}
+  let pairChecks=0;
+  function blocked(g,sw,a,h){if(h.id===g.id||!overlap(sw.box,h.bounds)&&!linked.get(g.id).has(h.id))return false;for(const {p,sc} of sw.ss)for(const q of h.parts){pairChecks++;if(pairTest(p,q,a,sc,pairMap.get([p.id,q.id].sort().join('\0'))??[]))return true;}return false;}
+  const rows=baseRows.map(r=>({id:r.id,blockers:r.blockers.concat(newGroups.filter(h=>blocked(oldById.get(r.id),r,r.a,h)).map(h=>h.id))}));
+  for(const g of newGroups)for(const a of groupDirections(g)){const j=axisIndex(a),d=Math.ceil(10*(a[j]>0?whole.max[j]-g.bounds.min[j]+1:g.bounds.max[j]-whole.min[j]+1))/10,sw=sweep(g,a,d);rows.push({id:g.id,blockers:all.filter(h=>blocked(g,sw,a,h)).map(h=>h.id)});}
+  const idx=new Map(all.map((g,i)=>[g.id,i])),incoming=all.map(()=>[]),n=Int32Array.from(rows.map(r=>r.blockers.length)),gone=new Uint8Array(all.length),queue=[];
+  rows.forEach((r,j)=>r.blockers.forEach(id=>incoming[idx.get(id)].push(j)));
+  function remove(i){if(!gone[i]){gone[i]=1;queue.push(i);}}
+  rows.forEach((r,j)=>{if(!n[j])remove(idx.get(r.id));});for(let j=0;j<queue.length;j++)for(const k of incoming[queue[j]])if(--n[k]===0)remove(idx.get(rows[k].id));
+  const residual=all.flatMap((g,i)=>gone[i]?[]:g.ids).sort(),remain=new Set(residual),retainedTrapped=residual.filter(id=>existing.has(id)&&!priorCore.has(id)),addedTrapped=residual.filter(id=>!existing.has(id)),released=[...priorCore].filter(id=>!remain.has(id)).sort();
+  if(released.length)throw Error('Pure additions cannot release the exact prior monotone blocker core.');
+  return {status:'bounded-differential-core',eligible:residual.length<=priorCore.size&&!retainedTrapped.length,exactForAdmittedMatesAndBounds:true,beforeResidualParts:priorCore.size,afterResidualParts:residual.length,residualIds:residual,newlyTrappedRetainedIds:retainedTrapped,newTrappedIds:addedTrapped,releasedRetainedIds:released,pairChecks,scope:'Exact fixed-orientation nominal blocker graph for unchanged old-old sweeps and supplied new mates. Full geometry, mates, sequence and physical validation remain separate.',physicalFitCertified:false};
+ };
+}
+
 function prepare(raw,allDirections=false){
  if(!Array.isArray(raw)||!raw.length||raw.length>largePolicy.maxParts)throw Error('Review 1–'+largePolicy.maxParts+' mapped placements.');
  const audit=B.audit(raw),validation=C.validateAssembly(raw),base={schema,scope,policy:raw.length<=policy.maxParts?policy:largePolicy,designHash:fingerprint(raw),physicalFitCertified:false,partCount:raw.length,bom:C.billOfMaterials(raw),nativeInventory:audit.inventory,nativeMapped:audit.complete,staticValid:validation.ok};
@@ -261,7 +296,7 @@ function compareReports(parent,after,oldReport,newReport){
  return {ok,beforeResidualParts:beforeCore.size,afterResidualParts:afterCore.size,residualChange:loss,newlyTrappedRetainedIds:stranded,newTrappedIds:newTrapped,releasedRetainedIds:released,reason:ok?null:loss>0?'Restricted assembly residual grew.':'Previously removable retained placement became trapped.',physicalFitCertified:false};
 }
 function compare(parent,after){return compareReports(parent,after,analyse(parent),analyse(after));}
-return Object.freeze({schema,policy,largePolicy,scope,analyse,verify,compare,compareReports,fixedCoreAdditionScreen,rigidGraph:raw=>prepare(raw,true),singleDirections:g=>groupDirections(g),connectedGroups:components,removalComponentCounts});
+return Object.freeze({schema,policy,largePolicy,scope,analyse,verify,compare,compareReports,fixedCoreAdditionScreen,completeAdditionScreen,rigidGraph:raw=>prepare(raw,true),singleDirections:g=>groupDirections(g),connectedGroups:components,removalComponentCounts});
  }
  return Object.freeze({create});
 });
