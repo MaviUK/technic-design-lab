@@ -1,0 +1,1696 @@
+{
+  "scope": "Native CAD triangle design-derived 21 estimated cameras, fixed to original design bounds; not exact source-photo dimension set, role protection or held-out validation.",
+  "dimensions": {
+    "lengthStuds": 74.9,
+    "heightStuds": 26.569268417358398,
+    "overallWidthStuds": 31.95
+  },
+  "shift": [
+    0.55,
+    -0.06926841735839843,
+    0
+  ],
+  "bounds": [
+    [
+      0.55,
+      -0.06926841735839843,
+      -15.975
+    ],
+    [
+      75.45,
+      26.5,
+      15.975
+    ]
+  ],
+  "viewCount": 21,
+  "models": [
+    {
+      "name": "generic441",
+      "parts": 441,
+      "retained": 435,
+      "views": [
+        {
+          "id": "orthographic-0-0",
+          "mask": {
+            "target": 23794,
+            "model": 23762,
+            "hit": 23762,
+            "missed": 32,
+            "extra": 0,
+            "iouPercent": 99.86551231402875,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 0,
+          "oldChangedVisible": 32,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "orthographic-90-0",
+          "mask": {
+            "target": 22807,
+            "model": 22715,
+            "hit": 22715,
+            "missed": 92,
+            "extra": 0,
+            "iouPercent": 99.59661507431929,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 87,
+          "oldChangedVisible": 179,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "orthographic-180-0",
+          "mask": {
+            "target": 23794,
+            "model": 23762,
+            "hit": 23762,
+            "missed": 32,
+            "extra": 0,
+            "iouPercent": 99.86551231402875,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 494,
+          "changedVisible": 338,
+          "oldChangedVisible": 864,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "orthographic-270-0",
+          "mask": {
+            "target": 22807,
+            "model": 22715,
+            "hit": 22715,
+            "missed": 92,
+            "extra": 0,
+            "iouPercent": 99.59661507431929,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 89,
+          "oldChangedVisible": 181,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-0-18",
+          "mask": {
+            "target": 9173,
+            "model": 9173,
+            "hit": 9173,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 2,
+          "oldChangedVisible": 2,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-30-18",
+          "mask": {
+            "target": 13870,
+            "model": 13844,
+            "hit": 13844,
+            "missed": 26,
+            "extra": 0,
+            "iouPercent": 99.81254506128334,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 6,
+          "changedVisible": 39,
+          "oldChangedVisible": 71,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-60-18",
+          "mask": {
+            "target": 21892,
+            "model": 21875,
+            "hit": 21875,
+            "missed": 17,
+            "extra": 0,
+            "iouPercent": 99.92234606248859,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 9,
+          "changedVisible": 1,
+          "oldChangedVisible": 27,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-90-18",
+          "mask": {
+            "target": 27798,
+            "model": 27725,
+            "hit": 27725,
+            "missed": 73,
+            "extra": 0,
+            "iouPercent": 99.73739117922153,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 43,
+          "oldChangedVisible": 116,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-120-18",
+          "mask": {
+            "target": 22845,
+            "model": 22746,
+            "hit": 22746,
+            "missed": 99,
+            "extra": 0,
+            "iouPercent": 99.5666447800394,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 9,
+          "changedVisible": 119,
+          "oldChangedVisible": 227,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-150-18",
+          "mask": {
+            "target": 14489,
+            "model": 14390,
+            "hit": 14390,
+            "missed": 99,
+            "extra": 0,
+            "iouPercent": 99.3167230312651,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 14,
+          "changedVisible": 73,
+          "oldChangedVisible": 186,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-180-18",
+          "mask": {
+            "target": 11188,
+            "model": 11182,
+            "hit": 11182,
+            "missed": 6,
+            "extra": 0,
+            "iouPercent": 99.94637111190562,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 98,
+          "changedVisible": 116,
+          "oldChangedVisible": 220,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-210-18",
+          "mask": {
+            "target": 14488,
+            "model": 14389,
+            "hit": 14389,
+            "missed": 99,
+            "extra": 0,
+            "iouPercent": 99.31667586968526,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 14,
+          "changedVisible": 73,
+          "oldChangedVisible": 186,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-240-18",
+          "mask": {
+            "target": 22849,
+            "model": 22750,
+            "hit": 22750,
+            "missed": 99,
+            "extra": 0,
+            "iouPercent": 99.5667206442295,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 9,
+          "changedVisible": 119,
+          "oldChangedVisible": 227,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-270-18",
+          "mask": {
+            "target": 27790,
+            "model": 27717,
+            "hit": 27717,
+            "missed": 73,
+            "extra": 0,
+            "iouPercent": 99.7373155811443,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 43,
+          "oldChangedVisible": 116,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-300-18",
+          "mask": {
+            "target": 21890,
+            "model": 21873,
+            "hit": 21873,
+            "missed": 17,
+            "extra": 0,
+            "iouPercent": 99.9223389675651,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 9,
+          "changedVisible": 1,
+          "oldChangedVisible": 27,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-330-18",
+          "mask": {
+            "target": 13865,
+            "model": 13839,
+            "hit": 13839,
+            "missed": 26,
+            "extra": 0,
+            "iouPercent": 99.81247746123333,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 6,
+          "changedVisible": 39,
+          "oldChangedVisible": 71,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-45-35",
+          "mask": {
+            "target": 12129,
+            "model": 12128,
+            "hit": 12128,
+            "missed": 1,
+            "extra": 0,
+            "iouPercent": 99.99175529722153,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 1,
+          "changedVisible": 34,
+          "oldChangedVisible": 36,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-135-35",
+          "mask": {
+            "target": 12286,
+            "model": 12264,
+            "hit": 12264,
+            "missed": 22,
+            "extra": 0,
+            "iouPercent": 99.82093439687449,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 17,
+          "oldChangedVisible": 39,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-225-35",
+          "mask": {
+            "target": 12287,
+            "model": 12265,
+            "hit": 12265,
+            "missed": 22,
+            "extra": 0,
+            "iouPercent": 99.82094897045658,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 17,
+          "oldChangedVisible": 39,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-315-35",
+          "mask": {
+            "target": 12130,
+            "model": 12129,
+            "hit": 12129,
+            "missed": 1,
+            "extra": 0,
+            "iouPercent": 99.99175597691674,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 1,
+          "changedVisible": 34,
+          "oldChangedVisible": 36,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "orthographic-0-90",
+          "mask": {
+            "target": 8703,
+            "model": 8703,
+            "hit": 8703,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 0,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        }
+      ],
+      "missed": 928,
+      "extra": 0,
+      "lostRetained": 0,
+      "gainedRetained": 670,
+      "visibleChanged": 1284,
+      "clipped": false,
+      "sourcePhotoGateAccepted": false,
+      "physicalFitCertified": false,
+      "independentCADAccepted": false
+    },
+    {
+      "name": "original443",
+      "parts": 443,
+      "retained": 441,
+      "views": [
+        {
+          "id": "orthographic-0-0",
+          "mask": {
+            "target": 23794,
+            "model": 23794,
+            "hit": 23794,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 0,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "orthographic-90-0",
+          "mask": {
+            "target": 22807,
+            "model": 22807,
+            "hit": 22807,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 0,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "orthographic-180-0",
+          "mask": {
+            "target": 23794,
+            "model": 23794,
+            "hit": 23794,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 0,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "orthographic-270-0",
+          "mask": {
+            "target": 22807,
+            "model": 22807,
+            "hit": 22807,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 0,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-0-18",
+          "mask": {
+            "target": 9173,
+            "model": 9173,
+            "hit": 9173,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 0,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-30-18",
+          "mask": {
+            "target": 13870,
+            "model": 13870,
+            "hit": 13870,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 2,
+          "gainedRetained": 0,
+          "changedVisible": 2,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-60-18",
+          "mask": {
+            "target": 21892,
+            "model": 21892,
+            "hit": 21892,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 4,
+          "gainedRetained": 0,
+          "changedVisible": 4,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              2
+            ],
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-90-18",
+          "mask": {
+            "target": 27798,
+            "model": 27798,
+            "hit": 27798,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 6,
+          "gainedRetained": 0,
+          "changedVisible": 6,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              3
+            ],
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              3
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-120-18",
+          "mask": {
+            "target": 22845,
+            "model": 22845,
+            "hit": 22845,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 5,
+          "gainedRetained": 0,
+          "changedVisible": 5,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              3
+            ],
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-150-18",
+          "mask": {
+            "target": 14489,
+            "model": 14489,
+            "hit": 14489,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 3,
+          "gainedRetained": 0,
+          "changedVisible": 3,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              3
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-180-18",
+          "mask": {
+            "target": 11188,
+            "model": 11188,
+            "hit": 11188,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 6,
+          "gainedRetained": 0,
+          "changedVisible": 6,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              3
+            ],
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              3
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-210-18",
+          "mask": {
+            "target": 14488,
+            "model": 14488,
+            "hit": 14488,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 3,
+          "gainedRetained": 0,
+          "changedVisible": 3,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              3
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-240-18",
+          "mask": {
+            "target": 22849,
+            "model": 22849,
+            "hit": 22849,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 7,
+          "gainedRetained": 0,
+          "changedVisible": 7,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              3
+            ],
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              2
+            ],
+            [
+              "wheel-quarter-1-panel-1 -> nominal-redundancy-pin-135",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-270-18",
+          "mask": {
+            "target": 27790,
+            "model": 27790,
+            "hit": 27790,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 7,
+          "gainedRetained": 0,
+          "changedVisible": 7,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              3
+            ],
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              3
+            ],
+            [
+              "wheel-quarter-1-panel-1 -> nominal-redundancy-pin-135",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-300-18",
+          "mask": {
+            "target": 21890,
+            "model": 21890,
+            "hit": 21890,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 4,
+          "gainedRetained": 0,
+          "changedVisible": 4,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              2
+            ],
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-330-18",
+          "mask": {
+            "target": 13865,
+            "model": 13865,
+            "hit": 13865,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 2,
+          "gainedRetained": 0,
+          "changedVisible": 2,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-45-35",
+          "mask": {
+            "target": 12129,
+            "model": 12129,
+            "hit": 12129,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 0,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-135-35",
+          "mask": {
+            "target": 12286,
+            "model": 12286,
+            "hit": 12286,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 4,
+          "gainedRetained": 0,
+          "changedVisible": 4,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              2
+            ],
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-225-35",
+          "mask": {
+            "target": 12287,
+            "model": 12287,
+            "hit": 12287,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 4,
+          "gainedRetained": 0,
+          "changedVisible": 4,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              2
+            ],
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-315-35",
+          "mask": {
+            "target": 12130,
+            "model": 12130,
+            "hit": 12130,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 0,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "orthographic-0-90",
+          "mask": {
+            "target": 8703,
+            "model": 8705,
+            "hit": 8703,
+            "missed": 0,
+            "extra": 2,
+            "iouPercent": 99.97702469844917,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 2,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        }
+      ],
+      "missed": 0,
+      "extra": 2,
+      "lostRetained": 57,
+      "gainedRetained": 0,
+      "visibleChanged": 59,
+      "clipped": false,
+      "sourcePhotoGateAccepted": false,
+      "physicalFitCertified": false,
+      "independentCADAccepted": false
+    },
+    {
+      "name": "generic443",
+      "parts": 443,
+      "retained": 435,
+      "views": [
+        {
+          "id": "orthographic-0-0",
+          "mask": {
+            "target": 23794,
+            "model": 23762,
+            "hit": 23762,
+            "missed": 32,
+            "extra": 0,
+            "iouPercent": 99.86551231402875,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 0,
+          "oldChangedVisible": 32,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "orthographic-90-0",
+          "mask": {
+            "target": 22807,
+            "model": 22715,
+            "hit": 22715,
+            "missed": 92,
+            "extra": 0,
+            "iouPercent": 99.59661507431929,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 87,
+          "oldChangedVisible": 179,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "orthographic-180-0",
+          "mask": {
+            "target": 23794,
+            "model": 23762,
+            "hit": 23762,
+            "missed": 32,
+            "extra": 0,
+            "iouPercent": 99.86551231402875,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 494,
+          "changedVisible": 338,
+          "oldChangedVisible": 864,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "orthographic-270-0",
+          "mask": {
+            "target": 22807,
+            "model": 22715,
+            "hit": 22715,
+            "missed": 92,
+            "extra": 0,
+            "iouPercent": 99.59661507431929,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 89,
+          "oldChangedVisible": 181,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-0-18",
+          "mask": {
+            "target": 9173,
+            "model": 9173,
+            "hit": 9173,
+            "missed": 0,
+            "extra": 0,
+            "iouPercent": 100,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 2,
+          "oldChangedVisible": 2,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-30-18",
+          "mask": {
+            "target": 13870,
+            "model": 13844,
+            "hit": 13844,
+            "missed": 26,
+            "extra": 0,
+            "iouPercent": 99.81254506128334,
+            "clipped": false
+          },
+          "lostRetained": 2,
+          "gainedRetained": 6,
+          "changedVisible": 41,
+          "oldChangedVisible": 71,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-60-18",
+          "mask": {
+            "target": 21892,
+            "model": 21875,
+            "hit": 21875,
+            "missed": 17,
+            "extra": 0,
+            "iouPercent": 99.92234606248859,
+            "clipped": false
+          },
+          "lostRetained": 4,
+          "gainedRetained": 9,
+          "changedVisible": 5,
+          "oldChangedVisible": 27,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              2
+            ],
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-90-18",
+          "mask": {
+            "target": 27798,
+            "model": 27725,
+            "hit": 27725,
+            "missed": 73,
+            "extra": 0,
+            "iouPercent": 99.73739117922153,
+            "clipped": false
+          },
+          "lostRetained": 6,
+          "gainedRetained": 0,
+          "changedVisible": 49,
+          "oldChangedVisible": 116,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              3
+            ],
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              3
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-120-18",
+          "mask": {
+            "target": 22845,
+            "model": 22746,
+            "hit": 22746,
+            "missed": 99,
+            "extra": 0,
+            "iouPercent": 99.5666447800394,
+            "clipped": false
+          },
+          "lostRetained": 5,
+          "gainedRetained": 9,
+          "changedVisible": 124,
+          "oldChangedVisible": 227,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              3
+            ],
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-150-18",
+          "mask": {
+            "target": 14489,
+            "model": 14390,
+            "hit": 14390,
+            "missed": 99,
+            "extra": 0,
+            "iouPercent": 99.3167230312651,
+            "clipped": false
+          },
+          "lostRetained": 3,
+          "gainedRetained": 14,
+          "changedVisible": 76,
+          "oldChangedVisible": 186,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              3
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-180-18",
+          "mask": {
+            "target": 11188,
+            "model": 11182,
+            "hit": 11182,
+            "missed": 6,
+            "extra": 0,
+            "iouPercent": 99.94637111190562,
+            "clipped": false
+          },
+          "lostRetained": 6,
+          "gainedRetained": 98,
+          "changedVisible": 122,
+          "oldChangedVisible": 220,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              3
+            ],
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              3
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-210-18",
+          "mask": {
+            "target": 14488,
+            "model": 14389,
+            "hit": 14389,
+            "missed": 99,
+            "extra": 0,
+            "iouPercent": 99.31667586968526,
+            "clipped": false
+          },
+          "lostRetained": 3,
+          "gainedRetained": 14,
+          "changedVisible": 76,
+          "oldChangedVisible": 186,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              3
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-240-18",
+          "mask": {
+            "target": 22849,
+            "model": 22750,
+            "hit": 22750,
+            "missed": 99,
+            "extra": 0,
+            "iouPercent": 99.5667206442295,
+            "clipped": false
+          },
+          "lostRetained": 7,
+          "gainedRetained": 9,
+          "changedVisible": 126,
+          "oldChangedVisible": 227,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              3
+            ],
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              2
+            ],
+            [
+              "wheel-quarter-1-panel-1 -> nominal-redundancy-pin-135",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-270-18",
+          "mask": {
+            "target": 27790,
+            "model": 27717,
+            "hit": 27717,
+            "missed": 73,
+            "extra": 0,
+            "iouPercent": 99.7373155811443,
+            "clipped": false
+          },
+          "lostRetained": 7,
+          "gainedRetained": 0,
+          "changedVisible": 50,
+          "oldChangedVisible": 116,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              3
+            ],
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              3
+            ],
+            [
+              "wheel-quarter-1-panel-1 -> nominal-redundancy-pin-135",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-300-18",
+          "mask": {
+            "target": 21890,
+            "model": 21873,
+            "hit": 21873,
+            "missed": 17,
+            "extra": 0,
+            "iouPercent": 99.9223389675651,
+            "clipped": false
+          },
+          "lostRetained": 4,
+          "gainedRetained": 9,
+          "changedVisible": 5,
+          "oldChangedVisible": 27,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              2
+            ],
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-330-18",
+          "mask": {
+            "target": 13865,
+            "model": 13839,
+            "hit": 13839,
+            "missed": 26,
+            "extra": 0,
+            "iouPercent": 99.81247746123333,
+            "clipped": false
+          },
+          "lostRetained": 2,
+          "gainedRetained": 6,
+          "changedVisible": 41,
+          "oldChangedVisible": 71,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-45-35",
+          "mask": {
+            "target": 12129,
+            "model": 12128,
+            "hit": 12128,
+            "missed": 1,
+            "extra": 0,
+            "iouPercent": 99.99175529722153,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 1,
+          "changedVisible": 34,
+          "oldChangedVisible": 36,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "pinhole-135-35",
+          "mask": {
+            "target": 12286,
+            "model": 12264,
+            "hit": 12264,
+            "missed": 22,
+            "extra": 0,
+            "iouPercent": 99.82093439687449,
+            "clipped": false
+          },
+          "lostRetained": 4,
+          "gainedRetained": 0,
+          "changedVisible": 21,
+          "oldChangedVisible": 39,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              2
+            ],
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-225-35",
+          "mask": {
+            "target": 12287,
+            "model": 12265,
+            "hit": 12265,
+            "missed": 22,
+            "extra": 0,
+            "iouPercent": 99.82094897045658,
+            "clipped": false
+          },
+          "lostRetained": 4,
+          "gainedRetained": 0,
+          "changedVisible": 21,
+          "oldChangedVisible": 39,
+          "newAmbiguousRetained": 0,
+          "changes": [
+            [
+              "shell-2-0 -> nominal-redundancy-pin-134",
+              2
+            ],
+            [
+              "shell-2-1 -> nominal-redundancy-pin-135",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "pinhole-315-35",
+          "mask": {
+            "target": 12130,
+            "model": 12129,
+            "hit": 12129,
+            "missed": 1,
+            "extra": 0,
+            "iouPercent": 99.99175597691674,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 1,
+          "changedVisible": 34,
+          "oldChangedVisible": 36,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        },
+        {
+          "id": "orthographic-0-90",
+          "mask": {
+            "target": 8703,
+            "model": 8705,
+            "hit": 8703,
+            "missed": 0,
+            "extra": 2,
+            "iouPercent": 99.97702469844917,
+            "clipped": false
+          },
+          "lostRetained": 0,
+          "gainedRetained": 0,
+          "changedVisible": 2,
+          "oldChangedVisible": 0,
+          "newAmbiguousRetained": 0,
+          "changes": []
+        }
+      ],
+      "missed": 928,
+      "extra": 2,
+      "lostRetained": 57,
+      "gainedRetained": 670,
+      "visibleChanged": 1343,
+      "clipped": false,
+      "sourcePhotoGateAccepted": false,
+      "physicalFitCertified": false,
+      "independentCADAccepted": false
+    }
+  ],
+  "assetVerification": {
+    "models": 104,
+    "triangles": 204274,
+    "assetLoaderSHA": "c87fca9ef283df61fe1549ad75ca916ea5bac098",
+    "ldrawParserSHA": "ac59185f9fa99866b42e6a7003f727c7cb9e5308",
+    "allRootAndBundleHashesAndBoundsPassed": true,
+    "compressedSHAAndCRCPassed": true,
+    "physicalFitCertified": false
+  },
+  "chunks": [
+    {
+      "file": "source-00.json.gz",
+      "compressed": 80850,
+      "unpacked": 604495,
+      "models": 8,
+      "sha": "8eb1c861b170fe7d04ae0f49cd3c9a2ea57aaf19e4f263e1638a0d30890013bb"
+    },
+    {
+      "file": "source-01.json.gz",
+      "compressed": 30794,
+      "unpacked": 225011,
+      "models": 8,
+      "sha": "78adb057cc32929e6f1f5f9104fa9376aa2b6718ca18da10b811439218a27342"
+    },
+    {
+      "file": "source-02.json.gz",
+      "compressed": 20739,
+      "unpacked": 251600,
+      "models": 8,
+      "sha": "b59a0c1feb96833d287169306c92de8d28c380689b7d76b8817113e4eb71b159"
+    },
+    {
+      "file": "source-03.json.gz",
+      "compressed": 18843,
+      "unpacked": 159408,
+      "models": 8,
+      "sha": "de8aee39a18ef1b690dfdf027473f9bba1cdb7add2c53b90b371dc7e16dfbd52"
+    },
+    {
+      "file": "source-04.json.gz",
+      "compressed": 55549,
+      "unpacked": 427752,
+      "models": 8,
+      "sha": "1b4f32783fcb52083af1275d06e622a1ca4df1c415f3dd1a08c67382db72ecba"
+    },
+    {
+      "file": "source-05.json.gz",
+      "compressed": 57016,
+      "unpacked": 402370,
+      "models": 8,
+      "sha": "54696516469cb4bc4dec71be265d74882093a80c25145334f44f44bcf711f9e6"
+    },
+    {
+      "file": "source-06.json.gz",
+      "compressed": 37092,
+      "unpacked": 284121,
+      "models": 8,
+      "sha": "8f3ebf93bebfc43dfc062557f0053ad3476c4bda59926ec30805b32d47e8ab07"
+    },
+    {
+      "file": "source-07.json.gz",
+      "compressed": 88748,
+      "unpacked": 639484,
+      "models": 8,
+      "sha": "1b5f583b3369016f9b3e6ea8f94c3d57b5f67c025304ebc1542187ebbf82ba7d"
+    },
+    {
+      "file": "source-08.json.gz",
+      "compressed": 13047,
+      "unpacked": 90927,
+      "models": 4,
+      "sha": "31793e4f60e2c3318548353738b0e26e5324867d1fd50feb131dd9b198525ed6"
+    },
+    {
+      "file": "source-09.json.gz",
+      "compressed": 5880,
+      "unpacked": 96322,
+      "models": 8,
+      "sha": "9566430f9886fc981f3383d296fa94488d8e8886a6b3b422887d3279147da3fd"
+    },
+    {
+      "file": "source-10.json.gz",
+      "compressed": 5089,
+      "unpacked": 54167,
+      "models": 4,
+      "sha": "322d81b7c54f5746df28f51ed3420b404e14c9ace0d8e02699653d98bdd84482"
+    },
+    {
+      "file": "source-11.json.gz",
+      "compressed": 4566,
+      "unpacked": 37852,
+      "models": 5,
+      "sha": "5e37a63a767d4c1803a92022fdce506eecf33133e4dd4205a6c47bcfa437181a"
+    },
+    {
+      "file": "source-12.json.gz",
+      "compressed": 1988,
+      "unpacked": 12617,
+      "models": 1,
+      "sha": "59ec6e42967d57d80e0963a60adfe067b14b3ea7ec87cf21cf7f3f61d22f3698"
+    },
+    {
+      "file": "source-13.json.gz",
+      "compressed": 11478,
+      "unpacked": 11455,
+      "models": 1,
+      "sha": "8a402737e1061c229ae3974ca7c647ab9822237b8880d3f6be82766f742a0cd5"
+    },
+    {
+      "file": "source-14.json.gz",
+      "compressed": 3510,
+      "unpacked": 66779,
+      "models": 5,
+      "sha": "9515e2274a805d21259b428d2286b62968e8317086199a42afb82efddeda6d63"
+    },
+    {
+      "file": "source-15.json.gz",
+      "compressed": 13515,
+      "unpacked": 13492,
+      "models": 1,
+      "sha": "61ac8b56b7d0e399a045d72b4a173c3c792739eceedf92d2acd788afbbc785f7"
+    },
+    {
+      "file": "source-16.json.gz",
+      "compressed": 3057,
+      "unpacked": 18788,
+      "models": 2,
+      "sha": "09605c10008fae9664e4eba249bc62ff039bae121109a0169fdbbbbd39b0c8c7"
+    },
+    {
+      "file": "source-17.json.gz",
+      "compressed": 9334,
+      "unpacked": 99787,
+      "models": 5,
+      "sha": "83c3429ee04346d051c039c850ff507cd6995430b353f3d43693beb86350b481"
+    },
+    {
+      "file": "source-18.json.gz",
+      "compressed": 27756,
+      "unpacked": 196743,
+      "models": 3,
+      "sha": "b46268dd65955b7ef721141d594a8daba2110ef24185b398ad51b76f01698d68"
+    },
+    {
+      "file": "source-19.json.gz",
+      "compressed": 3887,
+      "unpacked": 21558,
+      "models": 1,
+      "sha": "a87156ea7a9f2741528547bb4d75856d52da57bba7d8c15f2c1e11963108e733"
+    }
+  ],
+  "sourceClash": {
+    "generic441": {
+      "changes": [
+        "generic-441-rail--6-0-0",
+        "generic-441-rail--6-0-1",
+        "generic-441-rail--6-0-2",
+        "generic-441-rail-6-0-0",
+        "generic-441-rail-6-0-1",
+        "generic-441-rail-6-0-2"
+      ],
+      "eligible": true,
+      "stats": {
+        "pairs": 2625,
+        "positive": 0,
+        "mating": 16,
+        "triangleTested": 0,
+        "trianglePairs": 0
+      },
+      "nonMatingPositiveSurfaceIntersections": [],
+      "boundaries": [
+        "generic-441-rail--6-0-0/shell-0-1",
+        "generic-441-rail--6-0-0/shell-3-1",
+        "generic-441-rail--6-0-1/upper-bonnet-cross-6",
+        "generic-441-rail--6-0-1/upper-bonnet-cross-14",
+        "fascia-0-b-mount/generic-441-rail--6-0-1",
+        "fascia-0-b-wing/generic-441-rail--6-0-1",
+        "generic-441-rail--6-0-2/mount-frame-0--1",
+        "generic-441-rail--6-0-2/upper-bonnet-riser--1-8",
+        "generic-441-rail--6-0-2/upper-bonnet-riser--1-10",
+        "generic-441-rail--6-0-2/mini-rear-leg-bottom--6",
+        "generic-441-rail-6-0-0/shell-0-0",
+        "generic-441-rail-6-0-0/shell-3-0",
+        "generic-441-rail-6-0-1/upper-bonnet-cross-6",
+        "generic-441-rail-6-0-1/upper-bonnet-cross-14",
+        "fascia-0-a-mount/generic-441-rail-6-0-1",
+        "fascia-0-a-wing/generic-441-rail-6-0-1",
+        "generic-441-rail-6-0-2/mount-frame-0-1",
+        "generic-441-rail-6-0-2/upper-bonnet-riser-1-8",
+        "generic-441-rail-6-0-2/upper-bonnet-riser-1-10",
+        "generic-441-rail-6-0-2/mini-rear-leg-bottom-6"
+      ],
+      "sourceRelease": "2026-11",
+      "physicalFitCertified": false,
+      "wholeAssemblyMouldFitAccepted": false,
+      "sourceContinuousMotionAccepted": false
+    },
+    "original443": {
+      "changes": [
+        "nominal-redundancy-pin-134",
+        "nominal-redundancy-pin-135"
+      ],
+      "eligible": true,
+      "stats": {
+        "pairs": 883,
+        "positive": 0,
+        "mating": 4,
+        "triangleTested": 0,
+        "trianglePairs": 0
+      },
+      "nonMatingPositiveSurfaceIntersections": [],
+      "boundaries": [],
+      "sourceRelease": "2026-11",
+      "physicalFitCertified": false,
+      "wholeAssemblyMouldFitAccepted": false,
+      "sourceContinuousMotionAccepted": false
+    },
+    "generic443": {
+      "changes": [
+        "generic-441-rail--6-0-0",
+        "generic-441-rail--6-0-1",
+        "generic-441-rail--6-0-2",
+        "generic-441-rail-6-0-0",
+        "generic-441-rail-6-0-1",
+        "generic-441-rail-6-0-2",
+        "nominal-redundancy-pin-134",
+        "nominal-redundancy-pin-135"
+      ],
+      "eligible": true,
+      "stats": {
+        "pairs": 3508,
+        "positive": 0,
+        "mating": 20,
+        "triangleTested": 0,
+        "trianglePairs": 0
+      },
+      "nonMatingPositiveSurfaceIntersections": [],
+      "boundaries": [
+        "generic-441-rail--6-0-0/shell-0-1",
+        "generic-441-rail--6-0-0/shell-3-1",
+        "generic-441-rail--6-0-1/upper-bonnet-cross-6",
+        "generic-441-rail--6-0-1/upper-bonnet-cross-14",
+        "fascia-0-b-mount/generic-441-rail--6-0-1",
+        "fascia-0-b-wing/generic-441-rail--6-0-1",
+        "generic-441-rail--6-0-2/mount-frame-0--1",
+        "generic-441-rail--6-0-2/upper-bonnet-riser--1-8",
+        "generic-441-rail--6-0-2/upper-bonnet-riser--1-10",
+        "generic-441-rail--6-0-2/mini-rear-leg-bottom--6",
+        "generic-441-rail-6-0-0/shell-0-0",
+        "generic-441-rail-6-0-0/shell-3-0",
+        "generic-441-rail-6-0-1/upper-bonnet-cross-6",
+        "generic-441-rail-6-0-1/upper-bonnet-cross-14",
+        "fascia-0-a-mount/generic-441-rail-6-0-1",
+        "fascia-0-a-wing/generic-441-rail-6-0-1",
+        "generic-441-rail-6-0-2/mount-frame-0-1",
+        "generic-441-rail-6-0-2/upper-bonnet-riser-1-8",
+        "generic-441-rail-6-0-2/upper-bonnet-riser-1-10",
+        "generic-441-rail-6-0-2/mini-rear-leg-bottom-6"
+      ],
+      "sourceRelease": "2026-11",
+      "physicalFitCertified": false,
+      "wholeAssemblyMouldFitAccepted": false,
+      "sourceContinuousMotionAccepted": false
+    }
+  },
+  "allSourceAndIndependentCADNotInferred": true,
+  "physicalFitCertified": false,
+  "releaseEligible": false
+}

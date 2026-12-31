@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Optional external LeoCAD worker, never part of Netlify's browser build. */
-const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process'),B=require('../cad-bridge');
+const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process'),B=require('../cad-bridge'),Chapter=require('./leocad-chapter-camera.cjs');
 function splitCsv(s){
  const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<s.length;i++){const c=s[i];if(quoted){if(c==='"'&&s[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"'&&!cell)quoted=true;else if(c===','){row.push(cell);cell='';}else if(c==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(Boolean))rows.push(row);row=[];cell='';}else cell+=c;}
  if(quoted)throw Error('Malformed CSV quoting.');row.push(cell.replace(/\r$/,''));if(row.some(Boolean))rows.push(row);return rows;
@@ -24,8 +24,9 @@ function plan(raw,out,{frontEnd='left',steps,libpath}={}){
  const final=['--from',String(exported.stepCount),'--to',String(exported.stepCount)];
  const cameras=B.cameras(raw,frontEnd),jobs=[{id:'inventory',file:csv,args:[...prefix,'--export-csv',csv]},
  ...cameras.map(c=>{const file=path.resolve(out,c.id+'.png');return {id:c.id,file,args:[...prefix,'--image',file,...final,'--width','800','--height','600','--orthographic','--camera-position-ldraw',...c.position.map(String),...c.target.map(String),...c.up.map(String)]};})];
- if(exported.explicitSteps)for(let n=1;n<=exported.stepCount;n++){const file=path.resolve(out,'step-'+String(n).padStart(3,'0')+'.png');jobs.push({id:'step-'+n,file,args:[...prefix,'--image',file,'--from',String(n),'--to',String(n),'--width','800','--height','600','--fade-steps','--highlight']});}
- return {exported,roundTrip,jobs,file,csv,cameras,scope:'External CAD images and inventory checks are not engineering validation.'};
+ const chapterCameras=exported.explicitSteps?Chapter.chapterCameras(exported,steps,cameras.find(c=>c.id==='front-left')):[];
+ for(const c of chapterCameras){const n=c.step,file=path.resolve(out,'step-'+String(n).padStart(3,'0')+'.png');jobs.push({id:'step-'+n,file,args:[...prefix,'--image',file,'--from',String(n),'--to',String(n),'--width','800','--height','600','--fade-steps','--highlight','--orthographic','--camera-position-ldraw',...c.position.map(String),...c.target.map(String),...c.up.map(String)]});}
+ return {exported,roundTrip,jobs,file,csv,cameras,chapterCameras,scope:'External CAD images and inventory checks are not engineering validation.'};
 }
 function checkPng(file){const b=fs.readFileSync(file);if(b.length<35||!b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||b.toString('ascii',12,16)!=='IHDR'||b.readUInt32BE(16)!==800||b.readUInt32BE(20)!==600)throw Error('Missing or unexpected PNG: '+path.basename(file));}
 function deriveSequence(raw){const r=require('../assembly-sequence').analyse(raw);if(r.status!=='nominal-straight-line-sequence-found')throw Error('Nominal sequence withheld: '+r.status);return r.steps.map(s=>[s.id]);}
@@ -34,7 +35,7 @@ function run(input,out,{execute=false,nominalSequence=false,binary='leocad',libp
  if(nominalSequence&&source.cadStepGroups!==undefined)throw Error('Choose supplied step groups or nominal sequence generation, not both.');
  const p=plan(raw,out,{frontEnd:source.frontEnd||source.plan?.source?.frontEnd||'left',steps:nominalSequence?deriveSequence(raw):source.cadStepGroups,libpath});
  fs.mkdirSync(out,{recursive:true});fs.writeFileSync(p.file,p.exported.ldr);
- const manifest={release:p.exported.release,partCount:p.exported.total,inventory:p.exported.inventory,nativeRoundTrip:p.roundTrip,explicitSteps:p.exported.explicitSteps,cameras:p.cameras,jobs:p.jobs,status:'prepared-not-executed',stepBasis:nominalSequence?'nominal-straight-line-sequence':source.cadStepGroups?'supplied':'unsequenced',physicalFitCertified:false};
+ const manifest={release:p.exported.release,partCount:p.exported.total,inventory:p.exported.inventory,nativeRoundTrip:p.roundTrip,explicitSteps:p.exported.explicitSteps,cameras:p.cameras,chapterCameras:p.chapterCameras,jobs:p.jobs,status:'prepared-not-executed',stepBasis:nominalSequence?'nominal-straight-line-sequence':source.cadStepGroups?'supplied':'unsequenced',physicalFitCertified:false};
  const report=path.resolve(out,'report.json'),save=()=>fs.writeFileSync(report,JSON.stringify(manifest,null,2)+'\n');save();
  if(!execute)return manifest;
  const cli=(args)=>{const r=runner(binary,args,{encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024,windowsHide:true});if(r.error||r.status!==0)throw Error('LeoCAD failed: '+(r.error?.message||r.stderr||r.stdout||'exit '+r.status).slice(0,600));return (r.stdout||'')+'\n'+(r.stderr||'');};
