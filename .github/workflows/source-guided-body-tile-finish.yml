@@ -1,0 +1,62 @@
+name: Source-guided two-stud smooth body finish (research)
+on:
+  push:
+    branches: [research/source-guided-body-tile-finish]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-finish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact owner projection and fixed foreground controls
+        run: |
+          node car-native-panel-mirror-portfolio.test.cjs
+          node car-visible-shell-coverage.test.cjs
+          node car-body-tile-finish.test.cjs
+          node --check scripts/source-guided-body-tile-finish.cjs
+      - name: Authenticate and refine independently checked original synthetic vehicle models
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/shell-input /tmp/shell-finish
+          while read -r key id digest name run head hash context_file; do
+            mkdir -p "/tmp/shell-input/$key"
+            dir="/tmp/shell-input/$key"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" >"$dir/metadata.json"
+            jq -e --arg id "$id" --arg name "$name" --arg digest "sha256:$digest" --arg run "$run" --arg head "$head" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==($run|tonumber) and .workflow_run.head_sha==$head and .expired==false' "$dir/metadata.json"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" >"$dir/artifact.zip"
+            printf '%s  %s\n' "$digest" "$dir/artifact.zip" | sha256sum -c -
+            python3 - "$dir" "$context_file" <<'PY'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          p=Path(sys.argv[1])
+          original=sys.argv[2]
+          result='result.json' if original=='model.json' else 'detail.json'
+          with zipfile.ZipFile(p/'artifact.zip') as z:
+              for src,dst in [(original,'context.json'),(result,'result.json')]:
+                  matches=[i for i in z.infolist() if PurePosixPath(i.filename).name==src]
+                  assert len(matches)==1 and matches[0].file_size<70000000
+                  (p/dst).write_bytes(z.read(matches[0]))
+          PY
+            node scripts/source-guided-body-tile-finish.cjs "$dir/context.json" "$dir/result.json" "/tmp/shell-finish/$key" "$hash"
+          done <<'CASES'
+          hatchback 18326909883 edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830fa5af38 actual-detail-stud-owner-hatchback 52952941875 0cedd442db55a5aa60852128f0b9baf54a4e3512 2558e1cf335267f849cc71b9bc91de72778565e83e2b47846f15216a10b2c50c detail-job.json
+          pickup 18326742553 7c0ff4961fb35368bf58e12c0d1fe5599bddf62af560a49bac1873d2d59fdc33 actual-detail-stud-owner-pickup 52952941875 0cedd442db55a5aa60852128f0b9baf54a4e3512 b59bcb58b2f2e997fe6097f8c968a2786e1c8f9232fde8ce23a626da56dee513 detail-job.json
+          van 18328206233 692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d2208808937 actual-detail-stud-owner-van 52952941875 0cedd442db55a5aa60852128f0b9baf54a4e3512 6b57f1a73c743bc325296318287ab3d5e59eb8d7c016360f7f8a6cfb2be27f7d detail-job.json
+          CASES
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: source-guided-body-tile-finish
+          path: /tmp/shell-finish
+          if-no-files-found: warn
