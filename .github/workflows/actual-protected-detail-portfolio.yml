@@ -1,7 +1,7 @@
-name: Actual isolated detail worker with source-diverse protected plate selection (research)
+name: Strict actual detail worker with source-depth diversified protected cladding (research)
 on:
   push:
-    branches: [research/actual-protected-detail-portfolio]
+    branches: [research/strict-original-detail-worker]
 permissions:
   contents: read
   actions: read
