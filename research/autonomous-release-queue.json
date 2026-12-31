@@ -41543,7 +41543,689 @@
                           "parent": "175aecd11b691845158f04d30b5f4829624dfd6a",
                           "scope": "Proof original 421→443 four exact replaced rows/16 mating keys, require no additional difference and exact all retained on each validated 443/635/643/645/647. Full original/non-additive source, roles, seven-view checks; no acceptance until CAD.",
                           "run": 52916729358,
-                          "status": "Running exact lineage check plus all source roles, support, seven independent views, access and external CAD; no claim of acceptance yet",
+                          "job": 163826925455,
+                          "status": "Accepted exact connected 649 combined 645 front/rear and 647 side donors with all six baseline source/role/support, independent seven-view, and CAD proofs. Not claimed superior to independently separate 647 expanded-stock front/rear variant.",
+                          "source": [
+                            {
+                              "parts": 649,
+                              "comparisons": [
+                                {
+                                  "label": "original421",
+                                  "historicalReplacement": true,
+                                  "source": true,
+                                  "gain": 9.716425,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 51.91,
+                                      "after": 64.0617,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 56.4488,
+                                      "after": 62.7619,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 51.91,
+                                      "after": 64.0617,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 50.1745,
+                                      "after": 58.4237,
+                                      "nonRegression": true
+                                    }
+                                  ],
+                                  "roles": true,
+                                  "retainedSupport": true,
+                                  "regions": true,
+                                  "exterior": true,
+                                  "nonRegression": true
+                                },
+                                {
+                                  "label": "443",
+                                  "historicalReplacement": false,
+                                  "source": true,
+                                  "gain": 8.8309,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 52.6996,
+                                      "after": 64.0617,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 57.7411,
+                                      "after": 62.7619,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 52.6996,
+                                      "after": 64.0617,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 50.8451,
+                                      "after": 58.4237,
+                                      "nonRegression": true
+                                    }
+                                  ],
+                                  "roles": true,
+                                  "retainedSupport": true,
+                                  "regions": true,
+                                  "exterior": true,
+                                  "nonRegression": true
+                                },
+                                {
+                                  "label": "635",
+                                  "historicalReplacement": false,
+                                  "source": true,
+                                  "gain": 0.5776249999999994,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.1967,
+                                      "after": 64.0617,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 62.2733,
+                                      "after": 62.7619,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.1967,
+                                      "after": 64.0617,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 58.3318,
+                                      "after": 58.4237,
+                                      "nonRegression": true
+                                    }
+                                  ],
+                                  "roles": true,
+                                  "retainedSupport": true,
+                                  "regions": true,
+                                  "exterior": true,
+                                  "nonRegression": true
+                                },
+                                {
+                                  "label": "643",
+                                  "historicalReplacement": false,
+                                  "source": true,
+                                  "gain": 0.20407499999999779,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.9438,
+                                      "after": 64.0617,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 62.2733,
+                                      "after": 62.7619,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.9438,
+                                      "after": 64.0617,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 58.3318,
+                                      "after": 58.4237,
+                                      "nonRegression": true
+                                    }
+                                  ],
+                                  "roles": true,
+                                  "retainedSupport": true,
+                                  "regions": true,
+                                  "exterior": true,
+                                  "nonRegression": true
+                                },
+                                {
+                                  "label": "645",
+                                  "historicalReplacement": false,
+                                  "source": true,
+                                  "gain": 0.14512499999999662,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 64.0617,
+                                      "after": 64.0617,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 62.2733,
+                                      "after": 62.7619,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 64.0617,
+                                      "after": 64.0617,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 58.3318,
+                                      "after": 58.4237,
+                                      "nonRegression": true
+                                    }
+                                  ],
+                                  "roles": true,
+                                  "retainedSupport": true,
+                                  "regions": true,
+                                  "exterior": true,
+                                  "nonRegression": true
+                                },
+                                {
+                                  "label": "647",
+                                  "historicalReplacement": false,
+                                  "source": true,
+                                  "gain": 0.058949999999997615,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.9438,
+                                      "after": 64.0617,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 62.7619,
+                                      "after": 62.7619,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.9438,
+                                      "after": 64.0617,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 58.4237,
+                                      "after": 58.4237,
+                                      "nonRegression": true
+                                    }
+                                  ],
+                                  "roles": true,
+                                  "retainedSupport": true,
+                                  "regions": true,
+                                  "exterior": true,
+                                  "nonRegression": true
+                                }
+                              ],
+                              "chapters": 29,
+                              "physicalFitCertified": false,
+                              "releaseEligible": false,
+                              "heldOutUsedForSelection": false
+                            }
+                          ],
+                          "holdout": [
+                            {
+                              "parts": 649,
+                              "accepted": true,
+                              "comparisons": [
+                                {
+                                  "label": "original421",
+                                  "gain": 7.736127906890492,
+                                  "views": [
+                                    {
+                                      "view": "left",
+                                      "before": 54.161220919711255,
+                                      "after": 60.20113212092015,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "right",
+                                      "before": 54.161220919711255,
+                                      "after": 60.20113212092015,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front",
+                                      "before": 49.97963028975913,
+                                      "after": 61.690405463731686,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear",
+                                      "before": 49.97963028975913,
+                                      "after": 61.690405463731686,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "top",
+                                      "before": 49.355906696764485,
+                                      "after": 57.878103837471784,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front-three-quarter",
+                                      "before": 76.64949956272471,
+                                      "after": 80.25750030365602,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear-three-quarter",
+                                      "before": 73.37603598758038,
+                                      "after": 79.89736070381231,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "443",
+                                  "gain": 7.0365383150698175,
+                                  "views": [
+                                    {
+                                      "view": "left",
+                                      "before": 55.39983511953834,
+                                      "after": 60.20113212092015,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "right",
+                                      "before": 55.39983511953834,
+                                      "after": 60.20113212092015,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front",
+                                      "before": 50.70275500331008,
+                                      "after": 61.690405463731686,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear",
+                                      "before": 50.70275500331008,
+                                      "after": 61.690405463731686,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "top",
+                                      "before": 49.99548532731377,
+                                      "after": 57.878103837471784,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front-three-quarter",
+                                      "before": 76.78554076377416,
+                                      "after": 80.25750030365602,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear-three-quarter",
+                                      "before": 73.57406547197027,
+                                      "after": 79.89736070381231,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "635",
+                                  "gain": 0.5890448548475982,
+                                  "views": [
+                                    {
+                                      "view": "left",
+                                      "before": 59.70971373431972,
+                                      "after": 60.20113212092015,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "right",
+                                      "before": 59.70971373431972,
+                                      "after": 60.20113212092015,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front",
+                                      "before": 60.81702084444106,
+                                      "after": 61.690405463731686,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear",
+                                      "before": 60.81702084444106,
+                                      "after": 61.690405463731686,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "top",
+                                      "before": 57.78781038374718,
+                                      "after": 57.878103837471784,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front-three-quarter",
+                                      "before": 79.9951415037046,
+                                      "after": 80.25750030365602,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear-three-quarter",
+                                      "before": 78.85630498533725,
+                                      "after": 79.89736070381231,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "643",
+                                  "gain": 0.39176513606727575,
+                                  "views": [
+                                    {
+                                      "view": "left",
+                                      "before": 59.719765197812805,
+                                      "after": 60.20113212092015,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "right",
+                                      "before": 59.719765197812805,
+                                      "after": 60.20113212092015,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front",
+                                      "before": 61.497448396679104,
+                                      "after": 61.690405463731686,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear",
+                                      "before": 61.497448396679104,
+                                      "after": 61.690405463731686,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "top",
+                                      "before": 57.78781038374718,
+                                      "after": 57.878103837471784,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front-three-quarter",
+                                      "before": 79.9951415037046,
+                                      "after": 80.25750030365602,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear-three-quarter",
+                                      "before": 78.85630498533725,
+                                      "after": 79.89736070381231,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "645",
+                                  "gain": 0.33663454548082583,
+                                  "views": [
+                                    {
+                                      "view": "left",
+                                      "before": 59.719765197812805,
+                                      "after": 60.20113212092015,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "right",
+                                      "before": 59.719765197812805,
+                                      "after": 60.20113212092015,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front",
+                                      "before": 61.690405463731686,
+                                      "after": 61.690405463731686,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear",
+                                      "before": 61.690405463731686,
+                                      "after": 61.690405463731686,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "top",
+                                      "before": 57.78781038374718,
+                                      "after": 57.878103837471784,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front-three-quarter",
+                                      "before": 79.9951415037046,
+                                      "after": 80.25750030365602,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear-three-quarter",
+                                      "before": 78.85630498533725,
+                                      "after": 79.89736070381231,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "647",
+                                  "gain": 0.05513059058645199,
+                                  "views": [
+                                    {
+                                      "view": "left",
+                                      "before": 60.20113212092015,
+                                      "after": 60.20113212092015,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "right",
+                                      "before": 60.20113212092015,
+                                      "after": 60.20113212092015,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front",
+                                      "before": 61.497448396679104,
+                                      "after": 61.690405463731686,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear",
+                                      "before": 61.497448396679104,
+                                      "after": 61.690405463731686,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "top",
+                                      "before": 57.878103837471784,
+                                      "after": 57.878103837471784,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front-three-quarter",
+                                      "before": 80.25750030365602,
+                                      "after": 80.25750030365602,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear-three-quarter",
+                                      "before": 79.89736070381231,
+                                      "after": 79.89736070381231,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    }
+                                  ]
+                                }
+                              ],
+                              "physicalFitCertified": false,
+                              "releaseEligible": false,
+                              "heldOutUsedForSelection": false
+                            }
+                          ],
+                          "cad": [
+                            {
+                              "parts": 649,
+                              "chapters": 29,
+                              "placementHash": "ab1fb5d5a2f5e8ad45a0096e62727e8ac59d21ccfa06ff95a54ccce670bce399",
+                              "images": 38,
+                              "physicalFitCertified": false,
+                              "releaseEligible": false
+                            }
+                          ],
+                          "artifact": {
+                            "id": 18310168560,
+                            "name": "original-minivan-complementary-retained-649",
+                            "digest": "sha256:edbaecd329afde5ca265cdf6490e35c0a88ce90a9ae12b2f5869bca828f21059",
+                            "head": "b3e94ccade6bc010cfee9e926c579f943b466f44",
+                            "expired": false
+                          },
                           "physicalFitCertified": false,
                           "releaseEligible": false
                         }
@@ -76644,7 +77326,7 @@
     "verifiedTree": true,
     "verifiedRepairBlobs": 29,
     "previousFailedHeadNotReleased": true,
-    "status": "Cumulative candidate withheld; exact integrated role-protected research replay started from staged 6-file correction together with stricter prior-approved final comparisons. 71/81 original candidate workflows verified; not current release acceptance.",
+    "status": "Isolated corrected 815 estate passes strict CAD. Universal guard candidate fails prior roadster regression; changed extra guard scope to actual observed-window provenance with legacy checks unchanged elsewhere; new exact branch tests running. No production publish.",
     "releaseEligible": false,
     "workflowStatusNote": "All 81 original candidate workflows completed; 71 successes authenticated individually, 10 failures. Detached corrected replay is not full release acceptance.",
     "freshFailedJobs": [
@@ -79484,7 +80166,7 @@
               "parent": "4ba85710da93699454037ce09d19a23d555399c6",
               "scope": "Repeat exact 785 estate original window seat search with unique per-parent IDs, all original source/support/mate/access checks, full visible role protection, three bounded passes. Separate whole-owner strict opaque appearance research with geometry unchanged. Independent glass/geometry after freeze, CAD if accepted.",
               "run": 52918591187,
-              "status": "Whole-owner strict appearance test withheld: 129 observed actual source owners, zero whole native eligible. Late repeat exact supported window insert still running.",
+              "status": "Whole-owner route withheld. Late repeat source-only 789-part candidate gained 525 true independent glass matches but added one false glass pixel in each side view; strict all-view holdout rejected before CAD. Stricter actual assigned-source margin variants running.",
               "wholeOwner": {
                 "job": 163833015966,
                 "scan": [
@@ -79541,7 +80223,1373 @@
                 "accepted": false
               },
               "physicalFitCertified": false,
-              "releaseEligible": false
+              "releaseEligible": false,
+              "repeat": {
+                "job": 163833016291,
+                "holdout": [
+                  {
+                    "route": "late-repeat-insert",
+                    "parts": 789,
+                    "chapters": 35,
+                    "accepted": false,
+                    "glassGain": 525,
+                    "rows": [
+                      {
+                        "view": "left",
+                        "geometry": true,
+                        "roles": false,
+                        "glassBefore": {
+                          "role": "glass",
+                          "expected": 10674,
+                          "observed": 13,
+                          "match": 13,
+                          "ambiguous": 0
+                        },
+                        "glassAfter": {
+                          "role": "glass",
+                          "expected": 10674,
+                          "observed": 15,
+                          "match": 14,
+                          "ambiguous": 0
+                        }
+                      },
+                      {
+                        "view": "right",
+                        "geometry": true,
+                        "roles": false,
+                        "glassBefore": {
+                          "role": "glass",
+                          "expected": 10675,
+                          "observed": 13,
+                          "match": 13,
+                          "ambiguous": 0
+                        },
+                        "glassAfter": {
+                          "role": "glass",
+                          "expected": 10675,
+                          "observed": 15,
+                          "match": 14,
+                          "ambiguous": 0
+                        }
+                      },
+                      {
+                        "view": "front",
+                        "geometry": true,
+                        "roles": true,
+                        "glassBefore": {
+                          "role": "glass",
+                          "expected": 10411,
+                          "observed": 882,
+                          "match": 882,
+                          "ambiguous": 0
+                        },
+                        "glassAfter": {
+                          "role": "glass",
+                          "expected": 10411,
+                          "observed": 1218,
+                          "match": 1218,
+                          "ambiguous": 0
+                        }
+                      },
+                      {
+                        "view": "rear",
+                        "geometry": true,
+                        "roles": true,
+                        "glassBefore": {
+                          "role": "glass",
+                          "expected": 9804,
+                          "observed": 204,
+                          "match": 204,
+                          "ambiguous": 0
+                        },
+                        "glassAfter": {
+                          "role": "glass",
+                          "expected": 9804,
+                          "observed": 256,
+                          "match": 256,
+                          "ambiguous": 0
+                        }
+                      },
+                      {
+                        "view": "top",
+                        "geometry": true,
+                        "roles": true,
+                        "glassBefore": {
+                          "role": "glass",
+                          "expected": 9381,
+                          "observed": 166,
+                          "match": 166,
+                          "ambiguous": 0
+                        },
+                        "glassAfter": {
+                          "role": "glass",
+                          "expected": 9381,
+                          "observed": 238,
+                          "match": 238,
+                          "ambiguous": 0
+                        }
+                      },
+                      {
+                        "view": "front-three-quarter",
+                        "geometry": true,
+                        "roles": true,
+                        "glassBefore": {
+                          "role": "glass",
+                          "expected": 8790,
+                          "observed": 179,
+                          "match": 179,
+                          "ambiguous": 0
+                        },
+                        "glassAfter": {
+                          "role": "glass",
+                          "expected": 8790,
+                          "observed": 242,
+                          "match": 242,
+                          "ambiguous": 0
+                        }
+                      },
+                      {
+                        "view": "rear-three-quarter",
+                        "geometry": true,
+                        "roles": true,
+                        "glassBefore": {
+                          "role": "glass",
+                          "expected": 9613,
+                          "observed": 0,
+                          "match": 0,
+                          "ambiguous": 0
+                        },
+                        "glassAfter": {
+                          "role": "glass",
+                          "expected": 9613,
+                          "observed": 0,
+                          "match": 0,
+                          "ambiguous": 0
+                        }
+                      }
+                    ],
+                    "releaseEligible": false,
+                    "physicalFitCertified": false,
+                    "heldOutUsedForSelection": false,
+                    "independentCADAccepted": false,
+                    "transparentGlassVerified": false,
+                    "colourAvailabilityVerified": false
+                  }
+                ],
+                "artifact": {
+                  "id": 18310732231,
+                  "name": "exact-estate-window-refine-late-repeat-insert",
+                  "digest": "sha256:7262a301c1256a321ff6451db9b4f0f04b7e3c54bd74a3f7294aab3f3e750abd",
+                  "head": "845fb4a58d1acf0b4a6b3fb3d878b15c2d937d70",
+                  "expired": false
+                },
+                "accepted": false
+              },
+              "robust": {
+                "branch": "research/estate-late-window-robust-source-margin",
+                "head": "f823ebdbc9df208b34abd485c08d63b7cee53c78",
+                "parent": "845fb4a58d1acf0b4a6b3fb3d878b15c2d937d70",
+                "scope": "Stricter global source-only actual observed color margin policies zero-spill and one registered-pixel erosion, existing source, independent role, all visible, mate and access gates unchanged. Prior withheld result diagnostic only, no candidate data fed into selection.",
+                "run": 52919428077,
+                "status": "Both zero-spill and eroded-interior source-only replays running; previous failed metrics only for diagnosis.",
+                "physicalFitCertified": false,
+                "releaseEligible": false
+              },
+              "platePartition": {
+                "branch": "research/estate-native-window-partition-contacts",
+                "head": "92badc0603064487fbda404297071159eb6eebd9",
+                "parent": "845fb4a58d1acf0b4a6b3fb3d878b15c2d937d70",
+                "scope": "Source-only diagnostic; exact nominal footprint, all retained geometric stud contacts, independently rooted two-piece stock splits and native roundtrip; metadata references recorded. No candidate, glass or physical-fit acceptance.",
+                "run": 52919172598,
+                "job": 163834874094,
+                "status": "Exact nominal native split controls passed; 63 mapped cuts, 56 fully connected with exact old stud contacts. All 56 refer to existing metadata; no model modified. Future migration/provenance required before source candidate test.",
+                "diagnostic": [
+                  {
+                    "stats": {
+                      "observed": 129,
+                      "unlabelledNative": 59,
+                      "eligibleKind": 24,
+                      "mappedPartitions": 63,
+                      "nominalConnected": 56,
+                      "metadataSafeConnected": 0,
+                      "rejected": {
+                        "old plate has too few distinct retained stud contacts": 2,
+                        "each child must have two separated retained stud contacts": 5
+                      },
+                      "parts": {
+                        "3031": 2,
+                        "3032": 2,
+                        "3034": 2,
+                        "3035": 4,
+                        "3036": 8,
+                        "3666": 1,
+                        "3832": 2,
+                        "4282": 2,
+                        "4477": 1
+                      }
+                    },
+                    "top": [
+                      {
+                        "id": "perpendicular-frame-745-1-cap-11625",
+                        "part": "3036",
+                        "observedHits": 407,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.35.partIds.15",
+                          "exteriorSkin.groups.35.skinIds.1",
+                          "exteriorSkin.groups.35.roots.17.host",
+                          "exteriorSkin.groups.35.roots.19.host",
+                          "exteriorSkin.groups.35.roots.21.host",
+                          "exteriorSkin.groups.35.roots.23.host",
+                          "exteriorSkin.partIds.320",
+                          "exteriorSkin.appearance.perpendicular-frame-745-1-cap-11625 (key)",
+                          "researchPerpendicularFrame.groups.1.partIds.15",
+                          "researchPerpendicularFrame.groups.1.skinIds.1",
+                          "researchPerpendicularFrame.groups.1.roots.17.host",
+                          "researchPerpendicularFrame.groups.1.roots.19.host",
+                          "researchPerpendicularFrame.groups.1.roots.21.host",
+                          "researchPerpendicularFrame.groups.1.roots.23.host"
+                        ],
+                        "groups": 3,
+                        "connected": 3
+                      },
+                      {
+                        "id": "perpendicular-frame-745-1-cap-9624",
+                        "part": "3036",
+                        "observedHits": 390,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.35.partIds.7",
+                          "exteriorSkin.groups.35.skinIds.0",
+                          "exteriorSkin.groups.35.roots.5.host",
+                          "exteriorSkin.groups.35.roots.7.host",
+                          "exteriorSkin.groups.35.roots.9.host",
+                          "exteriorSkin.groups.35.roots.11.host",
+                          "exteriorSkin.partIds.312",
+                          "exteriorSkin.appearance.perpendicular-frame-745-1-cap-9624 (key)",
+                          "researchPerpendicularFrame.groups.1.partIds.7",
+                          "researchPerpendicularFrame.groups.1.skinIds.0",
+                          "researchPerpendicularFrame.groups.1.roots.5.host",
+                          "researchPerpendicularFrame.groups.1.roots.7.host",
+                          "researchPerpendicularFrame.groups.1.roots.9.host",
+                          "researchPerpendicularFrame.groups.1.roots.11.host"
+                        ],
+                        "groups": 3,
+                        "connected": 3
+                      },
+                      {
+                        "id": "broad-direct-686-1-674-skin",
+                        "part": "3035",
+                        "observedHits": 188,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.30.partIds.4",
+                          "exteriorSkin.groups.30.skinIds.0",
+                          "exteriorSkin.groups.30.roots.1.host",
+                          "exteriorSkin.groups.30.roots.3.host",
+                          "exteriorSkin.groups.30.roots.5.host",
+                          "exteriorSkin.groups.30.roots.7.host",
+                          "exteriorSkin.partIds.268",
+                          "exteriorSkin.appearance.broad-direct-686-1-674-skin (key)",
+                          "researchDirectBroadShell.groups.2.partIds.4",
+                          "researchDirectBroadShell.groups.2.skinIds.0",
+                          "researchDirectBroadShell.groups.2.roots.1.host",
+                          "researchDirectBroadShell.groups.2.roots.3.host",
+                          "researchDirectBroadShell.groups.2.roots.5.host",
+                          "researchDirectBroadShell.groups.2.roots.7.host"
+                        ],
+                        "groups": 4,
+                        "connected": 4
+                      },
+                      {
+                        "id": "broad-direct-509-1-690-skin",
+                        "part": "3031",
+                        "observedHits": 148,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.13.partIds.4",
+                          "exteriorSkin.groups.13.skinIds.0",
+                          "exteriorSkin.groups.13.roots.1.host",
+                          "exteriorSkin.groups.13.roots.3.host",
+                          "exteriorSkin.groups.13.roots.5.host",
+                          "exteriorSkin.groups.13.roots.7.host",
+                          "exteriorSkin.partIds.97",
+                          "exteriorSkin.appearance.broad-direct-509-1-690-skin (key)",
+                          "researchDirectBroadShell.groups.0.partIds.4",
+                          "researchDirectBroadShell.groups.0.skinIds.0",
+                          "researchDirectBroadShell.groups.0.roots.1.host",
+                          "researchDirectBroadShell.groups.0.roots.3.host",
+                          "researchDirectBroadShell.groups.0.roots.5.host",
+                          "researchDirectBroadShell.groups.0.roots.7.host"
+                        ],
+                        "groups": 2,
+                        "connected": 2
+                      },
+                      {
+                        "id": "broad-direct-509-1-691-skin",
+                        "part": "3031",
+                        "observedHits": 145,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.13.partIds.9",
+                          "exteriorSkin.groups.13.skinIds.1",
+                          "exteriorSkin.groups.13.roots.9.host",
+                          "exteriorSkin.groups.13.roots.11.host",
+                          "exteriorSkin.groups.13.roots.13.host",
+                          "exteriorSkin.groups.13.roots.15.host",
+                          "exteriorSkin.partIds.102",
+                          "exteriorSkin.appearance.broad-direct-509-1-691-skin (key)",
+                          "researchDirectBroadShell.groups.0.partIds.9",
+                          "researchDirectBroadShell.groups.0.skinIds.1",
+                          "researchDirectBroadShell.groups.0.roots.9.host",
+                          "researchDirectBroadShell.groups.0.roots.11.host",
+                          "researchDirectBroadShell.groups.0.roots.13.host",
+                          "researchDirectBroadShell.groups.0.roots.15.host"
+                        ],
+                        "groups": 2,
+                        "connected": 2
+                      },
+                      {
+                        "id": "cross-deck-543-0-deck-212-plus",
+                        "part": "3832",
+                        "observedHits": 42,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.14.partIds.10",
+                          "exteriorSkin.groups.14.skinIds.0",
+                          "exteriorSkin.groups.14.roots.9.host",
+                          "exteriorSkin.groups.14.roots.11.host",
+                          "exteriorSkin.groups.14.roots.13.host",
+                          "exteriorSkin.groups.14.roots.15.host",
+                          "exteriorSkin.groups.23.roots.0.host",
+                          "exteriorSkin.groups.23.roots.1.host",
+                          "exteriorSkin.groups.23.roots.2.host",
+                          "exteriorSkin.groups.23.roots.3.host",
+                          "exteriorSkin.groups.23.roots.4.host",
+                          "exteriorSkin.groups.23.roots.5.host",
+                          "exteriorSkin.groups.23.seats.0.host",
+                          "exteriorSkin.groups.23.seats.1.host",
+                          "exteriorSkin.groups.23.seats.2.host",
+                          "exteriorSkin.groups.23.seats.3.host",
+                          "exteriorSkin.groups.23.seats.4.host",
+                          "exteriorSkin.groups.23.seats.5.host",
+                          "exteriorSkin.groups.28.roots.0.shaft",
+                          "exteriorSkin.groups.28.roots.2.shaft",
+                          "exteriorSkin.groups.28.roots.4.shaft",
+                          "exteriorSkin.groups.28.roots.6.shaft",
+                          "exteriorSkin.groups.28.seats.0.host",
+                          "exteriorSkin.groups.28.seats.1.host",
+                          "exteriorSkin.groups.28.seats.2.host",
+                          "exteriorSkin.groups.28.seats.3.host",
+                          "exteriorSkin.partIds.113",
+                          "exteriorSkin.appearance.cross-deck-543-0-deck-212-plus (key)",
+                          "researchCrossSpanDeck.groups.0.partIds.10",
+                          "researchCrossSpanDeck.groups.0.skinIds.0",
+                          "researchCrossSpanDeck.groups.0.roots.9.host",
+                          "researchCrossSpanDeck.groups.0.roots.11.host",
+                          "researchCrossSpanDeck.groups.0.roots.13.host",
+                          "researchCrossSpanDeck.groups.0.roots.15.host",
+                          "researchWideNativeSlopes.groups.0.roots.0.host",
+                          "researchWideNativeSlopes.groups.0.roots.1.host",
+                          "researchWideNativeSlopes.groups.0.roots.2.host",
+                          "researchWideNativeSlopes.groups.0.roots.3.host",
+                          "researchWideNativeSlopes.groups.0.roots.4.host",
+                          "researchWideNativeSlopes.groups.0.roots.5.host",
+                          "researchWideNativeSlopes.groups.0.seats.0.host",
+                          "researchWideNativeSlopes.groups.0.seats.1.host",
+                          "researchWideNativeSlopes.groups.0.seats.2.host",
+                          "researchWideNativeSlopes.groups.0.seats.3.host",
+                          "researchWideNativeSlopes.groups.0.seats.4.host",
+                          "researchWideNativeSlopes.groups.0.seats.5.host",
+                          "researchMixedSlopeSeats.groups.2.roots.0.shaft",
+                          "researchMixedSlopeSeats.groups.2.roots.2.shaft",
+                          "researchMixedSlopeSeats.groups.2.roots.4.shaft",
+                          "researchMixedSlopeSeats.groups.2.roots.6.shaft",
+                          "researchMixedSlopeSeats.groups.2.seats.0.host",
+                          "researchMixedSlopeSeats.groups.2.seats.1.host",
+                          "researchMixedSlopeSeats.groups.2.seats.2.host",
+                          "researchMixedSlopeSeats.groups.2.seats.3.host"
+                        ],
+                        "groups": 1,
+                        "connected": 1
+                      },
+                      {
+                        "id": "broad-direct-686-1-866-skin",
+                        "part": "3035",
+                        "observedHits": 36,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.30.partIds.9",
+                          "exteriorSkin.groups.30.skinIds.1",
+                          "exteriorSkin.groups.30.roots.9.host",
+                          "exteriorSkin.groups.30.roots.11.host",
+                          "exteriorSkin.groups.30.roots.13.host",
+                          "exteriorSkin.groups.30.roots.15.host",
+                          "exteriorSkin.partIds.273",
+                          "exteriorSkin.appearance.broad-direct-686-1-866-skin (key)",
+                          "researchDirectBroadShell.groups.2.partIds.9",
+                          "researchDirectBroadShell.groups.2.skinIds.1",
+                          "researchDirectBroadShell.groups.2.roots.9.host",
+                          "researchDirectBroadShell.groups.2.roots.11.host",
+                          "researchDirectBroadShell.groups.2.roots.13.host",
+                          "researchDirectBroadShell.groups.2.roots.15.host"
+                        ],
+                        "groups": 4,
+                        "connected": 4
+                      },
+                      {
+                        "id": "side-relay-2-a-skin",
+                        "part": "3666",
+                        "observedHits": 33,
+                        "metadataRefs": [
+                          "sideRelaySkin.groups.2.partIds.6",
+                          "sideRelaySkin.groups.2.skinIds.0",
+                          "sideRelaySkin.groups.2.studParents.side-relay-2-a-skin (key)",
+                          "sideRelaySkin.partIds.24",
+                          "sideRelaySkin.appearance.side-relay-2-a-skin (key)"
+                        ],
+                        "groups": 2,
+                        "connected": 0
+                      },
+                      {
+                        "id": "cross-deck-543-0-deck-212-minus",
+                        "part": "3832",
+                        "observedHits": 29,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.14.partIds.15",
+                          "exteriorSkin.groups.14.skinIds.1",
+                          "exteriorSkin.groups.14.roots.17.host",
+                          "exteriorSkin.groups.14.roots.19.host",
+                          "exteriorSkin.groups.14.roots.21.host",
+                          "exteriorSkin.groups.14.roots.23.host",
+                          "exteriorSkin.groups.23.roots.6.host",
+                          "exteriorSkin.groups.23.roots.7.host",
+                          "exteriorSkin.groups.23.roots.8.host",
+                          "exteriorSkin.groups.23.roots.9.host",
+                          "exteriorSkin.groups.23.roots.10.host",
+                          "exteriorSkin.groups.23.roots.11.host",
+                          "exteriorSkin.groups.23.seats.6.host",
+                          "exteriorSkin.groups.23.seats.7.host",
+                          "exteriorSkin.groups.23.seats.8.host",
+                          "exteriorSkin.groups.23.seats.9.host",
+                          "exteriorSkin.groups.23.seats.10.host",
+                          "exteriorSkin.groups.23.seats.11.host",
+                          "exteriorSkin.groups.28.roots.8.shaft",
+                          "exteriorSkin.groups.28.roots.10.shaft",
+                          "exteriorSkin.groups.28.roots.12.shaft",
+                          "exteriorSkin.groups.28.roots.14.shaft",
+                          "exteriorSkin.groups.28.seats.4.host",
+                          "exteriorSkin.groups.28.seats.5.host",
+                          "exteriorSkin.groups.28.seats.6.host",
+                          "exteriorSkin.groups.28.seats.7.host",
+                          "exteriorSkin.partIds.118",
+                          "exteriorSkin.appearance.cross-deck-543-0-deck-212-minus (key)",
+                          "researchCrossSpanDeck.groups.0.partIds.15",
+                          "researchCrossSpanDeck.groups.0.skinIds.1",
+                          "researchCrossSpanDeck.groups.0.roots.17.host",
+                          "researchCrossSpanDeck.groups.0.roots.19.host",
+                          "researchCrossSpanDeck.groups.0.roots.21.host",
+                          "researchCrossSpanDeck.groups.0.roots.23.host",
+                          "researchWideNativeSlopes.groups.0.roots.6.host",
+                          "researchWideNativeSlopes.groups.0.roots.7.host",
+                          "researchWideNativeSlopes.groups.0.roots.8.host",
+                          "researchWideNativeSlopes.groups.0.roots.9.host",
+                          "researchWideNativeSlopes.groups.0.roots.10.host",
+                          "researchWideNativeSlopes.groups.0.roots.11.host",
+                          "researchWideNativeSlopes.groups.0.seats.6.host",
+                          "researchWideNativeSlopes.groups.0.seats.7.host",
+                          "researchWideNativeSlopes.groups.0.seats.8.host",
+                          "researchWideNativeSlopes.groups.0.seats.9.host",
+                          "researchWideNativeSlopes.groups.0.seats.10.host",
+                          "researchWideNativeSlopes.groups.0.seats.11.host",
+                          "researchMixedSlopeSeats.groups.2.roots.8.shaft",
+                          "researchMixedSlopeSeats.groups.2.roots.10.shaft",
+                          "researchMixedSlopeSeats.groups.2.roots.12.shaft",
+                          "researchMixedSlopeSeats.groups.2.roots.14.shaft",
+                          "researchMixedSlopeSeats.groups.2.seats.4.host",
+                          "researchMixedSlopeSeats.groups.2.seats.5.host",
+                          "researchMixedSlopeSeats.groups.2.seats.6.host",
+                          "researchMixedSlopeSeats.groups.2.seats.7.host"
+                        ],
+                        "groups": 1,
+                        "connected": 1
+                      },
+                      {
+                        "id": "stepped-skin-610-0-203-skin",
+                        "part": "3035",
+                        "observedHits": 17,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.19.partIds.8",
+                          "exteriorSkin.groups.19.skinIds.0",
+                          "exteriorSkin.groups.19.roots.3.host",
+                          "exteriorSkin.groups.19.roots.5.host",
+                          "exteriorSkin.groups.19.roots.9.host",
+                          "exteriorSkin.groups.19.roots.11.host",
+                          "exteriorSkin.partIds.178",
+                          "exteriorSkin.appearance.stepped-skin-610-0-203-skin (key)",
+                          "researchSteppedSeatSkin.groups.0.partIds.8",
+                          "researchSteppedSeatSkin.groups.0.skinIds.0",
+                          "researchSteppedSeatSkin.groups.0.roots.3.host",
+                          "researchSteppedSeatSkin.groups.0.roots.5.host",
+                          "researchSteppedSeatSkin.groups.0.roots.9.host",
+                          "researchSteppedSeatSkin.groups.0.roots.11.host"
+                        ],
+                        "groups": 4,
+                        "connected": 4
+                      },
+                      {
+                        "id": "stepped-skin-610-0-211-skin",
+                        "part": "3035",
+                        "observedHits": 17,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.19.partIds.17",
+                          "exteriorSkin.groups.19.skinIds.1",
+                          "exteriorSkin.groups.19.roots.13.host",
+                          "exteriorSkin.groups.19.roots.17.host",
+                          "exteriorSkin.groups.19.roots.19.host",
+                          "exteriorSkin.groups.19.roots.23.host",
+                          "exteriorSkin.partIds.187",
+                          "exteriorSkin.appearance.stepped-skin-610-0-211-skin (key)",
+                          "researchSteppedSeatSkin.groups.0.partIds.17",
+                          "researchSteppedSeatSkin.groups.0.skinIds.1",
+                          "researchSteppedSeatSkin.groups.0.roots.13.host",
+                          "researchSteppedSeatSkin.groups.0.roots.17.host",
+                          "researchSteppedSeatSkin.groups.0.roots.19.host",
+                          "researchSteppedSeatSkin.groups.0.roots.23.host"
+                        ],
+                        "groups": 4,
+                        "connected": 4
+                      },
+                      {
+                        "id": "cross-deck-543-0-deck-212-centre",
+                        "part": "4477",
+                        "observedHits": 14,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.14.partIds.18",
+                          "exteriorSkin.groups.14.skinIds.2",
+                          "exteriorSkin.groups.14.roots.25.host",
+                          "exteriorSkin.groups.14.roots.27.host",
+                          "exteriorSkin.groups.24.roots.0.host",
+                          "exteriorSkin.groups.24.roots.1.host",
+                          "exteriorSkin.groups.24.seats.0.host",
+                          "exteriorSkin.groups.24.seats.1.host",
+                          "exteriorSkin.partIds.121",
+                          "exteriorSkin.appearance.cross-deck-543-0-deck-212-centre (key)",
+                          "researchCrossSpanDeck.groups.0.partIds.18",
+                          "researchCrossSpanDeck.groups.0.skinIds.2",
+                          "researchCrossSpanDeck.groups.0.roots.25.host",
+                          "researchCrossSpanDeck.groups.0.roots.27.host",
+                          "researchWideNativeSlopes.groups.1.roots.0.host",
+                          "researchWideNativeSlopes.groups.1.roots.1.host",
+                          "researchWideNativeSlopes.groups.1.seats.0.host",
+                          "researchWideNativeSlopes.groups.1.seats.1.host"
+                        ],
+                        "groups": 3,
+                        "connected": 0
+                      }
+                    ],
+                    "rooted": [
+                      {
+                        "id": "perpendicular-frame-745-1-cap-11625",
+                        "part": "3036",
+                        "observedHits": 407,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.35.partIds.15",
+                          "exteriorSkin.groups.35.skinIds.1",
+                          "exteriorSkin.groups.35.roots.17.host",
+                          "exteriorSkin.groups.35.roots.19.host",
+                          "exteriorSkin.groups.35.roots.21.host",
+                          "exteriorSkin.groups.35.roots.23.host",
+                          "exteriorSkin.partIds.320",
+                          "exteriorSkin.appearance.perpendicular-frame-745-1-cap-11625 (key)",
+                          "researchPerpendicularFrame.groups.1.partIds.15",
+                          "researchPerpendicularFrame.groups.1.skinIds.1",
+                          "researchPerpendicularFrame.groups.1.roots.17.host",
+                          "researchPerpendicularFrame.groups.1.roots.19.host",
+                          "researchPerpendicularFrame.groups.1.roots.21.host",
+                          "researchPerpendicularFrame.groups.1.roots.23.host"
+                        ],
+                        "connected": 3
+                      },
+                      {
+                        "id": "perpendicular-frame-745-1-cap-9624",
+                        "part": "3036",
+                        "observedHits": 390,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.35.partIds.7",
+                          "exteriorSkin.groups.35.skinIds.0",
+                          "exteriorSkin.groups.35.roots.5.host",
+                          "exteriorSkin.groups.35.roots.7.host",
+                          "exteriorSkin.groups.35.roots.9.host",
+                          "exteriorSkin.groups.35.roots.11.host",
+                          "exteriorSkin.partIds.312",
+                          "exteriorSkin.appearance.perpendicular-frame-745-1-cap-9624 (key)",
+                          "researchPerpendicularFrame.groups.1.partIds.7",
+                          "researchPerpendicularFrame.groups.1.skinIds.0",
+                          "researchPerpendicularFrame.groups.1.roots.5.host",
+                          "researchPerpendicularFrame.groups.1.roots.7.host",
+                          "researchPerpendicularFrame.groups.1.roots.9.host",
+                          "researchPerpendicularFrame.groups.1.roots.11.host"
+                        ],
+                        "connected": 3
+                      },
+                      {
+                        "id": "broad-direct-686-1-674-skin",
+                        "part": "3035",
+                        "observedHits": 188,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.30.partIds.4",
+                          "exteriorSkin.groups.30.skinIds.0",
+                          "exteriorSkin.groups.30.roots.1.host",
+                          "exteriorSkin.groups.30.roots.3.host",
+                          "exteriorSkin.groups.30.roots.5.host",
+                          "exteriorSkin.groups.30.roots.7.host",
+                          "exteriorSkin.partIds.268",
+                          "exteriorSkin.appearance.broad-direct-686-1-674-skin (key)",
+                          "researchDirectBroadShell.groups.2.partIds.4",
+                          "researchDirectBroadShell.groups.2.skinIds.0",
+                          "researchDirectBroadShell.groups.2.roots.1.host",
+                          "researchDirectBroadShell.groups.2.roots.3.host",
+                          "researchDirectBroadShell.groups.2.roots.5.host",
+                          "researchDirectBroadShell.groups.2.roots.7.host"
+                        ],
+                        "connected": 4
+                      },
+                      {
+                        "id": "broad-direct-509-1-690-skin",
+                        "part": "3031",
+                        "observedHits": 148,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.13.partIds.4",
+                          "exteriorSkin.groups.13.skinIds.0",
+                          "exteriorSkin.groups.13.roots.1.host",
+                          "exteriorSkin.groups.13.roots.3.host",
+                          "exteriorSkin.groups.13.roots.5.host",
+                          "exteriorSkin.groups.13.roots.7.host",
+                          "exteriorSkin.partIds.97",
+                          "exteriorSkin.appearance.broad-direct-509-1-690-skin (key)",
+                          "researchDirectBroadShell.groups.0.partIds.4",
+                          "researchDirectBroadShell.groups.0.skinIds.0",
+                          "researchDirectBroadShell.groups.0.roots.1.host",
+                          "researchDirectBroadShell.groups.0.roots.3.host",
+                          "researchDirectBroadShell.groups.0.roots.5.host",
+                          "researchDirectBroadShell.groups.0.roots.7.host"
+                        ],
+                        "connected": 2
+                      },
+                      {
+                        "id": "broad-direct-509-1-691-skin",
+                        "part": "3031",
+                        "observedHits": 145,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.13.partIds.9",
+                          "exteriorSkin.groups.13.skinIds.1",
+                          "exteriorSkin.groups.13.roots.9.host",
+                          "exteriorSkin.groups.13.roots.11.host",
+                          "exteriorSkin.groups.13.roots.13.host",
+                          "exteriorSkin.groups.13.roots.15.host",
+                          "exteriorSkin.partIds.102",
+                          "exteriorSkin.appearance.broad-direct-509-1-691-skin (key)",
+                          "researchDirectBroadShell.groups.0.partIds.9",
+                          "researchDirectBroadShell.groups.0.skinIds.1",
+                          "researchDirectBroadShell.groups.0.roots.9.host",
+                          "researchDirectBroadShell.groups.0.roots.11.host",
+                          "researchDirectBroadShell.groups.0.roots.13.host",
+                          "researchDirectBroadShell.groups.0.roots.15.host"
+                        ],
+                        "connected": 2
+                      },
+                      {
+                        "id": "cross-deck-543-0-deck-212-plus",
+                        "part": "3832",
+                        "observedHits": 42,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.14.partIds.10",
+                          "exteriorSkin.groups.14.skinIds.0",
+                          "exteriorSkin.groups.14.roots.9.host",
+                          "exteriorSkin.groups.14.roots.11.host",
+                          "exteriorSkin.groups.14.roots.13.host",
+                          "exteriorSkin.groups.14.roots.15.host",
+                          "exteriorSkin.groups.23.roots.0.host",
+                          "exteriorSkin.groups.23.roots.1.host",
+                          "exteriorSkin.groups.23.roots.2.host",
+                          "exteriorSkin.groups.23.roots.3.host",
+                          "exteriorSkin.groups.23.roots.4.host",
+                          "exteriorSkin.groups.23.roots.5.host",
+                          "exteriorSkin.groups.23.seats.0.host",
+                          "exteriorSkin.groups.23.seats.1.host",
+                          "exteriorSkin.groups.23.seats.2.host",
+                          "exteriorSkin.groups.23.seats.3.host",
+                          "exteriorSkin.groups.23.seats.4.host",
+                          "exteriorSkin.groups.23.seats.5.host",
+                          "exteriorSkin.groups.28.roots.0.shaft",
+                          "exteriorSkin.groups.28.roots.2.shaft",
+                          "exteriorSkin.groups.28.roots.4.shaft",
+                          "exteriorSkin.groups.28.roots.6.shaft",
+                          "exteriorSkin.groups.28.seats.0.host",
+                          "exteriorSkin.groups.28.seats.1.host",
+                          "exteriorSkin.groups.28.seats.2.host",
+                          "exteriorSkin.groups.28.seats.3.host",
+                          "exteriorSkin.partIds.113",
+                          "exteriorSkin.appearance.cross-deck-543-0-deck-212-plus (key)",
+                          "researchCrossSpanDeck.groups.0.partIds.10",
+                          "researchCrossSpanDeck.groups.0.skinIds.0",
+                          "researchCrossSpanDeck.groups.0.roots.9.host",
+                          "researchCrossSpanDeck.groups.0.roots.11.host",
+                          "researchCrossSpanDeck.groups.0.roots.13.host",
+                          "researchCrossSpanDeck.groups.0.roots.15.host",
+                          "researchWideNativeSlopes.groups.0.roots.0.host",
+                          "researchWideNativeSlopes.groups.0.roots.1.host",
+                          "researchWideNativeSlopes.groups.0.roots.2.host",
+                          "researchWideNativeSlopes.groups.0.roots.3.host",
+                          "researchWideNativeSlopes.groups.0.roots.4.host",
+                          "researchWideNativeSlopes.groups.0.roots.5.host",
+                          "researchWideNativeSlopes.groups.0.seats.0.host",
+                          "researchWideNativeSlopes.groups.0.seats.1.host",
+                          "researchWideNativeSlopes.groups.0.seats.2.host",
+                          "researchWideNativeSlopes.groups.0.seats.3.host",
+                          "researchWideNativeSlopes.groups.0.seats.4.host",
+                          "researchWideNativeSlopes.groups.0.seats.5.host",
+                          "researchMixedSlopeSeats.groups.2.roots.0.shaft",
+                          "researchMixedSlopeSeats.groups.2.roots.2.shaft",
+                          "researchMixedSlopeSeats.groups.2.roots.4.shaft",
+                          "researchMixedSlopeSeats.groups.2.roots.6.shaft",
+                          "researchMixedSlopeSeats.groups.2.seats.0.host",
+                          "researchMixedSlopeSeats.groups.2.seats.1.host",
+                          "researchMixedSlopeSeats.groups.2.seats.2.host",
+                          "researchMixedSlopeSeats.groups.2.seats.3.host"
+                        ],
+                        "connected": 1
+                      },
+                      {
+                        "id": "broad-direct-686-1-866-skin",
+                        "part": "3035",
+                        "observedHits": 36,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.30.partIds.9",
+                          "exteriorSkin.groups.30.skinIds.1",
+                          "exteriorSkin.groups.30.roots.9.host",
+                          "exteriorSkin.groups.30.roots.11.host",
+                          "exteriorSkin.groups.30.roots.13.host",
+                          "exteriorSkin.groups.30.roots.15.host",
+                          "exteriorSkin.partIds.273",
+                          "exteriorSkin.appearance.broad-direct-686-1-866-skin (key)",
+                          "researchDirectBroadShell.groups.2.partIds.9",
+                          "researchDirectBroadShell.groups.2.skinIds.1",
+                          "researchDirectBroadShell.groups.2.roots.9.host",
+                          "researchDirectBroadShell.groups.2.roots.11.host",
+                          "researchDirectBroadShell.groups.2.roots.13.host",
+                          "researchDirectBroadShell.groups.2.roots.15.host"
+                        ],
+                        "connected": 4
+                      },
+                      {
+                        "id": "cross-deck-543-0-deck-212-minus",
+                        "part": "3832",
+                        "observedHits": 29,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.14.partIds.15",
+                          "exteriorSkin.groups.14.skinIds.1",
+                          "exteriorSkin.groups.14.roots.17.host",
+                          "exteriorSkin.groups.14.roots.19.host",
+                          "exteriorSkin.groups.14.roots.21.host",
+                          "exteriorSkin.groups.14.roots.23.host",
+                          "exteriorSkin.groups.23.roots.6.host",
+                          "exteriorSkin.groups.23.roots.7.host",
+                          "exteriorSkin.groups.23.roots.8.host",
+                          "exteriorSkin.groups.23.roots.9.host",
+                          "exteriorSkin.groups.23.roots.10.host",
+                          "exteriorSkin.groups.23.roots.11.host",
+                          "exteriorSkin.groups.23.seats.6.host",
+                          "exteriorSkin.groups.23.seats.7.host",
+                          "exteriorSkin.groups.23.seats.8.host",
+                          "exteriorSkin.groups.23.seats.9.host",
+                          "exteriorSkin.groups.23.seats.10.host",
+                          "exteriorSkin.groups.23.seats.11.host",
+                          "exteriorSkin.groups.28.roots.8.shaft",
+                          "exteriorSkin.groups.28.roots.10.shaft",
+                          "exteriorSkin.groups.28.roots.12.shaft",
+                          "exteriorSkin.groups.28.roots.14.shaft",
+                          "exteriorSkin.groups.28.seats.4.host",
+                          "exteriorSkin.groups.28.seats.5.host",
+                          "exteriorSkin.groups.28.seats.6.host",
+                          "exteriorSkin.groups.28.seats.7.host",
+                          "exteriorSkin.partIds.118",
+                          "exteriorSkin.appearance.cross-deck-543-0-deck-212-minus (key)",
+                          "researchCrossSpanDeck.groups.0.partIds.15",
+                          "researchCrossSpanDeck.groups.0.skinIds.1",
+                          "researchCrossSpanDeck.groups.0.roots.17.host",
+                          "researchCrossSpanDeck.groups.0.roots.19.host",
+                          "researchCrossSpanDeck.groups.0.roots.21.host",
+                          "researchCrossSpanDeck.groups.0.roots.23.host",
+                          "researchWideNativeSlopes.groups.0.roots.6.host",
+                          "researchWideNativeSlopes.groups.0.roots.7.host",
+                          "researchWideNativeSlopes.groups.0.roots.8.host",
+                          "researchWideNativeSlopes.groups.0.roots.9.host",
+                          "researchWideNativeSlopes.groups.0.roots.10.host",
+                          "researchWideNativeSlopes.groups.0.roots.11.host",
+                          "researchWideNativeSlopes.groups.0.seats.6.host",
+                          "researchWideNativeSlopes.groups.0.seats.7.host",
+                          "researchWideNativeSlopes.groups.0.seats.8.host",
+                          "researchWideNativeSlopes.groups.0.seats.9.host",
+                          "researchWideNativeSlopes.groups.0.seats.10.host",
+                          "researchWideNativeSlopes.groups.0.seats.11.host",
+                          "researchMixedSlopeSeats.groups.2.roots.8.shaft",
+                          "researchMixedSlopeSeats.groups.2.roots.10.shaft",
+                          "researchMixedSlopeSeats.groups.2.roots.12.shaft",
+                          "researchMixedSlopeSeats.groups.2.roots.14.shaft",
+                          "researchMixedSlopeSeats.groups.2.seats.4.host",
+                          "researchMixedSlopeSeats.groups.2.seats.5.host",
+                          "researchMixedSlopeSeats.groups.2.seats.6.host",
+                          "researchMixedSlopeSeats.groups.2.seats.7.host"
+                        ],
+                        "connected": 1
+                      },
+                      {
+                        "id": "stepped-skin-610-0-203-skin",
+                        "part": "3035",
+                        "observedHits": 17,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.19.partIds.8",
+                          "exteriorSkin.groups.19.skinIds.0",
+                          "exteriorSkin.groups.19.roots.3.host",
+                          "exteriorSkin.groups.19.roots.5.host",
+                          "exteriorSkin.groups.19.roots.9.host",
+                          "exteriorSkin.groups.19.roots.11.host",
+                          "exteriorSkin.partIds.178",
+                          "exteriorSkin.appearance.stepped-skin-610-0-203-skin (key)",
+                          "researchSteppedSeatSkin.groups.0.partIds.8",
+                          "researchSteppedSeatSkin.groups.0.skinIds.0",
+                          "researchSteppedSeatSkin.groups.0.roots.3.host",
+                          "researchSteppedSeatSkin.groups.0.roots.5.host",
+                          "researchSteppedSeatSkin.groups.0.roots.9.host",
+                          "researchSteppedSeatSkin.groups.0.roots.11.host"
+                        ],
+                        "connected": 4
+                      },
+                      {
+                        "id": "stepped-skin-610-0-211-skin",
+                        "part": "3035",
+                        "observedHits": 17,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.19.partIds.17",
+                          "exteriorSkin.groups.19.skinIds.1",
+                          "exteriorSkin.groups.19.roots.13.host",
+                          "exteriorSkin.groups.19.roots.17.host",
+                          "exteriorSkin.groups.19.roots.19.host",
+                          "exteriorSkin.groups.19.roots.23.host",
+                          "exteriorSkin.partIds.187",
+                          "exteriorSkin.appearance.stepped-skin-610-0-211-skin (key)",
+                          "researchSteppedSeatSkin.groups.0.partIds.17",
+                          "researchSteppedSeatSkin.groups.0.skinIds.1",
+                          "researchSteppedSeatSkin.groups.0.roots.13.host",
+                          "researchSteppedSeatSkin.groups.0.roots.17.host",
+                          "researchSteppedSeatSkin.groups.0.roots.19.host",
+                          "researchSteppedSeatSkin.groups.0.roots.23.host"
+                        ],
+                        "connected": 4
+                      },
+                      {
+                        "id": "broad-direct-580-0-33-skin",
+                        "part": "3036",
+                        "observedHits": 13,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.17.partIds.4",
+                          "exteriorSkin.groups.17.skinIds.0",
+                          "exteriorSkin.groups.17.roots.1.host",
+                          "exteriorSkin.groups.17.roots.3.host",
+                          "exteriorSkin.groups.17.roots.5.host",
+                          "exteriorSkin.groups.17.roots.7.host",
+                          "exteriorSkin.partIds.144",
+                          "exteriorSkin.appearance.broad-direct-580-0-33-skin (key)",
+                          "researchDirectBroadShell.groups.1.partIds.4",
+                          "researchDirectBroadShell.groups.1.skinIds.0",
+                          "researchDirectBroadShell.groups.1.roots.1.host",
+                          "researchDirectBroadShell.groups.1.roots.3.host",
+                          "researchDirectBroadShell.groups.1.roots.5.host",
+                          "researchDirectBroadShell.groups.1.roots.7.host"
+                        ],
+                        "connected": 3
+                      },
+                      {
+                        "id": "broad-direct-580-0-53-skin",
+                        "part": "3036",
+                        "observedHits": 13,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.17.partIds.9",
+                          "exteriorSkin.groups.17.skinIds.1",
+                          "exteriorSkin.groups.17.roots.9.host",
+                          "exteriorSkin.groups.17.roots.11.host",
+                          "exteriorSkin.groups.17.roots.13.host",
+                          "exteriorSkin.groups.17.roots.15.host",
+                          "exteriorSkin.partIds.149",
+                          "exteriorSkin.appearance.broad-direct-580-0-53-skin (key)",
+                          "researchDirectBroadShell.groups.1.partIds.9",
+                          "researchDirectBroadShell.groups.1.skinIds.1",
+                          "researchDirectBroadShell.groups.1.roots.9.host",
+                          "researchDirectBroadShell.groups.1.roots.11.host",
+                          "researchDirectBroadShell.groups.1.roots.13.host",
+                          "researchDirectBroadShell.groups.1.roots.15.host"
+                        ],
+                        "connected": 3
+                      },
+                      {
+                        "id": "two-rail-1b29cbba51ca1357-0-face-40-4-minus",
+                        "part": "3036",
+                        "observedHits": 12,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.29.partIds.17",
+                          "exteriorSkin.groups.29.skinIds.1",
+                          "exteriorSkin.groups.29.roots.43.host",
+                          "exteriorSkin.groups.29.roots.44.host",
+                          "exteriorSkin.groups.29.roots.45.host",
+                          "exteriorSkin.groups.29.roots.46.host",
+                          "exteriorSkin.groups.29.roots.47.host",
+                          "exteriorSkin.groups.29.roots.48.host",
+                          "exteriorSkin.groups.29.roots.49.host",
+                          "exteriorSkin.groups.29.roots.50.host",
+                          "exteriorSkin.groups.29.roots.51.host",
+                          "exteriorSkin.groups.29.roots.52.host",
+                          "exteriorSkin.groups.29.roots.53.host",
+                          "exteriorSkin.groups.29.roots.54.host",
+                          "exteriorSkin.groups.29.roots.55.host",
+                          "exteriorSkin.groups.29.roots.56.host",
+                          "exteriorSkin.groups.29.roots.57.host",
+                          "exteriorSkin.groups.29.roots.58.host",
+                          "exteriorSkin.groups.29.roots.59.host",
+                          "exteriorSkin.groups.29.roots.60.host",
+                          "exteriorSkin.groups.29.roots.61.host",
+                          "exteriorSkin.partIds.263",
+                          "exteriorSkin.appearance.two-rail-1b29cbba51ca1357-0-face-40-4-minus (key)",
+                          "researchTwoRailShell.groups.2.partIds.17",
+                          "researchTwoRailShell.groups.2.skinIds.1",
+                          "researchTwoRailShell.groups.2.roots.43.host",
+                          "researchTwoRailShell.groups.2.roots.44.host",
+                          "researchTwoRailShell.groups.2.roots.45.host",
+                          "researchTwoRailShell.groups.2.roots.46.host",
+                          "researchTwoRailShell.groups.2.roots.47.host",
+                          "researchTwoRailShell.groups.2.roots.48.host",
+                          "researchTwoRailShell.groups.2.roots.49.host",
+                          "researchTwoRailShell.groups.2.roots.50.host",
+                          "researchTwoRailShell.groups.2.roots.51.host",
+                          "researchTwoRailShell.groups.2.roots.52.host",
+                          "researchTwoRailShell.groups.2.roots.53.host",
+                          "researchTwoRailShell.groups.2.roots.54.host",
+                          "researchTwoRailShell.groups.2.roots.55.host",
+                          "researchTwoRailShell.groups.2.roots.56.host",
+                          "researchTwoRailShell.groups.2.roots.57.host",
+                          "researchTwoRailShell.groups.2.roots.58.host",
+                          "researchTwoRailShell.groups.2.roots.59.host",
+                          "researchTwoRailShell.groups.2.roots.60.host",
+                          "researchTwoRailShell.groups.2.roots.61.host"
+                        ],
+                        "connected": 3
+                      },
+                      {
+                        "id": "two-rail-1b29cbba51ca1357-0-face-40-4-plus",
+                        "part": "3036",
+                        "observedHits": 12,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.29.partIds.16",
+                          "exteriorSkin.groups.29.skinIds.0",
+                          "exteriorSkin.groups.29.roots.24.host",
+                          "exteriorSkin.groups.29.roots.25.host",
+                          "exteriorSkin.groups.29.roots.26.host",
+                          "exteriorSkin.groups.29.roots.27.host",
+                          "exteriorSkin.groups.29.roots.28.host",
+                          "exteriorSkin.groups.29.roots.29.host",
+                          "exteriorSkin.groups.29.roots.30.host",
+                          "exteriorSkin.groups.29.roots.31.host",
+                          "exteriorSkin.groups.29.roots.32.host",
+                          "exteriorSkin.groups.29.roots.33.host",
+                          "exteriorSkin.groups.29.roots.34.host",
+                          "exteriorSkin.groups.29.roots.35.host",
+                          "exteriorSkin.groups.29.roots.36.host",
+                          "exteriorSkin.groups.29.roots.37.host",
+                          "exteriorSkin.groups.29.roots.38.host",
+                          "exteriorSkin.groups.29.roots.39.host",
+                          "exteriorSkin.groups.29.roots.40.host",
+                          "exteriorSkin.groups.29.roots.41.host",
+                          "exteriorSkin.groups.29.roots.42.host",
+                          "exteriorSkin.partIds.262",
+                          "exteriorSkin.appearance.two-rail-1b29cbba51ca1357-0-face-40-4-plus (key)",
+                          "researchTwoRailShell.groups.2.partIds.16",
+                          "researchTwoRailShell.groups.2.skinIds.0",
+                          "researchTwoRailShell.groups.2.roots.24.host",
+                          "researchTwoRailShell.groups.2.roots.25.host",
+                          "researchTwoRailShell.groups.2.roots.26.host",
+                          "researchTwoRailShell.groups.2.roots.27.host",
+                          "researchTwoRailShell.groups.2.roots.28.host",
+                          "researchTwoRailShell.groups.2.roots.29.host",
+                          "researchTwoRailShell.groups.2.roots.30.host",
+                          "researchTwoRailShell.groups.2.roots.31.host",
+                          "researchTwoRailShell.groups.2.roots.32.host",
+                          "researchTwoRailShell.groups.2.roots.33.host",
+                          "researchTwoRailShell.groups.2.roots.34.host",
+                          "researchTwoRailShell.groups.2.roots.35.host",
+                          "researchTwoRailShell.groups.2.roots.36.host",
+                          "researchTwoRailShell.groups.2.roots.37.host",
+                          "researchTwoRailShell.groups.2.roots.38.host",
+                          "researchTwoRailShell.groups.2.roots.39.host",
+                          "researchTwoRailShell.groups.2.roots.40.host",
+                          "researchTwoRailShell.groups.2.roots.41.host",
+                          "researchTwoRailShell.groups.2.roots.42.host"
+                        ],
+                        "connected": 3
+                      },
+                      {
+                        "id": "two-rail-1b29cbba51ca1357-0-rail-111374-plate",
+                        "part": "3034",
+                        "observedHits": 8,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.29.partIds.11",
+                          "exteriorSkin.groups.29.carrierIds.2",
+                          "exteriorSkin.groups.29.roots.13.host",
+                          "exteriorSkin.groups.29.roots.15.host",
+                          "exteriorSkin.groups.29.roots.17.host",
+                          "exteriorSkin.groups.29.roots.34.shaft",
+                          "exteriorSkin.groups.29.roots.37.shaft",
+                          "exteriorSkin.groups.29.roots.40.shaft",
+                          "exteriorSkin.partIds.257",
+                          "exteriorSkin.appearance.two-rail-1b29cbba51ca1357-0-rail-111374-plate (key)",
+                          "researchTwoRailShell.groups.2.partIds.11",
+                          "researchTwoRailShell.groups.2.carrierIds.2",
+                          "researchTwoRailShell.groups.2.roots.13.host",
+                          "researchTwoRailShell.groups.2.roots.15.host",
+                          "researchTwoRailShell.groups.2.roots.17.host",
+                          "researchTwoRailShell.groups.2.roots.34.shaft",
+                          "researchTwoRailShell.groups.2.roots.37.shaft",
+                          "researchTwoRailShell.groups.2.roots.40.shaft"
+                        ],
+                        "connected": 1
+                      },
+                      {
+                        "id": "two-rail-1b29cbba51ca1357-0-rail-131527-plate",
+                        "part": "3034",
+                        "observedHits": 8,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.29.partIds.15",
+                          "exteriorSkin.groups.29.carrierIds.3",
+                          "exteriorSkin.groups.29.roots.19.host",
+                          "exteriorSkin.groups.29.roots.21.host",
+                          "exteriorSkin.groups.29.roots.23.host",
+                          "exteriorSkin.groups.29.roots.55.shaft",
+                          "exteriorSkin.groups.29.roots.58.shaft",
+                          "exteriorSkin.groups.29.roots.61.shaft",
+                          "exteriorSkin.partIds.261",
+                          "exteriorSkin.appearance.two-rail-1b29cbba51ca1357-0-rail-131527-plate (key)",
+                          "researchTwoRailShell.groups.2.partIds.15",
+                          "researchTwoRailShell.groups.2.carrierIds.3",
+                          "researchTwoRailShell.groups.2.roots.19.host",
+                          "researchTwoRailShell.groups.2.roots.21.host",
+                          "researchTwoRailShell.groups.2.roots.23.host",
+                          "researchTwoRailShell.groups.2.roots.55.shaft",
+                          "researchTwoRailShell.groups.2.roots.58.shaft",
+                          "researchTwoRailShell.groups.2.roots.61.shaft"
+                        ],
+                        "connected": 1
+                      },
+                      {
+                        "id": "stepped-skin-628-1-40-skin",
+                        "part": "3036",
+                        "observedHits": 6,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.20.partIds.6",
+                          "exteriorSkin.groups.20.skinIds.0",
+                          "exteriorSkin.groups.20.roots.0.host",
+                          "exteriorSkin.groups.20.roots.1.host",
+                          "exteriorSkin.groups.20.roots.4.host",
+                          "exteriorSkin.groups.20.roots.7.host",
+                          "exteriorSkin.groups.20.roots.10.host",
+                          "exteriorSkin.groups.25.roots.0.host",
+                          "exteriorSkin.groups.25.roots.1.host",
+                          "exteriorSkin.groups.25.roots.2.host",
+                          "exteriorSkin.groups.25.roots.3.host",
+                          "exteriorSkin.groups.25.seats.0.host",
+                          "exteriorSkin.groups.25.seats.1.host",
+                          "exteriorSkin.groups.25.seats.2.host",
+                          "exteriorSkin.groups.25.seats.3.host",
+                          "exteriorSkin.groups.26.roots.0.shaft",
+                          "exteriorSkin.groups.26.roots.2.shaft",
+                          "exteriorSkin.groups.26.roots.4.shaft",
+                          "exteriorSkin.groups.26.roots.6.shaft",
+                          "exteriorSkin.groups.26.seats.0.host",
+                          "exteriorSkin.groups.26.seats.1.host",
+                          "exteriorSkin.groups.26.seats.2.host",
+                          "exteriorSkin.groups.26.seats.3.host",
+                          "exteriorSkin.groups.27.roots.0.shaft",
+                          "exteriorSkin.groups.27.roots.2.shaft",
+                          "exteriorSkin.groups.27.roots.4.shaft",
+                          "exteriorSkin.groups.27.roots.6.shaft",
+                          "exteriorSkin.groups.27.seats.0.host",
+                          "exteriorSkin.groups.27.seats.1.host",
+                          "exteriorSkin.groups.27.seats.2.host",
+                          "exteriorSkin.groups.27.seats.3.host",
+                          "exteriorSkin.partIds.194",
+                          "exteriorSkin.appearance.stepped-skin-628-1-40-skin (key)",
+                          "researchSteppedSeatSkin.groups.1.partIds.6",
+                          "researchSteppedSeatSkin.groups.1.skinIds.0",
+                          "researchSteppedSeatSkin.groups.1.roots.0.host",
+                          "researchSteppedSeatSkin.groups.1.roots.1.host",
+                          "researchSteppedSeatSkin.groups.1.roots.4.host",
+                          "researchSteppedSeatSkin.groups.1.roots.7.host",
+                          "researchSteppedSeatSkin.groups.1.roots.10.host",
+                          "researchWideNativeSlopes.groups.2.roots.0.host",
+                          "researchWideNativeSlopes.groups.2.roots.1.host",
+                          "researchWideNativeSlopes.groups.2.roots.2.host",
+                          "researchWideNativeSlopes.groups.2.roots.3.host",
+                          "researchWideNativeSlopes.groups.2.seats.0.host",
+                          "researchWideNativeSlopes.groups.2.seats.1.host",
+                          "researchWideNativeSlopes.groups.2.seats.2.host",
+                          "researchWideNativeSlopes.groups.2.seats.3.host",
+                          "researchMixedSlopeSeats.groups.0.roots.0.shaft",
+                          "researchMixedSlopeSeats.groups.0.roots.2.shaft",
+                          "researchMixedSlopeSeats.groups.0.roots.4.shaft",
+                          "researchMixedSlopeSeats.groups.0.roots.6.shaft",
+                          "researchMixedSlopeSeats.groups.0.seats.0.host",
+                          "researchMixedSlopeSeats.groups.0.seats.1.host",
+                          "researchMixedSlopeSeats.groups.0.seats.2.host",
+                          "researchMixedSlopeSeats.groups.0.seats.3.host",
+                          "researchMixedSlopeSeats.groups.1.roots.0.shaft",
+                          "researchMixedSlopeSeats.groups.1.roots.2.shaft",
+                          "researchMixedSlopeSeats.groups.1.roots.4.shaft",
+                          "researchMixedSlopeSeats.groups.1.roots.6.shaft",
+                          "researchMixedSlopeSeats.groups.1.seats.0.host",
+                          "researchMixedSlopeSeats.groups.1.seats.1.host",
+                          "researchMixedSlopeSeats.groups.1.seats.2.host",
+                          "researchMixedSlopeSeats.groups.1.seats.3.host"
+                        ],
+                        "connected": 3
+                      },
+                      {
+                        "id": "stepped-skin-628-1-41-skin",
+                        "part": "3036",
+                        "observedHits": 6,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.20.partIds.13",
+                          "exteriorSkin.groups.20.skinIds.1",
+                          "exteriorSkin.groups.20.roots.11.host",
+                          "exteriorSkin.groups.20.roots.12.host",
+                          "exteriorSkin.groups.20.roots.15.host",
+                          "exteriorSkin.groups.20.roots.18.host",
+                          "exteriorSkin.groups.20.roots.21.host",
+                          "exteriorSkin.groups.25.roots.4.host",
+                          "exteriorSkin.groups.25.roots.5.host",
+                          "exteriorSkin.groups.25.roots.6.host",
+                          "exteriorSkin.groups.25.roots.7.host",
+                          "exteriorSkin.groups.25.seats.4.host",
+                          "exteriorSkin.groups.25.seats.5.host",
+                          "exteriorSkin.groups.25.seats.6.host",
+                          "exteriorSkin.groups.25.seats.7.host",
+                          "exteriorSkin.groups.26.roots.8.shaft",
+                          "exteriorSkin.groups.26.roots.10.shaft",
+                          "exteriorSkin.groups.26.roots.12.shaft",
+                          "exteriorSkin.groups.26.roots.14.shaft",
+                          "exteriorSkin.groups.26.seats.4.host",
+                          "exteriorSkin.groups.26.seats.5.host",
+                          "exteriorSkin.groups.26.seats.6.host",
+                          "exteriorSkin.groups.26.seats.7.host",
+                          "exteriorSkin.groups.27.roots.8.shaft",
+                          "exteriorSkin.groups.27.roots.10.shaft",
+                          "exteriorSkin.groups.27.roots.12.shaft",
+                          "exteriorSkin.groups.27.roots.14.shaft",
+                          "exteriorSkin.groups.27.seats.4.host",
+                          "exteriorSkin.groups.27.seats.5.host",
+                          "exteriorSkin.groups.27.seats.6.host",
+                          "exteriorSkin.groups.27.seats.7.host",
+                          "exteriorSkin.partIds.201",
+                          "exteriorSkin.appearance.stepped-skin-628-1-41-skin (key)",
+                          "researchSteppedSeatSkin.groups.1.partIds.13",
+                          "researchSteppedSeatSkin.groups.1.skinIds.1",
+                          "researchSteppedSeatSkin.groups.1.roots.11.host",
+                          "researchSteppedSeatSkin.groups.1.roots.12.host",
+                          "researchSteppedSeatSkin.groups.1.roots.15.host",
+                          "researchSteppedSeatSkin.groups.1.roots.18.host",
+                          "researchSteppedSeatSkin.groups.1.roots.21.host",
+                          "researchWideNativeSlopes.groups.2.roots.4.host",
+                          "researchWideNativeSlopes.groups.2.roots.5.host",
+                          "researchWideNativeSlopes.groups.2.roots.6.host",
+                          "researchWideNativeSlopes.groups.2.roots.7.host",
+                          "researchWideNativeSlopes.groups.2.seats.4.host",
+                          "researchWideNativeSlopes.groups.2.seats.5.host",
+                          "researchWideNativeSlopes.groups.2.seats.6.host",
+                          "researchWideNativeSlopes.groups.2.seats.7.host",
+                          "researchMixedSlopeSeats.groups.0.roots.8.shaft",
+                          "researchMixedSlopeSeats.groups.0.roots.10.shaft",
+                          "researchMixedSlopeSeats.groups.0.roots.12.shaft",
+                          "researchMixedSlopeSeats.groups.0.roots.14.shaft",
+                          "researchMixedSlopeSeats.groups.0.seats.4.host",
+                          "researchMixedSlopeSeats.groups.0.seats.5.host",
+                          "researchMixedSlopeSeats.groups.0.seats.6.host",
+                          "researchMixedSlopeSeats.groups.0.seats.7.host",
+                          "researchMixedSlopeSeats.groups.1.roots.8.shaft",
+                          "researchMixedSlopeSeats.groups.1.roots.10.shaft",
+                          "researchMixedSlopeSeats.groups.1.roots.12.shaft",
+                          "researchMixedSlopeSeats.groups.1.roots.14.shaft",
+                          "researchMixedSlopeSeats.groups.1.seats.4.host",
+                          "researchMixedSlopeSeats.groups.1.seats.5.host",
+                          "researchMixedSlopeSeats.groups.1.seats.6.host",
+                          "researchMixedSlopeSeats.groups.1.seats.7.host"
+                        ],
+                        "connected": 3
+                      },
+                      {
+                        "id": "two-rail-1b29cbba51ca1357-0-rail-111050-plate",
+                        "part": "4282",
+                        "observedHits": 5,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.29.partIds.3",
+                          "exteriorSkin.groups.29.carrierIds.0",
+                          "exteriorSkin.groups.29.roots.1.host",
+                          "exteriorSkin.groups.29.roots.3.host",
+                          "exteriorSkin.groups.29.roots.5.host",
+                          "exteriorSkin.groups.29.roots.24.shaft",
+                          "exteriorSkin.groups.29.roots.25.shaft",
+                          "exteriorSkin.groups.29.roots.26.shaft",
+                          "exteriorSkin.groups.29.roots.27.shaft",
+                          "exteriorSkin.groups.29.roots.28.shaft",
+                          "exteriorSkin.groups.29.roots.29.shaft",
+                          "exteriorSkin.groups.29.roots.30.shaft",
+                          "exteriorSkin.groups.29.roots.31.shaft",
+                          "exteriorSkin.groups.29.roots.32.shaft",
+                          "exteriorSkin.groups.29.roots.33.shaft",
+                          "exteriorSkin.groups.29.roots.35.shaft",
+                          "exteriorSkin.groups.29.roots.36.shaft",
+                          "exteriorSkin.groups.29.roots.38.shaft",
+                          "exteriorSkin.groups.29.roots.39.shaft",
+                          "exteriorSkin.groups.29.roots.41.shaft",
+                          "exteriorSkin.groups.29.roots.42.shaft",
+                          "exteriorSkin.partIds.249",
+                          "exteriorSkin.appearance.two-rail-1b29cbba51ca1357-0-rail-111050-plate (key)",
+                          "researchTwoRailShell.groups.2.partIds.3",
+                          "researchTwoRailShell.groups.2.carrierIds.0",
+                          "researchTwoRailShell.groups.2.roots.1.host",
+                          "researchTwoRailShell.groups.2.roots.3.host",
+                          "researchTwoRailShell.groups.2.roots.5.host",
+                          "researchTwoRailShell.groups.2.roots.24.shaft",
+                          "researchTwoRailShell.groups.2.roots.25.shaft",
+                          "researchTwoRailShell.groups.2.roots.26.shaft",
+                          "researchTwoRailShell.groups.2.roots.27.shaft",
+                          "researchTwoRailShell.groups.2.roots.28.shaft",
+                          "researchTwoRailShell.groups.2.roots.29.shaft",
+                          "researchTwoRailShell.groups.2.roots.30.shaft",
+                          "researchTwoRailShell.groups.2.roots.31.shaft",
+                          "researchTwoRailShell.groups.2.roots.32.shaft",
+                          "researchTwoRailShell.groups.2.roots.33.shaft",
+                          "researchTwoRailShell.groups.2.roots.35.shaft",
+                          "researchTwoRailShell.groups.2.roots.36.shaft",
+                          "researchTwoRailShell.groups.2.roots.38.shaft",
+                          "researchTwoRailShell.groups.2.roots.39.shaft",
+                          "researchTwoRailShell.groups.2.roots.41.shaft",
+                          "researchTwoRailShell.groups.2.roots.42.shaft"
+                        ],
+                        "connected": 2
+                      },
+                      {
+                        "id": "two-rail-1b29cbba51ca1357-0-rail-131201-plate",
+                        "part": "4282",
+                        "observedHits": 5,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.29.partIds.7",
+                          "exteriorSkin.groups.29.carrierIds.1",
+                          "exteriorSkin.groups.29.roots.7.host",
+                          "exteriorSkin.groups.29.roots.9.host",
+                          "exteriorSkin.groups.29.roots.11.host",
+                          "exteriorSkin.groups.29.roots.43.shaft",
+                          "exteriorSkin.groups.29.roots.44.shaft",
+                          "exteriorSkin.groups.29.roots.45.shaft",
+                          "exteriorSkin.groups.29.roots.46.shaft",
+                          "exteriorSkin.groups.29.roots.47.shaft",
+                          "exteriorSkin.groups.29.roots.48.shaft",
+                          "exteriorSkin.groups.29.roots.49.shaft",
+                          "exteriorSkin.groups.29.roots.50.shaft",
+                          "exteriorSkin.groups.29.roots.51.shaft",
+                          "exteriorSkin.groups.29.roots.52.shaft",
+                          "exteriorSkin.groups.29.roots.53.shaft",
+                          "exteriorSkin.groups.29.roots.54.shaft",
+                          "exteriorSkin.groups.29.roots.56.shaft",
+                          "exteriorSkin.groups.29.roots.57.shaft",
+                          "exteriorSkin.groups.29.roots.59.shaft",
+                          "exteriorSkin.groups.29.roots.60.shaft",
+                          "exteriorSkin.partIds.253",
+                          "exteriorSkin.appearance.two-rail-1b29cbba51ca1357-0-rail-131201-plate (key)",
+                          "researchTwoRailShell.groups.2.partIds.7",
+                          "researchTwoRailShell.groups.2.carrierIds.1",
+                          "researchTwoRailShell.groups.2.roots.7.host",
+                          "researchTwoRailShell.groups.2.roots.9.host",
+                          "researchTwoRailShell.groups.2.roots.11.host",
+                          "researchTwoRailShell.groups.2.roots.43.shaft",
+                          "researchTwoRailShell.groups.2.roots.44.shaft",
+                          "researchTwoRailShell.groups.2.roots.45.shaft",
+                          "researchTwoRailShell.groups.2.roots.46.shaft",
+                          "researchTwoRailShell.groups.2.roots.47.shaft",
+                          "researchTwoRailShell.groups.2.roots.48.shaft",
+                          "researchTwoRailShell.groups.2.roots.49.shaft",
+                          "researchTwoRailShell.groups.2.roots.50.shaft",
+                          "researchTwoRailShell.groups.2.roots.51.shaft",
+                          "researchTwoRailShell.groups.2.roots.52.shaft",
+                          "researchTwoRailShell.groups.2.roots.53.shaft",
+                          "researchTwoRailShell.groups.2.roots.54.shaft",
+                          "researchTwoRailShell.groups.2.roots.56.shaft",
+                          "researchTwoRailShell.groups.2.roots.57.shaft",
+                          "researchTwoRailShell.groups.2.roots.59.shaft",
+                          "researchTwoRailShell.groups.2.roots.60.shaft"
+                        ],
+                        "connected": 2
+                      },
+                      {
+                        "id": "perpendicular-frame-729-0-cap-14247",
+                        "part": "3032",
+                        "observedHits": 1,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.34.partIds.15",
+                          "exteriorSkin.groups.34.skinIds.1",
+                          "exteriorSkin.groups.34.roots.17.host",
+                          "exteriorSkin.groups.34.roots.19.host",
+                          "exteriorSkin.groups.34.roots.21.host",
+                          "exteriorSkin.groups.34.roots.23.host",
+                          "exteriorSkin.partIds.304",
+                          "exteriorSkin.appearance.perpendicular-frame-729-0-cap-14247 (key)",
+                          "researchPerpendicularFrame.groups.0.partIds.15",
+                          "researchPerpendicularFrame.groups.0.skinIds.1",
+                          "researchPerpendicularFrame.groups.0.roots.17.host",
+                          "researchPerpendicularFrame.groups.0.roots.19.host",
+                          "researchPerpendicularFrame.groups.0.roots.21.host",
+                          "researchPerpendicularFrame.groups.0.roots.23.host"
+                        ],
+                        "connected": 2
+                      },
+                      {
+                        "id": "perpendicular-frame-729-0-cap-9157",
+                        "part": "3032",
+                        "observedHits": 1,
+                        "metadataRefs": [
+                          "exteriorSkin.groups.34.partIds.7",
+                          "exteriorSkin.groups.34.skinIds.0",
+                          "exteriorSkin.groups.34.roots.5.host",
+                          "exteriorSkin.groups.34.roots.7.host",
+                          "exteriorSkin.groups.34.roots.9.host",
+                          "exteriorSkin.groups.34.roots.11.host",
+                          "exteriorSkin.partIds.296",
+                          "exteriorSkin.appearance.perpendicular-frame-729-0-cap-9157 (key)",
+                          "researchPerpendicularFrame.groups.0.partIds.7",
+                          "researchPerpendicularFrame.groups.0.skinIds.0",
+                          "researchPerpendicularFrame.groups.0.roots.5.host",
+                          "researchPerpendicularFrame.groups.0.roots.7.host",
+                          "researchPerpendicularFrame.groups.0.roots.9.host",
+                          "researchPerpendicularFrame.groups.0.roots.11.host"
+                        ],
+                        "connected": 2
+                      }
+                    ],
+                    "physicalFitCertified": false,
+                    "heldOutUsedForSelection": false,
+                    "releaseEligible": false
+                  }
+                ],
+                "artifact": {
+                  "id": 18310409977,
+                  "name": "exact-estate-native-window-partition-contact-audit",
+                  "digest": "sha256:cf68d172345bbe42d198bb1f35ce5bb4bc627dab25078c158110166ccaf9a285",
+                  "head": "92badc0603064487fbda404297071159eb6eebd9",
+                  "expired": false
+                },
+                "physicalFitCertified": false,
+                "releaseEligible": false
+              }
             }
           }
         },
@@ -79941,7 +81989,7 @@
       ],
       "scope": "Research candidate from exact detached six-file correction; source-only all-visible and dimension-only perspective role protect, independent triangle replay, actual UI four original classes and strict earlier accepted final regression. No merge or production until all gates.",
       "run": 52917636526,
-      "status": "All four authentic original-profile actual Chromium jobs reached complete source-only replay after original artifact authentication, build and prior accepted control authentication. No release claim; ensure non-regression vs all archived accepted final controls, independent source role replay, exact proof tamper rejection and CAD.",
+      "status": "Universal all-visible/perspective guard roadster actual 596 role proof replay passes and all independent incremental holdouts pass but exact prior 608 baseline source/geometry regression. Strict baseline rejected. Other jobs continue for diagnosis; no production.",
       "jobs": [
         {
           "id": 163829901707,
@@ -79968,6 +82016,306 @@
           "conclusion": null
         }
       ],
+      "physicalFitCertified": false,
+      "releaseEligible": false,
+      "roadster": {
+        "job": 163829901966,
+        "proof": [
+          {
+            "name": "roadster",
+            "parent": 578,
+            "candidate": 596,
+            "canonical": 17,
+            "estimated": 21,
+            "physicalFitCertified": false
+          }
+        ],
+        "prior": [
+          {
+            "name": "roadster",
+            "before": 608,
+            "after": 596,
+            "unchanged": false,
+            "nonRegression": false,
+            "source": false,
+            "holdout": [
+              {
+                "view": "left",
+                "before": 60.8516574769149,
+                "after": 60.084368564405764,
+                "geometry": false,
+                "role": true
+              },
+              {
+                "view": "right",
+                "before": 60.8516574769149,
+                "after": 60.084368564405764,
+                "geometry": false,
+                "role": true
+              },
+              {
+                "view": "front",
+                "before": 70.89588204844439,
+                "after": 70.76022347964229,
+                "geometry": false,
+                "role": true
+              },
+              {
+                "view": "rear",
+                "before": 70.89588204844439,
+                "after": 70.76022347964229,
+                "geometry": false,
+                "role": true
+              },
+              {
+                "view": "top",
+                "before": 66.19605825978667,
+                "after": 65.81704477773566,
+                "geometry": false,
+                "role": true
+              },
+              {
+                "view": "front-three-quarter",
+                "before": 77.35495736498913,
+                "after": 77.28139107172714,
+                "geometry": false,
+                "role": true
+              },
+              {
+                "view": "rear-three-quarter",
+                "before": 83.09050772626932,
+                "after": 82.73051451859399,
+                "geometry": false,
+                "role": true
+              }
+            ]
+          }
+        ],
+        "report": [
+          {
+            "name": "roadster",
+            "starting": 389,
+            "ending": 596,
+            "eligible": false,
+            "stages": [
+              {
+                "route": "short-crest",
+                "accepted": true,
+                "starting": 389,
+                "ending": 433
+              },
+              {
+                "route": "uploaded-window-insert",
+                "accepted": false,
+                "starting": 433,
+                "reason": "No supported non-regressing window surface with a complete provisional sequence."
+              },
+              {
+                "route": "broad",
+                "accepted": true,
+                "starting": 433,
+                "ending": 463
+              },
+              {
+                "route": "cross-span-deck",
+                "accepted": true,
+                "starting": 463,
+                "ending": 472
+              },
+              {
+                "route": "post-deck-broad",
+                "accepted": true,
+                "starting": 472,
+                "ending": 492
+              },
+              {
+                "route": "stepped-seat-skin",
+                "accepted": false,
+                "starting": 492,
+                "reason": "No source-qualified mixed-level broad skin group."
+              },
+              {
+                "route": "support-loops",
+                "accepted": true,
+                "starting": 492,
+                "ending": 504
+              },
+              {
+                "route": "wide-native-slopes",
+                "accepted": true,
+                "starting": 504,
+                "ending": 510
+              },
+              {
+                "route": "mixed-slope-seats",
+                "accepted": false,
+                "starting": 510,
+                "reason": "No source-qualified partial or lifted stock slope group."
+              },
+              {
+                "route": "repeat-broad-shell",
+                "accepted": true,
+                "starting": 510,
+                "ending": 530
+              },
+              {
+                "route": "compact-native-panels",
+                "accepted": true,
+                "starting": 530,
+                "ending": 542
+              },
+              {
+                "route": "perpendicular-frame-skins",
+                "accepted": false,
+                "starting": 542,
+                "reason": "No source-qualified perpendicular stock-frame group."
+              },
+              {
+                "route": "expanded-native-portfolio",
+                "accepted": true,
+                "starting": 542,
+                "ending": 578
+              },
+              {
+                "route": "three-hole-native-portfolio",
+                "accepted": true,
+                "starting": 578,
+                "ending": 596
+              }
+            ],
+            "chapters": 26,
+            "holdout": [
+              [
+                "short-crest",
+                true
+              ],
+              [
+                "broad",
+                true
+              ],
+              [
+                "cross-span-deck",
+                true
+              ],
+              [
+                "post-deck-broad",
+                true
+              ],
+              [
+                "support-loops",
+                true
+              ],
+              [
+                "wide-native-slopes",
+                true
+              ],
+              [
+                "repeat-broad-shell",
+                true
+              ],
+              [
+                "compact-native-panels",
+                true
+              ],
+              [
+                "expanded-native-portfolio",
+                true
+              ],
+              [
+                "three-hole-native-portfolio",
+                true
+              ]
+            ],
+            "physicalFitCertified": false
+          }
+        ],
+        "artifact": {
+          "id": 18311410339,
+          "name": "exact-cumulative-role-protected-roadster",
+          "digest": "sha256:8137a5b4f1923b1a3d1f373ab6e809c7c98dfa1fd0b9170c006a61d664cf3161",
+          "head": "99115a28d4a2cda6991ad351a20530a389534515",
+          "expired": false
+        },
+        "accepted": false
+      }
+    },
+    "observedRoleCompositeResearch": {
+      "branch": "research/cumulative-observed-role-protected-browser-gate",
+      "head": "0b8965a5cca899e7b05ba95d84b7fbff7ca7155d",
+      "tree": "87f0116c46442f32f47568226d3df54955924e6f",
+      "parent": "56555cc7d154b1261dd4066894e28d6e0396c7e7",
+      "exactDelta": true,
+      "entries": [
+        {
+          "path": "car-calibrated-holdout-projection.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d509b9c30be05e72ee4fad792be437e4410d1622"
+        },
+        {
+          "path": "car-estimated-perspective-role-guard.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "5ed50f382371a48126304f1a931f5ff994acc007"
+        },
+        {
+          "path": "car-selected-three-hole-native-portfolio.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ebf7586ccda29fa5b70525469351e9247ba78fdb"
+        },
+        {
+          "path": "car-three-hole-native-portfolio-evidence.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "52bccc5eb7b5dea026cc5c18c4baaeed9ff87956"
+        },
+        {
+          "path": "car-three-hole-native-portfolio-worker.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ea474623fb58455c2a9584ed35a4ebbcad6262ce"
+        },
+        {
+          "path": "index.html",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "884a74ea685c3342cd0158c9e9124850057ae3b8"
+        },
+        {
+          "path": "scripts/build.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1b3f93b5cd09aa417fce00b0df750cb8b6bb524c"
+        },
+        {
+          "path": "car-photo-ui.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9968e2364e2f9bad3b0565c6e4c2eaa9484a242f"
+        },
+        {
+          "path": "scripts/complete-photo-auto-browser.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bf88b5fe64a9317412fd5684dd1e00a6c7183c51"
+        },
+        {
+          "path": "scripts/three-hole-observed-role-provenance.test.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0105289c6626afe19bb5d50aaea7b0dac60193b2"
+        },
+        {
+          "path": ".github/workflows/cumulative-observed-role-protected-browser-gate.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "94d0320a15ac99f2e7842555f2ea3b576228f904"
+        }
+      ],
+      "scope": "Protect genuinely source-observed window insert provenance with full 17+21 camera guards; original strict source cue/derived glass/structure unchanged for layouts without actual insert; main-thread exact proof mode, tamper rejection and independent all-class regression vs prior accepted outputs. Source provenance only, never fixture type/heldout. No merge until tested.",
+      "run": 52919681316,
+      "status": "New source-provenance mode branch exact delta verified; complete four-class actual Chromium and strict known accepted baseline regressions running.",
       "physicalFitCertified": false,
       "releaseEligible": false
     }
