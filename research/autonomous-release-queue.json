@@ -102127,6 +102127,272 @@
       },
       "physicalFitCertified": false,
       "releaseEligible": false
+    },
+    "turn50": {
+      "release": {
+        "live": "3.17",
+        "candidate": "3.20",
+        "pr": 326,
+        "head": "053601e8d4db672e57c2e9dd1a1d6ee4737347ad",
+        "checks": {
+          "success": 53,
+          "failure": 3,
+          "in_progress": 2
+        },
+        "failed": [
+          "Actual uploaded connected end cladding, independent CAD and illustrated operations",
+          "Actual original four-photo detail finishing, complete history and independent source/CAD",
+          "Actual uploaded deeper source contours, independent CAD and illustrated operations"
+        ],
+        "primaryFailures": [
+          "car-selected-deeper-photo-ui.test.cjs:42 assert(!deep.disabled&&shell.parent===host)",
+          "car-selected-all-photo-ui.test.cjs:43 assert(w.terminated&&history.disabled)"
+        ],
+        "status": "withheld"
+      },
+      "pickup874": {
+        "run": 52987892752,
+        "artifact": 18341370764,
+        "digest": "sha256:61e41b58def5dee6e71cf52d44481a4907193a8f4e90443514c756dfa30a7c8b",
+        "independentCADAccepted": true,
+        "weightedCAD": [
+          68.1699,
+          68.1699
+        ],
+        "strictResidual": [
+          354,
+          275,
+          233
+        ],
+        "retainedReleased": 105,
+        "chapters": 38
+      },
+      "genericPinRepair": {
+        "run": 52988258951,
+        "hatchback": {
+          "parts": [
+            659,
+            658
+          ],
+          "strictResidual": [
+            42,
+            25
+          ],
+          "retainedReleased": 16,
+          "chapters": 28,
+          "weightedCAD": [
+            70.2661,
+            70.2661
+          ],
+          "independentCADAccepted": true
+        },
+        "pickup": {
+          "status": "withheld",
+          "baselineStrict": 154
+        },
+        "van": {
+          "status": "withheld",
+          "baselineStrict": 110
+        }
+      },
+      "smoothBody": {
+        "branch": "research/source-guided-body-tile-independent",
+        "head": "6fa21bf6aee996552b91f2f05bf5799535c0db1d",
+        "tree": "d2a4f095d55024f3fabbb8e58a2b0a14d5731cc1",
+        "files": [
+          {
+            "path": "scripts/source-guided-body-tile-independent.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "084a7f9bfa71764f7bf66098aaf05e10007c05ca"
+          },
+          {
+            "path": ".github/workflows/source-guided-body-tile-independent.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "5a1806b1ae12ac97d67def4d2ebfc98903167f2f"
+          }
+        ],
+        "created": true,
+        "run": 52989618727,
+        "allIndependentCADAccepted": true,
+        "historicalSourceAndEstimatedDepthNonRegression": true,
+        "results": [
+          {
+            "class": "hatchback",
+            "parts": [
+              659,
+              708
+            ],
+            "weightedCAD": [
+              70.2661,
+              70.4138
+            ],
+            "smoothGain": 2.2719,
+            "chapters": 30
+          },
+          {
+            "class": "pickup",
+            "parts": [
+              604,
+              616
+            ],
+            "weightedCAD": [
+              63.6651,
+              63.6868
+            ],
+            "smoothGain": 0.6196,
+            "chapters": 27
+          },
+          {
+            "class": "van",
+            "parts": [
+              666,
+              670
+            ],
+            "weightedCAD": [
+              64.2727,
+              64.2727
+            ],
+            "smoothGain": 0.3112,
+            "chapters": 29
+          }
+        ]
+      },
+      "artifactEvidence": [
+        {
+          "run": 52987892752,
+          "artifacts": [
+            {
+              "id": 18341370764,
+              "name": "original-pickup-874-concealed-pin-repair-cad",
+              "digest": "sha256:61e41b58def5dee6e71cf52d44481a4907193a8f4e90443514c756dfa30a7c8b"
+            }
+          ]
+        },
+        {
+          "run": 52988258951,
+          "artifacts": [
+            {
+              "id": 18341740469,
+              "name": "source-guided-concealed-pin-repair-van",
+              "digest": "sha256:97c617d225c8aa3467fa125a44cc3b76d0c0b2b1e806103da1c12013f5e29181"
+            },
+            {
+              "id": 18340855115,
+              "name": "source-guided-concealed-pin-repair-hatchback",
+              "digest": "sha256:9b49ad0705827e69efd553a1465a691302d5d3b0a3ce377c36026bbfaadd4944"
+            },
+            {
+              "id": 18340648976,
+              "name": "source-guided-concealed-pin-repair-pickup",
+              "digest": "sha256:182765c6f642ce8a1d1021f223ce1760b7bf9b0e249410b257308f73eecd7d75"
+            }
+          ]
+        },
+        {
+          "run": 52989618727,
+          "artifacts": [
+            {
+              "id": 18342210334,
+              "name": "source-guided-body-tile-independent-pickup",
+              "digest": "sha256:491ad2b79ae6159c709925c1da823ad8c585a8b07579878dafc22dab039127a5"
+            },
+            {
+              "id": 18341551377,
+              "name": "source-guided-body-tile-independent-hatchback",
+              "digest": "sha256:b4aefa41e4e2e5f7c70c4e3aefaebd740d9f8e3d3479d3e1cd533a6b33bbb391"
+            },
+            {
+              "id": 18340832231,
+              "name": "source-guided-body-tile-independent-van",
+              "digest": "sha256:614983694fe55fb5011f4f7b6079e133a72d2378789b0d7275d31c4fbca3375d"
+            }
+          ]
+        }
+      ],
+      "pinRepairPlateau": {
+        "stats": {
+          "allowedPins": 146,
+          "trials": 174,
+          "positive": 36,
+          "supportRejected": 33,
+          "limited": false
+        },
+        "maximumPredictedRemaining": 225,
+        "notAccepted": true
+      },
+      "pickup877": {
+        "fixture": "research/fixtures/pickup-877-access-preserving-panel.json",
+        "fixtureBlob": "1f4b4e127890c28970ad1e5af427d3d873d5b320",
+        "fixtureSha256": "26f81f85585b91edd7d320904cf908684f8f0c09713ce914947ea3bd2f1c67a3",
+        "candidateHash": "9637705821f6a6016b88b2ae3c377dc8517c0a4bbc5414026bd7eb9c4adb8c8c",
+        "parts": 877,
+        "strictResidual": 233,
+        "nominalChapters": 38,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 63.9575,
+            "after": 63.9575,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 67.4685,
+            "after": 68.0035,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 63.9575,
+            "after": 63.9575,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 77.296,
+            "after": 77.3417,
+            "nonRegression": true
+          }
+        ],
+        "depthGain": 0.029565669983013177,
+        "smoothGain": 0.7198,
+        "localRoleClashSupportGateObserved": true,
+        "fullIndependentRoleClashSupportReplayRequired": true,
+        "independentCADAccepted": false,
+        "search": {
+          "enumerated": 360,
+          "unique": 188,
+          "source": 154,
+          "depth": 154,
+          "shell": 81,
+          "access": 41,
+          "rejectedAccess": 40,
+          "exactStrict": {
+            "tested": 41,
+            "nominal": 41,
+            "strict": 29,
+            "rejected": 12
+          },
+          "excluded877": {
+            "hash": "e17d45c8d22ac9e7ddd6d3a7dc46d8fc49084c58e7b807d5a7cd97e8b24c6101",
+            "strictResidual": 249,
+            "newlyTrappedRetained": 13,
+            "newlyTrappedAdded": 3
+          }
+        }
+      },
+      "physicalFitCertified": false,
+      "releaseEligible": false
     }
   },
   "executorRestored31": {

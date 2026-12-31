@@ -1,0 +1,574 @@
+{
+  "schema": "original-pickup-877-after-pin-repair-v1",
+  "baseline": {
+    "parts": 874,
+    "hash": "73c952bedc6c29f893fede6807cd17304b566d23b85b5ef303daa861b46f54e1",
+    "fixtureSha256": "c7122d8fc4dfa04156260d8d7182f8d038f3090559407c42d09b46f52fa4eaba"
+  },
+  "candidate": {
+    "parts": 877,
+    "hash": "9637705821f6a6016b88b2ae3c377dc8517c0a4bbc5414026bd7eb9c4adb8c8c",
+    "option": {
+      "part": "24119",
+      "added": [
+        {
+          "id": "access-repair-shell-left-2912-pin-0-0",
+          "part": "2780",
+          "position": [
+            76.5,
+            16,
+            -7
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "access-repair-shell-left-2912-pin-0-1",
+          "part": "2780",
+          "position": [
+            76.5,
+            12,
+            -7
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "access-repair-shell-left-2912-panel",
+          "part": "24119",
+          "position": [
+            78,
+            14,
+            -5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "roots": [
+        {
+          "type": "pin-joint",
+          "shaft": "access-repair-shell-left-2912-pin-0-0",
+          "host": "shell-3-1",
+          "port": 22
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "access-repair-shell-left-2912-pin-0-0",
+          "host": "access-repair-shell-left-2912-panel",
+          "port": 0
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "access-repair-shell-left-2912-pin-0-1",
+          "host": "upper-boot-support-1--1",
+          "port": 17
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "access-repair-shell-left-2912-pin-0-1",
+          "host": "access-repair-shell-left-2912-panel",
+          "port": 1
+        }
+      ],
+      "skins": [
+        "access-repair-shell-left-2912-panel"
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "face": "end",
+      "metric": {
+        "hit": 60,
+        "score": 121.75,
+        "outside": 17
+      },
+      "sig": "24119|78,14,-5|1,0,0|0,-1,0|0",
+      "rootCount": 2,
+      "hosts": [
+        "shell-3-1",
+        "upper-boot-support-1--1"
+      ],
+      "spread": 4,
+      "span": 8,
+      "physicalFitCertified": false,
+      "independentCADAccepted": false,
+      "heldOutUsedForSelection": false,
+      "releaseEligible": false
+    },
+    "source": {
+      "status": "compared",
+      "eligible": true,
+      "guardedViews": 4,
+      "unscoreableStraightOnViews": 0,
+      "views": [
+        {
+          "id": "front",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 63.9575,
+          "after": 63.9575,
+          "nonRegression": true
+        },
+        {
+          "id": "left",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 67.4685,
+          "after": 68.0035,
+          "nonRegression": true
+        },
+        {
+          "id": "rear",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 63.9575,
+          "after": 63.9575,
+          "nonRegression": true
+        },
+        {
+          "id": "overhead",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 77.296,
+          "after": 77.3417,
+          "nonRegression": true
+        }
+      ],
+      "reasons": [],
+      "physicalFitCertified": false,
+      "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance.",
+      "foreground": {
+        "status": "compared",
+        "eligible": true,
+        "guardedViews": 4,
+        "unscoreableStraightOnViews": 0,
+        "views": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 63.9575,
+            "after": 63.9575,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 67.4685,
+            "after": 68.0035,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 63.9575,
+            "after": 63.9575,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 77.296,
+            "after": 77.3417,
+            "nonRegression": true
+          }
+        ],
+        "reasons": [],
+        "physicalFitCertified": false,
+        "scope": "Checked pinned LDraw source-triangle silhouettes against the same fixed reference masks. This is a geometric image objective, not calibrated photographic reconstruction or physical fit, assembly or independent LeoCAD acceptance."
+      }
+    },
+    "depth": {
+      "eligible": true,
+      "gain": 0.029565669983013177,
+      "views": [
+        {
+          "id": "front",
+          "change": 0,
+          "samples": 9308,
+          "gain": 0
+        },
+        {
+          "id": "left",
+          "change": 0,
+          "samples": 6310,
+          "gain": 0
+        },
+        {
+          "id": "rear",
+          "change": 1047.589768592754,
+          "samples": 9308,
+          "gain": 0.11254724630347593
+        },
+        {
+          "id": "overhead",
+          "change": 61.429480639943165,
+          "samples": 10748,
+          "gain": 0.005715433628576774
+        }
+      ],
+      "clipped": false,
+      "physicalFitCertified": false
+    },
+    "shell": {
+      "views": [
+        {
+          "id": "front",
+          "before": {
+            "id": "front",
+            "eligiblePixels": 8515,
+            "excludedBaselineWheelOrFeaturePixels": 1178,
+            "counts": {
+              "missing": 3193,
+              "ambiguous": 0,
+              "panel": 2198,
+              "curvedPanel": 1202,
+              "smoothFinish": 14,
+              "plate": 748,
+              "frame": 1146,
+              "other": 14,
+              "protected": 0,
+              "wheel": 0
+            },
+            "shellPixels": 4162,
+            "smoothPixels": 3414,
+            "shellPercent": 48.8784,
+            "smoothPercent": 40.094,
+            "exposedFramePercent": 13.4586,
+            "largestShell": {
+              "largest": 3916,
+              "components": 8,
+              "total": 4162
+            },
+            "largestSmooth": {
+              "largest": 3296,
+              "components": 14,
+              "total": 3414
+            },
+            "physicalFitCertified": false
+          },
+          "after": {
+            "id": "front",
+            "eligiblePixels": 8515,
+            "excludedBaselineWheelOrFeaturePixels": 1178,
+            "counts": {
+              "missing": 3193,
+              "ambiguous": 0,
+              "panel": 2198,
+              "curvedPanel": 1202,
+              "smoothFinish": 14,
+              "plate": 748,
+              "frame": 1146,
+              "other": 14,
+              "protected": 0,
+              "wheel": 0
+            },
+            "shellPixels": 4162,
+            "smoothPixels": 3414,
+            "shellPercent": 48.8784,
+            "smoothPercent": 40.094,
+            "exposedFramePercent": 13.4586,
+            "largestShell": {
+              "largest": 3916,
+              "components": 8,
+              "total": 4162
+            },
+            "largestSmooth": {
+              "largest": 3296,
+              "components": 14,
+              "total": 3414
+            },
+            "physicalFitCertified": false
+          },
+          "shellGainPixels": 0,
+          "smoothGainPixels": 0,
+          "exposedFrameChange": 0
+        },
+        {
+          "id": "left",
+          "before": {
+            "id": "left",
+            "eligiblePixels": 5729,
+            "excludedBaselineWheelOrFeaturePixels": 658,
+            "counts": {
+              "missing": 1731,
+              "ambiguous": 0,
+              "panel": 1430,
+              "curvedPanel": 546,
+              "smoothFinish": 14,
+              "plate": 1679,
+              "frame": 328,
+              "other": 1,
+              "protected": 0,
+              "wheel": 0
+            },
+            "shellPixels": 3669,
+            "smoothPixels": 1990,
+            "shellPercent": 64.0426,
+            "smoothPercent": 34.7356,
+            "exposedFramePercent": 5.7253,
+            "largestShell": {
+              "largest": 3586,
+              "components": 13,
+              "total": 3669
+            },
+            "largestSmooth": {
+              "largest": 1095,
+              "components": 13,
+              "total": 1990
+            },
+            "physicalFitCertified": false
+          },
+          "after": {
+            "id": "left",
+            "eligiblePixels": 5729,
+            "excludedBaselineWheelOrFeaturePixels": 658,
+            "counts": {
+              "missing": 1690,
+              "ambiguous": 0,
+              "panel": 1430,
+              "curvedPanel": 587,
+              "smoothFinish": 14,
+              "plate": 1679,
+              "frame": 328,
+              "other": 1,
+              "protected": 0,
+              "wheel": 0
+            },
+            "shellPixels": 3710,
+            "smoothPixels": 2031,
+            "shellPercent": 64.7582,
+            "smoothPercent": 35.4512,
+            "exposedFramePercent": 5.7253,
+            "largestShell": {
+              "largest": 3616,
+              "components": 10,
+              "total": 3710
+            },
+            "largestSmooth": {
+              "largest": 1095,
+              "components": 10,
+              "total": 2031
+            },
+            "physicalFitCertified": false
+          },
+          "shellGainPixels": 41,
+          "smoothGainPixels": 41,
+          "exposedFrameChange": 0
+        },
+        {
+          "id": "rear",
+          "before": {
+            "id": "rear",
+            "eligiblePixels": 8643,
+            "excludedBaselineWheelOrFeaturePixels": 1050,
+            "counts": {
+              "missing": 3193,
+              "ambiguous": 0,
+              "panel": 1413,
+              "curvedPanel": 1767,
+              "smoothFinish": 254,
+              "plate": 1249,
+              "frame": 767,
+              "other": 0,
+              "protected": 0,
+              "wheel": 0
+            },
+            "shellPixels": 4683,
+            "smoothPixels": 3434,
+            "shellPercent": 54.1826,
+            "smoothPercent": 39.7316,
+            "exposedFramePercent": 8.8742,
+            "largestShell": {
+              "largest": 4419,
+              "components": 6,
+              "total": 4683
+            },
+            "largestSmooth": {
+              "largest": 3210,
+              "components": 8,
+              "total": 3434
+            },
+            "physicalFitCertified": false
+          },
+          "after": {
+            "id": "rear",
+            "eligiblePixels": 8643,
+            "excludedBaselineWheelOrFeaturePixels": 1050,
+            "counts": {
+              "missing": 3193,
+              "ambiguous": 0,
+              "panel": 1328,
+              "curvedPanel": 2035,
+              "smoothFinish": 254,
+              "plate": 1144,
+              "frame": 689,
+              "other": 0,
+              "protected": 0,
+              "wheel": 0
+            },
+            "shellPixels": 4761,
+            "smoothPixels": 3617,
+            "shellPercent": 55.085,
+            "smoothPercent": 41.8489,
+            "exposedFramePercent": 7.9718,
+            "largestShell": {
+              "largest": 4497,
+              "components": 6,
+              "total": 4761
+            },
+            "largestSmooth": {
+              "largest": 3398,
+              "components": 7,
+              "total": 3617
+            },
+            "physicalFitCertified": false
+          },
+          "shellGainPixels": 78,
+          "smoothGainPixels": 183,
+          "exposedFrameChange": -78
+        },
+        {
+          "id": "overhead",
+          "before": {
+            "id": "overhead",
+            "eligiblePixels": 10822,
+            "excludedBaselineWheelOrFeaturePixels": 84,
+            "counts": {
+              "missing": 2456,
+              "ambiguous": 0,
+              "panel": 4479,
+              "curvedPanel": 1331,
+              "smoothFinish": 40,
+              "plate": 2060,
+              "frame": 456,
+              "other": 0,
+              "protected": 0,
+              "wheel": 0
+            },
+            "shellPixels": 7910,
+            "smoothPixels": 5850,
+            "shellPercent": 73.0918,
+            "smoothPercent": 54.0566,
+            "exposedFramePercent": 4.2136,
+            "largestShell": {
+              "largest": 7910,
+              "components": 1,
+              "total": 7910
+            },
+            "largestSmooth": {
+              "largest": 2892,
+              "components": 11,
+              "total": 5850
+            },
+            "physicalFitCertified": false
+          },
+          "after": {
+            "id": "overhead",
+            "eligiblePixels": 10822,
+            "excludedBaselineWheelOrFeaturePixels": 84,
+            "counts": {
+              "missing": 2451,
+              "ambiguous": 0,
+              "panel": 4479,
+              "curvedPanel": 1343,
+              "smoothFinish": 33,
+              "plate": 2060,
+              "frame": 456,
+              "other": 0,
+              "protected": 0,
+              "wheel": 0
+            },
+            "shellPixels": 7915,
+            "smoothPixels": 5855,
+            "shellPercent": 73.1381,
+            "smoothPercent": 54.1028,
+            "exposedFramePercent": 4.2136,
+            "largestShell": {
+              "largest": 7915,
+              "components": 1,
+              "total": 7915
+            },
+            "largestSmooth": {
+              "largest": 2897,
+              "components": 11,
+              "total": 5855
+            },
+            "physicalFitCertified": false
+          },
+          "shellGainPixels": 5,
+          "smoothGainPixels": 5,
+          "exposedFrameChange": 0
+        }
+      ],
+      "meanSmoothGainPercentagePoints": 0.7198,
+      "meanShellGainPercentagePoints": 0.4161,
+      "diagnosticOnly": true,
+      "physicalFitCertified": false,
+      "scope": "Visible nearest pinned source-triangle owner on four fixed uploaded foreground images; classified native stock, not photometric smoothness, actual mould fit, strength, colour availability or appearance certification."
+    },
+    "strictResidual": 233,
+    "rigidStatus": "conditional-nominal-rigid-sequence-found",
+    "chapters": 38,
+    "residual": 0,
+    "localRoleClashSupportGateObserved": true,
+    "fullIndependentRoleClashSupportReplayRequired": true
+  },
+  "search": {
+    "enumerated": 360,
+    "unique": 188,
+    "source": 154,
+    "depth": 154,
+    "shell": 81,
+    "access": 41,
+    "rejectedAccess": 40,
+    "exactStrict": {
+      "tested": 41,
+      "nominal": 41,
+      "strict": 29,
+      "rejected": 12
+    },
+    "excluded877": {
+      "hash": "e17d45c8d22ac9e7ddd6d3a7dc46d8fc49084c58e7b807d5a7cd97e8b24c6101",
+      "strictResidual": 249,
+      "newlyTrappedRetained": 13,
+      "newlyTrappedAdded": 3
+    }
+  },
+  "physicalFitCertified": false,
+  "independentCADAccepted": false,
+  "releaseEligible": false
+}
