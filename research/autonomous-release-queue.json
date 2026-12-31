@@ -35,7 +35,7 @@
     "head": "84bce73473dbab377616993e9ea29fec5be8f0c5",
     "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
     "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
-    "status": "51 fresh workflows: 20 successful; 16 independently enumerated workflow job lists (25 successful jobs); remainder in progress/queued. No merge until full gates and exact preview."
+    "status": "51 fresh workflows: 26 successful; 26 validated job lists (49 jobs); others queued or in progress."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -58731,6 +58731,75 @@
           }
         }
       }
+    },
+    "exactSourceDeltaOccupancy": {
+      "branch": "research/exact-source-delta-occupancy",
+      "head": "582335e99d11d97d3a3d01baba8f4287d0b3141a",
+      "tree": "6ac8410f52bfefaaa32dc63d2550d371ad3557c2",
+      "paths": [
+        {
+          "path": "cad-native-raster.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "50f1967928792b85721474b34c24afcafceb7000"
+        },
+        {
+          "path": "car-exact-source-evaluator.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2dbf75e7958e8f0297c2e71c751e417fe58a4a6c"
+        },
+        {
+          "path": "scripts/research-exact-source-delta-occupancy.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "8c0339db53c54d3db76648f450b8ee539a32f185"
+        },
+        {
+          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "321f0abad47e77f3af34895d688bbc1276dc4dda"
+        }
+      ],
+      "run": 52878515558,
+      "status": "Research branch queued; default full source raster unchanged, opt-in delta mode only. V8 synthetic actual projection kernel parity passed.",
+      "synthetic": {
+        "syntheticRows": 84,
+        "baseParts": 666,
+        "frames": 4,
+        "allExact": true,
+        "duplicateRejected": true,
+        "stats": {
+          "comparisons": 322,
+          "changedRecords": 432,
+          "unchangedRecords": 214176,
+          "partMaskApplications": 1098,
+          "initialRecords": 666,
+          "underflows": 0,
+          "fullFallbacks": 2
+        },
+        "rounds": [
+          {
+            "deltaMs": 83,
+            "fullMs": 174,
+            "speedup": 2.0963855421686746
+          },
+          {
+            "deltaMs": 82,
+            "fullMs": 158,
+            "speedup": 1.9268292682926829
+          },
+          {
+            "deltaMs": 91,
+            "fullMs": 189,
+            "speedup": 2.076923076923077
+          }
+        ]
+      },
+      "description": "Exact source silhouette occupancy multiplicities, immutable baseline clipping counts, sparse candidate overlay, native CAD export validation for all proposals, full fallback for wide edits. First dense implementation slower and discarded. Remote actual frozen notchback and minivan mask/score/guard parity and application-count gate pending.",
+      "releaseEligible": false,
+      "physicalFitCertified": false
     }
   },
   "releaseEligible": false,
@@ -59295,9 +59364,9 @@
     },
     "pr": 323,
     "workflows": 51,
-    "passedAtObservation": 20,
-    "verifiedWorkflows": 16,
-    "verifiedJobs": 25,
+    "passedAtObservation": 26,
+    "verifiedWorkflows": 26,
+    "verifiedJobs": 49,
     "productionStatus": "v3.13 exact production remains live"
   },
   "cumulativeReleaseCandidate": {
@@ -60508,7 +60577,7 @@
       ]
     ],
     "workflowsObserved": 81,
-    "workflowStatus": "81 initial queued; no release approval",
+    "workflowStatus": "1/81 initial workflows successful; 1 exact job lists verified. No merge approval.",
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Consolidate overlapping prepared version checks without dropping any change or release note."
   }
