@@ -10,3 +10,9 @@ A.equal(Q.safeClosure(d,{ids:['panel']},new Map(),forbidden),null);
 A(Q.groupSeeds(d,shared,forbidden).every(g=>!g.ids.includes('blocked')));A.equal(new Set(Q.groupSeeds(d,shared,forbidden).map(g=>g.ids.join('|'))).size,Q.groupSeeds(d,shared,forbidden).length);
 const u=Q.safeClosure(d,{ids:['panel']},shared,new Set());A.deepEqual([...u].sort(),['bad-pin','blocked','panel']);
 console.log('SAFE_SPLIT_GRAFT_CONTROLS_PASS: blocked shorter path avoided; all connector mates closed; missing anchor and over-budget withheld; safe groups deduplicated.');
+
+// Previously the thirty highest-ranked impossible rows exhausted every trial.
+const feasible=require('../car-source-split-graft-research').feasibleTrials,rows=Array.from({length:35},(_,i)=>i),counters={nominalExamined:0,fullTrials:0},bad=[];
+const checked=[...feasible(rows,i=>i<30?{reason:'BODY_OVERLAP'}:{next:{id:i}},2,counters,r=>bad.push(r))];
+require('node:assert/strict').deepEqual(checked.map(x=>x.row),[30,31]);require('node:assert/strict').deepEqual(counters,{nominalExamined:32,fullTrials:2});require('node:assert/strict').equal(bad.length,30);
+console.log('FEASIBLE_TRIAL_BUDGET_PASS',JSON.stringify({overlaps:bad.length,...counters,physicalFitCertified:false}));
