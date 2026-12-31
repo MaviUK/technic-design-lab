@@ -1,0 +1,122 @@
+name: Research exact pickup detail 638 versus 600
+on:
+  push:
+    branches: [research/pickup-detail-protected-role-comparison]
+    paths:
+      - '.github/workflows/pickup-detail-protected-role-comparison.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-pickup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Regenerate exact original pickup references
+        run: node scripts/coloured-feature-benchmark.cjs pickup "$RUNNER_TEMP/original"
+      - name: Authenticate prior construction and prior live detail
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/18078394046" > "$RUNNER_TEMP/prior-metadata.json"
+          jq -e '.id == 18078394046 and .expired == false and .digest == "sha256:7b061c9cc17fe188fde49cf1f229a3d931414c86d0619becc9fd27e008f1f1e9"' "$RUNNER_TEMP/prior-metadata.json"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/18078394046/zip" > "$RUNNER_TEMP/prior.zip"
+          printf '%s  %s\n' 7b061c9cc17fe188fde49cf1f229a3d931414c86d0619becc9fd27e008f1f1e9 "$RUNNER_TEMP/prior.zip" | sha256sum -c -
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/18297892600" > "$RUNNER_TEMP/live-metadata.json"
+          jq -e '.id == 18297892600 and .name == "actual-detail-history-pickup" and .expired == false and .digest == "sha256:bbb65d9f73f6091aa0a18fb9c61ece6556a629e6a53a2def26516c35bd1c7771" and .workflow_run.id == 52875221787 and .workflow_run.head_sha == "84bce73473dbab377616993e9ea29fec5be8f0c5"' "$RUNNER_TEMP/live-metadata.json"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/18297892600/zip" > "$RUNNER_TEMP/live.zip"
+          printf '%s  %s\n' bbb65d9f73f6091aa0a18fb9c61ece6556a629e6a53a2def26516c35bd1c7771 "$RUNNER_TEMP/live.zip" | sha256sum -c -
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          p=Path(sys.argv[1])
+          for archive,pairs in [('prior.zip',[('prior.json','prior.json'),('deeper.json','deeper.json'),('end.json','end.json')]),('live.zip',[('detail.json','archived-live-detail.json')])]:
+              with zipfile.ZipFile(p/archive) as z:
+                  for original,out in pairs:
+                      items=[i for i in z.infolist() if PurePosixPath(i.filename).name==original]
+                      assert len(items)==1 and items[0].file_size<70000000
+                      (p/out).write_bytes(z.read(items[0]))
+          PY
+      - name: Actual current selected detail dispatch and worker without changing production fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          RECOVERY_PROFILE=pickup DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" INITIAL_RESULT="$RUNNER_TEMP/prior.json" DEEPER_RESULT="$RUNNER_TEMP/deeper.json" END_RESULT="$RUNNER_TEMP/end.json" ORIGINAL_JOB_OUT="$RUNNER_TEMP/original-job.json" DETAIL_JOB_OUT="$RUNNER_TEMP/detail-job.json" node car-selected-all-photo-ui.test.cjs
+          node scripts/actual-selected-detail-worker-diagnostic.cjs "$RUNNER_TEMP/detail-job.json" "$RUNNER_TEMP/detail.json" pickup
+          node scripts/pickup-detail-protected-role-comparison.cjs "$RUNNER_TEMP/detail-job.json" "$RUNNER_TEMP/archived-live-detail.json" "$RUNNER_TEMP/detail.json" "$RUNNER_TEMP/pickup-comparison.json"
+      - name: Actual browser history and original instruction replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          RECOVERY_PROFILE=pickup DIRECT_BASELINE="$RUNNER_TEMP/original/model.json" INITIAL_RESULT="$RUNNER_TEMP/prior.json" DEEPER_RESULT="$RUNNER_TEMP/deeper.json" END_RESULT="$RUNNER_TEMP/end.json" DETAIL_RESULT="$RUNNER_TEMP/detail.json" node car-selected-all-photo-ui.test.cjs
+          mkdir -p "$RUNNER_TEMP/evidence"
+          node scripts/actual-detail-cad-identity.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/original-job.json" "$RUNNER_TEMP/end.json" "$RUNNER_TEMP/detail-job.json" "$RUNNER_TEMP/detail.json"
+          node scripts/direct-instruction-evidence.cjs "$RUNNER_TEMP/original/model.json" "$RUNNER_TEMP/detail.json" "$RUNNER_TEMP/evidence/direct" 600
+          node scripts/deeper-independent-identity.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/end.json" "$RUNNER_TEMP/detail.json" 600
+      - name: Install independent CAD runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Acquire exact independent CAD source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' 'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          jq -e '[.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] | if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end | select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) | select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          bash "$GITHUB_WORKSPACE/scripts/acquire-pinned-ldraw.sh" "$GITHUB_WORKSPACE/scripts/ldraw-matched.json" library.zip artifact-first
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          unzip -q library.zip -d "$RUNNER_TEMP/leocad"
+          echo "LEOCAD_LIB=$RUNNER_TEMP/leocad/ldraw" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+          sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
+      - name: Independent source and orientation CAD checks
+        run: |
+          node scripts/actual-four-input-cad.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence"
+          node scripts/cad-independent-role-depth.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence/role-depth" "$RUNNER_TEMP/original/large-study.json"
+          node scripts/cad-independent-deeper-depth.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/evidence/depth.json"
+          node scripts/cad-visual-colour-preview.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/evidence/visual-refined" "$RUNNER_TEMP/original/large-study.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: research-pickup-detail-638-vs-600
+          path: |
+            ${{ runner.temp }}/pickup-comparison.json
+            ${{ runner.temp }}/detail.json
+            ${{ runner.temp }}/detail-job.json
+            ${{ runner.temp }}/prior-metadata.json
+            ${{ runner.temp }}/live-metadata.json
+            ${{ runner.temp }}/evidence/direct/report.json
+            ${{ runner.temp }}/evidence/*.json
+            ${{ runner.temp }}/evidence/*/cad/*.png
+            ${{ runner.temp }}/evidence/role-depth/report.json
+            ${{ runner.temp }}/evidence/visual-refined/*.png
+            ${{ runner.temp }}/cad-evidence
+          if-no-files-found: warn
