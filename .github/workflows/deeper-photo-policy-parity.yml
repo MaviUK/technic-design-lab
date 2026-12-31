@@ -1,0 +1,56 @@
+name: Exact selected deeper source dispatch with production finishing policy (research)
+on:
+  push:
+    branches: [research/deeper-photo-policy-parity]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: hatchback
+            id: 18304483554
+            sha: a51fedf2cfe0f212e5d6d21dab5c2934d1e21a6790bc756d3fc577a1a2ce934a
+          - profile: pickup
+            id: 18306167066
+            sha: 99b14eeec9921a729072bcbf0e6f383f47dd99e56bbe914e15ef81986a924516
+          - profile: van
+            id: 18306353870
+            sha: 2ba16e48085dfe5430cc9cec13e4118cac07080b098a1d736662cbe8b55ec724
+    env:
+      PROFILE: ${{ matrix.profile }}
+      ARTIFACT: ${{ matrix.id }}
+      DIGEST: ${{ matrix.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact failed-gate accepted prior candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/exact-prior /tmp/original
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT" >/tmp/meta.json
+          jq -e --arg id "$ARTIFACT" --arg profile "$PROFILE" --arg digest "sha256:$DIGEST" '.id == ($id|tonumber) and .name == ("actual-deeper-release-"+$profile) and .digest == $digest and .expired == false and .workflow_run.id == 52899102806 and .workflow_run.head_sha == "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f"' /tmp/meta.json
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT/zip" >/tmp/exact-prior.zip
+          printf '%s  /tmp/exact-prior.zip\n' "$DIGEST" | sha256sum -c -
+          unzip -q /tmp/exact-prior.zip -d /tmp/exact-prior
+          mapfile -t paths < <(find /tmp/exact-prior -type f -name prior.json)
+          test "${#paths[@]}" -eq 1
+          cp "${paths[0]}" /tmp/prior.json
+          node -e 'const A=require("node:assert/strict"),p=require("/tmp/prior.json"),H=require("./car-access-sha256");A.equal(H.hash(JSON.stringify(p.candidate.placements)),p.access.placementHash);A.equal(p.access.report.stats.residualParts,0);console.log("EXACT_ARCHIVED_PRIOR",p.candidate.placements.length,p.access.placementHash);'
+      - name: Regenerate unchanged original and replay actual four-view selection with real finishing policy
+        run: |
+          set -euo pipefail
+          node scripts/coloured-feature-benchmark.cjs "$PROFILE" /tmp/original
+          RECOVERY_PROFILE="$PROFILE" DIRECT_BASELINE=/tmp/original/model.json INITIAL_RESULT=/tmp/prior.json DEEPER_JOB_OUT=/tmp/deeper-job.json node car-selected-deeper-photo-ui.test.cjs
+          node -e 'const A=require("node:assert/strict"),p=require("/tmp/prior.json"),j=require("/tmp/deeper-job.json");A.deepEqual(j.prior.candidate.placements,p.candidate.placements);A.equal(j.prior.access.placementHash,p.access.placementHash);console.log("DEEPER_UI_POLICY_PARITY_PASS",JSON.stringify({profile:process.env.PROFILE,parts:p.candidate.placements.length,hash:p.access.placementHash,sourceDispatchOnly:true,physicalFitCertified:false,releaseEligible:false}));'
