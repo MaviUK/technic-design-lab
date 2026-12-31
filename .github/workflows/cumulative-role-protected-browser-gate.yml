@@ -1,0 +1,159 @@
+name: Cumulative source-role protected browser route and independent CAD (research)
+on:
+  push:
+    branches: [research/cumulative-role-protected-browser-gate]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  complete-photo-body:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: estate
+            artifact: 18122283029
+            name: original-estate-window-then-broad-shell
+            sha: f85b8140d36187e9fbae940904057c5047bd85507a12d7b5d3ffd8872beefee9
+            run: 52464775230
+            head: 93da7a29288ef104809cfe0c0cbff99c8ef70b4d
+            file: original-job.json
+          - profile: roadster
+            artifact: 18122162053
+            name: colour-specific-native-roadster
+            sha: 14a4b5fb632941b44ee535351b6b97bf28725abce31abf7d8ece0d9f256263a2
+            run: 52462966222
+            head: cb03c551d553beb0ecb8b7bbe61654ba17869c71
+            file: foreground-job.json
+          - profile: crossover
+            artifact: 18127626248
+            name: original-native-crossover-slope-evidence
+            sha: 6d2f7bcc00373eba0b5c979ea91dc59dc7e2f03f2c9eaf7657c909ab9da14548
+            run: 52476115762
+            head: 7ab31cd687f7bf064ce385f05b280603c8c82e35
+            file: foreground-job.json
+          - profile: van
+            artifact: 18143829805
+            name: untraced-full-body-van
+            sha: 2b4f05cd9caf30e366fe8c2b0cd0b426a6cb17d7adf3a00fe5ba58ac6222983d
+            run: 52513079484
+            head: b1cd8476cd57ad5cf33ed14e48b8bff4faf73019
+            file: foreground-job.json
+    env:
+      NAME: ${{ matrix.profile }}
+      ID: ${{ matrix.artifact }}
+      ART_NAME: ${{ matrix.name }}
+      DIGEST: ${{ matrix.sha }}
+      RUN_ID: ${{ matrix.run }}
+      SOURCE_HEAD: ${{ matrix.head }}
+      SOURCE_FILE: ${{ matrix.file }}
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          set -euo pipefail
+          google-chrome --version
+          node car-photo-finish-policy.test.cjs
+          node scripts/leocad-chapter-camera.test.cjs
+          node scripts/build.cjs
+          for f in car-photo-finish-policy.js car-photo-ui.js index.html car-expanded-native-portfolio-evidence.js car-three-hole-native-portfolio-evidence.js car-three-hole-native-portfolio-worker.js car-selected-three-hole-native-portfolio.js car-calibrated-holdout-projection.js car-estimated-perspective-role-guard.js; do cmp "$f" "dist/$f"; done
+      - name: Authenticate unchanged original four-upload source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/frozen
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ID" >/tmp/frozen/meta.json
+          jq -e --arg id "$ID" --arg name "$ART_NAME" --arg sha "sha256:$DIGEST" --arg run "$RUN_ID" --arg head "$SOURCE_HEAD" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' /tmp/frozen/meta.json
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ID/zip" >/tmp/frozen/original.zip
+          printf '%s  /tmp/frozen/original.zip\n' "$DIGEST" | sha256sum -c -
+          unzip -q /tmp/frozen/original.zip -d /tmp/frozen/archive
+          mapfile -t paths < <(find /tmp/frozen/archive -type f -name "$SOURCE_FILE")
+          test "${#paths[@]}" -eq 1
+          cp "${paths[0]}" /tmp/frozen/frozen-job.json
+      - name: Authenticate previously independently accepted full route candidate (not used to select parts)
+        if: matrix.profile != 'estate'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$NAME" in
+            roadster) aid=18308691961; sha=d3147866c428eb3063b2ee629bfdd37bf3d5ee1354fbbb2f4039c8389275ae1a ;;
+            crossover) aid=18309256877; sha=2c277212fa1565428fd5153996ac0da733c6d80c97006fa0c8c2a11f1d994939 ;;
+            van) aid=18309876076; sha=4f9b05b819abbf7f123a822ed5f06b058ba68e0b8c3774497f734df555cbfd86 ;;
+            *) exit 1 ;;
+          esac
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$aid" >/tmp/prior-meta.json
+          jq -e --arg id "$aid" --arg name "exact-complete-auto-route-parity-$NAME" --arg sha "sha256:$sha" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == 52911807994 and .workflow_run.head_sha == "3034c4519574a7c6ad5db3ce54b8fca0eaa65c62"' /tmp/prior-meta.json
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$aid/zip" >/tmp/prior.zip
+          echo "$sha  /tmp/prior.zip" | sha256sum -c -
+          unzip -q /tmp/prior.zip -d /tmp/prior
+          p=$(find /tmp/prior -type f -name report.json -path "*/full-auto/report.json")
+          test -f "$p"
+          jq -e --arg name "$NAME" '.name == $name and .eligible == true and .final.eligible == true and all(.comparisons[]; .holdout.nonRegression == true) and .physicalFitCertified == false' "$p"
+          test -f "$(dirname "$p")/result.json"
+          echo "PRIOR_FINAL=$(dirname "$p")/result.json" >> "$GITHUB_ENV"
+      - name: Actual Chromium complete source-only queue, exact evidence for every route, independent held-out geometry and roles
+        run: |
+          set -euo pipefail
+          node scripts/complete-photo-auto-browser.cjs "$NAME" /tmp/frozen/frozen-job.json /tmp/full-auto "${PRIOR_FINAL:-}"
+          node - <<'NODE'
+          const A=require('node:assert/strict'),fs=require('node:fs'),r=require('/tmp/full-auto/result.json'),report=require('/tmp/full-auto/report.json');
+          A(report.eligible&&report.final.eligible&&report.comparisons.every(x=>x.holdout.nonRegression));A.equal(report.physicalFitCertified,false);A.equal(r.access.report.stats.residualParts,0);fs.writeFileSync('/tmp/full-auto/cad-input.json',JSON.stringify({id:'complete-auto-route-parity-'+report.name,frontEnd:r.candidate.source.frontEnd,placements:r.candidate.placements,cadStepGroups:r.access.report.chapters}));
+          NODE
+      - name: Prepare CAD runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact pinned LDraw archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' 'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          jq -e '[.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] | if length == 1 then .[0] else error("Expected exactly one x86 AppImage") end | select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) | select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          cd "$GITHUB_WORKSPACE"
+          bash scripts/acquire-pinned-ldraw.sh scripts/ldraw-cad-source.json "$RUNNER_TEMP/leocad/library.zip" artifact-first
+          unzip -q "$RUNNER_TEMP/leocad/library.zip" -d "$RUNNER_TEMP/leocad/library"
+          lib="$RUNNER_TEMP/leocad/library/ldraw"
+          test -d "$lib/parts" && test -d "$lib/p"
+          echo "LEOCAD_LIB=$lib" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+      - name: Independent native CAD inventory and complete assembly chapters
+        run: |
+          set -euo pipefail
+          node scripts/leocad-worker.cjs /tmp/full-auto/cad-input.json /tmp/full-auto-cad
+          cmp /tmp/full-auto/provisional-chapters.ldr /tmp/full-auto-cad/model.ldr
+          node - <<'NODE'
+          const A=require('node:assert/strict'),r=require('/tmp/full-auto-cad/report.json'),p=require('/tmp/full-auto/report.json');A.equal(r.status,'external-cad-evidence-verified');A.equal(r.partCount,p.ending);A.equal(r.csvComparison.matches,true);A.equal(r.artifactEvidence.images.length,9+p.chapterCount);A.equal(r.physicalFitCertified,false);console.log('CUMULATIVE_ROLE_PROTECTED_CAD_PASS',JSON.stringify({name:p.name,parts:p.ending,chapters:p.chapterCount,images:r.artifactEvidence.images.length,physicalFitCertified:false,releaseEligible:false}));
+          NODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-cumulative-role-protected-${{ matrix.profile }}
+          path: |
+            /tmp/full-auto
+            /tmp/full-auto-cad
+          if-no-files-found: warn
