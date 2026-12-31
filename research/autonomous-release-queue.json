@@ -35,7 +35,7 @@
     "head": "84bce73473dbab377616993e9ea29fec5be8f0c5",
     "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
     "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
-    "status": "51 workflows: 31 successful and 31 exact job lists verified; remaining queued/in progress."
+    "status": "51 workflows: 36 successful with exact job lists; remaining queued/in progress."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -26865,7 +26865,54 @@
                               "job": 163691105176,
                               "artifact": 18293489452,
                               "digest": "sha256:43c41c3c25330e16284e6c63f704a05816370aaf68d92896269c7a6d86a48904",
-                              "localPreparation": "Exact original 666 candidate, frozen source and gear intake archives downloaded and authenticated; exact branch source snapshot verified; first rotor-qualified phased diagnostic in progress."
+                              "localPreparation": "Exact original 666 candidate, frozen source and gear intake archives downloaded and authenticated; exact branch source snapshot verified; first rotor-qualified phased diagnostic in progress.",
+                              "localPixelAndPoseDiagnostic": {
+                                "source": "Exact local candidate and pinned LDraw source meshes",
+                                "preservedBodyBaseline": 666,
+                                "phaseCandidate": 667,
+                                "deficits": [
+                                  {
+                                    "view": "front",
+                                    "lostTarget": 0,
+                                    "gainedOutside": 2,
+                                    "owner": "drive-output-gear"
+                                  },
+                                  {
+                                    "view": "left",
+                                    "lostTarget": 2,
+                                    "gainedTarget": 5,
+                                    "gainedOutside": 0
+                                  },
+                                  {
+                                    "view": "rear",
+                                    "lostTarget": 0,
+                                    "gainedOutside": 2,
+                                    "owner": "drive-output-gear"
+                                  },
+                                  {
+                                    "view": "overhead",
+                                    "gainedTarget": 10,
+                                    "gainedOutside": 0
+                                  }
+                                ],
+                                "angles": [
+                                  0,
+                                  11.25,
+                                  22.5,
+                                  33.75,
+                                  45,
+                                  56.25,
+                                  67.5,
+                                  78.75,
+                                  90,
+                                  -11.25,
+                                  -22.5,
+                                  -33.75,
+                                  -45
+                                ],
+                                "sourceEligible": 0,
+                                "interpretation": "Coordinated relative gear rotation did not resolve source contour protrusion. Withheld, no metric relaxation, no physical or whole mechanism acceptance."
+                              }
                             }
                           }
                         },
@@ -60569,7 +60616,23 @@
           }
         ],
         "releaseEligible": false,
-        "physicalFitCertified": false
+        "physicalFitCertified": false,
+        "integrationLocal": {
+          "base": "368208523bf390b642c1af80f4a30bba7b830798",
+          "exactSnapshotFiles": 50,
+          "stage": "Selected native stock contour",
+          "minivanBaseline": {
+            "groups": 0,
+            "sourceCalls": 0,
+            "reason": "No source-qualified native bevel or four-seat strip group; uninformative for optimization."
+          },
+          "lowwedge": {
+            "groups": 436,
+            "status": "running baseline then proposed default-enabled delta stage parity."
+          },
+          "releaseEligible": false,
+          "physicalFitCertified": false
+        }
       }
     }
   },
@@ -61135,9 +61198,13 @@
     },
     "pr": 323,
     "workflows": 51,
-    "passedAtObservation": 31,
-    "verifiedWorkflows": 31,
-    "verifiedJobs": 56,
+    "passedAtObservation": {
+      "success": 36,
+      "queued": 7,
+      "in_progress": 8
+    },
+    "verifiedWorkflows": 36,
+    "verifiedJobs": 68,
     "productionStatus": "v3.13 exact production remains live"
   },
   "cumulativeReleaseCandidate": {
@@ -62348,7 +62415,11 @@
       ]
     ],
     "workflowsObserved": 81,
-    "workflowStatus": "5/81 workflows successful; 5 exact job lists verified. No merge approval.",
+    "workflowStatus": {
+      "queued": 69,
+      "success": 7,
+      "in_progress": 5
+    },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Consolidate overlapping prepared version checks without dropping any change or release note."
   },
