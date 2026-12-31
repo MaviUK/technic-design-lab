@@ -77408,7 +77408,7 @@
         }
       ],
       "scope": "Test-only route dispatch and production bound parity; all exact source, held-out role, construction, inventory and CAD gates unchanged.",
-      "status": "Crossover and van exact actual source queues, all incremental independent holdouts and CAD passed. Roadster queue and holdouts passed and separate exact corrected CAD rerender passed. Estate last route has genuine rear-role regression; independent protections under investigation.",
+      "status": "Crossover/van exact actual full queue and CAD passed; roadster full source queue/independent holdout and corrected exact rerender CAD passed. Estate isolated perspective-protected 815 now passed all 7 exact independent view/role gates and CAD. Production-integrated complete four-class replay still running.",
       "results": {
         "crossover": {
           "job": 163810798637,
@@ -77978,7 +77978,1410 @@
                 "head": "ad58d25b03f92fd5350a5be6d6ccb9bf3ef273f0"
               },
               "run": 52917758152,
-              "status": "Two exact source-only protection variants running, with independent comparison after source freeze and external CAD only if accepted."
+              "status": "Both variants completed. Fixed-only failed exact same rear glass regression and withheld. Fixed plus 21 estimated perspective guard detected 14 lost role pixels in legacy, selected different source-only 815 geometry, seven independent views and role preservation revalidated, 36 chapters and 45 independent CAD images passed.",
+              "results": {
+                "fixed": {
+                  "job": 163830297730,
+                  "diagnostic": [
+                    {
+                      "route": "fixed-visible",
+                      "parentHash": "966dc9e341ef1360d785806041648218970d129efa36418a2bb2cdecb7a66101",
+                      "legacyHash": "7d320c4423aee2cbc3d044443dd0e28c0eb85a8cbd4bf3089bd75af1797ff5a3",
+                      "oldFixed": {
+                        "eligible": true,
+                        "views": []
+                      },
+                      "oldPerspective": {
+                        "eligible": false,
+                        "views": [
+                          {
+                            "id": "orthographic-0-0",
+                            "clipped": false,
+                            "protectedPixels": 106,
+                            "lostPixels": 14
+                          }
+                        ]
+                      },
+                      "releaseEligible": false,
+                      "physicalFitCertified": false,
+                      "heldOutUsedForSelection": false,
+                      "independentCADAccepted": false
+                    }
+                  ],
+                  "holdout": [
+                    {
+                      "route": "fixed-visible",
+                      "parts": 815,
+                      "chapters": 38,
+                      "accepted": false,
+                      "holdout": {
+                        "rows": [
+                          {
+                            "view": "left",
+                            "before": 61.30367304707708,
+                            "after": 62.56550979554196,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 27255,
+                              "target": 42112,
+                              "model": 29602
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 27816,
+                              "target": 42112,
+                              "model": 30163
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 10674,
+                                "observed": 13,
+                                "match": 13,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 42,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 45,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 18,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 10674,
+                                "observed": 13,
+                                "match": 13,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 42,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 45,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 18,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          },
+                          {
+                            "view": "right",
+                            "before": 61.30367304707708,
+                            "after": 62.56550979554196,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 27255,
+                              "target": 42112,
+                              "model": 29602
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 27816,
+                              "target": 42112,
+                              "model": 30163
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 10675,
+                                "observed": 13,
+                                "match": 13,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 42,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 45,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 18,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 10675,
+                                "observed": 13,
+                                "match": 13,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 42,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 45,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 18,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          },
+                          {
+                            "view": "front",
+                            "before": 83.7863405629903,
+                            "after": 85.613751730503,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 36313,
+                              "target": 40605,
+                              "model": 39048
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 37105,
+                              "target": 40605,
+                              "model": 39840
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 10411,
+                                "observed": 882,
+                                "match": 882,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 1540,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 2542,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 10411,
+                                "observed": 882,
+                                "match": 882,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 1540,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 2542,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          },
+                          {
+                            "view": "rear",
+                            "before": 83.7863405629903,
+                            "after": 85.613751730503,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 36313,
+                              "target": 40605,
+                              "model": 39048
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 37105,
+                              "target": 40605,
+                              "model": 39840
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 9804,
+                                "observed": 204,
+                                "match": 204,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 1056,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 9804,
+                                "observed": 190,
+                                "match": 190,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 1056,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": false
+                          },
+                          {
+                            "view": "top",
+                            "before": 59.829583767547355,
+                            "after": 61.53987617237786,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 39040,
+                              "target": 65188,
+                              "model": 39104
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 40156,
+                              "target": 65188,
+                              "model": 40220
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 9381,
+                                "observed": 166,
+                                "match": 166,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 138,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 96,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 162,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 9381,
+                                "observed": 166,
+                                "match": 166,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 138,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 96,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 162,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          },
+                          {
+                            "view": "front-three-quarter",
+                            "before": 82.07475806661971,
+                            "after": 82.50515168114354,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 31465,
+                              "target": 37886,
+                              "model": 31916
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 31630,
+                              "target": 37886,
+                              "model": 32081
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 8790,
+                                "observed": 179,
+                                "match": 179,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 295,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 421,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 8790,
+                                "observed": 179,
+                                "match": 179,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 295,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 421,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          },
+                          {
+                            "view": "rear-three-quarter",
+                            "before": 78.25972729422274,
+                            "after": 78.83771641751832,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 29788,
+                              "target": 37805,
+                              "model": 30046
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 30008,
+                              "target": 37805,
+                              "model": 30266
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 9613,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 245,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 9613,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 245,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          }
+                        ],
+                        "nonRegression": false,
+                        "gain": 1.271024424943582,
+                        "eligible": false,
+                        "releaseEligible": false,
+                        "physicalFitCertified": false,
+                        "heldOutUsedForSelection": false,
+                        "independentCADAccepted": false
+                      },
+                      "legacyFail": [
+                        {
+                          "view": "rear",
+                          "before": 83.7863405629903,
+                          "after": 85.613751730503,
+                          "geometryNonRegression": true,
+                          "beforeGeometry": {
+                            "clipped": false,
+                            "hit": 36313,
+                            "target": 40605,
+                            "model": 39048
+                          },
+                          "afterGeometry": {
+                            "clipped": false,
+                            "hit": 37105,
+                            "target": 40605,
+                            "model": 39840
+                          },
+                          "beforeRoles": [
+                            {
+                              "role": "glass",
+                              "expected": 9804,
+                              "observed": 204,
+                              "match": 204,
+                              "ambiguous": 0
+                            },
+                            {
+                              "role": "headlight",
+                              "expected": 0,
+                              "observed": 0,
+                              "match": 0,
+                              "ambiguous": 0
+                            },
+                            {
+                              "role": "rear-lamp",
+                              "expected": 1056,
+                              "observed": 0,
+                              "match": 0,
+                              "ambiguous": 0
+                            },
+                            {
+                              "role": "grille",
+                              "expected": 0,
+                              "observed": 0,
+                              "match": 0,
+                              "ambiguous": 0
+                            }
+                          ],
+                          "afterRoles": [
+                            {
+                              "role": "glass",
+                              "expected": 9804,
+                              "observed": 190,
+                              "match": 190,
+                              "ambiguous": 0
+                            },
+                            {
+                              "role": "headlight",
+                              "expected": 0,
+                              "observed": 0,
+                              "match": 0,
+                              "ambiguous": 0
+                            },
+                            {
+                              "role": "rear-lamp",
+                              "expected": 1056,
+                              "observed": 0,
+                              "match": 0,
+                              "ambiguous": 0
+                            },
+                            {
+                              "role": "grille",
+                              "expected": 0,
+                              "observed": 0,
+                              "match": 0,
+                              "ambiguous": 0
+                            }
+                          ],
+                          "roleNonRegression": false
+                        }
+                      ],
+                      "releaseEligible": false,
+                      "physicalFitCertified": false,
+                      "heldOutUsedForSelection": false,
+                      "independentCADAccepted": false
+                    }
+                  ],
+                  "accepted": false,
+                  "artifact": {
+                    "id": 18310102640,
+                    "name": "exact-estate-protected-fixed-visible",
+                    "digest": "sha256:12a3618b27903aba06e774f7fe72a6fe4e9804d4cdce7dedac7aa56dd9232af0",
+                    "head": "4ba85710da93699454037ce09d19a23d555399c6",
+                    "expired": false
+                  }
+                },
+                "perspective": {
+                  "job": 163830297399,
+                  "diagnostic": [
+                    {
+                      "route": "fixed-and-perspective",
+                      "parentHash": "966dc9e341ef1360d785806041648218970d129efa36418a2bb2cdecb7a66101",
+                      "legacyHash": "7d320c4423aee2cbc3d044443dd0e28c0eb85a8cbd4bf3089bd75af1797ff5a3",
+                      "oldFixed": {
+                        "eligible": true,
+                        "views": []
+                      },
+                      "oldPerspective": {
+                        "eligible": false,
+                        "views": [
+                          {
+                            "id": "orthographic-0-0",
+                            "clipped": false,
+                            "protectedPixels": 106,
+                            "lostPixels": 14
+                          }
+                        ]
+                      },
+                      "releaseEligible": false,
+                      "physicalFitCertified": false,
+                      "heldOutUsedForSelection": false,
+                      "independentCADAccepted": false
+                    }
+                  ],
+                  "holdout": [
+                    {
+                      "route": "fixed-and-perspective",
+                      "parts": 815,
+                      "chapters": 36,
+                      "accepted": true,
+                      "holdout": {
+                        "rows": [
+                          {
+                            "view": "left",
+                            "before": 61.30367304707708,
+                            "after": 62.257360714366044,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 27255,
+                              "target": 42112,
+                              "model": 29602
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 27679,
+                              "target": 42112,
+                              "model": 30026
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 10674,
+                                "observed": 13,
+                                "match": 13,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 42,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 45,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 18,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 10674,
+                                "observed": 13,
+                                "match": 13,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 42,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 45,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 18,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          },
+                          {
+                            "view": "right",
+                            "before": 61.30367304707708,
+                            "after": 62.257360714366044,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 27255,
+                              "target": 42112,
+                              "model": 29602
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 27679,
+                              "target": 42112,
+                              "model": 30026
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 10675,
+                                "observed": 13,
+                                "match": 13,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 42,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 45,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 18,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 10675,
+                                "observed": 13,
+                                "match": 13,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 42,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 45,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 18,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          },
+                          {
+                            "view": "front",
+                            "before": 83.7863405629903,
+                            "after": 85.5768343331795,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 36313,
+                              "target": 40605,
+                              "model": 39048
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 37089,
+                              "target": 40605,
+                              "model": 39824
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 10411,
+                                "observed": 882,
+                                "match": 882,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 1540,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 2542,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 10411,
+                                "observed": 882,
+                                "match": 882,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 1540,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 2542,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          },
+                          {
+                            "view": "rear",
+                            "before": 83.7863405629903,
+                            "after": 85.5768343331795,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 36313,
+                              "target": 40605,
+                              "model": 39048
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 37089,
+                              "target": 40605,
+                              "model": 39824
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 9804,
+                                "observed": 204,
+                                "match": 204,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 1056,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 9804,
+                                "observed": 204,
+                                "match": 204,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 1056,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          },
+                          {
+                            "view": "top",
+                            "before": 59.829583767547355,
+                            "after": 61.53987617237786,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 39040,
+                              "target": 65188,
+                              "model": 39104
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 40156,
+                              "target": 65188,
+                              "model": 40220
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 9381,
+                                "observed": 166,
+                                "match": 166,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 138,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 96,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 162,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 9381,
+                                "observed": 166,
+                                "match": 166,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 138,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 96,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 162,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          },
+                          {
+                            "view": "front-three-quarter",
+                            "before": 82.07475806661971,
+                            "after": 82.47645877350863,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 31465,
+                              "target": 37886,
+                              "model": 31916
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 31619,
+                              "target": 37886,
+                              "model": 32070
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 8790,
+                                "observed": 179,
+                                "match": 179,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 295,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 421,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 8790,
+                                "observed": 179,
+                                "match": 179,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 295,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 421,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          },
+                          {
+                            "view": "rear-three-quarter",
+                            "before": 78.25972729422274,
+                            "after": 78.75889971888711,
+                            "geometryNonRegression": true,
+                            "beforeGeometry": {
+                              "clipped": false,
+                              "hit": 29788,
+                              "target": 37805,
+                              "model": 30046
+                            },
+                            "afterGeometry": {
+                              "clipped": false,
+                              "hit": 29978,
+                              "target": 37805,
+                              "model": 30236
+                            },
+                            "beforeRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 9613,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 245,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "afterRoles": [
+                              {
+                                "role": "glass",
+                                "expected": 9613,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "headlight",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "rear-lamp",
+                                "expected": 245,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              },
+                              {
+                                "role": "grille",
+                                "expected": 0,
+                                "observed": 0,
+                                "match": 0,
+                                "ambiguous": 0
+                              }
+                            ],
+                            "roleNonRegression": true
+                          }
+                        ],
+                        "nonRegression": true,
+                        "gain": 1.1570754873343023,
+                        "eligible": true,
+                        "releaseEligible": false,
+                        "physicalFitCertified": false,
+                        "heldOutUsedForSelection": false,
+                        "independentCADAccepted": false
+                      },
+                      "legacyFail": [
+                        {
+                          "view": "rear",
+                          "before": 83.7863405629903,
+                          "after": 85.613751730503,
+                          "geometryNonRegression": true,
+                          "beforeGeometry": {
+                            "clipped": false,
+                            "hit": 36313,
+                            "target": 40605,
+                            "model": 39048
+                          },
+                          "afterGeometry": {
+                            "clipped": false,
+                            "hit": 37105,
+                            "target": 40605,
+                            "model": 39840
+                          },
+                          "beforeRoles": [
+                            {
+                              "role": "glass",
+                              "expected": 9804,
+                              "observed": 204,
+                              "match": 204,
+                              "ambiguous": 0
+                            },
+                            {
+                              "role": "headlight",
+                              "expected": 0,
+                              "observed": 0,
+                              "match": 0,
+                              "ambiguous": 0
+                            },
+                            {
+                              "role": "rear-lamp",
+                              "expected": 1056,
+                              "observed": 0,
+                              "match": 0,
+                              "ambiguous": 0
+                            },
+                            {
+                              "role": "grille",
+                              "expected": 0,
+                              "observed": 0,
+                              "match": 0,
+                              "ambiguous": 0
+                            }
+                          ],
+                          "afterRoles": [
+                            {
+                              "role": "glass",
+                              "expected": 9804,
+                              "observed": 190,
+                              "match": 190,
+                              "ambiguous": 0
+                            },
+                            {
+                              "role": "headlight",
+                              "expected": 0,
+                              "observed": 0,
+                              "match": 0,
+                              "ambiguous": 0
+                            },
+                            {
+                              "role": "rear-lamp",
+                              "expected": 1056,
+                              "observed": 0,
+                              "match": 0,
+                              "ambiguous": 0
+                            },
+                            {
+                              "role": "grille",
+                              "expected": 0,
+                              "observed": 0,
+                              "match": 0,
+                              "ambiguous": 0
+                            }
+                          ],
+                          "roleNonRegression": false
+                        }
+                      ],
+                      "releaseEligible": false,
+                      "physicalFitCertified": false,
+                      "heldOutUsedForSelection": false,
+                      "independentCADAccepted": false
+                    }
+                  ],
+                  "cad": [
+                    {
+                      "route": "fixed-and-perspective",
+                      "parts": 815,
+                      "chapters": 36,
+                      "images": 45,
+                      "placementHash": "158d20f9c78cfcfa1a3bf878975d76397499e518b9b100c1942839f5be34c05f",
+                      "physicalFitCertified": false,
+                      "releaseEligible": false
+                    }
+                  ],
+                  "accepted": true,
+                  "artifact": {
+                    "id": 18311036894,
+                    "name": "exact-estate-protected-fixed-and-perspective",
+                    "digest": "sha256:924f1c01a5c5de91d42eff3a821ebf7e1612892d7aa350cae39fc6f58773cabb",
+                    "head": "4ba85710da93699454037ce09d19a23d555399c6",
+                    "expired": false
+                  },
+                  "physicalFitCertified": false,
+                  "releaseEligible": false
+                }
+              }
             },
             "actualJob": 163820613381,
             "actualEvidence": [
@@ -78074,6 +79477,71 @@
               "digest": "sha256:8d007edc6554254ae495e2b4a5e17cef48b1020279a4796d9df478df4fbcc412",
               "head": "ad58d25b03f92fd5350a5be6d6ccb9bf3ef273f0",
               "expired": false
+            },
+            "windowRefinement": {
+              "branch": "research/estate-late-window-repeat-and-owners",
+              "head": "845fb4a58d1acf0b4a6b3fb3d878b15c2d937d70",
+              "parent": "4ba85710da93699454037ce09d19a23d555399c6",
+              "scope": "Repeat exact 785 estate original window seat search with unique per-parent IDs, all original source/support/mate/access checks, full visible role protection, three bounded passes. Separate whole-owner strict opaque appearance research with geometry unchanged. Independent glass/geometry after freeze, CAD if accepted.",
+              "run": 52918591187,
+              "status": "Whole-owner strict appearance test withheld: 129 observed actual source owners, zero whole native eligible. Late repeat exact supported window insert still running.",
+              "wholeOwner": {
+                "job": 163833015966,
+                "scan": [
+                  {
+                    "observed": 129,
+                    "selected": 0,
+                    "sourceViews": [
+                      {
+                        "id": "left",
+                        "pixels": 1685
+                      },
+                      {
+                        "id": "front",
+                        "pixels": 2556
+                      },
+                      {
+                        "id": "rear",
+                        "pixels": 2430
+                      },
+                      {
+                        "id": "overhead",
+                        "pixels": 1456
+                      }
+                    ],
+                    "reason": "No whole mapped native part agreed in two uploaded views without any visible or uncertain spill.",
+                    "releaseEligible": false,
+                    "physicalFitCertified": false,
+                    "heldOutUsedForSelection": false,
+                    "independentCADAccepted": false,
+                    "transparentGlassVerified": false,
+                    "colourAvailabilityVerified": false
+                  }
+                ],
+                "withheld": [
+                  {
+                    "route": "whole-native-owner",
+                    "reason": "No supported late window group or whole-part appearance candidate.",
+                    "attempts": [],
+                    "releaseEligible": false,
+                    "physicalFitCertified": false,
+                    "heldOutUsedForSelection": false,
+                    "independentCADAccepted": false,
+                    "transparentGlassVerified": false,
+                    "colourAvailabilityVerified": false
+                  }
+                ],
+                "artifact": {
+                  "id": 18309594470,
+                  "name": "exact-estate-window-refine-whole-native-owner",
+                  "digest": "sha256:f8330cd7f291491ce4b121f56853f315a940c3f1ad9e5461bb27c9861ed6ba28",
+                  "head": "845fb4a58d1acf0b4a6b3fb3d878b15c2d937d70",
+                  "expired": false
+                },
+                "accepted": false
+              },
+              "physicalFitCertified": false,
+              "releaseEligible": false
             }
           }
         },
