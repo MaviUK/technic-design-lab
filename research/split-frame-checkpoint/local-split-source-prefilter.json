@@ -1,0 +1,7008 @@
+[
+  {
+    "i": 0,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          4,
+          6,
+          -6
+        ]
+      ],
+      [
+        "32526",
+        [
+          4,
+          6,
+          6
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.59553285429833,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.59553285429833,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.59553285429833,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.59553285429833,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.91934005499542,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 4
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.91934005499542,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 4
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 1,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          1,
+          6,
+          -7
+        ]
+      ],
+      [
+        "32526",
+        [
+          1,
+          6,
+          7
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.24924248982772,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.24924248982772,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.24924248982772,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.24924248982772,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.87089675408032,
+          "eligible": true,
+          "tpDelta": 16,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.87089675408032,
+          "eligible": true,
+          "tpDelta": 16,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 2,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          4,
+          6,
+          -5
+        ]
+      ],
+      [
+        "32526",
+        [
+          4,
+          6,
+          5
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.24924248982772,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.24924248982772,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.24924248982772,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.24924248982772,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.93767186067828,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 4
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.93767186067828,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 4
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 3,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          4,
+          6,
+          -6
+        ]
+      ],
+      [
+        "32526",
+        [
+          4,
+          6,
+          6
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.59553285429833,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.59553285429833,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.59553285429833,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.59553285429833,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.91934005499542,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 4
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.91934005499542,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 4
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 4,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          1,
+          6,
+          -7
+        ]
+      ],
+      [
+        "32526",
+        [
+          1,
+          6,
+          7
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.24924248982772,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.24924248982772,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.24924248982772,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.24924248982772,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.83421969558042,
+          "eligible": true,
+          "tpDelta": 12,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.83421969558042,
+          "eligible": true,
+          "tpDelta": 12,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 5,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          1,
+          6,
+          -8
+        ]
+      ],
+      [
+        "32526",
+        [
+          1,
+          6,
+          8
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.59553285429833,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.59553285429833,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.59553285429833,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.59553285429833,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.01099908340971,
+          "eligible": true,
+          "tpDelta": 34,
+          "fpDelta": 4
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.01099908340971,
+          "eligible": true,
+          "tpDelta": 34,
+          "fpDelta": 4
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 6,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          2,
+          6,
+          -5
+        ]
+      ],
+      [
+        "32009",
+        [
+          2,
+          6,
+          5
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.02839580988659,
+          "eligible": true,
+          "tpDelta": 104,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.02839580988659,
+          "eligible": true,
+          "tpDelta": 104,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.618020304568525,
+          "eligible": false,
+          "tpDelta": 9,
+          "fpDelta": 24
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.618020304568525,
+          "eligible": false,
+          "tpDelta": 9,
+          "fpDelta": 24
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.02839580988659,
+          "eligible": true,
+          "tpDelta": 104,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.02839580988659,
+          "eligible": true,
+          "tpDelta": 104,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.78854947869033,
+          "eligible": false,
+          "tpDelta": 26,
+          "fpDelta": 28
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.78854947869033,
+          "eligible": false,
+          "tpDelta": 26,
+          "fpDelta": 28
+        }
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "i": 7,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -7
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          7
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.99853372434018,
+          "eligible": true,
+          "tpDelta": 34,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.99853372434018,
+          "eligible": true,
+          "tpDelta": 34,
+          "fpDelta": 6
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 8,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          2,
+          6,
+          -6
+        ]
+      ],
+      [
+        "32009",
+        [
+          2,
+          6,
+          6
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.618020304568525,
+          "eligible": false,
+          "tpDelta": 9,
+          "fpDelta": 24
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.618020304568525,
+          "eligible": false,
+          "tpDelta": 9,
+          "fpDelta": 24
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.78265642151482,
+          "eligible": false,
+          "tpDelta": 24,
+          "fpDelta": 26
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.78265642151482,
+          "eligible": false,
+          "tpDelta": 24,
+          "fpDelta": 26
+        }
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "i": 9,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -8
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          8
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.93627540743454,
+          "eligible": true,
+          "tpDelta": 34,
+          "fpDelta": 16
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.93627540743454,
+          "eligible": true,
+          "tpDelta": 34,
+          "fpDelta": 16
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 10,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          -5
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          5
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.90757381258022,
+          "eligible": true,
+          "tpDelta": 20,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.90757381258022,
+          "eligible": true,
+          "tpDelta": 20,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 11,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          -6
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          6
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.96258940033009,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.96258940033009,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 12,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          3,
+          6,
+          -7
+        ]
+      ],
+      [
+        "32009",
+        [
+          3,
+          6,
+          7
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 52.053486150907354,
+          "eligible": true,
+          "tpDelta": 25,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 52.053486150907354,
+          "eligible": true,
+          "tpDelta": 25,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.90757381258022,
+          "eligible": true,
+          "tpDelta": 20,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.90757381258022,
+          "eligible": true,
+          "tpDelta": 20,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 13,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          3,
+          6,
+          -8
+        ]
+      ],
+      [
+        "32009",
+        [
+          3,
+          6,
+          8
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 52.053486150907354,
+          "eligible": true,
+          "tpDelta": 25,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 52.053486150907354,
+          "eligible": true,
+          "tpDelta": 25,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.98092792958005,
+          "eligible": true,
+          "tpDelta": 28,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.98092792958005,
+          "eligible": true,
+          "tpDelta": 28,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 14,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          2,
+          6,
+          -4
+        ]
+      ],
+      [
+        "32009",
+        [
+          2,
+          6,
+          4
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.618020304568525,
+          "eligible": false,
+          "tpDelta": 9,
+          "fpDelta": 24
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.618020304568525,
+          "eligible": false,
+          "tpDelta": 9,
+          "fpDelta": 24
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.83754116355654,
+          "eligible": false,
+          "tpDelta": 30,
+          "fpDelta": 26
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.83754116355654,
+          "eligible": false,
+          "tpDelta": 30,
+          "fpDelta": 26
+        }
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "i": 15,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -6
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          6
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.04180418041804,
+          "eligible": true,
+          "tpDelta": 36,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.04180418041804,
+          "eligible": true,
+          "tpDelta": 36,
+          "fpDelta": 2
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 16,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          2,
+          6,
+          -5
+        ]
+      ],
+      [
+        "32009",
+        [
+          2,
+          6,
+          5
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.02839580988659,
+          "eligible": true,
+          "tpDelta": 104,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.02839580988659,
+          "eligible": true,
+          "tpDelta": 104,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.618020304568525,
+          "eligible": false,
+          "tpDelta": 9,
+          "fpDelta": 24
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.618020304568525,
+          "eligible": false,
+          "tpDelta": 9,
+          "fpDelta": 24
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.02839580988659,
+          "eligible": true,
+          "tpDelta": 104,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.02839580988659,
+          "eligible": true,
+          "tpDelta": 104,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.78854947869033,
+          "eligible": false,
+          "tpDelta": 26,
+          "fpDelta": 28
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.78854947869033,
+          "eligible": false,
+          "tpDelta": 26,
+          "fpDelta": 28
+        }
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "i": 17,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -7
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          7
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.99853372434018,
+          "eligible": true,
+          "tpDelta": 34,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.99853372434018,
+          "eligible": true,
+          "tpDelta": 34,
+          "fpDelta": 6
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 18,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          2,
+          6,
+          -6
+        ]
+      ],
+      [
+        "32009",
+        [
+          2,
+          6,
+          6
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.618020304568525,
+          "eligible": false,
+          "tpDelta": 9,
+          "fpDelta": 24
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.618020304568525,
+          "eligible": false,
+          "tpDelta": 9,
+          "fpDelta": 24
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.81924624954263,
+          "eligible": false,
+          "tpDelta": 28,
+          "fpDelta": 26
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.81924624954263,
+          "eligible": false,
+          "tpDelta": 28,
+          "fpDelta": 26
+        }
+      }
+    ],
+    "eligible": false
+  },
+  {
+    "i": 19,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -8
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          8
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.97289873649515,
+          "eligible": true,
+          "tpDelta": 38,
+          "fpDelta": 16
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.97289873649515,
+          "eligible": true,
+          "tpDelta": 38,
+          "fpDelta": 16
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 20,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          -5
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          5
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.90757381258022,
+          "eligible": true,
+          "tpDelta": 20,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.90757381258022,
+          "eligible": true,
+          "tpDelta": 20,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 21,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          -6
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          6
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.92591234183018,
+          "eligible": true,
+          "tpDelta": 22,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.92591234183018,
+          "eligible": true,
+          "tpDelta": 22,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 22,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          3,
+          6,
+          -7
+        ]
+      ],
+      [
+        "32009",
+        [
+          3,
+          6,
+          7
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 52.053486150907354,
+          "eligible": true,
+          "tpDelta": 25,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 52.053486150907354,
+          "eligible": true,
+          "tpDelta": 25,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.90757381258022,
+          "eligible": true,
+          "tpDelta": 20,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.90757381258022,
+          "eligible": true,
+          "tpDelta": 20,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 23,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          -7
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          7
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.03594351732991,
+          "eligible": true,
+          "tpDelta": 34,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.03594351732991,
+          "eligible": true,
+          "tpDelta": 34,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 24,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          3,
+          6,
+          -8
+        ]
+      ],
+      [
+        "32009",
+        [
+          3,
+          6,
+          8
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 52.053486150907354,
+          "eligible": true,
+          "tpDelta": 25,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 52.053486150907354,
+          "eligible": true,
+          "tpDelta": 25,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 25,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          3,
+          6,
+          -9
+        ]
+      ],
+      [
+        "32009",
+        [
+          3,
+          6,
+          9
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.02839580988659,
+          "eligible": true,
+          "tpDelta": 104,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.02839580988659,
+          "eligible": true,
+          "tpDelta": 104,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 52.053486150907354,
+          "eligible": true,
+          "tpDelta": 25,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 52.053486150907354,
+          "eligible": true,
+          "tpDelta": 25,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.02839580988659,
+          "eligible": true,
+          "tpDelta": 104,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.02839580988659,
+          "eligible": true,
+          "tpDelta": 104,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.09095910507978,
+          "eligible": true,
+          "tpDelta": 40,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.09095910507978,
+          "eligible": true,
+          "tpDelta": 40,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 26,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -5
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          5
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.04766269477544,
+          "eligible": true,
+          "tpDelta": 38,
+          "fpDelta": 4
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.04766269477544,
+          "eligible": true,
+          "tpDelta": 38,
+          "fpDelta": 4
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 27,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -6
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          6
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.04180418041804,
+          "eligible": true,
+          "tpDelta": 36,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.04180418041804,
+          "eligible": true,
+          "tpDelta": 36,
+          "fpDelta": 2
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 28,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -7
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          7
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.3746861743572,
+          "eligible": true,
+          "tpDelta": 144,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.03519061583577,
+          "eligible": true,
+          "tpDelta": 38,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.03519061583577,
+          "eligible": true,
+          "tpDelta": 38,
+          "fpDelta": 6
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 29,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          -5
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          5
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 30,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          -6
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          6
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.92591234183018,
+          "eligible": true,
+          "tpDelta": 22,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.92591234183018,
+          "eligible": true,
+          "tpDelta": 22,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 31,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          -7
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          7
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.99926645883001,
+          "eligible": true,
+          "tpDelta": 30,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.99926645883001,
+          "eligible": true,
+          "tpDelta": 30,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 32,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -4
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          4
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.0968096809681,
+          "eligible": true,
+          "tpDelta": 42,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.0968096809681,
+          "eligible": true,
+          "tpDelta": 42,
+          "fpDelta": 2
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 33,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -5
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          5
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.04766269477544,
+          "eligible": true,
+          "tpDelta": 38,
+          "fpDelta": 4
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.04766269477544,
+          "eligible": true,
+          "tpDelta": 38,
+          "fpDelta": 4
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 34,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -6
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          6
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.07847451411808,
+          "eligible": true,
+          "tpDelta": 40,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.07847451411808,
+          "eligible": true,
+          "tpDelta": 40,
+          "fpDelta": 2
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 35,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          -5
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          5
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.35312959916891,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.90757381258022,
+          "eligible": true,
+          "tpDelta": 20,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.90757381258022,
+          "eligible": true,
+          "tpDelta": 20,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 36,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          -6
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          6
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.96258940033009,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.96258940033009,
+          "eligible": true,
+          "tpDelta": 26,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 37,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          -7
+        ]
+      ],
+      [
+        "32009",
+        [
+          1,
+          6,
+          7
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.8943011779688,
+          "eligible": true,
+          "tpDelta": 15,
+          "fpDelta": 2
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.99926645883001,
+          "eligible": true,
+          "tpDelta": 30,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.99926645883001,
+          "eligible": true,
+          "tpDelta": 30,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 38,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -3
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          3
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.13228291922778,
+          "eligible": true,
+          "tpDelta": 116,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.11514484781812,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.11514484781812,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 2
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 39,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -4
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          4
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.0968096809681,
+          "eligible": true,
+          "tpDelta": 42,
+          "fpDelta": 2
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.0968096809681,
+          "eligible": true,
+          "tpDelta": 42,
+          "fpDelta": 2
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 40,
+    "pair": [
+      0,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          -5
+        ]
+      ],
+      [
+        "32009",
+        [
+          4,
+          6,
+          5
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.76582882596246,
+          "eligible": true,
+          "tpDelta": 9,
+          "fpDelta": 6
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 72.47857328369838,
+          "eligible": true,
+          "tpDelta": 156,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.08432630614115,
+          "eligible": true,
+          "tpDelta": 42,
+          "fpDelta": 4
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.08432630614115,
+          "eligible": true,
+          "tpDelta": 42,
+          "fpDelta": 4
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 41,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32316",
+        [
+          5,
+          9,
+          -10
+        ]
+      ],
+      [
+        "32316",
+        [
+          5,
+          9,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 42,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32316",
+        [
+          5,
+          8,
+          -10
+        ]
+      ],
+      [
+        "32316",
+        [
+          5,
+          8,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 43,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32316",
+        [
+          5,
+          9,
+          -10
+        ]
+      ],
+      [
+        "32316",
+        [
+          5,
+          9,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 44,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          9,
+          -10
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          9,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.86834154873589,
+          "eligible": true,
+          "tpDelta": 17,
+          "fpDelta": 9
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.86834154873589,
+          "eligible": true,
+          "tpDelta": 17,
+          "fpDelta": 9
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 45,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          8,
+          -10
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          8,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.91787362724813,
+          "eligible": true,
+          "tpDelta": 17,
+          "fpDelta": 3
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.91787362724813,
+          "eligible": true,
+          "tpDelta": 17,
+          "fpDelta": 3
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 46,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          7,
+          -10
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          7,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 47,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          6,
+          -10
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          6,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.85525062765129,
+          "eligible": true,
+          "tpDelta": 84,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.85525062765129,
+          "eligible": true,
+          "tpDelta": 84,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.847133757961785,
+          "eligible": true,
+          "tpDelta": 11,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.847133757961785,
+          "eligible": true,
+          "tpDelta": 11,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.85525062765129,
+          "eligible": true,
+          "tpDelta": 84,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.85525062765129,
+          "eligible": true,
+          "tpDelta": 84,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 48,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          12,
+          -10
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          12,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.21932880982945,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.21932880982945,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 49,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          12,
+          -10
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          12,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.12763616357968,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.12763616357968,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 50,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          13,
+          -10
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          13,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.21932880982945,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.21932880982945,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 51,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          13,
+          -10
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          13,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.12763616357968,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.12763616357968,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 52,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          9,
+          -10
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          9,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.21932880982945,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.21932880982945,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 53,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          9,
+          -10
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          9,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.12763616357968,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.12763616357968,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 54,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          8,
+          -10
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          8,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.21932880982945,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.21932880982945,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 55,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          8,
+          -10
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          8,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.12763616357968,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.12763616357968,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 56,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          12,
+          -10
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          12,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.12763616357968,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.12763616357968,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 57,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          9,
+          -9
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          9,
+          9
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.5782183360748,
+          "eligible": true,
+          "tpDelta": 52,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.5782183360748,
+          "eligible": true,
+          "tpDelta": 52,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.5782183360748,
+          "eligible": true,
+          "tpDelta": 52,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.5782183360748,
+          "eligible": true,
+          "tpDelta": 52,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.21932880982945,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.21932880982945,
+          "eligible": true,
+          "tpDelta": 54,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 58,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          12,
+          -10
+        ]
+      ],
+      [
+        "32526",
+        [
+          5,
+          12,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.7515923566879,
+          "eligible": true,
+          "tpDelta": 5,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.69941996363951,
+          "eligible": true,
+          "tpDelta": 66,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 68.12763616357968,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 68.12763616357968,
+          "eligible": true,
+          "tpDelta": 44,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 59,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          9,
+          -10
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          9,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.86834154873589,
+          "eligible": true,
+          "tpDelta": 17,
+          "fpDelta": 9
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.86834154873589,
+          "eligible": true,
+          "tpDelta": 17,
+          "fpDelta": 9
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 60,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          8,
+          -10
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          8,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.91787362724813,
+          "eligible": true,
+          "tpDelta": 17,
+          "fpDelta": 3
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.91787362724813,
+          "eligible": true,
+          "tpDelta": 17,
+          "fpDelta": 3
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  },
+  {
+    "i": 61,
+    "pair": [
+      1,
+      2
+    ],
+    "parts": 12,
+    "carriers": [
+      [
+        "40490",
+        [
+          12,
+          5,
+          -2
+        ]
+      ],
+      [
+        "40490",
+        [
+          12,
+          5,
+          2
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          7,
+          -10
+        ]
+      ],
+      [
+        "32524",
+        [
+          5,
+          7,
+          10
+        ]
+      ]
+    ],
+    "scores": [
+      {
+        "view": "front",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "left",
+        "geometry": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 51.67197452229299,
+          "after": 51.894904458598724,
+          "eligible": true,
+          "tpDelta": 14,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "rear",
+        "geometry": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 71.128040862263,
+          "after": 71.78599255475716,
+          "eligible": true,
+          "tpDelta": 76,
+          "fpDelta": 0
+        }
+      },
+      {
+        "view": "overhead",
+        "geometry": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        },
+        "fg": {
+          "before": 67.72418852008069,
+          "after": 67.94425087108014,
+          "eligible": true,
+          "tpDelta": 24,
+          "fpDelta": 0
+        }
+      }
+    ],
+    "eligible": true
+  }
+]

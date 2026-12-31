@@ -1,0 +1,54 @@
+[
+  {
+    "id": "pinhole-90-18",
+    "changes": [
+      {
+        "kind": "lost",
+        "x": 318,
+        "y": 150,
+        "before": "fascia-0-a-tile",
+        "after": "split-bridge-396",
+        "beforeDepth": 7.012559267241272,
+        "afterDepth": 10.154874784101224
+      },
+      {
+        "kind": "lost",
+        "x": 318,
+        "y": 153,
+        "before": "fascia-0-a-tile",
+        "after": "split-bridge-396",
+        "beforeDepth": 6.782794114325014,
+        "afterDepth": 9.929944212072172
+      }
+    ],
+    "counts": {
+      "lost:fascia-0-a-tile -> split-bridge-396": 2
+    }
+  },
+  {
+    "id": "pinhole-270-18",
+    "changes": [
+      {
+        "kind": "lost",
+        "x": 81,
+        "y": 150,
+        "before": "fascia-0-b-tile",
+        "after": "split-bridge-631",
+        "beforeDepth": 7.012559267241244,
+        "afterDepth": 10.154874784101224
+      },
+      {
+        "kind": "lost",
+        "x": 81,
+        "y": 153,
+        "before": "fascia-0-b-tile",
+        "after": "split-bridge-631",
+        "beforeDepth": 6.782794114325014,
+        "afterDepth": 9.929944212072172
+      }
+    ],
+    "counts": {
+      "lost:fascia-0-b-tile -> split-bridge-631": 2
+    }
+  }
+]

@@ -1,0 +1,12 @@
+'use strict';
+const fs=require('fs'),C=require('../connections'),H=require('../car-access-sha256'),A=require('node:assert/strict'),j=JSON.parse(fs.readFileSync('../artifacts/minivan/full-auto/frozen-job.json')),base=j.incumbent,old=C.validateAssembly(base.placements),by=new Map(base.placements.map(p=>[p.id,p])),s=(a,b)=>JSON.stringify(a)===JSON.stringify(b),frameIds=['upper-bonnet-support-0--1','upper-bonnet-support-0-1'],keepPin0=['shell-3-0-pin-1','shell-3-1-pin-1'],removed=new Set(frameIds.concat(keepPin0)),diagnostics=[];
+const p=(id,part,position,axis,along)=>({id,part,position,axis,along,colour_key:'unspecified'}),rows=[];
+for(const front of [['32524',6],['32525',6],['32523',10],['32316',8],['32524',7]])for(const bottom of [['32523',8],['32316',6],['40490',6]]){
+ const raw=base.placements.filter(q=>!removed.has(q.id)),adds=[];
+ for(const z of [-6,6]){adds.push(p('mini-split-front-'+z,front[0],[5,front[1],z],[0,0,1],[0,1,0]),p('mini-split-top-'+z,'40490',[6,12,z],[0,1,0],[1,0,0]),p('mini-split-bottom-'+z,bottom[0],[bottom[1],6,z],[0,1,0],[1,0,0]));}
+ const candidate=raw.concat(adds),v=C.validateAssembly(candidate),retained=old.mates.filter(m=>!removed.has(m.host)&&!removed.has(m.shaft)),preserved=retained.every(m=>v.mates.some(q=>s(q,m))),seats=old.mates.filter(m=>frameIds.includes(m.host)&&!removed.has(m.shaft)).map(m=>{const q=C.place(by.get(m.host)).ports.find(p=>p.index===m.port),next=v.mates.filter(n=>n.shaft===m.shaft&&adds.some(p=>p.id===n.host)).map(n=>{const host=adds.find(p=>p.id===n.host),a=C.place(host).ports.find(t=>t.index===n.port);return {m:n,center:a.center,axis:a.axis};});return {shaft:m.shaft,old:q.center,axis:q.axis,new:next,exact:next.length===1&&s(next[0].center,q.center)&&s(next[0].axis,q.axis)};});
+ const row={front,bottom,parts:candidate.length,ok:v.ok,components:v.components.map(x=>x.length),issues:v.issues.map(x=>({code:x.code,parts:x.parts})).slice(0,8),retained:preserved,exactSeats:seats.filter(x=>x.exact).length,expectedSeats:seats.length};rows.push(row);console.log('MINIVAN_SPLIT',JSON.stringify(row));if(v.issues.every(x=>x.code==='DISCONNECTED')&&preserved&&seats.every(x=>x.exact))diagnostics.push({row,placements:candidate,validation:v,removed:[...removed],added:adds,seats,originalHash:H.hash(JSON.stringify(base.placements)),physicalFitCertified:false});
+}
+fs.writeFileSync('../local-minivan-split-frame-report.json',JSON.stringify(rows,null,2));
+
+fs.writeFileSync('../local-minivan-split-frame-candidates.json',JSON.stringify(diagnostics));

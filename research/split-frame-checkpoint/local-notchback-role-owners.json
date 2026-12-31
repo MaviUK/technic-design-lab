@@ -1,0 +1,640 @@
+[
+  {
+    "id": "pinhole-30-18",
+    "changes": [
+      {
+        "kind": "gained",
+        "x": 255,
+        "y": 109,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": -18.83899959417471,
+        "afterDepth": -22.693790277648873
+      },
+      {
+        "kind": "gained",
+        "x": 255,
+        "y": 110,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": -18.591564423815896,
+        "afterDepth": -21.96193288689338
+      },
+      {
+        "kind": "gained",
+        "x": 255,
+        "y": 111,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": -18.631809459228492,
+        "afterDepth": -22.06202391076289
+      },
+      {
+        "kind": "gained",
+        "x": 255,
+        "y": 112,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": -19.02545869402445,
+        "afterDepth": -22.162232171564483
+      }
+    ],
+    "counts": {
+      "gained:upper-bonnet-support-0-1 -> fascia-3": 4
+    }
+  },
+  {
+    "id": "pinhole-120-18",
+    "changes": [
+      {
+        "kind": "lost",
+        "x": 333,
+        "y": 154,
+        "before": "fascia-1",
+        "after": "split-front--6",
+        "beforeDepth": 9.312027824882165,
+        "afterDepth": 9.354373587094415
+      },
+      {
+        "kind": "lost",
+        "x": 333,
+        "y": 155,
+        "before": "fascia-1",
+        "after": "split-front--6",
+        "beforeDepth": 9.188396037592383,
+        "afterDepth": 9.288727684678548
+      },
+      {
+        "kind": "gained",
+        "x": 319,
+        "y": 161,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 19.961431849043606,
+        "afterDepth": 14.469901734855284
+      },
+      {
+        "kind": "gained",
+        "x": 320,
+        "y": 161,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 19.74797562469584,
+        "afterDepth": 14.469901734855313
+      },
+      {
+        "kind": "gained",
+        "x": 318,
+        "y": 162,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 20.294556789950065,
+        "afterDepth": 15.032881926893396
+      },
+      {
+        "kind": "gained",
+        "x": 321,
+        "y": 162,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 19.565230479624148,
+        "afterDepth": 15.032881926893424
+      },
+      {
+        "kind": "gained",
+        "x": 317,
+        "y": 163,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 19.414548809822605,
+        "afterDepth": 15.591171360334727
+      },
+      {
+        "kind": "gained",
+        "x": 308,
+        "y": 164,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": 19.009468758829883,
+        "afterDepth": 17.20279698717505
+      },
+      {
+        "kind": "gained",
+        "x": 316,
+        "y": 164,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 19.82963319989679,
+        "afterDepth": 16.14482841715588
+      },
+      {
+        "kind": "gained",
+        "x": 315,
+        "y": 165,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 19.76301366217021,
+        "afterDepth": 16.693910514493837
+      },
+      {
+        "kind": "lost",
+        "x": 315,
+        "y": 166,
+        "before": "fascia-1",
+        "after": "split-front-6",
+        "beforeDepth": 17.238474124495184,
+        "afterDepth": 19.51378670547436
+      }
+    ],
+    "counts": {
+      "lost:fascia-1 -> split-front--6": 2,
+      "gained:upper-bonnet-support-0-1 -> fascia-1": 7,
+      "gained:upper-bonnet-support-0-1 -> fascia-3": 1,
+      "lost:fascia-1 -> split-front-6": 1
+    }
+  },
+  {
+    "id": "pinhole-150-18",
+    "changes": [
+      {
+        "kind": "gained",
+        "x": 279,
+        "y": 161,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": 21.279953950204828,
+        "afterDepth": 20.849892526017868
+      },
+      {
+        "kind": "gained",
+        "x": 246,
+        "y": 169,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": 28.62768726470037,
+        "afterDepth": 25.561273160926987
+      },
+      {
+        "kind": "gained",
+        "x": 247,
+        "y": 169,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": 28.62768726470037,
+        "afterDepth": 25.403044119078217
+      },
+      {
+        "kind": "gained",
+        "x": 246,
+        "y": 170,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": 29.09817353484722,
+        "afterDepth": 25.47663414144992
+      },
+      {
+        "kind": "gained",
+        "x": 247,
+        "y": 170,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": 29.01520676736662,
+        "afterDepth": 25.318187974825705
+      },
+      {
+        "kind": "gained",
+        "x": 248,
+        "y": 170,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": 28.92863848575506,
+        "afterDepth": 25.15933494498033
+      },
+      {
+        "kind": "gained",
+        "x": 247,
+        "y": 171,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": 29.16196147829355,
+        "afterDepth": 25.23321527476864
+      },
+      {
+        "kind": "gained",
+        "x": 248,
+        "y": 171,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": 29.047897480183934,
+        "afterDepth": 25.074143834068025
+      }
+    ],
+    "counts": {
+      "gained:upper-bonnet-support-0--1 -> fascia-3": 1,
+      "gained:upper-bonnet-support-0-1 -> fascia-3": 7
+    }
+  },
+  {
+    "id": "pinhole-210-18",
+    "changes": [
+      {
+        "kind": "gained",
+        "x": 120,
+        "y": 161,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-3",
+        "beforeDepth": 21.279953950204828,
+        "afterDepth": 20.849892526017896
+      },
+      {
+        "kind": "gained",
+        "x": 152,
+        "y": 169,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": 28.62768726470037,
+        "afterDepth": 25.403044119078217
+      },
+      {
+        "kind": "gained",
+        "x": 153,
+        "y": 169,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": 28.62768726470037,
+        "afterDepth": 25.561273160926987
+      },
+      {
+        "kind": "gained",
+        "x": 151,
+        "y": 170,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": 28.92863848575506,
+        "afterDepth": 25.15933494498033
+      },
+      {
+        "kind": "gained",
+        "x": 152,
+        "y": 170,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": 29.01520676736662,
+        "afterDepth": 25.318187974825733
+      },
+      {
+        "kind": "gained",
+        "x": 153,
+        "y": 170,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": 29.09817353484722,
+        "afterDepth": 25.47663414144995
+      },
+      {
+        "kind": "gained",
+        "x": 151,
+        "y": 171,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": 29.047897480183963,
+        "afterDepth": 25.074143834068053
+      },
+      {
+        "kind": "gained",
+        "x": 152,
+        "y": 171,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": 29.16196147829355,
+        "afterDepth": 25.233215274768668
+      }
+    ],
+    "counts": {
+      "gained:upper-bonnet-support-0-1 -> fascia-3": 1,
+      "gained:upper-bonnet-support-0--1 -> fascia-3": 7
+    }
+  },
+  {
+    "id": "pinhole-240-18",
+    "changes": [
+      {
+        "kind": "gained",
+        "x": 79,
+        "y": 161,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 19.747975624695812,
+        "afterDepth": 14.469901734855313
+      },
+      {
+        "kind": "gained",
+        "x": 80,
+        "y": 161,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 19.961431849043635,
+        "afterDepth": 14.469901734855284
+      },
+      {
+        "kind": "gained",
+        "x": 78,
+        "y": 162,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 19.565230479624148,
+        "afterDepth": 15.032881926893424
+      },
+      {
+        "kind": "gained",
+        "x": 81,
+        "y": 162,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 20.29455678995012,
+        "afterDepth": 15.032881926893424
+      },
+      {
+        "kind": "gained",
+        "x": 82,
+        "y": 163,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 19.414548809822605,
+        "afterDepth": 15.591171360334727
+      },
+      {
+        "kind": "gained",
+        "x": 83,
+        "y": 164,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 19.82963319989679,
+        "afterDepth": 16.144828417155907
+      },
+      {
+        "kind": "gained",
+        "x": 91,
+        "y": 164,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": 19.00946875882994,
+        "afterDepth": 17.20279698717502
+      },
+      {
+        "kind": "gained",
+        "x": 84,
+        "y": 165,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 19.763013662170238,
+        "afterDepth": 16.693910514493837
+      }
+    ],
+    "counts": {
+      "gained:upper-bonnet-support-0--1 -> fascia-1": 7,
+      "gained:upper-bonnet-support-0--1 -> fascia-3": 1
+    }
+  },
+  {
+    "id": "pinhole-330-18",
+    "changes": [
+      {
+        "kind": "gained",
+        "x": 144,
+        "y": 109,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": -18.83899959417471,
+        "afterDepth": -22.693790277648873
+      },
+      {
+        "kind": "gained",
+        "x": 144,
+        "y": 110,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": -18.591564423815925,
+        "afterDepth": -21.96193288689338
+      },
+      {
+        "kind": "gained",
+        "x": 144,
+        "y": 111,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": -18.63180945922852,
+        "afterDepth": -22.06202391076286
+      },
+      {
+        "kind": "gained",
+        "x": 144,
+        "y": 112,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-3",
+        "beforeDepth": -19.025458694024422,
+        "afterDepth": -22.162232171564483
+      }
+    ],
+    "counts": {
+      "gained:upper-bonnet-support-0--1 -> fascia-3": 4
+    }
+  },
+  {
+    "id": "pinhole-135-35",
+    "changes": [
+      {
+        "kind": "lost",
+        "x": 283,
+        "y": 165,
+        "before": "fascia-1",
+        "after": "split-front--6",
+        "beforeDepth": 12.94438470096776,
+        "afterDepth": 13.564794582784685
+      },
+      {
+        "kind": "gained",
+        "x": 261,
+        "y": 179,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 21.32292293764641,
+        "afterDepth": 18.295943234675235
+      },
+      {
+        "kind": "gained",
+        "x": 262,
+        "y": 179,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 21.31942919948935,
+        "afterDepth": 18.295943234675264
+      },
+      {
+        "kind": "gained",
+        "x": 263,
+        "y": 179,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 21.261210288913404,
+        "afterDepth": 18.295943234675235
+      },
+      {
+        "kind": "gained",
+        "x": 261,
+        "y": 180,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 21.66076714039295,
+        "afterDepth": 18.66213828044036
+      },
+      {
+        "kind": "gained",
+        "x": 262,
+        "y": 180,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 21.575785811084714,
+        "afterDepth": 18.66213828044036
+      },
+      {
+        "kind": "gained",
+        "x": 263,
+        "y": 180,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 21.40808888152877,
+        "afterDepth": 18.66213828044033
+      },
+      {
+        "kind": "gained",
+        "x": 260,
+        "y": 181,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 21.098542150097742,
+        "afterDepth": 19.026287793397728
+      },
+      {
+        "kind": "gained",
+        "x": 262,
+        "y": 181,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 21.694492522971274,
+        "afterDepth": 19.026287793397728
+      },
+      {
+        "kind": "gained",
+        "x": 263,
+        "y": 181,
+        "before": "upper-bonnet-support-0-1",
+        "after": "fascia-1",
+        "beforeDepth": 21.38309227171959,
+        "afterDepth": 19.026287793397728
+      }
+    ],
+    "counts": {
+      "lost:fascia-1 -> split-front--6": 1,
+      "gained:upper-bonnet-support-0-1 -> fascia-1": 9
+    }
+  },
+  {
+    "id": "pinhole-225-35",
+    "changes": [
+      {
+        "kind": "gained",
+        "x": 136,
+        "y": 179,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 21.261210288913404,
+        "afterDepth": 18.295943234675235
+      },
+      {
+        "kind": "gained",
+        "x": 137,
+        "y": 179,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 21.31942919948932,
+        "afterDepth": 18.295943234675235
+      },
+      {
+        "kind": "gained",
+        "x": 138,
+        "y": 179,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 21.32292293764641,
+        "afterDepth": 18.295943234675235
+      },
+      {
+        "kind": "gained",
+        "x": 136,
+        "y": 180,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 21.40808888152877,
+        "afterDepth": 18.66213828044036
+      },
+      {
+        "kind": "gained",
+        "x": 137,
+        "y": 180,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 21.575785811084714,
+        "afterDepth": 18.66213828044036
+      },
+      {
+        "kind": "gained",
+        "x": 138,
+        "y": 180,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 21.66076714039292,
+        "afterDepth": 18.66213828044036
+      },
+      {
+        "kind": "gained",
+        "x": 136,
+        "y": 181,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 21.38309227171959,
+        "afterDepth": 19.026287793397728
+      },
+      {
+        "kind": "gained",
+        "x": 137,
+        "y": 181,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 21.694492522971274,
+        "afterDepth": 19.026287793397728
+      },
+      {
+        "kind": "gained",
+        "x": 139,
+        "y": 181,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 21.098542150097714,
+        "afterDepth": 19.026287793397756
+      },
+      {
+        "kind": "gained",
+        "x": 140,
+        "y": 182,
+        "before": "upper-bonnet-support-0--1",
+        "after": "fascia-1",
+        "beforeDepth": 20.777916969637772,
+        "afterDepth": 19.388408865056817
+      }
+    ],
+    "counts": {
+      "gained:upper-bonnet-support-0--1 -> fascia-1": 10
+    }
+  }
+]

@@ -1,0 +1,69 @@
+{
+  "schema": "technic-original-split-frame-source-diagnostic-v1",
+  "state": "not release eligible",
+  "sourceInputs": [
+    {
+      "path": "local-minivan-split-frame-candidate.json",
+      "sha256": "258bf7f9b1276c9c8653a042fafa04fed0915048d4db3592377946426e3bd9f3"
+    },
+    {
+      "path": "local-minivan-split-bridge-atlas.json",
+      "sha256": "6f1f5585fab847723d17b77a083d320502ab691bc5b34d6633a9899eb1cec857"
+    },
+    {
+      "path": "local-minivan-split-source-prefilter.json",
+      "sha256": "bfd1838367939f81f6b5f4bdbf307fb606682226bd091b045e18c2f874fba43a"
+    },
+    {
+      "path": "local-minivan-split-pixel-deficit.json",
+      "sha256": "b73ca24782ed3021c9e37d7edaf1e96eab6578406f4c49a544b407700ab26815"
+    },
+    {
+      "path": "local-minivan-rear-leg-recovery.json",
+      "sha256": "9fc644fc37750481210d02055f82778aa30fc1e00c42c3829d47f05038eb7edc"
+    },
+    {
+      "path": "local-minivan-top-seat-atlas.json",
+      "sha256": "0b177df1ed2fb3de68b69133e87819b01bdc0d6b7c1f8d0028d0ea073ef7d6d7"
+    },
+    {
+      "path": "local-minivan-nominal-deficit.json",
+      "sha256": "fe39f1b029f15d5f988250adcb6110fda33fc6ab998a273b8fe8cb74919fecdc"
+    },
+    {
+      "path": "local-minivan-role-owners.json",
+      "sha256": "ba33d488ac2028fbf45e4a9285d6a4a553c527976c8074d4dc67145cc6fb2ece"
+    },
+    {
+      "path": "notchback-split-rails-diagnostic.json",
+      "sha256": "d39b052cc2b2b2870fc3512d9f9df9c42b8fd927168ef4cb9b5b31aa05bcfd62"
+    },
+    {
+      "path": "local-notchback-role-owners.json",
+      "sha256": "9aa5f45bd806dbb97a2849e6052d178f8868c6c982be06b34a5515512c878304"
+    },
+    {
+      "path": "notchback-split-bridge-atlas.json",
+      "sha256": "37083d54e4de4005558f2baf65fae0a15a74cb58534878978cc2e9ecca409bc9"
+    },
+    {
+      "path": "local-split-source-prefilter.json",
+      "sha256": "c19e07fc4adb2eeb724a1ad0068ba81236303a1dd5d16df4ca851b7f888f5673"
+    },
+    {
+      "path": "artifacts/minivan/full-auto/frozen-job.json",
+      "sha256": "856bc846e22e82c6e9fb8d17d52d32521b5f54a8d8b921ee959733a31db14fff"
+    },
+    {
+      "path": "artifacts/notchback/full-auto/frozen-job.json",
+      "sha256": "72dbe9fd8d705fb6c5d4715ed03061e352dd59bf722d5117e555f9309fa0036f"
+    }
+  ],
+  "replay": "Use exact authenticated original minivan/notchback full-auto frozen-job files at ../artifacts/{class}/full-auto/frozen-job.json; copy checkpoint diagnostic inputs to the directory containing the checkout. Local scripts are research-only diagnostic tools, with exact source masks and nominal compatibility. Do not use holdouts for selection or claim physical fit.",
+  "ownerAttribution": {
+    "minivan": "Two bridge carriers hide two headlight pixels in each of two estimated cameras. 89 additive source/nominal candidates based on this bridge cannot restore those lost role pixels; select alternate bridge before geometry recovery.",
+    "notchback": "Split-only frame replacement loses four grille pixels and reveals 59 across eight estimated cameras. Original frame is the prior occluder and split front beam the new occluder."
+  },
+  "physicalFitCertified": false,
+  "releaseEligible": false
+}

@@ -1,0 +1,2021 @@
+{
+  "total": 6,
+  "eligible": 5,
+  "ranked": [
+    {
+      "lower": "local-minivan-lower-32524-13.json",
+      "top": 0,
+      "adds": [
+        {
+          "id": "mini-rear-leg-bottom--6",
+          "part": "32524",
+          "position": [
+            13,
+            7,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-6",
+          "part": "32524",
+          "position": [
+            13,
+            7,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "parts": 435,
+      "scores": [
+        {
+          "view": "front",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "left",
+          "geometry": {
+            "before": 56.44880715705765,
+            "after": 56.51093439363817,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 56.44880715705765,
+            "after": 56.51093439363817,
+            "eligible": true
+          }
+        },
+        {
+          "view": "rear",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "overhead",
+          "geometry": {
+            "before": 50.17453610141466,
+            "after": 50.32151387102701,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 50.17453610141466,
+            "after": 50.32151387102701,
+            "eligible": true
+          }
+        }
+      ],
+      "eligible": true,
+      "total": 2.3133832430638677
+    },
+    {
+      "lower": "local-minivan-lower-32524-12.json",
+      "top": 0,
+      "adds": [
+        {
+          "id": "mini-rear-leg-bottom--6",
+          "part": "32524",
+          "position": [
+            12,
+            7,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-6",
+          "part": "32524",
+          "position": [
+            12,
+            7,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "parts": 435,
+      "scores": [
+        {
+          "view": "front",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "left",
+          "geometry": {
+            "before": 56.44880715705765,
+            "after": 56.51093439363817,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 56.44880715705765,
+            "after": 56.51093439363817,
+            "eligible": true
+          }
+        },
+        {
+          "view": "rear",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "overhead",
+          "geometry": {
+            "before": 50.17453610141466,
+            "after": 50.26639720742238,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 50.17453610141466,
+            "after": 50.26639720742238,
+            "eligible": true
+          }
+        }
+      ],
+      "eligible": true,
+      "total": 2.2031499158546097
+    },
+    {
+      "lower": "local-minivan-lower-32316-13.json",
+      "top": 0,
+      "adds": [
+        {
+          "id": "mini-rear-leg-bottom--6",
+          "part": "32316",
+          "position": [
+            13,
+            7,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-6",
+          "part": "32316",
+          "position": [
+            13,
+            7,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "parts": 435,
+      "scores": [
+        {
+          "view": "front",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "left",
+          "geometry": {
+            "before": 56.44880715705765,
+            "after": 56.51093439363817,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 56.44880715705765,
+            "after": 56.51093439363817,
+            "eligible": true
+          }
+        },
+        {
+          "view": "rear",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "overhead",
+          "geometry": {
+            "before": 50.17453610141466,
+            "after": 50.248024986220834,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 50.17453610141466,
+            "after": 50.248024986220834,
+            "eligible": true
+          }
+        }
+      ],
+      "eligible": true,
+      "total": 2.166405473451519
+    },
+    {
+      "lower": "local-minivan-lower-32316-12.json",
+      "top": 0,
+      "adds": [
+        {
+          "id": "mini-rear-leg-bottom--6",
+          "part": "32316",
+          "position": [
+            12,
+            7,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-6",
+          "part": "32316",
+          "position": [
+            12,
+            7,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "parts": 435,
+      "scores": [
+        {
+          "view": "front",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "left",
+          "geometry": {
+            "before": 56.44880715705765,
+            "after": 56.49850894632207,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 56.44880715705765,
+            "after": 56.49850894632207,
+            "eligible": true
+          }
+        },
+        {
+          "view": "rear",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "overhead",
+          "geometry": {
+            "before": 50.17453610141466,
+            "after": 50.21128054381775,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 50.17453610141466,
+            "after": 50.21128054381775,
+            "eligible": true
+          }
+        }
+      ],
+      "eligible": true,
+      "total": 2.0680656940131428
+    },
+    {
+      "lower": "local-minivan-lower-32523-13.json",
+      "top": 0,
+      "adds": [
+        {
+          "id": "mini-rear-leg-bottom--6",
+          "part": "32523",
+          "position": [
+            13,
+            7,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-6",
+          "part": "32523",
+          "position": [
+            13,
+            7,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "parts": 435,
+      "scores": [
+        {
+          "view": "front",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "left",
+          "geometry": {
+            "before": 56.44880715705765,
+            "after": 56.461232604373755,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 56.44880715705765,
+            "after": 56.461232604373755,
+            "eligible": true
+          }
+        },
+        {
+          "view": "rear",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "overhead",
+          "geometry": {
+            "before": 50.17453610141466,
+            "after": 50.17453610141466,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 50.17453610141466,
+            "after": 50.17453610141466,
+            "eligible": true
+          }
+        }
+      ],
+      "eligible": true,
+      "total": 1.9200241253103343
+    }
+  ],
+  "all": [
+    {
+      "lower": "local-minivan-lower-32316-12.json",
+      "top": 0,
+      "adds": [
+        {
+          "id": "mini-rear-leg-bottom--6",
+          "part": "32316",
+          "position": [
+            12,
+            7,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-6",
+          "part": "32316",
+          "position": [
+            12,
+            7,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "parts": 435,
+      "scores": [
+        {
+          "view": "front",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "left",
+          "geometry": {
+            "before": 56.44880715705765,
+            "after": 56.49850894632207,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 56.44880715705765,
+            "after": 56.49850894632207,
+            "eligible": true
+          }
+        },
+        {
+          "view": "rear",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "overhead",
+          "geometry": {
+            "before": 50.17453610141466,
+            "after": 50.21128054381775,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 50.17453610141466,
+            "after": 50.21128054381775,
+            "eligible": true
+          }
+        }
+      ],
+      "eligible": true,
+      "total": 2.0680656940131428
+    },
+    {
+      "lower": "local-minivan-lower-32316-13.json",
+      "top": 0,
+      "adds": [
+        {
+          "id": "mini-rear-leg-bottom--6",
+          "part": "32316",
+          "position": [
+            13,
+            7,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-6",
+          "part": "32316",
+          "position": [
+            13,
+            7,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "parts": 435,
+      "scores": [
+        {
+          "view": "front",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "left",
+          "geometry": {
+            "before": 56.44880715705765,
+            "after": 56.51093439363817,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 56.44880715705765,
+            "after": 56.51093439363817,
+            "eligible": true
+          }
+        },
+        {
+          "view": "rear",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "overhead",
+          "geometry": {
+            "before": 50.17453610141466,
+            "after": 50.248024986220834,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 50.17453610141466,
+            "after": 50.248024986220834,
+            "eligible": true
+          }
+        }
+      ],
+      "eligible": true,
+      "total": 2.166405473451519
+    },
+    {
+      "lower": "local-minivan-lower-32523-12.json",
+      "top": 0,
+      "adds": [
+        {
+          "id": "mini-rear-leg-bottom--6",
+          "part": "32523",
+          "position": [
+            12,
+            7,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-6",
+          "part": "32523",
+          "position": [
+            12,
+            7,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "parts": 435,
+      "scores": [
+        {
+          "view": "front",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "left",
+          "geometry": {
+            "before": 56.44880715705765,
+            "after": 56.411530815109344,
+            "eligible": false
+          },
+          "foreground": {
+            "before": 56.44880715705765,
+            "after": 56.411530815109344,
+            "eligible": false
+          }
+        },
+        {
+          "view": "rear",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "overhead",
+          "geometry": {
+            "before": 50.17453610141466,
+            "after": 50.17453610141466,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 50.17453610141466,
+            "after": 50.17453610141466,
+            "eligible": true
+          }
+        }
+      ],
+      "eligible": false,
+      "total": 1.8206205467815124
+    },
+    {
+      "lower": "local-minivan-lower-32523-13.json",
+      "top": 0,
+      "adds": [
+        {
+          "id": "mini-rear-leg-bottom--6",
+          "part": "32523",
+          "position": [
+            13,
+            7,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-6",
+          "part": "32523",
+          "position": [
+            13,
+            7,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "parts": 435,
+      "scores": [
+        {
+          "view": "front",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "left",
+          "geometry": {
+            "before": 56.44880715705765,
+            "after": 56.461232604373755,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 56.44880715705765,
+            "after": 56.461232604373755,
+            "eligible": true
+          }
+        },
+        {
+          "view": "rear",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "overhead",
+          "geometry": {
+            "before": 50.17453610141466,
+            "after": 50.17453610141466,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 50.17453610141466,
+            "after": 50.17453610141466,
+            "eligible": true
+          }
+        }
+      ],
+      "eligible": true,
+      "total": 1.9200241253103343
+    },
+    {
+      "lower": "local-minivan-lower-32524-12.json",
+      "top": 0,
+      "adds": [
+        {
+          "id": "mini-rear-leg-bottom--6",
+          "part": "32524",
+          "position": [
+            12,
+            7,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-6",
+          "part": "32524",
+          "position": [
+            12,
+            7,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "parts": 435,
+      "scores": [
+        {
+          "view": "front",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "left",
+          "geometry": {
+            "before": 56.44880715705765,
+            "after": 56.51093439363817,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 56.44880715705765,
+            "after": 56.51093439363817,
+            "eligible": true
+          }
+        },
+        {
+          "view": "rear",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "overhead",
+          "geometry": {
+            "before": 50.17453610141466,
+            "after": 50.26639720742238,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 50.17453610141466,
+            "after": 50.26639720742238,
+            "eligible": true
+          }
+        }
+      ],
+      "eligible": true,
+      "total": 2.2031499158546097
+    },
+    {
+      "lower": "local-minivan-lower-32524-13.json",
+      "top": 0,
+      "adds": [
+        {
+          "id": "mini-rear-leg-bottom--6",
+          "part": "32524",
+          "position": [
+            13,
+            7,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin--6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            -6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-6",
+          "part": "32524",
+          "position": [
+            13,
+            7,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-13",
+          "part": "2780",
+          "position": [
+            13,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "mini-rear-leg-bottom-pin-6-14",
+          "part": "2780",
+          "position": [
+            14,
+            6.5,
+            6
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "parts": 435,
+      "scores": [
+        {
+          "view": "front",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "left",
+          "geometry": {
+            "before": 56.44880715705765,
+            "after": 56.51093439363817,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 56.44880715705765,
+            "after": 56.51093439363817,
+            "eligible": true
+          }
+        },
+        {
+          "view": "rear",
+          "geometry": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 51.90997927154279,
+            "after": 52.38377257921232,
+            "eligible": true
+          }
+        },
+        {
+          "view": "overhead",
+          "geometry": {
+            "before": 50.17453610141466,
+            "after": 50.32151387102701,
+            "eligible": true
+          },
+          "foreground": {
+            "before": 50.17453610141466,
+            "after": 50.32151387102701,
+            "eligible": true
+          }
+        }
+      ],
+      "eligible": true,
+      "total": 2.3133832430638677
+    }
+  ]
+}
