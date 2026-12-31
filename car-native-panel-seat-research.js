@@ -2,7 +2,7 @@
  * geometry only: each panel has separated roots on at least two distinct
  * retained parts, with exact pin mates and no moved or floated stock. */
 'use strict';
-const C=require('./connections'),B=require('./cad-bridge'),P=require('./parts'),Native=require('./cad-native-parts'),Skin=require('./car-exterior-skin'),Mount=require('./car-wheel-mount'),H=require('./car-access-sha256');
+const C=require('./connections'),B=require('./cad-bridge'),P=require('./parts'),Native=require('./cad-native-parts'),Skin=require('./car-exterior-skin'),Mount=require('./car-wheel-mount'),H=require('./car-access-sha256'),Mirror=require('./car-native-panel-mirror-portfolio');
 const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],round=x=>Math.round(x*1e6)/1e6||0,key=v=>v.map(round).join(','),dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),same=(a,b)=>key(a)===key(b),add=(a,b,k=1)=>a.map((x,i)=>round(x+k*b[i])),sub=(a,b)=>add(a,b,-1),dist=(a,b)=>Math.hypot(...sub(a,b)),direction=a=>axes.findIndex(x=>same(x,a)),axisKey=a=>Math.floor(direction(a)/2),canon=a=>axes[axisKey(a)*2],raw=(id,part,position,axis,along)=>({id,part,position,axis,along,colour_key:'unspecified'}),flags={physicalFitCertified:false,independentCADAccepted:false,heldOutUsedForSelection:false,releaseEligible:false};
 const roles=new Set(['glass','side-window','windscreen','rear-window','headlight','rear-lamp','grille','front-bumper','rear-bumper']);
 function stock(){return P.catalog.filter(d=>Native.parts[d.id]&&d.geometryStatus==='nominal'&&['panel','curved-panel'].includes(d.kind));}
@@ -19,7 +19,7 @@ function anchorPairs(panel,by){
  pairs.sort((a,b)=>b.spread-a.spread||a.a.root.id.localeCompare(b.a.root.id)||a.b.root.id.localeCompare(b.b.root.id));return pairs.slice(0,3);
 }
 function bbox(p){return {min:[0,1,2].map(i=>Math.min(...p.cells.map(c=>c.box.min[i]))),max:[0,1,2].map(i=>Math.max(...p.cells.map(c=>c.box.max[i])))};}
-function proposals(layout,tag,objective=()=>({hit:1,score:1,outside:0}),{cap=750,maxPoses=320000,parts=stock().map(d=>d.id),normalSet=axes}={}){
+function proposals(layout,tag,objective=()=>({hit:1,score:1,outside:0}),{cap=750,maxPoses=320000,parts=stock().map(d=>d.id),normalSet=axes,mirrorPairCap=180}={}){
  if(!Number.isInteger(cap)||cap<1||cap>2500||!Number.isInteger(maxPoses)||maxPoses<1||maxPoses>1000000)throw Error('Bounded panel stock search required.');
  const validation=C.validateAssembly(layout.placements);if(!validation.ok||validation.components.length!==1)throw Error('Connected nominal model required.');const placed=layout.placements.map(C.place),free=roots(layout,placed,validation),solid=Skin._solidIndex(placed.flatMap(p=>p.cells)),seen=new Set(),groups=[],stats={stock:0,freePorts:free.all.length,poses:0,proxyRejected:0,overlapRejected:0,rootRejected:0,groups:0,selected:0,limited:false};let serial=0;
  const catalog=stock().filter(d=>parts.includes(d.id));stats.stock=catalog.length;const perOrientation=Math.max(1,Math.floor(maxPoses/Math.max(1,catalog.length*normalSet.length*4)));
@@ -37,13 +37,16 @@ function proposals(layout,tag,objective=()=>({hit:1,score:1,outside:0}),{cap=750
    }}
   }
  }
- stats.groups=groups.length;groups.sort((a,b)=>b.metric.score-a.metric.score||b.spread-a.spread||b.span-a.span||a.sig.localeCompare(b.sig));const picked=[],used=new Set(),families=new Map(),take=o=>{if(picked.length<cap&&!used.has(o.sig)){used.add(o.sig);picked.push(o);}};for(const g of groups){const p=g.added.at(-1),k=[g.face,g.part,Math.floor(p.position[0]/4),Math.floor(p.position[2]/3),Math.floor(p.position[1]/2)].join('|');if(!families.has(k))families.set(k,[]);families.get(k).push(g);}for(const g of groups.slice(0,Math.floor(cap*.65)))take(g);for(let n=0;picked.length<cap;n++){let any=false;for(const a of families.values())if(a[n]){any=true;take(a[n]);}if(!any)break;}stats.selected=picked.length;
+ stats.singleGroups=groups.length;const order=(a,b)=>b.metric.score-a.metric.score||b.spread-a.spread||b.span-a.span||a.sig.localeCompare(b.sig);groups.sort(order);
+ const pool=[],seenPool=new Set(),takePool=g=>{if(pool.length<3200&&!seenPool.has(g.sig)){seenPool.add(g.sig);pool.push(g);}},mirrorBins=new Map();
+ for(const g of groups){const p=g.added.find(p=>g.skins.includes(p.id)),k=[g.part,g.face,Math.floor(p.position[0]/4),Math.floor(p.position[1]/3),Math.sign(p.position[2]),Math.floor(Math.abs(p.position[2])/3)].join('|');if(!mirrorBins.has(k))mirrorBins.set(k,[]);mirrorBins.get(k).push(g);}
+ for(const g of groups.slice(0,1600))takePool(g);for(let i=0;pool.length<3200;i++){let any=false;for(const a of mirrorBins.values())if(a[i]){any=true;takePool(a[i]);}if(!any)break;}const paired=Mirror.portfolio(pool,{cap:mirrorPairCap});groups.push(...paired);stats.mirrorPool=pool.length;stats.mirrored=paired.length;stats.groups=groups.length;groups.sort(order);const picked=[],used=new Set(),families=new Map(),take=o=>{if(picked.length<cap&&!used.has(o.sig)){used.add(o.sig);picked.push(o);}};for(const g of groups){const p=g.added.at(-1),k=[g.face,g.part,Math.floor(p.position[0]/4),Math.floor(p.position[2]/3),Math.floor(p.position[1]/2)].join('|');if(!families.has(k))families.set(k,[]);families.get(k).push(g);}for(const g of groups.slice(0,Math.floor(cap*.65)))take(g);for(let n=0;picked.length<cap;n++){let any=false;for(const a of families.values())if(a[n]){any=true;take(a[n]);}if(!any)break;}stats.selected=picked.length;
  return {groups:picked,stats};
 }
 function merge(l,o){
  const old=C.validateAssembly(l.placements),placements=l.placements.concat(o.added),v=C.validateAssembly(placements),ids=new Set(o.added.map(p=>p.id)),mates=new Set(v.mates.map(m=>JSON.stringify(m))),actual=v.mates.filter(m=>ids.has(m.host)||ids.has(m.shaft));if(!old.ok||!v.ok||v.components.length!==1||ids.size!==o.added.length||l.placements.some(p=>ids.has(p.id))||old.mates.some(m=>!mates.has(JSON.stringify(m)))||new Set(o.hosts).size<2||actual.length!==o.roots.length||o.roots.some(r=>!actual.some(m=>Object.entries(r).every(([k,v])=>m[k]===v)))||!B.verifyRoundTrip(placements).unchanged)return null;
  const seenHosts=new Set(actual.filter(m=>!ids.has(m.host)&&ids.has(m.shaft)).map(m=>m.host));if(seenHosts.size<2||o.hosts.some(id=>!seenHosts.has(id)))return null;
- const oldSkin=l.exteriorSkin??{},partIds=[...(oldSkin.partIds??[]),...o.added.map(p=>p.id)],record={mode:'independently-rooted-native-technic-panel' ,partIds:o.added.map(p=>p.id),skinIds:o.skins,roots:o.roots,hosts:o.hosts,spread:o.spread,...flags};
+ const oldSkin=l.exteriorSkin??{},partIds=[...(oldSkin.partIds??[]),...o.added.map(p=>p.id)],record={mode:'independently-rooted-native-technic-panel' ,partIds:o.added.map(p=>p.id),skinIds:o.skins,roots:o.roots,hosts:o.hosts,spread:o.spread,mirrored:o.mirrored===true,...flags};
  return {...l,placements,validation:v,bom:C.billOfMaterials(placements),exteriorSkin:{...oldSkin,appearance:{...oldSkin.appearance,...Object.fromEntries(o.skins.map(id=>[id,'body']))},partIds,groups:[...(oldSkin.groups??[]),record],addedParts:partIds.length},researchNativePanel:{groups:[...(l.researchNativePanel?.groups??[]),record],...flags}};
 }
 module.exports=Object.freeze({stock,roots,anchorPairs,bbox,proposals,merge});
