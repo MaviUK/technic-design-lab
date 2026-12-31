@@ -1,14 +1,14 @@
-name: Open rear wheel mount and short source phased spur integration (research)
+name: Actual utility body-preserved phased spur and isolated native CAD (research)
 on:
   push:
-    branches: [research/open-rear-frame-short-spur-vehicle]
+    branches: [research/utility-669-phased-spur-body-cad]
 permissions:
   contents: read
   actions: read
 jobs:
-  small-spur:
+  phase-body-cad:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -31,15 +31,78 @@ jobs:
           const fs=require('fs'),P=require('path'),H=require('./car-access-sha256'),walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]),out=fs.openSync(process.env.GITHUB_ENV,'a');
           for(const [name,file] of [['intake','bundles.json'],['frozen','frozen-job.json'],['latest','candidate.json'],['combined','candidate.json']]){let a=walk('/tmp/'+name).filter(p=>p.endsWith('/'+file));if(name==='combined')a=a.filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))==='3bbfa90dbbc921fca2589bce66944a3e18921272995280e3ff6a67bb4773e2cd');if(name==='latest')a=a.filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))==='2e5d5002ffc2facb12adcb7cf08c363e52d1a4208a9aa6a07176680a63a20202');if(a.length!==1)throw Error('Exact source missing '+name);fs.writeSync(out,name.toUpperCase()+'_DIR='+P.dirname(a[0])+'\n');}
           NODE
-      - name: Search actual independent bearing ports, exact source phases and preserved photo masks
+      - name: Exact source-qualified body contour and geared architecture replay
         env:
           NODE_OPTIONS: --max-old-space-size=6144
         run: |
-          node --check scripts/research-open-rear-frame-short-spur-vehicle.cjs
-          node scripts/research-open-rear-frame-short-spur-vehicle.cjs "$INTAKE_DIR" "$LATEST_DIR" "$FROZEN_DIR" "$COMBINED_DIR" /tmp/open-rear-frame
+          set -euo pipefail
+          for f in scripts/research-open-rear-frame-first-phase.cjs scripts/research-utility-spur-body-recovery.cjs scripts/research-utility-body-phase-audit.cjs scripts/research-phase-chapter-export.cjs scripts/research-phased-pinned-library.cjs scripts/research-phased-leocad-worker.cjs; do node --check "$f"; done
+          node scripts/research-open-rear-frame-first-phase.cjs "$INTAKE_DIR" "$LATEST_DIR" "$FROZEN_DIR" "$COMBINED_DIR" /tmp/utility-669-diagnostic
+          node scripts/research-utility-spur-body-recovery.cjs "$INTAKE_DIR" "$LATEST_DIR" "$FROZEN_DIR" /tmp/utility-669-diagnostic
+          node scripts/research-utility-body-phase-audit.cjs "$INTAKE_DIR" "$LATEST_DIR" "$FROZEN_DIR" "$COMBINED_DIR" /tmp/utility-669-phase /tmp/utility-669-diagnostic
+          node scripts/research-phase-chapter-export.cjs /tmp/utility-669-phase
+      - name: Prepare CAD runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and individually pinned source closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          # Authenticate only to the public GitHub metadata endpoint to avoid
+          # shared anonymous-runner rate limits. Never send the token to the
+          # release asset host or LDraw. Keep the official digest check.
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          # Only the official x86 Linux release asset; require its GitHub SHA-256.
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          curl --fail --location --retry 2 --silent --show-error https://library.ldraw.org/library/updates/complete.zip -o library.zip
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/downloaded-library.sha256"
+          # Do not use changed archive's geometry; only verify used RGB.
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('library.zip') as z:
+              candidates=[p for p in z.namelist() if p.lower().endswith('/ldconfig.ldr') or p.lower()=='ldconfig.ldr']
+              assert len(candidates)==1
+              open('official-colours.ldr','wb').write(z.read(candidates[0]))
+          PY
+          node "$GITHUB_WORKSPACE/scripts/research-phased-pinned-library.cjs" /tmp/utility-669-phase "$INTAKE_DIR" "$RUNNER_TEMP/leocad/pinned-library" official-colours.ldr "$RUNNER_TEMP/cad-evidence/pinned-source-library.json"
+          echo "LEOCAD_LIB=$RUNNER_TEMP/leocad/pinned-library" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+      - name: Independently render exact phased source geometry and all provisional chapters
+        run: |
+          node scripts/research-phased-leocad-worker.cjs /tmp/utility-669-phase "$INTAKE_DIR" /tmp/utility-669-isolated-cad --execute
+          node - <<'NODE'
+          const A=require('node:assert/strict'),r=require('/tmp/utility-669-isolated-cad/report.json');A.equal(r.status,'external-phased-cad-evidence-verified');A.equal(r.partCount,669);A.equal(r.chapterCount,30);A.equal(r.artifactEvidence.images.length,39);A.equal(r.physicalFitCertified,false);A.equal(r.ordinaryRoundTripAccepted,false);A.equal(r.runningDriveAccepted,false);console.log('UTILITY_669_PHASED_PINNED_SOURCE_CAD_PASS');
+          NODE
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-open-rear-frame-short-spur-vehicle
-          path: /tmp/open-rear-frame/
+          name: original-utility-669-phased-spur-body-cad
+          path: |
+            /tmp/utility-669-phase/
+            /tmp/utility-669-isolated-cad/
+            ${{ runner.temp }}/cad-evidence/
           if-no-files-found: warn
+
