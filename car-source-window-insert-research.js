@@ -46,6 +46,14 @@ function proposals(l,views,tag,{limit=500}={}){
  const result=[];for(let i=0;result.length<limit;i++){let any=false;for(const a of bins.values())if(a[i]){any=true;result.push(a[i]);if(result.length===limit)break;}if(!any)break;}
  return {groups:result,stats};
 }
+// Separate, stricter research policy for late window shape edges. The
+// registered source mask remains unchanged and the old arithmetic proof is
+// retained; inferred interior evidence is measured only from assigned photos.
+const robustWindowMode=typeof process==='object'&&process.env?.WINDOW_ROBUST_POLICY||'original';
+if(!['original','zero-spill','eroded-interior'].includes(robustWindowMode))throw Error('Unknown window comparison policy');
+function interiorPixel(mask,i){const x=i%W,y=Math.floor(i/W);if(x===0||y===0||x===W-1||y===H-1)return false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(!mask[i+dy*W+dx])return false;return true;}
+function robustColourRows(rows,mode=robustWindowMode){return rows.every(r=>mode==='original'||r.spill===0&&(mode!=='eroded-interior'||r.boundary===0));}
+
 function sourceRanks(l,views,mesh){
  const ground=l.mount.groundPlaneStuds??0,base=B.exportModel(l.placements).records,priorRoles={...l.featureBodywork?.appearance,...l.fascia?.appearance,...l.cabinGlazing?.appearance,...l.endGlazing?.appearance},priorGlass=l.placements.map(p=>['glass','side-window','windscreen','rear-window'].includes(priorRoles[p.id])),states=views.map(v=>{const depth=new Float64Array(S).fill(-Infinity),owner=new Int32Array(S).fill(-1),ambiguous=new Uint8Array(S),data=new Uint8ClampedArray(S*4);for(const [i,r] of base.entries())if(P.project(R.recordMesh(r,mesh.get(r.modelId),ground),v.frame,{depth,owner,ambiguous,ownerId:i,data,colour:[160,170,180]}).clipped)throw Error('Existing source clips.');const protectedPixels=[];for(let k=0;k<S;k++)if(owner[k]>=0&&!ambiguous[k]&&priorGlass[owner[k]])protectedPixels.push(k);return {depth,protectedPixels};});
  return (o,proof=false)=>{
@@ -55,13 +63,13 @@ function sourceRanks(l,views,mesh){
   for(const [j,v] of views.entries()){
    const depth=states[j].depth.slice(),owner=new Int32Array(S).fill(-1),ambiguous=new Uint8Array(S),data=new Uint8ClampedArray(S*4);let clipped=false;
    for(const [i,r] of rs.entries())clipped||=P.project(R.recordMesh(r,mesh.get(r.modelId),ground),v.frame,{depth,owner,ambiguous,ownerId:i,data,colour:[160,170,180]}).clipped;
-   let match=0,spill=0,near=0,uncertain=0;const masks=proof?Object.fromEntries(['match','spill','near','uncertain','priorLoss'].map(k=>[k,new Uint8Array(S)])):null,mark=(k,i)=>{if(masks)masks[k][i]=1;};
-   for(let i=0;i<S;i++){const o=owner[i];if(o<0||!labelled[o])continue;if(ambiguous[i]||depth[i]<=states[j].depth[i]+1e-6){uncertain++;mark('uncertain',i);continue;}if(v.mask[i]){match++;mark('match',i);if(Number.isFinite(v.hull[i])&&Math.abs(depth[i]-v.hull[i])<=2.25){near++;mark('near',i);}}else{spill++;mark('spill',i);}}
-   const lost=states[j].protectedPixels.filter(i=>owner[i]>=0&&depth[i]>=states[j].depth[i]-1e-6),priorLoss=lost.length;for(const i of lost)mark('priorLoss',i);rows.push({id:v.id,match,spill,near,uncertain,clipped,visible:match+spill,priorLoss});
+   let match=0,spill=0,near=0,uncertain=0,boundary=0;const masks=proof?Object.fromEntries(['match','spill','near','uncertain','priorLoss'].map(k=>[k,new Uint8Array(S)])):null,mark=(k,i)=>{if(masks)masks[k][i]=1;};
+   for(let i=0;i<S;i++){const o=owner[i];if(o<0||!labelled[o])continue;if(ambiguous[i]||depth[i]<=states[j].depth[i]+1e-6){uncertain++;mark('uncertain',i);continue;}if(v.mask[i]){match++;if(!interiorPixel(v.mask,i))boundary++;mark('match',i);if(Number.isFinite(v.hull[i])&&Math.abs(depth[i]-v.hull[i])<=2.25){near++;mark('near',i);}}else{spill++;mark('spill',i);}}
+   const lost=states[j].protectedPixels.filter(i=>owner[i]>=0&&depth[i]>=states[j].depth[i]-1e-6),priorLoss=lost.length;for(const i of lost)mark('priorLoss',i);rows.push({id:v.id,match,spill,near,uncertain,clipped,visible:match+spill,priorLoss,boundary});
    if(masks)proofs.push({id:v.id,...Object.fromEntries(Object.entries(masks).map(([k,m])=>[k,V.packMask(m)]))});
   }
-  const primary=rows.find(r=>r.id===o.primary),eligible=primary?.match>=12&&primary.near>=.9*primary.match&&rows.every(r=>!r.clipped&&!r.uncertain&&!r.priorLoss&&r.spill<=Math.floor(r.visible*.05));
-  return {eligible,rows,primary:o.primary,depthScope:'Estimated visual-hull proximity guarded for the intended outward-facing view only; secondary projections are colour/owner evidence, not recovered observed surface depth.',match:rows.reduce((n,r)=>n+r.match,0),...(proof?{proofs}:{}),...flags};
+  const primary=rows.find(r=>r.id===o.primary),eligible=primary?.match>=12&&primary.near>=.9*primary.match&&rows.every(r=>!r.clipped&&!r.uncertain&&!r.priorLoss&&r.spill<=Math.floor(r.visible*.05))&&robustColourRows(rows);
+  return {eligible,rows,robustWindowMode,primary:o.primary,depthScope:'Estimated visual-hull proximity guarded for the intended outward-facing view only; secondary projections are colour/owner evidence, not recovered observed surface depth.',match:rows.reduce((n,r)=>n+r.match,0),...(proof?{proofs}:{}),...flags};
  };
 }
 function merge(l,o){
@@ -87,5 +95,5 @@ async function run(start,prep,evidence,mesh,log=()=>{}){
  }
  return {candidate:null,access:null,summary:{stats,ranked:rows.length,reject,starting:start.placements.length,...flags},...flags};
 }
-return Object.freeze({validateEvidence,rectangle,proposals,sourceRanks,merge,selectedProof,run});
+return Object.freeze({validateEvidence,rectangle,proposals,sourceRanks,merge,selectedProof,run,interiorPixel,robustColourRows});
 });
