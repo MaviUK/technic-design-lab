@@ -21,7 +21,7 @@
     "head": "f4f7349fccbddc2f13fe5ee818fb554466579569",
     "tree": "c3f25257e4c75768f1820998a9518740b0457ece",
     "base": "02f122f0358e1c9da1cbcf9423753138ce5547ca",
-    "status": "Held v3.20 56/58. Independent protected pickup 648 recovered historical638 four-view silhouette, estimated-depth and CAD quality, retained exact feature gates; actual isolated source-diverse worker still running. All four mechanism-first browser seeds passed, three growth browser cases now passed. Actual four original photo upload/UI history/independent CAD workflow launched separately; no physical-fit claim or production publication yet."
+    "status": "Held v3.20 56/58; actual portfolio pickup596 fails depth and strict residual124→154, van670 passes all source silhouette and strict but fails a depth view; new van targeted repair launched. Independent pickup648 retained all historical quality but not yet actual worker route. All six browser growth variants passed exact parity; four frozen baseline models passed after wider steering search. Real UI with actual different uploads still not released: new complete body compensation enforcing final original mounted-chassis all-view source/depth gates is pending. New van steering compatible closure378 validated with 16 chapter images."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -114625,6 +114625,1194 @@
         }
       ],
       "releaseDecision": "No merge. Independent targeted research recovered legacy pickup body quality; actual worker input/output evidence is not yet passed. All release gates must rerun, including harness correction and original detail non-regression."
+    },
+    "turn62": {
+      "date": "2026-12-31",
+      "liveUnchanged": "v3.17",
+      "browserGrowth": {
+        "run": 53020123407,
+        "jobs": [
+          {
+            "id": 164170991336,
+            "name": "early-steering (hatchback, 18326909883, edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830...",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 164170991780,
+            "name": "early-steering (van, 18328206233, 692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d220880893...",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 164170991783,
+            "name": "early-steering (roadster, 18234735794, ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a...",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 164170991808,
+            "name": "early-steering (hatchback, 18326909883, edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830...",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 164170991813,
+            "name": "early-steering (pickup, 18326742553, 7c0ff4961fb35368bf58e12c0d1fe5599bddf62af560a49bac1873d2d59f...",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 164170991821,
+            "name": "early-steering (van, 18328206233, 692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d220880893...",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "artifacts": [
+          {
+            "id": 18353635633,
+            "name": "mechanism-first-growth-browser-hatchback-carrier",
+            "digest": "sha256:8543680ea704402b34a7b20333f077c7719b3abced0273a87e6449559ca32070",
+            "expired": false
+          },
+          {
+            "id": 18353405935,
+            "name": "mechanism-first-growth-browser-roadster-panel",
+            "digest": "sha256:4cf3f19987d354c83728e4a27990abd6ea642acf0b4c0c13fb1265caa06e610a",
+            "expired": false
+          },
+          {
+            "id": 18353285460,
+            "name": "mechanism-first-growth-browser-van-carrier",
+            "digest": "sha256:36d5cc0abe8bf26ea554205b14b0bf261a3cf55e3a0362247387ae97ae4530bc",
+            "expired": false
+          },
+          {
+            "id": 18353153440,
+            "name": "mechanism-first-growth-browser-van-panel",
+            "digest": "sha256:b39df027549727d55971cd07c05fbf6ee2ff8d9f21b9cfb283ac45e6baf91f6e",
+            "expired": false
+          },
+          {
+            "id": 18353009400,
+            "name": "mechanism-first-growth-browser-hatchback-panel",
+            "digest": "sha256:06ba2389357d5a36c742a9602d84b976063efcd852f9987dd6407d554beac39b",
+            "expired": false
+          },
+          {
+            "id": 18352054110,
+            "name": "mechanism-first-growth-browser-pickup-panel",
+            "digest": "sha256:a1114bb9336f272bf49ecd4a37c0171face1306a05427ca58c4435ab0eca2b5c",
+            "expired": false
+          }
+        ],
+        "status": "All six exact independently CAD-checked growth worker variants passed actual Chromium and byte-identical chapters."
+      },
+      "actualPhotoInterfaceInitial": {
+        "run": 53021999475,
+        "issues": "Roadster returned 320-part result then original body-only showScale reports crashed on missing partial metadata. Actual hatchback429, pickup457 and van499 source inputs withheld at extra seed depth/strict gate."
+      },
+      "expandedSearchAndPreview": {
+        "branch": "research/mechanism-first-photo-ui",
+        "head": "6b2019493ce6cf94eee849d46cc103d33da015a5",
+        "tree": "0d8738717d40f5a5b42a5a5c70de5e1daf4fda96",
+        "files": [
+          {
+            "path": "car-photo-ui.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "cc7bd7c606463f76ad3ec4d655be35df50d61238"
+          },
+          {
+            "path": "car-selected-finished-front-steering.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "73be35bcf8ef5468280fd6e7d4f060648cfe9015"
+          },
+          {
+            "path": "car-mechanism-first-body.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "bfaa53d69873bb92a135ee1cee3b61fb590a9ad4"
+          },
+          {
+            "path": "scripts/mechanism-first-photo-ui-browser.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "4032167f92e046e75f4e8a027c74e0d34d27cf80"
+          },
+          {
+            "path": "scripts/mechanism-first-browser.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "61accd64a8b8b9b98c3389d885f6304da3e01d6e"
+          },
+          {
+            "path": ".github/workflows/mechanism-first-frozen-parity.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "0328215a00da0de10309431d80f0569f6b70f7a9"
+          }
+        ],
+        "previous": "b8e2552e75ec9b001fe28678c065c4a4109fbcdf",
+        "frozenRun": 53023389444,
+        "frozenJobs": [
+          {
+            "id": 164181846835,
+            "name": "early-steering (pickup, 18326742553, 7c0ff4961fb35368bf58e12c0d1fe5599bddf62af560a49bac1873d2d59f...",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 164181847194,
+            "name": "early-steering (van, 18328206233, 692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d220880893...",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 164181847315,
+            "name": "early-steering (roadster, 18234735794, ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a...",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 164181847342,
+            "name": "early-steering (hatchback, 18326909883, edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830...",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "frozenArtifacts": [
+          {
+            "id": 18354016098,
+            "name": "mechanism-first-browser-hatchback",
+            "digest": "sha256:618f195c6c46dcc7d29aa596dfcf0fea75cacee0b9af9c0b6673939cb03fa7b4",
+            "expired": false
+          },
+          {
+            "id": 18353512044,
+            "name": "mechanism-first-browser-van",
+            "digest": "sha256:bc503f947cd57067c3c8fc7def7e271cae688d8aa0e81a1bc30dc3c47409aa7a",
+            "expired": false
+          },
+          {
+            "id": 18353427254,
+            "name": "mechanism-first-browser-pickup",
+            "digest": "sha256:0579e4abee755666afd6cdb66209dea3c2a18938895a6799f094c735872b1d76",
+            "expired": false
+          },
+          {
+            "id": 18353414243,
+            "name": "mechanism-first-browser-roadster",
+            "digest": "sha256:94bf3bfac8527892876e97b4b562ce89a87ef8a7c136586d0febfa6923341f1f",
+            "expired": false
+          }
+        ],
+        "realRun": 53023389313,
+        "realJobs": [
+          {
+            "id": 164181846193,
+            "name": "photo-ui (hatchback, carrier)",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "id": 164181846617,
+            "name": "photo-ui (roadster, panel)",
+            "status": "in_progress",
+            "conclusion": null,
+            "step": "Build actual application and upload four original photographs"
+          },
+          {
+            "id": 164181846703,
+            "name": "photo-ui (pickup)",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "id": 164181846718,
+            "name": "photo-ui (van)",
+            "status": "completed",
+            "conclusion": "failure"
+          }
+        ],
+        "diagnosis": {
+          "hatchback": {
+            "tested": 20,
+            "depthRejected": 20,
+            "strictRejected": 0
+          },
+          "pickup": {
+            "tested": 12,
+            "depthRejected": 12,
+            "strictRejected": 0
+          },
+          "van": {
+            "tested": 18,
+            "depthRejected": 18,
+            "strictRejected": 0
+          }
+        },
+        "status": "Dedicated partial preview, exact displayed historical silhouette and original role evidence, no stale original report; additional candidate callback maintained exact all four frozen models. All three new actual uploaded contexts withhold at estimated depth alone. Roadster actual UI run in progress."
+      },
+      "bodyCompensation": {
+        "branch": "research/mechanism-first-photo-ui",
+        "head": "69ba091432eff596a00a8ccd902fbcd6657cb723",
+        "tree": "08e3c2d642c164db7a0615b750fb0ef5516d2514",
+        "files": [
+          {
+            "path": "car-selected-finished-front-steering.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "957667535586449845122465d431aac1d297b3a6"
+          },
+          {
+            "path": "car-mechanism-first-body.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "33d3492ae20fddf155af9b5889dbe289ea8a9724"
+          },
+          {
+            "path": "car-mechanism-first-body-growth.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "ac6ebc0d9639a0217a52825def56a0faabc71838"
+          },
+          {
+            "path": "car-mechanism-first-ui-evidence.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "ba4a6be90c7f43d59b0d77ca6b6ca5f5334e92b8"
+          },
+          {
+            "path": "car-mechanism-first-body-worker.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "7d47aaa889e9f876e01583f638db00cdbf33c843"
+          },
+          {
+            "path": "car-mechanism-first-growth-worker.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "971d3452778937361e8bafb63c7b45d3eba9fe72"
+          },
+          {
+            "path": "scripts/mechanism-first-photo-ui-cad.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "2bca4f4b0f3df04577a1817eba4159430f17b547"
+          },
+          {
+            "path": "scripts/mechanism-first-photo-ui-browser.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "3cf4b37960cab00863f94c84bd7c9077c735c600"
+          },
+          {
+            "path": "scripts/mechanism-first-ui-preflight.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "a1f02f75996f175344dac80a694ee2715e9dfc80"
+          }
+        ],
+        "previous": "6b2019493ce6cf94eee849d46cc103d33da015a5",
+        "runs": [
+          {
+            "id": 53024400135,
+            "name": "Real photo upload steering-first alternative and independent CAD (research)",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 53024400138,
+            "name": "Frozen mechanism-first geometry non-regression after expanded steering search",
+            "status": "in_progress",
+            "conclusion": null
+          }
+        ],
+        "policy": "Keep preferred original strict seed-depth route unchanged; only after complete depth-gate failure attempt up to four fully source/strict/motion checked steering seeds with body replay. Intermediate seed can remain below estimated-depth goal but is never exposed or separately accepted. Require each final candidate all original mounted-chassis source/depth views plus existing seed source/depth, strict zero, swept separation, no new moving mate, support and complete sequence. Main thread source-mask replay and exact depth arithmetic, independent CAD/pinned source recomputes final/seed depth. Full UI and frozen exact regression reruns pending."
+      },
+      "actualDetailWorker": {
+        "run": 53016740708,
+        "jobs": [
+          {
+            "id": 164159670356,
+            "name": "recover (hatchback, 18326909883, edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830fa5af38...",
+            "status": "in_progress",
+            "conclusion": null,
+            "step": "Authenticate exact original parent and released result; run actual isolated worker"
+          },
+          {
+            "id": 164159670446,
+            "name": "recover (van, 18328206233, 692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d2208808937, 1833...",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 164159670623,
+            "name": "recover (pickup, 18326742553, 7c0ff4961fb35368bf58e12c0d1fe5599bddf62af560a49bac1873d2d59fdc33, 1...",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "artifacts": [
+          {
+            "id": 18353317351,
+            "name": "actual-protected-detail-portfolio-van",
+            "digest": "sha256:1df49c0b9387c8633547297496d9ad2cc5c0483445480f123531d23a2a3b0117",
+            "expired": false
+          },
+          {
+            "id": 18353238119,
+            "name": "actual-protected-detail-portfolio-pickup",
+            "digest": "sha256:70002fdfc7f3b280c2ac522e1e82636cfd705002dda1d5f636a59bc386b42313",
+            "expired": false
+          }
+        ],
+        "van": {
+          "schema": "actual-protected-portfolio-independent-v1",
+          "profile": "van",
+          "releaseEligible": false,
+          "physicalFitCertified": false,
+          "physicalStrengthCertified": false,
+          "heldOutUsedForSelection": false,
+          "parentHash": "11e951725bdd3e19954112bedd0899940da5bc81e57c1d9a5015dbd11ef99e89",
+          "results": [
+            {
+              "id": "same-parent",
+              "parts": 616,
+              "hash": "11e951725bdd3e19954112bedd0899940da5bc81e57c1d9a5015dbd11ef99e89",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 61.5149,
+                  "independent": 61.51
+                },
+                {
+                  "id": "left",
+                  "source": 68.0398,
+                  "independent": 68.04
+                },
+                {
+                  "id": "rear",
+                  "source": 61.3916,
+                  "independent": 61.39
+                },
+                {
+                  "id": "overhead",
+                  "source": 54.7745,
+                  "independent": 54.84
+                }
+              ],
+              "weightedCAD": 61.4473
+            },
+            {
+              "id": "released",
+              "parts": 686,
+              "hash": "8e75d34e8f7d5b2e52831da2ee389d878e367c3553e018d3564ca33598391a09",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 62.1617,
+                  "independent": 62.16
+                },
+                {
+                  "id": "left",
+                  "source": 69.1662,
+                  "independent": 69.17
+                },
+                {
+                  "id": "rear",
+                  "source": 62.0226,
+                  "independent": 62.02
+                },
+                {
+                  "id": "overhead",
+                  "source": 61.3341,
+                  "independent": 61.39
+                }
+              ],
+              "weightedCAD": 63.684
+            },
+            {
+              "id": "portfolio",
+              "parts": 670,
+              "hash": "e31c731dc798ae8aa3c7219c7d5c180830b9cb514b88fbdd245143ef1c8e9d7f",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 62.2809,
+                  "independent": 62.28
+                },
+                {
+                  "id": "left",
+                  "source": 70.1491,
+                  "independent": 70.15
+                },
+                {
+                  "id": "rear",
+                  "source": 62.1388,
+                  "independent": 62.14
+                },
+                {
+                  "id": "overhead",
+                  "source": 67.0225,
+                  "independent": 67.07
+                }
+              ],
+              "weightedCAD": 65.4107
+            }
+          ],
+          "historicalQualityRecovered": false,
+          "historicalSource": true,
+          "historicalEstimatedDepth": false,
+          "independentNonRegression": true,
+          "sourceFromHistorical": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 62.1617,
+              "after": 62.2809,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 69.1662,
+              "after": 70.1491,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 62.0226,
+              "after": 62.1388,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 61.3341,
+              "after": 67.0225,
+              "nonRegression": true
+            }
+          ],
+          "sourceFromParent": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 61.5149,
+              "after": 62.2809,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 68.0398,
+              "after": 70.1491,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 61.3916,
+              "after": 62.1388,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 54.7745,
+              "after": 67.0225,
+              "nonRegression": true
+            }
+          ],
+          "parentDepthGain": 0.07765177888965999,
+          "historicalDepthGain": 0.00811801186363852,
+          "oldProtectsEstimatedPreview": false,
+          "fullProtectedPreviewRetained": true,
+          "strictNonRegression": true,
+          "oldStrictNonRegression": true,
+          "strictResidual": [
+            110,
+            110,
+            110
+          ],
+          "supportNonRegression": true,
+          "chapters": 29,
+          "chapterImages": 29,
+          "sourceTriangleParity": true,
+          "independentCADAccepted": true,
+          "workerDiagnostic": [
+            {
+              "candidates": 1200,
+              "focus": "overhead",
+              "portfolio": {
+                "found": 4953,
+                "safeProxy": 4438,
+                "selected": 1200
+              },
+              "featureRejected": 81,
+              "exactChecks": 1119,
+              "depthChecks": 706,
+              "eligibleRanked": 675,
+              "fullChecks": 1
+            },
+            {
+              "candidates": 1200,
+              "focus": "rear",
+              "portfolio": {
+                "found": 5335,
+                "safeProxy": 4820,
+                "selected": 1200
+              },
+              "featureRejected": 111,
+              "exactChecks": 1089,
+              "depthChecks": 734,
+              "eligibleRanked": 697,
+              "fullChecks": 1
+            },
+            {
+              "candidates": 1200,
+              "focus": "overhead",
+              "portfolio": {
+                "found": 5570,
+                "safeProxy": 5055,
+                "selected": 1200
+              },
+              "featureRejected": 80,
+              "exactChecks": 1120,
+              "depthChecks": 713,
+              "eligibleRanked": 680,
+              "fullChecks": 1
+            },
+            {
+              "candidates": 1200,
+              "focus": "rear",
+              "portfolio": {
+                "found": 5744,
+                "safeProxy": 5229,
+                "selected": 1200
+              },
+              "featureRejected": 110,
+              "exactChecks": 1090,
+              "depthChecks": 747,
+              "eligibleRanked": 708,
+              "fullChecks": 1
+            },
+            {
+              "candidates": 1200,
+              "focus": "rear",
+              "portfolio": {
+                "found": 5993,
+                "safeProxy": 5346,
+                "selected": 1200
+              },
+              "featureRejected": 110,
+              "exactChecks": 1090,
+              "depthChecks": 747,
+              "eligibleRanked": 707,
+              "fullChecks": 1
+            },
+            {
+              "candidates": 1200,
+              "focus": "front",
+              "portfolio": {
+                "found": 6152,
+                "safeProxy": 5505,
+                "selected": 1200
+              },
+              "featureRejected": 86,
+              "exactChecks": 1114,
+              "depthChecks": 895,
+              "eligibleRanked": 847,
+              "fullChecks": 1
+            },
+            {
+              "candidates": 1200,
+              "focus": "rear",
+              "portfolio": {
+                "found": 6349,
+                "safeProxy": 5646,
+                "selected": 1200
+              },
+              "featureRejected": 107,
+              "exactChecks": 1093,
+              "depthChecks": 787,
+              "eligibleRanked": 761,
+              "fullChecks": 1
+            }
+          ]
+        },
+        "pickup": {
+          "schema": "actual-protected-portfolio-independent-v1",
+          "profile": "pickup",
+          "releaseEligible": false,
+          "physicalFitCertified": false,
+          "physicalStrengthCertified": false,
+          "heldOutUsedForSelection": false,
+          "parentHash": "f2e21931fdfaef393d89e0705f7ec86d8ff939af19b1723f20d928ab07918f45",
+          "results": [
+            {
+              "id": "same-parent",
+              "parts": 554,
+              "hash": "f2e21931fdfaef393d89e0705f7ec86d8ff939af19b1723f20d928ab07918f45",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 63.2834,
+                  "independent": 63.3
+                },
+                {
+                  "id": "left",
+                  "source": 51.6583,
+                  "independent": 51.66
+                },
+                {
+                  "id": "rear",
+                  "source": 62.9546,
+                  "independent": 62.97
+                },
+                {
+                  "id": "overhead",
+                  "source": 70.0329,
+                  "independent": 70.03
+                }
+              ],
+              "weightedCAD": 61.9905
+            },
+            {
+              "id": "released",
+              "parts": 638,
+              "hash": "68a84f8ed7c6174278720e8fef1742e414bc5987956df719b6f7a13351912905",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 64.073,
+                  "independent": 64.09
+                },
+                {
+                  "id": "left",
+                  "source": 54.5754,
+                  "independent": 54.58
+                },
+                {
+                  "id": "rear",
+                  "source": 63.7271,
+                  "independent": 63.74
+                },
+                {
+                  "id": "overhead",
+                  "source": 72.7635,
+                  "independent": 72.76
+                }
+              ],
+              "weightedCAD": 63.7929
+            },
+            {
+              "id": "portfolio",
+              "parts": 596,
+              "hash": "90acf10dbe3feca06683df3fc7ca61c653014007bdeacb9b0640ec4013f28d2d",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 65.2903,
+                  "independent": 65.31
+                },
+                {
+                  "id": "left",
+                  "source": 54.6275,
+                  "independent": 54.63
+                },
+                {
+                  "id": "rear",
+                  "source": 64.9179,
+                  "independent": 64.93
+                },
+                {
+                  "id": "overhead",
+                  "source": 72.9629,
+                  "independent": 72.96
+                }
+              ],
+              "weightedCAD": 64.4578
+            }
+          ],
+          "historicalQualityRecovered": false,
+          "historicalSource": true,
+          "historicalEstimatedDepth": false,
+          "independentNonRegression": true,
+          "sourceFromHistorical": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 64.073,
+              "after": 65.2903,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 54.5754,
+              "after": 54.6275,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.7271,
+              "after": 64.9179,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 72.7635,
+              "after": 72.9629,
+              "nonRegression": true
+            }
+          ],
+          "sourceFromParent": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.2834,
+              "after": 65.2903,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 51.6583,
+              "after": 54.6275,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 62.9546,
+              "after": 64.9179,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 70.0329,
+              "after": 72.9629,
+              "nonRegression": true
+            }
+          ],
+          "parentDepthGain": 0.08704136950930018,
+          "historicalDepthGain": -0.009674514157050956,
+          "oldProtectsEstimatedPreview": false,
+          "fullProtectedPreviewRetained": true,
+          "strictNonRegression": false,
+          "oldStrictNonRegression": true,
+          "strictResidual": [
+            124,
+            124,
+            154
+          ],
+          "supportNonRegression": true,
+          "chapters": 26,
+          "chapterImages": 26,
+          "sourceTriangleParity": true,
+          "independentCADAccepted": true,
+          "workerDiagnostic": [
+            {
+              "candidates": 1200,
+              "focus": "left",
+              "portfolio": {
+                "found": 4346,
+                "safeProxy": 3692,
+                "selected": 1200
+              },
+              "featureRejected": 315,
+              "exactChecks": 885,
+              "depthChecks": 800,
+              "eligibleRanked": 770,
+              "fullChecks": 1
+            },
+            {
+              "candidates": 1200,
+              "focus": "rear",
+              "portfolio": {
+                "found": 4473,
+                "safeProxy": 3819,
+                "selected": 1200
+              },
+              "featureRejected": 263,
+              "exactChecks": 937,
+              "depthChecks": 811,
+              "eligibleRanked": 745,
+              "fullChecks": 1
+            },
+            {
+              "candidates": 1200,
+              "focus": "left",
+              "portfolio": {
+                "found": 4630,
+                "safeProxy": 3909,
+                "selected": 1200
+              },
+              "featureRejected": 311,
+              "exactChecks": 889,
+              "depthChecks": 791,
+              "eligibleRanked": 763,
+              "fullChecks": 1
+            },
+            {
+              "candidates": 1200,
+              "focus": "rear",
+              "portfolio": {
+                "found": 4713,
+                "safeProxy": 3990,
+                "selected": 1200
+              },
+              "featureRejected": 252,
+              "exactChecks": 948,
+              "depthChecks": 823,
+              "eligibleRanked": 771,
+              "fullChecks": 1
+            },
+            {
+              "candidates": 1200,
+              "focus": "left",
+              "portfolio": {
+                "found": 4914,
+                "safeProxy": 4191,
+                "selected": 1200
+              },
+              "featureRejected": 278,
+              "exactChecks": 922,
+              "depthChecks": 841,
+              "eligibleRanked": 813,
+              "fullChecks": 1
+            },
+            {
+              "candidates": 1200,
+              "focus": "rear",
+              "portfolio": {
+                "found": 4976,
+                "safeProxy": 4253,
+                "selected": 1200
+              },
+              "featureRejected": 225,
+              "exactChecks": 975,
+              "depthChecks": 851,
+              "eligibleRanked": 802,
+              "fullChecks": 1
+            },
+            {
+              "candidates": 1200,
+              "focus": "left",
+              "portfolio": {
+                "found": 5020,
+                "safeProxy": 4259,
+                "selected": 1200
+              },
+              "featureRejected": 301,
+              "exactChecks": 899,
+              "depthChecks": 815,
+              "eligibleRanked": 782,
+              "fullChecks": 1
+            }
+          ]
+        },
+        "status": "Van 670 improves all four silhouette, weighted independent 65.4107 vs old63.684, strict [110,110,110] but historical per-view estimated depth failure. Pickup596 improves all silhouette and weighted 64.4578 vs63.7929, but historical depth fails and residual124->154: strict non-regression false. No release. Research pickup648 independently recovered all historical quality with strict124 unchanged, but actual worker route must reproduce it or similarly checked output."
+      },
+      "vanDepthRepair": {
+        "branch": "research/protected-actual-van-depth",
+        "head": "64f0ac84eaf3699ee06a1cb00f71814883fefdf2",
+        "tree": "9912818b293805a453fed0c0a0b0272784fb4bbb",
+        "files": [
+          {
+            "path": "scripts/protected-actual-van-depth.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "5a860f449d508811c65863447e2521646098a11c"
+          },
+          {
+            "path": "scripts/protected-actual-van-depth-cad.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "40c36832f229edcbf60c520160170d03d1c262e5"
+          },
+          {
+            "path": ".github/workflows/protected-actual-van-depth.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "007ef4e69307500b0eef55ac7d1739b541ecd8ca"
+          }
+        ],
+        "run": 53023923414,
+        "jobs": [
+          {
+            "id": 164183630651,
+            "name": "recover",
+            "status": "in_progress",
+            "conclusion": null,
+            "step": "Authenticate original source, released 686 and independently checked actual 670"
+          }
+        ],
+        "status": "Adaptive per-view historical deficit search on authenticated exact actual van670 parent; use protected preview, nominal/regional/support/strict hierarchy checks and independent source/LeoCAD/illustrations. Pending."
+      },
+      "vanMechanismClosure": {
+        "run": 53018216491,
+        "job": 164164591929,
+        "artifact": [
+          {
+            "id": 18353607505,
+            "name": "mechanism-first-body-closure-van",
+            "digest": "sha256:35793d8bedff412ec2a247460402e692a161540fa46f895c0a4be6f620af5080",
+            "expired": false
+          }
+        ],
+        "evidence": {
+          "schema": "mechanism-first-body-closure-v1",
+          "profile": "van",
+          "seedHash": "ac33c91a6ddcfa5c7fb0f610c482bf89a8b802b9ed5adfe5fc6a928f99584283",
+          "partialHash": "fb62bbaf90c5f15ccf9b0d59a3e3409c84fb09589dbfafa7f60b7c64a67b6f7d",
+          "seedParts": 185,
+          "partialParts": 330,
+          "originalParts": 477,
+          "originalHash": "6968bccd45ba48cd6e54577a5d549eff0c9ddbc83756738dc564a94f2628805a",
+          "sourceReferenceHash": "c1b9a85b7e131afc7976b83a80250a098ea36f9f6e7feacbfbe6bffebae8a537",
+          "range": [
+            -12,
+            12
+          ],
+          "releaseEligible": false,
+          "physicalFitCertified": false,
+          "physicalStrengthCertified": false,
+          "loadedMotionCertified": false,
+          "sourceMatedContactMotionAccepted": false,
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": true,
+          "results": [
+            {
+              "id": "partial",
+              "parts": 330,
+              "hash": "fb62bbaf90c5f15ccf9b0d59a3e3409c84fb09589dbfafa7f60b7c64a67b6f7d",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 44.1647,
+                  "independent": 44.17
+                },
+                {
+                  "id": "left",
+                  "source": 34.2746,
+                  "independent": 34.27
+                },
+                {
+                  "id": "rear",
+                  "source": 43.1478,
+                  "independent": 43.16
+                },
+                {
+                  "id": "overhead",
+                  "source": 31.6783,
+                  "independent": 31.74
+                }
+              ],
+              "weightedCAD": 38.3356
+            },
+            {
+              "id": "grown",
+              "parts": 378,
+              "hash": "9aed34b6f1483fbc0d26db49f3851933d2c9848d0e50dde4a70a40fbb6b7adde",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 52.3362,
+                  "independent": 52.34
+                },
+                {
+                  "id": "left",
+                  "source": 44.4961,
+                  "independent": 44.5
+                },
+                {
+                  "id": "rear",
+                  "source": 51.9435,
+                  "independent": 51.95
+                },
+                {
+                  "id": "overhead",
+                  "source": 41.8305,
+                  "independent": 41.89
+                }
+              ],
+              "weightedCAD": 47.6708
+            },
+            {
+              "id": "complete-original-static",
+              "parts": 477,
+              "hash": "6968bccd45ba48cd6e54577a5d549eff0c9ddbc83756738dc564a94f2628805a",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 49.7091,
+                  "independent": 49.71
+                },
+                {
+                  "id": "left",
+                  "source": 60.0906,
+                  "independent": 60.09
+                },
+                {
+                  "id": "rear",
+                  "source": 49.1528,
+                  "independent": 49.15
+                },
+                {
+                  "id": "overhead",
+                  "source": 47.7537,
+                  "independent": 47.82
+                }
+              ],
+              "weightedCAD": 51.6936
+            }
+          ],
+          "selected": [
+            {
+              "mode": "native-panel",
+              "parts": 3,
+              "stock": "11954",
+              "roleGain": 0,
+              "groupMode": null
+            },
+            {
+              "mode": "native-panel",
+              "parts": 3,
+              "stock": "64782",
+              "roleGain": 0,
+              "groupMode": null
+            },
+            {
+              "mode": "exact-original-recovery",
+              "parts": 21,
+              "stock": "64782,2780,2780,64782,2780,2780,64782,2780,2780,64782,2780,2780,64782,2780,2780,64782,2780,2780,32000,2780,2780",
+              "roleGain": 0,
+              "groupMode": "neighbourhood-5-pin-closure"
+            },
+            {
+              "mode": "exact-original-recovery",
+              "parts": 2,
+              "stock": "64782,2780",
+              "roleGain": 0,
+              "groupMode": "seated-neighbours"
+            },
+            {
+              "mode": "exact-original-recovery",
+              "parts": 10,
+              "stock": "64782,2780,2780,64782,64782,2780,2780,64782,2780,2780",
+              "roleGain": 0,
+              "groupMode": "neighbourhood-3-pin-closure"
+            },
+            {
+              "mode": "native-panel",
+              "parts": 3,
+              "stock": "68196",
+              "roleGain": 0,
+              "groupMode": null
+            },
+            {
+              "mode": "native-panel",
+              "parts": 3,
+              "stock": "68196",
+              "roleGain": 0,
+              "groupMode": null
+            },
+            {
+              "mode": "native-panel",
+              "parts": 3,
+              "stock": "67142",
+              "roleGain": 0,
+              "groupMode": null
+            }
+          ],
+          "knownRoles": [
+            {
+              "id": "front:headlight:image-left",
+              "original": 28,
+              "partial": 28,
+              "after": 28
+            },
+            {
+              "id": "front:headlight:image-right",
+              "original": 28,
+              "partial": 28,
+              "after": 28
+            },
+            {
+              "id": "front:grille:2",
+              "original": 288,
+              "partial": 288,
+              "after": 288
+            },
+            {
+              "id": "front:front-bumper:3",
+              "original": 224,
+              "partial": 224,
+              "after": 224
+            },
+            {
+              "id": "rear:rear-lamp:image-left",
+              "original": 39,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "rear:rear-lamp:image-right",
+              "original": 51,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "rear:rear-bumper:2",
+              "original": 224,
+              "partial": 224,
+              "after": 224
+            }
+          ],
+          "strictResidual": [
+            0,
+            0
+          ],
+          "chapters": 16,
+          "chapterImages": 16,
+          "originalMotionRangeRetained": [
+            -12,
+            12
+          ],
+          "continuousNewBodyClearance": true,
+          "remainingSourceMotion": 0,
+          "noNewMovingMates": true,
+          "sourceTriangleParity": true,
+          "partialBodyOnly": true
+        },
+        "status": "378-part van exact original closure, all four source views improve vs prior330, weighted independent 47.6708 vs38.3356, preserves ±12°, strict0/0,16 chapters and images. Still below complete original static 51.6936; unclear rear lamps and cabin gaps."
+      },
+      "next": "Prioritize pickup actual worker strict candidate non-regression and generic quality recovery rather than count waiver. Continue full real UI compensation and original cabin closure. No physical certificate, production release or user action needed."
     }
   },
   "executorRestored31": {
