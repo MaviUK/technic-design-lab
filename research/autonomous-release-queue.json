@@ -40264,19 +40264,465 @@
                           "parent": "9938793038f9c2877b917b5a6491a91a36be307b",
                           "head": "51901c7d6adc87e44ad9b0a39048c1dc7d403cbc",
                           "scope": "Canonicalize only signed-zero generated stock axis/position/along vectors; existing native geometry, all source and independent holdout and access assertions unmodified. Replay expanded route on exact 643, no acceptance until full evidence.",
-                          "runs": [
+                          "run": 52915176930,
+                          "job": 163821831787,
+                          "status": "Signed-zero normalization exact expanded-source replay passed independent seven views, all role and support/connection gates, access and CAD: 647 parts, stronger front/rear than 645; 647 donor side variant independently complementary, neither claimed universally better.",
+                          "source": [
                             {
-                              "id": 52915176930,
-                              "name": "643 minivan expanded native stock JSON-canonical zero replay (research)",
-                              "status": "in_progress",
-                              "conclusion": null,
-                              "run_number": 1,
-                              "jobs_url": "https://api.github.com/repos/MaviUK/technic-design-lab/actions/runs/52915176930/jobs",
-                              "logs_url": "https://api.github.com/repos/MaviUK/technic-design-lab/actions/runs/52915176930/logs",
-                              "workflow_id": 475301782
+                              "route": "expanded",
+                              "parts": 647,
+                              "featureGuardSearch": {
+                                "identity": "8bcd357a8194117ba2ebaaa01a293e32d097e5e14f2749dc05d4d0db164f6f29",
+                                "views": 21,
+                                "protectedViews": 21,
+                                "counts": {
+                                  "comparisons": 2,
+                                  "individualRenders": 84,
+                                  "cacheHits": 2,
+                                  "blocked": 0,
+                                  "retainedChanged": 0
+                                },
+                                "offenders": [],
+                                "physicalFitCertified": false
+                              },
+                              "source": [
+                                {
+                                  "label": "original421",
+                                  "gain": 9.581150000000003,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 51.91,
+                                      "after": 64.0814,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 56.4488,
+                                      "after": 62.2733,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 51.91,
+                                      "after": 64.0814,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 50.1745,
+                                      "after": 58.3318,
+                                      "nonRegression": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "reinforced443",
+                                  "gain": 8.695625,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 52.6996,
+                                      "after": 64.0814,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 57.7411,
+                                      "after": 62.2733,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 52.6996,
+                                      "after": 64.0814,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 50.8451,
+                                      "after": 58.3318,
+                                      "nonRegression": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "protected635",
+                                  "gain": 0.4423500000000029,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.1967,
+                                      "after": 64.0814,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 62.2733,
+                                      "after": 62.2733,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.1967,
+                                      "after": 64.0814,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 58.3318,
+                                      "after": 58.3318,
+                                      "nonRegression": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "stock643",
+                                  "gain": 0.06879999999999775,
+                                  "views": [
+                                    {
+                                      "id": "front",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.9438,
+                                      "after": 64.0814,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "left",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 62.2733,
+                                      "after": 62.2733,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "rear",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 63.9438,
+                                      "after": 64.0814,
+                                      "nonRegression": true
+                                    },
+                                    {
+                                      "id": "overhead",
+                                      "basis": "uploaded-photo",
+                                      "advisory": false,
+                                      "before": 58.3318,
+                                      "after": 58.3318,
+                                      "nonRegression": true
+                                    }
+                                  ]
+                                }
+                              ],
+                              "chapters": 29,
+                              "physicalFitCertified": false,
+                              "releaseEligible": false,
+                              "heldOutUsedForSelection": false
                             }
                           ],
-                          "status": "Canonicalize only signed zero in raw generated placement vectors; exact expanded replay still pending.",
+                          "holdout": [
+                            {
+                              "route": "expanded",
+                              "parts": 647,
+                              "accepted": true,
+                              "comparisons": [
+                                {
+                                  "label": "original421",
+                                  "gain": 7.391362900659532,
+                                  "views": [
+                                    {
+                                      "view": "left",
+                                      "before": 54.161220919711255,
+                                      "after": 59.72177549051142,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "right",
+                                      "before": 54.161220919711255,
+                                      "after": 59.72177549051142,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front",
+                                      "before": 49.97963028975913,
+                                      "after": 61.659938558407596,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear",
+                                      "before": 49.97963028975913,
+                                      "after": 61.659938558407596,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "top",
+                                      "before": 49.355906696764485,
+                                      "after": 57.78781038374718,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front-three-quarter",
+                                      "before": 76.64949956272471,
+                                      "after": 79.9951415037046,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear-three-quarter",
+                                      "before": 73.37603598758038,
+                                      "after": 78.85630498533725,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "reinforced443",
+                                  "gain": 6.691773308838857,
+                                  "views": [
+                                    {
+                                      "view": "left",
+                                      "before": 55.39983511953834,
+                                      "after": 59.72177549051142,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "right",
+                                      "before": 55.39983511953834,
+                                      "after": 59.72177549051142,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front",
+                                      "before": 50.70275500331008,
+                                      "after": 61.659938558407596,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear",
+                                      "before": 50.70275500331008,
+                                      "after": 61.659938558407596,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "top",
+                                      "before": 49.99548532731377,
+                                      "after": 57.78781038374718,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front-three-quarter",
+                                      "before": 76.78554076377416,
+                                      "after": 79.9951415037046,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear-three-quarter",
+                                      "before": 73.57406547197027,
+                                      "after": 78.85630498533725,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "protected635",
+                                  "gain": 0.24427984861663837,
+                                  "views": [
+                                    {
+                                      "view": "left",
+                                      "before": 59.70971373431972,
+                                      "after": 59.72177549051142,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "right",
+                                      "before": 59.70971373431972,
+                                      "after": 59.72177549051142,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front",
+                                      "before": 60.81702084444106,
+                                      "after": 61.659938558407596,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear",
+                                      "before": 60.81702084444106,
+                                      "after": 61.659938558407596,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "top",
+                                      "before": 57.78781038374718,
+                                      "after": 57.78781038374718,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front-three-quarter",
+                                      "before": 79.9951415037046,
+                                      "after": 79.9951415037046,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear-three-quarter",
+                                      "before": 78.85630498533725,
+                                      "after": 78.85630498533725,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "stock643",
+                                  "gain": 0.04700012983631601,
+                                  "views": [
+                                    {
+                                      "view": "left",
+                                      "before": 59.719765197812805,
+                                      "after": 59.72177549051142,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "right",
+                                      "before": 59.719765197812805,
+                                      "after": 59.72177549051142,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front",
+                                      "before": 61.497448396679104,
+                                      "after": 61.659938558407596,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear",
+                                      "before": 61.497448396679104,
+                                      "after": 61.659938558407596,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "top",
+                                      "before": 57.78781038374718,
+                                      "after": 57.78781038374718,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "front-three-quarter",
+                                      "before": 79.9951415037046,
+                                      "after": 79.9951415037046,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    },
+                                    {
+                                      "view": "rear-three-quarter",
+                                      "before": 78.85630498533725,
+                                      "after": 78.85630498533725,
+                                      "geometry": true,
+                                      "role": true,
+                                      "cockpit": true
+                                    }
+                                  ]
+                                }
+                              ],
+                              "physicalFitCertified": false,
+                              "releaseEligible": false,
+                              "heldOutUsedForSelection": false
+                            }
+                          ],
+                          "cad": [
+                            {
+                              "route": "expanded",
+                              "parts": 647,
+                              "chapters": 29,
+                              "images": 38,
+                              "physicalFitCertified": false,
+                              "releaseEligible": false
+                            }
+                          ],
+                          "artifact": {
+                            "id": 18309858781,
+                            "name": "original-minivan-643-expanded-stock-zero-expanded",
+                            "digest": "sha256:952d63e366deec06fc4b71c5f41b52cfbde114e8793313d3234293ee47c777a9",
+                            "head": "51901c7d6adc87e44ad9b0a39048c1dc7d403cbc",
+                            "expired": false
+                          },
+                          "physicalFitCertified": false,
                           "releaseEligible": false
                         }
                       },
@@ -76198,7 +76644,7 @@
     "verifiedTree": true,
     "verifiedRepairBlobs": 29,
     "previousFailedHeadNotReleased": true,
-    "status": "Withheld pending corrected cumulative exact gate, full preview and deployment.",
+    "status": "Cumulative candidate withheld; exact integrated role-protected research replay started from staged 6-file correction together with stricter prior-approved final comparisons. 71/81 original candidate workflows verified; not current release acceptance.",
     "releaseEligible": false,
     "workflowStatusNote": "All 81 original candidate workflows completed; 71 successes authenticated individually, 10 failures. Detached corrected replay is not full release acceptance.",
     "freshFailedJobs": [
@@ -77519,13 +77965,115 @@
                 "releaseEligible": false
               }
             ],
-            "status": "Actual rear role regression isolated; geometry improved all 7 views, source/heldout exact worker replay capturing input/result still running. Source role guard drafted but not validated.",
+            "status": "Exact failed stage captured and independently reproduced: rear glass 204→190 previously correct visible pixels, silhouette improved all seven. Original assertion retained and job failed as expected; no acceptance.",
             "protectedRoute": {
               "branch": "research/estate-three-bore-role-protection",
               "parent": "41e90dd8cad9b1d6fbe7a6c80364f89c85bb7155",
-              "head": "09ae0d8d5cb9d82be1230db37f2d40c950a53237",
-              "scope": "Research only. Exact frozen source worker input, role guards source/estimated, independent check after freeze. Workflow awaits authenticated failed stage artifact.",
-              "status": "Source-only role-protection module prepared in GitHub; exact captured test artifact still pending."
+              "head": "4ba85710da93699454037ce09d19a23d555399c6",
+              "scope": "Exact captured failed 785→815 worker input, fixed and estimated perspective protections in parallel, unchanged source and independent seven-view gates plus CAD.",
+              "artifact": {
+                "id": 18310610567,
+                "digest": "sha256:8d007edc6554254ae495e2b4a5e17cef48b1020279a4796d9df478df4fbcc412",
+                "name": "exact-estate-three-hole-failed-stage",
+                "head": "ad58d25b03f92fd5350a5be6d6ccb9bf3ef273f0"
+              },
+              "run": 52917758152,
+              "status": "Two exact source-only protection variants running, with independent comparison after source freeze and external CAD only if accepted."
+            },
+            "actualJob": 163820613381,
+            "actualEvidence": [
+              {
+                "route": "three-hole-native-portfolio",
+                "rows": [
+                  {
+                    "view": "rear",
+                    "before": 83.7863405629903,
+                    "after": 85.613751730503,
+                    "geometryNonRegression": true,
+                    "beforeGeometry": {
+                      "clipped": false,
+                      "hit": 36313,
+                      "target": 40605,
+                      "model": 39048
+                    },
+                    "afterGeometry": {
+                      "clipped": false,
+                      "hit": 37105,
+                      "target": 40605,
+                      "model": 39840
+                    },
+                    "beforeRoles": [
+                      {
+                        "role": "glass",
+                        "expected": 9804,
+                        "observed": 204,
+                        "match": 204,
+                        "ambiguous": 0
+                      },
+                      {
+                        "role": "headlight",
+                        "expected": 0,
+                        "observed": 0,
+                        "match": 0,
+                        "ambiguous": 0
+                      },
+                      {
+                        "role": "rear-lamp",
+                        "expected": 1056,
+                        "observed": 0,
+                        "match": 0,
+                        "ambiguous": 0
+                      },
+                      {
+                        "role": "grille",
+                        "expected": 0,
+                        "observed": 0,
+                        "match": 0,
+                        "ambiguous": 0
+                      }
+                    ],
+                    "afterRoles": [
+                      {
+                        "role": "glass",
+                        "expected": 9804,
+                        "observed": 190,
+                        "match": 190,
+                        "ambiguous": 0
+                      },
+                      {
+                        "role": "headlight",
+                        "expected": 0,
+                        "observed": 0,
+                        "match": 0,
+                        "ambiguous": 0
+                      },
+                      {
+                        "role": "rear-lamp",
+                        "expected": 1056,
+                        "observed": 0,
+                        "match": 0,
+                        "ambiguous": 0
+                      },
+                      {
+                        "role": "grille",
+                        "expected": 0,
+                        "observed": 0,
+                        "match": 0,
+                        "ambiguous": 0
+                      }
+                    ],
+                    "roleNonRegression": false
+                  }
+                ],
+                "physicalFitCertified": false
+              }
+            ],
+            "actualArtifact": {
+              "id": 18310610567,
+              "name": "exact-estate-three-hole-failed-stage",
+              "digest": "sha256:8d007edc6554254ae495e2b4a5e17cef48b1020279a4796d9df478df4fbcc412",
+              "head": "ad58d25b03f92fd5350a5be6d6ccb9bf3ef273f0",
+              "expired": false
             }
           }
         },
@@ -77853,6 +78401,106 @@
         "scripts/leocad-check.cjs"
       ],
       "exactDelta": true,
+      "releaseEligible": false
+    },
+    "protectedCompositeResearch": {
+      "branch": "research/cumulative-role-protected-browser-gate",
+      "head": "99115a28d4a2cda6991ad351a20530a389534515",
+      "tree": "4700e560b225402c4bba67caf92ba9ff6369b36d",
+      "parent": "56555cc7d154b1261dd4066894e28d6e0396c7e7",
+      "exactDelta": true,
+      "entries": [
+        {
+          "path": "car-calibrated-holdout-projection.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d509b9c30be05e72ee4fad792be437e4410d1622"
+        },
+        {
+          "path": "car-estimated-perspective-role-guard.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "69b4a03bfb16f69463571870a646a8befb2e86a3"
+        },
+        {
+          "path": "car-selected-three-hole-native-portfolio.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b1a2d1a7f9bdbaa14cfaa79a83e984a086344469"
+        },
+        {
+          "path": "car-three-hole-native-portfolio-evidence.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0fe39780d3bacee1b2b4dc8282a2e6b711c23192"
+        },
+        {
+          "path": "car-three-hole-native-portfolio-worker.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ea474623fb58455c2a9584ed35a4ebbcad6262ce"
+        },
+        {
+          "path": "index.html",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "884a74ea685c3342cd0158c9e9124850057ae3b8"
+        },
+        {
+          "path": "scripts/build.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1b3f93b5cd09aa417fce00b0df750cb8b6bb524c"
+        },
+        {
+          "path": "car-photo-ui.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9968e2364e2f9bad3b0565c6e4c2eaa9484a242f"
+        },
+        {
+          "path": "scripts/complete-photo-auto-browser.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d9edb71d083225cc4ba9fd20c0417734e562a1ee"
+        },
+        {
+          "path": ".github/workflows/cumulative-role-protected-browser-gate.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a93aabb0380cb7374a7fc90e9af3c449c6925a6e"
+        }
+      ],
+      "scope": "Research candidate from exact detached six-file correction; source-only all-visible and dimension-only perspective role protect, independent triangle replay, actual UI four original classes and strict earlier accepted final regression. No merge or production until all gates.",
+      "run": 52917636526,
+      "status": "All four authentic original-profile actual Chromium jobs reached complete source-only replay after original artifact authentication, build and prior accepted control authentication. No release claim; ensure non-regression vs all archived accepted final controls, independent source role replay, exact proof tamper rejection and CAD.",
+      "jobs": [
+        {
+          "id": 163829901707,
+          "name": "complete-photo-body (estate, 18122283029, original-estate-window-then-broad-shell, f85b8140d36187...",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 163829901898,
+          "name": "complete-photo-body (van, 18143829805, untraced-full-body-van, 2b4f05cd9caf30e366fe8c2b0cd0b426a6...",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 163829901966,
+          "name": "complete-photo-body (roadster, 18122162053, colour-specific-native-roadster, 14a4b5fb632941b44ee5...",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 163829902052,
+          "name": "complete-photo-body (crossover, 18127626248, original-native-crossover-slope-evidence, 6d2f7bcc00...",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "physicalFitCertified": false,
       "releaseEligible": false
     }
   },
