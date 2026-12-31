@@ -88,6 +88,27 @@ function pairTest(p,h,a,sc,pairMates){
  }
  return null;
 }
+
+function fixedCoreAdditionScreen(raw,report){
+ if(!Array.isArray(raw)||report.designHash!==fingerprint(raw)||report.status!=='nominal-cardinal-sequence-blocked'||!Array.isArray(report.blockedCore))throw Error('Exact baseline cardinal residual required.');
+ const exact=verify(raw,report);if(exact.status!=='nominal-cardinal-sequence-blocked')throw Error('Unverified fixed core.');const prior=C.validateAssembly(raw);if(!prior.ok)throw Error('Connected nominal baseline required.');
+ const original=raw.map(C.place),allGroups=groupsFor(original,prior.mates),existingIds=new Set(raw.map(x=>x.id)),coreSet=new Set(report.blockedCore.map(x=>x.groupId)),core=allGroups.filter(g=>coreSet.has(g.id)),coreIds=new Set(core.flatMap(g=>g.ids));
+ if(core.length!==coreSet.size||coreIds.size!==report.stats.residualParts)throw Error('Baseline core identity mismatch.');
+ const fixedBounds=bounds(original.flatMap(cells));
+ return function screen(added,mates){
+  if(!Array.isArray(added)||!added.length||new Set(added.map(x=>x.id)).size!==added.length||added.some(x=>existingIds.has(x.id))||!Array.isArray(mates))throw Error('Exact disjoint addition required.');
+  const ids=new Set(added.map(x=>x.id)),placed=added.map(C.place);if(placed.some(x=>['wheel','tyre'].includes(x.def.kind)))throw Error('Additive-only independent-body stock required.');
+  if(mates.some(m=>!ids.has(m.shaft)&&!ids.has(m.host)||!ids.has(m.shaft)&&!existingIds.has(m.shaft)||!ids.has(m.host)&&!existingIds.has(m.host)))throw Error('Only expected addition mates admitted.');
+  const groups=groupsFor(placed,mates),all=core.concat(groups),paths=new Map(),whole={min:fixedBounds.min.map((v,i)=>Math.min(v,...groups.map(g=>g.bounds.min[i]))),max:fixedBounds.max.map((v,i)=>Math.max(v,...groups.map(g=>g.bounds.max[i])))},pairMap=new Map();
+  for(const m of mates){const k=[m.shaft,m.host].sort().join('\0'),a=pairMap.get(k)??[];a.push(m);pairMap.set(k,a);}
+  for(const g of groups){const options=[];for(const a of groupDirections(g)){const j=axisIndex(a),d=Math.ceil(10*(a[j]>0?whole.max[j]-g.bounds.min[j]+1:g.bounds.max[j]-whole.min[j]+1))/10,sweeps=g.parts.map(p=>({p,sc:cells(p).map(c=>swept(c,a,d))})),box=bounds(sweeps.flatMap(x=>x.sc)),blockers=[];
+   for(const h of all){if(h===g)continue;let reason=null;outer:for(const {p,sc} of sweeps)for(const q of h.parts){const pair=pairMap.get([p.id,q.id].sort().join('\0'))??[];if(!overlap(box,h.bounds)&&!pair.length)continue;const r=pairTest(p,q,a,sc,pair);if(r){reason=r;break outer;}}if(reason)blockers.push(h.id);}
+   options.push({direction:a,blockers});}paths.set(g.id,options);}
+  const remaining=new Set(groups.map(g=>g.id)),removed=[];while(remaining.size){let change=false;for(const g of groups){if(!remaining.has(g.id))continue;const open=paths.get(g.id).find(q=>q.blockers.every(id=>!coreSet.has(id)&&!remaining.has(id)));if(open){remaining.delete(g.id);removed.push({groupId:g.id,direction:open.direction});change=true;}}if(!change)break;}
+  return {eligible:remaining.size===0,removed,residual:[...remaining].sort(),coreParts:coreIds.size,scope:'Necessary additive cardinal access test: assumes all previously removable stock is absent and the exact monotone residual stays fixed. Only a complete candidate replay can accept. No physical fit certification.',physicalFitCertified:false};
+ };
+}
+
 function prepare(raw,allDirections=false){
  if(!Array.isArray(raw)||!raw.length||raw.length>largePolicy.maxParts)throw Error('Review 1–'+largePolicy.maxParts+' mapped placements.');
  const audit=B.audit(raw),validation=C.validateAssembly(raw),base={schema,scope,policy:raw.length<=policy.maxParts?policy:largePolicy,designHash:fingerprint(raw),physicalFitCertified:false,partCount:raw.length,bom:C.billOfMaterials(raw),nativeInventory:audit.inventory,nativeMapped:audit.complete,staticValid:validation.ok};
@@ -240,7 +261,7 @@ function compareReports(parent,after,oldReport,newReport){
  return {ok,beforeResidualParts:beforeCore.size,afterResidualParts:afterCore.size,residualChange:loss,newlyTrappedRetainedIds:stranded,newTrappedIds:newTrapped,releasedRetainedIds:released,reason:ok?null:loss>0?'Restricted assembly residual grew.':'Previously removable retained placement became trapped.',physicalFitCertified:false};
 }
 function compare(parent,after){return compareReports(parent,after,analyse(parent),analyse(after));}
-return Object.freeze({schema,policy,largePolicy,scope,analyse,verify,compare,compareReports,rigidGraph:raw=>prepare(raw,true),singleDirections:g=>groupDirections(g),connectedGroups:components,removalComponentCounts});
+return Object.freeze({schema,policy,largePolicy,scope,analyse,verify,compare,compareReports,fixedCoreAdditionScreen,rigidGraph:raw=>prepare(raw,true),singleDirections:g=>groupDirections(g),connectedGroups:components,removalComponentCounts});
  }
  return Object.freeze({create});
 });

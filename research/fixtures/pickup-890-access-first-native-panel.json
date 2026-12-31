@@ -1,0 +1,1994 @@
+{
+  "schema": "original-pickup-890-access-first-native-panel-v1",
+  "baseline": {
+    "parts": 869,
+    "hash": "5e253abd6f735d109e5f21230023bfe6e9fa1041c547e14cb4c0e94cc2ed4108",
+    "fixtureSha256": "34b65c720ff7b6c450bf7b6eaa50f585785a16e1e25dd8fdbddd3f2936ca43a5",
+    "sourceFixtureHash": "be56f7542bab58cae6156e929f8c2d54ecf4c1bac8957a92c43b6dfbca1fa539",
+    "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6"
+  },
+  "sourceReconstruction": {
+    "sourceHash": [
+      "ff7169d0fc80028ace49dea6eacfc7014509fe0a961079f9b361fc4f95c98d36",
+      "6c95a295027d6fb219cd00435e075a88af7b6b1e8efddb004f61bde2bba20050"
+    ],
+    "exactRegisteredCameraMasks": true,
+    "allNineMasks": true,
+    "originalSourceJobHashNotReproduced": true,
+    "knownOriginalRoleMetadataOnly": true
+  },
+  "selector": {
+    "sourceSearch": [
+      {
+        "focus": "front",
+        "stock": 21,
+        "freePorts": 1455,
+        "poses": 129864,
+        "proxyRejected": 56,
+        "overlapRejected": 7124,
+        "rootRejected": 122184,
+        "groups": 623,
+        "selected": 90,
+        "limited": true,
+        "singleGroups": 568,
+        "mirrorPool": 568,
+        "mirrored": 55
+      },
+      {
+        "focus": "left",
+        "stock": 21,
+        "freePorts": 1455,
+        "poses": 129864,
+        "proxyRejected": 30,
+        "overlapRejected": 5676,
+        "rootRejected": 124041,
+        "groups": 198,
+        "selected": 90,
+        "limited": true,
+        "singleGroups": 143,
+        "mirrorPool": 143,
+        "mirrored": 55
+      },
+      {
+        "focus": "overhead",
+        "stock": 21,
+        "freePorts": 1455,
+        "poses": 129864,
+        "proxyRejected": 74,
+        "overlapRejected": 11596,
+        "rootRejected": 117354,
+        "groups": 1057,
+        "selected": 90,
+        "limited": true,
+        "singleGroups": 1002,
+        "mirrorPool": 1002,
+        "mirrored": 55
+      }
+    ],
+    "sourceEligible": 199,
+    "fixedCoreEligible": 114,
+    "fixedCoreRejected": 85,
+    "selected": 4,
+    "checked": 114,
+    "rejected": {
+      "knownRole": 83,
+      "mates/nominal": 20,
+      "duplicate": 4,
+      "sourceClash": 3
+    },
+    "necessaryOnly": true
+  },
+  "candidate": {
+    "parts": 890,
+    "hash": "e3462f33c3f1fd5a5ccdfaacd5f37daccfe6a2ad52bdea1605136a5927322628",
+    "added": [
+      {
+        "id": "smooth869-overhead-6456-pin-0-0",
+        "part": "2780",
+        "position": [
+          35,
+          7.5,
+          -13
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-6456-pin-0-1",
+        "part": "2780",
+        "position": [
+          27,
+          7.5,
+          -13
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-6456-panel",
+        "part": "42545",
+        "position": [
+          31,
+          6,
+          -9
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "along": [
+          -1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-6338-pin-0-0",
+        "part": "2780",
+        "position": [
+          27,
+          7.5,
+          13
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-6338-pin-0-1",
+        "part": "2780",
+        "position": [
+          35,
+          7.5,
+          13
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-6338-panel",
+        "part": "42545",
+        "position": [
+          31,
+          6,
+          9
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-5994-pin-0-0",
+        "part": "2780",
+        "position": [
+          48,
+          7.5,
+          -13
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-5994-pin-0-1",
+        "part": "2780",
+        "position": [
+          40,
+          7.5,
+          -13
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-5994-panel",
+        "part": "2509",
+        "position": [
+          44,
+          6,
+          -9
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "along": [
+          -1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-5864-pin-0-0",
+        "part": "2780",
+        "position": [
+          40,
+          7.5,
+          13
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-5864-pin-0-1",
+        "part": "2780",
+        "position": [
+          48,
+          7.5,
+          13
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-5864-panel",
+        "part": "2509",
+        "position": [
+          44,
+          6,
+          9
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-3291-pin-0-0",
+        "part": "2780",
+        "position": [
+          65,
+          5.5,
+          -3
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-3291-pin-0-1",
+        "part": "2780",
+        "position": [
+          77,
+          5.5,
+          -3
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-3291-panel",
+        "part": "67142",
+        "position": [
+          71,
+          6,
+          -3
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-3674-pin-0-0",
+        "part": "2780",
+        "position": [
+          65,
+          5.5,
+          3
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-3674-pin-0-1",
+        "part": "2780",
+        "position": [
+          77,
+          5.5,
+          3
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-3674-panel",
+        "part": "68196",
+        "position": [
+          71,
+          6,
+          3
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-4428-pin-0-0",
+        "part": "2780",
+        "position": [
+          12,
+          14.5,
+          2
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-4428-pin-0-1",
+        "part": "2780",
+        "position": [
+          12,
+          14.5,
+          -2
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-4428-panel",
+        "part": "24119",
+        "position": [
+          14,
+          16,
+          0
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          0,
+          0,
+          -1
+        ],
+        "colour_key": "unspecified"
+      }
+    ],
+    "selected": [
+      {
+        "part": "42545",
+        "added": [
+          {
+            "id": "smooth869-overhead-6456-pin-0-0",
+            "part": "2780",
+            "position": [
+              35,
+              7.5,
+              -13
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-6456-pin-0-1",
+            "part": "2780",
+            "position": [
+              27,
+              7.5,
+              -13
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-6456-panel",
+            "part": "42545",
+            "position": [
+              31,
+              6,
+              -9
+            ],
+            "axis": [
+              0,
+              -1,
+              0
+            ],
+            "along": [
+              -1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-6338-pin-0-0",
+            "part": "2780",
+            "position": [
+              27,
+              7.5,
+              13
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-6338-pin-0-1",
+            "part": "2780",
+            "position": [
+              35,
+              7.5,
+              13
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-6338-panel",
+            "part": "42545",
+            "position": [
+              31,
+              6,
+              9
+            ],
+            "axis": [
+              0,
+              -1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-6456-pin-0-0",
+            "host": "ext-4-panel-1",
+            "port": 7
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-6456-pin-0-0",
+            "host": "smooth869-overhead-6456-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-6456-pin-0-1",
+            "host": "ext-3-panel-1",
+            "port": 13
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-6456-pin-0-1",
+            "host": "smooth869-overhead-6456-panel",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-6338-pin-0-0",
+            "host": "ext-3-panel-0",
+            "port": 13
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-6338-pin-0-0",
+            "host": "smooth869-overhead-6338-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-6338-pin-0-1",
+            "host": "ext-4-panel-0",
+            "port": 7
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-6338-pin-0-1",
+            "host": "smooth869-overhead-6338-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "smooth869-overhead-6456-panel",
+          "smooth869-overhead-6338-panel"
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "face": "upper",
+        "metric": {
+          "hit": 0.2886604495421786,
+          "outside": -1.1260582183202856e-18,
+          "score": 0.2886604495421786
+        },
+        "sig": "42545|31,6,-9|0,-1,0|-1,0,0|0|mirror|42545|31,6,9|0,-1,0|1,0,0|0",
+        "rootCount": 4,
+        "hosts": [
+          "ext-4-panel-1",
+          "ext-3-panel-1",
+          "ext-3-panel-0",
+          "ext-4-panel-0"
+        ],
+        "spread": 8,
+        "span": 28,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false,
+        "mirrored": true
+      },
+      {
+        "part": "2509",
+        "added": [
+          {
+            "id": "smooth869-overhead-5994-pin-0-0",
+            "part": "2780",
+            "position": [
+              48,
+              7.5,
+              -13
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-5994-pin-0-1",
+            "part": "2780",
+            "position": [
+              40,
+              7.5,
+              -13
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-5994-panel",
+            "part": "2509",
+            "position": [
+              44,
+              6,
+              -9
+            ],
+            "axis": [
+              0,
+              -1,
+              0
+            ],
+            "along": [
+              -1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-5864-pin-0-0",
+            "part": "2780",
+            "position": [
+              40,
+              7.5,
+              13
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-5864-pin-0-1",
+            "part": "2780",
+            "position": [
+              48,
+              7.5,
+              13
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-5864-panel",
+            "part": "2509",
+            "position": [
+              44,
+              6,
+              9
+            ],
+            "axis": [
+              0,
+              -1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-5994-pin-0-0",
+            "host": "ext-6-panel-1",
+            "port": 11
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-5994-pin-0-0",
+            "host": "smooth869-overhead-5994-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-5994-pin-0-1",
+            "host": "ext-4-panel-1",
+            "port": 17
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-5994-pin-0-1",
+            "host": "smooth869-overhead-5994-panel",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-5864-pin-0-0",
+            "host": "ext-4-panel-0",
+            "port": 17
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-5864-pin-0-0",
+            "host": "smooth869-overhead-5864-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-5864-pin-0-1",
+            "host": "ext-6-panel-0",
+            "port": 11
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-5864-pin-0-1",
+            "host": "smooth869-overhead-5864-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "smooth869-overhead-5994-panel",
+          "smooth869-overhead-5864-panel"
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "face": "upper",
+        "metric": {
+          "hit": 0.3205616535469466,
+          "outside": 0,
+          "score": 0.3205616535469466
+        },
+        "sig": "2509|44,6,-9|0,-1,0|-1,0,0|0|mirror|2509|44,6,9|0,-1,0|1,0,0|0",
+        "rootCount": 4,
+        "hosts": [
+          "ext-6-panel-1",
+          "ext-4-panel-1",
+          "ext-4-panel-0",
+          "ext-6-panel-0"
+        ],
+        "spread": 8,
+        "span": 24,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false,
+        "mirrored": true
+      },
+      {
+        "part": "67142+68196",
+        "added": [
+          {
+            "id": "smooth869-overhead-3291-pin-0-0",
+            "part": "2780",
+            "position": [
+              65,
+              5.5,
+              -3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-3291-pin-0-1",
+            "part": "2780",
+            "position": [
+              77,
+              5.5,
+              -3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-3291-panel",
+            "part": "67142",
+            "position": [
+              71,
+              6,
+              -3
+            ],
+            "axis": [
+              0,
+              -1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-3674-pin-0-0",
+            "part": "2780",
+            "position": [
+              65,
+              5.5,
+              3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-3674-pin-0-1",
+            "part": "2780",
+            "position": [
+              77,
+              5.5,
+              3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-3674-panel",
+            "part": "68196",
+            "position": [
+              71,
+              6,
+              3
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-3291-pin-0-0",
+            "host": "mount-frame-1--1",
+            "port": 11
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-3291-pin-0-0",
+            "host": "smooth869-overhead-3291-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-3291-pin-0-1",
+            "host": "wheelbase-cross-77",
+            "port": 4
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-3291-pin-0-1",
+            "host": "smooth869-overhead-3291-panel",
+            "port": 1
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-3674-pin-0-0",
+            "host": "mount-frame-1-1",
+            "port": 12
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-3674-pin-0-0",
+            "host": "smooth869-overhead-3674-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-3674-pin-0-1",
+            "host": "wheelbase-cross-77",
+            "port": 10
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-3674-pin-0-1",
+            "host": "smooth869-overhead-3674-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "smooth869-overhead-3291-panel",
+          "smooth869-overhead-3674-panel"
+        ],
+        "normal": [
+          0,
+          -1,
+          0
+        ],
+        "face": "upper",
+        "metric": {
+          "hit": 0.23139789319558196,
+          "outside": 0.0012525442304681385,
+          "score": 0.2310849748428051
+        },
+        "sig": "67142|71,6,-3|0,-1,0|1,0,0|0|mirror|68196|71,6,3|0,1,0|1,0,0|0",
+        "rootCount": 4,
+        "hosts": [
+          "mount-frame-1--1",
+          "wheelbase-cross-77",
+          "mount-frame-1-1"
+        ],
+        "spread": 12,
+        "span": 26,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false,
+        "mirrored": true
+      },
+      {
+        "part": "24119",
+        "added": [
+          {
+            "id": "smooth869-overhead-4428-pin-0-0",
+            "part": "2780",
+            "position": [
+              12,
+              14.5,
+              2
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-4428-pin-0-1",
+            "part": "2780",
+            "position": [
+              12,
+              14.5,
+              -2
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              1,
+              0,
+              0
+            ],
+            "colour_key": "unspecified"
+          },
+          {
+            "id": "smooth869-overhead-4428-panel",
+            "part": "24119",
+            "position": [
+              14,
+              16,
+              0
+            ],
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "along": [
+              0,
+              0,
+              -1
+            ],
+            "colour_key": "unspecified"
+          }
+        ],
+        "roots": [
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-4428-pin-0-0",
+            "host": "shell-0-0",
+            "port": 20
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-4428-pin-0-0",
+            "host": "smooth869-overhead-4428-panel",
+            "port": 0
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-4428-pin-0-1",
+            "host": "shell-0-1",
+            "port": 19
+          },
+          {
+            "type": "pin-joint",
+            "shaft": "smooth869-overhead-4428-pin-0-1",
+            "host": "smooth869-overhead-4428-panel",
+            "port": 1
+          }
+        ],
+        "skins": [
+          "smooth869-overhead-4428-panel"
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "face": "upper",
+        "metric": {
+          "hit": 0.14381685757830323,
+          "outside": 0,
+          "score": 0.14381685757830323
+        },
+        "sig": "24119|14,16,0|0,1,0|0,0,-1|0",
+        "rootCount": 2,
+        "hosts": [
+          "shell-0-0",
+          "shell-0-1"
+        ],
+        "spread": 4,
+        "span": 8,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false,
+        "heldOutUsedForSelection": false,
+        "releaseEligible": false
+      }
+    ],
+    "local": {
+      "source": [
+        {
+          "id": "front",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 63.682,
+          "after": 63.9575,
+          "nonRegression": true
+        },
+        {
+          "id": "left",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 67.1161,
+          "after": 67.4685,
+          "nonRegression": true
+        },
+        {
+          "id": "rear",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 63.682,
+          "after": 63.9575,
+          "nonRegression": true
+        },
+        {
+          "id": "overhead",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 75.0183,
+          "after": 77.296,
+          "nonRegression": true
+        }
+      ],
+      "foreground": [
+        {
+          "id": "front",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 63.682,
+          "after": 63.9575,
+          "nonRegression": true
+        },
+        {
+          "id": "left",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 67.1161,
+          "after": 67.4685,
+          "nonRegression": true
+        },
+        {
+          "id": "rear",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 63.682,
+          "after": 63.9575,
+          "nonRegression": true
+        },
+        {
+          "id": "overhead",
+          "basis": "uploaded-photo",
+          "advisory": false,
+          "before": 75.0183,
+          "after": 77.296,
+          "nonRegression": true
+        }
+      ],
+      "depth": [
+        {
+          "id": "front",
+          "change": 0,
+          "samples": 9308,
+          "gain": 0
+        },
+        {
+          "id": "left",
+          "change": 221.1988348474798,
+          "samples": 6310,
+          "gain": 0.035055282860139425
+        },
+        {
+          "id": "rear",
+          "change": 353.13683704947545,
+          "samples": 9308,
+          "gain": 0.03793906715185598
+        },
+        {
+          "id": "overhead",
+          "change": 234.63462741116768,
+          "samples": 10748,
+          "gain": 0.021830538464008904
+        }
+      ],
+      "shell": [
+        [
+          "front",
+          32,
+          32
+        ],
+        [
+          "left",
+          30,
+          62
+        ],
+        [
+          "rear",
+          28,
+          28
+        ],
+        [
+          "overhead",
+          258,
+          258
+        ]
+      ],
+      "smoothGain": 1.0416,
+      "shellGain": 0.9019,
+      "clash": true,
+      "clashStats": {
+        "pairs": 18459,
+        "positive": 0,
+        "mating": 28,
+        "triangleTested": 0,
+        "trianglePairs": 0
+      },
+      "knownRoles": true,
+      "cues": 3,
+      "support": true,
+      "retainedMates": true,
+      "mates": [
+        1652,
+        1680
+      ],
+      "roundTrip": true
+    },
+    "rigid": [
+      {
+        "status": "conditional-nominal-rigid-sequence-found",
+        "chapters": 39,
+        "residual": 0,
+        "removed": 869
+      },
+      {
+        "status": "conditional-nominal-rigid-sequence-found",
+        "chapters": 40,
+        "residual": 0,
+        "removed": 890
+      }
+    ],
+    "rigidCompare": {
+      "ok": true,
+      "newTrapped": []
+    },
+    "rigidReplay": true,
+    "strict": [
+      {
+        "status": "nominal-cardinal-sequence-blocked",
+        "chapters": 0,
+        "residual": 354,
+        "removed": 515
+      },
+      {
+        "status": "nominal-cardinal-sequence-blocked",
+        "chapters": 0,
+        "residual": 354,
+        "removed": 536
+      }
+    ],
+    "strictCompare": {
+      "ok": true,
+      "beforeResidualParts": 354,
+      "afterResidualParts": 354,
+      "residualChange": 0,
+      "newlyTrappedRetainedIds": [],
+      "newTrappedIds": [],
+      "releasedRetainedIds": [],
+      "reason": null,
+      "physicalFitCertified": false
+    },
+    "strictReplay": true,
+    "physicalFitCertified": false,
+    "independentCADAccepted": false,
+    "releaseEligible": false
+  },
+  "rejectedTrial": {
+    "parts": 887,
+    "hash": "5fd967c93744d6cfc94abc6651e17fd24238da19b3b95a6001257e88c544c447",
+    "added": [
+      {
+        "id": "smooth869-front-1444-pin-0-0",
+        "part": "2780",
+        "position": [
+          49.5,
+          17,
+          -7
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-front-1444-pin-0-1",
+        "part": "2780",
+        "position": [
+          49.5,
+          17,
+          -11
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-front-1444-panel",
+        "part": "24119",
+        "position": [
+          48,
+          19,
+          -9
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          0,
+          -1
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-front-1427-pin-0-0",
+        "part": "2780",
+        "position": [
+          49.5,
+          17,
+          11
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-front-1427-pin-0-1",
+        "part": "2780",
+        "position": [
+          49.5,
+          17,
+          7
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-front-1427-panel",
+        "part": "24119",
+        "position": [
+          48,
+          19,
+          9
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          0,
+          -1
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-9988-pin-0-0",
+        "part": "2780",
+        "position": [
+          39,
+          17,
+          -12.5
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-9988-pin-0-1",
+        "part": "2780",
+        "position": [
+          37.5,
+          17,
+          -7
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-9988-panel",
+        "part": "64782",
+        "position": [
+          40,
+          17,
+          -7
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "along": [
+          0,
+          0,
+          1
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-11274-pin-0-0",
+        "part": "2780",
+        "position": [
+          39,
+          17,
+          12.5
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "along": [
+          1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-11274-pin-0-1",
+        "part": "2780",
+        "position": [
+          37.5,
+          17,
+          7
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-overhead-11274-panel",
+        "part": "64782",
+        "position": [
+          40,
+          17,
+          7
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "along": [
+          0,
+          0,
+          -1
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-left-3636-pin-0-0",
+        "part": "2780",
+        "position": [
+          26.5,
+          17,
+          -7
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-left-3636-pin-0-1",
+        "part": "2780",
+        "position": [
+          15.5,
+          16,
+          -7
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-left-3636-panel",
+        "part": "64782",
+        "position": [
+          21,
+          17,
+          -7
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "along": [
+          -1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-left-3638-pin-0-0",
+        "part": "2780",
+        "position": [
+          26.5,
+          17,
+          7
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-left-3638-pin-0-1",
+        "part": "2780",
+        "position": [
+          15.5,
+          16,
+          7
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth869-left-3638-panel",
+        "part": "64782",
+        "position": [
+          21,
+          17,
+          7
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "along": [
+          -1,
+          0,
+          0
+        ],
+        "colour_key": "unspecified"
+      }
+    ],
+    "roots": [
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-front-1444-pin-0-0",
+        "host": "deeper-481-0-ext-1-panel-1",
+        "port": 2
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-front-1444-pin-0-0",
+        "host": "smooth869-front-1444-panel",
+        "port": 0
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-front-1444-pin-0-1",
+        "host": "ext-10-panel-1",
+        "port": 1
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-front-1444-pin-0-1",
+        "host": "smooth869-front-1444-panel",
+        "port": 1
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-front-1427-pin-0-0",
+        "host": "ext-10-panel-0",
+        "port": 1
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-front-1427-pin-0-0",
+        "host": "smooth869-front-1427-panel",
+        "port": 0
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-front-1427-pin-0-1",
+        "host": "deeper-481-0-ext-1-panel-0",
+        "port": 0
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-front-1427-pin-0-1",
+        "host": "smooth869-front-1427-panel",
+        "port": 1
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-overhead-9988-pin-0-0",
+        "host": "ext-5-panel-1",
+        "port": 20
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-overhead-9988-pin-0-0",
+        "host": "smooth869-overhead-9988-panel",
+        "port": 0
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-overhead-9988-pin-0-1",
+        "host": "upper-cabin-support-1--1",
+        "port": 30
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-overhead-9988-pin-0-1",
+        "host": "smooth869-overhead-9988-panel",
+        "port": 11
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-overhead-11274-pin-0-0",
+        "host": "ext-5-panel-0",
+        "port": 20
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-overhead-11274-pin-0-0",
+        "host": "smooth869-overhead-11274-panel",
+        "port": 0
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-overhead-11274-pin-0-1",
+        "host": "upper-cabin-support-1-1",
+        "port": 30
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-overhead-11274-pin-0-1",
+        "host": "smooth869-overhead-11274-panel",
+        "port": 11
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-left-3636-pin-0-0",
+        "host": "upper-cabin-support-1--1",
+        "port": 5
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-left-3636-pin-0-0",
+        "host": "smooth869-left-3636-panel",
+        "port": 1
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-left-3636-pin-0-1",
+        "host": "shell-1-1",
+        "port": 22
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-left-3636-pin-0-1",
+        "host": "smooth869-left-3636-panel",
+        "port": 23
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-left-3638-pin-0-0",
+        "host": "upper-cabin-support-1-1",
+        "port": 5
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-left-3638-pin-0-0",
+        "host": "smooth869-left-3638-panel",
+        "port": 1
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-left-3638-pin-0-1",
+        "host": "shell-1-0",
+        "port": 22
+      },
+      {
+        "type": "pin-joint",
+        "shaft": "smooth869-left-3638-pin-0-1",
+        "host": "smooth869-left-3638-panel",
+        "port": 23
+      }
+    ],
+    "strictResidual": 372,
+    "newTrappedCount": 18
+  },
+  "models": [
+    "11212",
+    "11477",
+    "11954",
+    "15458",
+    "24119",
+    "2438",
+    "2442",
+    "2445",
+    "2459",
+    "2509",
+    "2780",
+    "2997",
+    "3020",
+    "3021",
+    "3023b",
+    "3024",
+    "3031",
+    "3032",
+    "3034",
+    "3035",
+    "3036",
+    "3037",
+    "3070b",
+    "32000",
+    "32123a",
+    "32278",
+    "32316",
+    "32523",
+    "32524",
+    "32525",
+    "3713",
+    "3832",
+    "39794",
+    "40490",
+    "41239",
+    "42531",
+    "42545",
+    "4274",
+    "4282",
+    "4477",
+    "44772",
+    "50451",
+    "61070",
+    "61071",
+    "64179",
+    "64782",
+    "67142",
+    "68196",
+    "71709",
+    "78329"
+  ],
+  "independentCADAccepted": false,
+  "physicalFitCertified": false,
+  "releaseEligible": false
+}
