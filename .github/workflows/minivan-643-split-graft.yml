@@ -1,0 +1,127 @@
+name: 643 minivan guarded connected donor subdivision and independent CAD (research)
+on:
+  push:
+    branches: [research/minivan-643-safe-split-graft]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  refine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [split-upper, split-side]
+    env:
+      ROUTE: ${{ matrix.route }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate unchanged original input and all three tested candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18243147373/zip > /tmp/frozen-minivan.zip
+          echo 'b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c  /tmp/frozen-minivan.zip' | sha256sum -c -
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18301136119/zip > /tmp/source-qualified-443.zip
+          echo '00a55a3f1a9ba65a195948fbb2625822396eec9ce729179c2774a2dfbb2c893b  /tmp/source-qualified-443.zip' | sha256sum -c -
+          unzip -q /tmp/frozen-minivan.zip -d /tmp/frozen-minivan
+          unzip -q /tmp/source-qualified-443.zip -d /tmp/source-qualified-443
+          p=$(find /tmp/frozen-minivan -type f -name frozen-job.json)
+          test -f "$p"
+          cp "$p" /tmp/minivan-original-job.json
+          echo '856bc846e22e82c6e9fb8d17d52d32521b5f54a8d8b921ee959733a31db14fff  /tmp/minivan-original-job.json' | sha256sum -c -
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18305038546/zip > /tmp/source-qualified-635.zip
+          echo '42805911803d916d8f3cdec18d37e2c312d854e4ec4a923a3d705bdd62e2fca0  /tmp/source-qualified-635.zip' | sha256sum -c -
+          unzip -q /tmp/source-qualified-635.zip -d /tmp/source-qualified-635
+          for kind in candidate access report; do
+            p=$(find /tmp/source-qualified-635 -type f -path "*/minivan-next/$kind.json")
+            test -f "$p"
+            cp "$p" "/tmp/635-$kind.json"
+          done
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18307432809/zip > /tmp/source-qualified-643.zip
+          echo 'c4e3439b32f145b2e0fcadcd79c88132aaa8f833c6afe023a55017818f9e50dc  /tmp/source-qualified-643.zip' | sha256sum -c -
+          unzip -q /tmp/source-qualified-643.zip -d /tmp/source-qualified-643
+          for kind in candidate access report; do
+            p=$(find /tmp/source-qualified-643 -type f -path "*/minivan-next/$kind.json")
+            test -f "$p"
+            cp "$p" "/tmp/643-$kind.json"
+          done
+          for kind in candidate access; do
+            p=$(find /tmp/source-qualified-443 -type f -path "*/minivan-redundancy-source/original-$kind.json")
+            test -f "$p"
+            cp "$p" "/tmp/443-$kind.json"
+          done
+      - name: Source-only connected body search, freeze result, independently score seven views
+        id: select
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          set -euo pipefail
+          node scripts/additive-perspective-role-guard-research.test.cjs
+          node scripts/source-split-graft-research.test.cjs
+          node scripts/research-minivan-643-split-graft.cjs "$ROUTE" /tmp/minivan-original-job.json /tmp/443-candidate.json /tmp/443-access.json /tmp/635-candidate.json /tmp/635-access.json /tmp/635-report.json /tmp/643-candidate.json /tmp/643-access.json /tmp/643-report.json /tmp/minivan-next
+          test -s /tmp/minivan-next/report.json
+          if jq -e '.accepted == true' /tmp/minivan-next/report.json >/dev/null; then
+            test -s /tmp/minivan-next/cad-input.json
+            test -s /tmp/minivan-next/chapters.ldr
+            echo "accepted=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "accepted=no" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Prepare CAD runner
+        if: steps.select.outputs.accepted == 'yes'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact pinned LDraw archive
+        if: steps.select.outputs.accepted == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' 'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          jq -e '[.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] | if length == 1 then .[0] else error("Expected exactly one x86 AppImage") end | select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) | select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          cd "$GITHUB_WORKSPACE"
+          bash scripts/acquire-pinned-ldraw.sh scripts/ldraw-cad-source.json "$RUNNER_TEMP/leocad/library.zip" artifact-first
+          unzip -q "$RUNNER_TEMP/leocad/library.zip" -d "$RUNNER_TEMP/leocad/library"
+          lib="$RUNNER_TEMP/leocad/library/ldraw"
+          test -d "$lib/parts" && test -d "$lib/p"
+          echo "LEOCAD_LIB=$lib" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+      - name: Independently verify source geometry, inventory and every chapter
+        if: steps.select.outputs.accepted == 'yes'
+        run: |
+          set -euo pipefail
+          node scripts/leocad-worker.cjs /tmp/minivan-next/cad-input.json /tmp/minivan-next-cad
+          cmp /tmp/minivan-next/chapters.ldr /tmp/minivan-next-cad/model.ldr
+          node - <<'NODE'
+          const A=require('node:assert/strict'),fs=require('node:fs'),source=require('/tmp/minivan-next/report.json'),r=require('/tmp/minivan-next-cad/report.json');A.equal(source.accepted,true);A.equal(source.sourceSelected,true);A.equal(r.status,'external-cad-evidence-verified');A.equal(r.partCount,source.parts);A.equal(r.artifactEvidence.images.length,9+source.nominalChapters);A.equal(r.csvComparison.matches,true);A.equal(r.physicalFitCertified,false);source.independentCADAccepted=true;fs.writeFileSync('/tmp/minivan-next/report.json',JSON.stringify(source,null,2));console.log('MINIVAN_REFINEMENT_CAD_PASS',JSON.stringify({route:source.route,parts:source.parts,chapters:source.nominalChapters,images:r.artifactEvidence.images.length,physicalFitCertified:false,releaseEligible:false}));
+          NODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-minivan-643-split-graft-${{ matrix.route }}
+          path: |
+            /tmp/minivan-next/
+            /tmp/minivan-next-cad/
+          if-no-files-found: warn
