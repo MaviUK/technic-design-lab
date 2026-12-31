@@ -21,6 +21,16 @@ function rebuild(layout,shaft){
  const pins=base.filter(p=>p.part==='2780'&&p.id.startsWith('mount-frame-pin-')&&Math.abs(p.position[2]-sign*outer)<1e-8&&Math.abs(p.position[0]-x)<=3&&p.position[1]===y-.5);
  const space=base.filter(p=>p.id.startsWith('mount-spacer-')&&p.part==='3713'&&[newOuter-1,newOuter].some(z=>same(p.position,[x,y,sign*z])));
  if(pins.length!==4||space.length!==2)return fail('Exact four frame rail seats and two substitutable full wheel spacers required.',{sign,pins:pins.map(p=>p.id),spacers:space.map(p=>p.id)});
+ // Separate the new frame's actual axial faces from the retained output
+ // rotor using only a tenth stud from the already recorded axial gap.
+ const m=mounts.find(m=>Math.sign(m.centre[2])===sign),gap=m?.nominalUnfilledAxialSpaceStuds;
+ if(!Number.isFinite(gap)||gap<.15-1e-8)return fail('Not enough recorded nominal outboard axial space for the source-face separation experiment.',{sign,gap});
+ const inside=base.filter(p=>p.id.startsWith('mount-inboard-stop-')&&p.part==='4265c'&&same(p.position,[x,y,sign*(inner-.75)]));
+ const outside=base.filter(p=>p.id.startsWith('mount-spacer-')&&same(p.position.slice(0,2),[x,y])&&Math.sign(p.position[2])===sign&&Math.abs(p.position[2])>newOuter);
+ if(inside.length!==1||outside.length<1)return fail('Exact original output collars not found.',{sign,inside:inside.map(p=>p.id),outside:outside.map(p=>p.id)});
+ const shift=(p,d,id)=>({...p,id,position:[x,y,Math.round((p.position[2]+sign*d)*20)/20]});
+ remove.add(inside[0].id);add.push(shift(inside[0],-.1,'rear-open-inboard-stop-'+sign));
+ for(const [i,p] of outside.entries()){remove.add(p.id);add.push(shift(p,.1,'rear-open-outboard-collar-'+sign+'-'+i));}
  remove.add(old.id);for(const p of pins.concat(space))remove.add(p.id);
  const id='rear-open-frame-'+sign;add.push(raw(id,'64179',[x,y,sign*centre],[0,1,0],[0,0,1]));for(const dx of [-2,2])add.push(raw('rear-open-pin-'+sign+'-'+dx,'2780',[x+dx,y-.5,sign*outer]));
  bearingPositions.push({sign,inner:sign*inner,outer:sign*newOuter,oldOuter:sign*outer,host:id});changedFrames.push({before:old.id,after:id});
@@ -31,8 +41,9 @@ function rebuild(layout,shaft){
  const output=v.mates.filter(m=>m.shaft===shaft.id&&m.type==='free-rotation'),by=new Map(placements.map(p=>[p.id,C.place(p)]));
  if(output.length!==4||bearingPositions.some(s=>!same(output.filter(m=>m.host===s.host).map(m=>by.get(m.host).ports[m.port].center[2]).sort((a,b)=>a-b),[s.inner,s.outer].sort((a,b)=>a-b))))return fail('Exact output free-bearing positions not verified.',row);
  if(mounts.some(m=>!v.mates.some(q=>q.shaft===shaft.id&&q.host===m.rimId&&q.type==='keyed')||!v.mates.some(q=>q.type==='rim-tyre'&&[q.shaft,q.host].includes(m.rimId)&&[q.shaft,q.host].includes(m.tyreId))))return fail('Original wheel or tyre seat lost.',row);
- if(!Mount.screenCladding(layout,add).ok||!B.verifyRoundTrip(placements).unchanged)return fail('Static tyre reserve or native interchange did not pass.',row);
- const mount=copy(layout.mount);mount.mounts=mount.mounts.map(m=>{if(m.centre[0]!==x)return m;const s=bearingPositions.find(q=>q.sign===Math.sign(m.centre[2]));return {...m,axleId:shaft.id,shaftPart:shaft.part,roundBearingCount:2,bearingCentresStuds:[s.inner,s.outer]};});
+ if(add.filter(p=>p.id.includes('inboard-stop')||p.id.includes('outboard-collar')).some(p=>!v.mates.some(m=>m.shaft===shaft.id&&m.host===p.id&&m.type==='keyed')))return fail('Shifted output collars no longer fully keyed.',row);
+ if(!Mount.screenCladding(layout,add.filter(p=>p.id.startsWith('rear-open-frame-')||p.id.startsWith('rear-open-pin-'))).ok||!B.verifyRoundTrip(placements).unchanged)return fail('Static tyre reserve or native interchange did not pass.',row);
+ const mount=copy(layout.mount);mount.mounts=mount.mounts.map(m=>{if(m.centre[0]!==x)return m;const s=bearingPositions.find(q=>q.sign===Math.sign(m.centre[2]));return {...m,axleId:shaft.id,shaftPart:shaft.part,roundBearingCount:2,bearingCentresStuds:[s.inner,s.outer],nominalUnfilledAxialSpaceStuds:Math.round((m.nominalUnfilledAxialSpaceStuds-.1)*100)/100};});
  const result={...layout,placements,validation:v,bom:C.billOfMaterials(placements),mount,mechanicalResearch:{...layout.mechanicalResearch,architecture:'open-rear-frame-research',rearFrameReplacement:row,...flags}};
  return {accepted:true,result,...row,...flags};
 }
