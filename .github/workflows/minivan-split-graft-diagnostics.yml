@@ -1,0 +1,33 @@
+name: Exact split-graft rejection diagnostic (research)
+on:
+  push:
+    branches: [research/minivan-split-graft-diagnostics]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate both exact completed search reports and extract rejection causes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          get() {
+            local id="$1" route="$2" sha="$3"
+            gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$id" >/tmp/meta.json
+            jq -e --arg id "$id" --arg name "original-minivan-643-split-graft-$route" --arg sha "sha256:$sha" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == 52912142360 and .workflow_run.head_sha == "e368f2c45e22a098ff7399e8dc9dff267cdde2bd"' /tmp/meta.json
+            gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$id/zip" >"/tmp/$route.zip"
+            printf '%s  /tmp/%s.zip\n' "$sha" "$route" | sha256sum -c -
+            unzip -q "/tmp/$route.zip" -d "/tmp/$route"
+            mapfile -t found < <(find "/tmp/$route" -type f -name report.json)
+            test "${#found[@]}" -eq 1
+            node -e 'const A=require("node:assert/strict"),r=require(process.argv[1]);A.equal(r.parentParts,643);A.equal(r.accepted,false);A.equal(r.physicalFitCertified,false);A.equal(r.heldOutUsedForSelection,false);const s=r.summary;console.log("MINIVAN_SPLIT_REJECTION",JSON.stringify({route:r.route,parentHash:r.parentHash,donor:s.donor,screened:s.screened,forbidden:s.forbidden,rounds:s.rounds,stats:s.stats,accessTrials:s.accessTrials,physicalFitCertified:false,releaseEligible:false}));' "${found[0]}"
+          }
+          get 18308487204 split-upper 3a8c5d920082cebf831f7a8dc8a184f0300611b2be328426f82a6eb4fdc8aedc
+          get 18308467128 split-side 572919a4c189d5c43e10f1ea4c6683489c540167d612f4380f31524b342eb6d5
