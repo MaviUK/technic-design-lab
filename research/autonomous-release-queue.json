@@ -32105,7 +32105,7 @@
                         "elapsedMs": 13718,
                         "physicalFitCertified": false,
                         "sourceRoleAccepted": true,
-                        "independentCADAccepted": false
+                        "independentCADAccepted": true
                       },
                       "generic": {
                         "hash": "4c0332faa39d3d90cef72d78324f8f6a3119778fd703aeb7ac46491d88d0b620",
@@ -32124,7 +32124,7 @@
                       }
                     },
                     "sourceGateRun": 52893096502,
-                    "sourceGateStatus": "success research; original443 qualifies vs original421 and selected441, generic443 withheld",
+                    "sourceGateStatus": "Selected original 443 passed exact source, protected cues, both seven-view comparisons, nominal access and all 28 independent CAD illustrations. Generic variants and 22 notchbacks withheld. Research only.",
                     "releaseEligible": false,
                     "physicalFitCertified": false,
                     "hosted": {
@@ -32508,8 +32508,8 @@
                         }
                       ],
                       "sourceQualified": true,
-                      "independentHoldoutPending": true,
-                      "independentCADPending": true,
+                      "independentHoldoutPending": false,
+                      "independentCADPending": false,
                       "physicalFitCertified": false,
                       "releaseEligible": false,
                       "previousHead": "be8efb64642080649ed6f20de0020f43cb2062fc",
@@ -32518,7 +32518,158 @@
                       "failedRuns": [
                         52896070373,
                         52897138778
-                      ]
+                      ],
+                      "independentHoldoutAccepted": true,
+                      "independentCADAccepted": true,
+                      "hosted": {
+                        "run": 52897379451,
+                        "job": 163763656534,
+                        "sourceHoldout": {
+                          "hash": "c19e044789b54502e5b91e5d602e2b1a3fcc3815f900e24f7ece4c26a9a3a393",
+                          "sourceHash": "12d04c22922963374503f80938a4db987af4206aeed782c7d7c4fc5a5538dcde",
+                          "accepted": true,
+                          "comparisons": [
+                            {
+                              "label": "original421",
+                              "all": true,
+                              "gain": 0.6995895918206726,
+                              "views": [
+                                {
+                                  "view": "left",
+                                  "before": 54.161220919711255,
+                                  "after": 55.39983511953834,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                },
+                                {
+                                  "view": "right",
+                                  "before": 54.161220919711255,
+                                  "after": 55.39983511953834,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                },
+                                {
+                                  "view": "front",
+                                  "before": 49.97963028975913,
+                                  "after": 50.70275500331008,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                },
+                                {
+                                  "view": "rear",
+                                  "before": 49.97963028975913,
+                                  "after": 50.70275500331008,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                },
+                                {
+                                  "view": "top",
+                                  "before": 49.355906696764485,
+                                  "after": 49.99548532731377,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                },
+                                {
+                                  "view": "front-three-quarter",
+                                  "before": 76.64949956272471,
+                                  "after": 76.78554076377416,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                },
+                                {
+                                  "view": "rear-three-quarter",
+                                  "before": 73.37603598758038,
+                                  "after": 73.57406547197027,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                }
+                              ]
+                            },
+                            {
+                              "label": "selected441",
+                              "all": true,
+                              "gain": 0.0017198753090395616,
+                              "views": [
+                                {
+                                  "view": "left",
+                                  "before": 55.39983511953834,
+                                  "after": 55.39983511953834,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                },
+                                {
+                                  "view": "right",
+                                  "before": 55.39983511953834,
+                                  "after": 55.39983511953834,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                },
+                                {
+                                  "view": "front",
+                                  "before": 50.70275500331008,
+                                  "after": 50.70275500331008,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                },
+                                {
+                                  "view": "rear",
+                                  "before": 50.70275500331008,
+                                  "after": 50.70275500331008,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                },
+                                {
+                                  "view": "top",
+                                  "before": 49.98344620015049,
+                                  "after": 49.99548532731377,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                },
+                                {
+                                  "view": "front-three-quarter",
+                                  "before": 76.78554076377416,
+                                  "after": 76.78554076377416,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                },
+                                {
+                                  "view": "rear-three-quarter",
+                                  "before": 73.57406547197027,
+                                  "after": 73.57406547197027,
+                                  "geometry": true,
+                                  "role": true,
+                                  "cockpit": true
+                                }
+                              ]
+                            }
+                          ],
+                          "chapters": 19,
+                          "residual": 0,
+                          "physicalFitCertified": false
+                        },
+                        "parts": 443,
+                        "images": 28,
+                        "matchedPieces": 443,
+                        "faceCount": 1202228,
+                        "maxBoundsErrorLdu": 0.0046,
+                        "artifact": 18301767127,
+                        "digest": "sha256:8fa429eacab3efdeeb471efe43660ea36d849f2ebc1603694e77fe15e5d5a246",
+                        "allNominalChaptersReplayed": true,
+                        "physicalFitCertified": false
+                      }
                     }
                   },
                   "nativeOffline": {
@@ -62937,22 +63088,16 @@
       "unitSuite": "all ten shards passed",
       "independentCAD": {
         "run": 52875221959,
-        "success": 28,
-        "in_progress": 2,
+        "success": 29,
+        "in_progress": 1,
         "remaining": [
-          {
-            "id": 163690226697,
-            "name": "external-cad (portfolio-estate, estate)",
-            "status": "in_progress",
-            "conclusion": null
-          },
           {
             "id": 163690227989,
             "name": "external-cad (feedback)",
-            "status": "in_progress",
-            "conclusion": null
+            "status": "in_progress"
           }
-        ]
+        ],
+        "note": "Long aggregate feedback job remains active; no release before complete."
       }
     }
   },
@@ -64167,8 +64312,7 @@
     "workflowStatus": {
       "success": 53,
       "failure": 24,
-      "in_progress": 3,
-      "queued": 1
+      "in_progress": 4
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Original 81-workflow PR remains intact while seven observed failures are investigated on a separate repair branch; must replay the entire corrected candidate before publication.",
@@ -64506,6 +64650,14 @@
           163696730428
         ],
         "cause": "All four exact run logs fail on historical 103 vs loaded 104 catalogue assertion; fixed fullCountSweep."
+      },
+      "deeperSourceFailure": {
+        "run": 52877170257,
+        "jobs": [
+          163696728083,
+          163696728487
+        ],
+        "cause": "Old fixture root omitted production TechnicConnections MAX binding; corrected root sweep. Remaining van job active."
       }
     },
     "actualDetailedCombinedCrossover": {
