@@ -1,0 +1,170 @@
+name: Compose distinct verified hatchback refinements with strict access (research)
+on:
+  push:
+    branches: [research/composed-hatchback-body-finish]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  composed-hatchback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: rear-depth
+            prior_id: '18331972176'
+            prior_digest: 8c6eb05bbebc6b71ecd62b7d2ed1b6be6bf312251858f1a00594d2f2d84ad2f6
+            prior_name: actual-depth-hatchback-rear-edge
+            prior_run: '52961434191'
+            prior_head: 4d86f1fdb38659f001d2dd32b57a5c7b8905100e
+            expected: 03a5f9c1b4f8b5f8aff9efec56eafb55ed9436bd80c61656fa0d789bc0c9b543
+            parent_dir: depth-result
+          - key: fastener-repair
+            prior_id: '18340855115'
+            prior_digest: 9b49ad0705827e69efd553a1465a691302d5d3b0a3ce377c36026bbfaadd4944
+            prior_name: source-guided-concealed-pin-repair-hatchback
+            prior_run: '52988258951'
+            prior_head: cd366635f9208e1e01f1a90290024834b3932a70
+            expected: b7362018caf907f8a43d90d737573a450d2e22c9ec3a2815d546ab9329b8569c
+            parent_dir: pin-repair
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+      ARTIFACT_ID: '18326909883'
+      ARTIFACT_DIGEST: edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830fa5af38
+      ARTIFACT_NAME: actual-detail-stud-owner-hatchback
+      PRIOR_ID: ${{ matrix.prior_id }}
+      PRIOR_DIGEST: ${{ matrix.prior_digest }}
+      PRIOR_NAME: ${{ matrix.prior_name }}
+      PRIOR_RUN: ${{ matrix.prior_run }}
+      PRIOR_HEAD: ${{ matrix.prior_head }}
+      EXPECTED_HASH: ${{ matrix.expected }}
+      PARENT_DIR: ${{ matrix.parent_dir }}
+      VEHICLE_KEY: ${{ matrix.key }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check research code and source owner controls
+        run: |
+          node --check scripts/source-guided-body-tile-composed.cjs
+          node --check scripts/source-guided-body-tile-composed-cad.cjs
+          node car-body-tile-finish.test.cjs
+          node car-visible-shell-coverage.test.cjs
+      - name: Authenticate exact original synthetic vehicle input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/pin-input"
+          mkdir -p "$dir"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" >"$dir/metadata.json"
+          jq -e --arg id "$ARTIFACT_ID" --arg name "$ARTIFACT_NAME" --arg digest "sha256:$ARTIFACT_DIGEST" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==52952941875 and .workflow_run.head_sha=="0cedd442db55a5aa60852128f0b9baf54a4e3512" and .expired==false' "$dir/metadata.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" >"$dir/artifact.zip"
+          printf '%s  %s\n' "$ARTIFACT_DIGEST" "$dir/artifact.zip" | sha256sum -c -
+          python3 - "$dir" <<'PY'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          p=Path(sys.argv[1])
+          with zipfile.ZipFile(p/'artifact.zip') as z:
+              for src,dst in [('detail-job.json','context.json'),('detail.json','result.json')]:
+                  matches=[i for i in z.infolist() if PurePosixPath(i.filename).name==src]
+                  assert len(matches)==1 and matches[0].file_size<70000000
+                  (p/dst).write_bytes(z.read(matches[0]))
+          PY
+      - name: Authenticate independently checked improved parent and select a composed body
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/pin-input"
+          out="$RUNNER_TEMP/pin-repair"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PRIOR_ID" >"$dir/prior-metadata.json"
+          jq -e --arg id "$PRIOR_ID" --arg name "$PRIOR_NAME" --arg digest "sha256:$PRIOR_DIGEST" --arg run "$PRIOR_RUN" --arg head "$PRIOR_HEAD" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==($run|tonumber) and .workflow_run.head_sha==$head and .expired==false' "$dir/prior-metadata.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PRIOR_ID/zip" >"$dir/prior.zip"
+          printf '%s  %s\n' "$PRIOR_DIGEST" "$dir/prior.zip" | sha256sum -c -
+          python3 - "$dir" "$PARENT_DIR" <<'PY'
+          from pathlib import Path,PurePosixPath
+          import zipfile,sys
+          p=Path(sys.argv[1])
+          with zipfile.ZipFile(p/'prior.zip') as z:
+              matches=[i for i in z.infolist() if PurePosixPath(i.filename).parts[-2:]==(sys.argv[2],'result.json')]
+              if not matches:
+                  matches=[i for i in z.infolist() if PurePosixPath(i.filename).parts==('result.json',)]
+              assert len(matches)==1 and matches[0].file_size<70000000
+              (p/'prior.json').write_bytes(z.read(matches[0]))
+          PY
+          node scripts/source-guided-body-tile-composed.cjs "$dir/context.json" "$dir/prior.json" "$out" "$EXPECTED_HASH"
+          if jq -e '.status=="candidate"' "$out/result.json" >/dev/null; then
+            hash=$(jq -er '.access.placementHash|select(test("^[a-f0-9]{64}$"))' "$out/result.json")
+            echo "TILE_HASH=$hash" >> "$GITHUB_ENV"
+            echo 'candidate=true' >> "$GITHUB_OUTPUT"
+            node scripts/source-guided-body-tile-composed-cad.cjs prepare "$dir/context.json" "$dir/prior.json" "$out/result.json" "$out" "$EXPECTED_HASH" "$hash"
+          else
+            echo 'candidate=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Acquire exact pinned LDraw source for independent CAD
+        if: steps.select.outputs.candidate == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-library"
+          cd "$RUNNER_TEMP/native-library"
+          bash "$GITHUB_WORKSPACE/scripts/acquire-pinned-ldraw.sh" "$GITHUB_WORKSPACE/scripts/ldraw-matched.json" library.zip artifact-first
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          unzip -q library.zip
+          echo "LEOCAD_LIB=$RUNNER_TEMP/native-library/ldraw" >> "$GITHUB_ENV"
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/native-library/library.zip" --manifest "$RUNNER_TEMP/pin-repair/native-manifest.json" --output "$RUNNER_TEMP/pin-native-source"
+      - name: Prepare CAD runner
+        if: steps.select.outputs.candidate == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 with release digest
+        if: steps.select.outputs.candidate == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' 'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          jq -e '
+            [.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] |
+            if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end |
+            select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) |
+            select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+      - name: Exact independent CAD, source feature and assembly replay
+        if: steps.select.outputs.candidate == 'true'
+        run: |
+          dir="$RUNNER_TEMP/pin-input"
+          node scripts/source-guided-body-tile-composed-cad.cjs external "$dir/context.json" "$dir/prior.json" "$RUNNER_TEMP/pin-repair/result.json" "$RUNNER_TEMP/pin-repair" "$EXPECTED_HASH" "$TILE_HASH" "$RUNNER_TEMP/pin-native-source"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: composed-hatchback-body-finish-${{ matrix.key }}
+          path: |
+            ${{ runner.temp }}/pin-repair
+            ${{ runner.temp }}/leocad/asset.json
+          if-no-files-found: warn
