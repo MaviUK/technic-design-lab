@@ -1,7 +1,7 @@
-name: Exact small spur gear phase and source separated input shaft atlas (research)
+name: Chassis-pinned independent input bearings and source phased spur integration (research)
 on:
   push:
-    branches: [research/source-phased-small-spur-vehicle-atlas]
+    branches: [research/source-pinned-bearing-spur-atlas]
 permissions:
   contents: read
   actions: read
@@ -35,11 +35,11 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=6144
         run: |
-          node --check scripts/research-source-phased-small-spur-vehicle-atlas.cjs
-          node scripts/research-source-phased-small-spur-vehicle-atlas.cjs "$INTAKE_DIR" "$LATEST_DIR" "$FROZEN_DIR" "$COMBINED_DIR" /tmp/small-spur
+          node --check scripts/research-source-pinned-bearing-spur-atlas.cjs
+          node scripts/research-source-pinned-bearing-spur-atlas.cjs "$INTAKE_DIR" "$LATEST_DIR" "$FROZEN_DIR" "$COMBINED_DIR" /tmp/pinned-bearing
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-source-phased-small-spur-vehicle-atlas
-          path: /tmp/small-spur/
+          name: original-source-pinned-bearing-spur-atlas
+          path: /tmp/pinned-bearing/
           if-no-files-found: warn
