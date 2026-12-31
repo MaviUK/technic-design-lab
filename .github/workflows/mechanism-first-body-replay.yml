@@ -1,7 +1,7 @@
-name: Independent mechanism-first body replay across four original classes (research)
+name: Independent mechanism-first body replay with framed chapter images (research)
 on:
   push:
-    branches: [research/mechanism-first-body-replay]
+    branches: [research/mechanism-first-body-replay-framed]
 permissions:
   contents: read
   actions: read
