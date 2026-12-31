@@ -1,7 +1,7 @@
-name: Mechanism-first connected carrier and native panel co-design (research)
+name: Mechanism-first pickup upper body carrier expansion on independently verified 329 model (research)
 on:
   push:
-    branches: [research/mechanism-first-carrier-panel]
+    branches: [research/mechanism-first-pickup-upper-carrier]
 permissions:
   contents: read
   actions: read
@@ -13,35 +13,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - key: hatchback
-            partialId: '18349617840'
-            partialDigest: be582d56d1c58e234efa8697bb07d05fcd302f10c4b47dc5100d1424bc3ec03a
-            partialHash: dc0230aa7d8e3f50bdf165b522f675c6c65722fb8d85f3c832e2305a45e42b64
-            steerId: '18348022956'
-            steerDigest: a304b04b33d24771b007509cc4d136dcf974ea3679b03b12c1b1a21c7cfaad66
-            steerHash: 2f6230b1156ebd75277cc2cc0d83d9ed937b7730bbcf19901b00280a92773fa8
-            id: '18326909883'
-            digest: edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830fa5af38
-            name: actual-detail-stud-owner-hatchback
+          - key: pickup
+            partialId: '18351301063'
+            partialDigest: 15052ac0cf63e5c01048db6a4d31227d98e037cd58d7af0224b09ffe37631e20
+            partialHash: 53b97a31113520c0c4b35b36da8418f6cb16d3cc50aa352466c1efd4822dbb68
+            steerId: '18349445465'
+            steerDigest: 1dd8961a4e884b2517d2ad33603668212cbeda93540e1464812077ba1951af2b
+            steerHash: bdb782991f737cb1512ecc03f9513abc23e43ae63988a040cda9d2ca02e06578
+            id: '18326742553'
+            digest: 7c0ff4961fb35368bf58e12c0d1fe5599bddf62af560a49bac1873d2d59fdc33
+            name: actual-detail-stud-owner-pickup
             run: '52952941875'
             head: 0cedd442db55a5aa60852128f0b9baf54a4e3512
             context: detail-job.json
-            parts: '447'
-            hash: none
-          - key: van
-            partialId: '18350140326'
-            partialDigest: 714a752028530e1bb1b98a867d901c9ef933deeafea525a020335e722abad781
-            partialHash: 9a5d7e2fc0e530ecee4f82e16b91663ca3021276b53d70830733b85ab87dbefc
-            steerId: '18349160846'
-            steerDigest: be64ca75a73167bd3783018d01c0564c62f4d2a17f181e098c4ae0e106853bd1
-            steerHash: ac33c91a6ddcfa5c7fb0f610c482bf89a8b802b9ed5adfe5fc6a928f99584283
-            id: '18328206233'
-            digest: 692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d2208808937
-            name: actual-detail-stud-owner-van
-            run: '52952941875'
-            head: 0cedd442db55a5aa60852128f0b9baf54a4e3512
-            context: detail-job.json
-            parts: '477'
+            parts: '445'
             hash: none
     env:
       LIBGL_ALWAYS_SOFTWARE: 1
@@ -107,7 +92,7 @@ jobs:
                   (p/dest).write_bytes(z.read(matches[0]))
           PY
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PARTIAL_ID" >"$dir/partial-metadata.json"
-          jq -e --arg id "$PARTIAL_ID" --arg name "mechanism-first-body-replay-$VEHICLE_KEY" --arg digest "sha256:$PARTIAL_DIGEST" --arg run "53012615397" --arg head "859a6375d31cb6ff793f10562a79593881554bd7" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==($run|tonumber) and .workflow_run.head_sha==$head and .expired==false' "$dir/partial-metadata.json"
+          jq -e --arg id "$PARTIAL_ID" --arg name "mechanism-first-body-growth-$VEHICLE_KEY" --arg digest "sha256:$PARTIAL_DIGEST" --arg run "53014748513" --arg head "120c732fc7b2e27ecdd459933d8dc14ca592b74e" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==($run|tonumber) and .workflow_run.head_sha==$head and .expired==false' "$dir/partial-metadata.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PARTIAL_ID/zip" >"$dir/partial.zip"
           printf '%s  %s\n' "$PARTIAL_DIGEST" "$dir/partial.zip" | sha256sum -c -
           python3 - "$dir" <<'PY'
@@ -178,7 +163,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: mechanism-first-carrier-panel-${{ matrix.key }}
+          name: mechanism-first-pickup-upper-carrier-${{ matrix.key }}
           path: |
             ${{ runner.temp }}/pin-repair
             ${{ runner.temp }}/leocad/asset.json
