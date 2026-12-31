@@ -1,0 +1,107 @@
+name: Original pickup spatially diverse role-protected cladding (research)
+on:
+  push:
+    branches: [research/role-protected-spatial-cladding-portfolio]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-source-portfolio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Unchanged stock search and spatial-diversity controls
+        run: |
+          node car-directed-cladding-portfolio-research.test.cjs
+          node --check scripts/research-directed-cladding-portfolio.cjs
+          node --check car-directed-surface-cladding-research.js
+      - name: Authenticate exact original retained and prior published assemblies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/portfolio-input
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/18078394046" >/tmp/portfolio-input/prior.json
+          jq -e '.id == 18078394046 and .expired == false and .digest == "sha256:7b061c9cc17fe188fde49cf1f229a3d931414c86d0619becc9fd27e008f1f1e9"' /tmp/portfolio-input/prior.json
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/18078394046/zip" >/tmp/portfolio-input/prior.zip
+          echo '7b061c9cc17fe188fde49cf1f229a3d931414c86d0619becc9fd27e008f1f1e9  /tmp/portfolio-input/prior.zip' | sha256sum -c -
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/18297892600" >/tmp/portfolio-input/live.json
+          jq -e '.id == 18297892600 and .name == "actual-detail-history-pickup" and .expired == false and .digest == "sha256:bbb65d9f73f6091aa0a18fb9c61ece6556a629e6a53a2def26516c35bd1c7771" and .workflow_run.id == 52875221787 and .workflow_run.head_sha == "84bce73473dbab377616993e9ea29fec5be8f0c5"' /tmp/portfolio-input/live.json
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/18297892600/zip" >/tmp/portfolio-input/live.zip
+          echo 'bbb65d9f73f6091aa0a18fb9c61ece6556a629e6a53a2def26516c35bd1c7771  /tmp/portfolio-input/live.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path,PurePosixPath
+          p=Path('/tmp/portfolio-input')
+          for archive,name in [('prior.zip','end.json'),('live.zip','detail.json')]:
+            with zipfile.ZipFile(p/archive) as z:
+              items=[i for i in z.infolist() if PurePosixPath(i.filename).name==name]
+              assert len(items)==1 and items[0].file_size<70000000
+              (p/name).write_bytes(z.read(items[0]))
+          PY
+      - name: Source-only spatial diversity and protected-role exact selection
+        id: select
+        run: |
+          set -euo pipefail
+          node scripts/research-directed-cladding-portfolio.cjs /tmp/portfolio-input/end.json /tmp/portfolio-input/detail.json /tmp/cladding-portfolio run
+          if test -f /tmp/cladding-portfolio/cad-input.json; then echo 'selected=true' >> "$GITHUB_OUTPUT"; else echo 'selected=false' >> "$GITHUB_OUTPUT"; fi
+      - name: Prepare CAD runner
+        if: steps.select.outputs.selected == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact pinned LDraw archive
+        if: steps.select.outputs.selected == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' 'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          jq -e '[.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] | if length == 1 then .[0] else error("Expected exactly one x86 AppImage") end | select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) | select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          cd "$GITHUB_WORKSPACE"
+          bash scripts/acquire-pinned-ldraw.sh scripts/ldraw-cad-source.json "$RUNNER_TEMP/leocad/library.zip" artifact-first
+          unzip -q "$RUNNER_TEMP/leocad/library.zip" -d "$RUNNER_TEMP/leocad/library"
+          lib="$RUNNER_TEMP/leocad/library/ldraw"
+          test -d "$lib/parts" && test -d "$lib/p"
+          echo "LEOCAD_LIB=$lib" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+      - name: Independent CAD native inventory and all chapter images
+        if: steps.select.outputs.selected == 'true'
+        run: |
+          set -euo pipefail
+          node scripts/leocad-worker.cjs /tmp/cladding-portfolio/cad-input.json /tmp/cladding-portfolio-cad
+          cmp /tmp/cladding-portfolio/provisional-chapters.ldr /tmp/cladding-portfolio-cad/model.ldr
+          node - <<'NODE'
+          const A=require('node:assert/strict'),r=require('/tmp/cladding-portfolio-cad/report.json'),p=require('/tmp/cladding-portfolio/result.json');A.equal(r.status,'external-cad-evidence-verified');A.equal(r.partCount,p.candidate.placements.length);A.equal(r.csvComparison.matches,true);A.equal(r.artifactEvidence.images.length,9+p.access.report.chapters.length);A.equal(r.physicalFitCertified,false);console.log('SPATIAL_CLADDING_EXTERNAL_CAD',JSON.stringify({parts:r.partCount,chapters:p.access.report.chapters.length,images:r.artifactEvidence.images.length,physicalFitCertified:false,releaseEligible:false}));
+          NODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-spatial-cladding-portfolio-pickup
+          path: |
+            /tmp/cladding-portfolio
+            /tmp/cladding-portfolio-cad
+          if-no-files-found: warn
