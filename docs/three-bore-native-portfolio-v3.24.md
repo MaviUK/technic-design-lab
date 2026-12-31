@@ -1,0 +1,9 @@
+# Alternate two-of-three bore native curved panel portfolio v3.24
+
+This candidate expands original source-selected vehicle shell construction using the four already mapped stock parts 2438 / 2442 and 61070 / 61071. Each new group uses exactly two fully engaged nominal round-bore pin seats chosen from three; optional carrier beams must themselves have two independent retained roots. It evaluates every paired bore choice and preserves mirrored groups, exact retained mates, source foreground and outline, labelled details, nominal envelope and graph support, native source intersection screening, and a complete provisional extraction/replay. It does not copy an existing model layout.
+
+No physical or loaded motion clearance, hand/tool access, strength, stock availability or transparent glazing is certified. A circuit of generated candidates is never validated by the same source selection data alone: the full browser queue and independent held-out seven-view geometry/role checks run after selection; independent LeoCAD is checked against the exact source and chapter records.
+
+The exact v3.23 accepted predecessor has 827 roadster, 1035 crossover, 1049 estate and 1028 van mapped parts, with weighted independent CAD scores 77.7488, 75.6206, 80.9706 and 70.9572 respectively. The v3.24 workflow authenticates all four predecessor artifacts by SHA-256 and exact GitHub run/commit. All original release gates remain required; each new candidate must improve the exact previous final part count, seven-view mean and independent CAD score, preserve every source/role view and retain the existing mechanical outcome. Unsuitable alternatives are withheld.
+
+The earlier locally prototyped route showed gains, but this independently reconstructed candidate must earn its own complete actual-browser and independent-CAD evidence before publication.

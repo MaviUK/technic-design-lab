@@ -9,13 +9,21 @@
  else root.TechnicConnections=C;
 })(typeof globalThis!=='undefined'?globalThis:this,function(Parts){
  'use strict';
- const MAX=1000,EPS=1e-8, X=[1,0,0], Y=[0,1,0], Z=[0,0,1];
+ // Validation/editor capacity differs from the established pre-extension search.
+ const MAX=1300,LEGACY_GENERATION_MAX=1000,EPS=1e-8, X=[1,0,0], Y=[0,1,0], Z=[0,0,1];
  const near=(a,b)=>Math.abs(a-b)<EPS;
  const add=(a,b)=>a.map((v,i)=>v+b[i]);
  const mul=(a,k)=>a.map(v=>v*k);
  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
  const cardinal=v=>Array.isArray(v)&&v.length===3&&v.every(n=>[-1,0,1].includes(n))&&dot(v,v)===1;
  const axisIndex=a=>a.findIndex(v=>v!==0);
+ // Research-only, exact rational planar rotations for explicitly listed native
+ // body panels. Ordinary cardinal placement rules are unchanged.
+ const obliqueStock=new Set(['11954','15458','64782','71709','24119','4500','5427','2459','42531','42545','2509','2438','2442','61070','61071','80267','80268','4527','5426','67142','68196']),rationalAngles=[];
+ for(let d=3;d<=400;d++)for(let a=1;a<d;a++){const b=Math.sqrt(d*d-a*a);if(Number.isInteger(b)&&b>0)rationalAngles.push([a/d,b/d,d]);}
+ const obliqueAngle=(v,axis)=>{if(!Array.isArray(v)||v.length!==3||!v.every(Number.isFinite)||!cardinal(axis))return null;const j=axisIndex(axis),q=[0,1,2].filter(i=>i!==j);if(Math.abs(v[j])>2e-8)return null;
+   const r=rationalAngles.find(([a,b])=>Math.abs(Math.abs(v[q[0]])-a)<2e-8&&Math.abs(Math.abs(v[q[1]])-b)<2e-8);if(!r)return null;const direction=[0,0,0];direction[q[0]]=Math.sign(v[q[0]])*r[0];direction[q[1]]=Math.sign(v[q[1]])*r[1];return {direction,denominator:r[2]};};
+
  const sameAxis=(a,b)=>Math.abs(dot(a,b))===1;
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
  const delta=(a,b)=>a.map((v,i)=>v-b[i]);
@@ -27,6 +35,25 @@
  // Circular envelopes are tighter than the bounding square when a wheel or gear is near a beam.
  function cellOverlap(a,b){
    if(!overlap(a.box,b.box))return false;
+   // Separating-axis test for the original nominal rectangular cells of an
+   // angled research panel. Non-angled radial cells use their full bounding
+   // cuboid in this comparison, conservatively (no hollow volume assumption).
+   // Boundary-only contact is not positive overlap. Legacy cells are untouched.
+   if(a.obb||b.obb){
+     const cell=a.obb?a:b,shaft=a.obb?b:a,r=shaft.obliqueRod;
+     if(r&&Math.abs(dot(r.axis,cell.obb.basis[2]))===1){
+       // For a cardinal shaft through the angled panel's native through bore,
+       // test its nominal cylindrical envelope in the panel's exact basis.
+       const d=delta(r.center,cell.obb.center),h=cell.obb.half,t=cell.obb.basis.map(u=>dot(d,u));
+       if(h[2]+r.length/2-Math.abs(t[2])<=EPS)return false;
+       return Math.hypot(Math.max(0,Math.abs(t[0])-h[0]),Math.max(0,Math.abs(t[1])-h[1]))<.375-EPS;
+     }
+     const A=a.obb??{center:a.box.min.map((x,i)=>(x+a.box.max[i])/2),basis:[X,Y,Z],half:a.box.min.map((x,i)=>(a.box.max[i]-x)/2)};
+     const B=b.obb??{center:b.box.min.map((x,i)=>(x+b.box.max[i])/2),basis:[X,Y,Z],half:b.box.min.map((x,i)=>(b.box.max[i]-x)/2)};
+     const D=delta(A.center,B.center),axes=A.basis.concat(B.basis,A.basis.flatMap(u=>B.basis.map(v=>cross(u,v))));
+     for(const u of axes){const l=Math.hypot(...u);if(l<EPS)continue;const n=mul(u,1/l),ra=A.half.reduce((t,h,i)=>t+h*Math.abs(dot(A.basis[i],n)),0),rb=B.half.reduce((t,h,i)=>t+h*Math.abs(dot(B.basis[i],n)),0);if(ra+rb-Math.abs(dot(D,n))<=EPS)return false;}
+     return true;
+   }
    // New large-rim cavity: preserve the existing conservative bush box
    // everywhere else, but a coaxial circular bush can sit in this
    // explicitly modelled annular recess. Do not exempt hub intersections.
@@ -73,23 +100,32 @@
   // may specify a variable neutral bore spacing and a planar angle.
   // All other part coordinates and legacy uncompressed shocks are unchanged.
   if(raw.sourceBlindKeyResearch!==undefined&&(def.id!=='26287'||raw.sourceBlindKeyResearch!==true))throw Error('Unsupported partial blind-key research request');
+  const oblique=raw.sourceObliquePanelResearch===true;
+  if(raw.sourceObliquePanelResearch!==undefined&&(!oblique||!obliqueStock.has(def.id)||!['panel','curved-panel'].includes(def.kind)||raw.shockSpanStuds!==undefined))throw Error('Unsupported oblique native panel research request');
+  const angle=oblique?obliqueAngle(raw.along,raw.axis??Z):null;
+  if(oblique&&!angle)throw Error('Oblique angle must be a supported exact rational planar unit pair');
+  // A half-stud root and the native half-stud local panel port coordinates
+  // imply a 1/(2d)-stud anchor lattice. Snap only tiny CAD roundoff.
+  const obliquePosition=p=>visualPosition(p)&&p.every(n=>Math.abs(n-Math.round(n*2*angle.denominator)/(2*angle.denominator))<2e-8);
   const variable=raw.shockSpanStuds!==undefined;
   if(variable&&(!['73129','76537'].includes(def.id)||!Number.isFinite(raw.shockSpanStuds)||raw.shockSpanStuds<4.5-EPS||raw.shockSpanStuds>5.5+EPS))throw Error('Unsupported nominal shock eye span');
-  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud transverse and axial grids for bushes, axles and source gears)',variable?thinPosition:def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:def.kind==='axle'?axlePosition:(def.kind==='stopped-axle'||def.id==='32270')?fineGearPosition:def.id==='4019'?spurPosition:def.thinArm?thinPosition:['wheel','tyre'].includes(def.kind)?wheelPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
+  const pos=check(raw.position,'position (half-stud grid, tenth-stud for studded parts, twentieth-stud transverse and axial grids for bushes, axles and source gears)',oblique?obliquePosition:variable?thinPosition:def.kind==='ldraw'?visualPosition:def.kind==='bush'?bushPosition:def.kind==='axle'?axlePosition:(def.kind==='stopped-axle'||def.id==='32270')?fineGearPosition:def.id==='4019'?spurPosition:def.thinArm?thinPosition:['wheel','tyre'].includes(def.kind)?wheelPosition:['plate','tile','slope','technic-brick'].includes(def.kind)?studdedPosition:validPosition);
+  if(oblique)for(let i=0;i<3;i++)pos[i]=Math.round(pos[i]*2*angle.denominator)/(2*angle.denominator);
   const axis=check(raw.axis??Z,'axis (signed cardinal vector)',cardinal);
-  const along=check(raw.along??(def.kind==='beam'?X:defaultAlong(axis)),'part direction',variable?v=>visualPosition(v)&&near(dot(v,v),1):cardinal);
+  const along=oblique?angle.direction:check(raw.along??(def.kind==='beam'?X:defaultAlong(axis)),'part direction',variable?v=>visualPosition(v)&&near(dot(v,v),1):cardinal);
   if(!near(dot(along,axis),0))throw Error('Part direction and primary axis must be perpendicular');
   const across=cross(axis,along);
   const vector=v=>add(add(mul(along,v[0]),mul(across,v[1])),mul(axis,v[2]));
   const world=v=>add(pos,vector(v));
-  const out={id:raw.id,part:def.id,def,position:pos,axis,along,ports:[],studs:[],sockets:[],candidatePorts:[],candidateInterfaces:[],cells:[],rod:null};
+  const out={id:raw.id,part:def.id,def,position:pos,axis,along,ports:[],studs:[],sockets:[],candidatePorts:[],candidateInterfaces:[],cells:[],rod:null,...(oblique?{sourceObliquePanelResearch:true}:{})};
   function localBox(center,half){return makeBox(world(center),[0,1,2].map(i=>Math.abs(along[i])*half[0]+Math.abs(across[i])*half[1]+Math.abs(axis[i])*half[2]));}
+  const obb=(center,half)=>oblique?{obb:{center:world(center),basis:[along,across,axis],half:[...half]}}:{};
   function port(center,localAxis,type,depth=1,half=[.5,.5,.5],radial=null,boxCenter=center){
     const index=out.ports.length,globalCenter=world(center),globalAxis=vector(localAxis);
     const p={id:raw.id+':'+index,index,owner:raw.id,type,center:globalCenter,axis:globalAxis,depth,localCenter:[...center],localAxis:[...localAxis]};
-    out.ports.push(p);out.cells.push({port:p,box:localBox(boxCenter,half),...(radial?{radial:{...radial,center:globalCenter,axis:globalAxis}}:{})});
+    out.ports.push(p);out.cells.push({port:p,box:localBox(boxCenter,half),...obb(boxCenter,half),...(radial?{radial:{...radial,center:globalCenter,axis:globalAxis}}:{})});
   }
-  function body(center,half,radial=null){out.cells.push({port:null,box:localBox(center,half),...(radial?{radial:{...radial,center:world(center),axis}}:{})});}
+  function body(center,half,radial=null){out.cells.push({port:null,box:localBox(center,half),...obb(center,half),...(radial?{radial:{...radial,center:world(center),axis}}:{})});}
   function clutch(x,z,top,bottom){
     const normal=vector(Y);
     if(top!=null)out.studs.push({id:raw.id+':stud:'+out.studs.length,center:world([x,top,z]),normal});
@@ -280,9 +316,18 @@
     const engaged=[];
     for(const i of spatialIndex?sort(hostIndex(p.rod.box)):hostAll)for(const cell of hostParts[i].cells){
       const h=hostParts[i];
-      if(!cellOverlap(cell,{box:p.rod.box}))continue;
+      if(!cellOverlap(cell,{box:p.rod.box,obliqueRod:p.rod}))continue;
       const mode=cell.port?mate(p.rod,cell.port):null;
       if(!mode){error('INCOMPATIBLE_INTERSECTION',p.id+' intersects '+(cell.port?.id||h.id)+' without a compatible, fully engaged coaxial bore',[p.id,h.id]);continue;}
+      // The source-supported smooth 2L inline joiner is not a through bore.
+      // Each keyed shaft must end exactly at its own nominal central plane;
+      // the source tip clearance still needs the separate exact mesh proof.
+      if(h.def.sourceCentralKeyStop===true){
+        const n=cell.port.axis,side=dot(cell.port.center.map((x,i)=>x-h.position[i]),n),axial=dot(p.rod.center.map((x,i)=>x-h.position[i]),n),tip=axial-Math.sign(side)*p.rod.length/2;
+        if(p.def.kind!=='axle'||mode!=='keyed'||!near(Math.abs(side),.5)||!near(tip,0)){
+          error('CENTRAL_KEY_STOP',p.id+' cannot pass through or stop short of the centered two-socket connector '+h.id,[p.id,h.id]);continue;
+        }
+      }
       if(occupied.get(cell.port.id)===p.id)continue;
       if(occupied.has(cell.port.id))error('PORT_OCCUPIED',cell.port.id+' is occupied by '+occupied.get(cell.port.id)+' and '+p.id,[occupied.get(cell.port.id),p.id,h.id]);
       else occupied.set(cell.port.id,p.id);
@@ -307,6 +352,14 @@
       usedStud.add(a.id);usedSocket.add(b.id);
       mates.push({shaft:lower.id,host:upper.id,type:'stud-clutch',stud:a.id,socket:b.id,center:a.center});link(lower.id,upper.id);
     }
+  }
+  // Every research panel must be rigidly dual-seated using two ordinary
+  // 2L pins in different, full-depth, separated native round holes. Each
+  // pin must have exactly one other existing non-experimental host.
+  for(const p of parts.filter(x=>x.sourceObliquePanelResearch)){
+    const h=mates.filter(m=>m.host===p.id),root=h.map(m=>mates.filter(n=>n.shaft===m.shaft&&n.host!==p.id));
+    const q=h.map(m=>p.ports[m.port]);
+    if(h.length!==2||new Set(h.map(m=>m.shaft)).size!==2||q.some(x=>!x||x.type!=='round'||!near(x.depth,1)||!sameAxis(x.axis,p.axis))||q.length===2&&Math.hypot(...delta(q[0].center,q[1].center))<2-EPS||h.some(m=>m.type!=='pin-joint'||parts.find(x=>x.id===m.shaft)?.part!=='2780')||root.some(a=>a.length!==1||a[0].type!=='pin-joint'||parts.find(x=>x.id===a[0].host)?.sourceObliquePanelResearch)||new Set(root.flat().map(m=>m.host)).size!==2)error('OBLIQUE_PANEL_UNSUPPORTED','Angled panel requires two exact separated native pin seats joining independent fixed native hosts',[p.id]);
   }
   const components=[],seen=new Set();
   for(const id of ids){if(seen.has(id))continue;const component=[],q=[id];seen.add(id);while(q.length){const cur=q.pop();component.push(cur);for(const next of edges.get(cur))if(!seen.has(next)){q.push(next);seen.add(next);}}components.push(component);}
@@ -345,5 +398,5 @@
     {id:'axle',part:def.id,position:[0,0,1+offset],axis:Z}];
   return {placements:raw,validation:validateAssembly(raw),bom:billOfMaterials(raw)};
  }
- return Object.freeze({MAX,place,validateAssembly,billOfMaterials,beamCoupon,axleCoupon,pitchMesh,tyreFit,cellOverlap});
+ return Object.freeze({MAX,LEGACY_GENERATION_MAX,place,validateAssembly,billOfMaterials,beamCoupon,axleCoupon,pitchMesh,tyreFit,cellOverlap});
 });

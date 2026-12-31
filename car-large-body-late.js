@@ -14,7 +14,7 @@
      const l={...current};delete l[field];
      const guard=(_before,after)=>A.preservesSeed(current,after)&&A.protectExterior(original,after,S)&&A.protectExterior(current,after,S)&&Shape.preservesRegions(Shape.regionalReview(current).regions,Shape.regionalReview(after).regions)&&continuity.compare(original,after,{exact:false}).eligible&&nominal.compare(current,after).eligible&&exact.compare(current,after).eligible&&(!featureGuard||featureGuard.compare(after).eligible)&&clash.screen(current.placements,after.placements).eligible;
      try{
-       const x=S[method](l,original.featureCues??{features:[]},{maxParts:Math.min(current.placements.length+90,C.MAX),largeContours:true,sourceEvaluator:exact,candidateGuard:guard,endProfiles}),gate=exact.compare(current,x);
+       const x=S[method](l,original.featureCues??{features:[]},{maxParts:Math.min(current.placements.length+90,C.LEGACY_GENERATION_MAX),largeContours:true,sourceEvaluator:exact,candidateGuard:guard,endProfiles}),gate=exact.compare(current,x);
        if(x.placements.length>current.placements.length&&gate.views.some(v=>v.after>v.before)&&guard(current,x)&&B.audit(x.placements).complete&&B.verifyRoundTrip(x.placements).unchanged){
          accepted.push({label:field,parts:x.placements.length-current.placements.length,gate});current=x;progress('Accepted late contour '+field+' · '+current.placements.length+' parts');
        }else stats[field]=x.placements.length>current.placements.length?'protected final comparison withheld':x[field]?.reason??'no eligible additions';

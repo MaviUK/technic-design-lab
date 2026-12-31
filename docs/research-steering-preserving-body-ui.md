@@ -1,0 +1,5 @@
+# Steering-first native body refinement (candidate)
+
+The exact original crossover research path passed from 1,090 steered placements to 1,102 layered placements, then 1,138 bent/shallow placements. Final independent CAD weighted score 77.2247, versus 76.8435 on the 1,102 parent; all seven independent original camera/role views non-regressing, 48 provisional chapters. Authentic run 52679053397 / artifact 18211646915 (SHA-256 68d4b91d9982b9bd148bfe3b31e2c4cbd27dc259e28d5dd46af8b9ea0abecfb8).
+
+This branch adds manual browser routes only on exact checked steering history, validates independent replay before retaining a candidate, and disables other unreviewed changes on the result. New controls are not a certification of physical fit, hand or tool access, suspension, drivetrain, simultaneous motion, loaded motion or mechanical strength. The full genuine four-upload browser test and independent CAD for all stages must pass before releasing. Prior automatic model and instruction identity must be retained exactly. Earlier steered and neutral models remain independently selectable. No held-out camera data enters generation.

@@ -2,6 +2,9 @@
 (function(root){const data={
   "release": "2026-11",
   "parts": {
+    "2459": {"modelId":"2459","matrix":[0,0,1,0,-1,0,1,0,0],"offset":[0,-20,20],"anchor":"Source-checked full through-bore centres; local X=CAD Z, Y=-CAD Y, Z=CAD X; nominal origin offset 0,-20,20; no mould fit certified.","source":"https://library.ldraw.org/parts/list?tableSearch=2459.dat","sourceRootSha256":"90da2774599fc7312366097e2cadcc03e0dcf5e23ffe46679590b94ff32239fa","sourceBundleSha256":"3a94792df9ade2d3cb2ba204f5d85e57d1379baa7692007dd8103989e98a3acb","boundsLdu":{"center":[-10.25,-20,0],"size":[39.5,58,180]}},
+    "80267": {"modelId":"80267","matrix":[0,0,1,0,-1,0,1,0,0],"offset":[-80,0,0],"anchor":"Source-checked full through-bore centres; local X=CAD Z, Y=-CAD Y, Z=CAD X; nominal origin offset -80,0,0; no mould fit certified.","source":"https://library.ldraw.org/parts/list?tableSearch=80267.dat","sourceRootSha256":"bb75a9ec31b9fd723fb28ce304cf558e04444ce2171b1ba68b6e03207baf4cfe","sourceBundleSha256":"f5a2f1e39156c6719dc5bea0b86827c2e3710ee62e40c41453a61b855e2b6eee","boundsLdu":{"center":[-10,-39.500115725,58],"size":[40,99.00023145,136]}},
+    "80268": {"modelId":"80268","matrix":[0,0,1,0,-1,0,1,0,0],"offset":[-80,0,0],"anchor":"Source-checked full through-bore centres; local X=CAD Z, Y=-CAD Y, Z=CAD X; nominal origin offset -80,0,0; no mould fit certified.","source":"https://library.ldraw.org/parts/list?tableSearch=80268.dat","sourceRootSha256":"d948685835ada8ae98df3cf80a543fbcca4700585e6b32d567d111042bfd1d55","sourceBundleSha256":"4736f33e818704c69cba4e28c599ae2e7fcf8aefdc7066016407dc4c4614746f","boundsLdu":{"center":[10,-39.500115725,58],"size":[40,99.00023145,136]}},
     "3039": {"modelId":"3039","matrix":[0,0,-1,0,-1,0,-1,0,0],"offset":[0,24,10],"anchor":"Verified original source underside plane maps to local Y=0; 2 × 2 nominal socket centres on 20 LDU X/Z grid. 2 high top stud bases mapped to X=0 and Y=24 LDU; slope descends toward local +X. Physical clutch and mould fit unverified.","source":"https://library.ldraw.org/parts/list?tableSearch=3039.dat","sourceRootSha256":"301b762e26166a9629c143c83611619e1a12f5530f912cb3759973ab4f6c983d","sourceBundleSha256":"c4f875af8bb373bd2f9e6005e9d34c58ffc3d801a43fe9d6c42ae484c9b8db5b","boundsLdu":{"center":[0,10,-10],"size":[40,28,40]}},
     "3298": {"modelId":"3298","matrix":[0,0,-1,0,-1,0,-1,0,0],"offset":[0,24,10],"anchor":"Verified original source underside plane maps to local Y=0; 3 × 2 nominal socket centres on 20 LDU X/Z grid. 2 high top stud bases mapped to X=0 and Y=24 LDU; slope descends toward local +X. Physical clutch and mould fit unverified.","source":"https://library.ldraw.org/parts/list?tableSearch=3298.dat","sourceRootSha256":"d362317a6a7aa9dcb4d84e014acc5d64fecd4ef19a54f5f22ebe3f13a01e1216","sourceBundleSha256":"0cf254f52219eff03ec17af835be1e224d1da4a138f83fc121c3c4425f5f7f8b","boundsLdu":{"center":[0,10,-20],"size":[40,28,60]}},
     "3037": {"modelId":"3037","matrix":[0,0,-1,0,-1,0,-1,0,0],"offset":[0,24,30],"anchor":"Verified original source underside plane maps to local Y=0; 2 × 4 nominal socket centres on 20 LDU X/Z grid. 4 high top stud bases mapped to X=0 and Y=24 LDU; slope descends toward local +X. Physical clutch and mould fit unverified.","source":"https://library.ldraw.org/parts/list?tableSearch=3037.dat","sourceRootSha256":"879b9e1226d6cccfde2779877489c184db02d2f926ddf069f674bf6057230909","sourceBundleSha256":"b637ac848b6c314340aa2701c32664c394b8b0096f1176971f53d71f6ed1dc56","boundsLdu":{"center":[0,10,-10],"size":[80,28,40]}},
@@ -3023,6 +3026,41 @@
           20,
           8,
           20
+        ]
+      }
+    },
+    "59443": {
+      "modelId": "59443",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "anchor": "Exact native centered Z, two separate nominal 1L key seats; no through-shaft permitted.",
+      "source": "https://library.ldraw.org/parts/list?tableSearch=59443.dat",
+      "sourceRootSha256": "4c451f31b44a80755de7ed364ddf606a472bdbdf4b36a410646b09b3623911f5",
+      "sourceBundleSha256": "8d09a476f8b0ef5f5864b867c072ac3c88434b92fb4986a6d49f021f7c0262f4",
+      "boundsLdu": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "size": [
+          17,
+          17.448773864000003,
+          40
         ]
       }
     }

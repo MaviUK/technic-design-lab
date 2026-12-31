@@ -1,7 +1,7 @@
 name: Printable guide browser transport and exact isolated booklet worker
 on:
   push:
-    branches: [release/v2.96-printable-guide]
+    branches: [release/v2.96-printable-guide, release/v3.29-illustrated-native-stock-inventory]
   pull_request:
     branches: [main]
 permissions:
@@ -37,3 +37,15 @@ jobs:
           name: exact-worker-printable-guide
           path: ${{ runner.temp }}/guide
           if-no-files-found: warn
+
+  exact-gallery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node car-instruction-stock-gallery.test.cjs

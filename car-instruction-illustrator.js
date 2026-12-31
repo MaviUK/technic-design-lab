@@ -5,7 +5,7 @@
  if(local)module.exports=api;else root.TechnicInstructionIllustrator=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(Access,Surface,B,R,P,N,Parts,C){
  'use strict';
- const schema='technic-provisional-instruction-illustrations-v2',W=N.WIDTH*2,H=N.HEIGHT*2,SIZE=W*H,scope='Provisional diagrams of exact seated nominal operation membership, not physical building instructions. Amber is newly added geometry, not a LEGO colour. Fitted cameras are not comparison scores. Close-up rings mark exact nominal mating centres; arrows show modelled insertion direction, not distance. Approach direction is a conservative bounded model, not a validated insertion path; flexibility, support, fingers/tools, load, motion and physical buildability remain unverified.';
+ const schema='technic-provisional-instruction-illustrations-v2',W=N.WIDTH*2,H=N.HEIGHT*2,SIZE=W*H,scope='Provisional diagrams of exact seated nominal operation membership, not physical building instructions. Amber is newly added geometry, not a LEGO colour. Fitted cameras are not comparison scores. Local view selection favours visible new parts and attachment hosts, but may leave parts obscured. Close-up rings mark exact nominal mating centres; arrows show modelled insertion direction, not distance. Approach direction is a conservative bounded model, not a validated insertion path; flexibility, support, fingers/tools, load, motion and physical buildability remain unverified.';
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  function fit(parts,camera){
    let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
@@ -28,6 +28,38 @@
    if(!foreground)throw Error('No visible checked source geometry.');
    if(overlay)drawAttachment(data,frame,overlay);
    return {label,visibleNewPixels,image:{width:W,height:H,data}};
+ }
+
+ // Score local diagrams only. These fitted low-resolution native triangle
+ // owner buffers are never vehicle likeness or assembly-safety evidence.
+ function cameraQuality(parts,camera,added,direction=null,seats=[]){
+   const frame=fit(parts,camera),w=N.WIDTH,h=N.HEIGHT,n=w*h,depth=new Float64Array(n).fill(-Infinity),data=new Uint8ClampedArray(n*4),owner=new Int32Array(n).fill(-1),ambiguous=new Uint8Array(n),totals=[];
+   for(const [i,p] of parts.entries()){
+     const r=P.project(p.mesh,frame,{depth,data,owner,ownerId:i,ambiguous,colour:[160,160,160]});
+     if(r.clipped)throw Error('Fitted camera ranking clipped.');
+     let total=0;for(const v of r.mask)total+=v?1:0;totals.push(total);
+   }
+   const visible=new Int32Array(parts.length);
+   for(let i=0;i<n;i++)if(owner[i]>=0&&!ambiguous[i])visible[owner[i]]++;
+   const group=indices=>{const fractions=indices.map(i=>totals[i]?Math.floor(1000*visible[i]/totals[i]):0);return {count:indices.length,visible:indices.filter(i=>visible[i]>=4&&totals[i]&&visible[i]*5>=totals[i]).length,minimum:fractions.length?Math.min(...fractions):1000,total:fractions.reduce((a,b)=>a+b,0),pixels:indices.reduce((a,i)=>a+visible[i],0)};};
+   const newParts=group(parts.flatMap((p,i)=>added.has(p.id)?[i]:[])),hosts=group(parts.flatMap((p,i)=>added.has(p.id)?[]:[i]));
+   const anchors=[...new Map(seats.map(x=>[x.point.join(','),x.point])).values()].map(p=>[frame.ox+dot(p,frame.u)*frame.scale,frame.oy-dot(p,frame.v)*frame.scale]);
+   let pairs=0;for(let i=0;i<anchors.length;i++)for(let j=i+1;j<anchors.length;j++)if(Math.hypot(anchors[i][0]-anchors[j][0],anchors[i][1]-anchors[j][1])>=8)pairs++;
+   return {cameraId:camera.id,addedCount:newParts.count,visibleAddedCount:newParts.visible,minimumAddedVisibilityPermille:newParts.minimum,totalAddedVisibilityPermille:newParts.total,visibleAddedPixels:newParts.pixels,hostCount:hosts.count,visibleHostCount:hosts.visible,minimumHostVisibilityPermille:hosts.minimum,separatedSeatPairs:pairs,approachProjectionPermille:direction?Math.floor(1000*Math.hypot(dot(direction,frame.u),dot(direction,frame.v))):null,rankingResolution:[w,h],physicalFitCertified:false};
+ }
+ function chooseIllustrationCamera(parts,cameras,added,direction=null,seats=[]){
+   const usable=[...new Map(cameras.filter(c=>c&&typeof c.id==='string'&&['u','v','n'].every(k=>Array.isArray(c[k])&&c[k].length===3&&c[k].every(Number.isFinite))).map(c=>[c.id,c])).values()];
+   if(!usable.length)throw Error('No checked local diagram cameras.');
+   const ranked=usable.map((camera,i)=>({camera,i,quality:cameraQuality(parts,camera,added,direction,seats)})),metrics=q=>[q.visibleAddedCount,q.visibleHostCount,q.minimumAddedVisibilityPermille,q.minimumHostVisibilityPermille,q.separatedSeatPairs,q.totalAddedVisibilityPermille,q.visibleAddedPixels,q.approachProjectionPermille??0];
+   // Do not choose a view nearly aligned with the nominal insertion arrow.
+   const candidates=direction?ranked.filter(x=>x.quality.approachProjectionPermille>=650):ranked;
+   if(!candidates.length)throw Error('No checked local view can illustrate the nominal approach.');
+   candidates.sort((a,b)=>{const x=metrics(a.quality),y=metrics(b.quality);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return y[i]-x[i];return a.i-b.i;});
+   return candidates[0];
+ }
+ function adaptiveImage(parts,cameras,added,label,direction=null,seats=[]){
+   const {camera,quality}=chooseIllustrationCamera(parts,cameras,added,direction,seats),view=image(parts,camera,added,label+' · '+camera.id,seats.length?{seats,direction}:null);
+   return {...view,illustrationCamera:quality};
  }
  // Mark actual nominal contact centres, overlaid on checked source geometry.
  // These rings may deliberately show an obscured seat; the caption distinguishes
@@ -84,18 +116,25 @@
    visit(verified.report.steps,[],records.map(r=>r.id));
    if(operations.length>records.length*4)throw Error('Instruction operation budget exceeded.');
    const front=reference.views.find(f=>f.id==='front-left'),rear=reference.views.find(f=>f.id==='rear-right');
+   const stockRecords=new Map();for(const r of records){const key=r.modelId+'|'+r.colour;if(!stockRecords.has(key))stockRecords.set(key,r);}
+   function thumbnail(v){const {data}=v.image,w=W/2,h=H/2,small=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const at=((y*2)*W+x*2)*4,offset=(y*w+x)*4;for(let k=0;k<4;k++)small[offset+k]=Math.round((data[at+k]+data[at+4+k]+data[at+W*4+k]+data[at+W*4+4+k])/4);}return {...v,image:{width:w,height:h,data:small}};}
+   function renderStock(modelId,colour){
+     const r=stockRecords.get(modelId+'|'+colour);if(!r)throw Error('Unknown exact native stock entry.');
+     const p=partById.get(r.id),name=Parts.byId[String(r.part)]?.name;if(typeof name!=='string'||!name.trim())throw Error('Native stock description missing.');
+     const none=new Set(),views=[thumbnail(image([p],front,none,'Example orientation — front-left')),thumbnail(image([p],rear,none,'Example orientation — rear-right'))];
+     return {schema:'technic-provisional-stock-preview-v1',candidateId:design.id,placementHash:verified.placementHash,modelId,colour,part:r.part,representativeId:r.id,name,views,physicalFitCertified:false,independentCADAccepted:false};
+   }
    function render(key,{focused=false}={}){
      const entry=byKey.get(key);if(!entry)throw Error('Unknown replayed operation.');
-     const {row,step,prefix}=entry,added=new Set(step.placementIds),parts=prefix.map(id=>partById.get(id)),newParts=step.placementIds.map(id=>partById.get(id)),views=focused?[image(newParts,front,added,'New components only — final seated positions')]:[image(parts,front,added,'Current assembly — front-left'),image(parts,rear,added,'Current assembly — rear-right'),image(newParts,front,added,'New components only — final seated positions')],seats=attachmentSeats(step,prefix,added,rawById,design.ground??0);
+     const {row,step,prefix}=entry,added=new Set(step.placementIds),parts=prefix.map(id=>partById.get(id)),newParts=step.placementIds.map(id=>partById.get(id)),cameras=[front,rear,...reference.views],isolated=adaptiveImage(newParts,cameras,added,'New components only — final seated positions'),views=focused?[isolated]:[image(parts,front,added,'Current assembly — front-left'),image(parts,rear,added,'Current assembly — rear-right'),isolated],seats=attachmentSeats(step,prefix,added,rawById,design.ground??0);
      const ids=new Set(step.placementIds);for(const s of seats){ids.add(s.shaft);ids.add(s.host);}
      const direction=step.insertionDirection;
      if(!Array.isArray(direction)||direction.length!==3||direction.filter(n=>Math.abs(n)===1).length!==1||direction.some(n=>![-1,0,1].includes(n)))throw Error('Invalid checked insertion direction.');
-     const camera=[front,rear,...reference.views].filter(x=>Array.isArray(x.u)&&Array.isArray(x.v)).sort((a,b)=>Math.hypot(dot(direction,b.u),dot(direction,b.v))-Math.hypot(dot(direction,a.u),dot(direction,a.v)))[0];
      const detail=prefix.filter(id=>ids.has(id)).map(id=>partById.get(id));
-     views.push(image(detail,camera,added,seats.length?'Attachment close-up — rings mark nominal seats, arrows indicate approach':'No earlier seated attachment in this operation',seats.length?{seats,direction}:null));
+     views.push(adaptiveImage(detail,cameras,added,seats.length?'Attachment close-up — rings mark nominal seats, arrows indicate approach':'No earlier seated attachment in this operation',seats.length?direction:null,seats));
      return {schema,candidateId:design.id,placementHash:verified.placementHash,operation:row,addedIds:step.placementIds,prefixIds:prefix,inventory:B.exportModel(step.placementIds.map(id=>rawById.get(id))).inventory,insertionDirectionLabel:step.insertionDirectionLabel,travelStuds:step.travelStuds,temporarySupportMayBeRequired:step.temporarySupportMayBeRequired,incompleteShaftSeats:step.incompleteShaftSeats,attachmentSeats:seats,attachmentPartIds:prefix.filter(id=>ids.has(id)),views,scope,independentCADAccepted:false,physicalFitCertified:false};
    }
-   return {summary:{schema,candidateId:design.id,placementHash:verified.placementHash,operations,scope,independentCADAccepted:false,physicalFitCertified:false},render,renderFocused:key=>render(key,{focused:true})};
+   return {summary:{schema,candidateId:design.id,placementHash:verified.placementHash,operations,scope,independentCADAccepted:false,physicalFitCertified:false},render,renderStock,renderFocused:key=>render(key,{focused:true})};
  }
- return Object.freeze({schema,prepare,attachmentSeats,width:W,height:H,scope});
+ return Object.freeze({schema,prepare,attachmentSeats,chooseIllustrationCamera,cameraQuality,width:W,height:H,scope});
 });

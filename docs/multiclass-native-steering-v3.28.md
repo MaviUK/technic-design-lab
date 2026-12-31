@@ -1,0 +1,7 @@
+# v3.28 — Checked steering alternatives for a second original vehicle class
+
+The manual completed-body steering tool now has a bounded fallback for a blocked original frame. It uses exact native 2L/3L/5L courses, fully seated pins and separately anchored retained stationary seats, without removing original exterior roles or claiming real mould fit. Both the old and fallback geometry must pass all existing source, source-surface motion, retained support, exact native CAD, and provisional extraction checks before returning an alternative.
+
+Prior isolated browser research (commit 23e0e96466b6ee3e50ab00c03312a121ae9d3f17; workflow 52627346787) reproduced the automatic original body and earlier roadster steering result exactly. On the same original crossover input, the 1,054-part neutral model produced a 1,090-part steered alternative, with 48 complete provisional chapters and independent weighted CAD agreement 76.4018 → 76.6917. The 806-part roadster neutral model produced a 878-part alternative, 38 chapters and 77.5243 → 77.6411. These are digital source-agreement measures, not physical quality or motion-certification percentages.
+
+The usual source-only selection and explicit history remain unchanged. The four original inputs and independently held-out views are frozen. No strength, load, hand/tool access, real mould fit, or simultaneous suspension/steering motion is certified. The full exact v3.28 branch still requires release gates before publication.
