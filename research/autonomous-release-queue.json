@@ -36435,6 +36435,101 @@
                         }
                       ]
                     }
+                  },
+                  "boundedSourceBoundaryCapture": {
+                    "branch": "research/notchback-bounded-source-contact",
+                    "head": "d1b28aedc13923b6f23c14bb35b8b58b89eb906e",
+                    "tree": "24ab15e958e1c00e9e48bdf78793b141272d0fe7",
+                    "files": [
+                      {
+                        "path": "cad-research-bounded-source-contact.js",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "5bdf188b42b8e9e1fc79639325f42eef58e95edf"
+                      },
+                      {
+                        "path": "cad-source-translation.js",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "ec8bb76918a1e8aaf21bacfe9778504cf812da0f"
+                      },
+                      {
+                        "path": "cad-research-notchback-axial-witness.js",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "5f0b5995dce53c97e2e09f518497ab9bd95a001c"
+                      },
+                      {
+                        "path": "scripts/research-notchback-bounded-source-contact.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "e13cadd41cc6ebf28b7b927b0233e5853e713c1a"
+                      },
+                      {
+                        "path": ".github/workflows/notchback-bounded-source-contact.yml",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "16e31a4ec8c533170c4c387902b7435e61d80001"
+                      },
+                      {
+                        "path": "research/notchback-bounded-source-contact/candidates.json",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "26197c79af708cf58436439041593b530506bce0"
+                      },
+                      {
+                        "path": "research/notchback-bounded-source-contact/local-bounded-evidence.json",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "13beef1bd2647ffe3419bce9f5b251750772c51a"
+                      }
+                    ],
+                    "run": 52904360506,
+                    "status": "queued",
+                    "scope": "Three exact nominal placements, full conservative source surface coverage in disjoint nominal cell interiors bounded by numerical tolerance; retains all raw clashes. Eight prescribed fixed-orientation source-contact witnesses with nominal seated axles. Source photograph re-evaluation queued; not general collision exemption, physical, independent CAD, or release.",
+                    "controls": {
+                      "touchingCells": true,
+                      "smallPositiveOverlapRejected": true,
+                      "identicalOverlapRejected": true,
+                      "insideAccepted": true,
+                      "gapRejected": true
+                    },
+                    "candidates": [
+                      {
+                        "name": "3L-1L-inboard-top-double-caps",
+                        "parts": 483,
+                        "hash": "65f1d65f70acfae028edc68eb4b3eff723501b0dc0e2ed27d99637c06965ff5a",
+                        "rawClashes": 4,
+                        "boundedClashes": 4,
+                        "eightAxialWitnesses": true,
+                        "residual": 0,
+                        "chapters": 21
+                      },
+                      {
+                        "name": "3L-stopped-inboard-top-double-caps",
+                        "parts": 483,
+                        "hash": "c98fe32a42cb958d7e27515f92cd4cd7e4dbf665229c9f3955e80fed25728364",
+                        "rawClashes": 4,
+                        "boundedClashes": 4,
+                        "eightAxialWitnesses": true,
+                        "residual": 0,
+                        "chapters": 21
+                      },
+                      {
+                        "name": "spaced-487",
+                        "parts": 487,
+                        "hash": "025f05bad056412a87002bcc9f076d2f61b1ff65c94cecb8f3391427ec9f27d0",
+                        "rawClashes": 4,
+                        "boundedClashes": 4,
+                        "eightAxialWitnesses": true,
+                        "residual": 0,
+                        "chapters": 21
+                      }
+                    ],
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "independentCADAccepted": false,
+                    "heldOutUsedForSelection": false
                   }
                 }
               }
@@ -68394,9 +68489,10 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "success": 22,
-      "in_progress": 12,
-      "queued": 47
+      "success": 28,
+      "in_progress": 10,
+      "queued": 42,
+      "failure": 1
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Fresh exact corrected PR gate on published v3.14; all 309 path changes verified against exact reconciled tree, none removed or reverting v3.14. Await all fresh release gates and matching preview.",
@@ -68821,6 +68917,111 @@
             "conclusion": "success"
           }
         ]
+      },
+      {
+        "run": 52899102938,
+        "name": "Original uploaded photograph retained without promoting generated views",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256802,
+            "name": "original-photo-intake",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102800,
+        "name": "Actual full photo construction, preserved history and separate front/rear mechanism checks",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256617,
+            "name": "finished-steering (roadster)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102703,
+        "name": "Actual uploaded photo construction recovery, independent CAD and illustrated operations",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256120,
+            "name": "refine (van)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769256487,
+            "name": "refine (pickup)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899104099,
+        "name": "Adaptive contrast original photo masks and four-view source registration",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769261073,
+            "name": "photo",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899103154,
+        "name": "Actual multi-support contour bridge worker and independent original CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769257296,
+            "name": "native-stock",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102483,
+        "name": "Registered local body source parity",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769255500,
+            "name": "body-source (1)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769255700,
+            "name": "body-source (0)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769255728,
+            "name": "body-source (2)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
       }
     ],
     "corrections": {
@@ -69207,7 +69408,7 @@
     "previousFailedHeadNotReleased": true,
     "status": "Corrected candidate still withheld, exact fresh PR gate has a failed pickup history job; diagnose; all fresh tests and preview still required.",
     "releaseEligible": false,
-    "workflowStatusNote": "Fresh exact pull_request run listing, 81 workflows; 22 completed successes individually verified on exact head via their 38 successful jobs. A failed pickup job on exact head observed while workflow still queued/in progress; do not merge. Push list empty (PR event is current fresh gate).",
+    "workflowStatusNote": "Exact pull_request head; workflow success counted only with individual exact successful job heads. Known pickup UI history test failure; diagnostic queued. No release.",
     "freshFailedJobs": [
       {
         "run": 52899104143,
