@@ -1,24 +1,14 @@
-name: Original residual-core exact same-host pin reseating (research)
+name: Original 441-part minivan source, independent holdout and CAD (research)
 on:
   push:
-    branches: [research/original-residual-pin-reseat]
+    branches: [research/minivan-441-split-source-cad]
 permissions:
   contents: read
   actions: read
 jobs:
-  native-rebuild:
+  exact-source-and-cad:
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - profile: notchback
-            artifact: 18259686215
-            digest: 75ff72da33d619c3902ae721fde9ee7cccbd6f2f6ec27276b78f6ff4bacbec8d
-          - profile: minivan
-            artifact: 18243147373
-            digest: b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -26,27 +16,77 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Exact immutable actual four-photo reference upload
+      - name: Verify immutable original four-photo input
         env:
           GH_TOKEN: ${{ github.token }}
-          ARTIFACT: ${{ matrix.artifact }}
-          DIGEST: ${{ matrix.digest }}
         run: |
           set -euo pipefail
-          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT/zip" > /tmp/frozen-class.zip
-          echo "$DIGEST  /tmp/frozen-class.zip" | sha256sum -c -
-          unzip -q /tmp/frozen-class.zip -d /tmp/frozen-class
-          p=$(find /tmp/frozen-class -type f -name frozen-job.json)
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18243147373/zip > /tmp/frozen-minivan.zip
+          echo 'b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c  /tmp/frozen-minivan.zip' | sha256sum -c -
+          unzip -q /tmp/frozen-minivan.zip -d /tmp/frozen-minivan
+          p=$(find /tmp/frozen-minivan -type f -name frozen-job.json)
           test -f "$p"
-          echo "FROZEN_CLASS_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
-      - name: Preserved early detail followed by complete source contour and carrier recovery
+          mkdir -p ../artifacts/minivan/full-auto
+          cp "$p" ../artifacts/minivan/full-auto/frozen-job.json
+          for f in local-minivan-split-frame-candidate.json local-minivan-split-bridge-atlas.json local-minivan-rear-leg-recovery.json local-minivan-top-seat-atlas.json; do
+            cp "research/split-frame-checkpoint/$f" "../$f"
+          done
+      - name: Repeat exact source gates and seven independent calibrated views
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: |
-          node --check car-scale-upper.js
-          node --check scripts/research-original-residual-pin-reseat.cjs
-          node scripts/research-original-residual-pin-reseat.cjs "${{ matrix.profile }}" "$FROZEN_CLASS_DIR" /tmp/residual-rescue
+          set -euo pipefail
+          node scripts/local-minivan-role-safe-priority-gates.cjs
+          node scripts/research-minivan-split-holdout.cjs ../artifacts/minivan/full-auto/frozen-job.json ../local-minivan-role-safe-priority-gates/candidate.json ../local-minivan-role-safe-priority-gates/access.json /tmp/minivan-holdout
+          node - <<'NODE'
+          const A=require('node:assert/strict'),r=require('/tmp/minivan-holdout/report.json'),q=require('../local-minivan-role-safe-priority-gates/report.json');A.equal(r.hash,'1976ef7acb2ba7b238b1b9593722bbf40e28fa2994db28806220a324268a7863');A.equal(r.sourceHash,'12d04c22922963374503f80938a4db987af4206aeed782c7d7c4fc5a5538dcde');A.equal(r.holdout.rows.length,7);A.equal(r.holdout.nonRegression,true);A.equal(r.residual,0);A.equal(r.nominalChapters,20);A.equal(q.selected.lower,'role-safe-bridge-4-top-seat-0');A.equal(q.selected.accepted,true);A.equal(r.physicalFitCertified,false);
+          NODE
+          cp ../local-minivan-role-safe-priority-gates/report.json /tmp/minivan-holdout/source-gates.json
+          cp ../local-minivan-role-safe-priority-gates/{candidate.json,access.json} /tmp/minivan-holdout/
+      - name: Prepare CAD runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact pinned LDraw archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' 'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          jq -e '[.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] | if length == 1 then .[0] else error("Expected exactly one x86 AppImage") end | select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) | select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          cd "$GITHUB_WORKSPACE"
+          bash scripts/acquire-pinned-ldraw.sh scripts/ldraw-cad-source.json "$RUNNER_TEMP/leocad/library.zip" artifact-first
+          unzip -q "$RUNNER_TEMP/leocad/library.zip" -d "$RUNNER_TEMP/leocad/library"
+          lib="$RUNNER_TEMP/leocad/library/ldraw"
+          test -d "$lib/parts" && test -d "$lib/p"
+          echo "LEOCAD_LIB=$lib" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+      - name: Independently render exact inventory and all provisional chapters
+        run: |
+          set -euo pipefail
+          node scripts/leocad-worker.cjs /tmp/minivan-holdout/cad-input.json /tmp/minivan-isolated-cad
+          cmp /tmp/minivan-holdout/chapters.ldr /tmp/minivan-isolated-cad/model.ldr
+          node - <<'NODE'
+          const A=require('node:assert/strict'),r=require('/tmp/minivan-isolated-cad/report.json');A.equal(r.status,'external-cad-evidence-verified');A.equal(r.partCount,441);A.equal(r.artifactEvidence.images.length,29);A.equal(r.csvComparison.matches,true);A.equal(r.physicalFitCertified,false);console.log('MINIVAN_441_INDEPENDENT_CAD_PASS');
+          NODE
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-residual-pin-reseat-${{ matrix.profile }}
-          path: /tmp/residual-rescue/
+          name: original-minivan-441-split-source-cad
+          path: |
+            /tmp/minivan-holdout/
+            /tmp/minivan-isolated-cad/
           if-no-files-found: warn
