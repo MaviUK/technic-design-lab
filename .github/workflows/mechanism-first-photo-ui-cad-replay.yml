@@ -13,12 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - key: pickup
-            artifact: '18354786472'
-            digest: 09bd9624bd72de496fdaa57287426a1333cff4b9aa8db18dc76869e216c0a54f
-          - key: van
-            artifact: '18354112285'
-            digest: df718129d71e2799d1d9693319fd328294da2f3d8c35690bb812f9dc47ceea75
+          - key: roadster
+            artifact: '18355561283'
+            digest: e1a9278da29b69a1aeeb68888c7f1f6fe1e7e501b145e40c1a4218c7d9577796
     env:
       LIBGL_ALWAYS_SOFTWARE: 1
       QT_QPA_PLATFORM: xcb
