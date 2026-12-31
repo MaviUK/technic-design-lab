@@ -87005,6 +87005,47 @@
         "physicalFitCertified": false,
         "releaseEligible": false
       }
+    },
+    "incrementalFixedBodyMotion": {
+      "branch": "research/incremental-body-motion-clearance",
+      "head": "0b3c0e15dd3b9f0ef8dd5fe70ecda2793a334b48",
+      "tree": "326dfe1491575b375a59b722f4c67cde910756c7",
+      "files": [
+        {
+          "path": "car-incremental-fixed-body-motion.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "942d1776af378bf7dbf9497dd06c6000e91e2cc1"
+        },
+        {
+          "path": "car-incremental-fixed-body-motion.test.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d44dbf298fd904a64876b1749e566d35c1fd5234"
+        },
+        {
+          "path": "scripts/incremental-fixed-body-motion.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "08381758dd2df688da75ff525c838e94a0c532b8"
+        },
+        {
+          "path": ".github/workflows/incremental-body-motion-clearance.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b3a6a69d128c62a333b5aa2c24e1a87183226435"
+        }
+      ],
+      "run": 52963904735,
+      "status": "Exact analytic controls passed in V8 against repository-native cross-group source envelope, CAD and connection dependencies; actual frozen crossover/estate independent native-source 3D sweep diagnostic queued.",
+      "scope": "Conservative all-interval positive source-box separation of added fixed geometry from authenticated existing front steering yaw and equal-rate rear rotor. Full prefix and native audit preserved, no new moving mate. Unresolved boxes do not prove collision. Diagnostic on existing fixed records only, not actual improved body candidate. No front wheel spin, mated interactions, load, concrete fit or complete mechanism certified.",
+      "validation": {
+        "unitPassed": true,
+        "remotePending": true,
+        "actualGenerationImproved": false
+      },
+      "physicalFitCertified": false,
+      "releaseEligible": false
     }
   },
   "releaseEligible": false,
@@ -100446,6 +100487,24 @@
       },
       "physicalFitCertified": false,
       "releaseEligible": false
+    },
+    "turn43": {
+      "release": {
+        "pr": 325,
+        "head": "f92bb852f0b3f96b83bffa56521768249529aa32",
+        "success": 20,
+        "inProgress": 9,
+        "queued": 27,
+        "total": 56,
+        "failures": 0
+      },
+      "researchJobs": {
+        "upper": 52959576244,
+        "depth": 52961434191,
+        "visibleQuality": 52962845755,
+        "incrementalFixedBodyMotion": 52963904735
+      },
+      "executor": "offline at turn start; independent repository work continued"
     }
   },
   "executorRestored31": {
