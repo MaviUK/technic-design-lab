@@ -1,0 +1,8 @@
+'use strict';const A=require('node:assert/strict'),C=require('./connections'),B=require('./cad-bridge'),N=require('./car-nine-view-evaluation'),G=require('./car-upper-gap-cladding'),R=require('./car-directed-surface-cladding');
+const raw={id:'base',part:'3020',position:[4,4,0],axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'},layout={placements:[raw],dimensions:{lengthStuds:12}};
+const m=new Uint8Array(N.WIDTH*N.HEIGHT);m[3*N.WIDTH+4]=1;m[6*N.WIDTH+8]=1;const sum=G.integral(m);A.equal(sum([4,3,5,4]),1);A.equal(sum([0,0,10,10]),2);A.equal(sum([0,0,4,3]),0);
+const q=G.proposals(layout,'upper-gap-control',()=>({hit:1,outside:0,score:1}),{cap:2800});A(q.stats.stock>=12&&q.groups.length>0);
+const valid=q.groups.filter(o=>['3710','3031','3040b'].includes(o.part)).map(o=>({o,v:R.merge(layout,o)})).filter(x=>x.v);A(valid.some(x=>x.o.part==='3710'));A(valid.some(x=>x.o.part==='3031'));A(valid.every(x=>x.o.rootCount>=2&&x.v.placements[0]===raw&&C.validateAssembly(x.v.placements).ok&&B.verifyRoundTrip(x.v.placements).unchanged));
+const a={views:[{id:'overhead',before:1,after:2.5}],foreground:{views:[{id:'overhead',before:1,after:2}]}},wrong={...a,foreground:{views:[{id:'overhead',before:2,after:1}]}};A.equal(G.topGain(a),1);A.equal(G.topGain(wrong),-1);console.log('UPPER_GAP_NATIVE_STOCK_CONTROLS_PASS '+JSON.stringify({stock:q.stats.stock,valid:valid.length,parts:[...new Set(valid.map(x=>x.o.part))],physicalFitCertified:false}));
+
+A.equal(G.hasUploadedTop({frames:[{pose:{id:'overhead'}}],registered:[{mask:new Uint8Array(1)}],refs:[{basis:'generated-estimate'}]}),false);A.equal(G.hasUploadedTop({frames:[{pose:{id:'overhead'}}],registered:[{mask:new Uint8Array(1)}],refs:[{basis:'uploaded-photo'}]}),true);
