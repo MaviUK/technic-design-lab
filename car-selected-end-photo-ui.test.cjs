@@ -27,7 +27,7 @@ root.Worker=class{constructor(url){assert(['car-browser-portfolio-worker.js','ca
 const document={getElementById:q,createElement:t=>new E(t),querySelector:()=>({click:()=>visits.push('editor')})};
 const URL={createObjectURL:f=>f.name,revokeObjectURL:u=>revoked.push(u)};
 class Image{set src(u){this.pixels=images[u]||pixels;this.naturalWidth=this.pixels.width;this.naturalHeight=this.pixels.height;if(u.startsWith('slow'))pending.push(()=>this.onload());else if(u==='invalid')queueMicrotask(()=>this.onerror());else queueMicrotask(()=>this.onload());}}
-root.TechnicCarExteriorSkin=require('./car-exterior-skin');root.TechnicFixedViewVisuals=require('./car-fixed-view-visuals');root.TechnicBrowserPortfolio=require('./car-browser-portfolio');
+root.TechnicCarExteriorSkin=require('./car-exterior-skin');root.TechnicFixedViewVisuals=require('./car-fixed-view-visuals');root.TechnicBrowserPortfolio=require('./car-browser-portfolio');root.TechnicPhotoFinishPolicy=require('./car-photo-finish-policy');
 q('car-instructions-home').append(q('car-instructions-shell'));
 vm.runInNewContext(fs.readFileSync('car-photo-ui.js','utf8'),{window:root,document,URL,Image});
 (async()=>{
