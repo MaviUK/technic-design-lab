@@ -401,9 +401,9 @@
    if(r.addedParts){r.status='nominal-selected';out.placements=M.validate(parts);out.validation=valid;out.bom=M.bom(parts);}else r.reason='No direct or enabled generated symmetric centre module joins both existing sides and improves depth without regression.';
    return out;
  }
- function refine(layout,cues,{maxParts=M.MAX,maxPasses=10,protectBody=null}={}){
+ function refine(layout,cues,{maxParts=M.MAX,maxPasses=10,protectBody=null,exactSourceRank=null}={}){
    if(layout?.schema!=='technic-car-scale-layout-v1'||layout.fascia)throw Error('Start with a scale model without final fascia refinement.');
-   if(protectBody!==null&&typeof protectBody!=='function')throw Error('Invalid body preservation gate.');
+   if(protectBody!==null&&typeof protectBody!=='function')throw Error('Invalid body preservation gate.');if(exactSourceRank!==null&&typeof exactSourceRank!=='function')throw Error('Invalid research source rank.');
    if(!Number.isInteger(maxParts)||maxParts<layout.placements.length||maxParts>M.MAX||!Number.isInteger(maxPasses)||maxPasses<0||maxPasses>12)throw Error('Invalid fascia budget.');
    const out=copy(layout),r={schema:'technic-car-fascia-v1',status:'withheld',scope,roles:[],groups:[],partIds:[],removedPartIds:[],appearance:{},trials:0,addedParts:0,netAddedParts:0,physicalFitCertified:false};out.fascia=r;
    if(layout.mount?.status!=='nominal-mounted'){r.reason='Mounted-wheel nominal layout required.';return out;}
@@ -427,7 +427,7 @@
    const fit=(p,sc)=>C.place(p).cells.every(c=>Body.boxFits(layout,c.box,true)&&Body.reserveFits(layout,c.box)&&!sc.solid.some(x=>C.cellOverlap(c,x)));
    function audit(added,removed=[]){
      if(!added.length&&!removed.length)return {next:parts,nv:v,after:shape};
-     if(protectBody&&removed.length||parts.length+added.length-removed.length>maxParts||r.trials>=85)return null;r.trials++;
+     if(protectBody&&removed.length||parts.length+added.length-removed.length>maxParts||r.trials>=(exactSourceRank?240:85))return null;r.trials++;
      if(!Mount.screenCladding(layout,added).ok)return null;const next=parts.filter(p=>!removed.includes(p.id)).concat(added),nv=C.validateAssembly(next);if(!nv.ok)return null;
      for(const p of added){const d=C.place(p).def;if(p.part==='2780'&&nv.mates.filter(m=>m.shaft===p.id&&m.type==='pin-joint').length!==2)return null;if(d.kind==='plate'&&nv.mates.filter(m=>m.host===p.id&&m.type==='stud-clutch').length<2)return null;if(d.kind==='tile'&&nv.mates.filter(m=>m.host===p.id&&m.type==='stud-clutch').length!==d.length*d.width)return null;if(p.part==='32000'&&nv.mates.filter(m=>m.host===p.id&&m.type==='pin-joint').length!==2)return null;}
      if(protectBody){const key=m=>[m.type,m.shaft,m.host,m.port,m.stud].join('|'),nextMates=new Set(nv.mates.map(key));if(v.mates.some(m=>!nextMates.has(key(m))))return null;}
@@ -717,18 +717,18 @@
        if(protectBody&&isLamp(t.role))opts.push(...lampExtensionOptions(t,sc,tag,baseline));
        if(isLamp(t.role)&&baseline.coveragePercent<90){opts.push(...replaceOldLamps(t,sc,tag,baseline),...tileOptions(t,sc,tag,[],true));}
        let rank=opts.map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score);
-       if(!rank.length&&protectBody&&isLamp(t.role)){
-         rank=lampRailOptions(t,sc,tag).map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score);
+       if((!rank.length||exactSourceRank)&&protectBody&&isLamp(t.role)){
+         rank=rank.concat(lampRailOptions(t,sc,tag).map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score));
        }
-       if(!rank.length&&(isLamp(t.role)||t.role==='grille')){
-         const support=beamOptions(t,sc,tag+'-cross',true),extra=support.flatMap(o=>tileOptions(t,withSupport(sc,o),tag,o.added).concat(isLamp(t.role)?tileOptions(t,withSupport(sc,o),tag,o.added,true):[]));
-         rank=extra.map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score);
+       if((!rank.length||exactSourceRank)&&(isLamp(t.role)||t.role==='grille')){
+         const support=beamOptions(t,sc,tag+'-cross',true),extra=(exactSourceRank?support.slice(0,8):support).flatMap(o=>tileOptions(t,withSupport(sc,o),tag,o.added).concat(isLamp(t.role)?tileOptions(t,withSupport(sc,o),tag,o.added,true):[]));
+         rank=rank.concat(extra.map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score));
        }
-       if(!rank.length&&t.role.endsWith('bumper')){
+       if((!rank.length||exactSourceRank)&&t.role.endsWith('bumper')){
          const support=beamOptions(t,sc,tag+'-cross',true),extra=support.flatMap(o=>beamOptions(t,withSupport(sc,o),tag).map(b=>({...b,added:o.added.concat(b.added),mode:'two-stage-bumper-course'})));
          rank=extra.map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score);
        }
-       const attempt=rank=>{for(const {o} of rank.slice(0,16)){const ok=audit(o.added,o.removed);if(!ok)continue;if(o.railRoots&&!o.railRoots.every(r=>r.roots.every(p=>ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host===r.railId)&&ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host+':'+m.port===p.hostPort))&&ok.nv.mates.filter(m=>m.type==='pin-joint'&&m.host===r.railId&&!r.roots.some(p=>p.pinId===m.shaft)).length===2))continue;if(o.halfPinRoots&&!o.halfPinRoots.every(root=>ok.nv.mates.filter(m=>m.shaft===root.pinId&&m.type==='stud-pin-joint').length===1&&ok.nv.mates.some(m=>m.shaft===root.pinId&&m.type==='stud-pin-joint'&&m.host+':'+m.port===root.hostPort)&&ok.nv.mates.some(m=>m.type==='stud-clutch'&&m.host===root.tileId&&m.shaft===root.pinId&&m.stud===root.studId)))continue;if(o.extensionRoots&&!o.extensionRoots.every(root=>root.studIds.every(stud=>ok.nv.mates.some(m=>m.type==='stud-clutch'&&m.host===root.tileId&&m.shaft===root.supportId&&m.stud===stud))))continue;if(protectBody&&!protectBody({...layout,placements:parts,fascia:{appearance:{...r.appearance}}},{...layout,placements:ok.next,fascia:{appearance:{...r.appearance,...o.patch}}}))continue;apply(o,ok,t);return true;}return false;};
+       const attempt=rank=>{rank.sort((a,b)=>b.judgement.score-a.judgement.score);let shortlist=rank.slice(0,16),best=null;if(exactSourceRank){const families=new Map();for(const r of rank){const v=families.get(r.o.mode)||[];if(v.length<5)v.push(r);families.set(r.o.mode,v);}shortlist=[...new Set([...rank.slice(0,10),...Array.from(families.values()).flat()])].slice(0,30);}const prior={...layout,featureCues:cues,placements:parts,fascia:{appearance:{...r.appearance}}};for(const {o,judgement} of shortlist){const ok=audit(o.added,o.removed);if(!ok)continue;if(o.railRoots&&!o.railRoots.every(r=>r.roots.every(p=>ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host===r.railId)&&ok.nv.mates.some(m=>m.type==='pin-joint'&&m.shaft===p.pinId&&m.host+':'+m.port===p.hostPort))&&ok.nv.mates.filter(m=>m.type==='pin-joint'&&m.host===r.railId&&!r.roots.some(p=>p.pinId===m.shaft)).length===2))continue;if(o.halfPinRoots&&!o.halfPinRoots.every(root=>ok.nv.mates.filter(m=>m.shaft===root.pinId&&m.type==='stud-pin-joint').length===1&&ok.nv.mates.some(m=>m.shaft===root.pinId&&m.type==='stud-pin-joint'&&m.host+':'+m.port===root.hostPort)&&ok.nv.mates.some(m=>m.type==='stud-clutch'&&m.host===root.tileId&&m.shaft===root.pinId&&m.stud===root.studId)))continue;if(o.extensionRoots&&!o.extensionRoots.every(root=>root.studIds.every(stud=>ok.nv.mates.some(m=>m.type==='stud-clutch'&&m.host===root.tileId&&m.shaft===root.supportId&&m.stud===stud))))continue;if(protectBody&&!protectBody({...layout,placements:parts,fascia:{appearance:{...r.appearance}}},{...layout,placements:ok.next,fascia:{appearance:{...r.appearance,...o.patch}}}))continue;if(exactSourceRank){const candidate={...layout,featureCues:cues,placements:ok.next,fascia:{appearance:{...r.appearance,...o.patch}}},n=exactSourceRank(prior,candidate,t);if(Number.isFinite(n)&&n>0&&(!best||n>best.score||n===best.score&&judgement.score>best.nominal))best={o,ok,score:n,nominal:judgement.score};continue;}apply(o,ok,t);return true;}if(best){apply(best.o,best.ok,t);return true;}return false;};
        won=attempt(rank);
        if(!won&&protectBody&&isLamp(t.role)&&rank.length&&!rank.some(e=>e.o.mode.startsWith('two-pin-lamp-rail-')))won=attempt(lampRailOptions(t,sc,tag).map(o=>({o,judgement:candidateScore(t,sc,o,baseline)})).filter(a=>a.judgement).sort((a,b)=>b.judgement.score-a.judgement.score));
        if(won)break;
