@@ -1,7 +1,7 @@
-name: Mechanism-first van original stock closure and feature recovery (research)
+name: Mechanism-first roadster and hatchback stock closure and feature recovery (research)
 on:
   push:
-    branches: [research/mechanism-first-van-original-closure]
+    branches: [research/mechanism-first-cabin-closure]
 permissions:
   contents: read
   actions: read
@@ -13,21 +13,42 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - key: van
-            partialId: '18351971515'
-            partialDigest: bb99fe7feb724bf691c845c997e1eae39561b058b32bfbcdbf547b507dece95a
-            partialHash: fb62bbaf90c5f15ccf9b0d59a3e3409c84fb09589dbfafa7f60b7c64a67b6f7d
-            steerId: '18349160846'
-            steerDigest: be64ca75a73167bd3783018d01c0564c62f4d2a17f181e098c4ae0e106853bd1
-            steerHash: ac33c91a6ddcfa5c7fb0f610c482bf89a8b802b9ed5adfe5fc6a928f99584283
-            id: '18328206233'
-            digest: 692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d2208808937
-            name: actual-detail-stud-owner-van
+          - key: hatchback
+            partialId: '18353090027'
+            partialDigest: 06cecaaa518ba4144112c9f09597b7b0fb0a45b0dc1a9e729761ab0d39d923de
+            partialHash: e6206967648d80651eb0808a82e08014cd7adf2fb38b386f0f81d4ecc1cff727
+            partialName: mechanism-first-carrier-panel-hatchback
+            partialRun: '53016872873'
+            partialHead: 3bcf60b7b6031e1cc72291f754674ebaa7f3f152
+            steerId: '18348022956'
+            steerDigest: a304b04b33d24771b007509cc4d136dcf974ea3679b03b12c1b1a21c7cfaad66
+            steerHash: 2f6230b1156ebd75277cc2cc0d83d9ed937b7730bbcf19901b00280a92773fa8
+            id: '18326909883'
+            digest: edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830fa5af38
+            name: actual-detail-stud-owner-hatchback
             run: '52952941875'
             head: 0cedd442db55a5aa60852128f0b9baf54a4e3512
             context: detail-job.json
-            parts: '477'
-            hash: none
+            parts: '447'
+            hash: fa6c2ea13572e6775c4bbf263abce629b508c73042cde7b60b5f54d41dff2652
+          - key: roadster
+            partialId: '18350898784'
+            partialDigest: 7cd5f936792f28ee688c7c9c55e1726850d320eef6695bfc349019470ebf3103
+            partialHash: a9130f85e6f4a3f95a9d7fefbceba25ff5b5a2066a228c955382236557b70cea
+            partialName: mechanism-first-body-growth-roadster
+            partialRun: '53014745424'
+            partialHead: 2a471709f9bd3aa40796a4ef7af31ebcae834083
+            steerId: '18347459857'
+            steerDigest: 49cfea7b76d8d5695f534356708d43b913b9bc18a37cefbedbc909f17eb15da5
+            steerHash: a23515be9ffa4ee3e4589f86bbed5a547ad00ad0eec35aa6cd8528bd985525fc
+            id: '18234735794'
+            digest: ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a7da22c
+            name: original-open-roadster-depth-portfolio-roadster
+            run: '52722891704'
+            head: 1b2692276b295f2daa85a8c028cf3768b0b40d92
+            context: frozen-job.json
+            parts: '389'
+            hash: 2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5
     env:
       LIBGL_ALWAYS_SOFTWARE: 1
       QT_QPA_PLATFORM: xcb
@@ -47,6 +68,9 @@ jobs:
       PARTIAL_DIGEST: ${{ matrix.partialDigest }}
       PARTIAL_HASH: ${{ matrix.partialHash }}
       VEHICLE_KEY: ${{ matrix.key }}
+      PARTIAL_NAME: ${{ matrix.partialName }}
+      PARTIAL_RUN: ${{ matrix.partialRun }}
+      PARTIAL_HEAD: ${{ matrix.partialHead }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -92,7 +116,7 @@ jobs:
                   (p/dest).write_bytes(z.read(matches[0]))
           PY
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PARTIAL_ID" >"$dir/partial-metadata.json"
-          jq -e --arg id "$PARTIAL_ID" --arg name "mechanism-first-body-growth-$VEHICLE_KEY" --arg digest "sha256:$PARTIAL_DIGEST" --arg run "53014748513" --arg head "120c732fc7b2e27ecdd459933d8dc14ca592b74e" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==($run|tonumber) and .workflow_run.head_sha==$head and .expired==false' "$dir/partial-metadata.json"
+          jq -e --arg id "$PARTIAL_ID" --arg name "$PARTIAL_NAME" --arg digest "sha256:$PARTIAL_DIGEST" --arg run "$PARTIAL_RUN" --arg head "$PARTIAL_HEAD" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==($run|tonumber) and .workflow_run.head_sha==$head and .expired==false' "$dir/partial-metadata.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PARTIAL_ID/zip" >"$dir/partial.zip"
           printf '%s  %s\n' "$PARTIAL_DIGEST" "$dir/partial.zip" | sha256sum -c -
           python3 - "$dir" <<'PY'
