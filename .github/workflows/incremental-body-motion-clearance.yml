@@ -1,0 +1,91 @@
+name: Incremental fixed body native-source motion clearance
+on:
+  push:
+    branches: [research/incremental-body-motion-clearance]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-envelope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: crossover
+            artifact: 18219943916
+            name: full-photo-detailed-steering-rear-crossover
+            digest: 74414bd6fdc472c4208681a0be74df1a81adbd52b8049ebae02218828b8f1812
+            run: 52690498478
+            head: 1e5c5f44b120a9aed1fcafbb962eef7d11e9ecb3
+            parts: 1137
+          - profile: estate
+            artifact: 18222293312
+            name: estate-rear-after-steering-body
+            digest: 6da6540f540671b084aabb40944017cc8079ba45cedd2e498c7728bfdb85e9f9
+            run: 52703289217
+            head: b5fcb0dffd9a72208d8c3806039d089ff7414316
+            parts: 1056
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Analytic extrema and withheld overlap controls
+        run: |
+          node --test car-cross-group-source-envelopes.test.cjs car-incremental-fixed-body-motion.test.cjs
+          node --check scripts/incremental-fixed-body-motion.cjs
+          node scripts/build.cjs
+      - name: Authenticate exact independently checked original model
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ matrix.artifact }}
+          NAME: ${{ matrix.name }}
+          DIGEST: ${{ matrix.digest }}
+          RUN: ${{ matrix.run }}
+          HEAD: ${{ matrix.head }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$ID"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/model-meta.json"
+          jq -e --arg id "$ID" --arg n "$NAME" --arg d "sha256:$DIGEST" --arg r "$RUN" --arg h "$HEAD" '.id == ($id|tonumber) and .name == $n and .digest == $d and .expired == false and .workflow_run.id == ($r|tonumber) and .workflow_run.head_sha == $h' "$RUNNER_TEMP/model-meta.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/model.zip"
+          printf '%s  %s\n' "$DIGEST" "$RUNNER_TEMP/model.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/frozen"
+          unzip -q "$RUNNER_TEMP/model.zip" -d "$RUNNER_TEMP/frozen"
+          if [[ "$PROFILE" == crossover ]]; then
+            mapfile -t entries < <(find "$RUNNER_TEMP/frozen" -type f -path '*/manual-steered-rear/selected-input.json')
+          else
+            mapfile -t entries < <(find "$RUNNER_TEMP/frozen" -type f -name selected-input.json)
+          fi
+          test "${#entries[@]}" -eq 1
+          src="$(dirname "${entries[0]}")"
+          test -s "$src/result.json"
+          echo "EXACT_MODEL_DIR=$src" >> "$GITHUB_ENV"
+      - name: Rebuild distinct fixed and moving native roots from the original pinned official archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/incremental-fixed-body-motion.cjs prepare "$EXACT_MODEL_DIR" "${{ matrix.parts }}" "$RUNNER_TEMP/all-native-manifest.json"
+          mkdir -p "$RUNNER_TEMP/native-library"
+          cd "$RUNNER_TEMP/native-library"
+          bash "$GITHUB_WORKSPACE/scripts/acquire-pinned-ldraw.sh" "$GITHUB_WORKSPACE/scripts/ldraw-matched.json" library.zip artifact-first
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/build-ldraw.py --archive "$RUNNER_TEMP/native-library/library.zip" --manifest "$RUNNER_TEMP/all-native-manifest.json" --output "$RUNNER_TEMP/rebuilt-source"
+      - name: Check 3D continuous source sweep and fixed geometry diagnostic
+        run: |
+          node scripts/incremental-fixed-body-motion.cjs verify "$EXACT_MODEL_DIR" "${{ matrix.parts }}" "$RUNNER_TEMP/rebuilt-source" "$RUNNER_TEMP/incremental-motion-proof"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: incremental-body-motion-clearance-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/incremental-motion-proof
+            ${{ runner.temp }}/all-native-manifest.json
+          if-no-files-found: warn
