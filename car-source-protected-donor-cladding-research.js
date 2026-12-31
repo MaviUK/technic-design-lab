@@ -1,0 +1,26 @@
+/* Recover original multi-view coverage without abandoning stricter detail visibility.
+ * Only transplant complete native add-on groups with exact unambiguous host
+ * identities. This is source-only bounded research, not production selection. */
+'use strict';const C=require('./connections'),B=require('./cad-bridge'),A=require('./car-accuracy'),Skin=require('./car-exterior-skin'),Shape=require('./car-shape-review'),E=require('./car-exact-source-evaluator'),D=require('./car-hull-surface-depth'),FV=require('./car-fascia-visibility'),Clash=require('./cad-graft-source-clash'),Access=require('./car-candidate-access'),Goal=require('./car-uploaded-deficit-ranking-research'),R=require('./car-directed-surface-cladding-end-aware-research');
+const geometry=p=>JSON.stringify([p.part,p.position,p.axis??[0,0,1],p.along??null,p.sourceObliquePanelResearch??false,p.sourceAxialWheelResearch??false,p.sourceBlindKeyResearch??false,p.shockSpanStuds??null]);
+function index(layout){const rows=new Map();for(const p of layout.placements){const k=geometry(p);if(!rows.has(k))rows.set(k,[]);rows.get(k).push(p);}return rows;}
+function transplant(parent,donor,group,tag){
+ if(group.mode!=='independently-rooted-directed-surface'||!Array.isArray(group.partIds)||!Array.isArray(group.skinIds)||!Array.isArray(group.roots))return null;
+ const source=new Map(donor.placements.map(p=>[p.id,p])),old=index(parent),taken=new Set(parent.placements.map(p=>p.id)),map=new Map(),added=[],byPart=group.partIds.map(id=>source.get(id));if(byPart.some(p=>!p)||new Set(group.partIds).size!==byPart.length)return null;
+ const neutral=id=>{const role=donor.exteriorSkin?.appearance?.[id];return role===undefined||role==='body';};
+ if(!group.partIds.every(neutral)||!group.skinIds.every(id=>group.partIds.includes(id)))return null;
+ function resolve(id){if(map.has(id))return map.get(id);const q=source.get(id);if(!q)return null;const hits=old.get(geometry(q))??[];if(hits.length!==1)return null;map.set(id,hits[0].id);return hits[0].id;}
+ for(const p of byPart){const hits=old.get(geometry(p))??[];if(hits.length>1)return null;if(hits.length===1){map.set(p.id,hits[0].id);continue;}const id=tag+'-'+p.id;if(taken.has(id))return null;taken.add(id);map.set(p.id,id);added.push({...p,id});}
+ if(!added.length)return null;const ids=new Set(added.map(p=>p.id)),roots=[];
+ for(const r of group.roots){const host=resolve(r.host),shaft=resolve(r.shaft);if(!host||!shaft)return null;const m={...r,host,shaft};if(r.stud!==undefined){if(typeof r.stud!=='string'||!r.stud.startsWith(r.shaft+':'))return null;m.stud=shaft+r.stud.slice(r.shaft.length);}roots.push(m);}
+ const skins=group.skinIds.map(resolve).filter(id=>ids.has(id));if(!skins.length||!roots.some(r=>ids.has(r.host)||ids.has(r.shaft)))return null;
+ return {added,skins,roots,signature:group.partIds.join('|')};
+}
+async function recover(seed,donors,prepared,meshes,historical,progress=()=>{},limit=8){
+ const exact=E.create(prepared,meshes,seed.mount.groundPlaneStuds??0),goal=Goal.create(exact.score(historical)),depth=D.ranker(prepared,meshes,seed.mount.groundPlaneStuds??0),feature=FV.create(seed,prepared,meshes,{protectEstimated:true}),clash=Clash.create(meshes),groups=donors.flatMap((donor,di)=>(donor.exteriorSkin?.groups??[]).filter(g=>g.mode==='independently-rooted-directed-surface').map(g=>({donor,di,g}))),accepted=[],diag=[];let current=seed,access=null;
+ for(let i=0;i<limit;i++){const candidates=[];const d={round:i,groups:groups.length,mapped:0,ranked:0,fullChecks:0};diag.push(d);for(const {donor,di,g} of groups){const o=transplant(current,donor,g,'donor-'+di+'-'+i);if(!o)continue;d.mapped++;const s=exact.rankAdditions(current,o.added),m=goal(s);if(!m||m.gain<=1e-7)continue;const q=depth.rankAdditions(current,o.added);if(!q.eligible)continue;candidates.push({o,m,q});}d.ranked=candidates.length;candidates.sort((a,b)=>b.m.gain-a.m.gain||b.q.gain-a.q.gain||a.o.signature.localeCompare(b.o.signature));let found=false;for(const {o,m,q}of candidates){d.fullChecks++;const n=R.merge(current,o);if(!n||n.validation.components.length!==1||!B.verifyRoundTrip(n.placements).unchanged||!A.protectExterior(current,n,Skin)||!Shape.preservesRegions(Shape.regionalReview(current).regions,Shape.regionalReview(n).regions)||!exact.compare(current,n).eligible||!depth.compare(current,n).eligible||!feature.compareExact(n).eligible||!clash.screen(current.placements,n.placements).eligible)continue;
+ const a=await Access.review({id:'donor-cladding-'+i,placements:n.placements},progress);if(a.report.status!==Access.complete||a.report.stats.residualParts!==0||!a.chaptersLdr)continue;
+ accepted.push({signature:o.signature,added:o.added.length,goalGain:m.gain,depthGain:q.gain,chapters:a.report.chapters.length});current=n;access=a;found=true;break;}if(!found)break;}
+ return {candidate:current,access,accepted,diag,source:exact.compare(seed,current),deficit:goal(exact.compare(seed,current)),role:feature.compareExact(current),physicalFitCertified:false,releaseEligible:false};
+}
+module.exports=Object.freeze({geometry,transplant,recover});
