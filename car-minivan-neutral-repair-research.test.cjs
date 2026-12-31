@@ -1,6 +1,6 @@
 'use strict';const A=require('node:assert/strict'),R=require('./car-minivan-neutral-repair-research'),C=require('./connections');
 const p=(id,x)=>({id,part:'32523',position:[x,2,0],axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'});
-const rows=[['source',0,30,10],['support',1,20,0],['geometry',1,0,30],['combined',.01,0,1],['duplicate',5,50,50]].map(([hash,source,skin,support])=>({hash,metric:{totals:{source,skin,regions:skin,support,gate:0}}}));
+const rows=[['source',0,30,10],['support',1,20,0],['geometry',1,0,30],['combined',.01,1,1],['duplicate',5,50,50]].map(([hash,source,skin,support])=>({hash,metric:{totals:{source,skin,regions:skin,support,gate:0}}}));
 const ids=R.seeds(rows).map(x=>x.hash);A.equal(new Set(ids).size,4);A.equal(ids[0],'source');A.equal(ids[1],'support');A.equal(ids[2],'geometry');A.deepEqual(R.seeds([...rows].reverse()).map(x=>x.hash),ids);
 const ops=Array.from({length:15},(_,i)=>({type:'restored',signature:String(i),added:[p('p'+i,i)],sourceGain:i,predictedSupport:15-i,local:i%3}));
 const list=R.shortlist(ops,4);A.equal(list.length,4);A.equal(list[0].sourceGain,14);A.deepEqual(R.shortlist([...ops].reverse(),4).map(x=>x.signature),list.map(x=>x.signature));const base={placements:[p('base',4)]};A.equal(R.mergeRestored(base,{added:[p('far',400)]}),null);console.log('MINIVAN_REPAIR_RANKING_AND_DISCONNECTED_STOCK_CONTROLS_PASS');
