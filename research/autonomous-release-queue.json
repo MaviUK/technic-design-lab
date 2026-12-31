@@ -35,7 +35,7 @@
     "head": "84bce73473dbab377616993e9ea29fec5be8f0c5",
     "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
     "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
-    "status": "51 workflows: 44 successful with exact 84 jobs; remaining queued/in progress."
+    "status": "51 workflows: 45 successful with exact 87 jobs; remaining queued/in progress."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -31487,6 +31487,221 @@
                     "sourceQualifiedOnly": true,
                     "rankedFullGatesRunning": true
                   }
+                },
+                "splitCoreMinivanResearchCheckpoint": {
+                  "head": "8b34f15290fed621b8b26d1a2b98afb3fe5d351c",
+                  "tree": "0a1b63251b88fed97740a939faad30fd260cc1fd",
+                  "branch": "research/split-frame-source-role-diagnostics",
+                  "paths": [
+                    {
+                      "path": "scripts/local-minivan-bridge-role-selection.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "40a06febf3920ccfc08216c5a7c7fd4193e9eff8"
+                    },
+                    {
+                      "path": "scripts/local-minivan-rear-leg-recovery.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "e91e82af6cc85fd409a946c3145df330f4b87888"
+                    },
+                    {
+                      "path": "scripts/local-minivan-recovered-source-gates.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "6f2fe4bf3bc2abca86b41c069ea79766ff8658c8"
+                    },
+                    {
+                      "path": "scripts/local-minivan-role-delta-atlas.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "c9ff5fa14528b1406cbedddfb2ed96e90e9053d3"
+                    },
+                    {
+                      "path": "scripts/local-minivan-role-owners.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "7a88c0bf0e883bb8a658df49e27d70447139281b"
+                    },
+                    {
+                      "path": "scripts/local-minivan-split-bridge.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "a3c21b363c085245f537413d6f38f349fd255e41"
+                    },
+                    {
+                      "path": "scripts/local-minivan-split-frame.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "f0243ba1370b00c051bb3649a637a1610427d866"
+                    },
+                    {
+                      "path": "scripts/local-minivan-split-pixel-deficit.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "bedf52f1800cfc7ec90786bd3cef9f7a06d6393c"
+                    },
+                    {
+                      "path": "scripts/local-minivan-split-source-prefilter.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "e0f75e399186965ed9fec584ee8719de2e61d252"
+                    },
+                    {
+                      "path": "scripts/local-minivan-split-source-select.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "9f482b987d42d26e613c125c257e0f5471685e88"
+                    },
+                    {
+                      "path": "scripts/local-minivan-top-seat-atlas.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "8898b803ace1d101bbf9316f57f95594f4e007e5"
+                    },
+                    {
+                      "path": "scripts/local-minivan-top-seat-gates.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "933b0e435729a086389c19d8f76e40b16f6b0e00"
+                    },
+                    {
+                      "path": "scripts/local-notchback-role-owners.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "0c19562182f30ae7e732eb9fe74a1b72a298eabe"
+                    },
+                    {
+                      "path": "scripts/local-notchback-split-seat-variants.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "b6ccd66e9a607236933c231b1ffadcf2ac51689a"
+                    },
+                    {
+                      "path": "scripts/local-role-delta-sweep.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "5ed3aa5a91652fc6cdc16c07367d95bbab3a0110"
+                    },
+                    {
+                      "path": "scripts/local-split-core-bridge.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "e57815e66f256a3163c142c4b41b55a0b8829c55"
+                    },
+                    {
+                      "path": "scripts/local-split-core-source-gates.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "bb433cce88225e2805628d12342db06850ee0ec9"
+                    },
+                    {
+                      "path": "scripts/local-split-source-prefilter.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "bceee8f3cf76843774d29e1f9507a5fa55bfea59"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/local-minivan-split-frame-candidate.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "f9f46b6e840496b6bc848e9b4e787d242e82ede2"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/local-minivan-split-bridge-atlas.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "818c837749833236ec39e963aad1341c620477aa"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/local-minivan-split-source-prefilter.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "e3c3d1d9d254c330085a821c1a247bacc15911c9"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/local-minivan-split-pixel-deficit.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "b620f70b60e70e0bc9ed8b56ba764c3f80fe9248"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/local-minivan-rear-leg-recovery.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "97126f055ee7109b3ca300e8c4bae8560d5c7550"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/local-minivan-top-seat-atlas.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "cfe6b4bf3e0869f2e4a896405aec3cf6ee0b54d0"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/local-minivan-nominal-deficit.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "524dd127086ae0cd36ec967627dab3f4a783dabd"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/local-minivan-role-owners.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "a2a3a1af06bdbcab5b29e8c8eee74721d8e573cb"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/notchback-split-rails-diagnostic.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "7abf86875bede3ba8f6c923c42957bccbe580a32"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/local-notchback-role-owners.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "1be2677906db48c5fd63f329bf760468c84a6200"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/notchback-split-bridge-atlas.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "76cfaddbb692e2d51fd0b56791ce16caf84b3a6f"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/local-split-source-prefilter.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "0d321c7f81aa7ad843914cda30818d81f485b88b"
+                    },
+                    {
+                      "path": "research/split-frame-checkpoint/replay.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "31f0dd18fef727b0b659622c961071f02acb17bf"
+                    }
+                  ],
+                  "verifiedBlobEquality": true,
+                  "headlightOccluders": [
+                    "split-bridge-396",
+                    "split-bridge-631"
+                  ],
+                  "oldBridgeIndex": 11,
+                  "oldBridgePixelLoss": {
+                    "role": "headlight",
+                    "views": [
+                      "pinhole-90-18",
+                      "pinhole-270-18"
+                    ],
+                    "lost": 4
+                  },
+                  "roleSafeAlternates": [
+                    4,
+                    8
+                  ],
+                  "current": "Role-seeded original sweep of split-only retains all roles; two alternative mirrored bridges preserve all 21 role views in local delta screen. Independent full sweep parity still running. Replaying nominal/exact source geometry recovery on the two role-safe bridges. The 89 old bridge additions cannot restore previously lost role pixels; not accepted.",
+                  "notchback": "Exact occluder attribution complete; alternate stock seat variant search running after rejecting all initial split options.",
+                  "releaseEligible": false,
+                  "physicalFitCertified": false
                 }
               }
             },
@@ -61635,12 +61850,12 @@
     "pr": 323,
     "workflows": 51,
     "passedAtObservation": {
-      "success": 44,
+      "success": 45,
       "queued": 4,
-      "in_progress": 3
+      "in_progress": 2
     },
-    "verifiedWorkflows": 44,
-    "verifiedJobs": 84,
+    "verifiedWorkflows": 45,
+    "verifiedJobs": 87,
     "productionStatus": "v3.13 exact production remains live"
   },
   "cumulativeReleaseCandidate": {
@@ -62852,15 +63067,15 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "queued": 59,
-      "success": 12,
-      "in_progress": 8,
+      "queued": 57,
+      "success": 13,
+      "in_progress": 9,
       "failure": 2
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Consolidate overlapping prepared version checks without dropping any change or release note.",
-    "verifiedWorkflows": 12,
-    "verifiedJobs": 15,
+    "verifiedWorkflows": 13,
+    "verifiedJobs": 18,
     "corrections": {
       "branch": "research/cumulative-release-gate-repairs-1",
       "head": "66d94006338930cb114f949bfa10557217c92aea",
