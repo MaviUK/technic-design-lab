@@ -1,0 +1,1731 @@
+0 Technic Design Lab - original neutral CAD interchange
+0 Name: technic-design.ldr
+0 Author: Technic Design Lab
+0 Native LDraw placement interchange only. Colour 16 means unspecified, not confirmed sale colour. Neutral geometry is not proof of collision freedom, connections, strength or assembly sequence.
+0 LDraw library release 2026-11; geometry not embedded.
+0 Explicit supplied step groups; assembly order not certified.
+0 !TECHNIC_ID shell-6-0
+1 16 980 -240 0 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID ext-0-panel-1-pin-1
+1 16 1020 -240 50 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-0-panel-1-pin-0
+1 16 980 -240 50 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-0-panel-1
+1 16 1000 -240 160 0 0 1 0 1 0 -1 0 0 64782.dat
+0 !TECHNIC_ID ext-1-panel-1-pin-1
+1 16 1050 -240 100 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID ext-1-panel-1-pin-0
+1 16 1050 -240 220 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID ext-1-panel-1
+1 16 1080 -240 160 0 0 1 0 1 0 -1 0 0 15458.dat
+0 !TECHNIC_ID ext-0-panel-0-pin-1
+1 16 1020 -240 -50 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-0-panel-0-pin-0
+1 16 980 -240 -50 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-0-panel-0
+1 16 1000 -240 -160 0 0 1 0 1 0 -1 0 0 64782.dat
+0 !TECHNIC_ID ext-1-panel-0-pin-1
+1 16 1050 -240 -220 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID ext-1-panel-0-pin-0
+1 16 1050 -240 -100 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID ext-1-panel-0
+1 16 1080 -240 -160 0 0 1 0 1 0 -1 0 0 15458.dat
+0 !TECHNIC_ID ext-2-panel-0-pin-1
+1 16 1100 -230 -80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID ext-2-panel-0-pin-0
+1 16 1100 -230 80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID ext-2-panel-0
+1 16 1140 -220 0 0 0 1 0 1 0 -1 0 0 64782.dat
+0 !TECHNIC_ID ext-3-panel-1-pin-1
+1 16 1160 -220 110 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-3-panel-1-pin-0
+1 16 1120 -220 110 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-3-panel-1
+1 16 1140 -220 140 1 0 0 0 1 0 0 0 1 15458.dat
+0 !TECHNIC_ID ext-4-panel-1-pin-1
+1 16 1200 -220 170 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-4-panel-1-pin-0
+1 16 1160 -220 170 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-4-panel-1
+1 16 1180 -220 200 1 0 0 0 1 0 0 0 1 71709.dat
+0 !TECHNIC_ID ext-3-panel-0-pin-1
+1 16 1160 -220 -110 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-3-panel-0-pin-0
+1 16 1120 -220 -110 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 STEP
+0 !TECHNIC_ID ext-3-panel-0
+1 16 1140 -220 -140 1 0 0 0 1 0 0 0 1 15458.dat
+0 !TECHNIC_ID ext-10-panel-1-pin-1
+1 16 1220 -210 220 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID ext-10-panel-1-pin-0
+1 16 1140 -210 180 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID ext-10-panel-1
+1 16 1180 -200 200 1 0 0 0 1 0 0 0 1 71709.dat
+0 !TECHNIC_ID ext-11-panel-1-pin-1
+1 16 1200 -200 170 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-11-panel-1-pin-0
+1 16 1160 -200 170 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-11-panel-1
+1 16 1180 -200 140 1 0 0 0 1 0 0 0 1 15458.dat
+0 !TECHNIC_ID ext-4-panel-0-pin-1
+1 16 1200 -220 -170 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-4-panel-0-pin-0
+1 16 1160 -220 -170 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-11-panel-0
+1 16 1180 -200 -140 1 0 0 0 1 0 0 0 1 15458.dat
+0 !TECHNIC_ID ext-11-panel-0-pin-1
+1 16 1200 -200 -170 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-11-panel-0-pin-0
+1 16 1160 -200 -170 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-10-panel-0
+1 16 1180 -200 -200 1 0 0 0 1 0 0 0 1 71709.dat
+0 !TECHNIC_ID ext-10-panel-0-pin-0
+1 16 1140 -210 -220 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID ext-10-panel-0-pin-1
+1 16 1220 -210 -180 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID ext-4-panel-0
+1 16 1180 -220 -200 1 0 0 0 1 0 0 0 1 71709.dat
+0 !TECHNIC_ID ext-6-panel-0-pin-1
+1 16 950 -240 -200 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID ext-6-panel-0-pin-0
+1 16 950 -240 -160 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID ext-6-panel-0
+1 16 920 -240 -180 0 0 1 0 1 0 -1 0 0 71709.dat
+0 !TECHNIC_ID repeat-0-ext-2-panel-0-pin-0
+1 16 890 -240 -160 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID repeat-0-ext-2-panel-0
+1 16 860 -240 -180 0 0 1 0 1 0 -1 0 0 71709.dat
+0 !TECHNIC_ID repeat-0-ext-2-panel-0-pin-1
+1 16 830 -240 -200 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID regional-shell-1-0
+1 16 720 -240 -200 1 0 0 0 1 0 0 0 1 15458.dat
+0 !TECHNIC_ID regional-shell-1-0-pin-1
+1 16 700 -240 -170 0 1 0 0 0 1 1 0 0 2780.dat
+0 STEP
+0 !TECHNIC_ID regional-shell-1-0-pin-0
+1 16 660 -240 -170 0 1 0 0 0 1 1 0 0 2780.dat
+0 !TECHNIC_ID curve-panel-0-1
+1 16 620 -200 -140 0 0 -1 0 1 0 1 0 0 11954.dat
+0 !TECHNIC_ID curve-panel-0-1-pin-34
+1 16 680 -200 -130 0 -1 0 0 0 -1 1 0 0 2780.dat
+0 !TECHNIC_ID curve-panel-0-1-pin-30
+1 16 600 -200 -130 0 -1 0 0 0 -1 1 0 0 2780.dat
+0 !TECHNIC_ID upper-cabin-support-0-1
+1 16 660 -160 -120 0 0 1 -1 0 0 0 -1 0 64179.dat
+0 !TECHNIC_ID shell-1-0-pin-1
+1 16 720 -200 -110 0 1 0 0 0 1 1 0 0 2780.dat
+0 !TECHNIC_ID shell-1-0
+1 16 700 -200 -60 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID shell-2-0-pin-1
+1 16 780 -190 -100 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID shell-2-0-pin-0
+1 16 620 -190 -20 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID shell-2-0
+1 16 700 -180 -60 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID compact-panel-794-2-carrier-1358-root-1
+1 16 720 -120 -110 0 1 0 0 0 1 1 0 0 2780.dat
+0 !TECHNIC_ID compact-panel-794-2-carrier-1358-root-0
+1 16 640 -120 -110 0 1 0 0 0 1 1 0 0 2780.dat
+0 !TECHNIC_ID compact-panel-794-2-carrier-1358
+1 16 680 -120 -100 0 0 1 1 0 0 0 1 0 40490.dat
+0 !TECHNIC_ID compact-panel-794-2-panel-19596-b
+1 16 600 -120 -90 0 1 0 0 0 1 1 0 0 2780.dat
+0 !TECHNIC_ID compact-panel-794-2-panel-19596-a
+1 16 760 -120 -90 0 1 0 0 0 1 1 0 0 2780.dat
+0 !TECHNIC_ID compact-panel-794-2-panel-19596
+1 16 680 -100 -60 0 0 -1 0 1 0 1 0 0 2459.dat
+0 !TECHNIC_ID ext-6-panel-1-pin-1
+1 16 950 -240 160 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 STEP
+0 !TECHNIC_ID compact-panel-794-2-carrier-1299
+1 16 680 -120 100 0 0 1 -1 0 0 0 -1 0 40490.dat
+0 !TECHNIC_ID compact-panel-794-2-carrier-1299-root-0
+1 16 640 -120 110 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID compact-panel-794-2-carrier-1299-root-1
+1 16 720 -120 110 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID compact-panel-794-2-panel-18968
+1 16 680 -100 60 0 0 1 0 1 0 -1 0 0 2459.dat
+0 !TECHNIC_ID compact-panel-794-2-panel-18968-a
+1 16 600 -120 90 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID compact-panel-794-2-panel-18968-b
+1 16 760 -120 90 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID curve-panel-0--1
+1 16 620 -200 140 0 0 1 0 1 0 -1 0 0 11954.dat
+0 !TECHNIC_ID curve-panel-0--1-pin-30
+1 16 600 -200 130 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID curve-panel-0--1-pin-34
+1 16 680 -200 130 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-6-panel-1
+1 16 920 -240 180 0 0 1 0 1 0 -1 0 0 71709.dat
+0 !TECHNIC_ID ext-6-panel-1-pin-0
+1 16 950 -240 200 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID regional-shell-1-1
+1 16 720 -240 200 1 0 0 0 1 0 0 0 1 15458.dat
+0 !TECHNIC_ID regional-shell-1-1-pin-0
+1 16 660 -240 170 0 1 0 0 0 1 1 0 0 2780.dat
+0 !TECHNIC_ID regional-shell-1-1-pin-1
+1 16 700 -240 170 0 1 0 0 0 1 1 0 0 2780.dat
+0 !TECHNIC_ID repeat-0-ext-2-panel-1
+1 16 860 -240 180 0 0 1 0 1 0 -1 0 0 71709.dat
+0 !TECHNIC_ID repeat-0-ext-2-panel-1-pin-0
+1 16 830 -240 200 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID repeat-0-ext-2-panel-1-pin-1
+1 16 890 -240 160 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID shell-1-1
+1 16 700 -200 60 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID shell-1-1-pin-1
+1 16 720 -200 110 0 1 0 0 0 1 1 0 0 2780.dat
+0 !TECHNIC_ID shell-2-1
+1 16 700 -180 60 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID shell-2-1-pin-0
+1 16 620 -190 20 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID shell-2-1-pin-1
+1 16 780 -190 100 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID upper-cabin-support-0--1
+1 16 660 -160 120 0 0 1 -1 0 0 0 -1 0 64179.dat
+0 !TECHNIC_ID three-bore-panel-824-0-carrier-1237-root-1
+1 16 590 -180 -120 -1 0 0 0 -1 0 0 0 1 2780.dat
+0 STEP
+0 !TECHNIC_ID three-bore-panel-824-0-carrier-1237-root-0
+1 16 590 -140 -120 -1 0 0 0 -1 0 0 0 1 2780.dat
+0 !TECHNIC_ID three-bore-panel-824-0-carrier-1237
+1 16 580 -180 -120 0 -1 0 0 0 -1 1 0 0 32316.dat
+0 !TECHNIC_ID three-bore-panel-824-0-carrier-1208-root-1
+1 16 590 -180 120 -1 0 0 0 -1 0 0 0 1 2780.dat
+0 !TECHNIC_ID three-bore-panel-824-0-carrier-1208-root-0
+1 16 590 -140 120 -1 0 0 0 -1 0 0 0 1 2780.dat
+0 !TECHNIC_ID three-bore-panel-824-0-carrier-1208
+1 16 580 -180 120 0 -1 0 0 0 -1 1 0 0 32316.dat
+0 !TECHNIC_ID upper-bonnet-cross-3
+1 16 60 -140 0 1 0 0 0 -1 0 0 0 -1 41239.dat
+0 !TECHNIC_ID upper-bonnet-panel-0-pin-3-2
+1 16 60 -150 -40 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-bonnet-panel-0-pin-3--2
+1 16 60 -150 40 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-bonnet-panel-0
+1 16 140 -160 0 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID upper-bonnet-panel-0-pin-11-2
+1 16 220 -150 -40 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-bonnet-panel-0-pin-11--2
+1 16 220 -150 40 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-bonnet-cross-11
+1 16 220 -140 0 1 0 0 0 -1 0 0 0 -1 41239.dat
+0 !TECHNIC_ID three-bore-panel-824-0-panel-45946-b
+1 16 570 -200 -120 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID three-bore-panel-824-0-panel-45946-a
+1 16 570 -220 -120 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID three-bore-panel-824-0-panel-45946
+1 16 560 -180 -120 1 0 0 0 0 1 0 -1 0 2442.dat
+0 !TECHNIC_ID regional-shell-0-0-pin-0
+1 16 120 -160 -50 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID regional-shell-0-0
+1 16 120 -160 -120 0 -1 0 0 0 1 -1 0 0 71709.dat
+0 !TECHNIC_ID upper-bonnet-cross-pin-3-1
+1 16 60 -130 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-bonnet-cross-pin-11-1
+1 16 220 -130 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID regional-shell-0-0-pin-1
+1 16 120 -130 -120 0 0 -1 1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID upper-bonnet-support-0-1
+1 16 140 -120 -120 0 0 1 0 -1 0 1 0 0 32525.dat
+0 !TECHNIC_ID three-bore-panel-824-0-panel-8633-b
+1 16 570 -200 120 -1 0 0 0 -1 0 0 0 1 2780.dat
+0 !TECHNIC_ID three-bore-panel-824-0-panel-8633-a
+1 16 570 -220 120 -1 0 0 0 -1 0 0 0 1 2780.dat
+0 !TECHNIC_ID three-bore-panel-824-0-panel-8633
+1 16 560 -180 120 -1 0 0 0 0 1 0 1 0 2438.dat
+0 STEP
+0 !TECHNIC_ID regional-shell-0-1-pin-1
+1 16 120 -160 50 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID regional-shell-0-1
+1 16 120 -160 120 0 -1 0 0 0 1 -1 0 0 71709.dat
+0 !TECHNIC_ID upper-bonnet-cross-pin-3--1
+1 16 60 -130 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-bonnet-cross-pin-11--1
+1 16 220 -130 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID regional-shell-0-1-pin-0
+1 16 120 -130 120 0 0 -1 1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID upper-bonnet-support-0--1
+1 16 140 -120 120 0 0 1 0 -1 0 1 0 0 32525.dat
+0 !TECHNIC_ID compact-panel-791-1-panel-6380
+1 16 340 -120 0 1 0 0 0 -1 0 0 0 -1 2459.dat
+0 !TECHNIC_ID compact-panel-791-1-panel-6380-b
+1 16 310 -100 -80 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID mount-frame-0-1
+1 16 240 -100 -100 0 0 1 0 -1 0 1 0 0 64179.dat
+0 !TECHNIC_ID compact-panel-791-1-panel-6380-a
+1 16 310 -100 80 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID mount-inboard-stop-0-1
+1 16 240 -100 -45 1 0 0 0 -1 0 0 0 -1 32123a.dat
+0 !TECHNIC_ID mount-inboard-stop-0--1
+1 16 240 -100 45 1 0 0 0 1 0 0 0 1 32123a.dat
+0 !TECHNIC_ID mount-frame-0--1
+1 16 240 -100 100 0 0 1 0 -1 0 1 0 0 64179.dat
+0 !TECHNIC_ID fascia-0-b-pin-1
+1 16 60 -150 80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID fascia-0-b-pin-0
+1 16 60 -150 100 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID fascia-0-b-mount
+1 16 50 -160 90 0 1 0 0 0 1 1 0 0 32000.dat
+0 !TECHNIC_ID fascia-0-a-pin-1
+1 16 60 -150 -80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID fascia-0-a-pin-0
+1 16 60 -150 -100 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID fascia-0-a-mount
+1 16 50 -160 -90 0 1 0 0 0 1 1 0 0 32000.dat
+0 !TECHNIC_ID expanded-panel-818-1-panel-107274-b
+1 16 260 -110 60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID expanded-panel-818-1-panel-107274-a
+1 16 260 -110 -60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID expanded-panel-818-1-panel-107274
+1 16 300 -140 0 0 1 0 -1 0 0 0 0 1 42531.dat
+0 !TECHNIC_ID graft-ext-4-panel-1
+1 16 380 -240 140 0 0 1 0 1 0 -1 0 0 15458.dat
+0 !TECHNIC_ID deeper-581-0-ext-1-panel-0-pin-1
+1 16 380 -240 30 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 STEP
+0 !TECHNIC_ID deeper-581-0-ext-1-panel-0
+1 16 380 -240 0 1 0 0 0 1 0 0 0 1 15458.dat
+0 !TECHNIC_ID deeper-581-0-ext-1-panel-0-pin-0
+1 16 380 -240 -30 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID graft-ext-4-panel-0
+1 16 380 -240 -140 0 0 1 0 1 0 -1 0 0 15458.dat
+0 !TECHNIC_ID graft-ext-4-panel-1-pin-1
+1 16 350 -240 100 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID graft-ext-4-panel-1-pin-0
+1 16 350 -240 200 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID graft-ext-1-panel-1
+1 16 320 -240 160 0 0 1 0 1 0 -1 0 0 15458.dat
+0 !TECHNIC_ID graft-ext-4-panel-0-pin-1
+1 16 350 -240 -200 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID graft-ext-4-panel-0-pin-0
+1 16 350 -240 -100 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID graft-ext-1-panel-0
+1 16 320 -240 -160 0 0 1 0 1 0 -1 0 0 15458.dat
+0 !TECHNIC_ID repeat-0-ext-1-panel-0
+1 16 360 -220 0 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID repeat-0-ext-1-panel-0-pin-1
+1 16 250 -220 20 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID repeat-0-ext-1-panel-0-pin-0
+1 16 250 -220 -20 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID graft-ext-2-panel-1-pin-1
+1 16 290 -240 100 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 STEP
+0 !TECHNIC_ID depth-repeat-0-ext-0-panel-0
+1 16 80 -200 -120 0 0 1 0 1 0 -1 0 0 71709.dat
+0 !TECHNIC_ID depth-repeat-0-ext-0-panel-0-pin-0
+1 16 60 -210 -80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID depth-repeat-0-ext-0-panel-0-pin-1
+1 16 100 -210 -160 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID depth-repeat-0-ext-0-panel-1
+1 16 80 -200 120 0 0 1 0 1 0 -1 0 0 71709.dat
+0 !TECHNIC_ID depth-repeat-0-ext-0-panel-1-pin-0
+1 16 100 -210 160 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID depth-repeat-0-ext-0-panel-1-pin-1
+1 16 60 -210 80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID depth-repeat-0-ext-1-panel-0
+1 16 140 -200 0 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID depth-repeat-0-ext-1-panel-0-pin-0
+1 16 80 -200 -50 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID depth-repeat-0-ext-1-panel-0-pin-1
+1 16 80 -200 50 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID graft-ext-2-panel-0
+1 16 260 -240 -160 0 0 1 0 1 0 -1 0 0 15458.dat
+0 !TECHNIC_ID graft-ext-2-panel-0-pin-0
+1 16 290 -240 -100 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID graft-ext-2-panel-1
+1 16 260 -240 160 0 0 1 0 1 0 -1 0 0 15458.dat
+0 !TECHNIC_ID graft-ext-5-panel-0
+1 16 200 -220 0 0 0 1 0 1 0 -1 0 0 64782.dat
+0 !TECHNIC_ID graft-ext-5-panel-0-pin-0
+1 16 240 -230 80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-5-panel-0-pin-1
+1 16 240 -230 -80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-6-panel-0
+1 16 180 -220 -140 1 0 0 0 1 0 0 0 1 15458.dat
+0 !TECHNIC_ID graft-ext-6-panel-0-pin-0
+1 16 180 -220 -110 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID graft-ext-6-panel-0-pin-1
+1 16 220 -220 -110 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID graft-ext-6-panel-1
+1 16 180 -220 140 1 0 0 0 1 0 0 0 1 15458.dat
+0 !TECHNIC_ID graft-ext-6-panel-1-pin-0
+1 16 180 -220 110 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID graft-ext-6-panel-1-pin-1
+1 16 220 -220 110 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID graft-ext-9-panel-0
+1 16 100 -220 0 0 0 1 0 1 0 -1 0 0 64782.dat
+0 !TECHNIC_ID graft-ext-9-panel-0-pin-0
+1 16 120 -220 110 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID graft-ext-9-panel-0-pin-1
+1 16 120 -220 -110 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 STEP
+0 !TECHNIC_ID shell-6-0-pin-1
+1 16 1060 -230 40 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID shell-6-0-pin-0
+1 16 900 -230 -40 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID shell-5-0
+1 16 980 -220 0 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID shell-5-0-pin-1
+1 16 1060 -210 -40 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID shell-5-0-pin-0
+1 16 900 -210 40 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID shell-4-0
+1 16 980 -200 0 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID shell-4-0-pin-1
+1 16 1060 -190 40 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID shell-4-0-pin-0
+1 16 900 -190 -40 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID shell-3-0
+1 16 980 -180 0 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID ext-5-panel-0-pin-1
+1 16 1190 -220 -60 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID ext-5-panel-0-pin-0
+1 16 1190 -220 60 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID ext-5-panel-0
+1 16 1220 -220 0 0 0 1 0 1 0 -1 0 0 15458.dat
+0 !TECHNIC_ID ext-7-panel-0-pin-1
+1 16 1240 -210 -80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID ext-7-panel-0-pin-0
+1 16 1240 -210 80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID ext-7-panel-0
+1 16 1260 -200 0 0 0 1 0 1 0 -1 0 0 15458.dat
+0 !TECHNIC_ID shell-3-0-pin-1
+1 16 1090 -180 20 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID shell-3-0-pin-0
+1 16 1090 -180 -20 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID upper-boot-panel-0
+1 16 1200 -180 0 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID shell-7-1-pin-0
+1 16 920 -180 50 0 1 0 0 0 1 1 0 0 2780.dat
+0 !TECHNIC_ID shell-7-1
+1 16 980 -180 100 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID shell-7-0-pin-0
+1 16 920 -180 -50 0 1 0 0 0 1 1 0 0 2780.dat
+0 !TECHNIC_ID shell-7-0
+1 16 980 -180 -100 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID shell-7-1-pin-1
+1 16 1090 -180 120 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID shell-0-1
+1 16 1200 -180 100 1 0 0 0 1 0 0 0 1 64782.dat
+0 STEP
+0 !TECHNIC_ID shell-7-0-pin-1
+1 16 1090 -180 -120 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID shell-0-0
+1 16 1200 -180 -100 1 0 0 0 1 0 0 0 1 64782.dat
+0 !TECHNIC_ID upper-boot-panel-0-pin-64-2
+1 16 1280 -170 -40 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-panel-0-pin-64--2
+1 16 1280 -170 40 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID shell-0-1-pin-1
+1 16 1280 -170 60 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID shell-0-0-pin-1
+1 16 1280 -170 -60 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID upper-boot-cross-64
+1 16 1280 -160 0 1 0 0 0 -1 0 0 0 -1 41239.dat
+0 !TECHNIC_ID upper-boot-panel-0-pin-56-2
+1 16 1120 -170 -40 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-panel-0-pin-56--2
+1 16 1120 -170 40 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID shell-0-1-pin-0
+1 16 1120 -170 60 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID shell-0-0-pin-0
+1 16 1120 -170 -60 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID upper-boot-cross-56
+1 16 1120 -160 0 1 0 0 0 -1 0 0 0 -1 41239.dat
+0 !TECHNIC_ID upper-boot-cross-pin-64-1
+1 16 1280 -150 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-cross-pin-56-1
+1 16 1120 -150 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-support-1-1
+1 16 1200 -140 -120 0 0 1 0 -1 0 1 0 0 32525.dat
+0 !TECHNIC_ID upper-boot-cross-pin-64--1
+1 16 1280 -150 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-cross-pin-56--1
+1 16 1120 -150 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-support-1--1
+1 16 1200 -140 120 0 0 1 0 -1 0 1 0 0 32525.dat
+0 !TECHNIC_ID upper-boot-support-pin-1-1-65
+1 16 1300 -130 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-support-pin-1-1-55
+1 16 1100 -130 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-support-0-1
+1 16 1200 -120 -120 0 0 1 0 -1 0 1 0 0 32525.dat
+0 !TECHNIC_ID upper-boot-support-pin-1--1-65
+1 16 1300 -130 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-support-pin-1--1-55
+1 16 1100 -130 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-support-0--1
+1 16 1200 -120 120 0 0 1 0 -1 0 1 0 0 32525.dat
+0 STEP
+0 !TECHNIC_ID expanded-panel-806-0-panel-107848
+1 16 1000 -160 -20 0 0 -1 -1 0 0 0 1 0 42531.dat
+0 !TECHNIC_ID expanded-panel-806-0-panel-107848-b
+1 16 940 -130 -60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID expanded-panel-806-0-panel-107848-a
+1 16 1060 -130 -60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID expanded-panel-806-0-carrier-1247
+1 16 1020 -120 -60 0 0 1 0 -1 0 1 0 0 40490.dat
+0 !TECHNIC_ID expanded-panel-806-0-carrier-1247-root-1
+1 16 1100 -110 -60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID expanded-panel-806-0-carrier-1247-root-0
+1 16 980 -110 -60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-1-1
+1 16 1040 -100 -100 0 0 1 0 -1 0 1 0 0 64179.dat
+0 !TECHNIC_ID expanded-panel-806-0-panel-106112
+1 16 1000 -160 20 0 0 1 -1 0 0 0 -1 0 42531.dat
+0 !TECHNIC_ID expanded-panel-806-0-panel-106112-b
+1 16 1060 -130 60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID expanded-panel-806-0-panel-106112-a
+1 16 940 -130 60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID expanded-panel-806-0-carrier-1113
+1 16 1020 -120 60 0 0 1 0 -1 0 1 0 0 40490.dat
+0 !TECHNIC_ID expanded-panel-806-0-carrier-1113-root-1
+1 16 1100 -110 60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID expanded-panel-806-0-carrier-1113-root-0
+1 16 980 -110 60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-inboard-stop-1-1
+1 16 1040 -100 -45 1 0 0 0 -1 0 0 0 -1 32123a.dat
+0 !TECHNIC_ID mount-inboard-stop-1--1
+1 16 1040 -100 45 1 0 0 0 1 0 0 0 1 32123a.dat
+0 !TECHNIC_ID mount-frame-1--1
+1 16 1040 -100 100 0 0 1 0 -1 0 1 0 0 64179.dat
+0 !TECHNIC_ID segmented-rear-joiner-1
+1 16 1040 -100 -100 1 0 0 0 -1 0 0 0 -1 59443.dat
+0 !TECHNIC_ID segmented-rear-joiner-0
+1 16 1040 -100 100 1 0 0 0 -1 0 0 0 -1 59443.dat
+0 !TECHNIC_ID segmented-rear-shaft-1
+1 16 1040 -100 0 0 1 0 0 0 -1 -1 0 0 3737.dat
+0 !TECHNIC_ID upper-cabin-support-pin-0--1-35
+1 16 700 -110 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-riser--1-35
+1 16 700 -100 130 1 0 0 0 -1 0 0 0 -1 43857.dat
+0 !TECHNIC_ID upper-cabin-support-pin-0--1-31
+1 16 620 -110 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-riser--1-31
+1 16 620 -100 130 1 0 0 0 -1 0 0 0 -1 43857.dat
+0 !TECHNIC_ID compact-panel-773-0-panel-8398
+1 16 820 -140 120 0 0 1 -1 0 0 0 -1 0 2459.dat
+0 STEP
+0 !TECHNIC_ID compact-panel-773-0-panel-8398-b
+1 16 900 -110 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID compact-panel-773-0-carrier-193
+1 16 860 -100 140 0 0 1 0 -1 0 1 0 0 40490.dat
+0 !TECHNIC_ID compact-panel-773-0-panel-8398-a
+1 16 740 -110 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID compact-panel-773-0-carrier-154
+1 16 740 -100 140 0 0 1 0 -1 0 1 0 0 32523.dat
+0 !TECHNIC_ID wheelbase-cross-32
+1 16 640 -100 0 1 0 0 0 -1 0 0 0 -1 32278.dat
+0 !TECHNIC_ID wheelbase-cross-pin-32--1
+1 16 640 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-riser-pin--1-35
+1 16 700 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-riser-pin--1-31
+1 16 620 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID directed-surface-610-4-800-plate
+1 16 530 -98 130 1 0 0 0 1 0 0 0 1 3034.dat
+0 !TECHNIC_ID directed-surface-610-4-800-pin-3
+1 16 600 -90 140 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID compact-panel-773-0-carrier-193-root-0
+1 16 780 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID compact-panel-773-0-carrier-154-root-1
+1 16 760 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID compact-panel-773-0-carrier-154-root-0
+1 16 720 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-rail-3--1
+1 16 700 -80 140 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID three-bore-panel-842-2-carrier-1196-root-1
+1 16 1110 -100 -120 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID three-bore-panel-842-2-carrier-1196-root-0
+1 16 1110 -100 -80 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID three-bore-panel-842-2-carrier-1196
+1 16 1120 -100 -100 0 1 0 1 0 0 0 0 -1 32524.dat
+0 !TECHNIC_ID upper-boot-support-pin-0-1-63
+1 16 1260 -110 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-riser-1-63
+1 16 1260 -100 -130 -1 0 0 0 -1 0 0 0 1 43857.dat
+0 !TECHNIC_ID upper-boot-support-pin-0-1-60
+1 16 1200 -110 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-riser-1-60
+1 16 1200 -100 -130 -1 0 0 0 -1 0 0 0 1 43857.dat
+0 !TECHNIC_ID three-bore-panel-842-2-carrier-1139-root-1
+1 16 1110 -100 80 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID three-bore-panel-842-2-carrier-1139-root-0
+1 16 1110 -100 120 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID three-bore-panel-842-2-carrier-1139
+1 16 1120 -100 100 0 1 0 1 0 0 0 0 -1 32524.dat
+0 STEP
+0 !TECHNIC_ID three-bore-panel-842-2-panel-7479-b
+1 16 1130 -100 -40 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID three-bore-panel-842-2-panel-7479-a
+1 16 1130 -100 -60 1 0 0 0 -1 0 0 0 -1 2780.dat
+0 !TECHNIC_ID three-bore-panel-842-2-panel-7479
+1 16 1140 -100 -20 1 0 0 0 1 0 0 0 1 2438.dat
+0 !TECHNIC_ID three-bore-panel-842-2-panel-46352-b
+1 16 1130 -100 40 -1 0 0 0 -1 0 0 0 1 2780.dat
+0 !TECHNIC_ID three-bore-panel-842-2-panel-46352-a
+1 16 1130 -100 60 -1 0 0 0 -1 0 0 0 1 2780.dat
+0 !TECHNIC_ID three-bore-panel-842-2-panel-46352
+1 16 1140 -100 20 -1 0 0 0 1 0 0 0 -1 2442.dat
+0 !TECHNIC_ID end-rear-face
+1 16 1240 -140 0 0 -1 0 0 0 -1 1 0 0 15458.dat
+0 !TECHNIC_ID end-rear-face-pin-3
+1 16 1240 -110 -60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID end-rear-face-pin--3
+1 16 1240 -110 60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID end-rear-support
+1 16 1240 -100 0 1 0 0 0 -1 0 0 0 -1 32278.dat
+0 !TECHNIC_ID wheelbase-cross-64
+1 16 1280 -100 0 1 0 0 0 -1 0 0 0 -1 32278.dat
+0 !TECHNIC_ID wheelbase-cross-pin-64-1
+1 16 1280 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-riser-pin-1-63
+1 16 1260 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-riser-pin-1-60
+1 16 1200 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID end-rear-support-pin-7
+1 16 1240 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-rail-5-1
+1 16 1220 -80 -140 0 0 1 0 -1 0 1 0 0 32524.dat
+0 !TECHNIC_ID compact-panel-773-0-panel-10000
+1 16 820 -140 -120 0 0 -1 -1 0 0 0 1 0 2459.dat
+0 !TECHNIC_ID compact-panel-773-0-panel-10000-a
+1 16 900 -110 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID compact-panel-773-0-carrier-283
+1 16 860 -100 -140 0 0 1 0 -1 0 1 0 0 40490.dat
+0 !TECHNIC_ID mount-frame-pin-1-1-3
+1 16 1100 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-1-1-1
+1 16 1060 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-1-1--3
+1 16 980 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-1-1--1
+1 16 1020 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID compact-panel-773-0-carrier-283-root-1
+1 16 940 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 STEP
+0 !TECHNIC_ID wheelbase-rail-4-1
+1 16 1000 -80 -140 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID wheelbase-splice-pin-4-1-1
+1 16 1180 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-4-1-0
+1 16 1160 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-4-1--2
+1 16 1120 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-4-1--1
+1 16 1140 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-4-1
+1 16 1160 -60 -140 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID graft-ext-2-panel-0-pin-1
+1 16 280 -230 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-1-panel-0-pin-1
+1 16 340 -230 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-1-panel-0-pin-0
+1 16 300 -230 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-12-skin-1
+1 16 420 -220 -240 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID graft-large-body-12-skin-pin-1-16
+1 16 320 -210 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-9-skin-1
+1 16 460 -200 -240 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID ext-9-panel-0-pin-1
+1 16 960 -220 -50 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-9-panel-0-pin-0
+1 16 920 -220 -50 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-9-panel-0
+1 16 940 -220 -80 1 0 0 0 1 0 0 0 1 71709.dat
+0 !TECHNIC_ID support-loop-733-0-direct-101-a
+1 16 960 -230 -240 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID graft-large-body-13-skin-1
+1 16 860 -220 -240 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID graft-large-body-13-skin-pin-1-36
+1 16 720 -210 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-10-skin-1
+1 16 820 -200 -240 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID graft-large-body-10-skin-pin-1-34
+1 16 680 -190 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-8-skin-1
+1 16 620 -180 -240 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID curve-panel-1-1-pin-34
+1 16 680 -120 -130 0 -1 0 0 0 -1 1 0 0 2780.dat
+0 !TECHNIC_ID curve-panel-1-1-pin-30
+1 16 600 -120 -130 0 -1 0 0 0 -1 1 0 0 2780.dat
+0 !TECHNIC_ID curve-panel-1-1
+1 16 620 -120 -140 0 0 -1 0 1 0 1 0 0 11954.dat
+0 STEP
+0 !TECHNIC_ID graft-large-body-8-skin-pin-1-26
+1 16 520 -170 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-7-skin-1
+1 16 620 -160 -240 0 0 1 0 -1 0 1 0 0 41239.dat
+0 !TECHNIC_ID graft-large-body-9-skin-pin-1-17
+1 16 340 -190 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-4-skin-1
+1 16 400 -180 -240 0 0 1 0 -1 0 1 0 0 32524.dat
+0 !TECHNIC_ID graft-large-body-4-skin-pin-1-18
+1 16 360 -170 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-3-skin-1
+1 16 420 -160 -240 0 0 1 0 -1 0 1 0 0 32524.dat
+0 !TECHNIC_ID graft-large-body-7-skin-pin-1-25
+1 16 500 -150 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-3-skin-pin-1-19
+1 16 380 -150 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-1-skin-1
+1 16 520 -140 -240 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID graft-large-body-1-skin-pin-1-21
+1 16 420 -130 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-1-extension-1-21
+1 16 420 -120 -220 1 0 0 0 -1 0 0 0 -1 32523.dat
+0 !TECHNIC_ID three-bore-panel-836-1-panel-135479
+1 16 420 -120 -160 0 -1 0 -1 0 0 0 0 -1 61071.dat
+0 !TECHNIC_ID three-bore-panel-836-1-panel-135479-b
+1 16 420 -110 -180 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID three-bore-panel-836-1-panel-135479-a
+1 16 420 -110 -160 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-1-extension-pin-1-21-10
+1 16 420 -110 -200 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-1-support-1-21
+1 16 420 -100 -180 1 0 0 0 -1 0 0 0 -1 32316.dat
+0 !TECHNIC_ID graft-large-body-1-base-pin-1-21
+1 16 420 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID directed-surface-610-4-948-plate
+1 16 530 -98 -130 1 0 0 0 1 0 0 0 1 3034.dat
+0 !TECHNIC_ID directed-surface-610-4-948-pin-2
+1 16 500 -90 -140 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-4-948-pin-1
+1 16 480 -90 -140 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-4-948-pin-0
+1 16 460 -90 -140 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID wheelbase-rail-2-1
+1 16 460 -80 -140 0 0 1 0 -1 0 1 0 0 40490.dat
+0 !TECHNIC_ID upper-bonnet-support-pin-0-1-8
+1 16 160 -110 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-bonnet-riser-1-8
+1 16 160 -100 -130 -1 0 0 0 -1 0 0 0 1 43857.dat
+0 STEP
+0 !TECHNIC_ID upper-bonnet-riser-pin-1-8
+1 16 160 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-0-1-3
+1 16 300 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-0-1-1
+1 16 260 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-0-1--3
+1 16 180 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-0-1--1
+1 16 220 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-rail-1-1
+1 16 240 -80 -140 0 0 1 0 -1 0 1 0 0 41239.dat
+0 !TECHNIC_ID wheelbase-splice-pin-1-1-1
+1 16 400 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-1-1-0
+1 16 380 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-1-1--2
+1 16 340 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-1-1--1
+1 16 360 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-1-1
+1 16 380 -60 -140 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID graft-ext-2-panel-1-pin-0
+1 16 280 -230 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-1-panel-1-pin-1
+1 16 340 -230 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-1-panel-1-pin-0
+1 16 300 -230 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-12-skin--1
+1 16 420 -220 240 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID graft-large-body-12-skin-pin--1-16
+1 16 320 -210 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-9-skin--1
+1 16 460 -200 240 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID ext-9-panel-1-pin-1
+1 16 960 -220 50 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-9-panel-1-pin-0
+1 16 920 -220 50 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-9-panel-1
+1 16 940 -220 80 1 0 0 0 1 0 0 0 1 71709.dat
+0 !TECHNIC_ID support-loop-733-0-direct-101-b
+1 16 960 -230 240 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID graft-large-body-13-skin--1
+1 16 860 -220 240 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID graft-large-body-13-skin-pin--1-36
+1 16 720 -210 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-10-skin--1
+1 16 820 -200 240 0 0 1 0 -1 0 1 0 0 32278.dat
+0 STEP
+0 !TECHNIC_ID graft-large-body-10-skin-pin--1-34
+1 16 680 -190 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-8-skin--1
+1 16 620 -180 240 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID curve-panel-1--1-pin-34
+1 16 680 -120 130 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID curve-panel-1--1-pin-30
+1 16 600 -120 130 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID curve-panel-1--1
+1 16 620 -120 140 0 0 1 0 1 0 -1 0 0 11954.dat
+0 !TECHNIC_ID graft-large-body-8-skin-pin--1-26
+1 16 520 -170 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-7-skin--1
+1 16 620 -160 240 0 0 1 0 -1 0 1 0 0 41239.dat
+0 !TECHNIC_ID graft-large-body-9-skin-pin--1-17
+1 16 340 -190 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-4-skin--1
+1 16 400 -180 240 0 0 1 0 -1 0 1 0 0 32524.dat
+0 !TECHNIC_ID graft-large-body-4-skin-pin--1-18
+1 16 360 -170 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-3-skin--1
+1 16 420 -160 240 0 0 1 0 -1 0 1 0 0 32524.dat
+0 !TECHNIC_ID graft-large-body-7-skin-pin--1-25
+1 16 500 -150 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-3-skin-pin--1-19
+1 16 380 -150 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-1-skin--1
+1 16 520 -140 240 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID graft-large-body-1-skin-pin--1-21
+1 16 420 -130 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-1-extension--1-21
+1 16 420 -120 220 -1 0 0 0 -1 0 0 0 1 32523.dat
+0 !TECHNIC_ID three-bore-panel-836-1-panel-117516
+1 16 420 -120 160 0 -1 0 1 0 0 0 0 1 61070.dat
+0 !TECHNIC_ID three-bore-panel-836-1-panel-117516-b
+1 16 420 -110 180 0 1 0 1 0 0 0 0 -1 2780.dat
+0 !TECHNIC_ID three-bore-panel-836-1-panel-117516-a
+1 16 420 -110 160 0 1 0 1 0 0 0 0 -1 2780.dat
+0 !TECHNIC_ID graft-large-body-1-extension-pin--1-21-10
+1 16 420 -110 200 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-1-support--1-21
+1 16 420 -100 180 -1 0 0 0 -1 0 0 0 1 32316.dat
+0 !TECHNIC_ID mount-axle-0-1
+1 16 240 -100 -160 0 1 0 0 0 -1 -1 0 0 3708.dat
+0 !TECHNIC_ID mount-axle-0--1
+1 16 240 -100 160 0 1 0 0 0 1 1 0 0 3708.dat
+0 !TECHNIC_ID directed-surface-610-2-33234-pin-4
+1 16 400 -250 60 0 1 0 -1 0 0 0 0 1 4274.dat
+0 STEP
+0 !TECHNIC_ID directed-surface-610-2-33234-pin-3
+1 16 360 -250 60 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-2-33234-pin-2
+1 16 340 -250 80 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-2-33234-pin-1
+1 16 300 -250 80 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-2-33234-pin-0
+1 16 280 -250 80 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-2-33234-plate
+1 16 350 -258 70 1 0 0 0 1 0 0 0 1 3832.dat
+0 !TECHNIC_ID wide-slope-739-1-1316-b
+1 16 420 -282 70 0 0 1 0 1 0 -1 0 0 3298.dat
+0 !TECHNIC_ID wide-slope-741-2-2024-b
+1 16 420 -282 70 1 0 0 0 1 0 0 0 1 11477.dat
+0 !TECHNIC_ID directed-surface-610-2-33059-pin-4
+1 16 400 -250 -60 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-2-33059-pin-3
+1 16 360 -250 -60 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-2-33059-pin-2
+1 16 340 -250 -80 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-2-33059-pin-1
+1 16 300 -250 -80 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-2-33059-pin-0
+1 16 280 -250 -80 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-2-33059-plate
+1 16 350 -258 -70 1 0 0 0 1 0 0 0 1 3832.dat
+0 !TECHNIC_ID wide-slope-739-1-1316-a
+1 16 420 -282 -70 0 0 1 0 1 0 -1 0 0 3298.dat
+0 !TECHNIC_ID wide-slope-741-2-2024-a
+1 16 420 -282 -70 -1 0 0 0 1 0 0 0 -1 11477.dat
+0 !TECHNIC_ID directed-surface-610-3-20512-pin-3
+1 16 900 -250 -220 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-3-20512-pin-2
+1 16 880 -250 -220 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-3-20512-pin-1
+1 16 840 -250 -220 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-3-20512-pin-0
+1 16 800 -250 -220 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-3-20512-plate
+1 16 830 -258 -230 1 0 0 0 1 0 0 0 1 3034.dat
+0 !TECHNIC_ID stepped-skin-705-0-44-riser-3-0
+1 16 820 -266 -220 0 0 1 0 1 0 -1 0 0 3024.dat
+0 !TECHNIC_ID stepped-skin-705-0-44-pin-2
+1 16 840 -250 -140 0 0 1 -1 0 0 0 -1 0 4274.dat
+0 !TECHNIC_ID stepped-skin-705-0-44-riser-2-0
+1 16 840 -258 -140 0 0 1 0 1 0 -1 0 0 3024.dat
+0 !TECHNIC_ID stepped-skin-705-0-44-riser-2-1
+1 16 840 -266 -140 0 0 1 0 1 0 -1 0 0 3024.dat
+0 STEP
+0 !TECHNIC_ID stepped-skin-705-0-44-riser-1-0
+1 16 880 -266 -220 0 0 1 0 1 0 -1 0 0 3024.dat
+0 !TECHNIC_ID stepped-skin-705-0-44-pin-0
+1 16 880 -250 -140 0 0 1 -1 0 0 0 -1 0 4274.dat
+0 !TECHNIC_ID stepped-skin-705-0-44-riser-0-0
+1 16 880 -258 -140 0 0 1 0 1 0 -1 0 0 3024.dat
+0 !TECHNIC_ID stepped-skin-705-0-44-riser-0-1
+1 16 880 -266 -140 0 0 1 0 1 0 -1 0 0 3024.dat
+0 !TECHNIC_ID stepped-skin-705-0-44-skin
+1 16 850 -274 -170 0 0 1 0 1 0 -1 0 0 3032.dat
+0 !TECHNIC_ID wide-slope-737-0-1699-b
+1 16 820 -298 -150 0 0 -1 0 1 0 1 0 0 3037.dat
+0 !TECHNIC_ID stepped-skin-705-0-42-pin-3
+1 16 840 -250 140 0 0 1 -1 0 0 0 -1 0 4274.dat
+0 !TECHNIC_ID stepped-skin-705-0-42-riser-3-0
+1 16 840 -258 140 0 0 1 0 1 0 -1 0 0 3024.dat
+0 !TECHNIC_ID stepped-skin-705-0-42-riser-3-1
+1 16 840 -266 140 0 0 1 0 1 0 -1 0 0 3024.dat
+0 !TECHNIC_ID directed-surface-610-3-20616-pin-3
+1 16 900 -250 220 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-3-20616-pin-2
+1 16 880 -250 220 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-3-20616-pin-1
+1 16 840 -250 220 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-3-20616-pin-0
+1 16 800 -250 220 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-3-20616-plate
+1 16 830 -258 230 1 0 0 0 1 0 0 0 1 3034.dat
+0 !TECHNIC_ID stepped-skin-705-0-42-riser-2-0
+1 16 820 -266 220 0 0 1 0 1 0 -1 0 0 3024.dat
+0 !TECHNIC_ID stepped-skin-705-0-42-pin-1
+1 16 880 -250 140 0 0 1 -1 0 0 0 -1 0 4274.dat
+0 !TECHNIC_ID stepped-skin-705-0-42-riser-1-0
+1 16 880 -258 140 0 0 1 0 1 0 -1 0 0 3024.dat
+0 !TECHNIC_ID stepped-skin-705-0-42-riser-1-1
+1 16 880 -266 140 0 0 1 0 1 0 -1 0 0 3024.dat
+0 !TECHNIC_ID stepped-skin-705-0-42-riser-0-0
+1 16 880 -266 220 0 0 1 0 1 0 -1 0 0 3024.dat
+0 !TECHNIC_ID stepped-skin-705-0-42-skin
+1 16 850 -274 170 0 0 1 0 1 0 -1 0 0 3032.dat
+0 !TECHNIC_ID wide-slope-737-0-1699-a
+1 16 820 -298 150 0 0 -1 0 1 0 1 0 0 3037.dat
+0 !TECHNIC_ID upper-boot-support-pin-0--1-63
+1 16 1260 -110 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-riser--1-63
+1 16 1260 -100 130 1 0 0 0 -1 0 0 0 -1 43857.dat
+0 !TECHNIC_ID upper-boot-support-pin-0--1-60
+1 16 1200 -110 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 STEP
+0 !TECHNIC_ID upper-boot-riser--1-60
+1 16 1200 -100 130 1 0 0 0 -1 0 0 0 -1 43857.dat
+0 !TECHNIC_ID wheelbase-cross-pin-64--1
+1 16 1280 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-riser-pin--1-63
+1 16 1260 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-boot-riser-pin--1-60
+1 16 1200 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID end-rear-support-pin--7
+1 16 1240 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-rail-5--1
+1 16 1220 -80 140 0 0 1 0 -1 0 1 0 0 32524.dat
+0 !TECHNIC_ID mount-frame-pin-1--1-3
+1 16 1100 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-1--1-1
+1 16 1060 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-1--1--3
+1 16 980 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-1--1--1
+1 16 1020 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID compact-panel-773-0-carrier-193-root-1
+1 16 940 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-rail-4--1
+1 16 1000 -80 140 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID wheelbase-splice-pin-4--1-1
+1 16 1180 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-4--1-0
+1 16 1160 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-4--1--2
+1 16 1120 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-4--1--1
+1 16 1140 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-4--1
+1 16 1160 -60 140 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID upper-cabin-support-pin-0-1-35
+1 16 700 -110 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-riser-1-35
+1 16 700 -100 -130 -1 0 0 0 -1 0 0 0 1 43857.dat
+0 !TECHNIC_ID upper-cabin-support-pin-0-1-31
+1 16 620 -110 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-riser-1-31
+1 16 620 -100 -130 -1 0 0 0 -1 0 0 0 1 43857.dat
+0 !TECHNIC_ID compact-panel-773-0-panel-10000-b
+1 16 740 -110 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID compact-panel-773-0-carrier-244
+1 16 740 -100 -140 0 0 1 0 -1 0 1 0 0 32523.dat
+0 !TECHNIC_ID wheelbase-cross-pin-32-1
+1 16 640 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 STEP
+0 !TECHNIC_ID upper-cabin-riser-pin-1-35
+1 16 700 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-riser-pin-1-31
+1 16 620 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID directed-surface-610-4-948-pin-3
+1 16 600 -90 -140 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID compact-panel-773-0-carrier-283-root-0
+1 16 780 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID compact-panel-773-0-carrier-244-root-1
+1 16 760 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID compact-panel-773-0-carrier-244-root-0
+1 16 720 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-rail-3-1
+1 16 700 -80 -140 0 0 1 0 -1 0 1 0 0 32278.dat
+0 !TECHNIC_ID wheelbase-splice-pin-3-1-1
+1 16 880 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-3-1-0
+1 16 860 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-3-1--2
+1 16 820 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-3-1--1
+1 16 840 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-3-1
+1 16 860 -60 -140 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID wheelbase-splice-pin-3--1-1
+1 16 880 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-3--1-0
+1 16 860 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-3--1--2
+1 16 820 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-3--1--1
+1 16 840 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-3--1
+1 16 860 -60 140 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID wheelbase-splice-pin-2-1-1
+1 16 580 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-2-1-0
+1 16 560 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-2-1--2
+1 16 520 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-2-1--1
+1 16 540 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-2-1
+1 16 560 -60 -140 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID graft-large-body-1-base-pin--1-21
+1 16 420 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID directed-surface-610-4-800-pin-2
+1 16 500 -90 140 0 1 0 -1 0 0 0 0 1 4274.dat
+0 STEP
+0 !TECHNIC_ID directed-surface-610-4-800-pin-1
+1 16 480 -90 140 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID directed-surface-610-4-800-pin-0
+1 16 460 -90 140 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID wheelbase-rail-2--1
+1 16 460 -80 140 0 0 1 0 -1 0 1 0 0 40490.dat
+0 !TECHNIC_ID wheelbase-splice-pin-2--1-1
+1 16 580 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-2--1-0
+1 16 560 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-2--1--2
+1 16 520 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-2--1--1
+1 16 540 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-2--1
+1 16 560 -60 140 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID upper-bonnet-support-pin-0--1-8
+1 16 160 -110 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-bonnet-riser--1-8
+1 16 160 -100 130 1 0 0 0 -1 0 0 0 -1 43857.dat
+0 !TECHNIC_ID upper-bonnet-riser-pin--1-8
+1 16 160 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-0--1-3
+1 16 300 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-0--1-1
+1 16 260 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-0--1--3
+1 16 180 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID mount-frame-pin-0--1--1
+1 16 220 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-rail-1--1
+1 16 240 -80 140 0 0 1 0 -1 0 1 0 0 41239.dat
+0 !TECHNIC_ID wheelbase-splice-pin-1--1-1
+1 16 400 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-1--1-0
+1 16 380 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-1--1--2
+1 16 340 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-1--1--1
+1 16 360 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-1--1
+1 16 380 -60 140 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID upper-bonnet-support-pin-0-1-2
+1 16 40 -110 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-bonnet-riser-1-2
+1 16 40 -100 -130 -1 0 0 0 -1 0 0 0 1 43857.dat
+0 !TECHNIC_ID upper-bonnet-riser-pin-1-2
+1 16 40 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 STEP
+0 !TECHNIC_ID wheelbase-rail-0-1
+1 16 60 -80 -140 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID wheelbase-splice-pin-0-1-1
+1 16 140 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-0-1-0
+1 16 120 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-0-1--2
+1 16 80 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-0-1--1
+1 16 100 -70 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-0-1
+1 16 120 -60 -140 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID upper-bonnet-support-pin-0--1-2
+1 16 40 -110 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-bonnet-riser--1-2
+1 16 40 -100 130 1 0 0 0 -1 0 0 0 -1 43857.dat
+0 !TECHNIC_ID upper-bonnet-riser-pin--1-2
+1 16 40 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-rail-0--1
+1 16 60 -80 140 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID wheelbase-splice-pin-0--1-1
+1 16 140 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-0--1-0
+1 16 120 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-0--1--2
+1 16 80 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-pin-0--1--1
+1 16 100 -70 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-splice-0--1
+1 16 120 -60 140 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID end-face-592-1-b-pin-1
+1 16 170 -100 100 -1 0 0 0 -1 0 0 0 1 4274.dat
+0 !TECHNIC_ID end-face-592-1-b-pin-0
+1 16 170 -100 80 -1 0 0 0 -1 0 0 0 1 4274.dat
+0 !TECHNIC_ID end-face-592-1-b
+1 16 162 -100 80 0 1 0 0 0 1 1 0 0 11212.dat
+0 !TECHNIC_ID end-face-592-1-a-pin-1
+1 16 170 -100 -80 -1 0 0 0 -1 0 0 0 1 4274.dat
+0 !TECHNIC_ID end-face-592-1-a-pin-0
+1 16 170 -100 -100 -1 0 0 0 -1 0 0 0 1 4274.dat
+0 !TECHNIC_ID end-face-592-1-a
+1 16 162 -100 -80 0 1 0 0 0 1 1 0 0 11212.dat
+0 !TECHNIC_ID wheelbase-cross-pin-1-1
+1 16 20 -90 -140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-cross-pin-1--1
+1 16 20 -90 140 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID wheelbase-cross-1
+1 16 20 -100 0 1 0 0 0 -1 0 0 0 -1 32278.dat
+0 STEP
+0 !TECHNIC_ID upper-cabin-cross-pin-35-1
+1 16 700 -210 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-cross-pin-35--1
+1 16 700 -210 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-cross-35
+1 16 700 -220 0 1 0 0 0 -1 0 0 0 -1 41239.dat
+0 !TECHNIC_ID upper-cabin-cross-pin-31-1
+1 16 620 -210 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-cross-pin-31--1
+1 16 620 -210 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID shell-1-1-pin-0
+1 16 620 -210 100 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID shell-1-0-pin-0
+1 16 620 -210 -100 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID upper-cabin-cross-31
+1 16 620 -220 0 1 0 0 0 -1 0 0 0 -1 41239.dat
+0 !TECHNIC_ID directed-surface-610-1-112741-pin-9
+1 16 1260 -180 150 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-112741-pin-8
+1 16 1240 -180 150 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-112741-pin-7
+1 16 1220 -180 150 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-112741-pin-6
+1 16 1200 -180 150 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-112741-pin-5
+1 16 1180 -180 150 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-112741-pin-4
+1 16 1160 -180 150 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-112741-pin-3
+1 16 1140 -180 150 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-112741-pin-2
+1 16 1040 -180 150 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-112741-pin-1
+1 16 1020 -180 150 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-112741-pin-0
+1 16 1000 -180 150 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-112741-plate
+1 16 1150 -170 158 1 0 0 0 0 1 0 -1 0 4282.dat
+0 !TECHNIC_ID two-rail-0-rail-128456-plate
+1 16 1150 -150 166 1 0 0 0 0 1 0 -1 0 4282.dat
+0 !TECHNIC_ID two-rail-1-rail-129605-plate
+1 16 1230 -130 174 1 0 0 0 0 1 0 -1 0 3034.dat
+0 !TECHNIC_ID two-rail-0-rail-128572-plate
+1 16 1090 -180 166 1 0 0 0 0 1 0 -1 0 4477.dat
+0 !TECHNIC_ID two-rail-1-rail-129572-plate
+1 16 1250 -170 174 1 0 0 0 0 1 0 -1 0 3034.dat
+0 !TECHNIC_ID directed-surface-610-1-97592-pin-9
+1 16 1260 -180 -150 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 STEP
+0 !TECHNIC_ID directed-surface-610-1-97592-pin-8
+1 16 1240 -180 -150 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-97592-pin-7
+1 16 1220 -180 -150 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-97592-pin-6
+1 16 1200 -180 -150 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-97592-pin-5
+1 16 1180 -180 -150 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-97592-pin-4
+1 16 1160 -180 -150 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-97592-pin-3
+1 16 1140 -180 -150 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-97592-pin-2
+1 16 1040 -180 -150 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-97592-pin-1
+1 16 1020 -180 -150 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-97592-pin-0
+1 16 1000 -180 -150 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-1-97592-plate
+1 16 1150 -170 -158 1 0 0 0 0 -1 0 1 0 4282.dat
+0 !TECHNIC_ID two-rail-0-rail-113124-plate
+1 16 1150 -150 -166 1 0 0 0 0 -1 0 1 0 4282.dat
+0 !TECHNIC_ID two-rail-1-rail-113425-plate
+1 16 1230 -130 -174 1 0 0 0 0 -1 0 1 0 3034.dat
+0 !TECHNIC_ID two-rail-0-rail-113067-plate
+1 16 1090 -180 -166 1 0 0 0 0 -1 0 1 0 4477.dat
+0 !TECHNIC_ID two-rail-1-rail-113323-plate
+1 16 1250 -170 -174 1 0 0 0 0 -1 0 1 0 3034.dat
+0 !TECHNIC_ID two-rail-1-face-61-18-plus
+1 16 1230 -150 -182 1 0 0 0 0 -1 0 1 0 3035.dat
+0 !TECHNIC_ID two-rail-1-face-61-18-minus
+1 16 1230 -150 182 1 0 0 0 0 1 0 -1 0 3035.dat
+0 !TECHNIC_ID two-rail-0-face-32-18-plus
+1 16 1070 -150 -174 1 0 0 0 0 -1 0 1 0 3035.dat
+0 !TECHNIC_ID two-rail-0-face-32-18-minus
+1 16 1070 -150 174 1 0 0 0 0 1 0 -1 0 3035.dat
+0 !TECHNIC_ID graft-ext-7-panel-1-pin-1
+1 16 160 -220 170 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID graft-ext-7-panel-1-pin-0
+1 16 120 -220 170 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID graft-ext-7-panel-1
+1 16 140 -220 200 1 0 0 0 1 0 0 0 1 71709.dat
+0 !TECHNIC_ID stepped-skin-723-1-7-pin-9
+1 16 100 -230 220 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID stepped-skin-723-1-7-riser-9-0
+1 16 100 -238 220 1 0 0 0 1 0 0 0 1 3024.dat
+0 !TECHNIC_ID stepped-skin-723-1-7-pin-10
+1 16 100 -230 180 0 1 0 -1 0 0 0 0 1 4274.dat
+0 STEP
+0 !TECHNIC_ID stepped-skin-723-1-7-riser-10-0
+1 16 100 -238 180 1 0 0 0 1 0 0 0 1 3024.dat
+0 !TECHNIC_ID graft-halfpin-skin-7-b-pin-1
+1 16 180 -230 180 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID graft-halfpin-skin-7-b-pin-0
+1 16 180 -230 220 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID graft-halfpin-skin-7-b
+1 16 200 -238 200 1 0 0 0 1 0 0 0 1 11212.dat
+0 !TECHNIC_ID stepped-skin-723-1-7-skin
+1 16 150 -246 210 1 0 0 0 1 0 0 0 1 3035.dat
+0 !TECHNIC_ID graft-ext-7-panel-0-pin-1
+1 16 160 -220 -170 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID graft-ext-7-panel-0-pin-0
+1 16 120 -220 -170 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID graft-ext-7-panel-0
+1 16 140 -220 -200 1 0 0 0 1 0 0 0 1 71709.dat
+0 !TECHNIC_ID stepped-skin-723-1-14-pin-9
+1 16 100 -230 -180 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID stepped-skin-723-1-14-riser-9-0
+1 16 100 -238 -180 1 0 0 0 1 0 0 0 1 3024.dat
+0 !TECHNIC_ID stepped-skin-723-1-14-pin-10
+1 16 100 -230 -220 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID stepped-skin-723-1-14-riser-10-0
+1 16 100 -238 -220 1 0 0 0 1 0 0 0 1 3024.dat
+0 !TECHNIC_ID graft-halfpin-skin-7-a-pin-1
+1 16 180 -230 -220 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID graft-halfpin-skin-7-a-pin-0
+1 16 180 -230 -180 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID graft-halfpin-skin-7-a
+1 16 200 -238 -200 1 0 0 0 1 0 0 0 1 11212.dat
+0 !TECHNIC_ID stepped-skin-723-1-14-skin
+1 16 150 -246 -210 1 0 0 0 1 0 0 0 1 3035.dat
+0 !TECHNIC_ID section-skin-1-b-pin-1
+1 16 1060 -250 240 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID section-skin-1-b-pin-0
+1 16 1040 -250 240 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID section-skin-1-b
+1 16 1030 -258 230 1 0 0 0 1 0 0 0 1 3020.dat
+0 !TECHNIC_ID section-skin-1-a-pin-1
+1 16 1060 -250 -240 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID section-skin-1-a-pin-0
+1 16 1040 -250 -240 0 1 0 -1 0 0 0 0 1 4274.dat
+0 !TECHNIC_ID section-skin-1-a
+1 16 1030 -258 -230 1 0 0 0 1 0 0 0 1 3020.dat
+0 !TECHNIC_ID section-skin-0-b-pin-3
+1 16 1080 -240 270 0 0 1 0 -1 0 1 0 0 4274.dat
+0 !TECHNIC_ID section-skin-0-b-pin-2
+1 16 1020 -240 270 0 0 1 0 -1 0 1 0 0 4274.dat
+0 STEP
+0 !TECHNIC_ID section-skin-0-b-pin-1
+1 16 1000 -240 270 0 0 1 0 -1 0 1 0 0 4274.dat
+0 !TECHNIC_ID section-skin-0-b-pin-0
+1 16 980 -240 270 0 0 1 0 -1 0 1 0 0 4274.dat
+0 !TECHNIC_ID section-skin-0-b
+1 16 1030 -240 278 1 0 0 0 0 1 0 -1 0 3666.dat
+0 !TECHNIC_ID section-skin-0-a-pin-3
+1 16 1080 -240 -270 0 0 -1 0 -1 0 -1 0 0 4274.dat
+0 !TECHNIC_ID section-skin-0-a-pin-2
+1 16 1020 -240 -270 0 0 -1 0 -1 0 -1 0 0 4274.dat
+0 !TECHNIC_ID section-skin-0-a-pin-1
+1 16 1000 -240 -270 0 0 -1 0 -1 0 -1 0 0 4274.dat
+0 !TECHNIC_ID section-skin-0-a-pin-0
+1 16 980 -240 -270 0 0 -1 0 -1 0 -1 0 0 4274.dat
+0 !TECHNIC_ID section-skin-0-a
+1 16 1030 -240 -278 1 0 0 0 0 -1 0 1 0 3666.dat
+0 !TECHNIC_ID repeat-11-wheel-quarter-0-b-pin-1
+1 16 920 -240 250 0 0 1 0 -1 0 1 0 0 4274.dat
+0 !TECHNIC_ID repeat-11-wheel-quarter-0-b-pin-0
+1 16 860 -240 250 0 0 1 0 -1 0 1 0 0 4274.dat
+0 !TECHNIC_ID repeat-11-wheel-quarter-0-b
+1 16 890 -230 258 1 0 0 0 0 1 0 -1 0 3020.dat
+0 !TECHNIC_ID repeat-11-wheel-quarter-0-a-pin-1
+1 16 920 -240 -250 0 0 -1 0 -1 0 -1 0 0 4274.dat
+0 !TECHNIC_ID repeat-11-wheel-quarter-0-a-pin-0
+1 16 860 -240 -250 0 0 -1 0 -1 0 -1 0 0 4274.dat
+0 !TECHNIC_ID repeat-11-wheel-quarter-0-a
+1 16 890 -230 -258 1 0 0 0 0 -1 0 1 0 3020.dat
+0 !TECHNIC_ID support-loop-735-1-direct-46-a
+1 16 840 -190 240 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID graft-large-body-6-skin--1
+1 16 880 -180 240 0 0 1 0 -1 0 1 0 0 32524.dat
+0 !TECHNIC_ID depth-repeat-0-ext-2-b-pin-1
+1 16 780 -190 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID depth-repeat-0-ext-2-b-pin-0
+1 16 800 -190 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID depth-repeat-0-ext-2-b-mount
+1 16 790 -180 250 1 0 0 0 0 1 0 -1 0 32000.dat
+0 !TECHNIC_ID graft-large-body-6-skin-pin--1-41
+1 16 820 -170 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-5-skin--1
+1 16 840 -160 240 0 0 1 0 -1 0 1 0 0 32524.dat
+0 !TECHNIC_ID graft-large-body-7-skin-pin--1-37
+1 16 740 -150 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-5-skin-pin--1-39
+1 16 780 -150 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-2-skin--1
+1 16 760 -140 240 0 0 1 0 -1 0 1 0 0 40490.dat
+0 STEP
+0 !TECHNIC_ID repeat-0-ext-0-b-pin-1-2
+1 16 820 -130 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID repeat-0-ext-0-b-pin-0-2
+1 16 840 -130 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID repeat-0-ext-0-b-mount-2
+1 16 830 -120 250 1 0 0 0 0 1 0 -1 0 32000.dat
+0 !TECHNIC_ID repeat-0-ext-0-b-pin-1
+1 16 680 -130 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID repeat-0-ext-0-b-pin-0
+1 16 700 -130 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID repeat-0-ext-0-b-mount
+1 16 690 -120 250 1 0 0 0 0 1 0 -1 0 32000.dat
+0 !TECHNIC_ID repeat-0-ext-0-b-long-skin
+1 16 770 -110 258 1 0 0 0 0 1 0 -1 0 2445.dat
+0 !TECHNIC_ID support-loop-735-1-direct-46-b
+1 16 840 -190 -240 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID graft-large-body-6-skin-1
+1 16 880 -180 -240 0 0 1 0 -1 0 1 0 0 32524.dat
+0 !TECHNIC_ID depth-repeat-0-ext-2-a-pin-1
+1 16 780 -190 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID depth-repeat-0-ext-2-a-pin-0
+1 16 800 -190 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID depth-repeat-0-ext-2-a-mount
+1 16 790 -180 -250 -1 0 0 0 0 1 0 1 0 32000.dat
+0 !TECHNIC_ID graft-large-body-6-skin-pin-1-41
+1 16 820 -170 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-5-skin-1
+1 16 840 -160 -240 0 0 1 0 -1 0 1 0 0 32524.dat
+0 !TECHNIC_ID graft-large-body-7-skin-pin-1-37
+1 16 740 -150 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-5-skin-pin-1-39
+1 16 780 -150 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-2-skin-1
+1 16 760 -140 -240 0 0 1 0 -1 0 1 0 0 40490.dat
+0 !TECHNIC_ID repeat-0-ext-0-a-pin-1-2
+1 16 820 -130 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID repeat-0-ext-0-a-pin-0-2
+1 16 840 -130 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID repeat-0-ext-0-a-mount-2
+1 16 830 -120 -250 -1 0 0 0 0 1 0 1 0 32000.dat
+0 !TECHNIC_ID repeat-0-ext-0-a-pin-1
+1 16 680 -130 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID repeat-0-ext-0-a-pin-0
+1 16 700 -130 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID repeat-0-ext-0-a-mount
+1 16 690 -120 -250 -1 0 0 0 0 1 0 1 0 32000.dat
+0 !TECHNIC_ID repeat-0-ext-0-a-long-skin
+1 16 770 -110 -258 -1 0 0 0 0 1 0 1 0 2445.dat
+0 STEP
+0 !TECHNIC_ID end-face-592-2-b-pin-1
+1 16 1250 -220 200 1 0 0 0 -1 0 0 0 -1 4274.dat
+0 !TECHNIC_ID end-face-592-2-b-pin-0
+1 16 1250 -200 200 1 0 0 0 -1 0 0 0 -1 4274.dat
+0 !TECHNIC_ID end-face-592-2-b
+1 16 1258 -220 200 0 -1 0 0 0 1 -1 0 0 11212.dat
+0 !TECHNIC_ID mixed-slope-763-2-968-b-riser-2
+1 16 1266 -210 220 0 -1 0 1 0 0 0 0 1 3023b.dat
+0 !TECHNIC_ID mixed-slope-763-2-968-b-riser-0
+1 16 1266 -210 200 0 -1 0 1 0 0 0 0 1 3023b.dat
+0 !TECHNIC_ID mixed-slope-763-2-968-b-slope
+1 16 1290 -210 200 0 -1 0 -1 0 0 0 0 -1 3039.dat
+0 !TECHNIC_ID end-face-592-2-a-pin-1
+1 16 1250 -220 -200 1 0 0 0 -1 0 0 0 -1 4274.dat
+0 !TECHNIC_ID end-face-592-2-a-pin-0
+1 16 1250 -200 -200 1 0 0 0 -1 0 0 0 -1 4274.dat
+0 !TECHNIC_ID end-face-592-2-a
+1 16 1258 -220 -200 0 -1 0 0 0 1 -1 0 0 11212.dat
+0 !TECHNIC_ID mixed-slope-763-2-968-a-riser-2
+1 16 1266 -210 -220 0 -1 0 -1 0 0 0 0 -1 3023b.dat
+0 !TECHNIC_ID mixed-slope-763-2-968-a-riser-0
+1 16 1266 -210 -200 0 -1 0 -1 0 0 0 0 -1 3023b.dat
+0 !TECHNIC_ID mixed-slope-763-2-968-a-slope
+1 16 1290 -210 -200 0 -1 0 1 0 0 0 0 1 3039.dat
+0 !TECHNIC_ID broad-direct-693-1-484-pin-3
+1 16 200 -200 50 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID broad-direct-693-1-484-pin-2
+1 16 140 -200 50 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID broad-direct-693-1-484-pin-1
+1 16 200 -160 50 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID broad-direct-693-1-484-pin-0
+1 16 140 -160 50 0 1 0 0 0 1 1 0 0 4274.dat
+0 !TECHNIC_ID broad-direct-693-1-484-skin
+1 16 170 -170 58 1 0 0 0 0 1 0 -1 0 3031.dat
+0 !TECHNIC_ID graft-halfpin-skin-2-b-pin-1
+1 16 140 -220 230 0 0 1 0 -1 0 1 0 0 4274.dat
+0 !TECHNIC_ID graft-halfpin-skin-2-b-pin-0
+1 16 120 -220 230 0 0 1 0 -1 0 1 0 0 4274.dat
+0 !TECHNIC_ID graft-halfpin-skin-2-b
+1 16 120 -200 238 1 0 0 0 0 1 0 -1 0 11212.dat
+0 !TECHNIC_ID mixed-slope-753-1-633-b-riser-2
+1 16 140 -210 246 0 0 1 -1 0 0 0 -1 0 3023b.dat
+0 !TECHNIC_ID mixed-slope-753-1-633-b-riser-0
+1 16 120 -210 246 0 0 1 -1 0 0 0 -1 0 3023b.dat
+0 !TECHNIC_ID mixed-slope-753-1-633-b-slope
+1 16 130 -210 246 0 0 -1 1 0 0 0 -1 0 15068.dat
+0 !TECHNIC_ID broad-direct-693-1-272-pin-3
+1 16 200 -160 -50 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 STEP
+0 !TECHNIC_ID broad-direct-693-1-272-pin-2
+1 16 140 -160 -50 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 !TECHNIC_ID broad-direct-693-1-272-pin-1
+1 16 200 -200 -50 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 !TECHNIC_ID broad-direct-693-1-272-pin-0
+1 16 140 -200 -50 0 1 0 0 0 -1 -1 0 0 4274.dat
+0 !TECHNIC_ID broad-direct-693-1-272-skin
+1 16 170 -170 -58 1 0 0 0 0 -1 0 1 0 3031.dat
+0 !TECHNIC_ID graft-halfpin-skin-2-a-pin-1
+1 16 140 -220 -230 0 0 -1 0 -1 0 -1 0 0 4274.dat
+0 !TECHNIC_ID graft-halfpin-skin-2-a-pin-0
+1 16 120 -220 -230 0 0 -1 0 -1 0 -1 0 0 4274.dat
+0 !TECHNIC_ID graft-halfpin-skin-2-a
+1 16 120 -200 -238 1 0 0 0 0 -1 0 1 0 11212.dat
+0 !TECHNIC_ID mixed-slope-753-1-633-a-riser-2
+1 16 140 -210 -246 0 0 1 1 0 0 0 1 0 3023b.dat
+0 !TECHNIC_ID mixed-slope-753-1-633-a-riser-0
+1 16 120 -210 -246 0 0 1 1 0 0 0 1 0 3023b.dat
+0 !TECHNIC_ID mixed-slope-753-1-633-a-slope
+1 16 130 -210 -246 0 0 -1 -1 0 0 0 1 0 15068.dat
+0 !TECHNIC_ID mixed-slope-743-0-1202-b-riser-2
+1 16 1270 -120 190 1 0 0 0 0 1 0 -1 0 3023b.dat
+0 !TECHNIC_ID mixed-slope-743-0-1202-b-riser-0
+1 16 1270 -140 190 1 0 0 0 0 1 0 -1 0 3023b.dat
+0 !TECHNIC_ID mixed-slope-743-0-1202-b-slope
+1 16 1270 -140 214 -1 0 0 0 0 -1 0 -1 0 3039.dat
+0 !TECHNIC_ID mixed-slope-743-0-1202-a-riser-2
+1 16 1270 -120 -190 -1 0 0 0 0 1 0 1 0 3023b.dat
+0 !TECHNIC_ID mixed-slope-743-0-1202-a-riser-0
+1 16 1270 -140 -190 -1 0 0 0 0 1 0 1 0 3023b.dat
+0 !TECHNIC_ID mixed-slope-743-0-1202-a-slope
+1 16 1270 -140 -214 1 0 0 0 0 -1 0 1 0 3039.dat
+0 !TECHNIC_ID regional-shell-2-1-pin-1
+1 16 640 -230 220 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID regional-shell-2-1-pin-0
+1 16 640 -230 180 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID regional-shell-2-1
+1 16 560 -220 200 1 0 0 0 1 0 0 0 1 15458.dat
+0 !TECHNIC_ID graft-ext-8-b-pin-1-2
+1 16 560 -130 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-8-b-pin-0-2
+1 16 580 -130 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-8-b-mount-2
+1 16 570 -120 250 1 0 0 0 0 1 0 -1 0 32000.dat
+0 !TECHNIC_ID graft-ext-8-b-pin-1
+1 16 440 -130 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-8-b-pin-0
+1 16 460 -130 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 STEP
+0 !TECHNIC_ID graft-ext-8-b-mount
+1 16 450 -120 250 1 0 0 0 0 1 0 -1 0 32000.dat
+0 !TECHNIC_ID graft-ext-8-b-long-skin
+1 16 510 -130 258 1 0 0 0 0 1 0 -1 0 2445.dat
+0 !TECHNIC_ID graft-surface-extension-3-b
+1 16 480 -110 266 1 0 0 0 0 1 0 -1 0 3021.dat
+0 !TECHNIC_ID regional-shell-2-0-pin-1
+1 16 640 -230 -180 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID regional-shell-2-0-pin-0
+1 16 640 -230 -220 0 0 1 -1 0 0 0 -1 0 2780.dat
+0 !TECHNIC_ID regional-shell-2-0
+1 16 560 -220 -200 1 0 0 0 1 0 0 0 1 15458.dat
+0 !TECHNIC_ID graft-ext-8-a-pin-1-2
+1 16 560 -130 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-8-a-pin-0-2
+1 16 580 -130 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-8-a-mount-2
+1 16 570 -120 -250 -1 0 0 0 0 1 0 1 0 32000.dat
+0 !TECHNIC_ID graft-ext-8-a-pin-1
+1 16 440 -130 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-8-a-pin-0
+1 16 460 -130 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-8-a-mount
+1 16 450 -120 -250 -1 0 0 0 0 1 0 1 0 32000.dat
+0 !TECHNIC_ID graft-ext-8-a-long-skin
+1 16 510 -130 -258 -1 0 0 0 0 1 0 1 0 2445.dat
+0 !TECHNIC_ID graft-surface-extension-3-a
+1 16 480 -110 -266 1 0 0 0 0 -1 0 1 0 3021.dat
+0 !TECHNIC_ID graft-surface-extension-2-b
+1 16 410 -110 266 1 0 0 0 0 1 0 -1 0 3020.dat
+0 !TECHNIC_ID graft-surface-extension-2-a
+1 16 410 -110 -266 1 0 0 0 0 -1 0 1 0 3020.dat
+0 !TECHNIC_ID graft-surface-extension-1-b
+1 16 430 -150 266 1 0 0 0 0 1 0 -1 0 3034.dat
+0 !TECHNIC_ID graft-surface-extension-1-a
+1 16 430 -150 -266 1 0 0 0 0 -1 0 1 0 3034.dat
+0 !TECHNIC_ID graft-ext-10-b-pin-1-2
+1 16 500 -230 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-10-b-pin-0-2
+1 16 520 -230 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-10-b-mount-2
+1 16 510 -240 250 1 0 0 0 0 1 0 -1 0 32000.dat
+0 !TECHNIC_ID graft-ext-10-b-pin-1
+1 16 420 -230 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-10-b-pin-0
+1 16 440 -230 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-10-b-mount
+1 16 430 -240 250 1 0 0 0 0 1 0 -1 0 32000.dat
+0 STEP
+0 !TECHNIC_ID graft-ext-10-b-long-skin
+1 16 470 -230 258 1 0 0 0 0 1 0 -1 0 3832.dat
+0 !TECHNIC_ID graft-surface-extension-0-b
+1 16 410 -210 266 1 0 0 0 0 1 0 -1 0 3034.dat
+0 !TECHNIC_ID graft-ext-10-a-pin-1-2
+1 16 500 -230 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-10-a-pin-0-2
+1 16 520 -230 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-10-a-mount-2
+1 16 510 -240 -250 -1 0 0 0 0 1 0 1 0 32000.dat
+0 !TECHNIC_ID graft-ext-10-a-pin-1
+1 16 420 -230 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-10-a-pin-0
+1 16 440 -230 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-ext-10-a-mount
+1 16 430 -240 -250 -1 0 0 0 0 1 0 1 0 32000.dat
+0 !TECHNIC_ID graft-ext-10-a-long-skin
+1 16 470 -230 -258 -1 0 0 0 0 1 0 1 0 3832.dat
+0 !TECHNIC_ID graft-surface-extension-0-a
+1 16 410 -210 -266 1 0 0 0 0 -1 0 1 0 3034.dat
+0 !TECHNIC_ID graft-large-body-11-skin-pin-1-31
+1 16 620 -190 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-11-skin-1
+1 16 640 -200 -240 0 0 1 0 -1 0 1 0 0 32523.dat
+0 !TECHNIC_ID graft-large-body-11-skin-pin--1-31
+1 16 620 -190 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID graft-large-body-11-skin--1
+1 16 640 -200 240 0 0 1 0 -1 0 1 0 0 32523.dat
+0 !TECHNIC_ID fascia-0-b-wing
+1 16 42 -150 110 0 1 0 0 0 1 1 0 0 3020.dat
+0 !TECHNIC_ID fascia-2-b-extension
+1 16 34 -140 130 0 1 0 0 0 1 1 0 0 3069b.dat
+0 !TECHNIC_ID fascia-0-a-wing
+1 16 42 -150 -110 0 1 0 0 0 1 1 0 0 3020.dat
+0 !TECHNIC_ID fascia-2-a-extension
+1 16 34 -140 -130 0 1 0 0 0 1 1 0 0 3069b.dat
+0 !TECHNIC_ID end-front-face-pin-3
+1 16 20 -110 -60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID end-front-face-pin--3
+1 16 20 -110 60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID end-front-face
+1 16 20 -140 0 0 -1 0 0 0 -1 1 0 0 15458.dat
+0 !TECHNIC_ID fascia-1-pin-1
+1 16 20 -170 -60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID fascia-1-pin-0
+1 16 20 -170 60 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID fascia-1
+1 16 20 -180 0 1 0 0 0 -1 0 0 0 -1 40490.dat
+0 STEP
+0 !TECHNIC_ID fascia-0-b-tile
+1 16 34 -160 130 0 1 0 0 0 1 1 0 0 3069b.dat
+0 !TECHNIC_ID fascia-0-a-tile
+1 16 34 -160 -130 0 1 0 0 0 1 1 0 0 3069b.dat
+0 !TECHNIC_ID ext-8-b-pin-1
+1 16 1180 -220 230 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-8-b-pin-0
+1 16 1160 -220 230 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-8-b-mount
+1 16 1170 -230 240 1 0 0 0 1 0 0 0 1 32000.dat
+0 !TECHNIC_ID ext-8-b-skin
+1 16 1170 -238 240 1 0 0 0 1 0 0 0 1 3666.dat
+0 !TECHNIC_ID ext-8-a-pin-1
+1 16 1180 -220 -230 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-8-a-pin-0
+1 16 1160 -220 -230 0 1 0 0 0 -1 -1 0 0 2780.dat
+0 !TECHNIC_ID ext-8-a-mount
+1 16 1170 -230 -240 1 0 0 0 1 0 0 0 1 32000.dat
+0 !TECHNIC_ID ext-8-a-skin
+1 16 1170 -238 -240 1 0 0 0 1 0 0 0 1 3666.dat
+0 !TECHNIC_ID end-face-592-0-b-pin-1
+1 16 110 -180 160 -1 0 0 0 -1 0 0 0 1 4274.dat
+0 !TECHNIC_ID end-face-592-0-b-pin-0
+1 16 110 -140 160 -1 0 0 0 -1 0 0 0 1 4274.dat
+0 !TECHNIC_ID end-face-592-0-b
+1 16 102 -160 180 0 1 0 0 0 1 1 0 0 11212.dat
+0 !TECHNIC_ID end-face-592-0-a-pin-1
+1 16 110 -180 -160 -1 0 0 0 -1 0 0 0 1 4274.dat
+0 !TECHNIC_ID end-face-592-0-a-pin-0
+1 16 110 -140 -160 -1 0 0 0 -1 0 0 0 1 4274.dat
+0 !TECHNIC_ID end-face-592-0-a
+1 16 102 -160 -180 0 1 0 0 0 1 1 0 0 11212.dat
+0 !TECHNIC_ID directed-surface-610-0-59897-pin-2
+1 16 960 -250 80 0 0 1 -1 0 0 0 -1 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-0-59897-pin-1
+1 16 940 -250 140 0 0 1 -1 0 0 0 -1 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-0-59897-pin-0
+1 16 940 -250 220 0 0 1 -1 0 0 0 -1 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-0-59897-plate
+1 16 950 -258 130 0 0 1 0 1 0 -1 0 0 3832.dat
+0 !TECHNIC_ID directed-surface-610-0-59412-pin-2
+1 16 940 -250 -220 0 0 1 -1 0 0 0 -1 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-0-59412-pin-1
+1 16 940 -250 -140 0 0 1 -1 0 0 0 -1 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-0-59412-pin-0
+1 16 960 -250 -80 0 0 1 -1 0 0 0 -1 0 4274.dat
+0 !TECHNIC_ID directed-surface-610-0-59412-plate
+1 16 950 -258 -130 0 0 1 0 1 0 -1 0 0 3832.dat
+0 STEP
+0 !TECHNIC_ID depth-repeat-13-section-skin-0-b
+1 16 410 -240 266 1 0 0 0 0 1 0 -1 0 3666.dat
+0 !TECHNIC_ID depth-repeat-13-section-skin-0-a
+1 16 410 -240 -266 1 0 0 0 0 -1 0 1 0 3666.dat
+0 !TECHNIC_ID depth-repeat-0-ext-2-b-skin
+1 16 770 -170 258 1 0 0 0 0 1 0 -1 0 3020.dat
+0 !TECHNIC_ID depth-repeat-0-ext-2-a-skin
+1 16 770 -170 -258 -1 0 0 0 0 1 0 1 0 3020.dat
+0 !TECHNIC_ID deeper-581-0-ext-0-b-pin-1
+1 16 860 -150 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID deeper-581-0-ext-0-b-pin-0
+1 16 880 -150 240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID deeper-581-0-ext-0-b-mount
+1 16 870 -140 250 1 0 0 0 0 1 0 -1 0 32000.dat
+0 !TECHNIC_ID deeper-581-0-ext-0-b-skin
+1 16 890 -150 258 1 0 0 0 0 1 0 -1 0 3020.dat
+0 !TECHNIC_ID deeper-581-0-ext-0-a-pin-1
+1 16 860 -150 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID deeper-581-0-ext-0-a-pin-0
+1 16 880 -150 -240 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID deeper-581-0-ext-0-a-mount
+1 16 870 -140 -250 -1 0 0 0 0 1 0 1 0 32000.dat
+0 !TECHNIC_ID deeper-581-0-ext-0-a-skin
+1 16 890 -150 -258 -1 0 0 0 0 1 0 1 0 3020.dat
+0 !TECHNIC_ID cross-deck-684-0-bar-0-root-plus
+1 16 660 -210 -120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID cross-deck-684-0-bar-0-root-minus
+1 16 660 -210 120 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID cross-deck-684-0-bar-0
+1 16 660 -220 0 1 0 0 0 -1 0 0 0 -1 41239.dat
+0 !TECHNIC_ID cross-deck-684-0-long-35--5-pin-1
+1 16 700 -230 100 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID cross-deck-684-0-long-35--5-pin-0
+1 16 660 -230 100 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID cross-deck-684-0-long-35--5
+1 16 680 -240 100 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID cross-deck-684-0-long-34-5-pin-1
+1 16 700 -230 -100 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID cross-deck-684-0-long-34-5-pin-0
+1 16 660 -230 -100 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID cross-deck-684-0-long-34-5
+1 16 680 -240 -100 0 0 1 0 -1 0 1 0 0 32316.dat
+0 !TECHNIC_ID broad-direct-693-0-661-skin
+1 16 390 -190 274 1 0 0 0 0 1 0 -1 0 3031.dat
+0 !TECHNIC_ID broad-direct-693-0-386-skin
+1 16 390 -190 -274 1 0 0 0 0 -1 0 1 0 3031.dat
+0 !TECHNIC_ID upper-cabin-panel-2-pin-35-4
+1 16 700 -230 -80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 STEP
+0 !TECHNIC_ID upper-cabin-panel-2-pin-35-2
+1 16 700 -230 -40 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-panel-2-pin-31-4
+1 16 620 -230 -80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-panel-2-pin-31-2
+1 16 620 -230 -40 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-panel-2
+1 16 660 -240 -60 1 0 0 0 1 0 0 0 1 71709.dat
+0 !TECHNIC_ID upper-cabin-panel-1-pin-35-1
+1 16 700 -230 -20 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-panel-1-pin-35--1
+1 16 700 -230 20 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-panel-1-pin-31-1
+1 16 620 -230 -20 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-panel-1-pin-31--1
+1 16 620 -230 20 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-panel-1
+1 16 660 -240 0 1 0 0 0 1 0 0 0 1 71709.dat
+0 !TECHNIC_ID upper-cabin-panel-0-pin-35--4
+1 16 700 -230 80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-panel-0-pin-35--2
+1 16 700 -230 40 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-panel-0-pin-31--4
+1 16 620 -230 80 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-panel-0-pin-31--2
+1 16 620 -230 40 0 1 0 -1 0 0 0 0 1 2780.dat
+0 !TECHNIC_ID upper-cabin-panel-0
+1 16 660 -240 60 1 0 0 0 1 0 0 0 1 71709.dat
+0 !TECHNIC_ID expanded-panel-821-2-panel-110254-b
+1 16 60 -130 -60 0 1 0 1 0 0 0 0 -1 2780.dat
+0 !TECHNIC_ID expanded-panel-821-2-panel-110254-a
+1 16 60 -130 60 0 1 0 1 0 0 0 0 -1 2780.dat
+0 !TECHNIC_ID expanded-panel-821-2-panel-110254
+1 16 100 -100 0 0 1 0 1 0 0 0 0 -1 42531.dat
+0 !TECHNIC_ID segmented-rear-shaft-2
+1 16 1040 -100 -190 0 1 0 0 0 -1 -1 0 0 60485.dat
+0 !TECHNIC_ID segmented-rear-shaft-0
+1 16 1040 -100 190 0 1 0 0 0 -1 -1 0 0 60485.dat
+0 !TECHNIC_ID mount-spacer-1-1-0
+1 16 1040 -100 -160 1 0 0 0 -1 0 0 0 -1 3713.dat
+0 !TECHNIC_ID mount-spacer-1-1-1
+1 16 1040 -100 -180 1 0 0 0 -1 0 0 0 -1 3713.dat
+0 !TECHNIC_ID mount-spacer-1-1-2
+1 16 1040 -100 -200 1 0 0 0 -1 0 0 0 -1 3713.dat
+0 !TECHNIC_ID mount-spacer-1-1-3
+1 16 1040 -100 -215 1 0 0 0 -1 0 0 0 -1 32123a.dat
+0 !TECHNIC_ID mount-spacer-1--1-0
+1 16 1040 -100 160 1 0 0 0 1 0 0 0 1 3713.dat
+0 STEP
+0 !TECHNIC_ID mount-spacer-1--1-1
+1 16 1040 -100 180 1 0 0 0 1 0 0 0 1 3713.dat
+0 !TECHNIC_ID mount-spacer-1--1-2
+1 16 1040 -100 200 1 0 0 0 1 0 0 0 1 3713.dat
+0 !TECHNIC_ID mount-spacer-1--1-3
+1 16 1040 -100 215 1 0 0 0 1 0 0 0 1 32123a.dat
+0 !TECHNIC_ID mount-spacer-0-1-0
+1 16 240 -100 -160 1 0 0 0 -1 0 0 0 -1 3713.dat
+0 !TECHNIC_ID mount-spacer-0-1-1
+1 16 240 -100 -180 1 0 0 0 -1 0 0 0 -1 3713.dat
+0 !TECHNIC_ID mount-spacer-0-1-2
+1 16 240 -100 -200 1 0 0 0 -1 0 0 0 -1 3713.dat
+0 !TECHNIC_ID mount-spacer-0-1-3
+1 16 240 -100 -215 1 0 0 0 -1 0 0 0 -1 32123a.dat
+0 !TECHNIC_ID mount-spacer-0--1-0
+1 16 240 -100 160 1 0 0 0 1 0 0 0 1 3713.dat
+0 !TECHNIC_ID mount-spacer-0--1-1
+1 16 240 -100 180 1 0 0 0 1 0 0 0 1 3713.dat
+0 !TECHNIC_ID mount-spacer-0--1-2
+1 16 240 -100 200 1 0 0 0 1 0 0 0 1 3713.dat
+0 !TECHNIC_ID mount-spacer-0--1-3
+1 16 240 -100 215 1 0 0 0 1 0 0 0 1 32123a.dat
+0 !TECHNIC_ID rim-1-1
+1 16 1040 -100 -243 1 0 0 0 -1 0 0 0 -1 44772.dat
+0 !TECHNIC_ID tyre-1-1
+1 16 1040 -100 -240 1 0 0 0 -1 0 0 0 -1 2997.dat
+0 !TECHNIC_ID mount-outboard-stop-1-1
+1 16 1040 -100 -268 1 0 0 0 -1 0 0 0 -1 32123a.dat
+0 !TECHNIC_ID rim-1--1
+1 16 1040 -100 243 1 0 0 0 1 0 0 0 1 44772.dat
+0 !TECHNIC_ID tyre-1--1
+1 16 1040 -100 240 1 0 0 0 1 0 0 0 1 2997.dat
+0 !TECHNIC_ID mount-outboard-stop-1--1
+1 16 1040 -100 268 1 0 0 0 1 0 0 0 1 32123a.dat
+0 !TECHNIC_ID rim-0-1
+1 16 240 -100 -243 1 0 0 0 -1 0 0 0 -1 44772.dat
+0 !TECHNIC_ID tyre-0-1
+1 16 240 -100 -240 1 0 0 0 -1 0 0 0 -1 2997.dat
+0 !TECHNIC_ID mount-outboard-stop-0-1
+1 16 240 -100 -268 1 0 0 0 -1 0 0 0 -1 32123a.dat
+0 !TECHNIC_ID rim-0--1
+1 16 240 -100 243 1 0 0 0 1 0 0 0 1 44772.dat
+0 !TECHNIC_ID tyre-0--1
+1 16 240 -100 240 1 0 0 0 1 0 0 0 1 2997.dat
+0 !TECHNIC_ID mount-outboard-stop-0--1
+1 16 240 -100 268 1 0 0 0 1 0 0 0 1 32123a.dat
