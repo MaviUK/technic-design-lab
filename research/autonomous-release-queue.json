@@ -26962,7 +26962,7 @@
                                   }
                                 ],
                                 "run": 52883051379,
-                                "status": "queued isolated source and phase-aware LeoCAD replay",
+                                "status": "Hosted exact source, all seven independent holdout views, exact 30 provisional phase chapters and 39 LeoCAD illustrations pass; 669 parts. No whole motion/physical or ordinary round trip claim.",
                                 "local": {
                                   "parts": 669,
                                   "hash": "fa31da52c9f40bf34f43afb25f97c6cfaf1f69819df52f7d8b513a8c6ea175dc",
@@ -27075,7 +27075,24 @@
                                   "releaseEligible": false
                                 },
                                 "physicalFitCertified": false,
-                                "releaseEligible": false
+                                "releaseEligible": false,
+                                "hosted": {
+                                  "run": 52883051379,
+                                  "job": 163716205290,
+                                  "parts": 669,
+                                  "images": 39,
+                                  "matchedPieces": 669,
+                                  "faces": 1489806,
+                                  "maxBoundsErrorLdu": 0.0046,
+                                  "nominalChapters": 30,
+                                  "residual": 0,
+                                  "holdoutViews": 7,
+                                  "artifact": 18299833702,
+                                  "digest": "sha256:300602fe9ed42d0c255eca055eb2f86def7e857270cedb5940d66cd4935c0db9",
+                                  "ordinaryRoundTripAccepted": false,
+                                  "runningDriveAccepted": false,
+                                  "physicalFitCertified": false
+                                }
                               }
                             }
                           }
@@ -31459,7 +31476,7 @@
                     "releaseEligible": false,
                     "independentCADAccepted": false
                   },
-                  "status": "200 synthetic controls agree with legacy existence; actual core24 bounded exhaustive rewinds did not resolve 8 or 16 trapped original groups, so physical geometry redesign required; no release.",
+                  "status": "Hosted 200 synthetic cases exact existence parity (129 feasible,71 infeasible); notchback residual 8 and minivan residual16 unchanged; no accepted new geometry.",
                   "releaseEligible": false,
                   "physicalFitCertified": false
                 },
@@ -31727,7 +31744,7 @@
                       }
                     ],
                     "run": 52887402809,
-                    "status": "Hosted exact four-source and seven independent holdout gates passed, CAD failed clipped step-004 illustration. Repair rerun queued; no independent CAD acceptance.",
+                    "status": "Hosted exact four sources, seven independent holdouts, protected roles and all 29 independent LeoCAD images accepted. Zero residual; no physical certification or production integration.",
                     "parts": 441,
                     "originalParts": 421,
                     "residualBefore": 16,
@@ -31741,7 +31758,7 @@
                     "independentMeanGainPoints": 0.697869716511631,
                     "independentGeometryRoleNonRegression": true,
                     "cadPreparedJobs": 30,
-                    "independentCadAccepted": false,
+                    "independentCadAccepted": true,
                     "releaseEligible": false,
                     "physicalFitCertified": false,
                     "hosted": {
@@ -31781,7 +31798,7 @@
                         482
                       ],
                       "sourceAndHoldoutsAccepted": true,
-                      "independentCADAccepted": false
+                      "independentCADAccepted": true
                     },
                     "cameraRepair": {
                       "branch": "research/minivan-441-split-source-cad",
@@ -31843,15 +31860,27 @@
                         }
                       ],
                       "sourceAndHoldoutPreviousPass": true,
-                      "independentCADPending": true,
+                      "independentCADPending": false,
                       "run": 52892894504,
-                      "status": "queued",
+                      "status": "success",
                       "exactSourceBoundsChecked": 441,
                       "originalLdrUnchanged": true,
                       "fixedJobsUnchanged": 10,
                       "strictPngGateUnchanged": true,
-                      "actualRenderAccepted": false,
-                      "physicalFitCertified": false
+                      "actualRenderAccepted": true,
+                      "physicalFitCertified": false,
+                      "hosted": {
+                        "run": 52892894504,
+                        "job": 163748972382,
+                        "parts": 441,
+                        "images": 29,
+                        "faces": 1199220,
+                        "maxBoundsErrorLdu": 0.0046,
+                        "artifact": 18299653892,
+                        "digest": "sha256:7ef9742fe13a86a56aa706754c9f220e630a1fc0d3ca7d25275d4256130bf634",
+                        "exactSourceAndHoldout": true,
+                        "physicalFitCertified": false
+                      }
                     }
                   }
                 },
@@ -32011,7 +32040,7 @@
                   "sourceGateScripts": {
                     "minivan": "scripts/research-minivan-generic-frame-source-gate.cjs",
                     "notchback": "scripts/research-notchback-generic-front-source-gate.cjs",
-                    "status": "Hosted exact frozen ZIP and job SHA-256 checks required, queued",
+                    "status": "Completed, original 443 source qualified; shortened-rail variants withheld with source/regional/exterior regressions; 22 notchback options withheld with protected role loss.",
                     "run": 52893096502,
                     "nominalRedundancy": "scripts/research-minivan-nominal-redundancy-source-gate.cjs"
                   },
@@ -32075,7 +32104,7 @@
                         "chapterLdrHash": "60050d754842a1c0f1c7f8d8472a83ad65e3b4e8904531ee96d4ebee4ca47002",
                         "elapsedMs": 13718,
                         "physicalFitCertified": false,
-                        "sourceRoleAccepted": false,
+                        "sourceRoleAccepted": true,
                         "independentCADAccepted": false
                       },
                       "generic": {
@@ -32095,9 +32124,437 @@
                       }
                     },
                     "sourceGateRun": 52893096502,
-                    "sourceGateStatus": "queued",
+                    "sourceGateStatus": "success research; original443 qualifies vs original421 and selected441, generic443 withheld",
                     "releaseEligible": false,
-                    "physicalFitCertified": false
+                    "physicalFitCertified": false,
+                    "hosted": {
+                      "run": 52893096502,
+                      "job": 163749629950,
+                      "artifact": 18301136119,
+                      "digest": "sha256:00a55a3f1a9ba65a195948fbb2625822396eec9ce729179c2774a2dfbb2c893b",
+                      "original": {
+                        "name": "original",
+                        "parentHash": "1976ef7acb2ba7b238b1b9593722bbf40e28fa2994db28806220a324268a7863",
+                        "candidateHash": "c19e044789b54502e5b91e5d602e2b1a3fcc3815f900e24f7ece4c26a9a3a393",
+                        "sourceInputSHA256": "856bc846e22e82c6e9fb8d17d52d32521b5f54a8d8b921ee959733a31db14fff",
+                        "added": [
+                          "nominal-redundancy-pin-134",
+                          "nominal-redundancy-pin-135"
+                        ],
+                        "changed": [
+                          "nominal-redundancy-pin-134",
+                          "nominal-redundancy-pin-135"
+                        ],
+                        "comparisons": [
+                          {
+                            "label": "original421",
+                            "source": true,
+                            "exactViews": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.6996,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.4488,
+                                "after": 57.7411,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.6996,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.1745,
+                                "after": 50.8451,
+                                "nonRegression": true
+                              }
+                            ],
+                            "nominal": true,
+                            "retainedSupport": true,
+                            "regions": true,
+                            "exterior": true,
+                            "roles": true,
+                            "roleLoss": 0,
+                            "roleGain": 0,
+                            "preview": true,
+                            "originalCue": true,
+                            "nonRegression": true
+                          },
+                          {
+                            "label": "selected441",
+                            "source": true,
+                            "exactViews": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 52.6996,
+                                "after": 52.6996,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 57.7411,
+                                "after": 57.7411,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 52.6996,
+                                "after": 52.6996,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.8451,
+                                "after": 50.8451,
+                                "nonRegression": true
+                              }
+                            ],
+                            "nominal": true,
+                            "retainedSupport": true,
+                            "regions": true,
+                            "exterior": true,
+                            "roles": true,
+                            "roleLoss": 0,
+                            "roleGain": 0,
+                            "preview": true,
+                            "originalCue": true,
+                            "nonRegression": true
+                          }
+                        ],
+                        "seed": true,
+                        "clash": true,
+                        "sourceEligible": true,
+                        "assemblyAccessAccepted": true,
+                        "independentCADAccepted": false,
+                        "heldOutUsedForSelection": false,
+                        "physicalFitCertified": false,
+                        "releaseEligible": false
+                      },
+                      "generic": {
+                        "name": "generic",
+                        "parentHash": "76a03437b5cddfff375709e42f868844690bff822da69558e6c7e22eeb8730a9",
+                        "candidateHash": "4c0332faa39d3d90cef72d78324f8f6a3119778fd703aeb7ac46491d88d0b620",
+                        "sourceInputSHA256": "856bc846e22e82c6e9fb8d17d52d32521b5f54a8d8b921ee959733a31db14fff",
+                        "added": [
+                          "nominal-redundancy-pin-134",
+                          "nominal-redundancy-pin-135"
+                        ],
+                        "changed": [
+                          "generic-441-rail--6-0-0",
+                          "generic-441-rail--6-0-1",
+                          "generic-441-rail--6-0-2",
+                          "generic-441-rail-6-0-0",
+                          "generic-441-rail-6-0-1",
+                          "generic-441-rail-6-0-2",
+                          "nominal-redundancy-pin-134",
+                          "nominal-redundancy-pin-135"
+                        ],
+                        "comparisons": [
+                          {
+                            "label": "original421",
+                            "source": true,
+                            "exactViews": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.6207,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.4488,
+                                "after": 57.418,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.91,
+                                "after": 52.6207,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.1745,
+                                "after": 50.8451,
+                                "nonRegression": true
+                              }
+                            ],
+                            "nominal": true,
+                            "retainedSupport": true,
+                            "regions": false,
+                            "exterior": false,
+                            "roles": true,
+                            "roleLoss": 0,
+                            "roleGain": 0,
+                            "preview": true,
+                            "originalCue": true,
+                            "nonRegression": false
+                          },
+                          {
+                            "label": "selected441",
+                            "source": false,
+                            "exactViews": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 52.6996,
+                                "after": 52.6207,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 57.7411,
+                                "after": 57.418,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 52.6996,
+                                "after": 52.6207,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.8451,
+                                "after": 50.8451,
+                                "nonRegression": true
+                              }
+                            ],
+                            "nominal": false,
+                            "retainedSupport": true,
+                            "regions": false,
+                            "exterior": false,
+                            "roles": true,
+                            "roleLoss": 0,
+                            "roleGain": 0,
+                            "preview": true,
+                            "originalCue": true,
+                            "nonRegression": false
+                          },
+                          {
+                            "label": "generic441",
+                            "source": true,
+                            "exactViews": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 52.6207,
+                                "after": 52.6207,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 57.418,
+                                "after": 57.418,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 52.6207,
+                                "after": 52.6207,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 50.8451,
+                                "after": 50.8451,
+                                "nonRegression": true
+                              }
+                            ],
+                            "nominal": true,
+                            "retainedSupport": true,
+                            "regions": true,
+                            "exterior": true,
+                            "roles": true,
+                            "roleLoss": 0,
+                            "roleGain": 0,
+                            "preview": true,
+                            "originalCue": true,
+                            "nonRegression": true
+                          }
+                        ],
+                        "seed": true,
+                        "clash": true,
+                        "sourceEligible": false,
+                        "assemblyAccessAccepted": false,
+                        "independentCADAccepted": false,
+                        "heldOutUsedForSelection": false,
+                        "physicalFitCertified": false,
+                        "releaseEligible": false
+                      },
+                      "notchbackWithheld": 22
+                    },
+                    "independent443": {
+                      "branch": "research/minivan-443-redundancy-holdout-cad",
+                      "head": "9af36cc9338daea008b3ad17b5aa435a51e623f3",
+                      "tree": "0610c58a7cad2c43c06177e0775ddf2275ac0631",
+                      "parent": "517247ba9ba7aa91fa8e9a0ffb258309833864e7",
+                      "paths": [
+                        {
+                          "path": "research/minivan-native-estimated-owner-diagnostics.json",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "b57687395a518e8ca465880686c186ec9c8320f7"
+                        },
+                        {
+                          "path": "scripts/research-minivan-native-owner-diagnostics.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "5f67200ef3e5346b484481a73fa87240018ccd2a"
+                        },
+                        {
+                          "path": "scripts/research-minivan-443-redundancy-holdout.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "eca721fc6807790aa0f823111ce0eb750e92d462"
+                        },
+                        {
+                          "path": "scripts/research-leocad-443-chapter-camera-preflight.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "2ca5950e781f5aee72b2f8b071ff4cbac3449d29"
+                        },
+                        {
+                          "path": "scripts/leocad-chapter-camera.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "6b8b001cdccbe0dbe4c64e0b7cd48039d4b37e57"
+                        },
+                        {
+                          "path": "scripts/leocad-check.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "6a85b8dea1511f1657d5a5e2b3de8e65287d35ff"
+                        },
+                        {
+                          "path": ".github/workflows/minivan-443-redundancy-holdout-cad-research.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "ab238e049939e08d0a961991b095d0e1879bae32"
+                        }
+                      ],
+                      "verified": [
+                        {
+                          "path": "research/minivan-native-estimated-owner-diagnostics.json",
+                          "ok": true
+                        },
+                        {
+                          "path": "scripts/research-minivan-native-owner-diagnostics.cjs",
+                          "ok": true
+                        },
+                        {
+                          "path": "scripts/research-minivan-443-redundancy-holdout.cjs",
+                          "ok": true
+                        },
+                        {
+                          "path": "scripts/research-leocad-443-chapter-camera-preflight.cjs",
+                          "ok": true
+                        },
+                        {
+                          "path": "scripts/leocad-chapter-camera.cjs",
+                          "ok": true
+                        },
+                        {
+                          "path": "scripts/leocad-check.cjs",
+                          "ok": true
+                        },
+                        {
+                          "path": ".github/workflows/minivan-443-redundancy-holdout-cad-research.yml",
+                          "ok": true
+                        }
+                      ],
+                      "sourceQualified": true,
+                      "independentHoldoutPending": true,
+                      "independentCADPending": true,
+                      "physicalFitCertified": false,
+                      "releaseEligible": false,
+                      "previousHead": "be8efb64642080649ed6f20de0020f43cb2062fc",
+                      "repair": "Exact regenerated validation and access replay in the persisted JSON domain; optional undefined friction omitted only by JSON serialization. All persisted fields, geometry, role and CAD thresholds retained.",
+                      "failedRun": 52896070373,
+                      "failedRuns": [
+                        52896070373,
+                        52897138778
+                      ]
+                    }
+                  },
+                  "nativeOffline": {
+                    "loader": {
+                      "models": 104,
+                      "triangles": 204274,
+                      "assetLoaderSHA": "c87fca9ef283df61fe1549ad75ca916ea5bac098",
+                      "ldrawParserSHA": "ac59185f9fa99866b42e6a7003f727c7cb9e5308",
+                      "allRootAndBundleHashesAndBoundsPassed": true,
+                      "compressedSHAAndCRCPassed": true,
+                      "physicalFitCertified": false
+                    },
+                    "estimatedOwners": {
+                      "scope": "Native CAD triangle design-derived 21 estimated cameras, fixed to original design bounds; not exact source-photo dimension set, role protection or held-out validation.",
+                      "views": 21,
+                      "original443Missed": 0,
+                      "original443Extra": 2,
+                      "retainedOcclusion": 57,
+                      "generic441Missed": 928,
+                      "generic443Missed": 928,
+                      "rawReportBlob": "b57687395a518e8ca465880686c186ec9c8320f7"
+                    },
+                    "nonMatingOverlap": [
+                      {
+                        "status": "exact nominal source screen passed",
+                        "physicalFitCertified": false
+                      },
+                      {
+                        "status": "exact nominal source screen passed",
+                        "physicalFitCertified": false
+                      },
+                      {
+                        "status": "exact nominal source screen passed",
+                        "physicalFitCertified": false
+                      }
+                    ]
                   }
                 }
               }
@@ -33256,7 +33713,7 @@
                     }
                   ],
                   "run": 52880281259,
-                  "status": "Local actual 972 model: no exact leaf unions, even grouping by same surface normal; original retained; remote queued.",
+                  "status": "Hosted diagnostics complete: zero exact viable footprints and zero parts saved. Original 972-part design retained.",
                   "controls": {
                     "atlas": {
                       "eligible": 2,
@@ -61428,7 +61885,7 @@
           }
         ],
         "run": 52881009199,
-        "status": "Local original 477 saloon and 421 minivan, each 51 exact mask/source/record probes plus malformed mapping and deep mutation controls. Native record index combined with sparse occupancy yields ~10–14x warm local raster speed. Independent CI pending; no default change yet.",
+        "status": "Hosted exact parity across 51 probes each for notchback and minivan with all mask/clip, score/guard, native records, invalid mapping and mutation controls. Approx 10.10–13.08x notchback and 11.18–13.06x minivan diagnostic speedup. Not total workflow or shipped.",
         "local": [
           {
             "name": "notchback",
@@ -61635,7 +62092,7 @@
               }
             ],
             "run": 52883419457,
-            "status": "queued independent actual Chromium and Node complete result parity",
+            "status": "Independent exact complete result parity in Node and actual Chromium on two original frozen classes. No release claim.",
             "local": {
               "lowwedge": {
                 "baselineMs": 83534.38656500001,
@@ -61676,11 +62133,232 @@
               }
             },
             "localChromium": "wrapper present; real binary missing after executor restore; independently test via CI",
-            "releaseEligible": false
+            "releaseEligible": false,
+            "repair": {
+              "branch": "research/stock-contour-exterior-preflight-parity",
+              "head": "bd4d2aefe9a86ff066059fe52813f93f7e1127cf",
+              "tree": "eac832af72cdcd91349ea1fe1b8db24621f336b2",
+              "parent": "ef6e1b1bf820a703bbe2b21472bedf785981f397",
+              "paths": [
+                {
+                  "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": "55930f402e9f4912c26708b447b01ebd93eaa8d7"
+                }
+              ],
+              "priorRun": 52883419457,
+              "priorFailure": "Wrong frozen photo variant selected by placement hash only; exact expected source, parent and base retained and checked before replay.",
+              "fullParityPending": false,
+              "run": 52896534488
+            },
+            "hosted": {
+              "run": 52896534488,
+              "job": 163760932482,
+              "artifact": 18302250547,
+              "rows": [
+                {
+                  "klass": "lowwedge",
+                  "sourceHash": "ebae00799d74a814eedcc76a25555864b0b3430e6003a9cf4b0af4fc71c953d0",
+                  "baselineMs": 62019.811687,
+                  "optimizedMs": 29616.950151999998,
+                  "browserMs": 23766.900000000023,
+                  "resultHash": "9e22b5bb82adea7de23128483f0515044621e7935d790cb8b43435aa6567d648",
+                  "candidateHash": "83d04a93fdac199a87cb03fed374031f798cb72680e352a08eaa252f3cc63e67",
+                  "parts": 502,
+                  "actualChromium": true,
+                  "exactNodeParity": true,
+                  "completeResultParity": true,
+                  "access": {
+                    "closureHypotheses": 0,
+                    "clusterSizeWithheld": 0,
+                    "uniqueClosures": 0,
+                    "shortlistWithheld": 0,
+                    "staticClusterRejected": 0,
+                    "evaluatedClusters": 0,
+                    "internalBlocked": 0,
+                    "constructibleClusters": 0,
+                    "states": 0,
+                    "innerStates": 0,
+                    "branchWithheld": 0,
+                    "depthLimitWithheld": 0,
+                    "budgetLimited": false,
+                    "scopeLimitsApplied": false,
+                    "singletonResidualParts": 0,
+                    "residualParts": 0,
+                    "removedParts": 502,
+                    "rigidOperations": 0,
+                    "topLevelOperations": 498
+                  },
+                  "physicalFitCertified": false,
+                  "releaseEligible": false
+                },
+                {
+                  "klass": "trailutility",
+                  "sourceHash": "38f9c65ee6deca4c688a5b46e73689cbbe8755ef7aafdaec9d23cfe9a82daf39",
+                  "baselineMs": 31471.825438,
+                  "optimizedMs": 12771.020397000004,
+                  "browserMs": 10833.099999999977,
+                  "resultHash": "7ce8946673de0e67fe80182d0fb69a04619ad8b5b525ce801aa9ce60163eed1f",
+                  "candidateHash": null,
+                  "parts": null,
+                  "actualChromium": true,
+                  "exactNodeParity": true,
+                  "completeResultParity": true,
+                  "access": null,
+                  "physicalFitCertified": false,
+                  "releaseEligible": false
+                }
+              ]
+            }
           },
           "releaseEligible": false,
           "physicalFitCertified": false
-        }
+        },
+        "hosted": [
+          {
+            "id": 163709449113,
+            "name": "notchback",
+            "originalParts": 477,
+            "sourceHash": "0bef4af8fd48825dd9e4e636eca6395bb9c54c47319943a2cfaf91c1998533f8",
+            "placementHash": "3c7964f0af05e46ff1c4398b6cdc81d31abc5a876d6fcb3376402cf42d370ca6",
+            "probes": 51,
+            "local": 50,
+            "frames": 4,
+            "exactMaskPixelAndClipParity": true,
+            "exactSourceScoreAndGuardParity": true,
+            "exactNativeRecordParity": true,
+            "invalidMappingParity": true,
+            "deepMutablePoseParity": true,
+            "duplicateRejected": true,
+            "mutationCacheParity": true,
+            "rounds": [
+              {
+                "deltaMs": 77.21006400000078,
+                "legacyMs": 779.5632100000003,
+                "speedup": 10.096652814586351
+              },
+              {
+                "deltaMs": 55.77198700000008,
+                "legacyMs": 729.386058,
+                "speedup": 13.078000215412784
+              },
+              {
+                "deltaMs": 56.60278699999981,
+                "legacyMs": 727.1440459999994,
+                "speedup": 12.846435388420042
+              }
+            ],
+            "estimatedFullApplications": 71511,
+            "actualDeltaApplications": 219,
+            "deltaStats": {
+              "comparisons": 200,
+              "changedRecords": 292,
+              "unchangedRecords": 95228,
+              "partMaskApplications": 769,
+              "initialRecords": 477,
+              "underflows": 0,
+              "fullFallbacks": 1,
+              "recordIndex": {
+                "initial": 477,
+                "reused": 98244,
+                "mapped": 120,
+                "candidates": 201
+              }
+            },
+            "legacyStats": {
+              "hits": 95968,
+              "misses": 493,
+              "evictions": 0,
+              "bytes": 66708,
+              "entries": 493,
+              "triangleProjections": 4869176
+            },
+            "acceleratedStats": {
+              "hits": 435,
+              "misses": 493,
+              "evictions": 0,
+              "bytes": 66708,
+              "entries": 493,
+              "triangleProjections": 4869176
+            },
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "sourceParityOnly": true,
+            "scope": "All probes are diagnostic pose/part edits of checked original reference geometry, not proposed connected vehicles or physical models. No release or build-quality claim."
+          },
+          {
+            "id": 163709449528,
+            "name": "minivan",
+            "originalParts": 421,
+            "sourceHash": "fc0d55b182ed9f1c13a2eac875e198f09fd1579cea7044739c1786f432116887",
+            "placementHash": "6949f9a8c5e647934631c5fb5f750c3e2ac120d3a307111b76334b1ca92d8b6b",
+            "probes": 51,
+            "local": 50,
+            "frames": 4,
+            "exactMaskPixelAndClipParity": true,
+            "exactSourceScoreAndGuardParity": true,
+            "exactNativeRecordParity": true,
+            "invalidMappingParity": true,
+            "deepMutablePoseParity": true,
+            "duplicateRejected": true,
+            "mutationCacheParity": true,
+            "rounds": [
+              {
+                "deltaMs": 74.75857800000085,
+                "legacyMs": 835.4847950000003,
+                "speedup": 11.175771628507846
+              },
+              {
+                "deltaMs": 63.20514899999944,
+                "legacyMs": 825.7686029999986,
+                "speedup": 13.064894491428317
+              },
+              {
+                "deltaMs": 65.37431300000026,
+                "legacyMs": 822.3629249999994,
+                "speedup": 12.579297391622244
+              }
+            ],
+            "estimatedFullApplications": 63111,
+            "actualDeltaApplications": 219,
+            "deltaStats": {
+              "comparisons": 200,
+              "changedRecords": 292,
+              "unchangedRecords": 84028,
+              "partMaskApplications": 713,
+              "initialRecords": 421,
+              "underflows": 0,
+              "fullFallbacks": 1,
+              "recordIndex": {
+                "initial": 421,
+                "reused": 86689,
+                "mapped": 120,
+                "candidates": 201
+              }
+            },
+            "legacyStats": {
+              "hits": 84693,
+              "misses": 437,
+              "evictions": 0,
+              "bytes": 53716,
+              "entries": 437,
+              "triangleProjections": 4755280
+            },
+            "acceleratedStats": {
+              "hits": 416,
+              "misses": 437,
+              "evictions": 0,
+              "bytes": 53716,
+              "entries": 437,
+              "triangleProjections": 4755280
+            },
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "sourceParityOnly": true,
+            "scope": "All probes are diagnostic pose/part edits of checked original reference geometry, not proposed connected vehicles or physical models. No release or build-quality claim."
+          }
+        ]
       }
     }
   },
@@ -62248,7 +62926,7 @@
     "workflows": 51,
     "passedAtObservation": {
       "success": 50,
-      "queued": 1
+      "in_progress": 1
     },
     "verifiedWorkflows": 50,
     "verifiedJobs": 111,
@@ -62257,7 +62935,25 @@
       "foreground": "all cases passed",
       "coupledRear": "all cases passed",
       "unitSuite": "all ten shards passed",
-      "independentCAD": "9 of 30 jobs succeeded, 21 queued at latest observation; exact candidate SHA; no failed cases"
+      "independentCAD": {
+        "run": 52875221959,
+        "success": 28,
+        "in_progress": 2,
+        "remaining": [
+          {
+            "id": 163690226697,
+            "name": "external-cad (portfolio-estate, estate)",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 163690227989,
+            "name": "external-cad (feedback)",
+            "status": "in_progress",
+            "conclusion": null
+          }
+        ]
+      }
     }
   },
   "cumulativeReleaseCandidate": {
@@ -63469,19 +64165,19 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "queued": 15,
-      "success": 38,
-      "in_progress": 11,
-      "failure": 17
+      "success": 53,
+      "failure": 24,
+      "in_progress": 3,
+      "queued": 1
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Original 81-workflow PR remains intact while seven observed failures are investigated on a separate repair branch; must replay the entire corrected candidate before publication.",
-    "verifiedWorkflows": 38,
-    "verifiedJobs": 72,
+    "verifiedWorkflows": 53,
+    "verifiedJobs": 115,
     "corrections": {
       "branch": "research/cumulative-release-gate-repairs-1",
-      "head": "7404bfec5d1a6c381b2a4db72beea87d4742aeee",
-      "tree": "3f84a627d9add6fc7e45ed365d0a0bdcd8d8faab",
+      "head": "0c328f2db3c6dbda5ef99dab82aa26831d1936b5",
+      "tree": "b6d2666a4ddf98a959878047570cd4c2232c8176",
       "parent": "368208523bf390b642c1af80f4a30bba7b830798",
       "pathSHAs": {
         "car-photo-finish-auto-ui.test.cjs": "d2bb03f4a09e9189c85f763710c3f02898141e37",
@@ -63509,12 +64205,18 @@
         "car-broad-shell-actual-ui.test.cjs": "2c3e6a3bdac2f96134c4f687fbae032d7efbefdd",
         "scripts/original-curved-backdrop.test.cjs": "8b6a0e36024ea9a545025aeff1bf8d63ad4b3708",
         "car-selected-all-photo-ui.test.cjs": "e3ca66050fa2ce41a7fc6873a375549741c65237",
-        "scripts/perpendicular-frame-skins-study.cjs": "13a670c4593b58cca7f00ef7b1a3005661beb2ab"
+        "scripts/perpendicular-frame-skins-study.cjs": "13a670c4593b58cca7f00ef7b1a3005661beb2ab",
+        "scripts/finished-photo-rear-coupling-study.cjs": "10ac377158dd0e42154a3c6e5506733a0e23d9f0",
+        "scripts/complete-photo-auto-browser.cjs": "c4fcb74b3e352a7dd56878a6148ab0d59c45a04b",
+        "scripts/full-photo-steering-preserving-body-browser.cjs": "d12df36ac23c855c0f7ad6f8a845833fac39861a"
       },
       "failures": [
         52877170263,
-        52877170277,
         52877170299,
+        52877170277,
+        52877170298,
+        52877170067,
+        52877170425,
         52877167642,
         52877167417,
         52877167522,
@@ -63528,7 +64230,11 @@
         52877167844,
         52877167985,
         52877167551,
-        52877167973
+        52877167973,
+        52877167940,
+        52877167852,
+        52877167967,
+        52877167908
       ],
       "localValidation": {
         "staticBuildFiles": 459,
@@ -63740,12 +64446,92 @@
           }
         ],
         "fullGatePending": true
+      },
+      "fullCountSweep": {
+        "branch": "research/cumulative-release-gate-repairs-1",
+        "head": "5b2ff7051f8b7c703f976d551b11ffcd35751ce4",
+        "tree": "348983868a91e9e879046d3962443a115770ed5e",
+        "parent": "7404bfec5d1a6c381b2a4db72beea87d4742aeee",
+        "paths": [
+          {
+            "path": "scripts/finished-photo-rear-coupling-study.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "10ac377158dd0e42154a3c6e5506733a0e23d9f0"
+          },
+          {
+            "path": "scripts/complete-photo-auto-browser.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "c4fcb74b3e352a7dd56878a6148ab0d59c45a04b"
+          }
+        ],
+        "verified": [
+          {
+            "path": "scripts/finished-photo-rear-coupling-study.cjs",
+            "ok": true
+          },
+          {
+            "path": "scripts/complete-photo-auto-browser.cjs",
+            "ok": true
+          }
+        ],
+        "scannedCjs": 594,
+        "remaining103HistoricalOnly": true,
+        "fullGatePending": true
+      },
+      "lateBodyCorrection": {
+        "branch": "research/cumulative-release-gate-repairs-1",
+        "head": "0c328f2db3c6dbda5ef99dab82aa26831d1936b5",
+        "tree": "b6d2666a4ddf98a959878047570cd4c2232c8176",
+        "parent": "5b2ff7051f8b7c703f976d551b11ffcd35751ce4",
+        "paths": [
+          {
+            "path": "scripts/full-photo-steering-preserving-body-browser.cjs",
+            "sha": "d12df36ac23c855c0f7ad6f8a845833fac39861a"
+          }
+        ],
+        "priorRun": 52877167908,
+        "provenNewRouteRun": 52877167910,
+        "provenJob": 163696721292,
+        "exactNewRouteParts": 1137,
+        "proof": "Actual four uploaded source images, verified 1138 late-body to 1137 combined, history/cancel/stale checks and independent CAD; neutral/rear and layered route guards remain disabled; checked late route enabled and restored."
+      },
+      "completeAutoFailure": {
+        "run": 52877170425,
+        "jobs": [
+          163696730050,
+          163696730318,
+          163696730321,
+          163696730428
+        ],
+        "cause": "All four exact run logs fail on historical 103 vs loaded 104 catalogue assertion; fixed fullCountSweep."
       }
+    },
+    "actualDetailedCombinedCrossover": {
+      "run": 52877167910,
+      "job": 163696721292,
+      "parts": 1137,
+      "chapters": 48,
+      "actualFourPhotoBrowser": true,
+      "completeProvisionalSequence": true,
+      "independentCAD": true,
+      "staleCancellationIgnored": true,
+      "sourceBoundaryResidual": 0,
+      "isolatedCalculatedSteering": [
+        -8,
+        8
+      ],
+      "physicalFitCertified": false,
+      "loadedMotionCertified": false,
+      "simultaneousMotionCertified": false,
+      "artifact": 18299468599,
+      "digest": "sha256:6188eaa051eb94678f67cf4823ba58c22c2feb81d0528aef9f0444da37657001"
     }
   },
   "localExecutorRestored": {
     "status": "offline",
-    "note": "Recheck on this goal continuation also confirmed HTTP 502. Meaningful independent exact GitHub/V8 and hosted-run progress continues. No local full-unit verdict."
+    "note": "Native source archive recovered and independently checked in V8, GitHub/Dedicated hosted workflows used. No dependency on unavailable local executor for these checks; full corrected cumulative suite still pending."
   },
   "releaseGatePipelineResearch": {
     "path": "research/release-gate-overlap-audit.json",
