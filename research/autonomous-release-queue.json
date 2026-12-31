@@ -35,7 +35,7 @@
     "head": "84bce73473dbab377616993e9ea29fec5be8f0c5",
     "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
     "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
-    "status": "51 fresh workflows: 26 successful; 26 validated job lists (49 jobs); others queued or in progress."
+    "status": "51 workflows: 31 successful and 31 exact job lists verified; remaining queued/in progress."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -26706,9 +26706,166 @@
                                 }
                               ],
                               "run": 52875484780,
-                              "status": "queued; 8:8 exact phase with shifted stop/collar stack, nominal clearance only",
+                              "status": "Completed research: 54 nominal and 54 source rotor screens cleared, all fail exact source front/rear silhouette floor by about 0.0112 points. No whole model acceptance.",
                               "releaseEligible": false,
-                              "physicalFitCertified": false
+                              "physicalFitCertified": false,
+                              "result": {
+                                "full": {
+                                  "accepted": true,
+                                  "reason": null,
+                                  "parts": 658,
+                                  "bearingPositions": [
+                                    {
+                                      "sign": -1,
+                                      "inner": -3,
+                                      "outer": -9,
+                                      "oldOuter": -7,
+                                      "host": "rear-open-frame--1"
+                                    },
+                                    {
+                                      "sign": 1,
+                                      "inner": 3,
+                                      "outer": 9,
+                                      "oldOuter": 7,
+                                      "host": "rear-open-frame-1"
+                                    }
+                                  ],
+                                  "removed": [
+                                    "mount-inboard-stop-1--1",
+                                    "mount-spacer-1--1-2",
+                                    "mount-spacer-1--1-3",
+                                    "mount-spacer-1--1-4",
+                                    "mount-frame-1--1",
+                                    "mount-frame-pin-1--1--3",
+                                    "mount-frame-pin-1--1--1",
+                                    "mount-frame-pin-1--1-1",
+                                    "mount-frame-pin-1--1-3",
+                                    "mount-spacer-1--1-0",
+                                    "mount-spacer-1--1-1",
+                                    "mount-inboard-stop-1-1",
+                                    "mount-spacer-1-1-2",
+                                    "mount-spacer-1-1-3",
+                                    "mount-spacer-1-1-4",
+                                    "mount-frame-1-1",
+                                    "mount-frame-pin-1-1--3",
+                                    "mount-frame-pin-1-1--1",
+                                    "mount-frame-pin-1-1-1",
+                                    "mount-frame-pin-1-1-3",
+                                    "mount-spacer-1-1-0",
+                                    "mount-spacer-1-1-1"
+                                  ],
+                                  "added": [
+                                    "rear-open-inboard-stop--1",
+                                    "rear-open-outboard-collar--1-0",
+                                    "rear-open-outboard-collar--1-1",
+                                    "rear-open-outboard-collar--1-2",
+                                    "rear-open-frame--1",
+                                    "rear-open-pin--1--2",
+                                    "rear-open-pin--1-2",
+                                    "rear-open-inboard-stop-1",
+                                    "rear-open-outboard-collar-1-0",
+                                    "rear-open-outboard-collar-1-1",
+                                    "rear-open-outboard-collar-1-2",
+                                    "rear-open-frame-1",
+                                    "rear-open-pin-1--2",
+                                    "rear-open-pin-1-2"
+                                  ],
+                                  "issues": []
+                                },
+                                "early": {
+                                  "accepted": true,
+                                  "reason": null,
+                                  "parts": 134,
+                                  "bearingPositions": [
+                                    {
+                                      "sign": -1,
+                                      "inner": -3,
+                                      "outer": -9,
+                                      "oldOuter": -7,
+                                      "host": "rear-open-frame--1"
+                                    },
+                                    {
+                                      "sign": 1,
+                                      "inner": 3,
+                                      "outer": 9,
+                                      "oldOuter": 7,
+                                      "host": "rear-open-frame-1"
+                                    }
+                                  ],
+                                  "removed": [
+                                    "mount-inboard-stop-1--1",
+                                    "mount-spacer-1--1-2",
+                                    "mount-spacer-1--1-3",
+                                    "mount-spacer-1--1-4",
+                                    "mount-frame-1--1",
+                                    "mount-frame-pin-1--1--3",
+                                    "mount-frame-pin-1--1--1",
+                                    "mount-frame-pin-1--1-1",
+                                    "mount-frame-pin-1--1-3",
+                                    "mount-spacer-1--1-0",
+                                    "mount-spacer-1--1-1",
+                                    "mount-inboard-stop-1-1",
+                                    "mount-spacer-1-1-2",
+                                    "mount-spacer-1-1-3",
+                                    "mount-spacer-1-1-4",
+                                    "mount-frame-1-1",
+                                    "mount-frame-pin-1-1--3",
+                                    "mount-frame-pin-1-1--1",
+                                    "mount-frame-pin-1-1-1",
+                                    "mount-frame-pin-1-1-3",
+                                    "mount-spacer-1-1-0",
+                                    "mount-spacer-1-1-1"
+                                  ],
+                                  "added": [
+                                    "rear-open-inboard-stop--1",
+                                    "rear-open-outboard-collar--1-0",
+                                    "rear-open-outboard-collar--1-1",
+                                    "rear-open-outboard-collar--1-2",
+                                    "rear-open-frame--1",
+                                    "rear-open-pin--1--2",
+                                    "rear-open-pin--1-2",
+                                    "rear-open-inboard-stop-1",
+                                    "rear-open-outboard-collar-1-0",
+                                    "rear-open-outboard-collar-1-1",
+                                    "rear-open-outboard-collar-1-2",
+                                    "rear-open-frame-1",
+                                    "rear-open-pin-1--2",
+                                    "rear-open-pin-1-2"
+                                  ],
+                                  "issues": [],
+                                  "sourceClash": {
+                                    "eligible": true,
+                                    "stats": {
+                                      "pairs": 1771,
+                                      "positive": 8,
+                                      "mating": 18,
+                                      "triangleTested": 8,
+                                      "trianglePairs": 0
+                                    },
+                                    "clashes": []
+                                  }
+                                },
+                                "rows": 60,
+                                "nominal": 54,
+                                "rotor": 54,
+                                "source": 0,
+                                "sourceEligible": 0,
+                                "chosen": null,
+                                "holdout": null,
+                                "access": null,
+                                "accepted": false,
+                                "physicalFitCertified": false,
+                                "runningDriveAccepted": false,
+                                "loadedMotionCertified": false,
+                                "wholeMechanismAccepted": false,
+                                "ordinaryRoundTripAccepted": false,
+                                "releaseEligible": false,
+                                "heldOutUsedForSelection": false
+                              },
+                              "job": 163691105176,
+                              "artifact": 18293489452,
+                              "digest": "sha256:43c41c3c25330e16284e6c63f704a05816370aaf68d92896269c7a6d86a48904",
+                              "localPreparation": "Exact original 666 candidate, frozen source and gear intake archives downloaded and authenticated; exact branch source snapshot verified; first rotor-qualified phased diagnostic in progress."
                             }
                           }
                         },
@@ -29755,9 +29912,1199 @@
                     }
                   ],
                   "run": 52876677896,
-                  "status": "queued; exact residual topology, protected pixel ownership, alternate same host pin seats/redundant pin removal, all structural, source and heldout gates",
+                  "status": "Actual local notchback no strict residual progress; minivan test in progress with first redundant pin removal reducing 16→15, source/role/support preserved. Remote matrix queued.",
+                  "releaseEligible": false,
+                  "physicalFitCertified": false,
+                  "localNotchback": {
+                    "name": "notchback",
+                    "originalParts": 477,
+                    "originalResidual": 8,
+                    "finalParts": 477,
+                    "residual": 8,
+                    "chapters": 0,
+                    "holdout": null,
+                    "accepted": false,
+                    "metadataHistorical": false,
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "heldOutUsedForSelection": false,
+                    "rounds": [
+                      {
+                        "pass": 0,
+                        "stats": {
+                          "pins": 16,
+                          "reseats": 0,
+                          "nominal": 22,
+                          "support": 4,
+                          "source": 4,
+                          "roles": 4,
+                          "clash": 4,
+                          "access": 4,
+                          "improved": 0
+                        },
+                        "selected": null,
+                        "reasons": {
+                          "Original fastening sensitivity regressed": 18,
+                          "No strict residual reduction with preserved previously removable parts": 4,
+                          "Connected nominal same-host seat gate": 2
+                        }
+                      }
+                    ]
+                  }
+                },
+                "directedClosure": {
+                  "branch": "research/original-directed-closure-core16",
+                  "head": "38b8136fa5c680ea69d850a143e53ed4d2866d3b",
+                  "tree": "6d011fab941a625c35045d8dede603ddda20b429",
+                  "paths": [
+                    {
+                      "path": "cad-small-core-exhaustive.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "d3cbd782657de0c0560dc8af4267b7ff058aa6cf"
+                    },
+                    {
+                      "path": "cad-small-core-legacy10-research.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "1e99e4b5bfc8347029ea9494c3036469acae6a74"
+                    },
+                    {
+                      "path": "cad-rigid-access-small-exact-research.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "ffd299213068d36c1701b01edca0c649773470f8"
+                    },
+                    {
+                      "path": "cad-rigid-access-legacy10-research.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "064799acfa9e486848adcb6e79211ed6c42dd02f"
+                    },
+                    {
+                      "path": "scripts/research-directed-closure-controls.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "2804392fe2b657ffd15dcff95b36ccfddba56739"
+                    },
+                    {
+                      "path": "scripts/research-original-directed-closure-core16.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "b19ab665edfb5c3f34367377d2ae2cfdf7d8cc4d"
+                    },
+                    {
+                      "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "b336028eb1cb619fbdc72fa7c9de29557d134cfe"
+                    }
+                  ],
+                  "run": 52879429835,
+                  "synthetic": {
+                    "randomCases": 200,
+                    "feasible": 129,
+                    "infeasible": 71,
+                    "existenceParity": true,
+                    "extendedStates": 1576,
+                    "legacySubsets": 25054,
+                    "extendedSubsets": 10405,
+                    "unionWork": 45652,
+                    "positive12": {
+                      "stats": {
+                        "groups": 12,
+                        "parts": 12,
+                        "states": 13,
+                        "subsets": 13,
+                        "pathTests": 900,
+                        "clusters": 1,
+                        "memoHits": 2,
+                        "closureUnions": 3,
+                        "closedSubsets": 2,
+                        "budgetLimited": false,
+                        "exhausted": false,
+                        "scopeLimit": false,
+                        "complete": true,
+                        "method": "exact-directed-blocker-closure-unions-v1",
+                        "budget": {
+                          "unions": 3000000,
+                          "states": 20000,
+                          "clusters": 6000
+                        }
+                      },
+                      "firstGroup": [
+                        "g00",
+                        "g01",
+                        "g02",
+                        "g03",
+                        "g04",
+                        "g05"
+                      ],
+                      "operations": 7
+                    },
+                    "negative16": {
+                      "groups": 16,
+                      "parts": 16,
+                      "states": 1,
+                      "subsets": 0,
+                      "pathTests": 1632,
+                      "clusters": 0,
+                      "memoHits": 0,
+                      "closureUnions": 0,
+                      "closedSubsets": 0,
+                      "budgetLimited": false,
+                      "exhausted": true,
+                      "scopeLimit": false,
+                      "complete": false,
+                      "method": "exact-directed-blocker-closure-unions-v1",
+                      "budget": {
+                        "unions": 3000000,
+                        "states": 20000,
+                        "clusters": 6000
+                      }
+                    },
+                    "budgetControl": {
+                      "groups": 12,
+                      "parts": 12,
+                      "states": 1,
+                      "subsets": 0,
+                      "pathTests": 144,
+                      "clusters": 0,
+                      "memoHits": 0,
+                      "closureUnions": 1,
+                      "closedSubsets": 0,
+                      "budgetLimited": true,
+                      "exhausted": false,
+                      "scopeLimit": false,
+                      "complete": false,
+                      "method": "exact-directed-blocker-closure-unions-v1",
+                      "budget": {
+                        "unions": 1,
+                        "states": 200,
+                        "clusters": 100
+                      }
+                    }
+                  },
+                  "local16Notchback": {
+                    "name": "notchback",
+                    "sourceHash": "0bef4af8fd48825dd9e4e636eca6395bb9c54c47319943a2cfaf91c1998533f8",
+                    "placementHash": "3c7964f0af05e46ff1c4398b6cdc81d31abc5a876d6fcb3376402cf42d370ca6",
+                    "parts": 477,
+                    "unchangedGeometry": true,
+                    "before": {
+                      "status": "nominal-rigid-sequence-incomplete",
+                      "residual": 8,
+                      "groupCount": 8,
+                      "chapters": 0,
+                      "exactFallback": [
+                        {
+                          "groups": 8,
+                          "parts": 8,
+                          "states": 1,
+                          "subsets": 254,
+                          "pathTests": 1508,
+                          "clusters": 0,
+                          "memoHits": 0,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "rewoundOperations": 0,
+                          "groupIds": [
+                            "fascia-1",
+                            "fascia-1-pin-0",
+                            "fascia-1-pin-1",
+                            "fascia-3",
+                            "fascia-3-pin-0",
+                            "fascia-3-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1"
+                          ]
+                        },
+                        {
+                          "scopeLimit": true,
+                          "groups": 18,
+                          "parts": 18,
+                          "groupIds": []
+                        }
+                      ],
+                      "topLevelOperations": 417,
+                      "scopeLimitsApplied": true
+                    },
+                    "after": {
+                      "status": "nominal-rigid-sequence-incomplete",
+                      "residual": 8,
+                      "groupCount": 8,
+                      "chapters": 0,
+                      "exactFallback": [
+                        {
+                          "groups": 8,
+                          "parts": 8,
+                          "states": 1,
+                          "subsets": 254,
+                          "pathTests": 1508,
+                          "clusters": 0,
+                          "memoHits": 0,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "rewoundOperations": 0,
+                          "groupIds": [
+                            "fascia-1",
+                            "fascia-1-pin-0",
+                            "fascia-1-pin-1",
+                            "fascia-3",
+                            "fascia-3-pin-0",
+                            "fascia-3-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1"
+                          ]
+                        },
+                        {
+                          "scopeLimit": true,
+                          "groups": 18,
+                          "parts": 18,
+                          "groupIds": []
+                        }
+                      ],
+                      "topLevelOperations": 417,
+                      "scopeLimitsApplied": true
+                    },
+                    "gate": {
+                      "ok": true,
+                      "beforeResidualParts": 8,
+                      "afterResidualParts": 8,
+                      "residualChange": 0,
+                      "newlyTrappedRetainedIds": [],
+                      "releasedRetainedIds": [],
+                      "newTrappedIds": [],
+                      "reason": null,
+                      "physicalFitCertified": false
+                    },
+                    "legacyMs": 9341.487071,
+                    "extendedMs": 9335.988832000001,
+                    "blockedBefore": [
+                      "fascia-1",
+                      "fascia-1-pin-0",
+                      "fascia-1-pin-1",
+                      "fascia-3",
+                      "fascia-3-pin-0",
+                      "fascia-3-pin-1",
+                      "upper-bonnet-support-0--1",
+                      "upper-bonnet-support-0-1"
+                    ],
+                    "blockedAfter": [
+                      "fascia-1",
+                      "fascia-1-pin-0",
+                      "fascia-1-pin-1",
+                      "fascia-3",
+                      "fascia-3-pin-0",
+                      "fascia-3-pin-1",
+                      "upper-bonnet-support-0--1",
+                      "upper-bonnet-support-0-1"
+                    ],
+                    "complete": false,
+                    "scope": "Actual original native source geometry unchanged. Exact deterministic cardinal rigid sequence research only, no mould fit, rotational release, tool/hand clearance, strength, running motion or physical assembly verified.",
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "independentCADAccepted": false
+                  },
+                  "local24Notchback": {
+                    "name": "notchback",
+                    "sourceHash": "0bef4af8fd48825dd9e4e636eca6395bb9c54c47319943a2cfaf91c1998533f8",
+                    "placementHash": "3c7964f0af05e46ff1c4398b6cdc81d31abc5a876d6fcb3376402cf42d370ca6",
+                    "parts": 477,
+                    "unchangedGeometry": true,
+                    "before": {
+                      "status": "nominal-rigid-sequence-incomplete",
+                      "residual": 8,
+                      "groupCount": 8,
+                      "chapters": 0,
+                      "exactFallback": [
+                        {
+                          "groups": 8,
+                          "parts": 8,
+                          "states": 1,
+                          "subsets": 254,
+                          "pathTests": 1508,
+                          "clusters": 0,
+                          "memoHits": 0,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "rewoundOperations": 0,
+                          "groupIds": [
+                            "fascia-1",
+                            "fascia-1-pin-0",
+                            "fascia-1-pin-1",
+                            "fascia-3",
+                            "fascia-3-pin-0",
+                            "fascia-3-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1"
+                          ]
+                        },
+                        {
+                          "scopeLimit": true,
+                          "groups": 18,
+                          "parts": 18,
+                          "groupIds": []
+                        }
+                      ],
+                      "topLevelOperations": 417,
+                      "scopeLimitsApplied": true
+                    },
+                    "after": {
+                      "status": "nominal-rigid-sequence-incomplete",
+                      "residual": 8,
+                      "groupCount": 8,
+                      "chapters": 0,
+                      "exactFallback": [
+                        {
+                          "groups": 8,
+                          "parts": 8,
+                          "states": 1,
+                          "subsets": 254,
+                          "pathTests": 1508,
+                          "clusters": 0,
+                          "memoHits": 0,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "rewoundOperations": 0,
+                          "groupIds": [
+                            "fascia-1",
+                            "fascia-1-pin-0",
+                            "fascia-1-pin-1",
+                            "fascia-3",
+                            "fascia-3-pin-0",
+                            "fascia-3-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1"
+                          ]
+                        },
+                        {
+                          "groups": 18,
+                          "parts": 18,
+                          "states": 157,
+                          "subsets": 1327,
+                          "pathTests": 44393,
+                          "clusters": 156,
+                          "memoHits": 971,
+                          "closureUnions": 3454,
+                          "closedSubsets": 1110,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 1,
+                          "groupIds": [
+                            "ext-1-panel-0",
+                            "ext-2-panel-0",
+                            "ext-2-panel-0-pin-0",
+                            "ext-2-panel-0-pin-1",
+                            "ext-3-panel-0",
+                            "ext-3-panel-0-pin-0",
+                            "ext-3-panel-0-pin-1",
+                            "ext-4-panel-0",
+                            "ext-4-panel-0-pin-0",
+                            "ext-4-panel-0-pin-1",
+                            "fascia-1",
+                            "fascia-1-pin-0",
+                            "fascia-1-pin-1",
+                            "fascia-3",
+                            "fascia-3-pin-0",
+                            "fascia-3-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1"
+                          ]
+                        },
+                        {
+                          "groups": 19,
+                          "parts": 19,
+                          "states": 241,
+                          "subsets": 4003,
+                          "pathTests": 88593,
+                          "clusters": 323,
+                          "memoHits": 2025,
+                          "closureUnions": 10750,
+                          "closedSubsets": 3526,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 2,
+                          "groupIds": [
+                            "ext-1-panel-0",
+                            "ext-2-panel-0",
+                            "ext-2-panel-0-pin-0",
+                            "ext-2-panel-0-pin-1",
+                            "ext-3-panel-0",
+                            "ext-3-panel-0-pin-0",
+                            "ext-3-panel-0-pin-1",
+                            "ext-4-panel-0",
+                            "ext-4-panel-0-pin-0",
+                            "ext-4-panel-0-pin-1",
+                            "fascia-1",
+                            "fascia-1-pin-0",
+                            "fascia-1-pin-1",
+                            "fascia-3",
+                            "fascia-3-pin-0",
+                            "fascia-3-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-cabin-support-1-1"
+                          ]
+                        },
+                        {
+                          "groups": 20,
+                          "parts": 20,
+                          "states": 390,
+                          "subsets": 9191,
+                          "pathTests": 167683,
+                          "clusters": 616,
+                          "memoHits": 4012,
+                          "closureUnions": 24215,
+                          "closedSubsets": 8193,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 3,
+                          "groupIds": [
+                            "ext-1-panel-0",
+                            "ext-2-panel-0",
+                            "ext-2-panel-0-pin-0",
+                            "ext-2-panel-0-pin-1",
+                            "ext-3-panel-0",
+                            "ext-3-panel-0-pin-0",
+                            "ext-3-panel-0-pin-1",
+                            "ext-4-panel-0",
+                            "ext-4-panel-0-pin-0",
+                            "ext-4-panel-0-pin-1",
+                            "fascia-1",
+                            "fascia-1-pin-0",
+                            "fascia-1-pin-1",
+                            "fascia-3",
+                            "fascia-3-pin-0",
+                            "fascia-3-pin-1",
+                            "regional-shell-2-0-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-cabin-support-1-1"
+                          ]
+                        },
+                        {
+                          "groups": 21,
+                          "parts": 21,
+                          "states": 686,
+                          "subsets": 22541,
+                          "pathTests": 329380,
+                          "clusters": 1203,
+                          "memoHits": 8385,
+                          "closureUnions": 57727,
+                          "closedSubsets": 20356,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 4,
+                          "groupIds": [
+                            "ext-1-panel-0",
+                            "ext-2-panel-0",
+                            "ext-2-panel-0-pin-0",
+                            "ext-2-panel-0-pin-1",
+                            "ext-3-panel-0",
+                            "ext-3-panel-0-pin-0",
+                            "ext-3-panel-0-pin-1",
+                            "ext-4-panel-0",
+                            "ext-4-panel-0-pin-0",
+                            "ext-4-panel-0-pin-1",
+                            "fascia-1",
+                            "fascia-1-pin-0",
+                            "fascia-1-pin-1",
+                            "fascia-3",
+                            "fascia-3-pin-0",
+                            "fascia-3-pin-1",
+                            "regional-shell-2-0-pin-0",
+                            "regional-shell-2-0-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-cabin-support-1-1"
+                          ]
+                        },
+                        {
+                          "groups": 22,
+                          "parts": 22,
+                          "states": 1029,
+                          "subsets": 38244,
+                          "pathTests": 518137,
+                          "clusters": 1874,
+                          "memoHits": 14242,
+                          "closureUnions": 94243,
+                          "closedSubsets": 34693,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 5,
+                          "groupIds": [
+                            "ext-1-panel-0",
+                            "ext-2-panel-0",
+                            "ext-2-panel-0-pin-0",
+                            "ext-2-panel-0-pin-1",
+                            "ext-3-panel-0",
+                            "ext-3-panel-0-pin-0",
+                            "ext-3-panel-0-pin-1",
+                            "ext-4-panel-0",
+                            "ext-4-panel-0-pin-0",
+                            "ext-4-panel-0-pin-1",
+                            "fascia-1",
+                            "fascia-1-pin-0",
+                            "fascia-1-pin-1",
+                            "fascia-3",
+                            "fascia-3-pin-0",
+                            "fascia-3-pin-1",
+                            "regional-shell-2-0",
+                            "regional-shell-2-0-pin-0",
+                            "regional-shell-2-0-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-cabin-support-1-1"
+                          ]
+                        },
+                        {
+                          "groups": 23,
+                          "parts": 23,
+                          "states": 1449,
+                          "subsets": 67284,
+                          "pathTests": 755087,
+                          "clusters": 2713,
+                          "memoHits": 20460,
+                          "closureUnions": 168383,
+                          "closedSubsets": 62051,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 6,
+                          "groupIds": [
+                            "ext-1-panel-0",
+                            "ext-2-panel-0",
+                            "ext-2-panel-0-pin-0",
+                            "ext-2-panel-0-pin-1",
+                            "ext-3-panel-0",
+                            "ext-3-panel-0-pin-0",
+                            "ext-3-panel-0-pin-1",
+                            "ext-4-panel-0",
+                            "ext-4-panel-0-pin-0",
+                            "ext-4-panel-0-pin-1",
+                            "fascia-1",
+                            "fascia-1-pin-0",
+                            "fascia-1-pin-1",
+                            "fascia-3",
+                            "fascia-3-pin-0",
+                            "fascia-3-pin-1",
+                            "regional-shell-2-0",
+                            "regional-shell-2-0-pin-0",
+                            "regional-shell-2-0-pin-1",
+                            "regional-shell-2-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-cabin-support-1-1"
+                          ]
+                        },
+                        {
+                          "groups": 24,
+                          "parts": 24,
+                          "states": 1955,
+                          "subsets": 102830,
+                          "pathTests": 1049519,
+                          "clusters": 3720,
+                          "memoHits": 28656,
+                          "closureUnions": 258880,
+                          "closedSubsets": 95569,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 7,
+                          "groupIds": [
+                            "ext-1-panel-0",
+                            "ext-2-panel-0",
+                            "ext-2-panel-0-pin-0",
+                            "ext-2-panel-0-pin-1",
+                            "ext-3-panel-0",
+                            "ext-3-panel-0-pin-0",
+                            "ext-3-panel-0-pin-1",
+                            "ext-4-panel-0",
+                            "ext-4-panel-0-pin-0",
+                            "ext-4-panel-0-pin-1",
+                            "fascia-1",
+                            "fascia-1-pin-0",
+                            "fascia-1-pin-1",
+                            "fascia-3",
+                            "fascia-3-pin-0",
+                            "fascia-3-pin-1",
+                            "regional-shell-2-0",
+                            "regional-shell-2-0-pin-0",
+                            "regional-shell-2-0-pin-1",
+                            "regional-shell-2-1",
+                            "regional-shell-2-1-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-cabin-support-1-1"
+                          ]
+                        },
+                        {
+                          "scopeLimit": true,
+                          "groups": 25,
+                          "parts": 25,
+                          "groupIds": []
+                        }
+                      ],
+                      "topLevelOperations": 417,
+                      "scopeLimitsApplied": true
+                    },
+                    "gate": {
+                      "ok": true,
+                      "beforeResidualParts": 8,
+                      "afterResidualParts": 8,
+                      "residualChange": 0,
+                      "newlyTrappedRetainedIds": [],
+                      "releasedRetainedIds": [],
+                      "newTrappedIds": [],
+                      "reason": null,
+                      "physicalFitCertified": false
+                    },
+                    "legacyMs": 11020.835314,
+                    "extendedMs": 10564.053027000002,
+                    "blockedBefore": [
+                      "fascia-1",
+                      "fascia-1-pin-0",
+                      "fascia-1-pin-1",
+                      "fascia-3",
+                      "fascia-3-pin-0",
+                      "fascia-3-pin-1",
+                      "upper-bonnet-support-0--1",
+                      "upper-bonnet-support-0-1"
+                    ],
+                    "blockedAfter": [
+                      "fascia-1",
+                      "fascia-1-pin-0",
+                      "fascia-1-pin-1",
+                      "fascia-3",
+                      "fascia-3-pin-0",
+                      "fascia-3-pin-1",
+                      "upper-bonnet-support-0--1",
+                      "upper-bonnet-support-0-1"
+                    ],
+                    "complete": false,
+                    "scope": "Actual original native source geometry unchanged. Exact deterministic cardinal rigid sequence research only, no mould fit, rotational release, tool/hand clearance, strength, running motion or physical assembly verified.",
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "independentCADAccepted": false
+                  },
+                  "local24Minivan": {
+                    "name": "minivan",
+                    "sourceHash": "fc0d55b182ed9f1c13a2eac875e198f09fd1579cea7044739c1786f432116887",
+                    "placementHash": "6949f9a8c5e647934631c5fb5f750c3e2ac120d3a307111b76334b1ca92d8b6b",
+                    "parts": 421,
+                    "unchangedGeometry": true,
+                    "before": {
+                      "status": "nominal-rigid-sequence-incomplete",
+                      "residual": 16,
+                      "groupCount": 16,
+                      "chapters": 0,
+                      "exactFallback": [
+                        {
+                          "scopeLimit": true,
+                          "groups": 16,
+                          "parts": 16,
+                          "groupIds": []
+                        }
+                      ],
+                      "topLevelOperations": 355,
+                      "scopeLimitsApplied": true
+                    },
+                    "after": {
+                      "status": "nominal-rigid-sequence-incomplete",
+                      "residual": 16,
+                      "groupCount": 16,
+                      "chapters": 0,
+                      "exactFallback": [
+                        {
+                          "groups": 16,
+                          "parts": 16,
+                          "states": 3,
+                          "subsets": 2,
+                          "pathTests": 1856,
+                          "clusters": 2,
+                          "memoHits": 0,
+                          "closureUnions": 14,
+                          "closedSubsets": 2,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 0,
+                          "groupIds": [
+                            "fascia-0-a-mount",
+                            "fascia-0-a-pin-0",
+                            "fascia-0-a-pin-1",
+                            "fascia-0-a-wing",
+                            "fascia-0-b-mount",
+                            "fascia-0-b-pin-0",
+                            "fascia-0-b-pin-1",
+                            "fascia-0-b-wing",
+                            "shell-3-0",
+                            "shell-3-0-pin-0",
+                            "shell-3-0-pin-1",
+                            "shell-3-1",
+                            "shell-3-1-pin-0",
+                            "shell-3-1-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1"
+                          ]
+                        },
+                        {
+                          "groups": 17,
+                          "parts": 17,
+                          "states": 4,
+                          "subsets": 8,
+                          "pathTests": 2855,
+                          "clusters": 5,
+                          "memoHits": 2,
+                          "closureUnions": 56,
+                          "closedSubsets": 7,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 1,
+                          "groupIds": [
+                            "fascia-0-a-mount",
+                            "fascia-0-a-pin-0",
+                            "fascia-0-a-pin-1",
+                            "fascia-0-a-wing",
+                            "fascia-0-b-mount",
+                            "fascia-0-b-pin-0",
+                            "fascia-0-b-pin-1",
+                            "fascia-0-b-wing",
+                            "shell-3-0",
+                            "shell-3-0-pin-0",
+                            "shell-3-0-pin-1",
+                            "shell-3-1",
+                            "shell-3-1-pin-0",
+                            "shell-3-1-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-boot-support-1-1"
+                          ]
+                        },
+                        {
+                          "groups": 18,
+                          "parts": 18,
+                          "states": 8,
+                          "subsets": 30,
+                          "pathTests": 4931,
+                          "clusters": 12,
+                          "memoHits": 9,
+                          "closureUnions": 150,
+                          "closedSubsets": 24,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 2,
+                          "groupIds": [
+                            "fascia-0-a-mount",
+                            "fascia-0-a-pin-0",
+                            "fascia-0-a-pin-1",
+                            "fascia-0-a-wing",
+                            "fascia-0-b-mount",
+                            "fascia-0-b-pin-0",
+                            "fascia-0-b-pin-1",
+                            "fascia-0-b-wing",
+                            "shell-3-0",
+                            "shell-3-0-pin-0",
+                            "shell-3-0-pin-1",
+                            "shell-3-1",
+                            "shell-3-1-pin-0",
+                            "shell-3-1-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-boot-support-1-1",
+                            "upper-boot-support-pin-1-1-63"
+                          ]
+                        },
+                        {
+                          "groups": 19,
+                          "parts": 19,
+                          "states": 16,
+                          "subsets": 98,
+                          "pathTests": 9154,
+                          "clusters": 27,
+                          "memoHits": 29,
+                          "closureUnions": 400,
+                          "closedSubsets": 80,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 3,
+                          "groupIds": [
+                            "fascia-0-a-mount",
+                            "fascia-0-a-pin-0",
+                            "fascia-0-a-pin-1",
+                            "fascia-0-a-wing",
+                            "fascia-0-b-mount",
+                            "fascia-0-b-pin-0",
+                            "fascia-0-b-pin-1",
+                            "fascia-0-b-wing",
+                            "shell-3-0",
+                            "shell-3-0-pin-0",
+                            "shell-3-0-pin-1",
+                            "shell-3-1",
+                            "shell-3-1-pin-0",
+                            "shell-3-1-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-boot-support-1-1",
+                            "upper-boot-support-pin-1-1-55",
+                            "upper-boot-support-pin-1-1-63"
+                          ]
+                        },
+                        {
+                          "groups": 20,
+                          "parts": 20,
+                          "states": 25,
+                          "subsets": 204,
+                          "pathTests": 14544,
+                          "clusters": 46,
+                          "memoHits": 68,
+                          "closureUnions": 703,
+                          "closedSubsets": 172,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 4,
+                          "groupIds": [
+                            "fascia-0-a-mount",
+                            "fascia-0-a-pin-0",
+                            "fascia-0-a-pin-1",
+                            "fascia-0-a-wing",
+                            "fascia-0-b-mount",
+                            "fascia-0-b-pin-0",
+                            "fascia-0-b-pin-1",
+                            "fascia-0-b-wing",
+                            "shell-3-0",
+                            "shell-3-0-pin-0",
+                            "shell-3-0-pin-1",
+                            "shell-3-1",
+                            "shell-3-1-pin-0",
+                            "shell-3-1-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-boot-support-0-1",
+                            "upper-boot-support-1-1",
+                            "upper-boot-support-pin-1-1-55",
+                            "upper-boot-support-pin-1-1-63"
+                          ]
+                        },
+                        {
+                          "groups": 21,
+                          "parts": 21,
+                          "states": 37,
+                          "subsets": 348,
+                          "pathTests": 21217,
+                          "clusters": 69,
+                          "memoHits": 128,
+                          "closureUnions": 1098,
+                          "closedSubsets": 298,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 5,
+                          "groupIds": [
+                            "fascia-0-a-mount",
+                            "fascia-0-a-pin-0",
+                            "fascia-0-a-pin-1",
+                            "fascia-0-a-wing",
+                            "fascia-0-b-mount",
+                            "fascia-0-b-pin-0",
+                            "fascia-0-b-pin-1",
+                            "fascia-0-b-wing",
+                            "fascia-1-a-pin-1",
+                            "shell-3-0",
+                            "shell-3-0-pin-0",
+                            "shell-3-0-pin-1",
+                            "shell-3-1",
+                            "shell-3-1-pin-0",
+                            "shell-3-1-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-boot-support-0-1",
+                            "upper-boot-support-1-1",
+                            "upper-boot-support-pin-1-1-55",
+                            "upper-boot-support-pin-1-1-63"
+                          ]
+                        },
+                        {
+                          "groups": 22,
+                          "parts": 22,
+                          "states": 52,
+                          "subsets": 563,
+                          "pathTests": 30174,
+                          "clusters": 100,
+                          "memoHits": 218,
+                          "closureUnions": 1692,
+                          "closedSubsets": 490,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 6,
+                          "groupIds": [
+                            "fascia-0-a-mount",
+                            "fascia-0-a-pin-0",
+                            "fascia-0-a-pin-1",
+                            "fascia-0-a-wing",
+                            "fascia-0-b-mount",
+                            "fascia-0-b-pin-0",
+                            "fascia-0-b-pin-1",
+                            "fascia-0-b-wing",
+                            "fascia-1-a-pin-0",
+                            "fascia-1-a-pin-1",
+                            "shell-3-0",
+                            "shell-3-0-pin-0",
+                            "shell-3-0-pin-1",
+                            "shell-3-1",
+                            "shell-3-1-pin-0",
+                            "shell-3-1-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-boot-support-0-1",
+                            "upper-boot-support-1-1",
+                            "upper-boot-support-pin-1-1-55",
+                            "upper-boot-support-pin-1-1-63"
+                          ]
+                        },
+                        {
+                          "groups": 23,
+                          "parts": 23,
+                          "states": 64,
+                          "subsets": 654,
+                          "pathTests": 35848,
+                          "clusters": 119,
+                          "memoHits": 258,
+                          "closureUnions": 1995,
+                          "closedSubsets": 565,
+                          "budgetLimited": false,
+                          "exhausted": true,
+                          "scopeLimit": false,
+                          "complete": false,
+                          "method": "exact-directed-blocker-closure-unions-v1",
+                          "budget": {
+                            "unions": 3000000,
+                            "states": 20000,
+                            "clusters": 6000
+                          },
+                          "rewoundOperations": 7,
+                          "groupIds": [
+                            "fascia-0-a-mount",
+                            "fascia-0-a-pin-0",
+                            "fascia-0-a-pin-1",
+                            "fascia-0-a-wing",
+                            "fascia-0-b-mount",
+                            "fascia-0-b-pin-0",
+                            "fascia-0-b-pin-1",
+                            "fascia-0-b-wing",
+                            "fascia-1-a-mount",
+                            "fascia-1-a-pin-0",
+                            "fascia-1-a-pin-1",
+                            "shell-3-0",
+                            "shell-3-0-pin-0",
+                            "shell-3-0-pin-1",
+                            "shell-3-1",
+                            "shell-3-1-pin-0",
+                            "shell-3-1-pin-1",
+                            "upper-bonnet-support-0--1",
+                            "upper-bonnet-support-0-1",
+                            "upper-boot-support-0-1",
+                            "upper-boot-support-1-1",
+                            "upper-boot-support-pin-1-1-55",
+                            "upper-boot-support-pin-1-1-63"
+                          ]
+                        },
+                        {
+                          "scopeLimit": true,
+                          "groups": 47,
+                          "parts": 47,
+                          "groupIds": []
+                        }
+                      ],
+                      "topLevelOperations": 355,
+                      "scopeLimitsApplied": true
+                    },
+                    "gate": {
+                      "ok": true,
+                      "beforeResidualParts": 16,
+                      "afterResidualParts": 16,
+                      "residualChange": 0,
+                      "newlyTrappedRetainedIds": [],
+                      "releasedRetainedIds": [],
+                      "newTrappedIds": [],
+                      "reason": null,
+                      "physicalFitCertified": false
+                    },
+                    "legacyMs": 5857.457972,
+                    "extendedMs": 4488.013057,
+                    "blockedBefore": [
+                      "fascia-0-a-mount",
+                      "fascia-0-a-pin-0",
+                      "fascia-0-a-pin-1",
+                      "fascia-0-a-wing",
+                      "fascia-0-b-mount",
+                      "fascia-0-b-pin-0",
+                      "fascia-0-b-pin-1",
+                      "fascia-0-b-wing",
+                      "shell-3-0",
+                      "shell-3-0-pin-0",
+                      "shell-3-0-pin-1",
+                      "shell-3-1",
+                      "shell-3-1-pin-0",
+                      "shell-3-1-pin-1",
+                      "upper-bonnet-support-0--1",
+                      "upper-bonnet-support-0-1"
+                    ],
+                    "blockedAfter": [
+                      "fascia-0-a-mount",
+                      "fascia-0-a-pin-0",
+                      "fascia-0-a-pin-1",
+                      "fascia-0-a-wing",
+                      "fascia-0-b-mount",
+                      "fascia-0-b-pin-0",
+                      "fascia-0-b-pin-1",
+                      "fascia-0-b-wing",
+                      "shell-3-0",
+                      "shell-3-0-pin-0",
+                      "shell-3-0-pin-1",
+                      "shell-3-1",
+                      "shell-3-1-pin-0",
+                      "shell-3-1-pin-1",
+                      "upper-bonnet-support-0--1",
+                      "upper-bonnet-support-0-1"
+                    ],
+                    "complete": false,
+                    "scope": "Actual original native source geometry unchanged. Exact deterministic cardinal rigid sequence research only, no mould fit, rotational release, tool/hand clearance, strength, running motion or physical assembly verified.",
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "independentCADAccepted": false
+                  },
+                  "status": "200 synthetic controls agree with legacy existence; actual core24 bounded exhaustive rewinds did not resolve 8 or 16 trapped original groups, so physical geometry redesign required; no release.",
                   "releaseEligible": false,
                   "physicalFitCertified": false
+                },
+                "splitCoreNotchback": {
+                  "status": "Fresh local geometry study: split two 64179 closed frames into 6 orthogonal stock rails preserving original 16 seated port locations, 3 disconnected components. One-carrier bridge atlas 172 nominal validated, 22 mirrored pairs on distinct hosts plus 41 shared-root mirrored front candidates. Testing exact source, support, CAD and complete access; no release.",
+                  "local": {
+                    "stats": {
+                      "free": 249,
+                      "templates": 288,
+                      "poses": 159946,
+                      "matches": 948,
+                      "freePoses": 420,
+                      "nominalOptions": 456,
+                      "validated": 172
+                    },
+                    "pairs": 22,
+                    "options": 0,
+                    "valid": 172
+                  },
+                  "physicalFitCertified": false,
+                  "releaseEligible": false
                 }
               }
             },
@@ -30812,7 +32159,7 @@
                   }
                 ],
                 "run": 52874555652,
-                "status": "actual corrected run 52874555652 in progress; pending exact source, original pixel and heldout gates",
+                "status": "Completed original strict research; no eligible 972-part source-skin refinement; incumbent preserved.",
                 "failedAttempt": {
                   "branch": "research/lowwedge-source-skin-target",
                   "head": "e62c170eccc67171d70b9dbd240016ae1bd99ce3",
@@ -30837,7 +32184,193 @@
                 },
                 "description": "Same exact chroma owner reuse and source gates on archived 972-part lowwedge, per-view normalized deficit rank, original 500 strict final appearance comparison.",
                 "releaseEligible": false,
-                "physicalFitCertified": false
+                "physicalFitCertified": false,
+                "job": 163688020785,
+                "artifact": 18294750396,
+                "digest": "sha256:e8f5060a3a0087787ebad249447e7fcfabe062e46b43af1649f2debce8a5f7d1",
+                "result": {
+                  "accepted": false,
+                  "parts": 972,
+                  "hash": "eb52ebc1e1f2b342bbcc0133dd7d4b2a2391a3945ebc1f9eb18243365f2d2c93",
+                  "skinResult": [
+                    {
+                      "id": "left",
+                      "eligible": true,
+                      "before": 68.3507549361208,
+                      "after": 68.3507549361208
+                    },
+                    {
+                      "id": "front",
+                      "eligible": true,
+                      "before": 65.03367225670144,
+                      "after": 65.03367225670144
+                    },
+                    {
+                      "id": "rear",
+                      "eligible": true,
+                      "before": 68.41463414634147,
+                      "after": 68.41463414634147
+                    },
+                    {
+                      "id": "overhead",
+                      "eligible": true,
+                      "before": 80.901774659513,
+                      "after": 80.901774659513
+                    }
+                  ],
+                  "originalSkin": false,
+                  "checks": [],
+                  "residual": 0,
+                  "chapters": 41,
+                  "passes": [
+                    {
+                      "accepted": null,
+                      "rejected": {
+                        "fixed source visible skin/role/region gate": 156,
+                        "connected seed, CAD and exact silhouette nonregression": 3,
+                        "independent support": 26,
+                        "static arch or original exterior": 36
+                      }
+                    }
+                  ],
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false
+                },
+                "consolidation": {
+                  "branch": "research/lowwedge-exact-plate-consolidation",
+                  "head": "15c30fa7420738a758b07ea5250df7604d9379ca",
+                  "tree": "b8c5cae45f675629307682ae7015a1ad0ff0371e",
+                  "paths": [
+                    {
+                      "path": "car-coplanar-plate-consolidation.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "2cff7f3be533b617e405a0f8c33ebddd3de2e0db"
+                    },
+                    {
+                      "path": "scripts/research-lowwedge-exact-plate-consolidation.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "085a0a7d7ec8638f560fe14ba1aeba66c687a2f7"
+                    },
+                    {
+                      "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "b93cf624433eb50f96b8a2a42e62fbe58ba1eecd"
+                    }
+                  ],
+                  "run": 52880281259,
+                  "status": "Local actual 972 model: no exact leaf unions, even grouping by same surface normal; original retained; remote queued.",
+                  "controls": {
+                    "atlas": {
+                      "eligible": 2,
+                      "groups": 1,
+                      "templates": 2,
+                      "poses": 8,
+                      "exactFootprints": 1,
+                      "duplicate": 0,
+                      "withheld": 0
+                    },
+                    "check": {
+                      "id": "a",
+                      "original": [
+                        "a",
+                        "b"
+                      ],
+                      "replacement": "3710",
+                      "position": [
+                        0,
+                        0.4,
+                        0
+                      ],
+                      "exactContacts": [
+                        {
+                          "shaft": "base",
+                          "center": [
+                            0,
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "shaft": "base",
+                          "center": [
+                            1,
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "shaft": "base",
+                          "center": [
+                            2,
+                            0,
+                            0
+                          ]
+                        },
+                        {
+                          "shaft": "base",
+                          "center": [
+                            3,
+                            0,
+                            0
+                          ]
+                        }
+                      ],
+                      "saved": 1
+                    },
+                    "mixedColourRejected": true,
+                    "dependentRejected": true
+                  },
+                  "local": {
+                    "name": "lowwedge",
+                    "originalParts": 972,
+                    "parts": 972,
+                    "saved": 0,
+                    "hash": "eb52ebc1e1f2b342bbcc0133dd7d4b2a2391a3945ebc1f9eb18243365f2d2c93",
+                    "residual": 0,
+                    "chapters": 41,
+                    "accepted": false,
+                    "rounds": [
+                      {
+                        "pass": 0,
+                        "parts": 972,
+                        "atlas": {
+                          "eligible": 49,
+                          "groups": 10,
+                          "templates": 103,
+                          "poses": 10448,
+                          "exactFootprints": 0,
+                          "duplicate": 0,
+                          "withheld": 0
+                        },
+                        "options": 0,
+                        "rows": [],
+                        "selected": null
+                      }
+                    ],
+                    "physicalFitCertified": false,
+                    "releaseEligible": false
+                  },
+                  "allNormalLocal": {
+                    "stats": {
+                      "eligible": 49,
+                      "groups": 5,
+                      "templates": 336,
+                      "poses": 44176,
+                      "exactFootprints": 0,
+                      "duplicate": 0,
+                      "withheld": 0
+                    },
+                    "pairs": 0,
+                    "options": 0,
+                    "valid": 0
+                  },
+                  "releaseEligible": false,
+                  "physicalFitCertified": false
+                }
               }
             }
           },
@@ -58763,7 +60296,7 @@
         }
       ],
       "run": 52878515558,
-      "status": "Research branch queued; default full source raster unchanged, opt-in delta mode only. V8 synthetic actual projection kernel parity passed.",
+      "status": "Local real unindexed parity passes but no runtime gain; original remains default. Indexed followup passed local strict actual two-model controls.",
       "synthetic": {
         "syntheticRows": 84,
         "baseParts": 666,
@@ -58799,7 +60332,245 @@
       },
       "description": "Exact source silhouette occupancy multiplicities, immutable baseline clipping counts, sparse candidate overlay, native CAD export validation for all proposals, full fallback for wide edits. First dense implementation slower and discarded. Remote actual frozen notchback and minivan mask/score/guard parity and application-count gate pending.",
       "releaseEligible": false,
-      "physicalFitCertified": false
+      "physicalFitCertified": false,
+      "localActualUnindexed": {
+        "name": "notchback",
+        "originalParts": 477,
+        "sourceHash": "0bef4af8fd48825dd9e4e636eca6395bb9c54c47319943a2cfaf91c1998533f8",
+        "placementHash": "3c7964f0af05e46ff1c4398b6cdc81d31abc5a876d6fcb3376402cf42d370ca6",
+        "probes": 51,
+        "local": 50,
+        "frames": 4,
+        "exactMaskPixelAndClipParity": true,
+        "exactSourceScoreAndGuardParity": true,
+        "duplicateRejected": true,
+        "mutationCacheParity": true,
+        "rounds": [
+          {
+            "deltaMs": 1013.3865700000006,
+            "legacyMs": 965.4462449999974,
+            "speedup": 0.9526929540816756
+          },
+          {
+            "deltaMs": 992.8249810000016,
+            "legacyMs": 1003.4041920000018,
+            "speedup": 1.0106556656031604
+          },
+          {
+            "deltaMs": 915.6152339999971,
+            "legacyMs": 853.894769999999,
+            "speedup": 0.9325912657324809
+          }
+        ],
+        "estimatedFullApplications": 71511,
+        "actualDeltaApplications": 219,
+        "deltaStats": {
+          "comparisons": 200,
+          "changedRecords": 292,
+          "unchangedRecords": 95228,
+          "partMaskApplications": 769,
+          "initialRecords": 477,
+          "underflows": 0,
+          "fullFallbacks": 1
+        },
+        "legacyStats": {
+          "hits": 95968,
+          "misses": 493,
+          "evictions": 0,
+          "bytes": 66708,
+          "entries": 493,
+          "triangleProjections": 4869176
+        },
+        "acceleratedStats": {
+          "hits": 435,
+          "misses": 493,
+          "evictions": 0,
+          "bytes": 66708,
+          "entries": 493,
+          "triangleProjections": 4869176
+        },
+        "physicalFitCertified": false,
+        "releaseEligible": false,
+        "sourceParityOnly": true,
+        "scope": "All probes are diagnostic pose/part edits of checked original reference geometry, not proposed connected vehicles or physical models. No release or build-quality claim."
+      },
+      "indexed": {
+        "branch": "research/exact-source-indexed-delta",
+        "head": "6c18af5be413813d4be607d08620db22c275152b",
+        "tree": "c4c632522741e1148079e95764a2fd33ea3d6df5",
+        "paths": [
+          {
+            "path": "cad-bridge.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "520eece5c9a523353955314d594bdd76304b1397"
+          },
+          {
+            "path": "cad-native-raster.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "167b73df025b5d7dc45814d4ceab5a508c2998d7"
+          },
+          {
+            "path": "scripts/research-exact-source-delta-occupancy.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "551b83c2e8d25bc748db0348a0077ad646430540"
+          },
+          {
+            "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "521ed52d204e3f344ee63fd4fb4e690921da57bf"
+          }
+        ],
+        "run": 52881009199,
+        "status": "Local original 477 saloon and 421 minivan, each 51 exact mask/source/record probes plus malformed mapping and deep mutation controls. Native record index combined with sparse occupancy yields ~10–14x warm local raster speed. Independent CI pending; no default change yet.",
+        "local": [
+          {
+            "name": "notchback",
+            "originalParts": 477,
+            "sourceHash": "0bef4af8fd48825dd9e4e636eca6395bb9c54c47319943a2cfaf91c1998533f8",
+            "placementHash": "3c7964f0af05e46ff1c4398b6cdc81d31abc5a876d6fcb3376402cf42d370ca6",
+            "probes": 51,
+            "local": 50,
+            "frames": 4,
+            "exactMaskPixelAndClipParity": true,
+            "exactSourceScoreAndGuardParity": true,
+            "exactNativeRecordParity": true,
+            "invalidMappingParity": true,
+            "deepMutablePoseParity": true,
+            "duplicateRejected": true,
+            "mutationCacheParity": true,
+            "rounds": [
+              {
+                "deltaMs": 87.91871799999717,
+                "legacyMs": 1181.875215,
+                "speedup": 13.442816750353867
+              },
+              {
+                "deltaMs": 104.05807500000083,
+                "legacyMs": 1433.096765000002,
+                "speedup": 13.772086068284375
+              },
+              {
+                "deltaMs": 113.60721199999898,
+                "legacyMs": 1321.3814129999992,
+                "speedup": 11.631140221978258
+              }
+            ],
+            "estimatedFullApplications": 71511,
+            "actualDeltaApplications": 219,
+            "deltaStats": {
+              "comparisons": 200,
+              "changedRecords": 292,
+              "unchangedRecords": 95228,
+              "partMaskApplications": 769,
+              "initialRecords": 477,
+              "underflows": 0,
+              "fullFallbacks": 1,
+              "recordIndex": {
+                "initial": 477,
+                "reused": 98244,
+                "mapped": 120,
+                "candidates": 201
+              }
+            },
+            "legacyStats": {
+              "hits": 95968,
+              "misses": 493,
+              "evictions": 0,
+              "bytes": 66708,
+              "entries": 493,
+              "triangleProjections": 4869176
+            },
+            "acceleratedStats": {
+              "hits": 435,
+              "misses": 493,
+              "evictions": 0,
+              "bytes": 66708,
+              "entries": 493,
+              "triangleProjections": 4869176
+            },
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "sourceParityOnly": true,
+            "scope": "All probes are diagnostic pose/part edits of checked original reference geometry, not proposed connected vehicles or physical models. No release or build-quality claim."
+          },
+          {
+            "name": "minivan",
+            "originalParts": 421,
+            "sourceHash": "fc0d55b182ed9f1c13a2eac875e198f09fd1579cea7044739c1786f432116887",
+            "placementHash": "6949f9a8c5e647934631c5fb5f750c3e2ac120d3a307111b76334b1ca92d8b6b",
+            "probes": 51,
+            "local": 50,
+            "frames": 4,
+            "exactMaskPixelAndClipParity": true,
+            "exactSourceScoreAndGuardParity": true,
+            "exactNativeRecordParity": true,
+            "invalidMappingParity": true,
+            "deepMutablePoseParity": true,
+            "duplicateRejected": true,
+            "mutationCacheParity": true,
+            "rounds": [
+              {
+                "deltaMs": 108.09800399999949,
+                "legacyMs": 1088.7867640000004,
+                "speedup": 10.072218946799476
+              },
+              {
+                "deltaMs": 92.8284829999975,
+                "legacyMs": 1145.9666639999996,
+                "speedup": 12.344989673051431
+              },
+              {
+                "deltaMs": 81.82595500000025,
+                "legacyMs": 1065.6686760000011,
+                "speedup": 13.023602058784379
+              }
+            ],
+            "estimatedFullApplications": 63111,
+            "actualDeltaApplications": 219,
+            "deltaStats": {
+              "comparisons": 200,
+              "changedRecords": 292,
+              "unchangedRecords": 84028,
+              "partMaskApplications": 713,
+              "initialRecords": 421,
+              "underflows": 0,
+              "fullFallbacks": 1,
+              "recordIndex": {
+                "initial": 421,
+                "reused": 86689,
+                "mapped": 120,
+                "candidates": 201
+              }
+            },
+            "legacyStats": {
+              "hits": 84693,
+              "misses": 437,
+              "evictions": 0,
+              "bytes": 53716,
+              "entries": 437,
+              "triangleProjections": 4755280
+            },
+            "acceleratedStats": {
+              "hits": 416,
+              "misses": 437,
+              "evictions": 0,
+              "bytes": 53716,
+              "entries": 437,
+              "triangleProjections": 4755280
+            },
+            "physicalFitCertified": false,
+            "releaseEligible": false,
+            "sourceParityOnly": true,
+            "scope": "All probes are diagnostic pose/part edits of checked original reference geometry, not proposed connected vehicles or physical models. No release or build-quality claim."
+          }
+        ],
+        "releaseEligible": false,
+        "physicalFitCertified": false
+      }
     }
   },
   "releaseEligible": false,
@@ -59364,9 +61135,9 @@
     },
     "pr": 323,
     "workflows": 51,
-    "passedAtObservation": 26,
-    "verifiedWorkflows": 26,
-    "verifiedJobs": 49,
+    "passedAtObservation": 31,
+    "verifiedWorkflows": 31,
+    "verifiedJobs": 56,
     "productionStatus": "v3.13 exact production remains live"
   },
   "cumulativeReleaseCandidate": {
@@ -60577,8 +62348,38 @@
       ]
     ],
     "workflowsObserved": 81,
-    "workflowStatus": "1/81 initial workflows successful; 1 exact job lists verified. No merge approval.",
+    "workflowStatus": "5/81 workflows successful; 5 exact job lists verified. No merge approval.",
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Consolidate overlapping prepared version checks without dropping any change or release note."
+  },
+  "localExecutorRestored": {
+    "status": "Active; exact branch dependency snapshots hashed against GitHub blobs and archived native source bundles checked. Actual local research tests may proceed independently of queued CI.",
+    "sourceSnapshots": {
+      "core16": {
+        "head": "38b8136fa5c680ea69d850a143e53ed4d2866d3b",
+        "files": 12,
+        "errors": []
+      },
+      "newperf": {
+        "head": "582335e99d11d97d3a3d01baba8f4287d0b3141a",
+        "files": 18,
+        "errors": []
+      },
+      "rescue": {
+        "head": "aeb8c09dba48b8b209ffdffbbdb0cb913d0b6dd5",
+        "files": 45,
+        "errors": []
+      },
+      "mergeplates": {
+        "head": "15c30fa7420738a758b07ea5250df7604d9379ca",
+        "files": 53,
+        "errors": []
+      },
+      "rotatedFrame": {
+        "head": "7225a46a244402ba372c2debc75d20aaa3c53bde",
+        "files": 85,
+        "errors": []
+      }
+    }
   }
 }
