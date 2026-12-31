@@ -21,13 +21,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for spec in "18242969924 4cfb637ecb0d99ddc9189d0022c491b833185226cf502309eee928cdd9e8ff0e lowwedge 231da7098d7494a99c3bc8c67f2b102e8fa4471b0b8d7beac214c111bde9c564" "18260203548 b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f trailutility de9c0ad4388a335e2cf50493ad2c5c53409debe152d50fb9bed42f0e233af146"; do
-            read -r id digest name parent <<< "$spec"
+          for spec in "18254385372 b65e5f8436d93366539f181da13848f1a82e3dd35177c912d703fb0fa86d211e lowwedge 231da7098d7494a99c3bc8c67f2b102e8fa4471b0b8d7beac214c111bde9c564 ebae00799d74a814eedcc76a25555864b0b3430e6003a9cf4b0af4fc71c953d0 2009fe63805ca1883a687f865587416482b3a1388c88bebb6bd7ee1ba0c59db5" "18260203548 b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f trailutility de9c0ad4388a335e2cf50493ad2c5c53409debe152d50fb9bed42f0e233af146 38f9c65ee6deca4c688a5b46e73689cbbe8755ef7aafdaec9d23cfe9a82daf39 90c63f6272542509a2d390a2ac78c3b941ce6a4d4ba07a70e229b56052b16bab"; do
+            read -r id digest name parent source base <<< "$spec"
             gh api repos/MaviUK/technic-design-lab/actions/artifacts/$id/zip > /tmp/$name.zip
             echo "$digest  /tmp/$name.zip" | sha256sum -c -
             unzip -q /tmp/$name.zip -d /tmp/$name
-            node - "$name" "$parent" <<'NODE'
-          const fs=require('fs'),P=require('path'),H=require('./car-access-sha256'),[name,parent]=process.argv.slice(2),walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]),rows=walk('/tmp/'+name).filter(p=>p.endsWith('/frozen-job.json')).filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).incumbent.placements))===parent);
+            node - "$name" "$parent" "$source" "$base" <<'NODE'
+          const fs=require('fs'),P=require('path'),H=require('./car-access-sha256'),[name,parent,source,base]=process.argv.slice(2),walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]),hash=x=>H.hash(JSON.stringify(x)),rows=walk('/tmp/'+name).filter(p=>p.endsWith('/frozen-job.json')).filter(p=>{const j=JSON.parse(fs.readFileSync(p));return hash(j.incumbent.placements)===parent&&hash({target:j.target,source:j.source})===source&&hash(j.base.placements)===base;});
           if(rows.length!==1)throw Error('Exact frozen source artifact withheld '+name);fs.copyFileSync(rows[0],'/tmp/'+name+'-input.json');
           NODE
           done
