@@ -21,7 +21,7 @@
     "head": "f4f7349fccbddc2f13fe5ee818fb554466579569",
     "tree": "c3f25257e4c75768f1820998a9518740b0457ece",
     "base": "02f122f0358e1c9da1cbcf9423753138ce5547ca",
-    "status": "Held: 56 of 58 exact PR workflows passed; actual pickup detail 600 versus released638 fails historical fixed-source/depth quality. Identified 8 offending exact released suffix pieces; alternative630 independently CAD/guide verified with strengthened feature guard and small gain vs600 but old638 silhouette/depth still not recovered. Diversified protected split-plate search now running. Connected-end harness missing production finish policy correction staged. Full equivalent source/depth, strengthened role, history and new full release gates required. No count-expectation-only changes."
+    "status": "Held: 56/58 v3.20 workflows passed, two existing failures. The 630 protected pickup independently accepted but old638 source/depth unrecovered. Found actual stud-clutch root provenance bug (existing stud lacked owner), fixed in separate protected split-plate and actual isolated detail worker research branches, verified on exact nominal regression coupons. Three-class worker, same-parent independent historical A/B and split-plate recovery running. No release assumption or count-only waiver."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -109559,6 +109559,804 @@
       },
       "physicalFitCertified": false,
       "releaseEligible": false
+    },
+    "turn56": {
+      "scope": "Substantial independently checked pickup reconstruction; precise stud-owner and carrier-panel root corrections; actual isolated production worker research against same original released models.",
+      "release": "Held: 56/58 v3.20 workflows passed, two existing failures. The 630 protected pickup independently accepted but old638 source/depth unrecovered. Found actual stud-clutch root provenance bug (existing stud lacked owner), fixed in separate protected split-plate and actual isolated detail worker research branches, verified on exact nominal regression coupons. Three-class worker, same-parent independent historical A/B and split-plate recovery running. No release assumption or count-only waiver.",
+      "pickupGrowth": {
+        "branch": {
+          "branch": "research/mechanism-first-body-growth",
+          "head": "120c732fc7b2e27ecdd459933d8dc14ca592b74e",
+          "tree": "0efb051e778c05a373fde7dd54ee66f10f1c2216",
+          "entries": [
+            {
+              "path": "scripts/mechanism-first-body-growth.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "382c475f8841bc1200c3b7d37a1e661ba2cda076"
+            },
+            {
+              "path": ".github/workflows/mechanism-first-body-growth.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "402e9575785c45a2bb1b020c0a06bc129e48bd93"
+            },
+            {
+              "path": "car-native-panel-seat-research.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "adbe249f575bb2466692dcac2d9945054212fd1a"
+            },
+            {
+              "path": "car-native-panel-mirror-portfolio.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "411d7a725709a1efab88b3254f397dba8ad60a95"
+            },
+            {
+              "path": "car-fixed-photo-regional.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "8938cd4cda700a41a460ecce3996ed03ac440cb2"
+            },
+            {
+              "path": "car-visible-shell-coverage.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "2fd2346e3839a3ffc50eca3762b67b3599cb3ac4"
+            }
+          ],
+          "previous": "24bc795943e7e24eeab4d05ede239ad973aa105f",
+          "added": {
+            "path": "cad-assembly-access.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "67d5ba1752062f287d8bf90b019545f40d54c046"
+          }
+        },
+        "run": 53014748513,
+        "job": 164153043469,
+        "artifact": 18351301063,
+        "digest": "sha256:15052ac0cf63e5c01048db6a4d31227d98e037cd58d7af0224b09ffe37631e20",
+        "source": {
+          "profile": "pickup",
+          "status": "candidate",
+          "parts": 329,
+          "hash": "53b97a31113520c0c4b35b36da8418f6cb16d3cc50aa352466c1efd4822dbb68",
+          "selected": [
+            {
+              "mode": "native-panel",
+              "parts": 6,
+              "stock": "64782",
+              "sourceGain": 6.093683393778257,
+              "depthGain": 0.009145558212299839
+            },
+            {
+              "mode": "native-panel",
+              "parts": 6,
+              "stock": "67142+68196",
+              "sourceGain": 1.0758859089409731,
+              "depthGain": 0.008633195817328417
+            },
+            {
+              "mode": "native-panel",
+              "parts": 6,
+              "stock": "64782",
+              "sourceGain": 0.8747253069391808,
+              "depthGain": 0.00071208690434824
+            },
+            {
+              "mode": "native-panel",
+              "parts": 6,
+              "stock": "67142+68196",
+              "sourceGain": 0.8198650609849298,
+              "depthGain": 0.008848206611318882
+            },
+            {
+              "mode": "native-panel",
+              "parts": 3,
+              "stock": "64782",
+              "sourceGain": 0.9655604028738468,
+              "depthGain": 0
+            }
+          ],
+          "source": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 45.4576,
+              "after": 58.0369,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 23.9278,
+              "after": 36.2884,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 44.0374,
+              "after": 57.3149,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 34.1804,
+              "after": 35.2819,
+              "nonRegression": true
+            }
+          ],
+          "historical": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 58.148,
+              "after": 58.0369,
+              "nonRegression": false
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 44.1917,
+              "after": 36.2884,
+              "nonRegression": false
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 57.6762,
+              "after": 57.3149,
+              "nonRegression": false
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 64.7538,
+              "after": 35.2819,
+              "nonRegression": false
+            }
+          ],
+          "knownRoles": [
+            {
+              "id": "front:headlight:image-left",
+              "original": 16,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "front:headlight:image-right",
+              "original": 16,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "front:grille:2",
+              "original": 370,
+              "partial": 124,
+              "after": 124
+            },
+            {
+              "id": "front:front-bumper:3",
+              "original": 270,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "rear:rear-lamp:image-left",
+              "original": 0,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "rear:rear-lamp:image-right",
+              "original": 0,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "rear:rear-bumper:2",
+              "original": 270,
+              "partial": 270,
+              "after": 270
+            }
+          ],
+          "strict": [
+            0,
+            0
+          ],
+          "chapters": 14,
+          "releaseEligible": false,
+          "physicalFitCertified": false,
+          "physicalStrengthCertified": false,
+          "loadedMotionCertified": false,
+          "sourceMatedContactMotionAccepted": false,
+          "heldOutUsedForSelection": false
+        },
+        "independent": {
+          "schema": "mechanism-first-body-growth-v1",
+          "profile": "pickup",
+          "seedHash": "bdb782991f737cb1512ecc03f9513abc23e43ae63988a040cda9d2ca02e06578",
+          "partialHash": "78531a914832b865558dee6bbc46ffeeff15b6269e260e82cf609d19f5e99882",
+          "seedParts": 167,
+          "partialParts": 302,
+          "originalParts": 445,
+          "originalHash": "1574d5b14dcd64376ae6f18a60e113a3930897f65d39dd1b4b9d2f14d25b2a84",
+          "sourceReferenceHash": "d381d8c18381517919e42141044d9cf382790a7bfa5691de525de9e8a93cc702",
+          "range": [
+            -12,
+            12
+          ],
+          "releaseEligible": false,
+          "physicalFitCertified": false,
+          "physicalStrengthCertified": false,
+          "loadedMotionCertified": false,
+          "sourceMatedContactMotionAccepted": false,
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": true,
+          "results": [
+            {
+              "id": "partial",
+              "parts": 302,
+              "hash": "78531a914832b865558dee6bbc46ffeeff15b6269e260e82cf609d19f5e99882",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 45.4576,
+                  "independent": 45.46
+                },
+                {
+                  "id": "left",
+                  "source": 23.9278,
+                  "independent": 23.93
+                },
+                {
+                  "id": "rear",
+                  "source": 44.0374,
+                  "independent": 44.04
+                },
+                {
+                  "id": "overhead",
+                  "source": 34.1804,
+                  "independent": 34.19
+                }
+              ],
+              "weightedCAD": 36.903
+            },
+            {
+              "id": "grown",
+              "parts": 329,
+              "hash": "53b97a31113520c0c4b35b36da8418f6cb16d3cc50aa352466c1efd4822dbb68",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 58.0369,
+                  "independent": 58.04
+                },
+                {
+                  "id": "left",
+                  "source": 36.2884,
+                  "independent": 36.29
+                },
+                {
+                  "id": "rear",
+                  "source": 57.3149,
+                  "independent": 57.31
+                },
+                {
+                  "id": "overhead",
+                  "source": 35.2819,
+                  "independent": 35.29
+                }
+              ],
+              "weightedCAD": 46.7327
+            },
+            {
+              "id": "complete-original-static",
+              "parts": 445,
+              "hash": "1574d5b14dcd64376ae6f18a60e113a3930897f65d39dd1b4b9d2f14d25b2a84",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 58.148,
+                  "independent": 58.16
+                },
+                {
+                  "id": "left",
+                  "source": 44.1917,
+                  "independent": 44.19
+                },
+                {
+                  "id": "rear",
+                  "source": 57.6762,
+                  "independent": 57.69
+                },
+                {
+                  "id": "overhead",
+                  "source": 64.7538,
+                  "independent": 64.75
+                }
+              ],
+              "weightedCAD": 56.2006
+            }
+          ],
+          "selected": [
+            {
+              "mode": "native-panel",
+              "parts": 6,
+              "stock": "64782"
+            },
+            {
+              "mode": "native-panel",
+              "parts": 6,
+              "stock": "67142+68196"
+            },
+            {
+              "mode": "native-panel",
+              "parts": 6,
+              "stock": "64782"
+            },
+            {
+              "mode": "native-panel",
+              "parts": 6,
+              "stock": "67142+68196"
+            },
+            {
+              "mode": "native-panel",
+              "parts": 3,
+              "stock": "64782"
+            }
+          ],
+          "knownRoles": [
+            {
+              "id": "front:headlight:image-left",
+              "original": 16,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "front:headlight:image-right",
+              "original": 16,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "front:grille:2",
+              "original": 370,
+              "partial": 124,
+              "after": 124
+            },
+            {
+              "id": "front:front-bumper:3",
+              "original": 270,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "rear:rear-lamp:image-left",
+              "original": 0,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "rear:rear-lamp:image-right",
+              "original": 0,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "rear:rear-bumper:2",
+              "original": 270,
+              "partial": 270,
+              "after": 270
+            }
+          ],
+          "strictResidual": [
+            0,
+            0
+          ],
+          "chapters": 14,
+          "chapterImages": 14,
+          "originalMotionRangeRetained": [
+            -12,
+            12
+          ],
+          "continuousNewBodyClearance": true,
+          "remainingSourceMotion": 0,
+          "noNewMovingMates": true,
+          "sourceTriangleParity": true,
+          "partialBodyOnly": true
+        },
+        "scope": "Exact partial302 to grown329 with five native stock additions, all four fixed source views improved, weighted36.903 to46.7327, strict0, original steering nominal [-12,12] new-body continuous separation and 14 illustrated chapters; still incomplete relative static445 (56.2006), especially overhead."
+      },
+      "otherBodyGrowth": {
+        "hatchback": 164153042945,
+        "van": 164153043436,
+        "roadster": 164153032567,
+        "status": "In progress at last query; van external CAD."
+      },
+      "splitPlate": {
+        "initial": {
+          "branch": "research/protected-pickup-split-plate-recovery",
+          "head": "49309e87df23c9f3105f66ee7a7d371c01cbc0a8",
+          "tree": "18ba5fb27d944252f5621b4c44407b0fb5e196df",
+          "entries": [
+            {
+              "path": "car-directed-surface-portfolio.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "ca11bec5f13383363941bc3fcaa1f2435e12cd04"
+            },
+            {
+              "path": "scripts/protected-pickup-split-plate.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "1bc8e72c0a2dfa31961ff0c5513b30b8fc7af243"
+            },
+            {
+              "path": "scripts/protected-pickup-split-plate-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "43c2197d7c6032d91234b83bd713284005c9d8e2"
+            },
+            {
+              "path": ".github/workflows/protected-pickup-split-plate-recovery.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "f95c7e0338a7616eefe79cfd01cd45e455396979"
+            }
+          ]
+        },
+        "syntaxFailure": {
+          "run": 53015076758,
+          "job": 164154145141,
+          "reason": "Duplicate const used; renamed portfolioUsed and syntax checked."
+        },
+        "second": {
+          "branch": "research/protected-pickup-split-plate-recovery",
+          "head": "b0e633761923edc30ef379ca98053d3d1d0ef613",
+          "tree": "501e7295812e9c2fa1078dade64cb52e34c3d372",
+          "entries": [
+            {
+              "path": "car-directed-surface-portfolio.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "ca11bec5f13383363941bc3fcaa1f2435e12cd04"
+            },
+            {
+              "path": "scripts/protected-pickup-split-plate.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "1bc8e72c0a2dfa31961ff0c5513b30b8fc7af243"
+            },
+            {
+              "path": "scripts/protected-pickup-split-plate-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "43c2197d7c6032d91234b83bd713284005c9d8e2"
+            },
+            {
+              "path": ".github/workflows/protected-pickup-split-plate-recovery.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "f95c7e0338a7616eefe79cfd01cd45e455396979"
+            }
+          ],
+          "previous": "49309e87df23c9f3105f66ee7a7d371c01cbc0a8",
+          "correction": {
+            "path": "car-directed-surface-portfolio.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "672e77a1d3e62f4491bf713c209b9f7f0a133fe2"
+          }
+        },
+        "secondFailure": {
+          "run": 53015454704,
+          "job": 164155396278,
+          "reason": "Only admitted exact addition mate endpoints; old directed surface generator omitted owner for existing stud roots. Reproduced using actual C.place studs without owner field."
+        },
+        "current": {
+          "branch": "research/protected-pickup-split-plate-recovery",
+          "head": "dbedd49a47d21cdbdd1cfe336a7aaeb4f2327ecc",
+          "tree": "b4f26d5922ecc574cc6b74994e4be96ad40c0234",
+          "entries": [
+            {
+              "path": "car-directed-surface-portfolio.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "ca11bec5f13383363941bc3fcaa1f2435e12cd04"
+            },
+            {
+              "path": "scripts/protected-pickup-split-plate.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "1bc8e72c0a2dfa31961ff0c5513b30b8fc7af243"
+            },
+            {
+              "path": "scripts/protected-pickup-split-plate-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "43c2197d7c6032d91234b83bd713284005c9d8e2"
+            },
+            {
+              "path": ".github/workflows/protected-pickup-split-plate-recovery.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "f95c7e0338a7616eefe79cfd01cd45e455396979"
+            }
+          ],
+          "previous": "b0e633761923edc30ef379ca98053d3d1d0ef613",
+          "correction": {
+            "path": "car-directed-surface-portfolio.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "672e77a1d3e62f4491bf713c209b9f7f0a133fe2"
+          },
+          "studOwner": {
+            "path": "car-directed-surface-portfolio.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "7ed02f751df9a9ea5183cc0e3138105eaa2f8572"
+          }
+        },
+        "run": 53016737669,
+        "status": "In progress"
+      },
+      "compoundCarrier": {
+        "initial": {
+          "branch": "research/mechanism-first-carrier-panel",
+          "head": "d1e1b95bd5c12edfca7254d38bcdbb06f04ce161",
+          "tree": "86ebf5cd0f0ea13ef5871bbcc86a4cf14e0047c7",
+          "entries": [
+            {
+              "path": "car-anchored-carrier-panel-research.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "ec68ac19f79eb1059085ffe2031791d1afe863c3"
+            },
+            {
+              "path": "scripts/mechanism-first-carrier-panel.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "65f022b5e6b27feaf21028cf1fab2246a16d3cea"
+            },
+            {
+              "path": ".github/workflows/mechanism-first-carrier-panel.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "77e91aa1f59f3fdec891e56b873957a886cb5c0d"
+            }
+          ]
+        },
+        "run": 53015938716,
+        "error": "Panel reflection helper correctly withheld non-panel carrier identity. Keep mirror helper restricted to panel kinds; carriers use exact single dual distinct root group until reflection parity is proved.",
+        "corrected": {
+          "branch": "research/mechanism-first-carrier-panel",
+          "head": "3bcf60b7b6031e1cc72291f754674ebaa7f3f152",
+          "tree": "6851f20074f6cd2e0e3d718a1c3b5e4a6758b755",
+          "entries": [
+            {
+              "path": "car-anchored-carrier-panel-research.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "ec68ac19f79eb1059085ffe2031791d1afe863c3"
+            },
+            {
+              "path": "scripts/mechanism-first-carrier-panel.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "65f022b5e6b27feaf21028cf1fab2246a16d3cea"
+            },
+            {
+              "path": ".github/workflows/mechanism-first-carrier-panel.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "77e91aa1f59f3fdec891e56b873957a886cb5c0d"
+            }
+          ],
+          "previous": "d1e1b95bd5c12edfca7254d38bcdbb06f04ce161",
+          "correction": {
+            "path": "car-anchored-carrier-panel-research.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "066bae4b8db188d7bdf28faf6791520ce13c767c"
+          }
+        },
+        "correctedRun": 53016872873,
+        "status": "In progress, hatchback and van",
+        "scope": "Source-aware carrier then native panel anchored on newly created carrier hole, exact dual roots, actual source/strict access/continuous new-body clearance; independent CAD and guide before acceptance."
+      },
+      "actualWorker": {
+        "initial": {
+          "branch": "research/actual-protected-detail-portfolio",
+          "head": "bd24e49cd22421496211ed8a101d082004e21f2a",
+          "tree": "72218a7ca135d01fee4123067d9eca0e76666087",
+          "entries": [
+            {
+              "path": "car-directed-surface-cladding.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "11ea0f90e6cfc0791671a8e89d26a4eecedbcf46"
+            },
+            {
+              "path": "scripts/research-portfolio-detail-worker.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "035a515aa0e6ab7bd3e12f76d935aa67a4e502e4"
+            },
+            {
+              "path": "scripts/actual-protected-detail-portfolio-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "6f3da26620bc563db60ffc3e64e687d0c7a8c723"
+            },
+            {
+              "path": "scripts/leocad-check.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "ffce9ec9a9d3bd1a005fa8c67b68e57b96a345c7"
+            },
+            {
+              "path": ".github/workflows/actual-protected-detail-portfolio.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "aee3c54c5c1e6d79457ef814380be913e93463c3"
+            }
+          ]
+        },
+        "current": {
+          "branch": "research/actual-protected-detail-portfolio",
+          "head": "12c6d6035853e6cd3c019fff285202fb001c9819",
+          "tree": "21410e815d159c37c7e505a631a710cb73cd1bb2",
+          "entries": [
+            {
+              "path": "car-directed-surface-cladding.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "11ea0f90e6cfc0791671a8e89d26a4eecedbcf46"
+            },
+            {
+              "path": "scripts/research-portfolio-detail-worker.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "035a515aa0e6ab7bd3e12f76d935aa67a4e502e4"
+            },
+            {
+              "path": "scripts/actual-protected-detail-portfolio-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "6f3da26620bc563db60ffc3e64e687d0c7a8c723"
+            },
+            {
+              "path": "scripts/leocad-check.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "ffce9ec9a9d3bd1a005fa8c67b68e57b96a345c7"
+            },
+            {
+              "path": ".github/workflows/actual-protected-detail-portfolio.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "aee3c54c5c1e6d79457ef814380be913e93463c3"
+            }
+          ],
+          "previous": "bd24e49cd22421496211ed8a101d082004e21f2a",
+          "studOwner": {
+            "path": "car-directed-surface-cladding.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "26cb118a32d3ebd7fbfa31c20e970da7ec3a721e"
+          }
+        },
+        "run": 53016740708,
+        "status": "In progress for three actual original context/released detail artifacts",
+        "scope": "Real isolated browser-style detail worker; original protected role hard guard prefilters larger diversified proposal portfolio prior to source/depth ranking, full estimated depth role recheck, prior access retained, old historical exact comparison independently rendered; all production release count/history gates remain unchanged pending result."
+      },
+      "pickupUpper": {
+        "branch": {
+          "branch": "research/mechanism-first-pickup-upper-carrier",
+          "head": "239b8286560b7036312f8e96ed438356bb287ab5",
+          "tree": "cc29f2eebec4ea94ead29751202af28c738170fa",
+          "entries": [
+            {
+              "path": "scripts/mechanism-first-carrier-panel.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "509ef73f7bdde846eb44f7daefa75858ab023d4a"
+            },
+            {
+              "path": ".github/workflows/mechanism-first-carrier-panel.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "4d94760e2a71c48607a862b189bb23f6bf9a34dc"
+            }
+          ]
+        },
+        "run": 53017420515,
+        "status": "In progress",
+        "scope": "Carrier-panel co-design from exact independently verified grown329, largest remaining overhead gap."
+      },
+      "rootCoupons": {
+        "branch": {
+          "branch": "research/verified-root-regression-coupons",
+          "head": "0d2a0e73c854d8fff73e2392492d52841cd255a9",
+          "tree": "9bf33236a83abc642eada2d34a631473b3c50689",
+          "entries": [
+            {
+              "path": "scripts/directed-carrier-root-coupons.test.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "8d4bf25b4c86d70bc15a180fe37549ff982a1496"
+            },
+            {
+              "path": "car-directed-surface-cladding.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "26cb118a32d3ebd7fbfa31c20e970da7ec3a721e"
+            },
+            {
+              "path": ".github/workflows/root-regression-coupons.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "9a94b089d356c7c9c6c9dc06e24943350730134f"
+            }
+          ]
+        },
+        "run": 53017514808,
+        "job": 164162252996,
+        "report": {
+          "studOptions": 1,
+          "studOwnerIdentities": 4,
+          "carrierOptions": 250,
+          "compound": {
+            "carrier": "32278",
+            "panel": "15458",
+            "carrierHosts": [
+              "upright-a",
+              "upright-b"
+            ],
+            "panelHosts": [
+              "carrier-coupon-334-panel",
+              "lower"
+            ],
+            "finalParts": 11
+          },
+          "nominalOnly": true,
+          "physicalFitCertified": false
+        },
+        "preFix": {
+          "options": 1,
+          "missingOwner": 1
+        },
+        "localFocused": {
+          "stud": {
+            "all": 60,
+            "exactStudOptions": 1,
+            "nominalAccepted": 1
+          },
+          "carrier": {
+            "proposals": 250,
+            "nominal": 250,
+            "compoundStock": [
+              "32278",
+              "15458"
+            ]
+          }
+        }
+      },
+      "releaseEligible": false,
+      "physicalFitCertified": false
     }
   },
   "executorRestored31": {
