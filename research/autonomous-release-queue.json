@@ -61899,7 +61899,13 @@
     },
     "verifiedWorkflows": 47,
     "verifiedJobs": 93,
-    "productionStatus": "v3.13 exact production remains live"
+    "productionStatus": "v3.13 exact production remains live",
+    "pendingJobDetail": {
+      "foreground": "van succeeded; pickup and hatchback running",
+      "coupledRear": "pickup, van and source regressions passed; hatchback queued",
+      "unitSuite": "8 shards passed; shards 1 and 8 queued",
+      "independentCAD": "6 of 30 jobs passed, 24 queued, no failures"
+    }
   },
   "cumulativeReleaseCandidate": {
     "head": "368208523bf390b642c1af80f4a30bba7b830798",
@@ -63110,15 +63116,15 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "success": 18,
-      "queued": 48,
+      "success": 19,
+      "queued": 47,
       "in_progress": 8,
       "failure": 7
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Original 81-workflow PR remains intact while seven observed failures are investigated on a separate repair branch; must replay the entire corrected candidate before publication.",
-    "verifiedWorkflows": 18,
-    "verifiedJobs": 25,
+    "verifiedWorkflows": 19,
+    "verifiedJobs": 26,
     "corrections": {
       "branch": "research/cumulative-release-gate-repairs-1",
       "head": "98b82eee538e6cf5cfcc28a7838d438a8a54f5b8",
@@ -63158,33 +63164,20 @@
     }
   },
   "localExecutorRestored": {
-    "status": "Active; exact branch dependency snapshots hashed against GitHub blobs and archived native source bundles checked. Actual local research tests may proceed independently of queued CI.",
-    "sourceSnapshots": {
-      "core16": {
-        "head": "38b8136fa5c680ea69d850a143e53ed4d2866d3b",
-        "files": 12,
-        "errors": []
-      },
-      "newperf": {
-        "head": "582335e99d11d97d3a3d01baba8f4287d0b3141a",
-        "files": 18,
-        "errors": []
-      },
-      "rescue": {
-        "head": "aeb8c09dba48b8b209ffdffbbdb0cb913d0b6dd5",
-        "files": 45,
-        "errors": []
-      },
-      "mergeplates": {
-        "head": "15c30fa7420738a758b07ea5250df7604d9379ca",
-        "files": 53,
-        "errors": []
-      },
-      "rotatedFrame": {
-        "head": "7225a46a244402ba372c2debc75d20aaa3c53bde",
-        "files": 85,
-        "errors": []
-      }
-    }
+    "status": "offline",
+    "note": "Local execution connection failed with confirmed transport disconnect/HTTP 502 during this goal turn. Last known full local suite was not complete; disconnection interrupted local research. Continue independent connector work and recheck on restored environment."
+  },
+  "releaseGatePipelineResearch": {
+    "path": "research/release-gate-overlap-audit.json",
+    "workflowBlobParity": 90,
+    "matchedPRWorkflows": 81,
+    "unitSuiteTests": 297,
+    "matchingUnitInvocations": 241,
+    "buildInvocations": 41,
+    "proposedCADGroups": 8,
+    "originalCADCases": 29,
+    "estimatedLongestGroupMinutes": 26.716666666666665,
+    "releaseGateChanged": false,
+    "implementationValidated": false
   }
 }

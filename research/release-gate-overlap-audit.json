@@ -1,0 +1,3070 @@
+{
+  "schema": "technic-release-gate-overlap-research-v1",
+  "scope": "Read-only inspection; not an enabled CI change, not evidence that any test may be skipped",
+  "head": "368208523bf390b642c1af80f4a30bba7b830798",
+  "workflowSourceBlobParity": [
+    {
+      "file": "actual-construction-recovery.yml",
+      "expected": "95de2ec10b96594b14a31c43025dde763078affa",
+      "computed": "95de2ec10b96594b14a31c43025dde763078affa"
+    },
+    {
+      "file": "actual-single-photo-diverse-native-ui.yml",
+      "expected": "7890a6ea5d7f27c3e653ddf910b4e19eec79bc16",
+      "computed": "7890a6ea5d7f27c3e653ddf910b4e19eec79bc16"
+    },
+    {
+      "file": "actual-foreground-browser-release-gate.yml",
+      "expected": "b14c5dd87a830ece5f3385c4d34017bafc156048",
+      "computed": "b14c5dd87a830ece5f3385c4d34017bafc156048"
+    },
+    {
+      "file": "actual-four-photo-end-rail-recovery.yml",
+      "expected": "0caca79057defd8b740fc1611868161fa6e81225",
+      "computed": "0caca79057defd8b740fc1611868161fa6e81225"
+    },
+    {
+      "file": "actual-deeper-source-contours.yml",
+      "expected": "79aff3c1974f627ccae0e09e3a4ec98fc9b96c68",
+      "computed": "79aff3c1974f627ccae0e09e3a4ec98fc9b96c68"
+    },
+    {
+      "file": "actual-end-cladding.yml",
+      "expected": "524027b3a84885fce9e5a8d1422d3fbe0d3d3949",
+      "computed": "524027b3a84885fce9e5a8d1422d3fbe0d3d3949"
+    },
+    {
+      "file": "adaptive-instruction-cameras.yml",
+      "expected": "bed04f70591417af1196f4674a72e70f667c626e",
+      "computed": "bed04f70591417af1196f4674a72e70f667c626e"
+    },
+    {
+      "file": "actual-detail-history.yml",
+      "expected": "10222188ce98534069b5cba090a720e3dec5c6bf",
+      "computed": "10222188ce98534069b5cba090a720e3dec5c6bf"
+    },
+    {
+      "file": "actual-foreground-release-preflight.yml",
+      "expected": "d264dde28db9968da4c1bdc48369b2413212d4f8",
+      "computed": "d264dde28db9968da4c1bdc48369b2413212d4f8"
+    },
+    {
+      "file": "chapter-stock-guide.yml",
+      "expected": "c88997fe69aa621769892af2f05c0d0dd0b83e98",
+      "computed": "c88997fe69aa621769892af2f05c0d0dd0b83e98"
+    },
+    {
+      "file": "automatic-photo-finish.yml",
+      "expected": "b0992ce1cc0c8c66282c6fb2f06210de83872202",
+      "computed": "b0992ce1cc0c8c66282c6fb2f06210de83872202"
+    },
+    {
+      "file": "cad-worker.yml",
+      "expected": "ac1088953e4dc2c87e566e153a6cab1e85a82510",
+      "computed": "ac1088953e4dc2c87e566e153a6cab1e85a82510"
+    },
+    {
+      "file": "automatic-vehicle-research.yml",
+      "expected": "7efee020889468a912f4b3494a967f5ebc619692",
+      "computed": "7efee020889468a912f4b3494a967f5ebc619692"
+    },
+    {
+      "file": "combined-refinement-smoke.yml",
+      "expected": "bb2f7a986b00ffc95e0f361aeefba91052136daf",
+      "computed": "bb2f7a986b00ffc95e0f361aeefba91052136daf"
+    },
+    {
+      "file": "broad-shell-ui-single.yml",
+      "expected": "6cbf5e14e4cdd98fd8b6170007ee8e46683d4790",
+      "computed": "6cbf5e14e4cdd98fd8b6170007ee8e46683d4790"
+    },
+    {
+      "file": "combined-mechanics-browser-contract.yml",
+      "expected": "b1d07b40037836d7d21accbab1d591d5842332c9",
+      "computed": "b1d07b40037836d7d21accbab1d591d5842332c9"
+    },
+    {
+      "file": "coloured-feature-visibility.yml",
+      "expected": "f5785383adef9bc6caab4b79ad2635e7cb6fa20b",
+      "computed": "f5785383adef9bc6caab4b79ad2635e7cb6fa20b"
+    },
+    {
+      "file": "adaptive-original-photo-contrast.yml",
+      "expected": "68f402a0bdec1c858402abf11a7bc6478d540491",
+      "computed": "68f402a0bdec1c858402abf11a7bc6478d540491"
+    },
+    {
+      "file": "cross-span-deck-browser.yml",
+      "expected": "b41734a2addd5c07916fe0fdc7982ea88eb2dbd2",
+      "computed": "b41734a2addd5c07916fe0fdc7982ea88eb2dbd2"
+    },
+    {
+      "file": "direct-rear-axle-release.yml",
+      "expected": "acd526e8af9bbda0bc768d3ff320d0d3f5dd4e32",
+      "computed": "acd526e8af9bbda0bc768d3ff320d0d3f5dd4e32"
+    },
+    {
+      "file": "expanded-track-source.yml",
+      "expected": "c553087552130aa23699954c865f1b6721b8306c",
+      "computed": "c553087552130aa23699954c865f1b6721b8306c"
+    },
+    {
+      "file": "complete-photo-auto-body.yml",
+      "expected": "9dd0dfdcffdb4fce2c92297d7d79c41c46aca963",
+      "computed": "9dd0dfdcffdb4fce2c92297d7d79c41c46aca963"
+    },
+    {
+      "file": "compact-native-raster-research.yml",
+      "expected": "5c098ba883ee75aba41ad814687a97ae808c0c13",
+      "computed": "5c098ba883ee75aba41ad814687a97ae808c0c13"
+    },
+    {
+      "file": "compact-native-panels-browser.yml",
+      "expected": "ceae0eca9b629ba0203ff1b0532760ba593103c6",
+      "computed": "ceae0eca9b629ba0203ff1b0532760ba593103c6"
+    },
+    {
+      "file": "curved-studio-backdrop-research.yml",
+      "expected": "a923b62bc099b468b8f7afbad4c24d97e69cd1e2",
+      "computed": "a923b62bc099b468b8f7afbad4c24d97e69cd1e2"
+    },
+    {
+      "file": "complete-photo-primary-body.yml",
+      "expected": "976580a216f9cecfd2b21dc99ddf70bb7efcf9ce",
+      "computed": "976580a216f9cecfd2b21dc99ddf70bb7efcf9ce"
+    },
+    {
+      "file": "compact-staggered-rail-research.yml",
+      "expected": "3c334118922668d1726ab47920e5154fb695dd9a",
+      "computed": "3c334118922668d1726ab47920e5154fb695dd9a"
+    },
+    {
+      "file": "full-photo-bent-native-carriers.yml",
+      "expected": "e1d66d9ad0040f8f38418a49a1189d81f7839fda",
+      "computed": "e1d66d9ad0040f8f38418a49a1189d81f7839fda"
+    },
+    {
+      "file": "front-support-research.yml",
+      "expected": "f0731f8dcef5e54caa961ab10ed36fa6fa21997d",
+      "computed": "f0731f8dcef5e54caa961ab10ed36fa6fa21997d"
+    },
+    {
+      "file": "full-photo-angled-native-panels.yml",
+      "expected": "accf37ca3f2c843bf739b9ae9a958ba78c5ffe6f",
+      "computed": "accf37ca3f2c843bf739b9ae9a958ba78c5ffe6f"
+    },
+    {
+      "file": "finished-photo-rear-coupling-study.yml",
+      "expected": "a079baf9194694a5b0c2b6bd717260c9c7b9a875",
+      "computed": "a079baf9194694a5b0c2b6bd717260c9c7b9a875"
+    },
+    {
+      "file": "fascia-native-cad.yml",
+      "expected": "a2678c81a99ebaff0e1086078a6bb15b4520154a",
+      "computed": "a2678c81a99ebaff0e1086078a6bb15b4520154a"
+    },
+    {
+      "file": "full-photo-manual-steering.yml",
+      "expected": "71259809cfa29605aadeef61043a3aae8956c932",
+      "computed": "71259809cfa29605aadeef61043a3aae8956c932"
+    },
+    {
+      "file": "four-view-body-refinement.yml",
+      "expected": "9dfd59a60d15b01521344146d215ee8df9904125",
+      "computed": "9dfd59a60d15b01521344146d215ee8df9904125"
+    },
+    {
+      "file": "full-photo-manual-combined.yml",
+      "expected": "2bb08a37e355e304bbabd4f101809965f34c337c",
+      "computed": "2bb08a37e355e304bbabd4f101809965f34c337c"
+    },
+    {
+      "file": "full-photo-detailed-steering-rear.yml",
+      "expected": "5c2380bb8cfd66cf3e25fcd0ff70ae991c8c61d7",
+      "computed": "5c2380bb8cfd66cf3e25fcd0ff70ae991c8c61d7"
+    },
+    {
+      "file": "full-photo-observed-gap.yml",
+      "expected": "aa1d72f9e6f70a269130abbe76171360188562ba",
+      "computed": "aa1d72f9e6f70a269130abbe76171360188562ba"
+    },
+    {
+      "file": "full-photo-shallow-native-carriers.yml",
+      "expected": "33bdb9b20c0791be7b2eaf79389e3b4f0564465e",
+      "computed": "33bdb9b20c0791be7b2eaf79389e3b4f0564465e"
+    },
+    {
+      "file": "large-actual-instruction-booklet.yml",
+      "expected": "b4f9a4cfc0194c74efab1134c788405701d97752",
+      "computed": "b4f9a4cfc0194c74efab1134c788405701d97752"
+    },
+    {
+      "file": "full-single-photo-native-panel-ui.yml",
+      "expected": "c9227edec7e0f768dadb177b6c48ec0fcd21d34f",
+      "computed": "c9227edec7e0f768dadb177b6c48ec0fcd21d34f"
+    },
+    {
+      "file": "full-photo-multiclass-steering.yml",
+      "expected": "c3e7ec93bd41a10e4195fbfaf9c989b823908846",
+      "computed": "c3e7ec93bd41a10e4195fbfaf9c989b823908846"
+    },
+    {
+      "file": "full-single-photo-front-relay.yml",
+      "expected": "e4e3cdd1cf5eed67c7daabfb46fbf770e28b422c",
+      "computed": "e4e3cdd1cf5eed67c7daabfb46fbf770e28b422c"
+    },
+    {
+      "file": "full-photo-steering-preserving-body.yml",
+      "expected": "9dba6cd19428facdfb47785f722eca1c4c0a21e9",
+      "computed": "9dba6cd19428facdfb47785f722eca1c4c0a21e9"
+    },
+    {
+      "file": "mixed-slope-seats-browser.yml",
+      "expected": "062496a64276d71084046a59e5b116e72960a311",
+      "computed": "062496a64276d71084046a59e5b116e72960a311"
+    },
+    {
+      "file": "full-photo-two-level-native-carriers.yml",
+      "expected": "564529c98b1f8168f8f48702104df553c5259011",
+      "computed": "564529c98b1f8168f8f48702104df553c5259011"
+    },
+    {
+      "file": "native-root-bridge-browser.yml",
+      "expected": "0593d84d57689d268c0c36cc5606ab4e5f58d678",
+      "computed": "0593d84d57689d268c0c36cc5606ab4e5f58d678"
+    },
+    {
+      "file": "multi-band-wheel-arc.yml",
+      "expected": "14bcd769e1b7eecd7130c317f08d194e6942cd97",
+      "computed": "14bcd769e1b7eecd7130c317f08d194e6942cd97"
+    },
+    {
+      "file": "one-click-single-photo.yml",
+      "expected": "fcfdd4ba9e7ab71bee116326a3e37ae1c8d02971",
+      "computed": "fcfdd4ba9e7ab71bee116326a3e37ae1c8d02971"
+    },
+    {
+      "file": "observed-window-source.yml",
+      "expected": "f72f0afe6d56812dc6aee955b1ea44a13e75258c",
+      "computed": "f72f0afe6d56812dc6aee955b1ea44a13e75258c"
+    },
+    {
+      "file": "native-slope-crossover-release.yml",
+      "expected": "e80387c5154c1234f527bcf32dc92357ab4716e9",
+      "computed": "e80387c5154c1234f527bcf32dc92357ab4716e9"
+    },
+    {
+      "file": "native-stock-contour-browser.yml",
+      "expected": "d729e68cd6bd01f4e797932909c752cbeb044afb",
+      "computed": "d729e68cd6bd01f4e797932909c752cbeb044afb"
+    },
+    {
+      "file": "one-click-detailed-photo-body.yml",
+      "expected": "da16ec418063ab8b43d98eb9b96ade534117316b",
+      "computed": "da16ec418063ab8b43d98eb9b96ade534117316b"
+    },
+    {
+      "file": "offset-rear-mount-research.yml",
+      "expected": "9421cfc1607508d7b3f726dd33f29ed454b1cdd5",
+      "computed": "9421cfc1607508d7b3f726dd33f29ed454b1cdd5"
+    },
+    {
+      "file": "one-click-detailed-photo-body-estate-van.yml",
+      "expected": "ba5263d879b336609a861790cccba15f364dcc4d",
+      "computed": "ba5263d879b336609a861790cccba15f364dcc4d"
+    },
+    {
+      "file": "rear-mount-cad.yml",
+      "expected": "ddb0840aea4f18ac307b9d712d12afd2b2f5795b",
+      "computed": "ddb0840aea4f18ac307b9d712d12afd2b2f5795b"
+    },
+    {
+      "file": "original-photo-intake-level.yml",
+      "expected": "011a11e23fced84df06f12f583a872d4f2b270e5",
+      "computed": "011a11e23fced84df06f12f583a872d4f2b270e5"
+    },
+    {
+      "file": "post-deck-broad-shell-browser.yml",
+      "expected": "7ab25a064c32a0b26156a94aae6c61be5e551c11",
+      "computed": "7ab25a064c32a0b26156a94aae6c61be5e551c11"
+    },
+    {
+      "file": "original-photo-intake.yml",
+      "expected": "f64718c44bca52c9c93e60fe80a1ff28fccd895f",
+      "computed": "f64718c44bca52c9c93e60fe80a1ff28fccd895f"
+    },
+    {
+      "file": "provisional-instruction-booklet-ui.yml",
+      "expected": "345c19c8d9d9c7c1519acc0264f23bb243a48c61",
+      "computed": "345c19c8d9d9c7c1519acc0264f23bb243a48c61"
+    },
+    {
+      "file": "registered-body-cad.yml",
+      "expected": "e2e5abd10100551ed1beb978c91427f21f22a045",
+      "computed": "e2e5abd10100551ed1beb978c91427f21f22a045"
+    },
+    {
+      "file": "perpendicular-frame-skins-study.yml",
+      "expected": "b5b6358ebd0c4b214384e817ea81d8a22a15f502",
+      "computed": "b5b6358ebd0c4b214384e817ea81d8a22a15f502"
+    },
+    {
+      "file": "real-browser-refinement.yml",
+      "expected": "307e3dc9adfd1e728ae6d9bf11ce3bcfbae359f8",
+      "computed": "307e3dc9adfd1e728ae6d9bf11ce3bcfbae359f8"
+    },
+    {
+      "file": "registered-body-clash-cad.yml",
+      "expected": "02f5d754ec28f952192472af95ff6a500e52b017",
+      "computed": "02f5d754ec28f952192472af95ff6a500e52b017"
+    },
+    {
+      "file": "registered-body-end-cad.yml",
+      "expected": "bc1130a9a4441beddd4ffb2f74600130fc683c59",
+      "computed": "bc1130a9a4441beddd4ffb2f74600130fc683c59"
+    },
+    {
+      "file": "registered-continuous-steering-browser.yml",
+      "expected": "6a5dca023334cdffa9864dd17408fa414d6540be",
+      "computed": "6a5dca023334cdffa9864dd17408fa414d6540be"
+    },
+    {
+      "file": "registered-front-local-cad.yml",
+      "expected": "64b4c6460898194fb84d9d41066c0bd2d332af82",
+      "computed": "64b4c6460898194fb84d9d41066c0bd2d332af82"
+    },
+    {
+      "file": "registered-body-local-source.yml",
+      "expected": "98714b27465ea93460b9e4b0a2dbb07d0110960b",
+      "computed": "98714b27465ea93460b9e4b0a2dbb07d0110960b"
+    },
+    {
+      "file": "registered-rear-local-cad.yml",
+      "expected": "18d9f8eefe7930661c4a94478c335f4be44f2d9f",
+      "computed": "18d9f8eefe7930661c4a94478c335f4be44f2d9f"
+    },
+    {
+      "file": "registered-structural-support-research.yml",
+      "expected": "efa17166fd8d9b9318fd293caafa013768bae4fa",
+      "computed": "efa17166fd8d9b9318fd293caafa013768bae4fa"
+    },
+    {
+      "file": "registered-body-skin-cad.yml",
+      "expected": "760c96516c6466fc8ad1b06f3bed97a0dd280f45",
+      "computed": "760c96516c6466fc8ad1b06f3bed97a0dd280f45"
+    },
+    {
+      "file": "registered-front-steering-cad.yml",
+      "expected": "afc5e54476c629dfe53f96cfe73a043243a43bbd",
+      "computed": "afc5e54476c629dfe53f96cfe73a043243a43bbd"
+    },
+    {
+      "file": "registered-body-local-optimisation.yml",
+      "expected": "e2aa985801579e2f787a8436747ca1760f63f80e",
+      "computed": "e2aa985801579e2f787a8436747ca1760f63f80e"
+    },
+    {
+      "file": "repeat-broad-shell-browser.yml",
+      "expected": "d004c154b930e704c3d72013205950cf3e8e5bf7",
+      "computed": "d004c154b930e704c3d72013205950cf3e8e5bf7"
+    },
+    {
+      "file": "shallow-native-corner-carrier-browser.yml",
+      "expected": "f2c82c421adaa203fe6b54216c9f0dca6c153bb2",
+      "computed": "f2c82c421adaa203fe6b54216c9f0dca6c153bb2"
+    },
+    {
+      "file": "release-unit-suite.yml",
+      "expected": "d0c90f513bb17ae581e6414b6ac8ca00707f99bb",
+      "computed": "d0c90f513bb17ae581e6414b6ac8ca00707f99bb"
+    },
+    {
+      "file": "side-view-lobes-intake.yml",
+      "expected": "55a09df808f19530c984642e509bfa38d810953d",
+      "computed": "55a09df808f19530c984642e509bfa38d810953d"
+    },
+    {
+      "file": "registered-whole-estate-cad.yml",
+      "expected": "d5583c95ce020161b052307c21be07f234228b7d",
+      "computed": "d5583c95ce020161b052307c21be07f234228b7d"
+    },
+    {
+      "file": "release-native-stock-inventory-large.yml",
+      "expected": "cf0c0d993cc504b3e6c4062414081f50452309be",
+      "computed": "cf0c0d993cc504b3e6c4062414081f50452309be"
+    },
+    {
+      "file": "runtime-clash-rebuild-research.yml",
+      "expected": "f8654535788256d480acea1258f34ed8247e6871",
+      "computed": "f8654535788256d480acea1258f34ed8247e6871"
+    },
+    {
+      "file": "segmented-rear-coupling.yml",
+      "expected": "c754f11bceff0de45615b1abc90baedc0d1dacc9",
+      "computed": "c754f11bceff0de45615b1abc90baedc0d1dacc9"
+    },
+    {
+      "file": "short-contour-release.yml",
+      "expected": "4453b6ad13aa9d364ec075175610c89245db2068",
+      "computed": "4453b6ad13aa9d364ec075175610c89245db2068"
+    },
+    {
+      "file": "stepped-seat-skin-browser.yml",
+      "expected": "2027233a436fa23f36bbe29314674cfff2d2a706",
+      "computed": "2027233a436fa23f36bbe29314674cfff2d2a706"
+    },
+    {
+      "file": "valid-angled-pin-grid-parity.yml",
+      "expected": "4e38bc4b863f3a68e153221d8f5870eef9204be0",
+      "computed": "4e38bc4b863f3a68e153221d8f5870eef9204be0"
+    },
+    {
+      "file": "window-insert-interface.yml",
+      "expected": "ca5194787952506aab44df5c42c38645e848c2c2",
+      "computed": "ca5194787952506aab44df5c42c38645e848c2c2"
+    },
+    {
+      "file": "wide-native-slopes-browser.yml",
+      "expected": "0ab4c8e0f32d511fe8d5c8f059aa0079fcc14235",
+      "computed": "0ab4c8e0f32d511fe8d5c8f059aa0079fcc14235"
+    },
+    {
+      "file": "window-broad-combination-ui.yml",
+      "expected": "dab5aa02a754920aca11f16d23beb3365a6924fd",
+      "computed": "dab5aa02a754920aca11f16d23beb3365a6924fd"
+    },
+    {
+      "file": "traced-photo-detail-release.yml",
+      "expected": "3e04dd7386e467b91f69d039bd03c67384e5a4a0",
+      "computed": "3e04dd7386e467b91f69d039bd03c67384e5a4a0"
+    },
+    {
+      "file": "wheel-bracketed-shadow-intake.yml",
+      "expected": "1f135e90233f1dafe612cba7206d883fe5483679",
+      "computed": "1f135e90233f1dafe612cba7206d883fe5483679"
+    },
+    {
+      "file": "v334-clean-fastback-replay.yml",
+      "expected": "5674a4e93cebb6734461db94cb291718d70a2cc0",
+      "computed": "5674a4e93cebb6734461db94cb291718d70a2cc0"
+    },
+    {
+      "file": "support-loops-browser.yml",
+      "expected": "651f937ba083ddab7613bf80fc3e6c8c5b4d9acc",
+      "computed": "651f937ba083ddab7613bf80fc3e6c8c5b4d9acc"
+    }
+  ],
+  "prWorkflowDefinitionCount": 81,
+  "unitSuite": {
+    "blobSHA": "ae4219b4e7a19c428d8d0deff84d567fb716cb0b",
+    "testCount": 297,
+    "matchingInvocationCount": 241,
+    "distinctCommands": 140,
+    "buildInstances": 41,
+    "nonBuildInstances": 200,
+    "occurrences": [
+      {
+        "file": "actual-single-photo-diverse-native-ui.yml",
+        "name": "v3.34 clean integrated actual single-photo refinements",
+        "job": "finished-steering",
+        "step": "Source-only single-photo native panel search and complete provisional assembly",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "actual-four-photo-end-rail-recovery.yml",
+        "name": "v3.34 integrated four-photo cab-over and full manual carriers",
+        "job": "complete-photo-body",
+        "step": "Exact bounded route policy and static runtime",
+        "test": "car-photo-finish-policy.test.cjs"
+      },
+      {
+        "file": "actual-four-photo-end-rail-recovery.yml",
+        "name": "v3.34 integrated four-photo cab-over and full manual carriers",
+        "job": "complete-photo-body",
+        "step": "Exact bounded route policy and static runtime",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "automatic-photo-finish.yml",
+        "name": "Automatic source detail dispatch on actual uploaded model history",
+        "job": "unit",
+        "step": "",
+        "test": "car-photo-ui.test.cjs"
+      },
+      {
+        "file": "automatic-photo-finish.yml",
+        "name": "Automatic source detail dispatch on actual uploaded model history",
+        "job": "unit",
+        "step": "",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "scripts/check-package-lock.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-body-parts.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-bridge.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-worker.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-geared-swing.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-paired-swing.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-differential-diagnostic.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-differential-axial-search.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-differential-pinion.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-differential-shifted-search.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-differential-input.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-differential-internal-motion.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-rear-module-packaging.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-rear-carrier.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-articulated-drive-search.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-articulated-support-stations.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-articulated-stationary-cradle.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-articulated-pinion-bridge.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-articulated-link-path.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-articulated-wheel-brackets.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-articulated-linked-rear.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-articulated-sprung-rear.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-swing-route.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-swing-mount.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-mount-frontier.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-direct-rear-axle.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-direct-axle-review.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-dependent-axle-research.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-common-bump-review.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-split-rail-research.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-split-rail-orientation.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-split-rail-review.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-rear-architecture-portfolio.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-rear-mount-registration.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-rear-mount-review.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-front-steering.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-front-steering-review.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-body-research.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-body-review.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-body-clash-memory.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-body-clash-review.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-body-end-repair.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-body-end-review.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-body-end-skin.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-body-skin-review.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-body-local-source.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-body-local-ui.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-body-local-optimiser.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-body-local-clash-repair.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-rear-local-ui.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-whole-vehicle-local.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-automatic-vehicle.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-registered-whole-vehicle-local-ui.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-swing-input.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-input-ground-packaging.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-input-route-arbitration.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-input-stopped-packaging.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-input-travel-frontier.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-shock-mount-search.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-shock-mount-review.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-input-support-review.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-suspension-codesign.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-suspension-reserve.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-suspension-curves.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-suspension-targeted.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-suspension-motion.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-suspension-boundary.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "car-compact-suspension-contact.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "scripts/cad-surface-clearance.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-fixed-frame.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-repair-loop.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-feature-feedback.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-topology.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-support-skeleton.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-panel-frontier.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-source-guide.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-local-demand.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-coordinated-repair.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-conflict-replan.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-feature-compensation.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test verifier and create synthetic-only inputs",
+        "test": "cad-joint-feature-compensation.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-package-portfolio.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-portfolio-optimisation.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-wheel-arch.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-palette.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-shaped-skin.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-mudguard-mount.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-segmented-arch.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-handed-skin.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-panel-carrier.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-continuity.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-browser-continuity.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-assembly-sequence.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-rigid-sequence.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-access-repair.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-access-projection.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-multiview-hull.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-feature-demand.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-feature-repair.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-fixed-view-visuals.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-candidate-surface.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-candidate-access.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-portfolio-access.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-browser-shaped-skin.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-browser-access-repair.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-instruction-illustrator.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-browser-portfolio.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-private-request.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "car-shock-source.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Test and prepare independent package portfolio",
+        "test": "cad-shock-diagnostic.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Verify added studded native source calibration and browser assets",
+        "test": "car-native-bundle-rebuild.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Verify added studded native source calibration and browser assets",
+        "test": "car-browser-native-assets.test.cjs"
+      },
+      {
+        "file": "cad-worker.yml",
+        "name": "Isolated LeoCAD acceptance",
+        "job": "external-cad",
+        "step": "Verify whole-target architecture bounds and independent source overlays",
+        "test": "car-rear-architecture-portfolio.test.cjs"
+      },
+      {
+        "file": "automatic-vehicle-research.yml",
+        "name": "Automatic whole-vehicle portfolio source and CAD",
+        "job": "nominal",
+        "step": "",
+        "test": "car-registered-automatic-vehicle.test.cjs"
+      },
+      {
+        "file": "automatic-vehicle-research.yml",
+        "name": "Automatic whole-vehicle portfolio source and CAD",
+        "job": "research",
+        "step": "Check automatic estate portfolio finalists against full independent source geometry and nine-view CAD",
+        "test": "car-registered-automatic-vehicle.test.cjs"
+      },
+      {
+        "file": "combined-refinement-smoke.yml",
+        "name": "Photo visual CAD button and neutral export separation",
+        "job": "ui",
+        "step": "",
+        "test": "car-fascia-visibility.test.cjs"
+      },
+      {
+        "file": "combined-refinement-smoke.yml",
+        "name": "Photo visual CAD button and neutral export separation",
+        "job": "ui",
+        "step": "",
+        "test": "car-native-bundle-rebuild.test.cjs"
+      },
+      {
+        "file": "combined-refinement-smoke.yml",
+        "name": "Photo visual CAD button and neutral export separation",
+        "job": "ui",
+        "step": "",
+        "test": "car-large-body-refinement.test.cjs"
+      },
+      {
+        "file": "combined-refinement-smoke.yml",
+        "name": "Photo visual CAD button and neutral export separation",
+        "job": "ui",
+        "step": "",
+        "test": "car-visual-cad.test.cjs"
+      },
+      {
+        "file": "combined-refinement-smoke.yml",
+        "name": "Photo visual CAD button and neutral export separation",
+        "job": "ui",
+        "step": "",
+        "test": "car-photo-ui.test.cjs"
+      },
+      {
+        "file": "combined-refinement-smoke.yml",
+        "name": "Photo visual CAD button and neutral export separation",
+        "job": "ui",
+        "step": "",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "broad-shell-ui-single.yml",
+        "name": "Actual uploaded broad body refinement with independent UI acceptance",
+        "job": "unit-and-withhold",
+        "step": "",
+        "test": "car-photo-ui.test.cjs"
+      },
+      {
+        "file": "broad-shell-ui-single.yml",
+        "name": "Actual uploaded broad body refinement with independent UI acceptance",
+        "job": "unit-and-withhold",
+        "step": "",
+        "test": "car-browser-native-assets.test.cjs"
+      },
+      {
+        "file": "broad-shell-ui-single.yml",
+        "name": "Actual uploaded broad body refinement with independent UI acceptance",
+        "job": "unit-and-withhold",
+        "step": "",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "coloured-feature-visibility.yml",
+        "name": "Four-input coloured feature visibility, compound refinement and independent CAD",
+        "job": "refine",
+        "step": "Check the actual browser-global worker and all four fixed reference gates",
+        "test": "car-large-body-refinement.test.cjs"
+      },
+      {
+        "file": "coloured-feature-visibility.yml",
+        "name": "Four-input coloured feature visibility, compound refinement and independent CAD",
+        "job": "refine",
+        "step": "Check the actual browser-global worker and all four fixed reference gates",
+        "test": "car-fascia-visibility.test.cjs"
+      },
+      {
+        "file": "adaptive-original-photo-contrast.yml",
+        "name": "Adaptive contrast original photo masks and four-view source registration",
+        "job": "photo",
+        "step": "Existing photo concept and new exact original fixture masks",
+        "test": "car-photo-model.test.cjs"
+      },
+      {
+        "file": "cross-span-deck-browser.yml",
+        "name": "Actual cross-span roof deck workers, original cameras and independent CAD",
+        "job": "cross-span-deck",
+        "step": "Build actual Netlify runtime and verify all cross-span files",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "direct-rear-axle-release.yml",
+        "name": "Coupled rear axle exact browser and independent CAD",
+        "job": "source-and-regressions",
+        "step": "",
+        "test": "car-browser-native-assets.test.cjs"
+      },
+      {
+        "file": "direct-rear-axle-release.yml",
+        "name": "Coupled rear axle exact browser and independent CAD",
+        "job": "source-and-regressions",
+        "step": "",
+        "test": "car-source-axle-release.test.cjs"
+      },
+      {
+        "file": "direct-rear-axle-release.yml",
+        "name": "Coupled rear axle exact browser and independent CAD",
+        "job": "source-and-regressions",
+        "step": "",
+        "test": "car-photo-multiview.test.cjs"
+      },
+      {
+        "file": "direct-rear-axle-release.yml",
+        "name": "Coupled rear axle exact browser and independent CAD",
+        "job": "source-and-regressions",
+        "step": "",
+        "test": "car-photo-ui.test.cjs"
+      },
+      {
+        "file": "direct-rear-axle-release.yml",
+        "name": "Coupled rear axle exact browser and independent CAD",
+        "job": "source-and-regressions",
+        "step": "",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "expanded-track-source.yml",
+        "name": "Expanded exact-track source regression",
+        "job": "exact",
+        "step": "Reproduce exact source observations",
+        "test": "car-direct-rear-axle.test.cjs"
+      },
+      {
+        "file": "expanded-track-source.yml",
+        "name": "Expanded exact-track source regression",
+        "job": "exact",
+        "step": "Reproduce exact source observations",
+        "test": "car-direct-axle-review.test.cjs"
+      },
+      {
+        "file": "expanded-track-source.yml",
+        "name": "Expanded exact-track source regression",
+        "job": "exact",
+        "step": "Reproduce exact source observations",
+        "test": "car-rear-architecture-portfolio.test.cjs"
+      },
+      {
+        "file": "complete-photo-auto-body.yml",
+        "name": "Complete automatic four-photo body generation in actual Chromium and independent CAD",
+        "job": "complete-photo-body",
+        "step": "Exact bounded route policy and static runtime",
+        "test": "car-photo-finish-policy.test.cjs"
+      },
+      {
+        "file": "complete-photo-auto-body.yml",
+        "name": "Complete automatic four-photo body generation in actual Chromium and independent CAD",
+        "job": "complete-photo-body",
+        "step": "Exact bounded route policy and static runtime",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "compact-native-raster-research.yml",
+        "name": "Exact compact source raster cache and complete original van differential",
+        "job": "exact-raster",
+        "step": "Unmodified previous raster differential",
+        "test": "cad-source-guide.test.cjs"
+      },
+      {
+        "file": "compact-native-raster-research.yml",
+        "name": "Exact compact source raster cache and complete original van differential",
+        "job": "exact-raster",
+        "step": "Verify pinned large original photo-derived model artifact",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "compact-native-panels-browser.yml",
+        "name": "Arched native stock panels, source bore parity, isolated workers and independent CAD",
+        "job": "arched-stock-panel",
+        "step": "Exact connected curved-panel seat coupons and pinned source assets",
+        "test": "scripts/compact-native-panels.test.cjs"
+      },
+      {
+        "file": "compact-native-panels-browser.yml",
+        "name": "Arched native stock panels, source bore parity, isolated workers and independent CAD",
+        "job": "arched-stock-panel",
+        "step": "Exact connected curved-panel seat coupons and pinned source assets",
+        "test": "car-browser-native-assets.test.cjs"
+      },
+      {
+        "file": "compact-native-panels-browser.yml",
+        "name": "Arched native stock panels, source bore parity, isolated workers and independent CAD",
+        "job": "arched-stock-panel",
+        "step": "Verify actual built static runtime",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "curved-studio-backdrop-research.yml",
+        "name": "Curved studio backdrop exact original silhouette and source regression",
+        "job": "exact-original",
+        "step": "Verify exact precursor and evaluate original source controls",
+        "test": "car-photo-model.test.cjs"
+      },
+      {
+        "file": "curved-studio-backdrop-research.yml",
+        "name": "Curved studio backdrop exact original silhouette and source regression",
+        "job": "exact-original",
+        "step": "Verify exact precursor and evaluate original source controls",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "complete-photo-primary-body.yml",
+        "name": "Complete primary four-photo construction and finishing in actual Chromium and independent CAD",
+        "job": "complete-photo-body",
+        "step": "Exact bounded route policy and static runtime",
+        "test": "car-photo-finish-policy.test.cjs"
+      },
+      {
+        "file": "complete-photo-primary-body.yml",
+        "name": "Complete primary four-photo construction and finishing in actual Chromium and independent CAD",
+        "job": "complete-photo-body",
+        "step": "Exact bounded route policy and static runtime",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "compact-staggered-rail-research.yml",
+        "name": "Compact staggered full-key rail and supported pinion CAD",
+        "job": "research",
+        "step": "Check narrow staggered support rails and exact supported input source geometry",
+        "test": "car-compact-staggered-rail-research.test.cjs"
+      },
+      {
+        "file": "front-support-research.yml",
+        "name": "Supported front kingpin crossmember source and CAD",
+        "job": "research",
+        "step": "Check original front support and steering coupon with exact source geometry",
+        "test": "car-registered-front-support.test.cjs"
+      },
+      {
+        "file": "front-support-research.yml",
+        "name": "Supported front kingpin crossmember source and CAD",
+        "job": "research",
+        "step": "Investigate exact unresolved direct axle source translation paths",
+        "test": "cad-source-translation.test.cjs"
+      },
+      {
+        "file": "front-support-research.yml",
+        "name": "Supported front kingpin crossmember source and CAD",
+        "job": "research",
+        "step": "Investigate exact unresolved direct axle source translation paths",
+        "test": "car-registered-source-extraction.test.cjs"
+      },
+      {
+        "file": "front-support-research.yml",
+        "name": "Supported front kingpin crossmember source and CAD",
+        "job": "research",
+        "step": "Investigate exact unresolved direct axle source translation paths",
+        "test": "car-registered-source-peel.test.cjs"
+      },
+      {
+        "file": "front-support-research.yml",
+        "name": "Supported front kingpin crossmember source and CAD",
+        "job": "research",
+        "step": "Investigate exact unresolved direct axle source translation paths",
+        "test": "car-source-pin-release.test.cjs"
+      },
+      {
+        "file": "front-support-research.yml",
+        "name": "Supported front kingpin crossmember source and CAD",
+        "job": "research",
+        "step": "Investigate exact unresolved direct axle source translation paths",
+        "test": "car-source-axle-release.test.cjs"
+      },
+      {
+        "file": "front-support-research.yml",
+        "name": "Supported front kingpin crossmember source and CAD",
+        "job": "research",
+        "step": "Investigate exact unresolved direct axle source translation paths",
+        "test": "car-source-stopped-axle-release.test.cjs"
+      },
+      {
+        "file": "front-support-research.yml",
+        "name": "Supported front kingpin crossmember source and CAD",
+        "job": "research",
+        "step": "Investigate exact unresolved direct axle source translation paths",
+        "test": "car-source-wheel-groups.test.cjs"
+      },
+      {
+        "file": "front-support-research.yml",
+        "name": "Supported front kingpin crossmember source and CAD",
+        "job": "research",
+        "step": "Investigate exact unresolved direct axle source translation paths",
+        "test": "car-source-differential-output-release.test.cjs"
+      },
+      {
+        "file": "fascia-native-cad.yml",
+        "name": "Native fascia source and coloured four-view baseline CAD",
+        "job": "refine",
+        "step": "Check the source-mapped fascia coupon and native bundle integrity",
+        "test": "car-fascia-native.test.cjs"
+      },
+      {
+        "file": "fascia-native-cad.yml",
+        "name": "Native fascia source and coloured four-view baseline CAD",
+        "job": "refine",
+        "step": "Check the source-mapped fascia coupon and native bundle integrity",
+        "test": "car-browser-native-assets.test.cjs"
+      },
+      {
+        "file": "full-photo-manual-steering.yml",
+        "name": "Actual full photo construction, retained steering alternative and inspection guide",
+        "job": "finished-steering",
+        "step": "Actual four-photo full automatic generation and alternative steering from real model history",
+        "test": "car-registered-front-steering.test.cjs"
+      },
+      {
+        "file": "full-photo-manual-steering.yml",
+        "name": "Actual full photo construction, retained steering alternative and inspection guide",
+        "job": "finished-steering",
+        "step": "Actual four-photo full automatic generation and alternative steering from real model history",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "four-view-body-refinement.yml",
+        "name": "Four-view body refinement source and CAD",
+        "job": "refine",
+        "step": "Check the actual browser-global worker and all four fixed reference gates",
+        "test": "car-large-body-refinement.test.cjs"
+      },
+      {
+        "file": "full-photo-manual-combined.yml",
+        "name": "Actual full photo construction, preserved history and separate front/rear mechanism checks",
+        "job": "finished-steering",
+        "step": "Actual four-photo full automatic generation and alternative steering from real model history",
+        "test": "car-registered-front-steering.test.cjs"
+      },
+      {
+        "file": "full-photo-manual-combined.yml",
+        "name": "Actual full photo construction, preserved history and separate front/rear mechanism checks",
+        "job": "finished-steering",
+        "step": "Actual four-photo full automatic generation and alternative steering from real model history",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "full-photo-detailed-steering-rear.yml",
+        "name": "Actual original four-photo detailed steering and isolated rear coupling workflow",
+        "job": "finished-steering",
+        "step": "Build and exercise genuine photo intake, steering, retained stationary body revisions and exact history",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "full-photo-detailed-steering-rear.yml",
+        "name": "Actual original four-photo detailed steering and isolated rear coupling workflow",
+        "job": "finished-steering",
+        "step": "Build and exercise genuine photo intake, steering, retained stationary body revisions and exact history",
+        "test": "car-photo-finish-policy.test.cjs"
+      },
+      {
+        "file": "full-photo-observed-gap.yml",
+        "name": "Actual original four-photo wide van gap repair, exact retained history and independent CAD",
+        "job": "finished-steering",
+        "step": "Build and exercise actual original four-photo construction, manual native carriers and exact history",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "full-photo-observed-gap.yml",
+        "name": "Actual original four-photo wide van gap repair, exact retained history and independent CAD",
+        "job": "finished-steering",
+        "step": "Build and exercise actual original four-photo construction, manual native carriers and exact history",
+        "test": "car-photo-finish-policy.test.cjs"
+      },
+      {
+        "file": "full-photo-observed-gap.yml",
+        "name": "Actual original four-photo wide van gap repair, exact retained history and independent CAD",
+        "job": "finished-steering",
+        "step": "Build and exercise actual original four-photo construction, manual native carriers and exact history",
+        "test": "scripts/observed-gap-ui-closure.test.cjs"
+      },
+      {
+        "file": "full-photo-multiclass-steering.yml",
+        "name": "Actual original roadster and crossover checked steering history",
+        "job": "finished-steering",
+        "step": "Actual four-photo full automatic generation and alternative steering from real model history",
+        "test": "car-registered-front-steering.test.cjs"
+      },
+      {
+        "file": "full-photo-multiclass-steering.yml",
+        "name": "Actual original roadster and crossover checked steering history",
+        "job": "finished-steering",
+        "step": "Actual four-photo full automatic generation and alternative steering from real model history",
+        "test": "scripts/staggered-native-front-frame.test.cjs"
+      },
+      {
+        "file": "full-photo-multiclass-steering.yml",
+        "name": "Actual original roadster and crossover checked steering history",
+        "job": "finished-steering",
+        "step": "Actual four-photo full automatic generation and alternative steering from real model history",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "full-photo-steering-preserving-body.yml",
+        "name": "Actual original four-photo steering-preserving body workflow and independent CAD",
+        "job": "finished-steering",
+        "step": "Build and exercise genuine photo intake, steering, retained stationary body revisions and exact history",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "full-photo-steering-preserving-body.yml",
+        "name": "Actual original four-photo steering-preserving body workflow and independent CAD",
+        "job": "finished-steering",
+        "step": "Build and exercise genuine photo intake, steering, retained stationary body revisions and exact history",
+        "test": "car-photo-finish-policy.test.cjs"
+      },
+      {
+        "file": "mixed-slope-seats-browser.yml",
+        "name": "Partial and lifted stock slopes, isolated workers and independent CAD",
+        "job": "post-deck-shell",
+        "step": "Exact fully seated stock slope coupons and pinned source assets",
+        "test": "car-browser-native-assets.test.cjs"
+      },
+      {
+        "file": "mixed-slope-seats-browser.yml",
+        "name": "Partial and lifted stock slopes, isolated workers and independent CAD",
+        "job": "post-deck-shell",
+        "step": "Verify actual built static runtime",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "full-photo-two-level-native-carriers.yml",
+        "name": "Actual original photo uploads, manual two-level native carriers and independent CAD",
+        "job": "finished-steering",
+        "step": "Build and exercise actual original four-photo construction, manual native carriers and exact history",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "full-photo-two-level-native-carriers.yml",
+        "name": "Actual original photo uploads, manual two-level native carriers and independent CAD",
+        "job": "finished-steering",
+        "step": "Build and exercise actual original four-photo construction, manual native carriers and exact history",
+        "test": "car-photo-finish-policy.test.cjs"
+      },
+      {
+        "file": "native-root-bridge-browser.yml",
+        "name": "Actual multi-support contour bridge worker and independent original CAD",
+        "job": "native-stock",
+        "step": "Build the actual Netlify static runtime and verify new worker files",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "multi-band-wheel-arc.yml",
+        "name": "Multi-band actual side wheel contour estimate and browser provenance",
+        "job": "wheel-arc",
+        "step": "Actual original synthetic side silhouettes, negative ambiguity and provenance",
+        "test": "car-photo-model.test.cjs"
+      },
+      {
+        "file": "multi-band-wheel-arc.yml",
+        "name": "Multi-band actual side wheel contour estimate and browser provenance",
+        "job": "wheel-arc",
+        "step": "Actual original synthetic side silhouettes, negative ambiguity and provenance",
+        "test": "car-photo-ui.test.cjs"
+      },
+      {
+        "file": "multi-band-wheel-arc.yml",
+        "name": "Multi-band actual side wheel contour estimate and browser provenance",
+        "job": "wheel-arc",
+        "step": "Actual original synthetic side silhouettes, negative ambiguity and provenance",
+        "test": "car-reference-ui.test.cjs"
+      },
+      {
+        "file": "multi-band-wheel-arc.yml",
+        "name": "Multi-band actual side wheel contour estimate and browser provenance",
+        "job": "wheel-arc",
+        "step": "Actual original synthetic side silhouettes, negative ambiguity and provenance",
+        "test": "scripts/check-package-lock.cjs"
+      },
+      {
+        "file": "multi-band-wheel-arc.yml",
+        "name": "Multi-band actual side wheel contour estimate and browser provenance",
+        "job": "wheel-arc",
+        "step": "Actual original synthetic side silhouettes, negative ambiguity and provenance",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "one-click-single-photo.yml",
+        "name": "One-action actual single-photo workflow and independent native CAD",
+        "job": "finished-steering",
+        "step": "Verify all actual browser and worker native route dependencies before long-running tests",
+        "test": "car-photo-finish-policy.test.cjs"
+      },
+      {
+        "file": "one-click-single-photo.yml",
+        "name": "One-action actual single-photo workflow and independent native CAD",
+        "job": "finished-steering",
+        "step": "Source-only single-photo native panel search and complete provisional assembly",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "observed-window-source.yml",
+        "name": "Dark paint actual uploaded cue and original control",
+        "job": "original-pixel-cues",
+        "step": "",
+        "test": "car-feature.test.cjs"
+      },
+      {
+        "file": "observed-window-source.yml",
+        "name": "Dark paint actual uploaded cue and original control",
+        "job": "original-pixel-cues",
+        "step": "",
+        "test": "car-photo-multiview.test.cjs"
+      },
+      {
+        "file": "native-slope-crossover-release.yml",
+        "name": "Pinned stock slope mapping, original crossover source and independent CAD",
+        "job": "native-crossover",
+        "step": "Exact source asset integrity and direct mirrored stock slope seats",
+        "test": "car-browser-native-assets.test.cjs"
+      },
+      {
+        "file": "native-slope-crossover-release.yml",
+        "name": "Pinned stock slope mapping, original crossover source and independent CAD",
+        "job": "native-crossover",
+        "step": "Exact source asset integrity and direct mirrored stock slope seats",
+        "test": "car-feature.test.cjs"
+      },
+      {
+        "file": "native-slope-crossover-release.yml",
+        "name": "Pinned stock slope mapping, original crossover source and independent CAD",
+        "job": "native-crossover",
+        "step": "Exact source asset integrity and direct mirrored stock slope seats",
+        "test": "cad-source-guide.test.cjs"
+      },
+      {
+        "file": "native-slope-crossover-release.yml",
+        "name": "Pinned stock slope mapping, original crossover source and independent CAD",
+        "job": "native-crossover",
+        "step": "Exact source asset integrity and direct mirrored stock slope seats",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "one-click-detailed-photo-body.yml",
+        "name": "Actual one-click detailed neutral body with cancellation, history replay and independent CAD",
+        "job": "finished-steering",
+        "step": "Build and exercise actual original four-photo construction, one-click detail stages and exact history",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "one-click-detailed-photo-body.yml",
+        "name": "Actual one-click detailed neutral body with cancellation, history replay and independent CAD",
+        "job": "finished-steering",
+        "step": "Build and exercise actual original four-photo construction, one-click detail stages and exact history",
+        "test": "car-photo-finish-policy.test.cjs"
+      },
+      {
+        "file": "offset-rear-mount-research.yml",
+        "name": "Offset three-beam rear mounting source and CAD",
+        "job": "research",
+        "step": "Check original offset crossmember test coupons with exact source geometry",
+        "test": "car-rear-mount-dogleg.test.cjs"
+      },
+      {
+        "file": "one-click-detailed-photo-body-estate-van.yml",
+        "name": "One-click detailed neutral body on original estate and van",
+        "job": "finished-steering",
+        "step": "Build and exercise actual original four-photo construction, one-click detail stages and exact history",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "one-click-detailed-photo-body-estate-van.yml",
+        "name": "One-click detailed neutral body on original estate and van",
+        "job": "finished-steering",
+        "step": "Build and exercise actual original four-photo construction, one-click detail stages and exact history",
+        "test": "car-photo-finish-policy.test.cjs"
+      },
+      {
+        "file": "post-deck-broad-shell-browser.yml",
+        "name": "Automatic deck and repeated supported body workflow, isolated workers and independent CAD",
+        "job": "post-deck-shell",
+        "step": "Verify actual built static runtime",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "original-photo-intake.yml",
+        "name": "Original uploaded photograph retained without promoting generated views",
+        "job": "original-photo-intake",
+        "step": "Original role, foreground provenance, invalid or stale input, unchanged sheet imports",
+        "test": "car-reference-ui.test.cjs"
+      },
+      {
+        "file": "original-photo-intake.yml",
+        "name": "Original uploaded photograph retained without promoting generated views",
+        "job": "original-photo-intake",
+        "step": "Original role, foreground provenance, invalid or stale input, unchanged sheet imports",
+        "test": "car-photo-ui.test.cjs"
+      },
+      {
+        "file": "original-photo-intake.yml",
+        "name": "Original uploaded photograph retained without promoting generated views",
+        "job": "original-photo-intake",
+        "step": "Original role, foreground provenance, invalid or stale input, unchanged sheet imports",
+        "test": "scripts/check-package-lock.cjs"
+      },
+      {
+        "file": "original-photo-intake.yml",
+        "name": "Original uploaded photograph retained without promoting generated views",
+        "job": "original-photo-intake",
+        "step": "Original role, foreground provenance, invalid or stale input, unchanged sheet imports",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "provisional-instruction-booklet-ui.yml",
+        "name": "Printable guide browser transport and exact isolated booklet worker",
+        "job": "ui",
+        "step": "",
+        "test": "car-photo-ui.test.cjs"
+      },
+      {
+        "file": "provisional-instruction-booklet-ui.yml",
+        "name": "Printable guide browser transport and exact isolated booklet worker",
+        "job": "ui",
+        "step": "",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "perpendicular-frame-skins-study.yml",
+        "name": "Perpendicular real-stock frame skin release gates on four frozen original vehicles",
+        "job": "compact-body-study",
+        "step": "Static browser bundle and bounded route policy",
+        "test": "car-photo-finish-policy.test.cjs"
+      },
+      {
+        "file": "perpendicular-frame-skins-study.yml",
+        "name": "Perpendicular real-stock frame skin release gates on four frozen original vehicles",
+        "job": "compact-body-study",
+        "step": "Static browser bundle and bounded route policy",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "real-browser-refinement.yml",
+        "name": "Actual Chromium compound and estimated hull-depth non-regression",
+        "job": "browser",
+        "step": "",
+        "test": "car-exterior-solid-index.test.cjs"
+      },
+      {
+        "file": "registered-continuous-steering-browser.yml",
+        "name": "Registered continuous front steering exact source worker and evidence",
+        "job": "registered-continuous-worker",
+        "step": "Continuous plane, BVH, exact shared boundaries, result identity and stale UI",
+        "test": "car-registered-rear-local-ui.test.cjs"
+      },
+      {
+        "file": "registered-continuous-steering-browser.yml",
+        "name": "Registered continuous front steering exact source worker and evidence",
+        "job": "registered-continuous-worker",
+        "step": "Continuous plane, BVH, exact shared boundaries, result identity and stale UI",
+        "test": "scripts/check-package-lock.cjs"
+      },
+      {
+        "file": "registered-continuous-steering-browser.yml",
+        "name": "Registered continuous front steering exact source worker and evidence",
+        "job": "registered-continuous-worker",
+        "step": "Continuous plane, BVH, exact shared boundaries, result identity and stale UI",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "registered-body-local-source.yml",
+        "name": "Registered local body source parity",
+        "job": "body-source",
+        "step": "Test local source kernel and reproduce exact checked synthetic fixture observations",
+        "test": "car-registered-body-local-source.test.cjs"
+      },
+      {
+        "file": "registered-body-local-source.yml",
+        "name": "Registered local body source parity",
+        "job": "body-source",
+        "step": "Test local source kernel and reproduce exact checked synthetic fixture observations",
+        "test": "car-registered-body-local-ui.test.cjs"
+      },
+      {
+        "file": "registered-structural-support-research.yml",
+        "name": "Registered structural route support and independent CAD",
+        "job": "research",
+        "step": "Check nominal attachment topology and targeted source-screened brace",
+        "test": "car-registered-structural-support.test.cjs"
+      },
+      {
+        "file": "registered-body-local-optimisation.yml",
+        "name": "Registered local body optimisation parity",
+        "job": "refinement",
+        "step": "Reproduce independently checked complete body refinements",
+        "test": "car-registered-body-local-optimiser.test.cjs"
+      },
+      {
+        "file": "repeat-broad-shell-browser.yml",
+        "name": "Bounded broad shell continuation, isolated workers and independent CAD",
+        "job": "post-deck-shell",
+        "step": "Exact fully seated stock slope coupons and pinned source assets",
+        "test": "car-browser-native-assets.test.cjs"
+      },
+      {
+        "file": "repeat-broad-shell-browser.yml",
+        "name": "Bounded broad shell continuation, isolated workers and independent CAD",
+        "job": "post-deck-shell",
+        "step": "Verify actual built static runtime",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "side-view-lobes-intake.yml",
+        "name": "Actual original side-view contour advisory and unchanged uploaded landmarks",
+        "job": "side-lobe-intake",
+        "step": "Built application actual PNG uploads and unchanged landmarks",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "registered-whole-estate-cad.yml",
+        "name": "Coordinated whole-vehicle estate source and CAD",
+        "job": "research",
+        "step": "Check whole estate local generation against full independent source geometry and nine-view CAD",
+        "test": "car-registered-whole-vehicle-local.test.cjs"
+      },
+      {
+        "file": "runtime-clash-rebuild-research.yml",
+        "name": "Learned source clash rebuild and independent CAD",
+        "job": "research",
+        "step": "Check whole estate local generation against full independent source geometry and nine-view CAD",
+        "test": "car-registered-body-local-clash-repair.test.cjs"
+      },
+      {
+        "file": "runtime-clash-rebuild-research.yml",
+        "name": "Learned source clash rebuild and independent CAD",
+        "job": "research",
+        "step": "Check whole estate local generation against full independent source geometry and nine-view CAD",
+        "test": "car-registered-whole-vehicle-local.test.cjs"
+      },
+      {
+        "file": "segmented-rear-coupling.yml",
+        "name": "Shipped segmented rear coupling source, tamper and independent CAD",
+        "job": "inline-stock-axle-study",
+        "step": "Exact pinned public source and shipped assets",
+        "test": "car-browser-native-assets.test.cjs"
+      },
+      {
+        "file": "segmented-rear-coupling.yml",
+        "name": "Shipped segmented rear coupling source, tamper and independent CAD",
+        "job": "inline-stock-axle-study",
+        "step": "Exact pinned public source and shipped assets",
+        "test": "scripts/inline-joiner-central-stop.test.cjs"
+      },
+      {
+        "file": "stepped-seat-skin-browser.yml",
+        "name": "Mixed-height supported body panels, isolated workers and independent CAD",
+        "job": "post-deck-shell",
+        "step": "Verify actual built static runtime",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "window-insert-interface.yml",
+        "name": "Actual uploaded window insertion interface and exact retained geometry",
+        "job": "ui",
+        "step": "Existing UI, dark-paint provenance and static asset build",
+        "test": "car-photo-model.test.cjs"
+      },
+      {
+        "file": "window-insert-interface.yml",
+        "name": "Actual uploaded window insertion interface and exact retained geometry",
+        "job": "ui",
+        "step": "Existing UI, dark-paint provenance and static asset build",
+        "test": "car-photo-ui.test.cjs"
+      },
+      {
+        "file": "window-insert-interface.yml",
+        "name": "Actual uploaded window insertion interface and exact retained geometry",
+        "job": "ui",
+        "step": "Existing UI, dark-paint provenance and static asset build",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "wide-native-slopes-browser.yml",
+        "name": "Fully seated curved and wider slopes, isolated workers and independent CAD",
+        "job": "post-deck-shell",
+        "step": "Exact fully seated stock slope coupons and pinned source assets",
+        "test": "car-browser-native-assets.test.cjs"
+      },
+      {
+        "file": "wide-native-slopes-browser.yml",
+        "name": "Fully seated curved and wider slopes, isolated workers and independent CAD",
+        "job": "post-deck-shell",
+        "step": "Verify actual built static runtime",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "window-broad-combination-ui.yml",
+        "name": "Actual observed window then broad body browser selection",
+        "job": "unit",
+        "step": "",
+        "test": "car-photo-ui.test.cjs"
+      },
+      {
+        "file": "window-broad-combination-ui.yml",
+        "name": "Actual observed window then broad body browser selection",
+        "job": "unit",
+        "step": "",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "traced-photo-detail-release.yml",
+        "name": "Traced actual photo provenance, protected detail and independent native CAD",
+        "job": "trace-controls",
+        "step": "",
+        "test": "car-photo-ui.test.cjs"
+      },
+      {
+        "file": "traced-photo-detail-release.yml",
+        "name": "Traced actual photo provenance, protected detail and independent native CAD",
+        "job": "trace-controls",
+        "step": "",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "wheel-bracketed-shadow-intake.yml",
+        "name": "Actual original shared-mesh ground-shadow intake and honest review",
+        "job": "photo-mask-and-browser",
+        "step": "Built application actual PNG upload and review flow",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "v334-clean-fastback-replay.yml",
+        "name": "Clean v3.34 exact original fastback full four-photo workflow",
+        "job": "complete-photo-body",
+        "step": "Exact bounded route policy and static runtime",
+        "test": "car-photo-finish-policy.test.cjs"
+      },
+      {
+        "file": "v334-clean-fastback-replay.yml",
+        "name": "Clean v3.34 exact original fastback full four-photo workflow",
+        "job": "complete-photo-body",
+        "step": "Exact bounded route policy and static runtime",
+        "test": "scripts/build.cjs"
+      },
+      {
+        "file": "support-loops-browser.yml",
+        "name": "Alternate nominal connection paths, isolated workers and independent CAD",
+        "job": "post-deck-shell",
+        "step": "Verify actual built static runtime",
+        "test": "scripts/build.cjs"
+      }
+    ],
+    "topLevelStaticReview": [
+      {
+        "path": "car-direct-rear-axle.test.cjs",
+        "sha": "f91a009055f811d18308b2107c15dee4aa655191",
+        "repeated": 2,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "./car-direct-rear-axle",
+          "./connections",
+          "./cad-native-parts",
+          "./car-direct-rear-axle-extra-source-profile"
+        ]
+      },
+      {
+        "path": "car-photo-model.test.cjs",
+        "sha": "a937252ebf6b4f7ae2ae4af7862ae6a2773aacec",
+        "repeated": 4,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "./car-photo-model",
+          "./editor-model",
+          "./parts"
+        ]
+      },
+      {
+        "path": "car-registered-body-local-optimiser.test.cjs",
+        "sha": "999f199ffe2a4ee4e9e9a95e42357ab7276fdb6f",
+        "repeated": 2,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "./car-registered-body-local-optimiser",
+          "./car-nine-view-evaluation"
+        ]
+      },
+      {
+        "path": "car-registered-whole-vehicle-local.test.cjs",
+        "sha": "9b2f9796fa0c2cad5ffd46facef155dc61276baf",
+        "repeated": 3,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "./car-registered-whole-vehicle-local",
+          "./car-registered-body-local-source",
+          "./car-registered-body-local-optimiser"
+        ]
+      },
+      {
+        "path": "car-registered-front-steering.test.cjs",
+        "sha": "272bad97fe5a528f8f9cfd5f13402a4d573013c9",
+        "repeated": 4,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "./scripts/cad-rear-architecture-fixture.cjs",
+          "./car-rear-mount-source-observations",
+          "./car-registered-front-steering",
+          "./connections",
+          "./car-direct-rear-axle",
+          "./car-rear-architecture-portfolio"
+        ]
+      },
+      {
+        "path": "car-direct-axle-review.test.cjs",
+        "sha": "fd084917edc1cb8bf9917de2645648527ea4a271",
+        "repeated": 2,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "./car-direct-axle-review",
+          "./car-direct-rear-axle",
+          "./car-direct-axle-source-observations"
+        ]
+      },
+      {
+        "path": "scripts/check-package-lock.cjs",
+        "sha": "c19dbe1ed4488e26a69e5821d2f5b0bf2e994d44",
+        "repeated": 4,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "../package.json",
+          "../package-lock.json"
+        ]
+      },
+      {
+        "path": "car-browser-native-assets.test.cjs",
+        "sha": "80e57834823e23144fa30a696b6f550125572522",
+        "repeated": 10,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "node:fs",
+          "node:path",
+          "./car-browser-native-assets",
+          "./cad-native-parts",
+          "./cad-native-bundles/manifest.json"
+        ]
+      },
+      {
+        "path": "car-photo-finish-policy.test.cjs",
+        "sha": "5b696a23b251d06bdd7bbdc9a52ec4c6df1ed95c",
+        "repeated": 12,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "./car-photo-finish-policy",
+          "./connections"
+        ]
+      },
+      {
+        "path": "car-rear-architecture-portfolio.test.cjs",
+        "sha": "f6b81dd8b15f97667274a6d2b698fccc759b89f3",
+        "repeated": 3,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "./car-rear-architecture-portfolio",
+          "./scripts/cad-rear-architecture-fixture.cjs",
+          "./car-source-rigid-axle",
+          "./car-dependent-axle-research",
+          "./car-compact-split-rail-research"
+        ]
+      },
+      {
+        "path": "cad-source-guide.test.cjs",
+        "sha": "0be89f1a04addf37179a0bd2f5a9b30ca0982066",
+        "repeated": 3,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "./car-nine-view-evaluation",
+          "./scripts/cad-fixed-frame.cjs",
+          "./scripts/cad-feature-feedback.cjs",
+          "./scripts/cad-source-guide.cjs",
+          "./cad-bridge",
+          "./car-coordinated-body",
+          "./scripts/cad-private-reference.cjs",
+          "./car-visual-feedback",
+          "./car-mechanical-fixture.cjs",
+          "./scripts/cad-feedback-benchmark.cjs",
+          "./scripts/ldraw-cad-source.json",
+          "./cad-native-parts",
+          "./cad-axial-half-bushes.json",
+          "./scripts/ldraw-matched.json"
+        ]
+      },
+      {
+        "path": "car-registered-body-local-source.test.cjs",
+        "sha": "b162a1667082f657ae3bce7f57096f9654420c8f",
+        "repeated": 2,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "./cad-source-surface",
+          "./scripts/cad-bevel-mesh.cjs",
+          "./car-registered-body-local-source",
+          "./car-nine-view-evaluation",
+          "./cad-fixed-projection"
+        ]
+      },
+      {
+        "path": "car-registered-body-local-ui.test.cjs",
+        "sha": "9e7e5b9877476d1dcfce7eec04823be659975323",
+        "repeated": 2,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "node:fs",
+          "./car-registered-body-local-ui",
+          "./car-registered-assembly-scope",
+          "./car-registered-source-extraction",
+          "./car-registered-source-peel",
+          "./car-source-pin-release",
+          "./car-source-axle-release",
+          "./car-source-stopped-axle-release",
+          "./car-source-differential-output-release"
+        ]
+      },
+      {
+        "path": "car-registered-automatic-vehicle.test.cjs",
+        "sha": "31be7996b4de03e2281529d7f7a7358752af283c",
+        "repeated": 3,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "./car-registered-automatic-vehicle",
+          "./car-registered-whole-vehicle-local",
+          "./car-registered-body-local-source",
+          "./car-registered-body-local-optimiser",
+          "./car-assembly-candidate-ranking",
+          "./car-registered-assembly-scope"
+        ]
+      },
+      {
+        "path": "car-large-body-refinement.test.cjs",
+        "sha": "02a2f22d3b1aada49b470f6d056851cf2f808000",
+        "repeated": 3,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "node:fs",
+          "node:vm",
+          "./car-nine-view-evaluation",
+          "./car-photo-model",
+          "./car-large-body-refinement",
+          "./car-accuracy"
+        ]
+      },
+      {
+        "path": "car-photo-ui.test.cjs",
+        "sha": "333a078bc00ef34fa2a77f537bf2f585b66aedfb",
+        "repeated": 10,
+        "env": [],
+        "writes": [],
+        "imports": [
+          "node:assert/strict",
+          "node:fs",
+          "node:vm",
+          "./car-photo-model",
+          "./car-bodywork",
+          "./car-scale-model",
+          "./car-wheel-mount",
+          "./car-scale-bodywork",
+          "./car-scale-upper",
+          "./car-panel-bodywork",
+          "./car-accuracy",
+          "./car-reference-sheet",
+          "./car-reference-review",
+          "./car-chapter-stock-cards",
+          "./cad-bridge",
+          "./car-visual-cad",
+          "./car-vehicle-target",
+          "./car-shape-hypotheses",
+          "./car-packaging",
+          "./car-part-selection",
+          "./car-coordinated-body",
+          "./car-nine-view-evaluation",
+          "./car-design-optimiser",
+          "./car-shape-review",
+          "./car-feature-reference",
+          "./car-feature-bodywork",
+          "./car-cabin-bodywork",
+          "./car-roof-skin",
+          "./car-window-surround",
+          "./car-fascia",
+          "./car-exterior-skin",
+          "./car-cabin-glazing",
+          "./car-end-glazing",
+          "./car-paint-reference",
+          "./car-differential-internal-motion",
+          "./car-rear-module-packaging",
+          "./car-compact-rear-carrier",
+          "./car-articulated-drive-search",
+          "./car-articulated-route-source-profile",
+          "./car-articulated-support-stations",
+          "./car-articulated-support-source-profile",
+          "./car-articulated-stationary-cradle",
+          "./car-articulated-cradle-source-profile",
+          "./car-articulated-pinion-bridge",
+          "./car-articulated-pinion-bridge-source-profile",
+          "./car-articulated-link-path",
+          "./car-articulated-link-path-source-profile",
+          "./car-articulated-wheel-brackets",
+          "./car-articulated-wheel-brackets-source-profile",
+          "./car-articulated-linked-rear",
+          "./car-articulated-linked-rear-source-profile",
+          "./car-articulated-sprung-rear",
+          "./car-articulated-sprung-rear-source-profile",
+          "./car-compact-swing-route",
+          "./car-compact-swing-route-source-profile",
+          "./car-compact-swing-mount",
+          "./car-compact-mount-frontier",
+          "./car-direct-axle-review",
+          "./car-common-bump-review",
+          "./car-compact-split-rail-review",
+          "./car-rear-architecture-portfolio",
+          "./car-compact-swing-mount-source-profile",
+          "./car-compact-swing-input",
+          "./car-compact-swing-input-source-profile",
+          "./car-compact-input-ground-packaging",
+          "./car-compact-input-route-arbitration",
+          "./car-compact-input-stopped-packaging",
+          "./car-compact-input-travel-frontier",
+          "./car-compact-shock-mount-review",
+          "./car-compact-input-support-review",
+          "./car-compact-suspension-codesign",
+          "./car-compact-suspension-reserve",
+          "./car-compact-suspension-curve-review",
+          "./car-compact-suspension-targeted",
+          "./car-compact-suspension-motion",
+          "./car-compact-suspension-boundary",
+          "./car-compact-suspension-contact",
+          "./car-browser-portfolio",
+          "./car-fixed-view-visuals",
+          "./car-candidate-access"
+        ]
+      }
+    ],
+    "qualification": "These are textual matches, not proven duplicates. Test and transitive dependency side effects, environment, inputs, runner version, checkout identity, and artifact consumption must be checked before any proposed coalescing."
+  },
+  "currentCAD": {
+    "runID": 52875221959,
+    "jobCount": 30,
+    "completed": [
+      {
+        "name": "palette-candidates",
+        "jobID": 163690225986,
+        "executionMinutes": 7.066666666666666,
+        "queueMinutes": 14.3
+      },
+      {
+        "name": "external-cad (direct-axle-81.6-21.25, 81.6, 21.25)",
+        "jobID": 163690226303,
+        "executionMinutes": 6.366666666666666,
+        "queueMinutes": 22.35
+      },
+      {
+        "name": "external-cad (direct-axle-81.6-17.75, 81.6, 17.75)",
+        "jobID": 163690226509,
+        "executionMinutes": 8.583333333333334,
+        "queueMinutes": 54.96666666666667
+      },
+      {
+        "name": "external-cad (articulation-0, 0)",
+        "jobID": 163690226542,
+        "executionMinutes": 5.95,
+        "queueMinutes": 28.766666666666666
+      },
+      {
+        "name": "external-cad (rear-architecture-overlays)",
+        "jobID": 163690226557,
+        "executionMinutes": 1.8,
+        "queueMinutes": 51.61666666666667
+      },
+      {
+        "name": "external-cad (portfolio, coupe)",
+        "jobID": 163690226648,
+        "executionMinutes": 14.3,
+        "queueMinutes": 37.25
+      }
+    ],
+    "queued": [
+      {
+        "name": "external-cad (articulation-1, 1)",
+        "jobID": 163690226531
+      },
+      {
+        "name": "external-cad (portfolio-pickup, pickup)",
+        "jobID": 163690226539
+      },
+      {
+        "name": "external-cad (travel-source)",
+        "jobID": 163690226559
+      },
+      {
+        "name": "external-cad (shock-mount-81, 81)",
+        "jobID": 163690226618
+      },
+      {
+        "name": "external-cad (articulation-3, 3)",
+        "jobID": 163690226643
+      },
+      {
+        "name": "external-cad (direct-axle-56-14, 56, 14)",
+        "jobID": 163690226667
+      },
+      {
+        "name": "external-cad (portfolio-estate, estate)",
+        "jobID": 163690226697
+      },
+      {
+        "name": "external-cad (articulation-2, 2)",
+        "jobID": 163690226728
+      },
+      {
+        "name": "external-cad (suspension-reserve-81, 81)",
+        "jobID": 163690226839
+      },
+      {
+        "name": "external-cad (feedback-body-hatchback, hatchback)",
+        "jobID": 163690226886
+      },
+      {
+        "name": "external-cad (suspension-codesign-81, 81)",
+        "jobID": 163690227011
+      },
+      {
+        "name": "external-cad (support-topology-81, 81)",
+        "jobID": 163690227017
+      },
+      {
+        "name": "external-cad (suspension-targeted-56, 56)",
+        "jobID": 163690227022
+      },
+      {
+        "name": "external-cad (feedback-body-van, van)",
+        "jobID": 163690227037
+      },
+      {
+        "name": "external-cad (suspension-codesign-56, 56)",
+        "jobID": 163690227048
+      },
+      {
+        "name": "external-cad (suspension-targeted-81, 81)",
+        "jobID": 163690227079
+      },
+      {
+        "name": "external-cad (suspension-reserve-56, 56)",
+        "jobID": 163690227092
+      },
+      {
+        "name": "external-cad (shock-mount-56, 56)",
+        "jobID": 163690227101
+      },
+      {
+        "name": "external-cad (support-topology-56, 56)",
+        "jobID": 163690227118
+      },
+      {
+        "name": "external-cad (split-rail-longitudinal)",
+        "jobID": 163690227120
+      },
+      {
+        "name": "external-cad (mount-frontier-81, 81.6, 81)",
+        "jobID": 163690227135
+      },
+      {
+        "name": "external-cad (mount-frontier-56, 56, 56)",
+        "jobID": 163690227147
+      },
+      {
+        "name": "external-cad (direct-axle-56-11.5, 56, 11.5)",
+        "jobID": 163690227588
+      },
+      {
+        "name": "external-cad (feedback)",
+        "jobID": 163690227989
+      }
+    ],
+    "note": "Runner queue delay is directly observed; do not infer current completion times."
+  },
+  "historicalCAD": {
+    "runID": 52861366331,
+    "head": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
+    "sameWorkflowBlob": "ac1088953e4dc2c87e566e153a6cab1e85a82510",
+    "caseCount": 29,
+    "jobCount": 30,
+    "successfulCaseDurations": [
+      {
+        "case": "external-cad (feedback)",
+        "minutes": 26.716666666666665
+      },
+      {
+        "case": "external-cad (portfolio, coupe)",
+        "minutes": 14.35
+      },
+      {
+        "case": "external-cad (portfolio-estate, estate)",
+        "minutes": 14.116666666666667
+      },
+      {
+        "case": "external-cad (feedback-body-van, van)",
+        "minutes": 13.216666666666667
+      },
+      {
+        "case": "external-cad (portfolio-pickup, pickup)",
+        "minutes": 11.733333333333333
+      },
+      {
+        "case": "external-cad (direct-axle-81.6-17.75, 81.6, 17.75)",
+        "minutes": 9.2
+      },
+      {
+        "case": "external-cad (articulation-3, 3)",
+        "minutes": 8.916666666666666
+      },
+      {
+        "case": "external-cad (direct-axle-56-14, 56, 14)",
+        "minutes": 8.683333333333334
+      },
+      {
+        "case": "external-cad (articulation-0, 0)",
+        "minutes": 7.816666666666666
+      },
+      {
+        "case": "external-cad (articulation-2, 2)",
+        "minutes": 7.65
+      },
+      {
+        "case": "external-cad (suspension-reserve-81, 81)",
+        "minutes": 6.816666666666666
+      },
+      {
+        "case": "external-cad (direct-axle-81.6-21.25, 81.6, 21.25)",
+        "minutes": 6.783333333333333
+      },
+      {
+        "case": "external-cad (suspension-codesign-56, 56)",
+        "minutes": 6.333333333333333
+      },
+      {
+        "case": "external-cad (suspension-targeted-56, 56)",
+        "minutes": 6.15
+      },
+      {
+        "case": "external-cad (articulation-1, 1)",
+        "minutes": 6.083333333333333
+      },
+      {
+        "case": "external-cad (feedback-body-hatchback, hatchback)",
+        "minutes": 5.766666666666667
+      },
+      {
+        "case": "external-cad (mount-frontier-81, 81.6, 81)",
+        "minutes": 5.5
+      },
+      {
+        "case": "external-cad (direct-axle-56-11.5, 56, 11.5)",
+        "minutes": 5.266666666666667
+      },
+      {
+        "case": "external-cad (suspension-targeted-81, 81)",
+        "minutes": 5.233333333333333
+      },
+      {
+        "case": "external-cad (travel-source)",
+        "minutes": 4.616666666666666
+      },
+      {
+        "case": "external-cad (split-rail-longitudinal)",
+        "minutes": 4.5
+      },
+      {
+        "case": "external-cad (suspension-reserve-56, 56)",
+        "minutes": 4.25
+      },
+      {
+        "case": "external-cad (suspension-codesign-81, 81)",
+        "minutes": 4.183333333333334
+      },
+      {
+        "case": "external-cad (mount-frontier-56, 56, 56)",
+        "minutes": 3.2666666666666666
+      },
+      {
+        "case": "external-cad (support-topology-81, 81)",
+        "minutes": 2.316666666666667
+      },
+      {
+        "case": "external-cad (support-topology-56, 56)",
+        "minutes": 2.1333333333333333
+      },
+      {
+        "case": "external-cad (shock-mount-56, 56)",
+        "minutes": 1.9
+      },
+      {
+        "case": "external-cad (rear-architecture-overlays)",
+        "minutes": 1.75
+      },
+      {
+        "case": "external-cad (shock-mount-81, 81)",
+        "minutes": 1.4
+      }
+    ],
+    "proposal": {
+      "sameWorkflowSHA": "ac1088953e4dc2c87e566e153a6cab1e85a82510",
+      "originalCases": [
+        {
+          "suite": "feedback"
+        },
+        {
+          "suite": "feedback-body-van",
+          "vehicle": "van"
+        },
+        {
+          "suite": "feedback-body-hatchback",
+          "vehicle": "hatchback"
+        },
+        {
+          "suite": "shock-mount-56",
+          "shock_fixture": 56
+        },
+        {
+          "suite": "shock-mount-81",
+          "shock_fixture": 81
+        },
+        {
+          "suite": "support-topology-56",
+          "support_fixture": 56
+        },
+        {
+          "suite": "support-topology-81",
+          "support_fixture": 81
+        },
+        {
+          "suite": "suspension-codesign-56",
+          "codesign_fixture": 56
+        },
+        {
+          "suite": "suspension-codesign-81",
+          "codesign_fixture": 81
+        },
+        {
+          "suite": "suspension-reserve-56",
+          "reserve_fixture": 56
+        },
+        {
+          "suite": "suspension-reserve-81",
+          "reserve_fixture": 81
+        },
+        {
+          "suite": "suspension-targeted-56",
+          "targeted_fixture": 56
+        },
+        {
+          "suite": "suspension-targeted-81",
+          "targeted_fixture": 81
+        },
+        {
+          "suite": "mount-frontier-56",
+          "mount_wheel": 56,
+          "mount_fixture": 56
+        },
+        {
+          "suite": "mount-frontier-81",
+          "mount_wheel": 81.6,
+          "mount_fixture": 81
+        },
+        {
+          "suite": "direct-axle-56-11.5",
+          "direct_wheel": 56,
+          "direct_track": 11.5
+        },
+        {
+          "suite": "split-rail-longitudinal"
+        },
+        {
+          "suite": "rear-architecture-overlays"
+        },
+        {
+          "suite": "direct-axle-56-14",
+          "direct_wheel": 56,
+          "direct_track": 14
+        },
+        {
+          "suite": "direct-axle-81.6-17.75",
+          "direct_wheel": 81.6,
+          "direct_track": 17.75
+        },
+        {
+          "suite": "direct-axle-81.6-21.25",
+          "direct_wheel": 81.6,
+          "direct_track": 21.25
+        },
+        {
+          "suite": "travel-source"
+        },
+        {
+          "suite": "portfolio",
+          "vehicle": "coupe"
+        },
+        {
+          "suite": "portfolio-pickup",
+          "vehicle": "pickup"
+        },
+        {
+          "suite": "portfolio-estate",
+          "vehicle": "estate"
+        },
+        {
+          "suite": "articulation-0",
+          "shard": 0
+        },
+        {
+          "suite": "articulation-1",
+          "shard": 1
+        },
+        {
+          "suite": "articulation-2",
+          "shard": 2
+        },
+        {
+          "suite": "articulation-3",
+          "shard": 3
+        }
+      ],
+      "groups": [
+        {
+          "group": 1,
+          "historicalMinutes": 26.716666666666665,
+          "cases": [
+            {
+              "suite": "feedback",
+              "historicalMinutes": 26.716666666666665
+            }
+          ]
+        },
+        {
+          "group": 2,
+          "historicalMinutes": 26.083333333333332,
+          "cases": [
+            {
+              "suite": "portfolio",
+              "vehicle": "coupe",
+              "historicalMinutes": 14.35
+            },
+            {
+              "suite": "articulation-1",
+              "shard": 1,
+              "historicalMinutes": 6.083333333333333
+            },
+            {
+              "suite": "suspension-reserve-56",
+              "reserve_fixture": 56,
+              "historicalMinutes": 4.25
+            },
+            {
+              "suite": "shock-mount-81",
+              "shock_fixture": 81,
+              "historicalMinutes": 1.4
+            }
+          ]
+        },
+        {
+          "group": 3,
+          "historicalMinutes": 24.766666666666666,
+          "cases": [
+            {
+              "suite": "portfolio-estate",
+              "vehicle": "estate",
+              "historicalMinutes": 14.116666666666667
+            },
+            {
+              "suite": "suspension-targeted-56",
+              "targeted_fixture": 56,
+              "historicalMinutes": 6.15
+            },
+            {
+              "suite": "split-rail-longitudinal",
+              "historicalMinutes": 4.5
+            }
+          ]
+        },
+        {
+          "group": 4,
+          "historicalMinutes": 26.066666666666666,
+          "cases": [
+            {
+              "suite": "feedback-body-van",
+              "vehicle": "van",
+              "historicalMinutes": 13.216666666666667
+            },
+            {
+              "suite": "suspension-codesign-56",
+              "codesign_fixture": 56,
+              "historicalMinutes": 6.333333333333333
+            },
+            {
+              "suite": "travel-source",
+              "historicalMinutes": 4.616666666666666
+            },
+            {
+              "suite": "shock-mount-56",
+              "shock_fixture": 56,
+              "historicalMinutes": 1.9
+            }
+          ]
+        },
+        {
+          "group": 5,
+          "historicalMinutes": 25.883333333333333,
+          "cases": [
+            {
+              "suite": "portfolio-pickup",
+              "vehicle": "pickup",
+              "historicalMinutes": 11.733333333333333
+            },
+            {
+              "suite": "direct-axle-81.6-21.25",
+              "direct_wheel": 81.6,
+              "direct_track": 21.25,
+              "historicalMinutes": 6.783333333333333
+            },
+            {
+              "suite": "suspension-targeted-81",
+              "targeted_fixture": 81,
+              "historicalMinutes": 5.233333333333333
+            },
+            {
+              "suite": "support-topology-56",
+              "support_fixture": 56,
+              "historicalMinutes": 2.1333333333333333
+            }
+          ]
+        },
+        {
+          "group": 6,
+          "historicalMinutes": 25.966666666666665,
+          "cases": [
+            {
+              "suite": "direct-axle-81.6-17.75",
+              "direct_wheel": 81.6,
+              "direct_track": 17.75,
+              "historicalMinutes": 9.2
+            },
+            {
+              "suite": "suspension-reserve-81",
+              "reserve_fixture": 81,
+              "historicalMinutes": 6.816666666666666
+            },
+            {
+              "suite": "feedback-body-hatchback",
+              "vehicle": "hatchback",
+              "historicalMinutes": 5.766666666666667
+            },
+            {
+              "suite": "suspension-codesign-81",
+              "codesign_fixture": 81,
+              "historicalMinutes": 4.183333333333334
+            }
+          ]
+        },
+        {
+          "group": 7,
+          "historicalMinutes": 25.099999999999998,
+          "cases": [
+            {
+              "suite": "articulation-3",
+              "shard": 3,
+              "historicalMinutes": 8.916666666666666
+            },
+            {
+              "suite": "articulation-2",
+              "shard": 2,
+              "historicalMinutes": 7.65
+            },
+            {
+              "suite": "direct-axle-56-11.5",
+              "direct_wheel": 56,
+              "direct_track": 11.5,
+              "historicalMinutes": 5.266666666666667
+            },
+            {
+              "suite": "mount-frontier-56",
+              "mount_wheel": 56,
+              "mount_fixture": 56,
+              "historicalMinutes": 3.2666666666666666
+            }
+          ]
+        },
+        {
+          "group": 8,
+          "historicalMinutes": 26.066666666666666,
+          "cases": [
+            {
+              "suite": "direct-axle-56-14",
+              "direct_wheel": 56,
+              "direct_track": 14,
+              "historicalMinutes": 8.683333333333334
+            },
+            {
+              "suite": "articulation-0",
+              "shard": 0,
+              "historicalMinutes": 7.816666666666666
+            },
+            {
+              "suite": "mount-frontier-81",
+              "mount_wheel": 81.6,
+              "mount_fixture": 81,
+              "historicalMinutes": 5.5
+            },
+            {
+              "suite": "support-topology-81",
+              "support_fixture": 81,
+              "historicalMinutes": 2.316666666666667
+            },
+            {
+              "suite": "rear-architecture-overlays",
+              "historicalMinutes": 1.75
+            }
+          ]
+        }
+      ],
+      "all29ExactlyOnce": true,
+      "separatePaletteJob": true
+    },
+    "qualification": "Estimated grouping from historical successful execution durations. Actual grouped isolation, per-case artifacts, status and timeout equivalence have not been implemented or tested. Historical rerun-adjusted queue timestamps excluded."
+  },
+  "migrationRequirements": [
+    "Preserve every existing release gate on the original exact-head current PRs. No check removal on current candidates.",
+    "If grouping is implemented on a separate research branch, execute every original matrix case exactly once with its original argument tuple and original conditional step sequence; retain palette job separately.",
+    "Ensure each case has independent fresh working and evidence directories, environment, temporary source CAD library, settings and exported artifacts; no stale or reused outputs. Exact source archive and official binary digest checks remain mandatory.",
+    "Group failure if any individual case fails or is missing, with explicit individual exit code and report. Preserve original per-case evidence, inventory, geometry, PNG and tamper checks. Keep case artifacts independently addressable.",
+    "Demonstrate exact case inventory/geometry/provenance equivalence to an ungrouped exact-head reference, and validate actual grouped durations before changing release gates. No physical fit assertion.",
+    "Keep required PR gate names and protections intact; use exact-head status, not stale or unrelated run results.",
+    "Do not deduplicate build commands that generate runtime files. For apparently pure unit checks, verify all transitive dependencies and no side effects or gate-specific context; only then consider consolidating into complete 297-test suite with checked dependency relationship."
+  ]
+}
