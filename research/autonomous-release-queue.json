@@ -2,34 +2,40 @@
   "schema": "technic-design-lab-staged-release-state-v1",
   "scope": "Development queue only. Corrected trees are verified against exact prepared content; neither a Git tree nor a research result is a published or release-qualified build.",
   "live": {
-    "version": "3.12",
-    "main": "6b1382062a4ef40f487ac623db2e17e69df5d783",
-    "tree": "9d89c241dda604f52adb9c051279e3eba4e388ba",
-    "netlifyDeploy": "6b3591fcffdaf21e4572eb69",
+    "version": "3.13",
+    "main": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
+    "tree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
+    "netlifyDeploy": "6b35a8c6a5a82d76ffce5e96",
     "state": "ready",
-    "workflowCount": 49,
-    "jobCount": 139,
-    "exactCandidateHead": "cb0333fdfa45a0283dcf52b0d595a90e61c852eb",
+    "workflowCount": 52,
+    "jobCount": 142,
+    "exactCandidateHead": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
     "exactPostMergeFileDiff": 0,
-    "publishedAt": "2026-12-30T23:23:28.949Z",
+    "publishedAt": "2026-12-31T01:00:44.219Z",
     "verification": {
-      "verified": true,
-      "id": "6b3591fcffdaf21e4572eb69",
-      "commit": "6b1382062a4ef40f487ac623db2e17e69df5d783",
+      "id": "6b35a8c6a5a82d76ffce5e96",
       "state": "ready",
+      "commit": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
       "context": "production",
-      "current": "6b3591fcffdaf21e4572eb69",
-      "url": "https://papaya-otter-4fdc06.netlify.app"
+      "published": "2026-12-31T01:00:44.219Z",
+      "current": {
+        "state": "current",
+        "currentDeploy": {
+          "id": "6b35a8c6a5a82d76ffce5e96",
+          "state": "ready"
+        }
+      },
+      "exact": true
     }
   },
   "next": {
-    "version": "3.13",
-    "pr": 322,
-    "branch": "release/v3.13-native-wide-curved-slopes-verified",
-    "head": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
-    "tree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
-    "base": "6b1382062a4ef40f487ac623db2e17e69df5d783",
-    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 47 passed and 104 successful jobs checked, 5 pending; exact Netlify preview passed; no merge until all strict release gates pass."
+    "version": "3.14",
+    "pr": 323,
+    "branch": "release/v3.14-mixed-slope-seats-verified",
+    "head": "84bce73473dbab377616993e9ea29fec5be8f0c5",
+    "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
+    "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
+    "status": "Exact corrected 14-file path delta on verified live v3.13. 51 fresh workflows observed, 4 successful workflows checked, others pending; no merge before all gates and exact preview."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -26317,6 +26323,370 @@
                             "detail": "10 valid self-contained positive-control bearing pair configurations, two independent roots required. On actual 659 model 20 nominal pinned pairs at +-1 horizontal gear offset; 66 rows, no valid complete shaft installation; add-only bearing extension failed. Need co-designed rear mounting frame with open shaft corridors, then revalidate wheel mount, body masks and rotor source surfaces.",
                             "physicalFitCertified": false,
                             "releaseEligible": false
+                          },
+                          "openFrame": {
+                            "branch": "research/open-rear-frame-short-spur-vehicle",
+                            "head": "7225a46a244402ba372c2debc75d20aaa3c53bde",
+                            "tree": "e99723c445db0731ce6e16311e694cb11b6efec1",
+                            "paths": [
+                              {
+                                "path": "car-open-rear-frame-rebuild.js",
+                                "mode": "100644",
+                                "type": "blob",
+                                "sha": "ad0bcd38b42a0e7ad09cc94d22dbee1a2340a58a"
+                              },
+                              {
+                                "path": "scripts/research-open-rear-frame-short-spur-vehicle.cjs",
+                                "mode": "100644",
+                                "type": "blob",
+                                "sha": "8bd6904fc3edcaf13486206871b8bb56e3e77ca4"
+                              }
+                            ],
+                            "run": 52875484780,
+                            "status": "queued",
+                            "originalShortShaft": {
+                              "nominalRows": 27,
+                              "sourceRotorPassed": 27,
+                              "sourceEligible": 0,
+                              "detail": "Even short 8:24 on original frame missed front/rear source silhouette very slightly. No design promoted."
+                            },
+                            "first": {
+                              "branch": "research/open-rear-frame-short-spur-vehicle",
+                              "head": "31c1d4e63741ed8371d654c645a01eb189cd1ac2",
+                              "tree": "bc342ade4de6760d180655d41b23ec2deffe4e46",
+                              "paths": [
+                                {
+                                  "path": "car-open-rear-frame-rebuild.js",
+                                  "mode": "100644",
+                                  "type": "blob",
+                                  "sha": "903b2430447b30cab56860cc0606e1ebe7baf494"
+                                },
+                                {
+                                  "path": "cad-research-replacement-clash.js",
+                                  "mode": "100644",
+                                  "type": "blob",
+                                  "sha": "c9171500498900ea48e0e3d99243ff9466622bdc"
+                                },
+                                {
+                                  "path": "scripts/research-open-rear-frame-short-spur-vehicle.cjs",
+                                  "mode": "100644",
+                                  "type": "blob",
+                                  "sha": "3a2d332e5ee0bcb7e415c02de7fdc80549162a1b"
+                                },
+                                {
+                                  "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                                  "mode": "100644",
+                                  "type": "blob",
+                                  "sha": "0941556cfa6bc411d59359495a84cdb5c9c49e1c"
+                                },
+                                {
+                                  "path": "car-unequal-spur-source-separation.js",
+                                  "mode": "100644",
+                                  "type": "blob",
+                                  "sha": "120edec18e637e8352908da2eeb677c449467251"
+                                },
+                                {
+                                  "path": "car-two-rotor-spur-source-review.js",
+                                  "mode": "100644",
+                                  "type": "blob",
+                                  "sha": "e7eccb01689abc3b5be5190d0080c1a7358a51ee"
+                                }
+                              ],
+                              "run": 52872621533,
+                              "job": 163681554476,
+                              "artifact": 18291597820,
+                              "digest": "7d4d94d46a70744d3ae20f76613c3eb8cef4b1d00972de9de361a153faad53a7",
+                              "result": {
+                                "full": {
+                                  "accepted": true,
+                                  "reason": null,
+                                  "parts": 660,
+                                  "bearingPositions": [
+                                    {
+                                      "sign": -1,
+                                      "inner": -3,
+                                      "outer": -9,
+                                      "oldOuter": -7,
+                                      "host": "rear-open-frame--1"
+                                    },
+                                    {
+                                      "sign": 1,
+                                      "inner": 3,
+                                      "outer": 9,
+                                      "oldOuter": 7,
+                                      "host": "rear-open-frame-1"
+                                    }
+                                  ],
+                                  "removed": [
+                                    "mount-frame-1--1",
+                                    "mount-frame-pin-1--1--3",
+                                    "mount-frame-pin-1--1--1",
+                                    "mount-frame-pin-1--1-1",
+                                    "mount-frame-pin-1--1-3",
+                                    "mount-spacer-1--1-1",
+                                    "mount-frame-1-1",
+                                    "mount-frame-pin-1-1--3",
+                                    "mount-frame-pin-1-1--1",
+                                    "mount-frame-pin-1-1-1",
+                                    "mount-frame-pin-1-1-3",
+                                    "mount-spacer-1-1-1"
+                                  ],
+                                  "added": [
+                                    "rear-open-frame--1",
+                                    "rear-open-pin--1--2",
+                                    "rear-open-pin--1-2",
+                                    "rear-open-frame-1",
+                                    "rear-open-pin-1--2",
+                                    "rear-open-pin-1-2"
+                                  ],
+                                  "issues": []
+                                },
+                                "early": {
+                                  "accepted": true,
+                                  "reason": null,
+                                  "parts": 136,
+                                  "bearingPositions": [
+                                    {
+                                      "sign": -1,
+                                      "inner": -3,
+                                      "outer": -9,
+                                      "oldOuter": -7,
+                                      "host": "rear-open-frame--1"
+                                    },
+                                    {
+                                      "sign": 1,
+                                      "inner": 3,
+                                      "outer": 9,
+                                      "oldOuter": 7,
+                                      "host": "rear-open-frame-1"
+                                    }
+                                  ],
+                                  "removed": [
+                                    "mount-frame-1--1",
+                                    "mount-frame-pin-1--1--3",
+                                    "mount-frame-pin-1--1--1",
+                                    "mount-frame-pin-1--1-1",
+                                    "mount-frame-pin-1--1-3",
+                                    "mount-spacer-1--1-1",
+                                    "mount-frame-1-1",
+                                    "mount-frame-pin-1-1--3",
+                                    "mount-frame-pin-1-1--1",
+                                    "mount-frame-pin-1-1-1",
+                                    "mount-frame-pin-1-1-3",
+                                    "mount-spacer-1-1-1"
+                                  ],
+                                  "added": [
+                                    "rear-open-frame--1",
+                                    "rear-open-pin--1--2",
+                                    "rear-open-pin--1-2",
+                                    "rear-open-frame-1",
+                                    "rear-open-pin-1--2",
+                                    "rear-open-pin-1-2"
+                                  ],
+                                  "issues": [],
+                                  "sourceClash": {
+                                    "eligible": false,
+                                    "stats": {
+                                      "pairs": 795,
+                                      "positive": 2,
+                                      "mating": 10,
+                                      "triangleTested": 2,
+                                      "trianglePairs": 3
+                                    },
+                                    "clashes": [
+                                      {
+                                        "pair": "mount-spacer-1--1-0/rear-open-frame--1",
+                                        "sourceParts": [
+                                          "64179",
+                                          "3713"
+                                        ],
+                                        "spansLdu": [
+                                          18,
+                                          18,
+                                          20
+                                        ]
+                                      },
+                                      {
+                                        "pair": "mount-spacer-1-1-0/rear-open-frame-1",
+                                        "sourceParts": [
+                                          "64179",
+                                          "3713"
+                                        ],
+                                        "spansLdu": [
+                                          18,
+                                          18,
+                                          20
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                },
+                                "rows": 60,
+                                "nominal": 27,
+                                "rotor": 27,
+                                "source": 0,
+                                "sourceEligible": 0,
+                                "chosen": null,
+                                "holdout": null,
+                                "access": null,
+                                "accepted": false,
+                                "physicalFitCertified": false,
+                                "runningDriveAccepted": false,
+                                "loadedMotionCertified": false,
+                                "wholeMechanismAccepted": false,
+                                "ordinaryRoundTripAccepted": false,
+                                "releaseEligible": false,
+                                "heldOutUsedForSelection": false
+                              }
+                            },
+                            "second": {
+                              "branch": "research/open-rear-frame-short-spur-vehicle",
+                              "head": "06dadb4a47670eb5474867e167d622e584f1bf53",
+                              "tree": "d442e5ea9f28ce16f454477e731167578f46805d",
+                              "paths": [
+                                {
+                                  "path": "car-open-rear-frame-rebuild.js",
+                                  "mode": "100644",
+                                  "type": "blob",
+                                  "sha": "aad897b522fdecee5e250d7eba280cb67ffe2f48"
+                                },
+                                {
+                                  "path": "scripts/research-open-rear-frame-short-spur-vehicle.cjs",
+                                  "mode": "100644",
+                                  "type": "blob",
+                                  "sha": "199f671edc18827f63470804b5179ff9401f35d9"
+                                }
+                              ],
+                              "run": 52873805410,
+                              "job": 163685542428,
+                              "artifact": 18292775929,
+                              "digest": "21996c38a3d3d9184ae8756e44d9688aabbb960aecfa4f2096291557d04c0c45",
+                              "result": {
+                                "full": {
+                                  "accepted": true,
+                                  "reason": null,
+                                  "parts": 658,
+                                  "bearingPositions": [
+                                    {
+                                      "sign": -1,
+                                      "inner": -3,
+                                      "outer": -9,
+                                      "oldOuter": -7,
+                                      "host": "rear-open-frame--1"
+                                    },
+                                    {
+                                      "sign": 1,
+                                      "inner": 3,
+                                      "outer": 9,
+                                      "oldOuter": 7,
+                                      "host": "rear-open-frame-1"
+                                    }
+                                  ],
+                                  "removed": [
+                                    "mount-frame-1--1",
+                                    "mount-frame-pin-1--1--3",
+                                    "mount-frame-pin-1--1--1",
+                                    "mount-frame-pin-1--1-1",
+                                    "mount-frame-pin-1--1-3",
+                                    "mount-spacer-1--1-0",
+                                    "mount-spacer-1--1-1",
+                                    "mount-frame-1-1",
+                                    "mount-frame-pin-1-1--3",
+                                    "mount-frame-pin-1-1--1",
+                                    "mount-frame-pin-1-1-1",
+                                    "mount-frame-pin-1-1-3",
+                                    "mount-spacer-1-1-0",
+                                    "mount-spacer-1-1-1"
+                                  ],
+                                  "added": [
+                                    "rear-open-frame--1",
+                                    "rear-open-pin--1--2",
+                                    "rear-open-pin--1-2",
+                                    "rear-open-frame-1",
+                                    "rear-open-pin-1--2",
+                                    "rear-open-pin-1-2"
+                                  ],
+                                  "issues": []
+                                },
+                                "early": {
+                                  "accepted": true,
+                                  "reason": null,
+                                  "parts": 134,
+                                  "bearingPositions": [
+                                    {
+                                      "sign": -1,
+                                      "inner": -3,
+                                      "outer": -9,
+                                      "oldOuter": -7,
+                                      "host": "rear-open-frame--1"
+                                    },
+                                    {
+                                      "sign": 1,
+                                      "inner": 3,
+                                      "outer": 9,
+                                      "oldOuter": 7,
+                                      "host": "rear-open-frame-1"
+                                    }
+                                  ],
+                                  "removed": [
+                                    "mount-frame-1--1",
+                                    "mount-frame-pin-1--1--3",
+                                    "mount-frame-pin-1--1--1",
+                                    "mount-frame-pin-1--1-1",
+                                    "mount-frame-pin-1--1-3",
+                                    "mount-spacer-1--1-0",
+                                    "mount-spacer-1--1-1",
+                                    "mount-frame-1-1",
+                                    "mount-frame-pin-1-1--3",
+                                    "mount-frame-pin-1-1--1",
+                                    "mount-frame-pin-1-1-1",
+                                    "mount-frame-pin-1-1-3",
+                                    "mount-spacer-1-1-0",
+                                    "mount-spacer-1-1-1"
+                                  ],
+                                  "added": [
+                                    "rear-open-frame--1",
+                                    "rear-open-pin--1--2",
+                                    "rear-open-pin--1-2",
+                                    "rear-open-frame-1",
+                                    "rear-open-pin-1--2",
+                                    "rear-open-pin-1-2"
+                                  ],
+                                  "issues": [],
+                                  "sourceClash": {
+                                    "eligible": true,
+                                    "stats": {
+                                      "pairs": 783,
+                                      "positive": 0,
+                                      "mating": 10,
+                                      "triangleTested": 0,
+                                      "trianglePairs": 0
+                                    },
+                                    "clashes": []
+                                  }
+                                },
+                                "rows": 120,
+                                "nominal": 81,
+                                "rotor": 27,
+                                "source": 0,
+                                "sourceEligible": 0,
+                                "chosen": null,
+                                "holdout": null,
+                                "access": null,
+                                "accepted": false,
+                                "physicalFitCertified": false,
+                                "runningDriveAccepted": false,
+                                "loadedMotionCertified": false,
+                                "wholeMechanismAccepted": false,
+                                "ordinaryRoundTripAccepted": false,
+                                "releaseEligible": false,
+                                "heldOutUsedForSelection": false
+                              },
+                              "detail": "Exact 658-part full model and 134-part early chassis connected and source non-mating positive-screen clear. 54 nominal 8:8 candidates withheld only on changed rotor axial boundaries at original four collar-to-new-bearing faces."
+                            },
+                            "detail": "Third attempt moves original keyed inboard stops inward .1 stud and outboard collar stacks outward .1 within recorded .15 nominal axial gap, leaves .05 nominal hub gap; require exact source clearance, 4 views, role sweep and final heldout/access. No physical retention or motion claim.",
+                            "physicalFitCertified": false,
+                            "releaseEligible": false
                           }
                         },
                         "physicalFitCertified": false,
@@ -28309,10 +28679,530 @@
                   }
                 ],
                 "run": 52869459141,
-                "status": "queued",
+                "status": "completed diagnostic withheld; all four silhouette views improved and provisional access zero residual, but exact original feature/region/exterior requirements fail",
                 "description": "Prevent late neutral repaint or removal of reserved early feature roles, require actual source visibility; refine complete early-access candidate via original body donor and source carrier repair, independent original floor and holdout remain unchanged. Archive complete but withheld diagnostic alternatives.",
                 "releaseEligible": false,
-                "physicalFitCertified": false
+                "physicalFitCertified": false,
+                "results": [
+                  {
+                    "name": "minivan",
+                    "originalParts": 421,
+                    "originalResidual": 16,
+                    "routes": [
+                      {
+                        "name": "minivan",
+                        "route": "end-support-then-feature",
+                        "parts": 500,
+                        "seedParts": 172,
+                        "hash": "8a1e9db44c4c07dd8946ed48f8f40bf78c217ca2f793ae257b31265d7dc6c57b",
+                        "access": {
+                          "residual": 0,
+                          "chapters": 22,
+                          "complete": true
+                        },
+                        "source": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.91,
+                            "after": 46.0259,
+                            "nonRegression": false
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 56.4488,
+                            "after": 55.4728,
+                            "nonRegression": false
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.91,
+                            "after": 46.0259,
+                            "nonRegression": false
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 50.1745,
+                            "after": 45.9497,
+                            "nonRegression": false
+                          }
+                        ],
+                        "roles": false,
+                        "roleLoss": [
+                          {
+                            "id": "front:headlight:image-left",
+                            "baseline": 32,
+                            "after": 21,
+                            "lost": 32
+                          },
+                          {
+                            "id": "front:headlight:image-right",
+                            "baseline": 32,
+                            "after": 21,
+                            "lost": 32
+                          },
+                          {
+                            "id": "front:grille:2",
+                            "baseline": 136,
+                            "after": 0,
+                            "lost": 136
+                          },
+                          {
+                            "id": "rear:rear-lamp:image-left",
+                            "baseline": 4,
+                            "after": 32,
+                            "lost": 4
+                          },
+                          {
+                            "id": "rear:rear-lamp:image-right",
+                            "baseline": 4,
+                            "after": 32,
+                            "lost": 4
+                          }
+                        ],
+                        "regions": false,
+                        "exterior": false,
+                        "preview": false,
+                        "sweep": false,
+                        "clash": true,
+                        "support": {
+                          "retainedTargets": 19,
+                          "originalTargets": 100,
+                          "nonRegression": true
+                        },
+                        "earlyRoleRetained": true,
+                        "eligible": false,
+                        "reason": "Original exact source, detail, region, support, source clash or access floor withheld"
+                      },
+                      {
+                        "name": "minivan",
+                        "route": "end-support-then-feature-refined",
+                        "parts": 749,
+                        "seedParts": 172,
+                        "hash": "536cc12c5b58f395e43b4d6215109cb097f5f0dde7071d7364db0e9b6046b22b",
+                        "access": {
+                          "residual": 0,
+                          "chapters": 33,
+                          "complete": true
+                        },
+                        "source": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.91,
+                            "after": 65.2654,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 56.4488,
+                            "after": 63.5789,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.91,
+                            "after": 65.2654,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 50.1745,
+                            "after": 62.8857,
+                            "nonRegression": true
+                          }
+                        ],
+                        "roles": false,
+                        "roleLoss": [
+                          {
+                            "id": "front:headlight:image-left",
+                            "baseline": 32,
+                            "after": 21,
+                            "lost": 32
+                          },
+                          {
+                            "id": "front:headlight:image-right",
+                            "baseline": 32,
+                            "after": 21,
+                            "lost": 32
+                          },
+                          {
+                            "id": "front:grille:2",
+                            "baseline": 136,
+                            "after": 0,
+                            "lost": 136
+                          },
+                          {
+                            "id": "rear:rear-lamp:image-left",
+                            "baseline": 4,
+                            "after": 32,
+                            "lost": 4
+                          },
+                          {
+                            "id": "rear:rear-lamp:image-right",
+                            "baseline": 4,
+                            "after": 32,
+                            "lost": 4
+                          }
+                        ],
+                        "regions": false,
+                        "exterior": false,
+                        "preview": false,
+                        "sweep": false,
+                        "clash": true,
+                        "support": {
+                          "retainedTargets": 19,
+                          "originalTargets": 100,
+                          "nonRegression": true
+                        },
+                        "earlyRoleRetained": true,
+                        "eligible": false,
+                        "reason": "Original exact source, detail, region, support, source clash or access floor withheld"
+                      },
+                      {
+                        "name": "minivan",
+                        "route": "end-support-then-feature-carrier",
+                        "parts": null,
+                        "seedParts": null,
+                        "hash": null,
+                        "access": null,
+                        "source": null,
+                        "roles": null,
+                        "roleLoss": null,
+                        "regions": null,
+                        "exterior": null,
+                        "preview": null,
+                        "sweep": null,
+                        "clash": null,
+                        "support": null,
+                        "earlyRoleRetained": null,
+                        "eligible": false,
+                        "reason": "No connected original source prefix or fascia groups"
+                      },
+                      {
+                        "name": "minivan",
+                        "route": "end-support-then-feature-unrecessed",
+                        "parts": null,
+                        "seedParts": null,
+                        "hash": null,
+                        "access": null,
+                        "source": null,
+                        "roles": null,
+                        "roleLoss": null,
+                        "regions": null,
+                        "exterior": null,
+                        "preview": null,
+                        "sweep": null,
+                        "clash": null,
+                        "support": null,
+                        "earlyRoleRetained": null,
+                        "eligible": false,
+                        "reason": "Duplicate exact full placement inventory"
+                      }
+                    ],
+                    "selected": null,
+                    "accepted": false,
+                    "holdout": null,
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "heldOutUsedForSelection": false,
+                    "job": 163670941121
+                  },
+                  {
+                    "name": "notchback",
+                    "originalParts": 477,
+                    "originalResidual": 8,
+                    "routes": [
+                      {
+                        "name": "notchback",
+                        "route": "end-support-then-feature",
+                        "parts": 426,
+                        "seedParts": 168,
+                        "hash": "12a91aa564d5a032a5331c25c1bc609f505a5eca610bd3ab99ff4a0b36bd32fb",
+                        "access": {
+                          "residual": 0,
+                          "chapters": 18,
+                          "complete": true
+                        },
+                        "source": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 63.7679,
+                            "nonRegression": false
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.672,
+                            "after": 48.0898,
+                            "nonRegression": false
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 63.7679,
+                            "nonRegression": false
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 67.7242,
+                            "after": 60.0514,
+                            "nonRegression": false
+                          }
+                        ],
+                        "roles": false,
+                        "roleLoss": [
+                          {
+                            "id": "front:headlight:image-left",
+                            "baseline": 70,
+                            "after": 82,
+                            "lost": 0
+                          },
+                          {
+                            "id": "front:headlight:image-right",
+                            "baseline": 70,
+                            "after": 82,
+                            "lost": 0
+                          },
+                          {
+                            "id": "front:grille:2",
+                            "baseline": 326,
+                            "after": 147,
+                            "lost": 181
+                          },
+                          {
+                            "id": "rear:rear-lamp:image-left",
+                            "baseline": 0,
+                            "after": 45,
+                            "lost": 0
+                          },
+                          {
+                            "id": "rear:rear-lamp:image-right",
+                            "baseline": 0,
+                            "after": 45,
+                            "lost": 0
+                          }
+                        ],
+                        "regions": false,
+                        "exterior": false,
+                        "preview": false,
+                        "sweep": false,
+                        "clash": true,
+                        "support": {
+                          "retainedTargets": 23,
+                          "originalTargets": 118,
+                          "nonRegression": true
+                        },
+                        "earlyRoleRetained": true,
+                        "eligible": false,
+                        "reason": "Original exact source, detail, region, support, source clash or access floor withheld"
+                      },
+                      {
+                        "name": "notchback",
+                        "route": "end-support-then-feature-refined",
+                        "parts": 693,
+                        "seedParts": 168,
+                        "hash": "3c7f5f443e819aec696bf3f71c7a97675cc6ee49903c996a30c84d676353e72b",
+                        "access": {
+                          "residual": 0,
+                          "chapters": 30,
+                          "complete": true
+                        },
+                        "source": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 77.3557,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.672,
+                            "after": 60.6495,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 77.3557,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 67.7242,
+                            "after": 74.1379,
+                            "nonRegression": true
+                          }
+                        ],
+                        "roles": false,
+                        "roleLoss": [
+                          {
+                            "id": "front:headlight:image-left",
+                            "baseline": 70,
+                            "after": 82,
+                            "lost": 0
+                          },
+                          {
+                            "id": "front:headlight:image-right",
+                            "baseline": 70,
+                            "after": 82,
+                            "lost": 0
+                          },
+                          {
+                            "id": "front:grille:2",
+                            "baseline": 326,
+                            "after": 147,
+                            "lost": 181
+                          },
+                          {
+                            "id": "rear:rear-lamp:image-left",
+                            "baseline": 0,
+                            "after": 45,
+                            "lost": 0
+                          },
+                          {
+                            "id": "rear:rear-lamp:image-right",
+                            "baseline": 0,
+                            "after": 45,
+                            "lost": 0
+                          }
+                        ],
+                        "regions": false,
+                        "exterior": false,
+                        "preview": false,
+                        "sweep": false,
+                        "clash": true,
+                        "support": {
+                          "retainedTargets": 23,
+                          "originalTargets": 118,
+                          "nonRegression": true
+                        },
+                        "earlyRoleRetained": true,
+                        "eligible": false,
+                        "reason": "Original exact source, detail, region, support, source clash or access floor withheld"
+                      },
+                      {
+                        "name": "notchback",
+                        "route": "end-support-then-feature-carrier",
+                        "parts": null,
+                        "seedParts": null,
+                        "hash": null,
+                        "access": null,
+                        "source": null,
+                        "roles": null,
+                        "roleLoss": null,
+                        "regions": null,
+                        "exterior": null,
+                        "preview": null,
+                        "sweep": null,
+                        "clash": null,
+                        "support": null,
+                        "earlyRoleRetained": null,
+                        "eligible": false,
+                        "reason": "Original source feature carriers could not be recovered"
+                      },
+                      {
+                        "name": "notchback",
+                        "route": "end-support-then-feature-unrecessed",
+                        "parts": null,
+                        "seedParts": null,
+                        "hash": null,
+                        "access": null,
+                        "source": null,
+                        "roles": null,
+                        "roleLoss": null,
+                        "regions": null,
+                        "exterior": null,
+                        "preview": null,
+                        "sweep": null,
+                        "clash": null,
+                        "support": null,
+                        "earlyRoleRetained": null,
+                        "eligible": false,
+                        "reason": "Duplicate exact full placement inventory"
+                      }
+                    ],
+                    "selected": null,
+                    "accepted": false,
+                    "holdout": null,
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "heldOutUsedForSelection": false,
+                    "job": 163670941638
+                  }
+                ],
+                "artifacts": [
+                  [
+                    18290667895,
+                    "original-early-fascia-refinement-minivan",
+                    "sha256:1e83031117b3d32d53ef79e8922023f3261fc4969acd0a723ab6083a0ed837b1"
+                  ],
+                  [
+                    18289714064,
+                    "original-early-fascia-refinement-notchback",
+                    "sha256:d14078576ccab2b9d3af3da9e5270f6ccc2991de85a138bc19d36fca18a85ae9"
+                  ]
+                ],
+                "sourcePixelRank": {
+                  "branch": "research/source-ranked-early-fascia-refinement",
+                  "head": "8504d7f0b59d319a4510f6a52fd555ddaba4e2a8",
+                  "tree": "5733475ef2300e8fdeebd3bfb4efa9287680413e",
+                  "paths": [
+                    {
+                      "path": "car-fascia.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "1c642b58eaaf13325f0d4409159390fd614b44e4"
+                    },
+                    {
+                      "path": "scripts/research-source-ranked-early-fascia-refinement.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "0bf7de8ca518b7a8078f398e9d739b283fa77af6"
+                    },
+                    {
+                      "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "5799a0a621f4fce7ece3395a955247cc047d8637"
+                    }
+                  ],
+                  "run": 52874207421,
+                  "status": "in_progress",
+                  "description": "Rank exact source cue pixel coverage and preserved prior matched pixels on diverse early construction families before complete body reconstruction.",
+                  "physicalFitCertified": false,
+                  "releaseEligible": false
+                }
               }
             },
             "sourceChromaSkinDemand": {
@@ -28862,7 +29752,7 @@
                   }
                 ],
                 "run": 52869098903,
-                "status": "in_progress",
+                "status": "Completed accepted research model, independent official source CAD verified; original-455 per-region chroma floor remains withheld",
                 "isolatedControls": [
                   {
                     "id": "identity",
@@ -28922,6 +29812,474 @@
                   }
                 ],
                 "description": "Exact append-only z-buffer/owner/ambiguity state reuse matches independent full redraw for synthetic geometry controls; rejects altered source ground, retained geometry or role. Source-only actual 659-piece utility end and upper supported skins ranked by actual observed colour demand, per-region/role nonregression then full exact replay, existing silhouette, exterior, support, source clash, access and independent holdout gates. Separate original-455 skin floor diagnostic; no physical claim.",
+                "releaseEligible": false,
+                "physicalFitCertified": false,
+                "job": 163669713216,
+                "artifact": 18289189612,
+                "digest": "989b83392d46ff9eb4def9376436f288d670e017ed349b2bb0c0494c91ca73cd",
+                "result": {
+                  "accepted": true,
+                  "parts": 666,
+                  "hash": "2e5d5002ffc2facb12adcb7cf08c363e52d1a4208a9aa6a07176680a63a20202",
+                  "skinResult": [
+                    {
+                      "id": "left",
+                      "eligible": true,
+                      "before": 73.5328410415857,
+                      "after": 73.68830159347065
+                    },
+                    {
+                      "id": "front",
+                      "eligible": true,
+                      "before": 39.193752638243986,
+                      "after": 41.853102574926126
+                    },
+                    {
+                      "id": "rear",
+                      "eligible": true,
+                      "before": 44.56921587608906,
+                      "after": 46.621490803484996
+                    },
+                    {
+                      "id": "overhead",
+                      "eligible": true,
+                      "before": 68.38795394154118,
+                      "after": 68.49424269264836
+                    }
+                  ],
+                  "originalSkin": false,
+                  "checks": [
+                    {
+                      "id": "latest-659",
+                      "sourceOK": true,
+                      "independent": true,
+                      "independentGain": 0.4881251648765255
+                    },
+                    {
+                      "id": "original-455",
+                      "sourceOK": true,
+                      "independent": true,
+                      "independentGain": 6.9855216458289675
+                    }
+                  ],
+                  "residual": 0,
+                  "chapters": 30,
+                  "passes": [
+                    {
+                      "accepted": {
+                        "parts": 661,
+                        "added": 2,
+                        "atlas": "upper",
+                        "mode": "direct-upper-shell",
+                        "sourceSkinGain": 91,
+                        "views": [
+                          {
+                            "id": "left",
+                            "before": 73.5328410415857,
+                            "after": 73.55227361057132,
+                            "wrongRoleBefore": 29,
+                            "wrongRoleAfter": 29
+                          },
+                          {
+                            "id": "front",
+                            "before": 39.193752638243986,
+                            "after": 40.080202617138035,
+                            "wrongRoleBefore": 174,
+                            "wrongRoleAfter": 174
+                          },
+                          {
+                            "id": "rear",
+                            "before": 44.56921587608906,
+                            "after": 45.38238141335915,
+                            "wrongRoleBefore": 128,
+                            "wrongRoleAfter": 128
+                          },
+                          {
+                            "id": "overhead",
+                            "before": 68.38795394154118,
+                            "after": 68.44109831709477,
+                            "wrongRoleBefore": 246,
+                            "wrongRoleAfter": 242
+                          }
+                        ],
+                        "source": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.7157,
+                            "after": 52.1606,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 65.3932,
+                            "after": 65.4025,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.7157,
+                            "after": 52.1606,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 76.1145,
+                            "after": 76.1299,
+                            "nonRegression": true
+                          }
+                        ],
+                        "chapters": 30,
+                        "incrementalEqualsFull": true
+                      },
+                      "rejected": {
+                        "fixed source visible skin/role/region gate": 183
+                      }
+                    },
+                    {
+                      "accepted": {
+                        "parts": 662,
+                        "added": 1,
+                        "atlas": "upper",
+                        "mode": "direct-upper-shell",
+                        "sourceSkinGain": 65,
+                        "views": [
+                          {
+                            "id": "left",
+                            "before": 73.55227361057132,
+                            "after": 73.61057131752818,
+                            "wrongRoleBefore": 29,
+                            "wrongRoleAfter": 29
+                          },
+                          {
+                            "id": "front",
+                            "before": 40.080202617138035,
+                            "after": 40.671169269734065,
+                            "wrongRoleBefore": 174,
+                            "wrongRoleAfter": 174
+                          },
+                          {
+                            "id": "rear",
+                            "before": 45.38238141335915,
+                            "after": 45.92449177153921,
+                            "wrongRoleBefore": 128,
+                            "wrongRoleAfter": 128
+                          },
+                          {
+                            "id": "overhead",
+                            "before": 68.44109831709477,
+                            "after": 68.49424269264836,
+                            "wrongRoleBefore": 242,
+                            "wrongRoleAfter": 242
+                          }
+                        ],
+                        "source": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 52.1606,
+                            "after": 52.4571,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 65.4025,
+                            "after": 65.4304,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 52.1606,
+                            "after": 52.4571,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 76.1299,
+                            "after": 76.1762,
+                            "nonRegression": true
+                          }
+                        ],
+                        "chapters": 30,
+                        "incrementalEqualsFull": true
+                      },
+                      "rejected": {
+                        "fixed source visible skin/role/region gate": 163,
+                        "protected observed detail role": 1
+                      }
+                    },
+                    {
+                      "accepted": {
+                        "parts": 664,
+                        "added": 2,
+                        "atlas": "upper",
+                        "mode": "direct-upper-shell",
+                        "sourceSkinGain": 56,
+                        "views": [
+                          {
+                            "id": "left",
+                            "before": 73.61057131752818,
+                            "after": 73.61057131752818,
+                            "wrongRoleBefore": 29,
+                            "wrongRoleAfter": 29
+                          },
+                          {
+                            "id": "front",
+                            "before": 40.671169269734065,
+                            "after": 41.262135922330096,
+                            "wrongRoleBefore": 174,
+                            "wrongRoleAfter": 174
+                          },
+                          {
+                            "id": "rear",
+                            "before": 45.92449177153921,
+                            "after": 46.46660212971926,
+                            "wrongRoleBefore": 128,
+                            "wrongRoleAfter": 128
+                          },
+                          {
+                            "id": "overhead",
+                            "before": 68.49424269264836,
+                            "after": 68.49424269264836,
+                            "wrongRoleBefore": 242,
+                            "wrongRoleAfter": 242
+                          }
+                        ],
+                        "source": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 52.4571,
+                            "after": 52.7537,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 65.4304,
+                            "after": 65.4304,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 52.4571,
+                            "after": 52.7537,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 76.1762,
+                            "after": 76.1762,
+                            "nonRegression": true
+                          }
+                        ],
+                        "chapters": 30,
+                        "incrementalEqualsFull": true
+                      },
+                      "rejected": {
+                        "fixed source visible skin/role/region gate": 163,
+                        "protected observed detail role": 5
+                      }
+                    },
+                    {
+                      "accepted": {
+                        "parts": 666,
+                        "added": 2,
+                        "atlas": "upper",
+                        "mode": "direct-upper-shell",
+                        "sourceSkinGain": 40,
+                        "views": [
+                          {
+                            "id": "left",
+                            "before": 73.61057131752818,
+                            "after": 73.68830159347065,
+                            "wrongRoleBefore": 29,
+                            "wrongRoleAfter": 29
+                          },
+                          {
+                            "id": "front",
+                            "before": 41.262135922330096,
+                            "after": 41.853102574926126,
+                            "wrongRoleBefore": 174,
+                            "wrongRoleAfter": 174
+                          },
+                          {
+                            "id": "rear",
+                            "before": 46.46660212971926,
+                            "after": 46.621490803484996,
+                            "wrongRoleBefore": 128,
+                            "wrongRoleAfter": 128
+                          },
+                          {
+                            "id": "overhead",
+                            "before": 68.49424269264836,
+                            "after": 68.49424269264836,
+                            "wrongRoleBefore": 242,
+                            "wrongRoleAfter": 242
+                          }
+                        ],
+                        "source": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 52.7537,
+                            "after": 53.0502,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 65.4304,
+                            "after": 65.4432,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 52.7537,
+                            "after": 53.0502,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 76.1762,
+                            "after": 76.1762,
+                            "nonRegression": true
+                          }
+                        ],
+                        "chapters": 30,
+                        "incrementalEqualsFull": true
+                      },
+                      "rejected": {
+                        "fixed source visible skin/role/region gate": 170,
+                        "connected seed, CAD and exact silhouette nonregression": 12
+                      }
+                    }
+                  ],
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false
+                },
+                "independentCAD": {
+                  "branch": "research/utility-666-chroma-skin-pinned-cad",
+                  "head": "4fe4399f319d19c256e79b08d81d2e6f384837ff",
+                  "tree": "b9478463b846bb5753c4d4c1b392ec70fceff4b9",
+                  "paths": [
+                    {
+                      "path": ".github/workflows/utility-refined-pinned-source-cad.yml",
+                      "sha": "7c9eb952ed4b195632fa27d99422720086b8ecbe"
+                    },
+                    {
+                      "path": "scripts/pinned-source-cad-library.cjs",
+                      "sha": "8ce1ca14004e6e5c04e76c33c0aa58761681b334"
+                    }
+                  ],
+                  "failedAttempt": {
+                    "branch": "research/utility-666-chroma-skin-pinned-cad",
+                    "head": "54e427ddd24d89402f953d064a620ddbfe20928e",
+                    "tree": "13d157d16dac2008f2203d60bb224ed12782e84d",
+                    "paths": [
+                      {
+                        "path": ".github/workflows/utility-refined-pinned-source-cad.yml",
+                        "sha": "7c9eb952ed4b195632fa27d99422720086b8ecbe"
+                      }
+                    ]
+                  },
+                  "run": 52873394925,
+                  "job": 163684174795,
+                  "artifact": 18291962768,
+                  "digest": "74011b1227ba140422b7dedf909bad7fdd9b9fd0e33a1cbf982eb5d5fc51a486",
+                  "parts": 666,
+                  "images": 39,
+                  "faces": 1493472,
+                  "maxBoundsErrorLdu": 0.0046,
+                  "chapters": 30,
+                  "residual": 0,
+                  "status": "passed exact pinned source official LeoCAD",
+                  "physicalFitCertified": false,
+                  "releaseEligible": false
+                }
+              },
+              "lowwedgeTarget": {
+                "branch": "research/lowwedge-source-skin-target",
+                "head": "823185757155d974debed24907f76d85be29f9af",
+                "tree": "68197c95c49a1c3005d540ebcb6643421a7f509b",
+                "paths": [
+                  {
+                    "path": "scripts/research-lowwedge-source-skin-target.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "95aec03fe24ef5b035547b05248f7b0f160d4218"
+                  },
+                  {
+                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "804d8e825d616117d23ae97f323960f34f8278af"
+                  },
+                  {
+                    "path": "car-rooted-end-rails.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "23c9efbf80b4eba9212291f14ab544cf86ccdcca"
+                  },
+                  {
+                    "path": "car-targeted-end-skin.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "61cf416096c16fe3150a37b213d7f0e71e1f5baf"
+                  }
+                ],
+                "run": 52874555652,
+                "status": "in progress",
+                "failedAttempt": {
+                  "branch": "research/lowwedge-source-skin-target",
+                  "head": "e62c170eccc67171d70b9dbd240016ae1bd99ce3",
+                  "tree": "4d2e786b0a05a20a21d4c115f73bc2cdc78a86ab",
+                  "paths": [
+                    {
+                      "path": "scripts/research-lowwedge-source-skin-target.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "95aec03fe24ef5b035547b05248f7b0f160d4218"
+                    },
+                    {
+                      "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "804d8e825d616117d23ae97f323960f34f8278af"
+                    }
+                  ],
+                  "run": 52873504552,
+                  "job": 163684541870,
+                  "reason": "Off-half-grid stock beam rooted on original fractional source geometry; corrected to reject instead of snap."
+                },
+                "description": "Same exact chroma owner reuse and source gates on archived 972-part lowwedge, per-view normalized deficit rank, original 500 strict final appearance comparison.",
                 "releaseEligible": false,
                 "physicalFitCertified": false
               }
@@ -56867,6 +58225,27 @@
         "current": "6b357ba279d7f7504f1cb68b",
         "url": "https://papaya-otter-4fdc06.netlify.app"
       }
+    },
+    "v312": {
+      "version": "3.12",
+      "main": "6b1382062a4ef40f487ac623db2e17e69df5d783",
+      "tree": "9d89c241dda604f52adb9c051279e3eba4e388ba",
+      "netlifyDeploy": "6b3591fcffdaf21e4572eb69",
+      "state": "ready",
+      "workflowCount": 49,
+      "jobCount": 139,
+      "exactCandidateHead": "cb0333fdfa45a0283dcf52b0d595a90e61c852eb",
+      "exactPostMergeFileDiff": 0,
+      "publishedAt": "2026-12-30T23:23:28.949Z",
+      "verification": {
+        "verified": true,
+        "id": "6b3591fcffdaf21e4572eb69",
+        "commit": "6b1382062a4ef40f487ac623db2e17e69df5d783",
+        "state": "ready",
+        "context": "production",
+        "current": "6b3591fcffdaf21e4572eb69",
+        "url": "https://papaya-otter-4fdc06.netlify.app"
+      }
     }
   },
   "carryForwardReleaseCorrections": [
@@ -57261,12 +58640,12 @@
     },
     "pr": 322,
     "workflows": 52,
-    "passedAtObservation": 47,
-    "queuedOrRunning": 5,
-    "productionStatus": "Fresh independent gates running; no failure observed",
+    "passedAtObservation": 52,
+    "queuedOrRunning": 0,
+    "productionStatus": "Merged with all 35 changed blobs matching, exact current production ready",
     "previewPassed": true,
-    "verifiedWorkflows": 47,
-    "verifiedJobs": 104,
+    "verifiedWorkflows": 52,
+    "verifiedJobs": 142,
     "previewContext": [
       {
         "context": "netlify/papaya-otter-4fdc06/deploy-preview",
@@ -57281,6 +58660,88 @@
       "mergeable": true,
       "state": "open",
       "files": 35
+    },
+    "allJobsPassed": true,
+    "merge": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
+    "deploy": "6b35a8c6a5a82d76ffce5e96",
+    "temporaryFailure": {
+      "run": 52861366331,
+      "job": 163643456209,
+      "reason": "Artifact create upload ENOTFOUND",
+      "rerunPassed": true
     }
+  },
+  "releaseGateV314": {
+    "candidate": {
+      "head": "84bce73473dbab377616993e9ea29fec5be8f0c5",
+      "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
+      "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
+      "title": "Release v3.14 — supported mixed-height slope seats",
+      "branch": "release/v3.14-mixed-slope-seats-verified",
+      "paths": [
+        [
+          ".github/workflows/mixed-slope-seats-browser.yml",
+          "added"
+        ],
+        [
+          "car-mixed-slope-seats-evidence.js",
+          "added"
+        ],
+        [
+          "car-mixed-slope-seats-worker.js",
+          "added"
+        ],
+        [
+          "car-mixed-slope-seats.js",
+          "added"
+        ],
+        [
+          "car-photo-finish-auto-ui.test.cjs",
+          "modified"
+        ],
+        [
+          "car-photo-ui.js",
+          "modified"
+        ],
+        [
+          "car-selected-mixed-slope-seats.js",
+          "added"
+        ],
+        [
+          "index.html",
+          "modified"
+        ],
+        [
+          "package-lock.json",
+          "modified"
+        ],
+        [
+          "package.json",
+          "modified"
+        ],
+        [
+          "RELEASE_NOTES/v3.14.md",
+          "added"
+        ],
+        [
+          "scripts/build.cjs",
+          "modified"
+        ],
+        [
+          "scripts/mixed-slope-seats-browser-preflight.cjs",
+          "added"
+        ],
+        [
+          "scripts/mixed-slope-seats.test.cjs",
+          "added"
+        ]
+      ]
+    },
+    "pr": 323,
+    "workflows": 51,
+    "passedAtObservation": 4,
+    "verifiedWorkflows": 4,
+    "verifiedJobs": 6,
+    "productionStatus": "Fresh strict release gates running"
   }
 }
