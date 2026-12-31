@@ -1,5 +1,5 @@
 'use strict';
-const A=require('node:assert/strict'),C=require('./connections'),J=require('./car-nominal-body-articulation-audit');
+const A=require('node:assert/strict'),C=require('../connections'),J=require('../car-nominal-body-articulation-audit');
 const seat=(point,axis,type='pin-joint')=>({point,axis,type}),z=[0,0,1],x=[1,0,0],o=[0,0,0];
 const cases=[
  ['single round pivot',[seat(o,z)],1,1],
