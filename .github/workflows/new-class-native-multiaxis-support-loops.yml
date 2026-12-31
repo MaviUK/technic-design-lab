@@ -1,14 +1,14 @@
-name: Original sports car source skin deficit refinement (research)
+name: Original sports car exact coplanar plate consolidation (research)
 on:
   push:
-    branches: [research/lowwedge-source-skin-target]
+    branches: [research/lowwedge-exact-plate-consolidation]
 permissions:
   contents: read
   actions: read
 jobs:
   skin-demand:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -48,14 +48,14 @@ jobs:
           if(process.env.FILE==='candidate.json')c=c.filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))==='83772e820b99c1913ae52c92ab9d72b1214c7a3c569ed58401dec968619cdf74');
           if(f.length!==1||c.length!==1)throw Error('Exact original file identity not available');fs.writeSync(out,'FROZEN_PATH='+f[0]+'\nCANDIDATE_PATH='+c[0]+'\n');
           NODE
-      - name: Measure exact visible skin coverage from the registered input chroma
+      - name: Exact whole-footprint leaf consolidation and independent source guards
         run: |
-          node --check car-source-chroma-skin-demand.js
-          node --check scripts/research-lowwedge-source-skin-target.cjs
-          node scripts/research-lowwedge-source-skin-target.cjs "${{ matrix.profile }}" "$FROZEN_PATH" "$CANDIDATE_PATH" /tmp/skin-target
+          node --check car-coplanar-plate-consolidation.js
+          node --check scripts/research-lowwedge-exact-plate-consolidation.cjs
+          node scripts/research-lowwedge-exact-plate-consolidation.cjs "${{ matrix.profile }}" "$FROZEN_PATH" "$CANDIDATE_PATH" /tmp/plate-consolidation
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-lowwedge-source-skin-target
-          path: /tmp/skin-target/
+          name: original-lowwedge-exact-plate-consolidation
+          path: /tmp/plate-consolidation/
           if-no-files-found: warn
