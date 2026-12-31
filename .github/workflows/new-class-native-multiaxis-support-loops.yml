@@ -1,7 +1,7 @@
-name: Original accessible early fascia and full source contour recovery (research)
+name: Original residual-core exact same-host pin reseating (research)
 on:
   push:
-    branches: [research/protected-early-fascia-source-refinement]
+    branches: [research/original-residual-pin-reseat]
 permissions:
   contents: read
   actions: read
@@ -42,11 +42,11 @@ jobs:
       - name: Preserved early detail followed by complete source contour and carrier recovery
         run: |
           node --check car-scale-upper.js
-          node --check scripts/research-protected-early-fascia-refinement.cjs
-          node scripts/research-protected-early-fascia-refinement.cjs "${{ matrix.profile }}" "$FROZEN_CLASS_DIR" /tmp/early-fascia-refinement
+          node --check scripts/research-original-residual-pin-reseat.cjs
+          node scripts/research-original-residual-pin-reseat.cjs "${{ matrix.profile }}" "$FROZEN_CLASS_DIR" /tmp/residual-rescue
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-early-fascia-refinement-${{ matrix.profile }}
-          path: /tmp/early-fascia-refinement/
+          name: original-residual-pin-reseat-${{ matrix.profile }}
+          path: /tmp/residual-rescue/
           if-no-files-found: warn
