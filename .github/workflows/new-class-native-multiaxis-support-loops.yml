@@ -1,30 +1,14 @@
-name: Exact input colour skin demand on two original vehicle models (research)
+name: Original utility exact body skin target and full owner replay (research)
 on:
   push:
-    branches: [research/source-chroma-skin-demand]
+    branches: [research/utility-source-chroma-skin-target]
 permissions:
   contents: read
   actions: read
 jobs:
-  skin-demand:
+  skin-target:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - profile: trailutility
-            frozen: 18260203548
-            frozen_digest: b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f
-            candidate: 18285281300
-            candidate_digest: f47459b9bed826c74ec2c492ecf3889c4d41c34fd3359c06ba1fae8c3a12f840
-            file: candidate.json
-          - profile: lowwedge
-            frozen: 18248450081
-            frozen_digest: 1c85cb73ee735269a9a741d234786b2234c5eb40ea7bb73d854c932dfb3dd5ae
-            candidate: 18248450081
-            candidate_digest: 1c85cb73ee735269a9a741d234786b2234c5eb40ea7bb73d854c932dfb3dd5ae
-            file: large-study.json
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -32,36 +16,30 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Authenticate archived original input and exact candidate inventories
+      - name: Authenticate exact frozen original and verified 659-piece candidate
         env:
           GH_TOKEN: ${{ github.token }}
-          FROZEN: ${{ matrix.frozen }}
-          FROZEN_DIGEST: ${{ matrix.frozen_digest }}
-          CANDIDATE: ${{ matrix.candidate }}
-          CANDIDATE_DIGEST: ${{ matrix.candidate_digest }}
-          FILE: ${{ matrix.file }}
         run: |
           set -euo pipefail
-          for spec in "$FROZEN $FROZEN_DIGEST frozen" "$CANDIDATE $CANDIDATE_DIGEST candidate"; do
+          for spec in "18260203548 b31d43b31cf7b5be1562ad85dabfd733805a7cb098be4c8c7b476658aecb204f frozen" "18285281300 f47459b9bed826c74ec2c492ecf3889c4d41c34fd3359c06ba1fae8c3a12f840 latest"; do
             read -r id digest name <<< "$spec"
-            gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$id/zip" > /tmp/$name.zip
+            gh api repos/MaviUK/technic-design-lab/actions/artifacts/$id/zip > /tmp/$name.zip
             echo "$digest  /tmp/$name.zip" | sha256sum -c -
             unzip -q /tmp/$name.zip -d /tmp/$name
           done
           node - <<'NODE'
           const fs=require('fs'),P=require('path'),H=require('./car-access-sha256'),walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(P.join(p,e.name)):[P.join(p,e.name)]),out=fs.openSync(process.env.GITHUB_ENV,'a');
-          let f=walk('/tmp/frozen').filter(p=>p.endsWith('/frozen-job.json')),c=walk('/tmp/candidate').filter(p=>p.endsWith('/'+process.env.FILE));
-          if(process.env.FILE==='candidate.json')c=c.filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))==='83772e820b99c1913ae52c92ab9d72b1214c7a3c569ed58401dec968619cdf74');
-          if(f.length!==1||c.length!==1)throw Error('Exact original file identity not available');fs.writeSync(out,'FROZEN_PATH='+f[0]+'\nCANDIDATE_PATH='+c[0]+'\n');
+          for(const [name,file] of [['frozen','frozen-job.json'],['latest','candidate.json']]){let a=walk('/tmp/'+name).filter(p=>p.endsWith('/'+file));if(name==='latest')a=a.filter(p=>H.hash(JSON.stringify(JSON.parse(fs.readFileSync(p)).placements))==='83772e820b99c1913ae52c92ab9d72b1214c7a3c569ed58401dec968619cdf74');if(a.length!==1)throw Error('Exact source missing '+name);fs.writeSync(out,name.toUpperCase()+'_DIR='+P.dirname(a[0])+'\n');}
           NODE
-      - name: Measure exact visible skin coverage from the registered input chroma
+      - name: Search fixed source-colour demand and replay all exact source owner checks
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: |
-          node --check car-source-chroma-skin-demand.js
-          node --check scripts/research-source-chroma-skin-demand.cjs
-          node scripts/research-source-chroma-skin-demand.cjs "${{ matrix.profile }}" "$FROZEN_PATH" "$CANDIDATE_PATH" /tmp/skin-demand
+          node --check scripts/research-utility-source-skin-target.cjs
+          node scripts/research-utility-source-skin-target.cjs "$FROZEN_DIR" "$LATEST_DIR" /tmp/skin-target
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: source-chroma-skin-demand-${{ matrix.profile }}
-          path: /tmp/skin-demand/
+          name: original-utility-source-chroma-skin-target
+          path: /tmp/skin-target/
           if-no-files-found: warn

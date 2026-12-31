@@ -46,16 +46,30 @@ function validateEvidence(ev,prep){
 }
 function create(prep,evidence,meshes){
  validateEvidence(evidence,prep);if(!(meshes instanceof Map))throw Error('Pinned native source meshes required.');
- const cache=new WeakMap();function score(layout){const classes=layout.placements.map(p=>visibleClass(layout,p)),signature=hash([layout.placements,classes,layout.mount?.groundPlaneStuds]);const old=cache.get(layout);if(old?.signature===signature)return old.result;
-  const records=B.exportModel(layout.placements).records,ground=layout.mount.groundPlaneStuds;
-  if(records.length!==classes.length)throw Error('Missing native source owner.');
-  const views=evidence.views.map(s=>{const frame=prep.frames[s.frameIndex],depth=new Float64Array(size).fill(-Infinity),owner=new Int32Array(size).fill(-1),ambiguous=new Uint8Array(size),data=new Uint8ClampedArray(size*4);let clipped=false;
-   for(const [i,r] of records.entries()){const q=P.project(R.recordMesh(r,meshes.get(r.modelId),ground),frame,{depth,owner,ambiguous,ownerId:i,data,colour:[150,150,150]});clipped||=q.clipped;}return {...metrics(s,owner,ambiguous,classes),clipped};});
-  const result={schema,identity:evidence.identity,signature,views,qualified:evidence.qualified,sourceOnly:true,...flags};cache.set(layout,{signature,result});return result;
+ const cache=new WeakMap(),rgba=()=>new Uint8ClampedArray(size*4),initial=()=>({depth:new Float64Array(size).fill(-Infinity),owner:new Int32Array(size).fill(-1),ambiguous:new Uint8Array(size),clipped:false}),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ function describe(layout){const classes=layout.placements.map(p=>visibleClass(layout,p)),ground=layout.mount.groundPlaneStuds;if(!Number.isFinite(ground))throw Error('Fixed mount ground plane required.');return {classes,ground,signature:hash([layout.placements,classes,ground])};}
+ function draw(records,offset,ground,buffer,frame){const data=rgba();for(const [i,r] of records.entries()){const q=P.project(R.recordMesh(r,meshes.get(r.modelId),ground),frame,{depth:buffer.depth,owner:buffer.owner,ambiguous:buffer.ambiguous,ownerId:i+offset,data,colour:[150,150,150]});buffer.clipped||=q.clipped;}return buffer;}
+ function summarize(spec,buffers,classes,signature){return {schema,identity:evidence.identity,signature,views:spec.map((s,i)=>({...metrics(s,buffers[i].owner,buffers[i].ambiguous,classes),clipped:buffers[i].clipped})),qualified:evidence.qualified,sourceOnly:true,...flags};}
+ function capture(layout){
+  const d=describe(layout),old=cache.get(layout);if(old?.signature===d.signature)return old;
+  const records=B.exportModel(layout.placements).records;if(records.length!==d.classes.length)throw Error('Missing native source owner.');
+  const buffers=evidence.views.map(s=>draw(records,0,d.ground,initial(),prep.frames[s.frameIndex])),result=summarize(evidence.views,buffers,d.classes,d.signature),x={...d,buffers,result};cache.set(layout,x);return x;
  }
- function compare(a,b){const x=score(a),y=score(b),rows=x.views.map((p,i)=>{const q=y.views[i];if(p.id!==q.id||p.target!==q.target)throw Error('Source demand identity changed.');const guards=p.regions.map((u,j)=>{const v=q.regions[j];return {region:u.region,target:u.target,before:u,after:v,eligible:u.target===v.target&&v.skin>=u.skin&&v.wrongRole<=u.wrongRole&&v.ambiguous<=u.ambiguous};});return {id:p.id,before:p,after:q,eligible:p.qualified&&q.qualified&&!p.clipped&&!q.clipped&&guards.every(r=>r.eligible),gainPixels:q.skin-p.skin,regions:guards};});
+ const score=l=>capture(l).result;
+ function compareRows(x,y){const rows=x.views.map((p,i)=>{const q=y.views[i];if(p.id!==q.id||p.target!==q.target)throw Error('Source demand identity changed.');const guards=p.regions.map((u,j)=>{const v=q.regions[j];return {region:u.region,target:u.target,before:u,after:v,eligible:u.target===v.target&&v.skin>=u.skin&&v.wrongRole<=u.wrongRole&&v.ambiguous<=u.ambiguous};});return {id:p.id,before:p,after:q,eligible:p.qualified&&q.qualified&&!p.clipped&&!q.clipped&&guards.every(r=>r.eligible),gainPixels:q.skin-p.skin,regions:guards};});
   return {schema,identity:evidence.identity,rows,gainPixels:rows.reduce((n,r)=>n+r.gainPixels,0),eligible:rows.length===4&&rows.every(r=>r.eligible),improved:rows.some(r=>r.gainPixels>0),scope:evidence.scope,...flags};
  }
- return Object.freeze({score,compare});
+ // Exact append-only reuse: copy the complete parent z-buffer, ambiguity
+ // and owner state, then call the same triangle renderer with the same
+ // ordering and owner indices as an independent raster of all pieces.
+ // Reject changed retained geometry, ground or visible class; those
+ // require a full independent score. No geometric approximation here.
+ function rankAdditive(parent,candidate){
+  const a=capture(parent),d=describe(candidate),n=parent.placements.length;if(candidate.placements.length<n||a.ground!==d.ground||!parent.placements.every((p,i)=>same(p,candidate.placements[i]))||!a.classes.every((v,i)=>v===d.classes[i]))throw Error('Exact additive source skin rank requires unchanged original placement, ground and visible owner classes.');
+  const added=candidate.placements.slice(n),records=added.length?B.exportModel(added).records:[];if(records.length!==added.length)throw Error('Added source owner missing.');
+  const buffers=a.buffers.map((b,i)=>draw(records,n,d.ground,{depth:b.depth.slice(),owner:b.owner.slice(),ambiguous:b.ambiguous.slice(),clipped:b.clipped},prep.frames[evidence.views[i].frameIndex])),result=summarize(evidence.views,buffers,d.classes,d.signature),comparison=compareRows(a.result,result);return {comparison,result,added:added.length,exactIncremental:true,...flags};
+ }
+ function verifyAdditive(parent,candidate){const a=rankAdditive(parent,candidate),b=score(candidate),c=compareRows(score(parent),b);if(!same(a.result,b)||!same(a.comparison,c))throw Error('Incremental source owner raster differs from full pinned source replay.');return {comparison:c,incrementalEqualsFull:true,...flags};}
+ return Object.freeze({score,compare:(a,b)=>compareRows(score(a),score(b)),rankAdditive,verifyAdditive});
 }
 module.exports=Object.freeze({capture,create,paintMatch,chroma,metrics,visibleClass,validateEvidence,policy,schema});
