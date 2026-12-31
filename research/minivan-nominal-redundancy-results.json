@@ -1,0 +1,1618 @@
+{
+  "scope": "Research-only exact nominal connection graph: no physical strength, motion, source-image or independent CAD claim. Intentional wheel and tyre attachment chains remain. Two fixed front bodywork redundant pin connections are retained only if later source and assembly gates pass.",
+  "models": {
+    "original": {
+      "proposal": {
+        "parts": 441,
+        "mates": 574,
+        "edges": 566,
+        "bridges": [
+          {
+            "a": "rim-0-1",
+            "b": "tyre-0-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "rim-0-1",
+            "small": 2
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "mount-inboard-stop-0-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "mount-outboard-stop-0-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "mount-spacer-0-1-0",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "mount-spacer-0-1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "mount-spacer-0-1-2",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "mount-spacer-0-1-3",
+            "small": 1
+          },
+          {
+            "a": "mount-frame-0-1",
+            "b": "mount-axle-0-1",
+            "small": 9
+          },
+          {
+            "a": "shell-3-0-pin-0",
+            "b": "mini-split-front-6",
+            "small": 1
+          },
+          {
+            "a": "shell-3-0",
+            "b": "shell-3-0-pin-0",
+            "small": 2
+          },
+          {
+            "a": "shell-3-1-pin-0",
+            "b": "mini-split-front--6",
+            "small": 1
+          },
+          {
+            "a": "shell-3-1",
+            "b": "shell-3-1-pin-0",
+            "small": 2
+          },
+          {
+            "a": "fascia-0-b-wing",
+            "b": "fascia-0-b-tile",
+            "small": 1
+          },
+          {
+            "a": "fascia-0-b-mount",
+            "b": "fascia-0-b-wing",
+            "small": 2
+          },
+          {
+            "a": "fascia-0-a-wing",
+            "b": "fascia-0-a-tile",
+            "small": 1
+          },
+          {
+            "a": "fascia-0-a-mount",
+            "b": "fascia-0-a-wing",
+            "small": 2
+          },
+          {
+            "a": "rim-1-1",
+            "b": "tyre-1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "rim-1-1",
+            "small": 2
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "mount-inboard-stop-1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "mount-outboard-stop-1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "mount-spacer-1-1-0",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "mount-spacer-1-1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "mount-spacer-1-1-2",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "mount-spacer-1-1-3",
+            "small": 1
+          },
+          {
+            "a": "mount-frame-1-1",
+            "b": "mount-axle-1-1",
+            "small": 9
+          },
+          {
+            "a": "fascia-1-b-mount",
+            "b": "fascia-1-b-tile",
+            "small": 1
+          },
+          {
+            "a": "fascia-1-a-mount",
+            "b": "fascia-1-a-tile",
+            "small": 1
+          },
+          {
+            "a": "rim-1--1",
+            "b": "tyre-1--1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "rim-1--1",
+            "small": 2
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "mount-inboard-stop-1--1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "mount-outboard-stop-1--1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "mount-spacer-1--1-0",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "mount-spacer-1--1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "mount-spacer-1--1-2",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "mount-spacer-1--1-3",
+            "small": 1
+          },
+          {
+            "a": "mount-frame-1--1",
+            "b": "mount-axle-1--1",
+            "small": 9
+          },
+          {
+            "a": "rim-0--1",
+            "b": "tyre-0--1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "rim-0--1",
+            "small": 2
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "mount-inboard-stop-0--1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "mount-outboard-stop-0--1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "mount-spacer-0--1-0",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "mount-spacer-0--1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "mount-spacer-0--1-2",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "mount-spacer-0--1-3",
+            "small": 1
+          },
+          {
+            "a": "mount-frame-0--1",
+            "b": "mount-axle-0--1",
+            "small": 9
+          }
+        ],
+        "articulation": [
+          {
+            "id": "rim-0-1",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "mount-axle-0-1",
+            "segments": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              432
+            ]
+          },
+          {
+            "id": "mount-frame-0-1",
+            "segments": [
+              9,
+              431
+            ]
+          },
+          {
+            "id": "mini-rear-leg-bottom-6",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "mini-split-bottom-6",
+            "segments": [
+              6,
+              434
+            ]
+          },
+          {
+            "id": "wheelbase-rail-1-1",
+            "segments": [
+              13,
+              14,
+              413
+            ]
+          },
+          {
+            "id": "ext-11-panel-0",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "shell-3-0-pin-0",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "regional-shell-1-0",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "regional-shell-0-0",
+            "segments": [
+              6,
+              434
+            ]
+          },
+          {
+            "id": "shell-1-0",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "shell-1-1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "shell-3-1-pin-0",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "ext-4-panel-1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "regional-shell-2-1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "ext-9-panel-1",
+            "segments": [
+              3,
+              6,
+              431
+            ]
+          },
+          {
+            "id": "ext-8-panel-1",
+            "segments": [
+              12,
+              428
+            ]
+          },
+          {
+            "id": "ext-7-panel-1",
+            "segments": [
+              15,
+              425
+            ]
+          },
+          {
+            "id": "ext-6-panel-1",
+            "segments": [
+              3,
+              18,
+              419
+            ]
+          },
+          {
+            "id": "ext-5-panel-1",
+            "segments": [
+              24,
+              416
+            ]
+          },
+          {
+            "id": "shell-4-1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "ext-11-panel-1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "ext-2-panel-1",
+            "segments": [
+              6,
+              434
+            ]
+          },
+          {
+            "id": "shell-3-1",
+            "segments": [
+              2,
+              3,
+              435
+            ]
+          },
+          {
+            "id": "fascia-0-b-wing",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "fascia-0-b-mount",
+            "segments": [
+              2,
+              438
+            ]
+          },
+          {
+            "id": "fascia-0-a-wing",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "fascia-0-a-mount",
+            "segments": [
+              2,
+              438
+            ]
+          },
+          {
+            "id": "shell-3-0",
+            "segments": [
+              2,
+              3,
+              435
+            ]
+          },
+          {
+            "id": "ext-2-panel-0",
+            "segments": [
+              6,
+              434
+            ]
+          },
+          {
+            "id": "ext-4-panel-0",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "regional-shell-2-0",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "ext-9-panel-0",
+            "segments": [
+              3,
+              6,
+              431
+            ]
+          },
+          {
+            "id": "ext-8-panel-0",
+            "segments": [
+              12,
+              428
+            ]
+          },
+          {
+            "id": "ext-7-panel-0",
+            "segments": [
+              15,
+              425
+            ]
+          },
+          {
+            "id": "ext-6-panel-0",
+            "segments": [
+              3,
+              18,
+              419
+            ]
+          },
+          {
+            "id": "ext-5-panel-0",
+            "segments": [
+              24,
+              416
+            ]
+          },
+          {
+            "id": "shell-4-0",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "upper-cabin-support-1--1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "upper-cabin-support-1-1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "rim-1-1",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "mount-axle-1-1",
+            "segments": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              432
+            ]
+          },
+          {
+            "id": "mount-frame-1-1",
+            "segments": [
+              9,
+              431
+            ]
+          },
+          {
+            "id": "fascia-1-b-mount",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "fascia-1-a-mount",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "wheelbase-rail-5-1",
+            "segments": [
+              14,
+              426
+            ]
+          },
+          {
+            "id": "rim-1--1",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "mount-axle-1--1",
+            "segments": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              432
+            ]
+          },
+          {
+            "id": "mount-frame-1--1",
+            "segments": [
+              9,
+              431
+            ]
+          },
+          {
+            "id": "wheelbase-rail-5--1",
+            "segments": [
+              14,
+              426
+            ]
+          },
+          {
+            "id": "rim-0--1",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "mount-axle-0--1",
+            "segments": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              432
+            ]
+          },
+          {
+            "id": "mount-frame-0--1",
+            "segments": [
+              9,
+              431
+            ]
+          },
+          {
+            "id": "mini-rear-leg-bottom--6",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "mini-split-bottom--6",
+            "segments": [
+              6,
+              434
+            ]
+          },
+          {
+            "id": "wheelbase-rail-1--1",
+            "segments": [
+              13,
+              14,
+              413
+            ]
+          }
+        ],
+        "freePorts": 1472,
+        "pairCount": 145,
+        "searchBound": 4000,
+        "possiblyLimited": false,
+        "ranked": [
+          {
+            "p": "wheel-quarter-1-panel-0:4",
+            "q": "shell-2-0:3",
+            "owners": [
+              "wheel-quarter-1-panel-0",
+              "shell-2-0"
+            ],
+            "raw": {
+              "id": "nominal-redundancy-pin-134",
+              "part": "2780",
+              "position": [
+                6,
+                12.5,
+                12
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                0,
+                0,
+                1
+              ],
+              "colour_key": "unspecified"
+            },
+            "bridgeDelta": 0,
+            "articulationDelta": 1,
+            "removedArt": [
+              "shell-1-0"
+            ],
+            "removedBridges": []
+          },
+          {
+            "p": "wheel-quarter-1-panel-1:4",
+            "q": "shell-2-1:4",
+            "owners": [
+              "wheel-quarter-1-panel-1",
+              "shell-2-1"
+            ],
+            "raw": {
+              "id": "nominal-redundancy-pin-135",
+              "part": "2780",
+              "position": [
+                6,
+                12.5,
+                -12
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                0,
+                0,
+                1
+              ],
+              "colour_key": "unspecified"
+            },
+            "bridgeDelta": 0,
+            "articulationDelta": 1,
+            "removedArt": [
+              "shell-1-1"
+            ],
+            "removedBridges": []
+          }
+        ],
+        "physicalFitCertified": false,
+        "sourceRoleAccepted": false,
+        "releaseEligible": false
+      },
+      "verification": {
+        "eligible": true,
+        "oldMatesRetained": true,
+        "exactSeats": true,
+        "parts": 443,
+        "mates": 578,
+        "bridges": 46,
+        "articulation": 54,
+        "bridgeDelta": 0,
+        "articulationDelta": 2,
+        "newMat": [
+          {
+            "shaft": "nominal-redundancy-pin-134",
+            "host": "shell-2-0",
+            "port": 3,
+            "type": "pin-joint",
+            "friction": true
+          },
+          {
+            "shaft": "nominal-redundancy-pin-134",
+            "host": "wheel-quarter-1-panel-0",
+            "port": 4,
+            "type": "pin-joint",
+            "friction": true
+          },
+          {
+            "shaft": "nominal-redundancy-pin-135",
+            "host": "shell-2-1",
+            "port": 4,
+            "type": "pin-joint",
+            "friction": true
+          },
+          {
+            "shaft": "nominal-redundancy-pin-135",
+            "host": "wheel-quarter-1-panel-1",
+            "port": 4,
+            "type": "pin-joint",
+            "friction": true
+          }
+        ],
+        "physicalFitCertified": false,
+        "sourceRoleAccepted": false,
+        "independentCADAccepted": false,
+        "releaseEligible": false
+      },
+      "access": {
+        "hash": "c19e044789b54502e5b91e5d602e2b1a3fcc3815f900e24f7ece4c26a9a3a393",
+        "parts": 443,
+        "nativeRoundTrip": true,
+        "status": "conditional-nominal-rigid-sequence-found",
+        "residual": 0,
+        "chapters": 19,
+        "steps": 392,
+        "verified": true,
+        "chapterLdrHash": "60050d754842a1c0f1c7f8d8472a83ad65e3b4e8904531ee96d4ebee4ca47002",
+        "elapsedMs": 13718,
+        "physicalFitCertified": false,
+        "sourceRoleAccepted": false,
+        "independentCADAccepted": false
+      }
+    },
+    "generic": {
+      "proposal": {
+        "parts": 441,
+        "mates": 574,
+        "edges": 566,
+        "bridges": [
+          {
+            "a": "rim-0-1",
+            "b": "tyre-0-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "rim-0-1",
+            "small": 2
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "mount-inboard-stop-0-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "mount-outboard-stop-0-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "mount-spacer-0-1-0",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "mount-spacer-0-1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "mount-spacer-0-1-2",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0-1",
+            "b": "mount-spacer-0-1-3",
+            "small": 1
+          },
+          {
+            "a": "mount-frame-0-1",
+            "b": "mount-axle-0-1",
+            "small": 9
+          },
+          {
+            "a": "shell-3-0-pin-0",
+            "b": "generic-441-rail-6-0-0",
+            "small": 1
+          },
+          {
+            "a": "shell-3-0",
+            "b": "shell-3-0-pin-0",
+            "small": 2
+          },
+          {
+            "a": "shell-3-1-pin-0",
+            "b": "generic-441-rail--6-0-0",
+            "small": 1
+          },
+          {
+            "a": "shell-3-1",
+            "b": "shell-3-1-pin-0",
+            "small": 2
+          },
+          {
+            "a": "fascia-0-b-wing",
+            "b": "fascia-0-b-tile",
+            "small": 1
+          },
+          {
+            "a": "fascia-0-b-mount",
+            "b": "fascia-0-b-wing",
+            "small": 2
+          },
+          {
+            "a": "fascia-0-a-wing",
+            "b": "fascia-0-a-tile",
+            "small": 1
+          },
+          {
+            "a": "fascia-0-a-mount",
+            "b": "fascia-0-a-wing",
+            "small": 2
+          },
+          {
+            "a": "rim-1-1",
+            "b": "tyre-1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "rim-1-1",
+            "small": 2
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "mount-inboard-stop-1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "mount-outboard-stop-1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "mount-spacer-1-1-0",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "mount-spacer-1-1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "mount-spacer-1-1-2",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1-1",
+            "b": "mount-spacer-1-1-3",
+            "small": 1
+          },
+          {
+            "a": "mount-frame-1-1",
+            "b": "mount-axle-1-1",
+            "small": 9
+          },
+          {
+            "a": "fascia-1-b-mount",
+            "b": "fascia-1-b-tile",
+            "small": 1
+          },
+          {
+            "a": "fascia-1-a-mount",
+            "b": "fascia-1-a-tile",
+            "small": 1
+          },
+          {
+            "a": "rim-1--1",
+            "b": "tyre-1--1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "rim-1--1",
+            "small": 2
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "mount-inboard-stop-1--1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "mount-outboard-stop-1--1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "mount-spacer-1--1-0",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "mount-spacer-1--1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "mount-spacer-1--1-2",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-1--1",
+            "b": "mount-spacer-1--1-3",
+            "small": 1
+          },
+          {
+            "a": "mount-frame-1--1",
+            "b": "mount-axle-1--1",
+            "small": 9
+          },
+          {
+            "a": "rim-0--1",
+            "b": "tyre-0--1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "rim-0--1",
+            "small": 2
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "mount-inboard-stop-0--1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "mount-outboard-stop-0--1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "mount-spacer-0--1-0",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "mount-spacer-0--1-1",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "mount-spacer-0--1-2",
+            "small": 1
+          },
+          {
+            "a": "mount-axle-0--1",
+            "b": "mount-spacer-0--1-3",
+            "small": 1
+          },
+          {
+            "a": "mount-frame-0--1",
+            "b": "mount-axle-0--1",
+            "small": 9
+          }
+        ],
+        "articulation": [
+          {
+            "id": "rim-0-1",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "mount-axle-0-1",
+            "segments": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              432
+            ]
+          },
+          {
+            "id": "mount-frame-0-1",
+            "segments": [
+              9,
+              431
+            ]
+          },
+          {
+            "id": "mini-rear-leg-bottom-6",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "generic-441-rail-6-0-2",
+            "segments": [
+              6,
+              434
+            ]
+          },
+          {
+            "id": "wheelbase-rail-1-1",
+            "segments": [
+              13,
+              14,
+              413
+            ]
+          },
+          {
+            "id": "ext-11-panel-0",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "shell-3-0-pin-0",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "regional-shell-1-0",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "regional-shell-0-0",
+            "segments": [
+              6,
+              434
+            ]
+          },
+          {
+            "id": "shell-1-0",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "shell-1-1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "shell-3-1-pin-0",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "ext-4-panel-1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "regional-shell-2-1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "ext-9-panel-1",
+            "segments": [
+              3,
+              6,
+              431
+            ]
+          },
+          {
+            "id": "ext-8-panel-1",
+            "segments": [
+              12,
+              428
+            ]
+          },
+          {
+            "id": "ext-7-panel-1",
+            "segments": [
+              15,
+              425
+            ]
+          },
+          {
+            "id": "ext-6-panel-1",
+            "segments": [
+              3,
+              18,
+              419
+            ]
+          },
+          {
+            "id": "ext-5-panel-1",
+            "segments": [
+              24,
+              416
+            ]
+          },
+          {
+            "id": "shell-4-1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "ext-11-panel-1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "ext-2-panel-1",
+            "segments": [
+              6,
+              434
+            ]
+          },
+          {
+            "id": "shell-3-1",
+            "segments": [
+              2,
+              3,
+              435
+            ]
+          },
+          {
+            "id": "fascia-0-b-wing",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "fascia-0-b-mount",
+            "segments": [
+              2,
+              438
+            ]
+          },
+          {
+            "id": "fascia-0-a-wing",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "fascia-0-a-mount",
+            "segments": [
+              2,
+              438
+            ]
+          },
+          {
+            "id": "shell-3-0",
+            "segments": [
+              2,
+              3,
+              435
+            ]
+          },
+          {
+            "id": "ext-2-panel-0",
+            "segments": [
+              6,
+              434
+            ]
+          },
+          {
+            "id": "ext-4-panel-0",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "regional-shell-2-0",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "ext-9-panel-0",
+            "segments": [
+              3,
+              6,
+              431
+            ]
+          },
+          {
+            "id": "ext-8-panel-0",
+            "segments": [
+              12,
+              428
+            ]
+          },
+          {
+            "id": "ext-7-panel-0",
+            "segments": [
+              15,
+              425
+            ]
+          },
+          {
+            "id": "ext-6-panel-0",
+            "segments": [
+              3,
+              18,
+              419
+            ]
+          },
+          {
+            "id": "ext-5-panel-0",
+            "segments": [
+              24,
+              416
+            ]
+          },
+          {
+            "id": "shell-4-0",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "upper-cabin-support-1--1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "upper-cabin-support-1-1",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "rim-1-1",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "mount-axle-1-1",
+            "segments": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              432
+            ]
+          },
+          {
+            "id": "mount-frame-1-1",
+            "segments": [
+              9,
+              431
+            ]
+          },
+          {
+            "id": "fascia-1-b-mount",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "fascia-1-a-mount",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "wheelbase-rail-5-1",
+            "segments": [
+              14,
+              426
+            ]
+          },
+          {
+            "id": "rim-1--1",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "mount-axle-1--1",
+            "segments": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              432
+            ]
+          },
+          {
+            "id": "mount-frame-1--1",
+            "segments": [
+              9,
+              431
+            ]
+          },
+          {
+            "id": "wheelbase-rail-5--1",
+            "segments": [
+              14,
+              426
+            ]
+          },
+          {
+            "id": "rim-0--1",
+            "segments": [
+              1,
+              439
+            ]
+          },
+          {
+            "id": "mount-axle-0--1",
+            "segments": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              432
+            ]
+          },
+          {
+            "id": "mount-frame-0--1",
+            "segments": [
+              9,
+              431
+            ]
+          },
+          {
+            "id": "mini-rear-leg-bottom--6",
+            "segments": [
+              3,
+              437
+            ]
+          },
+          {
+            "id": "generic-441-rail--6-0-2",
+            "segments": [
+              6,
+              434
+            ]
+          },
+          {
+            "id": "wheelbase-rail-1--1",
+            "segments": [
+              13,
+              14,
+              413
+            ]
+          }
+        ],
+        "freePorts": 1458,
+        "pairCount": 145,
+        "searchBound": 4000,
+        "possiblyLimited": false,
+        "ranked": [
+          {
+            "p": "wheel-quarter-1-panel-0:4",
+            "q": "shell-2-0:3",
+            "owners": [
+              "wheel-quarter-1-panel-0",
+              "shell-2-0"
+            ],
+            "raw": {
+              "id": "nominal-redundancy-pin-134",
+              "part": "2780",
+              "position": [
+                6,
+                12.5,
+                12
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                0,
+                0,
+                1
+              ],
+              "colour_key": "unspecified"
+            },
+            "bridgeDelta": 0,
+            "articulationDelta": 1,
+            "removedArt": [
+              "shell-1-0"
+            ],
+            "removedBridges": []
+          },
+          {
+            "p": "wheel-quarter-1-panel-1:4",
+            "q": "shell-2-1:4",
+            "owners": [
+              "wheel-quarter-1-panel-1",
+              "shell-2-1"
+            ],
+            "raw": {
+              "id": "nominal-redundancy-pin-135",
+              "part": "2780",
+              "position": [
+                6,
+                12.5,
+                -12
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "along": [
+                0,
+                0,
+                1
+              ],
+              "colour_key": "unspecified"
+            },
+            "bridgeDelta": 0,
+            "articulationDelta": 1,
+            "removedArt": [
+              "shell-1-1"
+            ],
+            "removedBridges": []
+          }
+        ],
+        "physicalFitCertified": false,
+        "sourceRoleAccepted": false,
+        "releaseEligible": false
+      },
+      "verification": {
+        "eligible": true,
+        "oldMatesRetained": true,
+        "exactSeats": true,
+        "parts": 443,
+        "mates": 578,
+        "bridges": 46,
+        "articulation": 54,
+        "bridgeDelta": 0,
+        "articulationDelta": 2,
+        "newMat": [
+          {
+            "shaft": "nominal-redundancy-pin-134",
+            "host": "shell-2-0",
+            "port": 3,
+            "type": "pin-joint",
+            "friction": true
+          },
+          {
+            "shaft": "nominal-redundancy-pin-134",
+            "host": "wheel-quarter-1-panel-0",
+            "port": 4,
+            "type": "pin-joint",
+            "friction": true
+          },
+          {
+            "shaft": "nominal-redundancy-pin-135",
+            "host": "shell-2-1",
+            "port": 4,
+            "type": "pin-joint",
+            "friction": true
+          },
+          {
+            "shaft": "nominal-redundancy-pin-135",
+            "host": "wheel-quarter-1-panel-1",
+            "port": 4,
+            "type": "pin-joint",
+            "friction": true
+          }
+        ],
+        "physicalFitCertified": false,
+        "sourceRoleAccepted": false,
+        "independentCADAccepted": false,
+        "releaseEligible": false
+      },
+      "access": {
+        "hash": "4c0332faa39d3d90cef72d78324f8f6a3119778fd703aeb7ac46491d88d0b620",
+        "parts": 443,
+        "nativeRoundTrip": true,
+        "status": "conditional-nominal-rigid-sequence-found",
+        "residual": 0,
+        "chapters": 19,
+        "steps": 392,
+        "verified": true,
+        "chapterLdrHash": "7a9bf74b592741c104bfce4d6b31b24bdefb1a598e59c298ed507b6e36618915",
+        "elapsedMs": 13616,
+        "physicalFitCertified": false,
+        "sourceRoleAccepted": false,
+        "independentCADAccepted": false
+      }
+    }
+  },
+  "tests": [
+    "exact graph deduplication and cut-component accounting",
+    "actual original and generic nominal validators",
+    "wrong and swapped seat proofs rejected",
+    "exact native round trip and full nominal chapter replay on both candidates"
+  ],
+  "physicalFitCertified": false,
+  "sourceRoleAccepted": false,
+  "releaseEligible": false
+}
