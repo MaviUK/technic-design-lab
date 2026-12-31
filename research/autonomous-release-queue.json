@@ -116619,6 +116619,1391 @@
         "earlySteeringCabin": 53019617490
       },
       "next": "Inspect exact results of strict actual worker and actual UI panel growth; target all historical source and depth gates while maintaining strict residual; continue real UI body growth and do not promote incomplete candidates."
+    },
+    "turn64": {
+      "liveUnchanged": true,
+      "actualPhotoUIAllFour": {
+        "scope": "Actual Chromium uploaded four original synthetic views without restore hooks; exact source-checked steering/body and independent LeoCAD for each. Partial models, no physical/load proof; not release.",
+        "pickup": {
+          "run": 53025535350,
+          "job": 164189020221,
+          "proof": {
+            "actualUploadedViews": 4,
+            "actualChromium": true,
+            "originalHash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+            "sourceHash": "ff7169d0fc80028ace49dea6eacfc7014509fe0a961079f9b361fc4f95c98d36",
+            "finalHash": "7e684c4bd85a10537f266c587b63fc4507df674a1d2d18c5d25777fa1f088cde",
+            "results": [
+              {
+                "id": "original",
+                "parts": 457,
+                "hash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 51.5531,
+                    "independent": 51.55
+                  },
+                  {
+                    "id": "left",
+                    "source": 51.437,
+                    "independent": 51.44
+                  },
+                  {
+                    "id": "rear",
+                    "source": 51.5531,
+                    "independent": 51.55
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 54.8561,
+                    "independent": 54.86
+                  }
+                ],
+                "weightedCAD": 52.3498,
+                "chapterImages": 0,
+                "nineViews": true
+              },
+              {
+                "id": "steering-seed",
+                "parts": 167,
+                "hash": "97fbf0ef26f88ba9f4f3b70873395aa3a4a666d43e481570ab83fcfd6760f9a3",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 19.4464,
+                    "independent": 19.45
+                  },
+                  {
+                    "id": "left",
+                    "source": 10.7159,
+                    "independent": 10.72
+                  },
+                  {
+                    "id": "rear",
+                    "source": 19.4464,
+                    "independent": 19.45
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 16.5903,
+                    "independent": 16.59
+                  }
+                ],
+                "weightedCAD": 16.5498,
+                "chapterImages": 0,
+                "nineViews": true
+              },
+              {
+                "id": "partial-body",
+                "parts": 231,
+                "hash": "7e684c4bd85a10537f266c587b63fc4507df674a1d2d18c5d25777fa1f088cde",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 28.0169,
+                    "independent": 28.02
+                  },
+                  {
+                    "id": "left",
+                    "source": 20.7918,
+                    "independent": 20.79
+                  },
+                  {
+                    "id": "rear",
+                    "source": 28.0169,
+                    "independent": 28.02
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 24.8396,
+                    "independent": 24.84
+                  }
+                ],
+                "weightedCAD": 25.4163,
+                "chapterImages": 10,
+                "nineViews": true
+              }
+            ],
+            "sourceTriangleParity": true,
+            "nativeModels": 34,
+            "independentCADAccepted": true,
+            "strictResidual": 0,
+            "remainingSourceMotion": 0,
+            "continuousNewBodyClearance": true,
+            "chapters": 10,
+            "chapterImages": 10,
+            "partialBodyOnly": true,
+            "chassisSource": [
+              {
+                "id": "front",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 11.257,
+                "after": 28.0169,
+                "nonRegression": true
+              },
+              {
+                "id": "left",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 10.6269,
+                "after": 20.7918,
+                "nonRegression": true
+              },
+              {
+                "id": "rear",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 11.257,
+                "after": 28.0169,
+                "nonRegression": true
+              },
+              {
+                "id": "overhead",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 16.2727,
+                "after": 24.8396,
+                "nonRegression": true
+              }
+            ],
+            "chassisDepth": [
+              {
+                "id": "front",
+                "change": 269.88675845448006,
+                "samples": 9308,
+                "gain": 0.02899513949876236
+              },
+              {
+                "id": "left",
+                "change": 781.2263738636177,
+                "samples": 6310,
+                "gain": 0.12380766622244338
+              },
+              {
+                "id": "rear",
+                "change": 1319.023247700821,
+                "samples": 9308,
+                "gain": 0.1417085569081243
+              },
+              {
+                "id": "overhead",
+                "change": 890.0009783280434,
+                "samples": 10748,
+                "gain": 0.08280619448530363
+              }
+            ],
+            "seedChassisDepth": [
+              {
+                "id": "front",
+                "change": -4.077565404872862,
+                "samples": 9308,
+                "gain": -0.0004380710576786487
+              },
+              {
+                "id": "left",
+                "change": 39.594607205727726,
+                "samples": 6310,
+                "gain": 0.006274898130860179
+              },
+              {
+                "id": "rear",
+                "change": 0,
+                "samples": 9308,
+                "gain": 0
+              },
+              {
+                "id": "overhead",
+                "change": 0,
+                "samples": 10748,
+                "gain": 0
+              }
+            ],
+            "intermediateDepthCompensated": true,
+            "physicalFitCertified": false,
+            "loadedMotionCertified": false
+          }
+        },
+        "van": {
+          "run": 53025535350,
+          "job": 164189020593,
+          "proof": {
+            "actualUploadedViews": 4,
+            "actualChromium": true,
+            "originalHash": "1405bace45a0f7ebd5632fdb0ce8a32b4d8f401350a0e79937b81a3ae7e3faac",
+            "sourceHash": "b623af94b97de15e9f236d69657912b5c592860e834a1e5bef43caff449b8b0d",
+            "finalHash": "6a8188a6716a2ef4878e1256ae96048e023e037296e764d0e60a3636ddb6c802",
+            "results": [
+              {
+                "id": "original",
+                "parts": 499,
+                "hash": "1405bace45a0f7ebd5632fdb0ce8a32b4d8f401350a0e79937b81a3ae7e3faac",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 39.6378,
+                    "independent": 39.64
+                  },
+                  {
+                    "id": "left",
+                    "source": 55.9481,
+                    "independent": 55.95
+                  },
+                  {
+                    "id": "rear",
+                    "source": 39.6378,
+                    "independent": 39.64
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 49.1618,
+                    "independent": 49.21
+                  }
+                ],
+                "weightedCAD": 46.1096,
+                "chapterImages": 0,
+                "nineViews": true
+              },
+              {
+                "id": "steering-seed",
+                "parts": 185,
+                "hash": "6336d5e57b618a7cd638619e5c709a1952e0a6db5a2b47e99ad9579939243027",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 19.0791,
+                    "independent": 19.08
+                  },
+                  {
+                    "id": "left",
+                    "source": 8.0934,
+                    "independent": 8.09
+                  },
+                  {
+                    "id": "rear",
+                    "source": 19.0791,
+                    "independent": 19.08
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 17.2493,
+                    "independent": 17.28
+                  }
+                ],
+                "weightedCAD": 15.884,
+                "chapterImages": 0,
+                "nineViews": true
+              },
+              {
+                "id": "partial-body",
+                "parts": 293,
+                "hash": "6a8188a6716a2ef4878e1256ae96048e023e037296e764d0e60a3636ddb6c802",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 29.5571,
+                    "independent": 29.56
+                  },
+                  {
+                    "id": "left",
+                    "source": 17.7033,
+                    "independent": 17.7
+                  },
+                  {
+                    "id": "rear",
+                    "source": 29.5571,
+                    "independent": 29.56
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 28.0014,
+                    "independent": 28.07
+                  }
+                ],
+                "weightedCAD": 26.2224,
+                "chapterImages": 13,
+                "nineViews": true
+              }
+            ],
+            "sourceTriangleParity": true,
+            "nativeModels": 29,
+            "independentCADAccepted": true,
+            "strictResidual": 0,
+            "remainingSourceMotion": 0,
+            "continuousNewBodyClearance": true,
+            "chapters": 13,
+            "chapterImages": 13,
+            "partialBodyOnly": true,
+            "chassisSource": [
+              {
+                "id": "front",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 12.1795,
+                "after": 29.5571,
+                "nonRegression": true
+              },
+              {
+                "id": "left",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 7.9923,
+                "after": 17.7033,
+                "nonRegression": true
+              },
+              {
+                "id": "rear",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 12.1795,
+                "after": 29.5571,
+                "nonRegression": true
+              },
+              {
+                "id": "overhead",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 16.9402,
+                "after": 28.0014,
+                "nonRegression": true
+              }
+            ],
+            "chassisDepth": [
+              {
+                "id": "front",
+                "change": 2380.3783409776615,
+                "samples": 8892,
+                "gain": 0.26769886875592236
+              },
+              {
+                "id": "left",
+                "change": 816.6954944698351,
+                "samples": 9496,
+                "gain": 0.08600415906379898
+              },
+              {
+                "id": "rear",
+                "change": 6087.245846459434,
+                "samples": 8892,
+                "gain": 0.6845755562819876
+              },
+              {
+                "id": "overhead",
+                "change": 8.881784197001252e-16,
+                "samples": 11116,
+                "gain": 7.990090137640565e-20
+              }
+            ],
+            "seedChassisDepth": [
+              {
+                "id": "front",
+                "change": -1.2113216393003672,
+                "samples": 8892,
+                "gain": -0.0001362260053194295
+              },
+              {
+                "id": "left",
+                "change": 17.019621273874108,
+                "samples": 9496,
+                "gain": 0.001792293731452623
+              },
+              {
+                "id": "rear",
+                "change": 0,
+                "samples": 8892,
+                "gain": 0
+              },
+              {
+                "id": "overhead",
+                "change": 8.881784197001252e-16,
+                "samples": 11116,
+                "gain": 7.990090137640565e-20
+              }
+            ],
+            "intermediateDepthCompensated": true,
+            "physicalFitCertified": false,
+            "loadedMotionCertified": false
+          }
+        },
+        "hatchback": {
+          "run": 53024400135,
+          "job": 164185210871,
+          "artifact": {
+            "id": 18353999196,
+            "name": "mechanism-first-photo-ui-hatchback",
+            "digest": "sha256:35ee5eea15c64876eb5f7e76428cb51f94ce135bd894aa5a24d7d3e4fc4b4dfb"
+          },
+          "proof": {
+            "actualUploadedViews": 4,
+            "actualChromium": true,
+            "originalHash": "a3b66a29618b18e8ac9ae8d85c9f4a9faa29e14537933648d991431a0c222775",
+            "sourceHash": "861d64d58449cdb6fe8941c882d193c7e0cb8f15d1abd42ac67e7df6b3efe31f",
+            "finalHash": "1894d94de6d361975dcda5518d4c8398dee666721540255b8d789dc2775156c8",
+            "results": [
+              {
+                "id": "original",
+                "parts": 429,
+                "hash": "a3b66a29618b18e8ac9ae8d85c9f4a9faa29e14537933648d991431a0c222775",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 60.9892,
+                    "independent": 60.99
+                  },
+                  {
+                    "id": "left",
+                    "source": 32.4257,
+                    "independent": 32.43
+                  },
+                  {
+                    "id": "rear",
+                    "source": 60.9892,
+                    "independent": 60.99
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 53.0831,
+                    "independent": 53.12
+                  }
+                ],
+                "weightedCAD": 51.8802,
+                "chapterImages": 0,
+                "nineViews": true
+              },
+              {
+                "id": "steering-seed",
+                "parts": 171,
+                "hash": "1a9c34d64318defd86197a1ecc1b6e13012e993ae04651eafa951b22c06b90f0",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 28.4201,
+                    "independent": 28.42
+                  },
+                  {
+                    "id": "left",
+                    "source": 13.4656,
+                    "independent": 13.47
+                  },
+                  {
+                    "id": "rear",
+                    "source": 28.4201,
+                    "independent": 28.42
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 19.7721,
+                    "independent": 19.81
+                  }
+                ],
+                "weightedCAD": 22.5279,
+                "chapterImages": 0,
+                "nineViews": true
+              },
+              {
+                "id": "partial-body",
+                "parts": 351,
+                "hash": "1894d94de6d361975dcda5518d4c8398dee666721540255b8d789dc2775156c8",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 67.5106,
+                    "independent": 67.51
+                  },
+                  {
+                    "id": "left",
+                    "source": 32.9991,
+                    "independent": 33
+                  },
+                  {
+                    "id": "rear",
+                    "source": 67.5106,
+                    "independent": 67.51
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 48.9025,
+                    "independent": 48.94
+                  }
+                ],
+                "weightedCAD": 54.2391,
+                "chapterImages": 15,
+                "nineViews": true
+              }
+            ],
+            "sourceTriangleParity": true,
+            "nativeModels": 31,
+            "independentCADAccepted": true,
+            "strictResidual": 0,
+            "remainingSourceMotion": 0,
+            "continuousNewBodyClearance": true,
+            "chapters": 15,
+            "chapterImages": 15,
+            "partialBodyOnly": true,
+            "chassisSource": [
+              {
+                "id": "front",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 17.738,
+                "after": 67.5106,
+                "nonRegression": true
+              },
+              {
+                "id": "left",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 13.2568,
+                "after": 32.9991,
+                "nonRegression": true
+              },
+              {
+                "id": "rear",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 17.738,
+                "after": 67.5106,
+                "nonRegression": true
+              },
+              {
+                "id": "overhead",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 19.3867,
+                "after": 48.9025,
+                "nonRegression": true
+              }
+            ],
+            "chassisDepth": [
+              {
+                "id": "front",
+                "change": 2030.0780886220896,
+                "samples": 10295,
+                "gain": 0.19719068369325785
+              },
+              {
+                "id": "left",
+                "change": 1612.3463035007144,
+                "samples": 6993,
+                "gain": 0.23056575196635412
+              },
+              {
+                "id": "rear",
+                "change": 5267.699571493318,
+                "samples": 10295,
+                "gain": 0.5116755290425758
+              },
+              {
+                "id": "overhead",
+                "change": 12559.300986428823,
+                "samples": 11746,
+                "gain": 1.06924067652212
+              }
+            ],
+            "seedChassisDepth": [
+              {
+                "id": "front",
+                "change": -6.983753555189606,
+                "samples": 10295,
+                "gain": -0.000678363628478835
+              },
+              {
+                "id": "left",
+                "change": 65.9428834610396,
+                "samples": 6993,
+                "gain": 0.009429841764770427
+              },
+              {
+                "id": "rear",
+                "change": 0,
+                "samples": 10295,
+                "gain": 0
+              },
+              {
+                "id": "overhead",
+                "change": 3.499999999999994,
+                "samples": 11746,
+                "gain": 0.00029797377830750844
+              }
+            ],
+            "intermediateDepthCompensated": true,
+            "physicalFitCertified": false,
+            "loadedMotionCertified": false
+          }
+        },
+        "roadster": {
+          "run": 53027065912,
+          "job": 164194094914,
+          "artifact": {
+            "id": 18356075441,
+            "name": "mechanism-first-photo-ui-framed-roadster",
+            "digest": "sha256:62a497454dffd92d23a5997f4e6330e8fa4a1f86b62ca4bdfd93b38479d4697a"
+          },
+          "proof": {
+            "actualUploadedViews": 4,
+            "actualChromium": true,
+            "originalHash": "2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5",
+            "sourceHash": "f3f3ef6bbe04f24f9aa01c8d3baad5e0a887679ca942697a0022ac1966f0d08b",
+            "finalHash": "a9130f85e6f4a3f95a9d7fefbceba25ff5b5a2066a228c955382236557b70cea",
+            "results": [
+              {
+                "id": "original",
+                "parts": 389,
+                "hash": "2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 60.5002,
+                    "independent": 60.5
+                  },
+                  {
+                    "id": "left",
+                    "source": 48.5092,
+                    "independent": 48.53
+                  },
+                  {
+                    "id": "rear",
+                    "source": 60.5002,
+                    "independent": 60.5
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 61.7294,
+                    "independent": 61.75
+                  }
+                ],
+                "weightedCAD": 57.8191,
+                "chapterImages": 0,
+                "nineViews": true
+              },
+              {
+                "id": "steering-seed",
+                "parts": 171,
+                "hash": "a23515be9ffa4ee3e4589f86bbed5a547ad00ad0eec35aa6cd8528bd985525fc",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 38.711,
+                    "independent": 38.71
+                  },
+                  {
+                    "id": "left",
+                    "source": 23.2784,
+                    "independent": 23.3
+                  },
+                  {
+                    "id": "rear",
+                    "source": 38.711,
+                    "independent": 38.71
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 19.6934,
+                    "independent": 19.71
+                  }
+                ],
+                "weightedCAD": 30.1078,
+                "chapterImages": 0,
+                "nineViews": true
+              },
+              {
+                "id": "partial-body",
+                "parts": 344,
+                "hash": "a9130f85e6f4a3f95a9d7fefbceba25ff5b5a2066a228c955382236557b70cea",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 63.1204,
+                    "independent": 63.12
+                  },
+                  {
+                    "id": "left",
+                    "source": 48.6958,
+                    "independent": 48.72
+                  },
+                  {
+                    "id": "rear",
+                    "source": 63.1204,
+                    "independent": 63.12
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 60.0883,
+                    "independent": 60.1
+                  }
+                ],
+                "weightedCAD": 58.7656,
+                "chapterImages": 15,
+                "nineViews": true
+              }
+            ],
+            "sourceTriangleParity": true,
+            "nativeModels": 32,
+            "independentCADAccepted": true,
+            "strictResidual": 0,
+            "remainingSourceMotion": 0,
+            "continuousNewBodyClearance": true,
+            "chapters": 15,
+            "chapterImages": 15,
+            "partialBodyOnly": true,
+            "chassisSource": [
+              {
+                "id": "front",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 24.4223,
+                "after": 63.1204,
+                "nonRegression": true
+              },
+              {
+                "id": "left",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 22.9072,
+                "after": 48.6958,
+                "nonRegression": true
+              },
+              {
+                "id": "rear",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 24.4223,
+                "after": 63.1204,
+                "nonRegression": true
+              },
+              {
+                "id": "overhead",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "before": 19.3102,
+                "after": 60.0883,
+                "nonRegression": true
+              }
+            ],
+            "chassisDepth": [
+              {
+                "id": "front",
+                "change": 7663.3462520188305,
+                "samples": 13459,
+                "gain": 0.5693845198022758
+              },
+              {
+                "id": "left",
+                "change": 946.4914023105787,
+                "samples": 4347,
+                "gain": 0.21773439206592562
+              },
+              {
+                "id": "rear",
+                "change": 7820.697050456002,
+                "samples": 13459,
+                "gain": 0.5810756408690098
+              },
+              {
+                "id": "overhead",
+                "change": 18872.590481994735,
+                "samples": 11638,
+                "gain": 1.6216352020961278
+              }
+            ],
+            "seedChassisDepth": [
+              {
+                "id": "front",
+                "change": 19.193551526195215,
+                "samples": 13459,
+                "gain": 0.0014260756019165773
+              },
+              {
+                "id": "left",
+                "change": 66.05942957343886,
+                "samples": 4347,
+                "gain": 0.015196556147558975
+              },
+              {
+                "id": "rear",
+                "change": 0,
+                "samples": 13459,
+                "gain": 0
+              },
+              {
+                "id": "overhead",
+                "change": 269.49999999999943,
+                "samples": 11638,
+                "gain": 0.023156899810964034
+              }
+            ],
+            "intermediateDepthCompensated": false,
+            "physicalFitCertified": false,
+            "loadedMotionCertified": false
+          },
+          "replayBranch": {
+            "branch": "research/mechanism-first-photo-ui-cad-replay",
+            "head": "44ab9010da19a710e7d15a20e79c2dff3d00f215",
+            "tree": "5b5aee4057c6d7de79bb1ab1bfbe3f0a6530a605",
+            "files": [
+              {
+                "path": ".github/workflows/mechanism-first-photo-ui-cad-replay.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "d78cd5dd8509846d2cb905b5f124e129c353e5da"
+              }
+            ]
+          }
+        }
+      },
+      "roadsterClosure": {
+        "run": 53019617490,
+        "job": 164169293343,
+        "artifact": {
+          "id": 18354113224,
+          "name": "mechanism-first-body-closure-roadster",
+          "digest": "sha256:243020e741bef70453dc512c682002650c435e8198c52128693a6c293bd98838"
+        },
+        "proof": {
+          "schema": "mechanism-first-body-closure-v1",
+          "profile": "roadster",
+          "seedHash": "a23515be9ffa4ee3e4589f86bbed5a547ad00ad0eec35aa6cd8528bd985525fc",
+          "partialHash": "a9130f85e6f4a3f95a9d7fefbceba25ff5b5a2066a228c955382236557b70cea",
+          "seedParts": 171,
+          "partialParts": 344,
+          "originalParts": 389,
+          "originalHash": "2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5",
+          "sourceReferenceHash": "167ad5858802cdedc06bcd1bc703c468b8c3dbe206c0158b1731a3f82c91bc06",
+          "range": [
+            -12,
+            12
+          ],
+          "releaseEligible": false,
+          "physicalFitCertified": false,
+          "physicalStrengthCertified": false,
+          "loadedMotionCertified": false,
+          "sourceMatedContactMotionAccepted": false,
+          "heldOutUsedForSelection": false,
+          "independentCADAccepted": true,
+          "results": [
+            {
+              "id": "partial",
+              "parts": 344,
+              "hash": "a9130f85e6f4a3f95a9d7fefbceba25ff5b5a2066a228c955382236557b70cea",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 63.1204,
+                  "independent": 63.12
+                },
+                {
+                  "id": "left",
+                  "source": 48.6958,
+                  "independent": 48.72
+                },
+                {
+                  "id": "rear",
+                  "source": 63.1204,
+                  "independent": 63.12
+                },
+                {
+                  "id": "overhead",
+                  "source": 60.0883,
+                  "independent": 60.1
+                }
+              ],
+              "weightedCAD": 58.7656
+            },
+            {
+              "id": "grown",
+              "parts": 407,
+              "hash": "4f991c5fdc7620c3446348a7d9e4da214ffeee5d96d7809b28315724fdbfa55b",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 74.4322,
+                  "independent": 74.43
+                },
+                {
+                  "id": "left",
+                  "source": 60.2992,
+                  "independent": 60.32
+                },
+                {
+                  "id": "rear",
+                  "source": 74.4322,
+                  "independent": 74.43
+                },
+                {
+                  "id": "overhead",
+                  "source": 66.2446,
+                  "independent": 66.26
+                }
+              ],
+              "weightedCAD": 68.8613
+            },
+            {
+              "id": "complete-original-static",
+              "parts": 389,
+              "hash": "2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 60.5002,
+                  "independent": 60.5
+                },
+                {
+                  "id": "left",
+                  "source": 48.5092,
+                  "independent": 48.53
+                },
+                {
+                  "id": "rear",
+                  "source": 60.5002,
+                  "independent": 60.5
+                },
+                {
+                  "id": "overhead",
+                  "source": 61.7294,
+                  "independent": 61.75
+                }
+              ],
+              "weightedCAD": 57.8191
+            }
+          ],
+          "selected": [
+            {
+              "mode": "exact-original-recovery",
+              "parts": 36,
+              "stock": "64782,2780,2780,64782,2780,2780,64782,2780,2780,15458,2780,2780,15458,64782,2780,2780,15458,2780,2780,15458,2780,2780,15458,2780,2780,71709,2780,2780,4274,4274,4274,4274,3666,4274,4274,3020",
+              "roleGain": 0,
+              "groupMode": "neighbourhood-4-pin-closure"
+            },
+            {
+              "mode": "native-panel",
+              "parts": 3,
+              "stock": "64782",
+              "roleGain": 0,
+              "groupMode": null
+            },
+            {
+              "mode": "native-panel",
+              "parts": 6,
+              "stock": "67142+68196",
+              "roleGain": 0,
+              "groupMode": null
+            },
+            {
+              "mode": "native-panel",
+              "parts": 3,
+              "stock": "11954",
+              "roleGain": 0,
+              "groupMode": null
+            },
+            {
+              "mode": "native-panel",
+              "parts": 3,
+              "stock": "42545",
+              "roleGain": 0,
+              "groupMode": null
+            },
+            {
+              "mode": "native-panel",
+              "parts": 6,
+              "stock": "42531",
+              "roleGain": 0,
+              "groupMode": null
+            },
+            {
+              "mode": "native-panel",
+              "parts": 3,
+              "stock": "80267",
+              "roleGain": 0,
+              "groupMode": null
+            },
+            {
+              "mode": "native-panel",
+              "parts": 3,
+              "stock": "64782",
+              "roleGain": 0,
+              "groupMode": null
+            }
+          ],
+          "knownRoles": [
+            {
+              "id": "front:headlight:image-left",
+              "original": 132,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "front:headlight:image-right",
+              "original": 132,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "front:grille:2",
+              "original": 270,
+              "partial": 270,
+              "after": 270
+            },
+            {
+              "id": "rear:rear-lamp:image-left",
+              "original": 0,
+              "partial": 0,
+              "after": 0
+            },
+            {
+              "id": "rear:rear-lamp:image-right",
+              "original": 0,
+              "partial": 0,
+              "after": 0
+            }
+          ],
+          "strictResidual": [
+            0,
+            0
+          ],
+          "chapters": 17,
+          "chapterImages": 17,
+          "originalMotionRangeRetained": [
+            -12,
+            12
+          ],
+          "continuousNewBodyClearance": true,
+          "remainingSourceMotion": 0,
+          "noNewMovingMates": true,
+          "sourceTriangleParity": true,
+          "partialBodyOnly": true
+        },
+        "scope": "407-part independently verified research, 68.8613 CAD score vs 57.8191 original static, all four views improved; strict zero, steering ±12°, missing front lamp pixels"
+      },
+      "integratedOriginalPinClosure": {
+        "branch": {
+          "branch": "research/mechanism-pin-closed-photo-ui",
+          "head": "14adb6862ec3676423e57f7ac9f1c1e8b6c5b63e",
+          "tree": "7a4cbd7ed661f61b3d9324cf39b857a3f29f827c",
+          "files": [
+            {
+              "path": "car-mechanism-first-body-growth.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "4037a1693c3b61e7b26b18011fcaf2a3cff40ad1"
+            },
+            {
+              "path": "car-mechanism-first-ui-evidence.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "4b923c7f7b772fa4990e29edf603a195eb1291df"
+            },
+            {
+              "path": "scripts/mechanism-first-photo-ui-browser.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "148c3279214e100d34cd0209b2a6b309be66c490"
+            },
+            {
+              "path": "scripts/mechanism-first-photo-ui-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "d6db331c5c690698b6f6db08f22e2a780ba0246c"
+            },
+            {
+              "path": ".github/workflows/mechanism-pin-closed-photo-ui.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "8d933356c69c45612eec7cc6d39cdeab68dd60e7"
+            }
+          ]
+        },
+        "run": 53027024647,
+        "scope": "Retain existing five-pass panel route, then staged eight-pass exact closure and feature-focused portfolio. All stage and original source, protected preview, strict cardinal, support, steering envelope and hierarchical access gates; UI binds exact selected prefixes and stock identities, independent replay includes closure intermediate. Roadster benchmark requires previous 68.86 minus tolerance; pickup and van require positive closure growth. No benchmark model used in selection."
+      },
+      "vanHistoricalDepth": {
+        "run": 53023923414,
+        "job": 164183630651,
+        "artifact": {
+          "id": 18353894608,
+          "name": "protected-actual-van-depth",
+          "digest": "sha256:338c994e8761281ef73343e085c6e47d7eead19270178e9a3fdc5faff7aff503"
+        },
+        "proof": {
+          "profile": "van",
+          "status": "candidate",
+          "baselineParts": 670,
+          "parts": 684,
+          "hash": "e83bff1162dbb16d07ad7a4977625f3aa6ccad25a5d0ec6e3010bee50e6deecb",
+          "chapters": 29,
+          "strictResidual": [
+            110,
+            110
+          ],
+          "source": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 62.2809,
+              "after": 63.4043,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 70.1491,
+              "after": 70.2518,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 62.1388,
+              "after": 63.2348,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 67.0225,
+              "after": 67.0225,
+              "nonRegression": true
+            }
+          ],
+          "smoothGain": 0,
+          "historicalTileAccess": {
+            "oldHash": "8e75d34e8f7d5b2e52831da2ee389d878e367c3553e018d3564ca33598391a09",
+            "oldParts": 686,
+            "oldSource": [
+              {
+                "id": "front",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "referencePixels": 11344,
+                "modelPixels": 7710,
+                "overlapPixels": 7304,
+                "iouPercent": 62.1617,
+                "reason": null
+              },
+              {
+                "id": "left",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "referencePixels": 8529,
+                "modelPixels": 6789,
+                "overlapPixels": 6263,
+                "iouPercent": 69.1662,
+                "reason": null
+              },
+              {
+                "id": "rear",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "referencePixels": 11804,
+                "modelPixels": 7710,
+                "overlapPixels": 7470,
+                "iouPercent": 62.0226,
+                "reason": null
+              },
+              {
+                "id": "overhead",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "referencePixels": 11592,
+                "modelPixels": 7297,
+                "overlapPixels": 7181,
+                "iouPercent": 61.3341,
+                "reason": null
+              }
+            ],
+            "oldDepthGain": 0.06953376702602197,
+            "oldProtectedPreview": false,
+            "preParts": 616,
+            "preResidual": 110,
+            "tileParts": 670,
+            "tileResidual": 110,
+            "tileStrictNonRegression": true,
+            "tileNewlyTrapped": 0,
+            "tileAddedTrapped": 0
+          },
+          "selected": [
+            {
+              "part": "11212",
+              "parts": 6,
+              "hosts": 4,
+              "mirrored": false,
+              "hash": "0fd0a18d76dfd8c58877345c5fc8632ccc36a63b088b70b57a0206b2b62f4d47",
+              "sourceGain": 0.11480974122606291,
+              "depthGain": 0.004992975008613399,
+              "strictResidual": 110,
+              "chapters": 29
+            },
+            {
+              "part": "11212",
+              "parts": 2,
+              "hosts": 2,
+              "mirrored": false,
+              "hash": "d67dfdbf3869d0e675d9b55e5e661ecd6c50580bf2dd0dd8318f6f636bf295b3",
+              "sourceGain": 0.10157965921088474,
+              "depthGain": 0.004832909082989076,
+              "strictResidual": 110,
+              "chapters": 29
+            },
+            {
+              "part": "11212",
+              "parts": 2,
+              "hosts": 2,
+              "mirrored": false,
+              "hash": "cfa2884e98bd6ffcfe5e6f96d84f5a66cd481872bd6921b51cf9b38b8b355301",
+              "sourceGain": 0.10928793007200788,
+              "depthGain": 0.005338697984553288,
+              "strictResidual": 110,
+              "chapters": 29
+            },
+            {
+              "part": "11212",
+              "parts": 2,
+              "hosts": 2,
+              "mirrored": false,
+              "hash": "f900b5456b1e04a559e3f76f2f8b7cd9aed105a876c29801d0b461fccfc81e97",
+              "sourceGain": 0.0924744023686197,
+              "depthGain": 0.004251458820674923,
+              "strictResidual": 110,
+              "chapters": 29
+            },
+            {
+              "part": "11212",
+              "parts": 2,
+              "hosts": 2,
+              "mirrored": false,
+              "hash": "e83bff1162dbb16d07ad7a4977625f3aa6ccad25a5d0ec6e3010bee50e6deecb",
+              "sourceGain": 0.1623641521573238,
+              "depthGain": 0.005766101532036807,
+              "strictResidual": 110,
+              "chapters": 29
+            }
+          ],
+          "legacySourceRecovered": true,
+          "legacyDepthRecovered": true,
+          "legacySource": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 62.1617,
+              "after": 63.4043,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 69.1662,
+              "after": 70.2518,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 62.0226,
+              "after": 63.2348,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 61.3341,
+              "after": 67.0225,
+              "nonRegression": true
+            }
+          ],
+          "legacyDepth": [
+            {
+              "id": "front",
+              "change": 83.58134508939241,
+              "samples": 11002,
+              "gain": 0.007596922840337431
+            },
+            {
+              "id": "left",
+              "change": 388.3876001100497,
+              "samples": 8392,
+              "gain": 0.0462806959139716
+            },
+            {
+              "id": "rear",
+              "change": 0,
+              "samples": 11044,
+              "gain": 0
+            },
+            {
+              "id": "overhead",
+              "change": 873.6635045506858,
+              "samples": 11014,
+              "gain": 0.07932299841571508
+            }
+          ],
+          "initialHistoricalDepth": [
+            {
+              "id": "front",
+              "change": -806.7066996905141,
+              "samples": 11002,
+              "gain": -0.07332364112802346
+            },
+            {
+              "id": "left",
+              "change": 222.1588158803098,
+              "samples": 8392,
+              "gain": 0.02647269016686246
+            },
+            {
+              "id": "rear",
+              "change": 0,
+              "samples": 11044,
+              "gain": 0
+            },
+            {
+              "id": "overhead",
+              "change": 873.6635045506858,
+              "samples": 11014,
+              "gain": 0.07932299841571508
+            }
+          ],
+          "releaseEligible": false,
+          "physicalFitCertified": false,
+          "physicalStrengthCertified": false,
+          "independentCADAccepted": false,
+          "heldOutUsedForSelection": false
+        },
+        "status": "Source candidate 684 recovers all historical estimated depth and all source views; strict remains 110. Independent check failed only at clipped chapter 22. Exact frame-replay run pending; research not release.",
+        "replayBranch": {
+          "branch": "research/protected-actual-van-depth-replay",
+          "head": "55b75a93cafb1f4df35053711713e600f6d5a085",
+          "tree": "53db69527e9feced630f983d81ef82c3e060ba6d",
+          "files": [
+            {
+              "path": "scripts/protected-actual-van-depth-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "ea2e628c5766b22eb38054d66f0ae36e111190d9"
+            },
+            {
+              "path": ".github/workflows/protected-actual-van-depth-replay.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "8bf67f688172d78aa027f57d2fededa0cd1af93e"
+            }
+          ]
+        },
+        "replayRun": 53027269182
+      },
+      "pending": {
+        "actualStrictDetail": 53025711303,
+        "actualUIRegularPanel": 53026013159,
+        "hatchBodyClosure": 53019617490
+      },
+      "next": "Assess integrated pin closure actual browser results, recover missing paired lamps with exact motion gates, and assess strict actual source-depth worker; no publication unless complete historical and release gate recovery."
     }
   },
   "executorRestored31": {
