@@ -49,6 +49,7 @@ jobs:
           set -euo pipefail
           node car-source-ranked-seat-cover-research.test.cjs
           node --check scripts/research-source-ranked-frame-seat-cover.cjs
+          node --check scripts/research-capture-complete-original-job.cjs
           node car-photo-finish-policy.test.cjs
           node scripts/three-hole-observed-role-provenance.test.cjs
           node scripts/leocad-chapter-camera.test.cjs
@@ -68,8 +69,10 @@ jobs:
           mapfile -t paths < <(find /tmp/frozen/archive -type f -name "$SOURCE_FILE")
           test "${#paths[@]}" -eq 1
           cp "${paths[0]}" /tmp/frozen/frozen-job.json
+      - name: Capture the complete original job from actual browser and assert exact worker identity
+        run: node scripts/research-capture-complete-original-job.cjs "$NAME" /tmp/frozen/frozen-job.json /tmp/source-ranked-seat-cover
       - name: Frozen source and exact nominal blocked frame diagnostics
-        run: node scripts/research-source-ranked-frame-seat-cover.cjs /tmp/frozen/frozen-job.json /tmp/source-ranked-seat-cover
+        run: node scripts/research-source-ranked-frame-seat-cover.cjs /tmp/source-ranked-seat-cover/current-frozen-job.json /tmp/source-ranked-seat-cover
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
