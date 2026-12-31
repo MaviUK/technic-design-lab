@@ -35,7 +35,7 @@
     "head": "84bce73473dbab377616993e9ea29fec5be8f0c5",
     "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
     "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
-    "status": "Exact corrected 14-file path delta on verified live v3.13. 51 fresh workflows observed, 4 successful workflows checked, others pending; no merge before all gates and exact preview."
+    "status": "51 fresh workflows: 20 successful; 16 independently enumerated workflow job lists (25 successful jobs); remainder in progress/queued. No merge until full gates and exact preview."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -26686,7 +26686,30 @@
                             },
                             "detail": "Third attempt moves original keyed inboard stops inward .1 stud and outboard collar stacks outward .1 within recorded .15 nominal axial gap, leaves .05 nominal hub gap; require exact source clearance, 4 views, role sweep and final heldout/access. No physical retention or motion claim.",
                             "physicalFitCertified": false,
-                            "releaseEligible": false
+                            "releaseEligible": false,
+                            "third": {
+                              "branch": "research/open-rear-frame-short-spur-vehicle",
+                              "head": "7225a46a244402ba372c2debc75d20aaa3c53bde",
+                              "tree": "e99723c445db0731ce6e16311e694cb11b6efec1",
+                              "paths": [
+                                {
+                                  "path": "car-open-rear-frame-rebuild.js",
+                                  "mode": "100644",
+                                  "type": "blob",
+                                  "sha": "ad0bcd38b42a0e7ad09cc94d22dbee1a2340a58a"
+                                },
+                                {
+                                  "path": "scripts/research-open-rear-frame-short-spur-vehicle.cjs",
+                                  "mode": "100644",
+                                  "type": "blob",
+                                  "sha": "8bd6904fc3edcaf13486206871b8bb56e3e77ca4"
+                                }
+                              ],
+                              "run": 52875484780,
+                              "status": "queued; 8:8 exact phase with shifted stop/collar stack, nominal clearance only",
+                              "releaseEligible": false,
+                              "physicalFitCertified": false
+                            }
                           }
                         },
                         "physicalFitCertified": false,
@@ -29198,10 +29221,543 @@
                     }
                   ],
                   "run": 52874207421,
-                  "status": "in_progress",
+                  "status": "completed diagnostic success; both candidates withheld because exact original grille/region/exterior floors failed",
                   "description": "Rank exact source cue pixel coverage and preserved prior matched pixels on diverse early construction families before complete body reconstruction.",
                   "physicalFitCertified": false,
-                  "releaseEligible": false
+                  "releaseEligible": false,
+                  "results": [
+                    {
+                      "name": "notchback",
+                      "originalParts": 477,
+                      "originalResidual": 8,
+                      "routes": [
+                        {
+                          "name": "notchback",
+                          "route": "end-support-then-feature",
+                          "parts": 413,
+                          "seedParts": 175,
+                          "hash": "066789ca0f45224a8338dc990cb1280fcf16bee223fa20fe20b56ef082a6e794",
+                          "access": {
+                            "residual": 0,
+                            "chapters": 18,
+                            "complete": true
+                          },
+                          "source": [
+                            {
+                              "id": "front",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 71.128,
+                              "after": 61.8333,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "left",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.672,
+                              "after": 46.0499,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "rear",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 71.128,
+                              "after": 61.8333,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "overhead",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 67.7242,
+                              "after": 49.6423,
+                              "nonRegression": false
+                            }
+                          ],
+                          "roles": false,
+                          "roleLoss": [
+                            {
+                              "id": "front:headlight:image-left",
+                              "baseline": 70,
+                              "after": 70,
+                              "lost": 0
+                            },
+                            {
+                              "id": "front:headlight:image-right",
+                              "baseline": 70,
+                              "after": 70,
+                              "lost": 0
+                            },
+                            {
+                              "id": "front:grille:2",
+                              "baseline": 326,
+                              "after": 147,
+                              "lost": 181
+                            },
+                            {
+                              "id": "rear:rear-lamp:image-left",
+                              "baseline": 0,
+                              "after": 45,
+                              "lost": 0
+                            },
+                            {
+                              "id": "rear:rear-lamp:image-right",
+                              "baseline": 0,
+                              "after": 45,
+                              "lost": 0
+                            }
+                          ],
+                          "regions": false,
+                          "exterior": false,
+                          "preview": false,
+                          "sweep": false,
+                          "clash": true,
+                          "support": {
+                            "retainedTargets": 8,
+                            "originalTargets": 118,
+                            "nonRegression": true
+                          },
+                          "earlyRoleRetained": true,
+                          "eligible": false,
+                          "reason": "Original exact source, detail, region, support, source clash or access floor withheld"
+                        },
+                        {
+                          "name": "notchback",
+                          "route": "end-support-then-feature-refined",
+                          "parts": 625,
+                          "seedParts": 175,
+                          "hash": "6c14f7092ab668a6963ff8fa255463c739e2d23101ccbf018cfa1a1f1541d672",
+                          "access": {
+                            "residual": 0,
+                            "chapters": 27,
+                            "complete": true
+                          },
+                          "source": [
+                            {
+                              "id": "front",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 71.128,
+                              "after": 71.7589,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "left",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.672,
+                              "after": 54.9515,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "rear",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 71.128,
+                              "after": 71.7589,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "overhead",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 67.7242,
+                              "after": 62.2891,
+                              "nonRegression": false
+                            }
+                          ],
+                          "roles": false,
+                          "roleLoss": [
+                            {
+                              "id": "front:headlight:image-left",
+                              "baseline": 70,
+                              "after": 70,
+                              "lost": 0
+                            },
+                            {
+                              "id": "front:headlight:image-right",
+                              "baseline": 70,
+                              "after": 70,
+                              "lost": 0
+                            },
+                            {
+                              "id": "front:grille:2",
+                              "baseline": 326,
+                              "after": 147,
+                              "lost": 181
+                            },
+                            {
+                              "id": "rear:rear-lamp:image-left",
+                              "baseline": 0,
+                              "after": 45,
+                              "lost": 0
+                            },
+                            {
+                              "id": "rear:rear-lamp:image-right",
+                              "baseline": 0,
+                              "after": 45,
+                              "lost": 0
+                            }
+                          ],
+                          "regions": false,
+                          "exterior": false,
+                          "preview": false,
+                          "sweep": false,
+                          "clash": true,
+                          "support": {
+                            "retainedTargets": 8,
+                            "originalTargets": 118,
+                            "nonRegression": true
+                          },
+                          "earlyRoleRetained": true,
+                          "eligible": false,
+                          "reason": "Original exact source, detail, region, support, source clash or access floor withheld"
+                        },
+                        {
+                          "name": "notchback",
+                          "route": "end-support-then-feature-carrier",
+                          "parts": null,
+                          "seedParts": null,
+                          "hash": null,
+                          "access": null,
+                          "source": null,
+                          "roles": null,
+                          "roleLoss": null,
+                          "regions": null,
+                          "exterior": null,
+                          "preview": null,
+                          "sweep": null,
+                          "clash": null,
+                          "support": null,
+                          "earlyRoleRetained": null,
+                          "eligible": false,
+                          "reason": "No connected original source prefix or fascia groups"
+                        },
+                        {
+                          "name": "notchback",
+                          "route": "end-support-then-feature-unrecessed",
+                          "parts": null,
+                          "seedParts": null,
+                          "hash": null,
+                          "access": null,
+                          "source": null,
+                          "roles": null,
+                          "roleLoss": null,
+                          "regions": null,
+                          "exterior": null,
+                          "preview": null,
+                          "sweep": null,
+                          "clash": null,
+                          "support": null,
+                          "earlyRoleRetained": null,
+                          "eligible": false,
+                          "reason": "Duplicate exact full placement inventory"
+                        }
+                      ],
+                      "sourceRankStats": {
+                        "trials": 72,
+                        "retainedLoss": 0,
+                        "zeroGain": 0,
+                        "exactCandidates": 72,
+                        "errors": 0
+                      },
+                      "selected": null,
+                      "accepted": false,
+                      "holdout": null,
+                      "physicalFitCertified": false,
+                      "releaseEligible": false,
+                      "heldOutUsedForSelection": false,
+                      "job": 163686864783
+                    },
+                    {
+                      "name": "minivan",
+                      "originalParts": 421,
+                      "originalResidual": 16,
+                      "routes": [
+                        {
+                          "name": "minivan",
+                          "route": "end-support-then-feature",
+                          "parts": 500,
+                          "seedParts": 172,
+                          "hash": "c5576f4bd604b412c696b27271175a994c8433fed162651c533da9a4fe88971d",
+                          "access": {
+                            "residual": 0,
+                            "chapters": 22,
+                            "complete": true
+                          },
+                          "source": [
+                            {
+                              "id": "front",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.91,
+                              "after": 45.8702,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "left",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 56.4488,
+                              "after": 55.4728,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "rear",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.91,
+                              "after": 45.8702,
+                              "nonRegression": false
+                            },
+                            {
+                              "id": "overhead",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 50.1745,
+                              "after": 45.968,
+                              "nonRegression": false
+                            }
+                          ],
+                          "roles": false,
+                          "roleLoss": [
+                            {
+                              "id": "front:headlight:image-left",
+                              "baseline": 32,
+                              "after": 21,
+                              "lost": 32
+                            },
+                            {
+                              "id": "front:headlight:image-right",
+                              "baseline": 32,
+                              "after": 21,
+                              "lost": 32
+                            },
+                            {
+                              "id": "front:grille:2",
+                              "baseline": 136,
+                              "after": 0,
+                              "lost": 136
+                            },
+                            {
+                              "id": "rear:rear-lamp:image-left",
+                              "baseline": 4,
+                              "after": 20,
+                              "lost": 0
+                            },
+                            {
+                              "id": "rear:rear-lamp:image-right",
+                              "baseline": 4,
+                              "after": 20,
+                              "lost": 0
+                            }
+                          ],
+                          "regions": false,
+                          "exterior": false,
+                          "preview": false,
+                          "sweep": false,
+                          "clash": true,
+                          "support": {
+                            "retainedTargets": 19,
+                            "originalTargets": 100,
+                            "nonRegression": true
+                          },
+                          "earlyRoleRetained": true,
+                          "eligible": false,
+                          "reason": "Original exact source, detail, region, support, source clash or access floor withheld"
+                        },
+                        {
+                          "name": "minivan",
+                          "route": "end-support-then-feature-refined",
+                          "parts": 749,
+                          "seedParts": 172,
+                          "hash": "e32b3a43453b7e455fa928bd9f74bdcd3af096f59aca9e59dc237eddc6fec599",
+                          "access": {
+                            "residual": 0,
+                            "chapters": 33,
+                            "complete": true
+                          },
+                          "source": [
+                            {
+                              "id": "front",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.91,
+                              "after": 65.0329,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "left",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 56.4488,
+                              "after": 63.5789,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "rear",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 51.91,
+                              "after": 65.0329,
+                              "nonRegression": true
+                            },
+                            {
+                              "id": "overhead",
+                              "basis": "uploaded-photo",
+                              "advisory": false,
+                              "before": 50.1745,
+                              "after": 62.7939,
+                              "nonRegression": true
+                            }
+                          ],
+                          "roles": false,
+                          "roleLoss": [
+                            {
+                              "id": "front:headlight:image-left",
+                              "baseline": 32,
+                              "after": 21,
+                              "lost": 32
+                            },
+                            {
+                              "id": "front:headlight:image-right",
+                              "baseline": 32,
+                              "after": 21,
+                              "lost": 32
+                            },
+                            {
+                              "id": "front:grille:2",
+                              "baseline": 136,
+                              "after": 0,
+                              "lost": 136
+                            },
+                            {
+                              "id": "rear:rear-lamp:image-left",
+                              "baseline": 4,
+                              "after": 20,
+                              "lost": 0
+                            },
+                            {
+                              "id": "rear:rear-lamp:image-right",
+                              "baseline": 4,
+                              "after": 20,
+                              "lost": 0
+                            }
+                          ],
+                          "regions": false,
+                          "exterior": false,
+                          "preview": false,
+                          "sweep": false,
+                          "clash": true,
+                          "support": {
+                            "retainedTargets": 19,
+                            "originalTargets": 100,
+                            "nonRegression": true
+                          },
+                          "earlyRoleRetained": true,
+                          "eligible": false,
+                          "reason": "Original exact source, detail, region, support, source clash or access floor withheld"
+                        },
+                        {
+                          "name": "minivan",
+                          "route": "end-support-then-feature-carrier",
+                          "parts": null,
+                          "seedParts": null,
+                          "hash": null,
+                          "access": null,
+                          "source": null,
+                          "roles": null,
+                          "roleLoss": null,
+                          "regions": null,
+                          "exterior": null,
+                          "preview": null,
+                          "sweep": null,
+                          "clash": null,
+                          "support": null,
+                          "earlyRoleRetained": null,
+                          "eligible": false,
+                          "reason": "No connected original source prefix or fascia groups"
+                        },
+                        {
+                          "name": "minivan",
+                          "route": "end-support-then-feature-unrecessed",
+                          "parts": null,
+                          "seedParts": null,
+                          "hash": null,
+                          "access": null,
+                          "source": null,
+                          "roles": null,
+                          "roleLoss": null,
+                          "regions": null,
+                          "exterior": null,
+                          "preview": null,
+                          "sweep": null,
+                          "clash": null,
+                          "support": null,
+                          "earlyRoleRetained": null,
+                          "eligible": false,
+                          "reason": "Duplicate exact full placement inventory"
+                        }
+                      ],
+                      "sourceRankStats": {
+                        "trials": 44,
+                        "retainedLoss": 0,
+                        "zeroGain": 0,
+                        "exactCandidates": 44,
+                        "errors": 0
+                      },
+                      "selected": null,
+                      "accepted": false,
+                      "holdout": null,
+                      "physicalFitCertified": false,
+                      "releaseEligible": false,
+                      "heldOutUsedForSelection": false,
+                      "job": 163686865234
+                    }
+                  ],
+                  "artifacts": [
+                    [
+                      18293077171,
+                      "original-source-ranked-early-fascia-refinement-minivan",
+                      "sha256:0a28483c18fdb49eec127c79ffdd6bd526a132d30294ed515b7649d8b99d38bd"
+                    ],
+                    [
+                      18291044978,
+                      "original-source-ranked-early-fascia-refinement-notchback",
+                      "sha256:5a0a09026594748163edfe8968a89ce61721120331f0cef7e627353fbe0e0edd"
+                    ]
+                  ]
+                },
+                "localPinReseat": {
+                  "branch": "research/original-residual-pin-reseat",
+                  "head": "aeb8c09dba48b8b209ffdffbbdb0cb913d0b6dd5",
+                  "tree": "d75f0ea9e119fbdde4244f285ba6bbbb3f88e4d0",
+                  "paths": [
+                    {
+                      "path": "car-local-pin-reseat.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "69427c52204068cb5f4dfd15cfd1eeb60e1fc752"
+                    },
+                    {
+                      "path": "scripts/research-original-residual-pin-reseat.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "7b8cf83d72864884275cf8f608c49658f64aa21f"
+                    },
+                    {
+                      "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "d27abfdf5ad5dce772bac556b6c7e74bdf859fce"
+                    }
+                  ],
+                  "run": 52876677896,
+                  "status": "queued; exact residual topology, protected pixel ownership, alternate same host pin seats/redundant pin removal, all structural, source and heldout gates",
+                  "releaseEligible": false,
+                  "physicalFitCertified": false
                 }
               }
             },
@@ -30256,7 +30812,7 @@
                   }
                 ],
                 "run": 52874555652,
-                "status": "in progress",
+                "status": "actual corrected run 52874555652 in progress; pending exact source, original pixel and heldout gates",
                 "failedAttempt": {
                   "branch": "research/lowwedge-source-skin-target",
                   "head": "e62c170eccc67171d70b9dbd240016ae1bd99ce3",
@@ -58739,9 +59295,1221 @@
     },
     "pr": 323,
     "workflows": 51,
-    "passedAtObservation": 4,
-    "verifiedWorkflows": 4,
-    "verifiedJobs": 6,
-    "productionStatus": "Fresh strict release gates running"
+    "passedAtObservation": 20,
+    "verifiedWorkflows": 16,
+    "verifiedJobs": 25,
+    "productionStatus": "v3.13 exact production remains live"
+  },
+  "cumulativeReleaseCandidate": {
+    "head": "368208523bf390b642c1af80f4a30bba7b830798",
+    "tree": "42de2fa8185ee69bba94f1bd959c739f12133691",
+    "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
+    "scope": "v3.14–v3.43 cumulative",
+    "expectedPaths": 297,
+    "missing": [],
+    "unexpected": [],
+    "wrong": [],
+    "tooLarge": null,
+    "chainHeadConsistent": true,
+    "branch": "release/v3.43-cumulative-quality-gate",
+    "pr": 324,
+    "prUrl": "https://github.com/MaviUK/technic-design-lab/pull/324",
+    "prBase": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
+    "prHead": "368208523bf390b642c1af80f4a30bba7b830798",
+    "changedFiles": 297,
+    "actualPaths": [
+      [
+        ".github/workflows/actual-four-photo-end-rail-recovery.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/actual-single-photo-diverse-native-ui.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/adaptive-instruction-cameras.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/chapter-stock-guide.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/combined-mechanics-browser-contract.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/compact-native-panels-browser.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/complete-photo-auto-body.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/complete-photo-primary-body.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/finished-photo-rear-coupling-study.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/full-photo-angled-native-panels.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/full-photo-bent-native-carriers.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/full-photo-detailed-steering-rear.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/full-photo-manual-combined.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/full-photo-manual-steering.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/full-photo-multiclass-steering.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/full-photo-observed-gap.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/full-photo-shallow-native-carriers.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/full-photo-steering-preserving-body.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/full-photo-two-level-native-carriers.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/full-single-photo-front-relay.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/full-single-photo-native-panel-ui.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/mixed-slope-seats-browser.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/one-click-detailed-photo-body-estate-van.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/one-click-detailed-photo-body.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/one-click-single-photo.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/original-photo-intake-level.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/perpendicular-frame-skins-study.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/provisional-instruction-booklet-ui.yml",
+        "modified"
+      ],
+      [
+        ".github/workflows/release-native-stock-inventory-large.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/release-unit-suite.yml",
+        "modified"
+      ],
+      [
+        ".github/workflows/repeat-broad-shell-browser.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/segmented-rear-coupling.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/shallow-native-corner-carrier-browser.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/side-view-lobes-intake.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/v334-clean-fastback-replay.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/valid-angled-pin-grid-parity.yml",
+        "added"
+      ],
+      [
+        ".github/workflows/wheel-bracketed-shadow-intake.yml",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.14.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.15.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.16.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.17.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.18.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.19.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.20.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.34.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.35.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.36.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.37.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.38.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.39.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.40.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.41.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.42.md",
+        "added"
+      ],
+      [
+        "RELEASE_NOTES/v3.43.md",
+        "added"
+      ],
+      [
+        "cad-assembly-access.js",
+        "modified"
+      ],
+      [
+        "cad-bridge.js",
+        "modified"
+      ],
+      [
+        "cad-frame-replacement-clash.js",
+        "added"
+      ],
+      [
+        "cad-large-capacity.test.cjs",
+        "modified"
+      ],
+      [
+        "cad-native-bundles/manifest.json",
+        "modified"
+      ],
+      [
+        "cad-native-bundles/source-18.json.gz",
+        "added"
+      ],
+      [
+        "cad-native-bundles/source-19.json.gz",
+        "added"
+      ],
+      [
+        "cad-native-parts.js",
+        "modified"
+      ],
+      [
+        "cad-private-request.test.cjs",
+        "modified"
+      ],
+      [
+        "car-bent-native-corner-carrier-evidence.js",
+        "added"
+      ],
+      [
+        "car-bent-native-corner-carrier-worker.js",
+        "added"
+      ],
+      [
+        "car-bent-native-corner-carriers.js",
+        "added"
+      ],
+      [
+        "car-body-graft.js",
+        "modified"
+      ],
+      [
+        "car-browser-native-assets.test.cjs",
+        "modified"
+      ],
+      [
+        "car-candidate-access.test.cjs",
+        "modified"
+      ],
+      [
+        "car-candidate-surface.test.cjs",
+        "modified"
+      ],
+      [
+        "car-carriers-after-steering-evidence.js",
+        "added"
+      ],
+      [
+        "car-carriers-after-steering-worker.js",
+        "added"
+      ],
+      [
+        "car-chapter-stock-cards.js",
+        "added"
+      ],
+      [
+        "car-combined-mechanics-evidence.js",
+        "added"
+      ],
+      [
+        "car-combined-mechanics-worker.js",
+        "added"
+      ],
+      [
+        "car-compact-native-panels-evidence.js",
+        "added"
+      ],
+      [
+        "car-compact-native-panels-worker.js",
+        "added"
+      ],
+      [
+        "car-compact-native-panels.js",
+        "added"
+      ],
+      [
+        "car-construction-recovery-worker.js",
+        "modified"
+      ],
+      [
+        "car-construction-recovery.js",
+        "modified"
+      ],
+      [
+        "car-cross-span-deck.js",
+        "modified"
+      ],
+      [
+        "car-detailed-finish-policy.js",
+        "added"
+      ],
+      [
+        "car-direct-broad-shell.js",
+        "modified"
+      ],
+      [
+        "car-direct-rear-axle-worker.js",
+        "modified"
+      ],
+      [
+        "car-directed-surface-cladding.js",
+        "modified"
+      ],
+      [
+        "car-diverse-single-photo-evidence.js",
+        "added"
+      ],
+      [
+        "car-diverse-single-photo-native-worker.js",
+        "added"
+      ],
+      [
+        "car-diverse-single-photo-native.js",
+        "added"
+      ],
+      [
+        "car-expanded-native-portfolio-evidence.js",
+        "added"
+      ],
+      [
+        "car-expanded-native-portfolio-worker.js",
+        "added"
+      ],
+      [
+        "car-expanded-native-portfolio.js",
+        "added"
+      ],
+      [
+        "car-experimental-angled-native-panel-evidence.js",
+        "added"
+      ],
+      [
+        "car-experimental-angled-native-panel-worker.js",
+        "added"
+      ],
+      [
+        "car-experimental-angled-native-panel.js",
+        "added"
+      ],
+      [
+        "car-fascia-visibility.js",
+        "modified"
+      ],
+      [
+        "car-finished-front-steering-contract.js",
+        "added"
+      ],
+      [
+        "car-finished-front-steering-evidence.js",
+        "added"
+      ],
+      [
+        "car-finished-front-steering-worker.js",
+        "added"
+      ],
+      [
+        "car-four-photo-end-relay.js",
+        "added"
+      ],
+      [
+        "car-front-mount-frame-clearance.js",
+        "added"
+      ],
+      [
+        "car-inline-rear-rotor-research.js",
+        "added"
+      ],
+      [
+        "car-instruction-booklet-worker.js",
+        "modified"
+      ],
+      [
+        "car-instruction-booklet.js",
+        "modified"
+      ],
+      [
+        "car-instruction-booklet.test.cjs",
+        "modified"
+      ],
+      [
+        "car-instruction-illustrator.js",
+        "modified"
+      ],
+      [
+        "car-instruction-stock-gallery.test.cjs",
+        "added"
+      ],
+      [
+        "car-large-body-late.js",
+        "modified"
+      ],
+      [
+        "car-large-body-repeat.js",
+        "modified"
+      ],
+      [
+        "car-late-carriers-after-steering-evidence.js",
+        "added"
+      ],
+      [
+        "car-late-carriers-after-steering-worker.js",
+        "added"
+      ],
+      [
+        "car-missing-lamp-recovery.js",
+        "modified"
+      ],
+      [
+        "car-mixed-slope-seats-evidence.js",
+        "added"
+      ],
+      [
+        "car-mixed-slope-seats-worker.js",
+        "added"
+      ],
+      [
+        "car-mixed-slope-seats.js",
+        "added"
+      ],
+      [
+        "car-native-segmented-rear-axle.js",
+        "added"
+      ],
+      [
+        "car-nominal-support-paths.js",
+        "modified"
+      ],
+      [
+        "car-nominal-wheel-power-routes.js",
+        "modified"
+      ],
+      [
+        "car-observed-gap-components.js",
+        "added"
+      ],
+      [
+        "car-observed-gap-replay.js",
+        "added"
+      ],
+      [
+        "car-observed-gap-worker.js",
+        "added"
+      ],
+      [
+        "car-one-photo-front-relay-evidence.js",
+        "added"
+      ],
+      [
+        "car-one-photo-front-relay-worker.js",
+        "added"
+      ],
+      [
+        "car-one-photo-front-relay.js",
+        "added"
+      ],
+      [
+        "car-part-portfolio.js",
+        "modified"
+      ],
+      [
+        "car-perpendicular-frame-skins-evidence.js",
+        "added"
+      ],
+      [
+        "car-perpendicular-frame-skins-worker.js",
+        "added"
+      ],
+      [
+        "car-perpendicular-frame-skins.js",
+        "added"
+      ],
+      [
+        "car-photo-finish-auto-ui.test.cjs",
+        "modified"
+      ],
+      [
+        "car-photo-finish-policy.js",
+        "modified"
+      ],
+      [
+        "car-photo-finish-policy.test.cjs",
+        "added"
+      ],
+      [
+        "car-photo-model.js",
+        "modified"
+      ],
+      [
+        "car-photo-ui.js",
+        "modified"
+      ],
+      [
+        "car-photo-ui.test.cjs",
+        "modified"
+      ],
+      [
+        "car-protected-deck-recovery.js",
+        "modified"
+      ],
+      [
+        "car-provisional-single-photo-native-panel-evidence.js",
+        "added"
+      ],
+      [
+        "car-provisional-single-photo-native-panel-worker.js",
+        "added"
+      ],
+      [
+        "car-provisional-single-photo-native-panels.js",
+        "added"
+      ],
+      [
+        "car-rear-after-steering-body-evidence.js",
+        "added"
+      ],
+      [
+        "car-rear-after-steering-body-worker.js",
+        "added"
+      ],
+      [
+        "car-rear-coupling-evidence.js",
+        "added"
+      ],
+      [
+        "car-registered-front-steering.js",
+        "modified"
+      ],
+      [
+        "car-repeat-broad-shell-worker.js",
+        "added"
+      ],
+      [
+        "car-repeat-broad-shell.js",
+        "added"
+      ],
+      [
+        "car-selected-bent-native-corner-carrier.js",
+        "added"
+      ],
+      [
+        "car-selected-body-repeat.js",
+        "modified"
+      ],
+      [
+        "car-selected-broad-shell.js",
+        "modified"
+      ],
+      [
+        "car-selected-carriers-after-steering.js",
+        "added"
+      ],
+      [
+        "car-selected-combined-mechanics.js",
+        "added"
+      ],
+      [
+        "car-selected-compact-native-panels.js",
+        "added"
+      ],
+      [
+        "car-selected-cross-span-deck.js",
+        "modified"
+      ],
+      [
+        "car-selected-detail-surface.js",
+        "modified"
+      ],
+      [
+        "car-selected-expanded-native-portfolio.js",
+        "added"
+      ],
+      [
+        "car-selected-finished-front-steering.js",
+        "added"
+      ],
+      [
+        "car-selected-late-carriers-after-steering.js",
+        "added"
+      ],
+      [
+        "car-selected-mixed-slope-seats.js",
+        "added"
+      ],
+      [
+        "car-selected-native-root-bridge.js",
+        "modified"
+      ],
+      [
+        "car-selected-native-stock-contour.js",
+        "modified"
+      ],
+      [
+        "car-selected-observed-gap.js",
+        "added"
+      ],
+      [
+        "car-selected-perpendicular-frame-skins.js",
+        "added"
+      ],
+      [
+        "car-selected-rear-after-steering-body.js",
+        "added"
+      ],
+      [
+        "car-selected-segmented-rear-axle.js",
+        "added"
+      ],
+      [
+        "car-selected-shallow-bent-corner-carrier.js",
+        "added"
+      ],
+      [
+        "car-selected-short-crest.js",
+        "modified"
+      ],
+      [
+        "car-selected-stepped-seat-skin.js",
+        "modified"
+      ],
+      [
+        "car-selected-support-loops.js",
+        "modified"
+      ],
+      [
+        "car-selected-three-hole-native-portfolio.js",
+        "added"
+      ],
+      [
+        "car-selected-two-level-native-carrier.js",
+        "added"
+      ],
+      [
+        "car-selected-wide-native-slopes.js",
+        "modified"
+      ],
+      [
+        "car-shallow-bent-corner-carrier-evidence.js",
+        "added"
+      ],
+      [
+        "car-shallow-bent-corner-carrier-worker.js",
+        "added"
+      ],
+      [
+        "car-shallow-bent-native-corner-carriers.js",
+        "added"
+      ],
+      [
+        "car-short-crest-evidence.js",
+        "modified"
+      ],
+      [
+        "car-source-window-insert-research.js",
+        "modified"
+      ],
+      [
+        "car-steered-retained-socket-relays.js",
+        "added"
+      ],
+      [
+        "car-steering-checkpoint-visuals.js",
+        "added"
+      ],
+      [
+        "car-steering-inspection-sheet-worker.js",
+        "added"
+      ],
+      [
+        "car-steering-inspection-sheet.js",
+        "added"
+      ],
+      [
+        "car-steering-instruction-checkpoints.js",
+        "added"
+      ],
+      [
+        "car-steering-proven-hull-motion.js",
+        "added"
+      ],
+      [
+        "car-steering-source-hull-motion.js",
+        "added"
+      ],
+      [
+        "car-stepped-seat-skin.js",
+        "modified"
+      ],
+      [
+        "car-three-hole-native-portfolio-evidence.js",
+        "added"
+      ],
+      [
+        "car-three-hole-native-portfolio-worker.js",
+        "added"
+      ],
+      [
+        "car-three-hole-native-portfolio.js",
+        "added"
+      ],
+      [
+        "car-two-level-native-carrier-evidence.js",
+        "added"
+      ],
+      [
+        "car-two-level-native-carrier-worker.js",
+        "added"
+      ],
+      [
+        "car-two-level-native-carriers.js",
+        "added"
+      ],
+      [
+        "car-two-rail-shell.js",
+        "modified"
+      ],
+      [
+        "car-uploaded-window-insert-ui.test.cjs",
+        "modified"
+      ],
+      [
+        "car-user-traced-guarded-native.test.cjs",
+        "modified"
+      ],
+      [
+        "car-window-broad-combination-ui.test.cjs",
+        "modified"
+      ],
+      [
+        "connections.js",
+        "modified"
+      ],
+      [
+        "connections.test.cjs",
+        "modified"
+      ],
+      [
+        "docs/bent-native-carrier-v3.32.md",
+        "added"
+      ],
+      [
+        "docs/checked-combined-photo-mechanics-v3.26.md",
+        "added"
+      ],
+      [
+        "docs/checked-photo-steering-v3.25.md",
+        "added"
+      ],
+      [
+        "docs/expanded-construction-capacity-v3.22.md",
+        "added"
+      ],
+      [
+        "docs/expanded-native-portfolio-research.md",
+        "added"
+      ],
+      [
+        "docs/illustrated-native-stock-v3.29.md",
+        "added"
+      ],
+      [
+        "docs/multiclass-native-steering-v3.28.md",
+        "added"
+      ],
+      [
+        "docs/rational-native-angle-v3.31.md",
+        "added"
+      ],
+      [
+        "docs/research-adaptive-instruction-cameras.md",
+        "added"
+      ],
+      [
+        "docs/research-chapter-stock-guide.md",
+        "added"
+      ],
+      [
+        "docs/research-full-detailed-steering-rear-ui.md",
+        "added"
+      ],
+      [
+        "docs/research-one-click-detailed-body.md",
+        "added"
+      ],
+      [
+        "docs/research-steering-preserving-body-ui.md",
+        "added"
+      ],
+      [
+        "docs/research-wide-observed-gap-ui.md",
+        "added"
+      ],
+      [
+        "docs/segmented-rear-coupling-v3.21.md",
+        "added"
+      ],
+      [
+        "docs/shallow-native-carrier-v3.33.md",
+        "added"
+      ],
+      [
+        "docs/single-photo-native-refinement-v3.30.md",
+        "added"
+      ],
+      [
+        "docs/three-bore-native-portfolio-v3.24.md",
+        "added"
+      ],
+      [
+        "docs/two-level-native-carriers-v3.27.md",
+        "added"
+      ],
+      [
+        "editor-model.js",
+        "modified"
+      ],
+      [
+        "editor-model.test.cjs",
+        "modified"
+      ],
+      [
+        "index.html",
+        "modified"
+      ],
+      [
+        "package-lock.json",
+        "modified"
+      ],
+      [
+        "package.json",
+        "modified"
+      ],
+      [
+        "parts.js",
+        "modified"
+      ],
+      [
+        "scripts/actual-four-input-refinement-cad.cjs",
+        "added"
+      ],
+      [
+        "scripts/adaptive-instruction-camera.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/bent-native-corner-carrier.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/broad-shell-browser-preflight.cjs",
+        "modified"
+      ],
+      [
+        "scripts/build.cjs",
+        "modified"
+      ],
+      [
+        "scripts/chapter-stock-cards.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/chapter-stock-guide-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/combined-mechanics-browser-worker.cjs",
+        "added"
+      ],
+      [
+        "scripts/combined-mechanics-fixed-holdout.cjs",
+        "added"
+      ],
+      [
+        "scripts/compact-native-panels-browser-preflight.cjs",
+        "added"
+      ],
+      [
+        "scripts/compact-native-panels.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/complete-photo-auto-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/complete-photo-primary-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/complete-photo-primary-cad.cjs",
+        "added"
+      ],
+      [
+        "scripts/construction-recovery-worker-closure.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/cross-span-deck-browser-preflight.cjs",
+        "modified"
+      ],
+      [
+        "scripts/detailed-finish-policy.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/direct-rear-browser-gate.cjs",
+        "modified"
+      ],
+      [
+        "scripts/diverse-single-photo-worker-closure.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/expanded-capacity-release-gate.cjs",
+        "added"
+      ],
+      [
+        "scripts/expanded-native-portfolio-evidence.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/finished-photo-rear-coupling-cad.cjs",
+        "added"
+      ],
+      [
+        "scripts/finished-photo-rear-coupling-study.cjs",
+        "added"
+      ],
+      [
+        "scripts/finished-photo-steering-cad.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-cabover-manual-carriers-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-diverse-single-photo-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-one-click-single-photo-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-photo-angled-native-panels-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-photo-bent-native-carriers-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-photo-combined-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-photo-detailed-steering-rear-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-photo-manual-steering-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-photo-multiclass-steering-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-photo-observed-gap-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-photo-shallow-native-carriers-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-photo-steering-preserving-body-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-photo-two-level-native-carriers-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-single-photo-front-relay-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/full-single-photo-native-panel-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/inline-joiner-central-stop.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/inline-joiner-roadster-cad.cjs",
+        "added"
+      ],
+      [
+        "scripts/large-actual-instruction-booklet.cjs",
+        "modified"
+      ],
+      [
+        "scripts/large-adaptive-instruction-booklet.cjs",
+        "added"
+      ],
+      [
+        "scripts/large-chapter-stock-guide.cjs",
+        "added"
+      ],
+      [
+        "scripts/ldraw-cad-source.json",
+        "modified"
+      ],
+      [
+        "scripts/missing-lamp-grid-candidates.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/mixed-slope-seats-browser-preflight.cjs",
+        "added"
+      ],
+      [
+        "scripts/mixed-slope-seats.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/native-root-bridge-browser-preflight.cjs",
+        "modified"
+      ],
+      [
+        "scripts/native-segmented-rear-study.cjs",
+        "added"
+      ],
+      [
+        "scripts/native-stock-contour-browser-preflight.cjs",
+        "modified"
+      ],
+      [
+        "scripts/new-original-photo-portfolio-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/oblique-native-panel-research.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/observed-gap-components.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/observed-gap-ui-closure.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/one-click-detailed-photo-body-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/one-photo-generic-front-relay.cjs",
+        "added"
+      ],
+      [
+        "scripts/original-mesh-depth-vehicle-fixtures.js",
+        "added"
+      ],
+      [
+        "scripts/original-mesh-vehicle-fixtures.js",
+        "modified"
+      ],
+      [
+        "scripts/original-photo-intake-level.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/original-side-view-lobes-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/original-side-view-lobes-release.cjs",
+        "added"
+      ],
+      [
+        "scripts/perpendicular-frame-skins-study.cjs",
+        "added"
+      ],
+      [
+        "scripts/post-deck-broad-shell-browser-preflight.cjs",
+        "modified"
+      ],
+      [
+        "scripts/reauthenticate-steering-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/release-unit-suite.json",
+        "modified"
+      ],
+      [
+        "scripts/repeat-broad-shell-browser-preflight.cjs",
+        "added"
+      ],
+      [
+        "scripts/shallow-bent-corner-carrier-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/source-steering-hull.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/staggered-native-front-frame.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/stepped-seat-skin-browser-preflight.cjs",
+        "modified"
+      ],
+      [
+        "scripts/support-loops-browser-preflight.cjs",
+        "modified"
+      ],
+      [
+        "scripts/thousand-piece-stock-gallery.cjs",
+        "added"
+      ],
+      [
+        "scripts/three-hole-native-portfolio-evidence.test.cjs",
+        "added"
+      ],
+      [
+        "scripts/valid-angled-pin-grid-parity.cjs",
+        "added"
+      ],
+      [
+        "scripts/verify-compact-panel-source.cjs",
+        "added"
+      ],
+      [
+        "scripts/wheel-bracketed-shadow-benchmark.cjs",
+        "added"
+      ],
+      [
+        "scripts/wheel-bracketed-shadow-browser.cjs",
+        "added"
+      ],
+      [
+        "scripts/wide-native-slopes-browser-preflight.cjs",
+        "modified"
+      ]
+    ],
+    "workflowsObserved": 81,
+    "workflowStatus": "81 initial queued; no release approval",
+    "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
+    "reason": "Consolidate overlapping prepared version checks without dropping any change or release note."
   }
 }
