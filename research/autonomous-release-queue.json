@@ -31748,8 +31748,8 @@
                 },
                 "genericOpenFrameSeatPortfolio": {
                   "branch": "research/generic-open-frame-seat-portfolio",
-                  "head": "3de44561688d62a61c42f629d2cdb5db92ff84ab",
-                  "tree": "9e9b51b841c5d40805a3af7d9e03783f05a7f25e",
+                  "head": "bec4757fc8c79f3c0b157c4d2d9e7137588d9fc9",
+                  "tree": "db84571a82e98f180be872fff0b14056172a0178",
                   "paths": [
                     {
                       "path": "car-open-frame-seat-portfolio-research.js",
@@ -31790,6 +31790,30 @@
                     {
                       "path": "scripts/research-connected-open-frame-seat-portfolio.cjs",
                       "sha": "66a0c8af52e250818c274ce243db7a68cb70639e",
+                      "type": "blob",
+                      "mode": "100644"
+                    },
+                    {
+                      "path": "research/open-frame-seat-portfolio-notchback-separate-results.json",
+                      "sha": "6735bc058e246fbe224ce0bf98815956c18ba143",
+                      "type": "blob",
+                      "mode": "100644"
+                    },
+                    {
+                      "path": "research/open-frame-seat-portfolio-notchback-mirrored-results.json",
+                      "sha": "14d3dfcf6558dc25ae5011718b484301e2d6df42",
+                      "type": "blob",
+                      "mode": "100644"
+                    },
+                    {
+                      "path": "scripts/research-notchback-generic-front-source-gate.cjs",
+                      "sha": "6c13f36b0dc11cb64b681e53779b3ee57ec91df3",
+                      "type": "blob",
+                      "mode": "100644"
+                    },
+                    {
+                      "path": "scripts/research-minivan-generic-frame-source-gate.cjs",
+                      "sha": "a484e1289b73f897b7a49a362ba5036ec88fdd20",
                       "type": "blob",
                       "mode": "100644"
                     }
@@ -31833,6 +31857,22 @@
                       "nominalConnected": true
                     },
                     "scope": "Generic bounded rail cover preserves every exact original mate; selected symmetric alternative passes complete nominal construction replay with zero residual. Source contour and role, all independent views and independent CAD still mandatory. No physical or release acceptance."
+                  },
+                  "notchback": {
+                    "perSideNominalDiagnostics": 256,
+                    "mirroredPairs": 22,
+                    "frontPinSeats": 6,
+                    "parts": 483,
+                    "preexistingConnectedComponents": 3,
+                    "sourceRoleAccepted": false,
+                    "independentCADAccepted": false,
+                    "physicalFitCertified": false,
+                    "scope": "Candidate arrangements preserve six original front pin seats in still-disconnected split diagnostics; exact source grille gate prepared, not run."
+                  },
+                  "sourceGateScripts": {
+                    "minivan": "scripts/research-minivan-generic-frame-source-gate.cjs",
+                    "notchback": "scripts/research-notchback-generic-front-source-gate.cjs",
+                    "status": "Prepared, syntax parsed, exact frozen-job sources require restored executor"
                   }
                 }
               }
@@ -61982,18 +62022,17 @@
     "pr": 323,
     "workflows": 51,
     "passedAtObservation": {
-      "success": 48,
-      "queued": 2,
-      "in_progress": 1
+      "success": 50,
+      "queued": 1
     },
-    "verifiedWorkflows": 48,
-    "verifiedJobs": 98,
+    "verifiedWorkflows": 50,
+    "verifiedJobs": 111,
     "productionStatus": "v3.13 exact production remains live",
     "pendingJobDetail": {
-      "foreground": "van succeeded; remaining cases running",
-      "coupledRear": "workflow completed successfully",
-      "unitSuite": "8 shards passed; two originally queued",
-      "independentCAD": "6/30 completed at last detailed observation; no failed cases"
+      "foreground": "all cases passed",
+      "coupledRear": "all cases passed",
+      "unitSuite": "all ten shards passed",
+      "independentCAD": "9 of 30 jobs succeeded, 21 queued, exact candidate SHA, no failed cases"
     }
   },
   "cumulativeReleaseCandidate": {
@@ -63205,19 +63244,19 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "success": 25,
-      "queued": 33,
-      "in_progress": 13,
-      "failure": 10
+      "queued": 20,
+      "success": 33,
+      "in_progress": 12,
+      "failure": 16
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Original 81-workflow PR remains intact while seven observed failures are investigated on a separate repair branch; must replay the entire corrected candidate before publication.",
-    "verifiedWorkflows": 25,
-    "verifiedJobs": 38,
+    "verifiedWorkflows": 33,
+    "verifiedJobs": 55,
     "corrections": {
       "branch": "research/cumulative-release-gate-repairs-1",
-      "head": "6b81aefc0a31f62b9dcf242d7a246ec81e4110b0",
-      "tree": "c9422eb13c3ef9b71ae760f3b32eb8beadd20a20",
+      "head": "7404bfec5d1a6c381b2a4db72beea87d4742aeee",
+      "tree": "3f84a627d9add6fc7e45ed365d0a0bdcd8d8faab",
       "parent": "368208523bf390b642c1af80f4a30bba7b830798",
       "pathSHAs": {
         "car-photo-finish-auto-ui.test.cjs": "d2bb03f4a09e9189c85f763710c3f02898141e37",
@@ -63230,9 +63269,26 @@
         "car-user-traced-guarded-native.test.cjs": "7e9a6486e6e6f859a8ad85f06f96182eb773996f",
         "car-uploaded-window-insert-ui.test.cjs": "898cbb34cb49f6e9ca0144cfa09286892853ff76",
         "car-window-broad-combination-ui.test.cjs": "6850182a95a975028ac8733565cbc3ed1344d238",
-        "car-photo-ui.test.cjs": "4e293621548368535d011bbe7dd3cd402bf7ba5e"
+        "car-photo-ui.test.cjs": "4e293621548368535d011bbe7dd3cd402bf7ba5e",
+        "car-direct-photo-ui.test.cjs": "faf51f22017fd3b9375f4d371443eaf9550c8aee",
+        "car-dark-paint-window-ui.test.cjs": "8915fd6b9d70483f25fa9f3d8866ccaf90b622f9",
+        "car-broad-shell-portfolio-ui.test.cjs": "d19316b81fb126e2cc95c53fead06c114dfdeade",
+        "car-direct-rear-axle-ui.test.cjs": "618ba7b29d0ef5b6724a4504563a9e1f8c79c714",
+        "car-construction-recovery-ui.test.cjs": "6a4806d8334d52fc9513faf6bcb6e68a3bfab4b0",
+        "car-large-body-photo-ui.test.cjs": "ff924450f7e6af5d38c452311a5bb1d8be36145b",
+        "car-source-aspect-closure-ui.test.cjs": "f8d9264ac45f66d7c6d559b2fd15c20af9bfcf47",
+        "car-selected-end-photo-ui.test.cjs": "1b4a62b16afe68da72dafde9181543777fb4a61e",
+        "car-selected-deeper-photo-ui.test.cjs": "b2d4df0ce2691236d09f08e183ca4ed7aca66831",
+        "car-short-crest-ui.test.cjs": "bfdb1266747a358feea7eca7cdef324ca3ea5585",
+        "car-user-traced-outline-ui.test.cjs": "0a100eca41cbe64ac1fb62a9851f98709d036f0d",
+        "car-broad-shell-actual-ui.test.cjs": "2c3e6a3bdac2f96134c4f687fbae032d7efbefdd",
+        "scripts/original-curved-backdrop.test.cjs": "8b6a0e36024ea9a545025aeff1bf8d63ad4b3708",
+        "car-selected-all-photo-ui.test.cjs": "e3ca66050fa2ce41a7fc6873a375549741c65237",
+        "scripts/perpendicular-frame-skins-study.cjs": "13a670c4593b58cca7f00ef7b1a3005661beb2ab"
       },
       "failures": [
+        52877170263,
+        52877170277,
         52877167642,
         52877167417,
         52877167522,
@@ -63242,7 +63298,11 @@
         52877167909,
         52877168041,
         52877167870,
-        52877167968
+        52877167968,
+        52877167844,
+        52877167985,
+        52877167551,
+        52877167973
       ],
       "localValidation": {
         "staticBuildFiles": 459,
@@ -63253,7 +63313,7 @@
         "historicalWheelResultsExactParity": 28,
         "ambiguousNegatives": 8,
         "expandedGlassVariants": 16,
-        "fullUnitSuite": "297 tests running local exact source snapshot; first 30 all passed when missing fixture dependency was restored; no full-suite verdict yet",
+        "fullUnitSuite": "297-suite replay interrupted by offline executor; 98 tests passed before disconnect, no complete-suite conclusion",
         "uiReplay": "past original stale-count assertion; later complete UI stages still running"
       },
       "releaseEligible": false,
@@ -63312,13 +63372,148 @@
           "issue": "Test fixture omitted production root.TechnicConnections; actual candidate uses MAX=1300 and script load order is correct.",
           "correction": "Added real connection module binding to all five relevant test roots, exact full manifest catalogue membership instead of fixed 104 in three older cases, historical chunk assertions preserved.",
           "verified": "Exact browser-global UMD smoke and five source syntax checks pass; full traced source replay/go-live gate pending."
-        }
+        },
+        "backdrop": {
+          "cases": 342,
+          "vignetteExact": 36,
+          "historicalImproved": 26,
+          "newImproved": 6,
+          "strictOtherControls": 306,
+          "expanded": 72
+        },
+        "additionalCountFailures": [
+          52877170277,
+          52877167973,
+          52877167985
+        ],
+        "additionalTraceFixtures": [
+          52877167844,
+          52877167551
+        ],
+        "guardPolicy": "Exact full native catalogue membership; preserve historical chunk assertions, source/geometry/role and construction assertions. Full corrected gate not started."
+      },
+      "rootSweep": {
+        "branch": "research/cumulative-release-gate-repairs-1",
+        "head": "b0d786ca4112b8929e76185cae87efa395e030f8",
+        "tree": "87171eeaae70500eb87c3bdb82e9a88a330a4ffd",
+        "parent": "6b81aefc0a31f62b9dcf242d7a246ec81e4110b0",
+        "paths": [
+          {
+            "path": "car-direct-photo-ui.test.cjs",
+            "sha": "faf51f22017fd3b9375f4d371443eaf9550c8aee",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-dark-paint-window-ui.test.cjs",
+            "sha": "8915fd6b9d70483f25fa9f3d8866ccaf90b622f9",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-broad-shell-portfolio-ui.test.cjs",
+            "sha": "d19316b81fb126e2cc95c53fead06c114dfdeade",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-direct-rear-axle-ui.test.cjs",
+            "sha": "618ba7b29d0ef5b6724a4504563a9e1f8c79c714",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-construction-recovery-ui.test.cjs",
+            "sha": "6a4806d8334d52fc9513faf6bcb6e68a3bfab4b0",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-large-body-photo-ui.test.cjs",
+            "sha": "ff924450f7e6af5d38c452311a5bb1d8be36145b",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-source-aspect-closure-ui.test.cjs",
+            "sha": "f8d9264ac45f66d7c6d559b2fd15c20af9bfcf47",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-selected-end-photo-ui.test.cjs",
+            "sha": "1b4a62b16afe68da72dafde9181543777fb4a61e",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-selected-deeper-photo-ui.test.cjs",
+            "sha": "b2d4df0ce2691236d09f08e183ca4ed7aca66831",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-short-crest-ui.test.cjs",
+            "sha": "bfdb1266747a358feea7eca7cdef324ca3ea5585",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-user-traced-outline-ui.test.cjs",
+            "sha": "0a100eca41cbe64ac1fb62a9851f98709d036f0d",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-broad-shell-actual-ui.test.cjs",
+            "sha": "2c3e6a3bdac2f96134c4f687fbae032d7efbefdd",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "scripts/original-curved-backdrop.test.cjs",
+            "sha": "8b6a0e36024ea9a545025aeff1bf8d63ad4b3708",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-selected-all-photo-ui.test.cjs",
+            "sha": "e3ca66050fa2ce41a7fc6873a375549741c65237",
+            "type": "blob",
+            "mode": "100644"
+          }
+        ],
+        "rootFixtures": 13,
+        "backdrop": {
+          "cases": 342,
+          "vignetteExact": 36,
+          "historicalImproved": 26,
+          "newImproved": 6,
+          "strictOtherControls": 306,
+          "expanded": 72
+        },
+        "fullGatePending": true
+      },
+      "perpendicularCatalogueGuard": {
+        "branch": "research/cumulative-release-gate-repairs-1",
+        "head": "7404bfec5d1a6c381b2a4db72beea87d4742aeee",
+        "tree": "3f84a627d9add6fc7e45ed365d0a0bdcd8d8faab",
+        "parent": "b0d786ca4112b8929e76185cae87efa395e030f8",
+        "paths": [
+          {
+            "path": "scripts/perpendicular-frame-skins-study.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "13a670c4593b58cca7f00ef7b1a3005661beb2ab"
+          }
+        ],
+        "fullGatePending": true
       }
     }
   },
   "localExecutorRestored": {
     "status": "offline",
-    "note": "Local execution connection failed with confirmed transport disconnect/HTTP 502 during this goal turn. Last known full local suite was not complete; disconnection interrupted local research. Continue independent connector work and recheck on restored environment."
+    "note": "Recheck confirmed HTTP 502 from executor. Independent GitHub and exact in-memory JavaScript validation continued; no full local source/CAD gate verdict."
   },
   "releaseGatePipelineResearch": {
     "path": "research/release-gate-overlap-audit.json",
