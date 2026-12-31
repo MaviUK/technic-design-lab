@@ -31698,10 +31698,53 @@
                     4,
                     8
                   ],
-                  "current": "Role-seeded original sweep of split-only retains all roles; two alternative mirrored bridges preserve all 21 role views in local delta screen. Independent full sweep parity still running. Replaying nominal/exact source geometry recovery on the two role-safe bridges. The 89 old bridge additions cannot restore previously lost role pixels; not accepted.",
-                  "notchback": "Exact occluder attribution complete; alternate stock seat variant search running after rejecting all initial split options.",
+                  "current": "Selected bridge 4 / top seat 0 after full nominal and exact source/foreground, retained roles and support, triangle clash and provisional build-access checks. 441 parts versus 421; trapped parts 16 to zero. All seven independent calibrated views and protected roles nonregressing with mean silhouette gain +0.6978697165 points. 20 provisional chapters; native roundtrip and exact chapter export pass; independent CAD queued. Physical fit not certified.",
+                  "notchback": "All proposed splittable front stock seat replacements lost grille pixels; retained-frame flush keyed axle/bush replacements preserved exact source and 21 role views but failed an estimated preview protected-role gate, so withheld. Single-fastener loss diagnosis running.",
                   "releaseEligible": false,
-                  "physicalFitCertified": false
+                  "physicalFitCertified": false,
+                  "selected": {
+                    "branch": "research/minivan-441-split-source-cad",
+                    "head": "04041acdf083d4c921175138e7bca467114944bb",
+                    "tree": "7ec378357e8914245abc3e22357ae9adeb3d2854",
+                    "paths": [
+                      {
+                        "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                        "sha": "1e6aa486fc3a53b18d28d04dcfbb39f55f388707",
+                        "type": "blob",
+                        "mode": "100644"
+                      },
+                      {
+                        "path": "scripts/local-minivan-role-safe-priority-gates.cjs",
+                        "sha": "c613e239ff689c6a90ae8ccef598cf6cd317165a",
+                        "type": "blob",
+                        "mode": "100644"
+                      },
+                      {
+                        "path": "scripts/research-minivan-split-holdout.cjs",
+                        "sha": "63c44aa0a4daa39ed7db896c5ba2adf80df142a7",
+                        "type": "blob",
+                        "mode": "100644"
+                      }
+                    ],
+                    "run": 52887402809,
+                    "status": "queued",
+                    "parts": 441,
+                    "originalParts": 421,
+                    "residualBefore": 16,
+                    "residualAfter": 0,
+                    "chapters": 20,
+                    "roleViews": 21,
+                    "sourceHash": "12d04c22922963374503f80938a4db987af4206aeed782c7d7c4fc5a5538dcde",
+                    "placementHash": "1976ef7acb2ba7b238b1b9593722bbf40e28fa2994db28806220a324268a7863",
+                    "chapterLdrSHA256": "23b713b4a5bb10c8cb599ea75865a07674477d3d97cf09b8685b330b1eb811c0",
+                    "independentViews": 7,
+                    "independentMeanGainPoints": 0.697869716511631,
+                    "independentGeometryRoleNonRegression": true,
+                    "cadPreparedJobs": 30,
+                    "independentCadAccepted": false,
+                    "releaseEligible": false,
+                    "physicalFitCertified": false
+                  }
                 }
               }
             },
@@ -61850,12 +61893,12 @@
     "pr": 323,
     "workflows": 51,
     "passedAtObservation": {
-      "success": 45,
-      "queued": 4,
-      "in_progress": 2
+      "success": 47,
+      "queued": 3,
+      "in_progress": 1
     },
-    "verifiedWorkflows": 45,
-    "verifiedJobs": 87,
+    "verifiedWorkflows": 47,
+    "verifiedJobs": 93,
     "productionStatus": "v3.13 exact production remains live"
   },
   "cumulativeReleaseCandidate": {
@@ -63067,62 +63110,50 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "queued": 57,
-      "success": 13,
-      "in_progress": 9,
-      "failure": 2
+      "success": 18,
+      "queued": 48,
+      "in_progress": 8,
+      "failure": 7
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
-    "reason": "Consolidate overlapping prepared version checks without dropping any change or release note.",
-    "verifiedWorkflows": 13,
-    "verifiedJobs": 18,
+    "reason": "Original 81-workflow PR remains intact while seven observed failures are investigated on a separate repair branch; must replay the entire corrected candidate before publication.",
+    "verifiedWorkflows": 18,
+    "verifiedJobs": 25,
     "corrections": {
       "branch": "research/cumulative-release-gate-repairs-1",
-      "head": "66d94006338930cb114f949bfa10557217c92aea",
-      "tree": "cd11b44cc07729355fb91a4182f0efe966f39eea",
+      "head": "98b82eee538e6cf5cfcc28a7838d438a8a54f5b8",
+      "tree": "2dd7324c44d276e120f8473091de5c5332b0fed7",
       "parent": "368208523bf390b642c1af80f4a30bba7b830798",
-      "paths": [
-        {
-          "path": "car-photo-finish-auto-ui.test.cjs",
-          "mode": "100644",
-          "type": "blob",
-          "sha": "698f604d26d801d757fd86bda39f499ac746ecf6"
-        },
-        {
-          "path": "scripts/verify-compact-panel-source.cjs",
-          "mode": "100644",
-          "type": "blob",
-          "sha": "dbcab8f476bfca5bfccf476632cb3441d29eaccb"
-        },
-        {
-          "path": ".github/workflows/segmented-rear-coupling.yml",
-          "mode": "100644",
-          "type": "blob",
-          "sha": "38009a6df0cde3636b99dbd5558152276eff247a"
-        }
-      ],
-      "observedFailures": [
-        {
-          "run": 52877167642,
-          "job": 163696720126,
-          "reason": "Stale manifest count 103 vs mapped 104; corrected exact complete membership on UI and compact source tests; authenticated full worker replay in progress."
-        },
-        {
-          "run": 52877167417,
-          "jobs": [
-            163696719165,
-            163696719427
-          ],
-          "reason": "Official mutable LDraw URL returned mismatched bytes; corrected workflow to use existing checksum-pinned exact original artifact acquisition."
-        }
-      ],
-      "sourceArchive": {
-        "artifact": 18214216040,
-        "archiveSha256": "5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241",
-        "outerSha256": "1be814a9513a4a10cafb15ff0dd0486dca95408331b0d302eabd1bf83729c9d7",
-        "rebuild": "Local exact archived DAT parity across 104 native source models and 20 chunks, all exact DAT bytes; fallback half-bush source hash verified by loader."
+      "pathSHAs": {
+        "car-photo-finish-auto-ui.test.cjs": "698f604d26d801d757fd86bda39f499ac746ecf6",
+        "scripts/verify-compact-panel-source.cjs": "dbcab8f476bfca5bfccf476632cb3441d29eaccb",
+        ".github/workflows/segmented-rear-coupling.yml": "38009a6df0cde3636b99dbd5558152276eff247a",
+        "car-wheel-arc-fit.js": "af233713da15025f612675c41d427adc6204c3d8",
+        "scripts/multi-band-wheel-arc.test.cjs": "e3ad381155cb3cf8a04c19b640d2302e1f6998ac",
+        "RELEASE_NOTES/v3.43.md": "b0d54193b6dc14d27985a886334df33c14cb2f15",
+        "car-dark-paint-window-cues.test.cjs": "f8e4852bef186aef9dbbe41c775402f2d2771c07"
       },
-      "prHeadUnchangedWhileCollectingOtherFailures": true,
+      "failures": [
+        52877167642,
+        52877167417,
+        52877167522,
+        52877167573,
+        52877167817,
+        52877167416,
+        52877167909
+      ],
+      "localValidation": {
+        "staticBuildFiles": 459,
+        "staticBuildPassed": true,
+        "packageLockPass": true,
+        "pinnedSourceParity": "104 exact models across 20 chunks",
+        "wheelCases": 36,
+        "historicalWheelResultsExactParity": 28,
+        "ambiguousNegatives": 8,
+        "expandedGlassVariants": 16,
+        "fullUnitSuite": "297 tests running local exact source snapshot; first 30 all passed when missing fixture dependency was restored; no full-suite verdict yet",
+        "uiReplay": "past original stale-count assertion; later complete UI stages still running"
+      },
       "releaseEligible": false
     }
   },
