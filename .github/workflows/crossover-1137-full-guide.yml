@@ -1,7 +1,7 @@
-name: Complete actual 1137-part crossover guide with Chromium lossless parity (research)
+name: Actual 1137-part crossover guide exact archive JSON parity (research)
 on:
   push:
-    branches: [research/crossover-1137-full-guide]
+    branches: [research/crossover-1137-guide-json-zero]
 permissions:
   contents: read
   actions: read
