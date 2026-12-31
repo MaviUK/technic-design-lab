@@ -35,7 +35,7 @@
     "head": "84bce73473dbab377616993e9ea29fec5be8f0c5",
     "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
     "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
-    "status": "51 workflows: 40 successful with exact 73 jobs; remaining queued/in progress."
+    "status": "51 workflows: 44 successful with exact 84 jobs; remaining queued/in progress."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -30123,7 +30123,7 @@
                     }
                   ],
                   "run": 52876677896,
-                  "status": "Actual local notchback no strict residual progress; minivan test in progress with first redundant pin removal reducing 16→15, source/role/support preserved. Remote matrix queued.",
+                  "status": "Remote exact authenticated original fixture matrix succeeded; minivan 421→419, residual 16→14, not complete; notchback 477 residual 8 unchanged. Both safely withheld.",
                   "releaseEligible": false,
                   "physicalFitCertified": false,
                   "localNotchback": {
@@ -30271,9 +30271,61 @@
                       "min": -0.1615308151093373,
                       "total": 0.30866278000736713
                     },
-                    "bridgeAtlasRunning": true,
+                    "bridgeAtlasRunning": false,
                     "constructionNotAccepted": true,
-                    "releaseEligible": false
+                    "releaseEligible": false,
+                    "bridgeAtlas": {
+                      "poses": 234526,
+                      "nominal": 122,
+                      "validated": 80,
+                      "mirroredConnected": 14
+                    },
+                    "recovery": {
+                      "lowerOptions": 6,
+                      "exact4Source": 5,
+                      "nominalLeftDeficitPixels": 1,
+                      "partCount": 435,
+                      "topCarrierAtlas": {
+                        "poses": 224252,
+                        "matching": 4928,
+                        "free": 245,
+                        "uniqueGeometries": 77,
+                        "variants": 89,
+                        "exactAndNominal4Source": true,
+                        "parts": 441,
+                        "fullGatesRunning": true,
+                        "firstCandidateRejectedRoleSweep": true
+                      }
+                    }
+                  },
+                  "remoteVerified": {
+                    "run": 52876677896,
+                    "artifacts": [
+                      {
+                        "id": 18295582839,
+                        "name": "original-residual-pin-reseat-notchback",
+                        "digest": "sha256:67f1f55c3e402873a83b3270a27e64a01573c455b64e8c171d5ff87bcd1d65a2"
+                      },
+                      {
+                        "id": 18295332607,
+                        "name": "original-residual-pin-reseat-minivan",
+                        "digest": "sha256:c721db5590166bc4d8bc92c853b733b06979b3a3fa2732507f93f46afe492087"
+                      }
+                    ],
+                    "reports": {
+                      "minivan": {
+                        "sha256": "b7fe518c68a1b6defaba2d05825876a97cd48abce7a02c13530bda6879fd093f",
+                        "parts": 419,
+                        "residual": 14,
+                        "accepted": false
+                      },
+                      "notchback": {
+                        "sha256": "4b9c2d7540c61a5a1567d04cbabc4a70a09a578fd1841fe072eb834784279595",
+                        "parts": 477,
+                        "residual": 8,
+                        "accepted": false
+                      }
+                    }
                   }
                 },
                 "directedClosure": {
@@ -31412,7 +31464,7 @@
                   "physicalFitCertified": false
                 },
                 "splitCoreNotchback": {
-                  "status": "Fresh local geometry study: split two 64179 closed frames into 6 orthogonal stock rails preserving original 16 seated port locations, 3 disconnected components. One-carrier bridge atlas 172 nominal validated, 22 mirrored pairs on distinct hosts plus 41 shared-root mirrored front candidates. Testing exact source, support, CAD and complete access; no release.",
+                  "status": "All 62 original-order candidate bridge variants withheld; 49 exact visible-role sweeps failed, 8 static mates, 5 source. Owner-attributed split alone loses 4 grille pixels and exposes 59 (original closed frame occlusion) across 8 fixed estimated views; nominated exact protection retained.",
                   "local": {
                     "stats": {
                       "free": 249,
@@ -61583,12 +61635,12 @@
     "pr": 323,
     "workflows": 51,
     "passedAtObservation": {
-      "success": 40,
-      "queued": 5,
-      "in_progress": 6
+      "success": 44,
+      "queued": 4,
+      "in_progress": 3
     },
-    "verifiedWorkflows": 40,
-    "verifiedJobs": 73,
+    "verifiedWorkflows": 44,
+    "verifiedJobs": 84,
     "productionStatus": "v3.13 exact production remains live"
   },
   "cumulativeReleaseCandidate": {
@@ -62800,12 +62852,64 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "queued": 64,
-      "success": 9,
-      "in_progress": 8
+      "queued": 59,
+      "success": 12,
+      "in_progress": 8,
+      "failure": 2
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
-    "reason": "Consolidate overlapping prepared version checks without dropping any change or release note."
+    "reason": "Consolidate overlapping prepared version checks without dropping any change or release note.",
+    "verifiedWorkflows": 12,
+    "verifiedJobs": 15,
+    "corrections": {
+      "branch": "research/cumulative-release-gate-repairs-1",
+      "head": "66d94006338930cb114f949bfa10557217c92aea",
+      "tree": "cd11b44cc07729355fb91a4182f0efe966f39eea",
+      "parent": "368208523bf390b642c1af80f4a30bba7b830798",
+      "paths": [
+        {
+          "path": "car-photo-finish-auto-ui.test.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "698f604d26d801d757fd86bda39f499ac746ecf6"
+        },
+        {
+          "path": "scripts/verify-compact-panel-source.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "dbcab8f476bfca5bfccf476632cb3441d29eaccb"
+        },
+        {
+          "path": ".github/workflows/segmented-rear-coupling.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "38009a6df0cde3636b99dbd5558152276eff247a"
+        }
+      ],
+      "observedFailures": [
+        {
+          "run": 52877167642,
+          "job": 163696720126,
+          "reason": "Stale manifest count 103 vs mapped 104; corrected exact complete membership on UI and compact source tests; authenticated full worker replay in progress."
+        },
+        {
+          "run": 52877167417,
+          "jobs": [
+            163696719165,
+            163696719427
+          ],
+          "reason": "Official mutable LDraw URL returned mismatched bytes; corrected workflow to use existing checksum-pinned exact original artifact acquisition."
+        }
+      ],
+      "sourceArchive": {
+        "artifact": 18214216040,
+        "archiveSha256": "5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241",
+        "outerSha256": "1be814a9513a4a10cafb15ff0dd0486dca95408331b0d302eabd1bf83729c9d7",
+        "rebuild": "Local exact archived DAT parity across 104 native source models and 20 chunks, all exact DAT bytes; fallback half-bush source hash verified by loader."
+      },
+      "prHeadUnchangedWhileCollectingOtherFailures": true,
+      "releaseEligible": false
+    }
   },
   "localExecutorRestored": {
     "status": "Active; exact branch dependency snapshots hashed against GitHub blobs and archived native source bundles checked. Actual local research tests may proceed independently of queued CI.",
