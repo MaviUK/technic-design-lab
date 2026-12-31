@@ -1,0 +1,87 @@
+name: Exact estate last-stage independent regression diagnosis (research)
+on:
+  push:
+    branches: [research/estate-three-bore-heldout-diagnostic]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archived-report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Authenticate previous failed actual automatic report and isolate regressed route/views
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18309490840/zip > /tmp/estate-failed.zip
+          echo '41a8e466d7f969000dccf92193034c3a01d754893a64f6306d4f1686ab601e3a  /tmp/estate-failed.zip' | sha256sum -c -
+          unzip -q /tmp/estate-failed.zip -d /tmp/estate-failed
+          p=$(find /tmp/estate-failed -type f -name report.json)
+          test -f "$p"
+          node - "$p" <<'NODE'
+          const A=require('node:assert/strict'),r=require(process.argv[2]);A.equal(r.name,'estate');A.equal(r.starting,499);A.equal(r.ending,815);A.equal(r.eligible,false);A.equal(r.actualChromium,true);A.equal(r.sourceOnlyQueue,true);A.equal(r.physicalFitCertified,false);const x=r.comparisons.filter(x=>!x.holdout.nonRegression);A.equal(x.length,1);A.equal(x[0].route,'three-hole-native-portfolio');console.log('ESTATE_ARCHIVED_REGRESSION',JSON.stringify({route:x[0].route,rows:x[0].holdout.rows,final:r.final.rows,physicalFitCertified:false,releaseEligible:false}));
+          NODE
+  complete-photo-body:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: estate
+            artifact: 18122283029
+            name: original-estate-window-then-broad-shell
+            sha: f85b8140d36187e9fbae940904057c5047bd85507a12d7b5d3ffd8872beefee9
+            run: 52464775230
+            head: 93da7a29288ef104809cfe0c0cbff99c8ef70b4d
+            file: original-job.json
+    env:
+      NAME: ${{ matrix.profile }}
+      ID: ${{ matrix.artifact }}
+      ART_NAME: ${{ matrix.name }}
+      DIGEST: ${{ matrix.sha }}
+      RUN_ID: ${{ matrix.run }}
+      SOURCE_HEAD: ${{ matrix.head }}
+      SOURCE_FILE: ${{ matrix.file }}
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          set -euo pipefail
+          google-chrome --version
+          node car-photo-finish-policy.test.cjs
+          node scripts/build.cjs
+          for f in car-photo-finish-policy.js car-photo-ui.js index.html car-expanded-native-portfolio-evidence.js car-three-hole-native-portfolio-evidence.js; do cmp "$f" "dist/$f"; done
+      - name: Authenticate unchanged original four-upload source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/frozen
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ID" >/tmp/frozen/meta.json
+          jq -e --arg id "$ID" --arg name "$ART_NAME" --arg sha "sha256:$DIGEST" --arg run "$RUN_ID" --arg head "$SOURCE_HEAD" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' /tmp/frozen/meta.json
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ID/zip" >/tmp/frozen/original.zip
+          printf '%s  /tmp/frozen/original.zip\n' "$DIGEST" | sha256sum -c -
+          unzip -q /tmp/frozen/original.zip -d /tmp/frozen/archive
+          mapfile -t paths < <(find /tmp/frozen/archive -type f -name "$SOURCE_FILE")
+          test "${#paths[@]}" -eq 1
+          cp "${paths[0]}" /tmp/frozen/frozen-job.json
+      - name: Actual Chromium source-only queue and exact final-stage capture (regression stays failed)
+        run: |
+          set -euo pipefail
+          node scripts/complete-photo-auto-browser.cjs "$NAME" /tmp/frozen/frozen-job.json /tmp/full-auto
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-estate-three-hole-failed-stage
+          path: /tmp/full-auto/
+          if-no-files-found: warn
