@@ -1,0 +1,726 @@
+{
+  "schema": "original-pickup-874-concealed-pin-access-repair-v1",
+  "baseline": {
+    "parts": 890,
+    "hash": "e3462f33c3f1fd5a5ccdfaacd5f37daccfe6a2ad52bdea1605136a5927322628",
+    "sourceFixtureHash": "be56f7542bab58cae6156e929f8c2d54ecf4c1bac8957a92c43b6dfbca1fa539",
+    "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6",
+    "previous869FixtureSha": "34b65c720ff7b6c450bf7b6eaa50f585785a16e1e25dd8fdbddd3f2936ca43a5",
+    "previous890FixtureSha": "192ab41d81c2e5eb3197cece4a90294bce585b2cab716bcb278fd3b6e18427ae"
+  },
+  "first": {
+    "removed": [
+      "shell-3-0-pin-0",
+      "shell-3-1-pin-0",
+      "ext-4-panel-0-pin-0",
+      "ext-4-panel-0-pin-1",
+      "ext-4-panel-1-pin-0",
+      "ext-4-panel-1-pin-1",
+      "shell-1-0-pin-1",
+      "shell-1-1-pin-1"
+    ],
+    "parts": 882,
+    "hash": "df10a3997e7bc93b536221160a607f62436de23fd4dd51b77fec8b1a883414b1",
+    "expectedReleased": 71,
+    "actualReleased": 71,
+    "releasedIds": [
+      "mount-frame-0--1",
+      "mount-inboard-stop-0--1",
+      "mount-frame-0-1",
+      "mount-inboard-stop-0-1",
+      "upper-bonnet-panel-0",
+      "upper-bonnet-panel-0-pin-6--4",
+      "upper-bonnet-panel-0-pin-6--2",
+      "upper-bonnet-panel-0-pin-10--4",
+      "upper-bonnet-panel-0-pin-10--2",
+      "upper-bonnet-panel-2",
+      "upper-bonnet-panel-2-pin-6-2",
+      "upper-bonnet-panel-2-pin-6-4",
+      "upper-bonnet-panel-2-pin-10-2",
+      "upper-bonnet-panel-2-pin-10-4",
+      "upper-boot-cross-71",
+      "upper-boot-cross-pin-71--1",
+      "upper-boot-cross-pin-71-1",
+      "upper-boot-cross-75",
+      "upper-boot-cross-pin-75--1",
+      "upper-boot-cross-pin-75-1",
+      "upper-boot-panel-0",
+      "upper-boot-panel-0-pin-71--4",
+      "upper-boot-panel-0-pin-71--2",
+      "upper-boot-panel-0-pin-75--4",
+      "upper-boot-panel-0-pin-75--2",
+      "upper-boot-panel-2",
+      "upper-boot-panel-2-pin-71-2",
+      "upper-boot-panel-2-pin-71-4",
+      "upper-boot-panel-2-pin-75-2",
+      "upper-boot-panel-2-pin-75-4",
+      "shell-3-0",
+      "shell-3-0-pin-1",
+      "shell-3-1",
+      "shell-3-1-pin-1",
+      "shell-4-0-pin-0",
+      "shell-4-0-pin-1",
+      "shell-4-1-pin-0",
+      "shell-4-1-pin-1",
+      "ext-3-panel-0",
+      "ext-3-panel-0-pin-0",
+      "ext-3-panel-0-pin-1",
+      "ext-3-panel-1",
+      "ext-3-panel-1-pin-0",
+      "ext-3-panel-1-pin-1",
+      "pickup-recovered-panel-neg",
+      "pickup-recovered-panel-neg-pin-0",
+      "pickup-recovered-panel-neg-pin-1",
+      "pickup-recovered-panel-pos",
+      "pickup-recovered-panel-pos-pin-0",
+      "pickup-recovered-panel-pos-pin-1",
+      "two-rail-1-rail-102799-pin-0",
+      "two-rail-1-rail-102799-pin-1",
+      "two-rail-1-rail-102799-pin-2",
+      "two-rail-1-rail-102799-pin-3",
+      "two-rail-1-rail-102799-plate",
+      "two-rail-1-rail-122974-pin-0",
+      "two-rail-1-rail-122974-pin-1",
+      "two-rail-1-rail-122974-pin-2",
+      "two-rail-1-rail-122974-pin-3",
+      "two-rail-1-rail-122974-plate",
+      "two-rail-1-face-33-1-plus",
+      "two-rail-1-face-33-1-minus",
+      "cross-deck-721-1-bar-0-root-minus",
+      "cross-deck-721-1-bar-0-root-plus",
+      "cross-deck-721-1-bar-0",
+      "compact-panel-801-1-panel-14289-a",
+      "compact-panel-801-1-panel-14289-b",
+      "compact-panel-801-1-panel-14289",
+      "expanded-panel-845-1-panel-142085-a",
+      "expanded-panel-845-1-panel-142085-b",
+      "expanded-panel-845-1-panel-142085"
+    ],
+    "residual": 275,
+    "strict": [
+      {
+        "status": "nominal-cardinal-sequence-blocked",
+        "chapters": 0,
+        "residual": 354,
+        "removed": 536
+      },
+      {
+        "status": "nominal-cardinal-sequence-blocked",
+        "chapters": 0,
+        "residual": 275,
+        "removed": 607
+      }
+    ],
+    "compare": {
+      "ok": true,
+      "newTrappedIds": [],
+      "newlyTrappedRetainedIds": []
+    },
+    "strictReplay": true,
+    "rigid": [
+      {
+        "status": "conditional-nominal-rigid-sequence-found",
+        "chapters": 40,
+        "residual": 0,
+        "removed": 890
+      },
+      {
+        "status": "conditional-nominal-rigid-sequence-found",
+        "chapters": 39,
+        "residual": 0,
+        "removed": 882
+      }
+    ],
+    "rigidCompare": {
+      "ok": true,
+      "newTrappedIds": []
+    },
+    "rigidReplay": true,
+    "source": [
+      {
+        "id": "front",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 63.9575,
+        "after": 63.9575,
+        "nonRegression": true
+      },
+      {
+        "id": "left",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 67.4685,
+        "after": 67.4685,
+        "nonRegression": true
+      },
+      {
+        "id": "rear",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 63.9575,
+        "after": 63.9575,
+        "nonRegression": true
+      },
+      {
+        "id": "overhead",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 77.296,
+        "after": 77.296,
+        "nonRegression": true
+      }
+    ],
+    "foreground": [
+      {
+        "id": "front",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 63.9575,
+        "after": 63.9575,
+        "nonRegression": true
+      },
+      {
+        "id": "left",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 67.4685,
+        "after": 67.4685,
+        "nonRegression": true
+      },
+      {
+        "id": "rear",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 63.9575,
+        "after": 63.9575,
+        "nonRegression": true
+      },
+      {
+        "id": "overhead",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 77.296,
+        "after": 77.296,
+        "nonRegression": true
+      }
+    ],
+    "depth": [
+      {
+        "id": "front",
+        "change": 0,
+        "samples": 9308,
+        "gain": 0
+      },
+      {
+        "id": "left",
+        "change": 0,
+        "samples": 6310,
+        "gain": 0
+      },
+      {
+        "id": "rear",
+        "change": 0,
+        "samples": 9308,
+        "gain": 0
+      },
+      {
+        "id": "overhead",
+        "change": 0,
+        "samples": 10748,
+        "gain": 0
+      }
+    ],
+    "shell": [
+      [
+        "front",
+        0,
+        0
+      ],
+      [
+        "left",
+        0,
+        0
+      ],
+      [
+        "rear",
+        0,
+        0
+      ],
+      [
+        "overhead",
+        0,
+        0
+      ]
+    ],
+    "knownRole": true,
+    "roleCues": 3,
+    "retainedMates": 1664,
+    "removedMates": 16,
+    "roundtrip": true,
+    "support": {
+      "nonRegression": true,
+      "gain": 0,
+      "before": {
+        "partLoss": 113,
+        "mateLoss": 2,
+        "targetCount": 245
+      },
+      "after": {
+        "partLoss": 113,
+        "mateLoss": 2,
+        "targetCount": 245
+      }
+    },
+    "physicalFitCertified": false,
+    "independentCADAccepted": false,
+    "releaseEligible": false
+  },
+  "candidate": {
+    "removed": [
+      "shell-3-0-pin-0",
+      "shell-3-1-pin-0",
+      "ext-4-panel-0-pin-0",
+      "ext-4-panel-0-pin-1",
+      "ext-4-panel-1-pin-0",
+      "ext-4-panel-1-pin-1",
+      "shell-1-0-pin-1",
+      "shell-1-1-pin-1",
+      "ext-5-panel-0-pin-0",
+      "ext-5-panel-1-pin-0",
+      "ext-6-panel-0-pin-0",
+      "ext-6-panel-0-pin-1",
+      "ext-6-panel-1-pin-0",
+      "ext-6-panel-1-pin-1",
+      "ext-7-panel-0-pin-0",
+      "ext-7-panel-1-pin-0"
+    ],
+    "additional": [
+      "ext-5-panel-0-pin-0",
+      "ext-5-panel-1-pin-0",
+      "ext-6-panel-0-pin-0",
+      "ext-6-panel-0-pin-1",
+      "ext-6-panel-1-pin-0",
+      "ext-6-panel-1-pin-1",
+      "ext-7-panel-0-pin-0",
+      "ext-7-panel-1-pin-0"
+    ],
+    "parts": 874,
+    "hash": "73c952bedc6c29f893fede6807cd17304b566d23b85b5ef303daa861b46f54e1",
+    "actualReleased": 105,
+    "releasedIds": [
+      "mount-frame-0--1",
+      "mount-inboard-stop-0--1",
+      "mount-frame-0-1",
+      "mount-inboard-stop-0-1",
+      "upper-cabin-support-0--1",
+      "upper-cabin-support-0-1",
+      "upper-cabin-support-1--1",
+      "upper-cabin-support-pin-1--1-28",
+      "upper-cabin-support-pin-1--1-36",
+      "upper-cabin-support-1-1",
+      "upper-cabin-support-pin-1-1-28",
+      "upper-cabin-support-pin-1-1-36",
+      "upper-bonnet-panel-0",
+      "upper-bonnet-panel-0-pin-6--4",
+      "upper-bonnet-panel-0-pin-6--2",
+      "upper-bonnet-panel-0-pin-10--4",
+      "upper-bonnet-panel-0-pin-10--2",
+      "upper-bonnet-panel-2",
+      "upper-bonnet-panel-2-pin-6-2",
+      "upper-bonnet-panel-2-pin-6-4",
+      "upper-bonnet-panel-2-pin-10-2",
+      "upper-bonnet-panel-2-pin-10-4",
+      "upper-boot-cross-71",
+      "upper-boot-cross-pin-71--1",
+      "upper-boot-cross-pin-71-1",
+      "upper-boot-cross-75",
+      "upper-boot-cross-pin-75--1",
+      "upper-boot-cross-pin-75-1",
+      "upper-boot-panel-0",
+      "upper-boot-panel-0-pin-71--4",
+      "upper-boot-panel-0-pin-71--2",
+      "upper-boot-panel-0-pin-75--4",
+      "upper-boot-panel-0-pin-75--2",
+      "upper-boot-panel-2",
+      "upper-boot-panel-2-pin-71-2",
+      "upper-boot-panel-2-pin-71-4",
+      "upper-boot-panel-2-pin-75-2",
+      "upper-boot-panel-2-pin-75-4",
+      "shell-3-0",
+      "shell-3-0-pin-1",
+      "shell-3-1",
+      "shell-3-1-pin-1",
+      "shell-4-0-pin-0",
+      "shell-4-0-pin-1",
+      "shell-4-1-pin-0",
+      "shell-4-1-pin-1",
+      "ext-3-panel-0",
+      "ext-3-panel-0-pin-0",
+      "ext-3-panel-0-pin-1",
+      "ext-3-panel-1",
+      "ext-3-panel-1-pin-0",
+      "ext-3-panel-1-pin-1",
+      "ext-4-panel-0",
+      "ext-4-panel-1",
+      "ext-5-panel-0",
+      "ext-5-panel-0-pin-1",
+      "ext-5-panel-1",
+      "ext-5-panel-1-pin-1",
+      "pickup-recovered-panel-neg",
+      "pickup-recovered-panel-neg-pin-0",
+      "pickup-recovered-panel-neg-pin-1",
+      "pickup-recovered-panel-pos",
+      "pickup-recovered-panel-pos-pin-0",
+      "pickup-recovered-panel-pos-pin-1",
+      "two-rail-1-rail-102799-pin-0",
+      "two-rail-1-rail-102799-pin-1",
+      "two-rail-1-rail-102799-pin-2",
+      "two-rail-1-rail-102799-pin-3",
+      "two-rail-1-rail-102799-plate",
+      "two-rail-1-rail-122974-pin-0",
+      "two-rail-1-rail-122974-pin-1",
+      "two-rail-1-rail-122974-pin-2",
+      "two-rail-1-rail-122974-pin-3",
+      "two-rail-1-rail-122974-plate",
+      "two-rail-1-rail-103664-pin-0",
+      "two-rail-1-rail-103664-pin-1",
+      "two-rail-1-rail-103664-pin-2",
+      "two-rail-1-rail-103664-pin-3",
+      "two-rail-1-rail-103664-plate",
+      "two-rail-1-rail-123772-pin-0",
+      "two-rail-1-rail-123772-pin-1",
+      "two-rail-1-rail-123772-pin-2",
+      "two-rail-1-rail-123772-pin-3",
+      "two-rail-1-rail-123772-plate",
+      "two-rail-1-face-33-1-plus",
+      "two-rail-1-face-33-1-minus",
+      "cross-deck-721-1-bar-0-root-minus",
+      "cross-deck-721-1-bar-0-root-plus",
+      "cross-deck-721-1-bar-0",
+      "broad-direct-759-1-596-pin-0",
+      "broad-direct-759-1-596-pin-1",
+      "broad-direct-759-1-596-pin-2",
+      "broad-direct-759-1-596-pin-3",
+      "broad-direct-759-1-596-skin",
+      "broad-direct-759-1-667-pin-0",
+      "broad-direct-759-1-667-pin-1",
+      "broad-direct-759-1-667-pin-2",
+      "broad-direct-759-1-667-pin-3",
+      "broad-direct-759-1-667-skin",
+      "compact-panel-801-1-panel-14289-a",
+      "compact-panel-801-1-panel-14289-b",
+      "compact-panel-801-1-panel-14289",
+      "expanded-panel-845-1-panel-142085-a",
+      "expanded-panel-845-1-panel-142085-b",
+      "expanded-panel-845-1-panel-142085"
+    ],
+    "residual": 233,
+    "strict": [
+      {
+        "status": "nominal-cardinal-sequence-blocked",
+        "chapters": 0,
+        "residual": 354,
+        "removed": 536
+      },
+      {
+        "status": "nominal-cardinal-sequence-blocked",
+        "chapters": 0,
+        "residual": 275,
+        "removed": 607
+      },
+      {
+        "status": "nominal-cardinal-sequence-blocked",
+        "chapters": 0,
+        "residual": 233,
+        "removed": 641
+      }
+    ],
+    "compare": {
+      "ok": true,
+      "newTrappedIds": [],
+      "newlyTrappedRetainedIds": []
+    },
+    "strictPriorCompare": {
+      "ok": true,
+      "newTrappedIds": [],
+      "newlyTrappedRetainedIds": [],
+      "releasedRetainedIds": [
+        "broad-direct-759-1-596-pin-0",
+        "broad-direct-759-1-596-pin-1",
+        "broad-direct-759-1-596-pin-2",
+        "broad-direct-759-1-596-pin-3",
+        "broad-direct-759-1-596-skin",
+        "broad-direct-759-1-667-pin-0",
+        "broad-direct-759-1-667-pin-1",
+        "broad-direct-759-1-667-pin-2",
+        "broad-direct-759-1-667-pin-3",
+        "broad-direct-759-1-667-skin",
+        "ext-4-panel-0",
+        "ext-4-panel-1",
+        "ext-5-panel-0",
+        "ext-5-panel-0-pin-1",
+        "ext-5-panel-1",
+        "ext-5-panel-1-pin-1",
+        "two-rail-1-rail-103664-pin-0",
+        "two-rail-1-rail-103664-pin-1",
+        "two-rail-1-rail-103664-pin-2",
+        "two-rail-1-rail-103664-pin-3",
+        "two-rail-1-rail-103664-plate",
+        "two-rail-1-rail-123772-pin-0",
+        "two-rail-1-rail-123772-pin-1",
+        "two-rail-1-rail-123772-pin-2",
+        "two-rail-1-rail-123772-pin-3",
+        "two-rail-1-rail-123772-plate",
+        "upper-cabin-support-0--1",
+        "upper-cabin-support-0-1",
+        "upper-cabin-support-1--1",
+        "upper-cabin-support-1-1",
+        "upper-cabin-support-pin-1--1-28",
+        "upper-cabin-support-pin-1--1-36",
+        "upper-cabin-support-pin-1-1-28",
+        "upper-cabin-support-pin-1-1-36"
+      ]
+    },
+    "strictReplay": true,
+    "rigid": [
+      {
+        "status": "conditional-nominal-rigid-sequence-found",
+        "chapters": 40,
+        "residual": 0,
+        "removed": 890
+      },
+      {
+        "status": "conditional-nominal-rigid-sequence-found",
+        "chapters": 38,
+        "residual": 0,
+        "removed": 874
+      }
+    ],
+    "rigidCompare": {
+      "ok": true,
+      "newTrappedIds": []
+    },
+    "rigidReplay": true,
+    "source": [
+      {
+        "id": "front",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 63.9575,
+        "after": 63.9575,
+        "nonRegression": true
+      },
+      {
+        "id": "left",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 67.4685,
+        "after": 67.4685,
+        "nonRegression": true
+      },
+      {
+        "id": "rear",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 63.9575,
+        "after": 63.9575,
+        "nonRegression": true
+      },
+      {
+        "id": "overhead",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 77.296,
+        "after": 77.296,
+        "nonRegression": true
+      }
+    ],
+    "foreground": [
+      {
+        "id": "front",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 63.9575,
+        "after": 63.9575,
+        "nonRegression": true
+      },
+      {
+        "id": "left",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 67.4685,
+        "after": 67.4685,
+        "nonRegression": true
+      },
+      {
+        "id": "rear",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 63.9575,
+        "after": 63.9575,
+        "nonRegression": true
+      },
+      {
+        "id": "overhead",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 77.296,
+        "after": 77.296,
+        "nonRegression": true
+      }
+    ],
+    "depth": [
+      {
+        "id": "front",
+        "change": 0,
+        "samples": 9308,
+        "gain": 0
+      },
+      {
+        "id": "left",
+        "change": 0,
+        "samples": 6310,
+        "gain": 0
+      },
+      {
+        "id": "rear",
+        "change": 0,
+        "samples": 9308,
+        "gain": 0
+      },
+      {
+        "id": "overhead",
+        "change": 0,
+        "samples": 10748,
+        "gain": 0
+      }
+    ],
+    "shell": [
+      [
+        "front",
+        0,
+        0
+      ],
+      [
+        "left",
+        0,
+        0
+      ],
+      [
+        "rear",
+        0,
+        0
+      ],
+      [
+        "overhead",
+        0,
+        0
+      ]
+    ],
+    "knownRole": true,
+    "roleCues": 3,
+    "retainedMates": 1648,
+    "removedMates": 32,
+    "roundtrip": true,
+    "support": {
+      "nonRegression": true,
+      "gain": 0,
+      "before": {
+        "partLoss": 113,
+        "mateLoss": 2,
+        "targetCount": 245
+      },
+      "after": {
+        "partLoss": 113,
+        "mateLoss": 2,
+        "targetCount": 245
+      }
+    },
+    "physicalFitCertified": false,
+    "independentCADAccepted": false,
+    "releaseEligible": false
+  },
+  "repairSearch": {
+    "initialAllowedPins": 240,
+    "pinAtlasSingles": 240,
+    "supportScreen": {
+      "tested": 346,
+      "eligible": 92,
+      "baselineParity": true
+    },
+    "second": {
+      "allowedPins": 184,
+      "trials": 265,
+      "positive": 91,
+      "supportRejected": 37,
+      "limited": false
+    },
+    "secondPrediction": 34,
+    "removeOnly": true
+  },
+  "models": [
+    "11212",
+    "11477",
+    "11954",
+    "15458",
+    "24119",
+    "2438",
+    "2442",
+    "2445",
+    "2459",
+    "2509",
+    "2780",
+    "2997",
+    "3020",
+    "3021",
+    "3023b",
+    "3024",
+    "3031",
+    "3032",
+    "3034",
+    "3035",
+    "3036",
+    "3037",
+    "3070b",
+    "32000",
+    "32123a",
+    "32278",
+    "32316",
+    "32523",
+    "32524",
+    "32525",
+    "3713",
+    "3832",
+    "39794",
+    "40490",
+    "41239",
+    "42531",
+    "42545",
+    "4274",
+    "4282",
+    "4477",
+    "44772",
+    "50451",
+    "61070",
+    "61071",
+    "64179",
+    "64782",
+    "67142",
+    "68196",
+    "71709",
+    "78329"
+  ],
+  "sourceReconstruction": {
+    "sourceHash": [
+      "ff7169d0fc80028ace49dea6eacfc7014509fe0a961079f9b361fc4f95c98d36",
+      "6c95a295027d6fb219cd00435e075a88af7b6b1e8efddb004f61bde2bba20050"
+    ],
+    "exactRegisteredCameraMasks": true,
+    "allNineMasks": true,
+    "originalSourceJobHashNotReproduced": true,
+    "knownOriginalRoleMetadataOnly": true
+  },
+  "physicalFitCertified": false,
+  "independentCADAccepted": false,
+  "releaseEligible": false
+}
