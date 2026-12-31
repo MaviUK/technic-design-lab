@@ -2,26 +2,29 @@
   "schema": "technic-design-lab-staged-release-state-v1",
   "scope": "Development queue only. Corrected trees are verified against exact prepared content; neither a Git tree nor a research result is a published or release-qualified build.",
   "live": {
-    "version": "3.13",
-    "main": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
-    "tree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
-    "netlifyDeploy": "6b35a8c6a5a82d76ffce5e96",
+    "version": "3.14",
+    "main": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
+    "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
+    "netlifyDeploy": "6b35d525530bc8bb7adf24ce",
     "state": "ready",
-    "workflowCount": 52,
-    "jobCount": 142,
-    "exactCandidateHead": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
+    "workflowCount": 51,
+    "jobCount": 141,
+    "exactCandidateHead": "84bce73473dbab377616993e9ea29fec5be8f0c5",
     "exactPostMergeFileDiff": 0,
-    "publishedAt": "2026-12-31T01:00:44.219Z",
+    "publishedAt": "2026-12-31T04:09:47.139Z",
     "verification": {
-      "id": "6b35a8c6a5a82d76ffce5e96",
+      "id": "6b35d525530bc8bb7adf24ce",
       "state": "ready",
-      "commit": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
+      "commit": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
       "context": "production",
-      "published": "2026-12-31T01:00:44.219Z",
+      "publishedAt": "2026-12-31T04:09:47.139Z",
+      "permalink": "https://6b35d525530bc8bb7adf24ce--papaya-otter-4fdc06.netlify.app",
+      "site": "c97cb0f3-b4a1-40cf-a7ad-82e5c9560dd3",
+      "url": "https://papaya-otter-4fdc06.netlify.app",
       "current": {
         "state": "current",
         "currentDeploy": {
-          "id": "6b35a8c6a5a82d76ffce5e96",
+          "id": "6b35d525530bc8bb7adf24ce",
           "state": "ready"
         }
       },
@@ -29,13 +32,13 @@
     }
   },
   "next": {
-    "version": "3.14",
-    "pr": 323,
-    "branch": "release/v3.14-mixed-slope-seats-verified",
-    "head": "84bce73473dbab377616993e9ea29fec5be8f0c5",
-    "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
-    "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
-    "status": "51 workflows: 45 successful with exact 87 jobs; remaining queued/in progress."
+    "version": "3.43",
+    "pr": 324,
+    "branch": "release/v3.43-cumulative-quality-gate",
+    "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+    "tree": "b6d2666a4ddf98a959878047570cd4c2232c8176",
+    "base": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
+    "status": "81 fresh workflows after exact corrections; no production merge until all pass."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -32670,6 +32673,373 @@
                         "allNominalChaptersReplayed": true,
                         "physicalFitCertified": false
                       }
+                    },
+                    "bodyContourContinuation": {
+                      "branch": "research/minivan-443-contour-continuation",
+                      "head": "7bd41b239167cefc71eeb00dfd042d40a2f599fb",
+                      "tree": "4a220c0a8af08a861aed52cd2a7a3050e7b97643",
+                      "parent": "9af36cc9338daea008b3ad17b5aa435a51e623f3",
+                      "paths": [
+                        {
+                          "path": "scripts/research-minivan-443-contour-continuation.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "ac63d3d4325ad0c6c720d80d10e7ed30c9ede35e"
+                        },
+                        {
+                          "path": ".github/workflows/minivan-443-contour-continuation.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "fbfad27b43bde8b19c553a5e16954fa4036a57b1"
+                        }
+                      ],
+                      "verified": [
+                        {
+                          "path": "scripts/research-minivan-443-contour-continuation.cjs",
+                          "ok": true
+                        },
+                        {
+                          "path": ".github/workflows/minivan-443-contour-continuation.yml",
+                          "ok": true
+                        }
+                      ],
+                      "sourceHash": "12d04c22922963374503f80938a4db987af4206aeed782c7d7c4fc5a5538dcde",
+                      "parentPlacementHash": "c19e044789b54502e5b91e5d602e2b1a3fcc3815f900e24f7ece4c26a9a3a393",
+                      "routes": [
+                        {
+                          "route": "large-body",
+                          "job": 163766604162,
+                          "artifact": 18302376949,
+                          "digest": "sha256:8d159932673330b5c85aca6530e1b8ddb5cb5bbd49c23ce96dd6143d30336dc1",
+                          "parts": 632,
+                          "checks": [
+                            {
+                              "label": "original421",
+                              "gain": 8.926125000000004,
+                              "source": true,
+                              "retainedSupport": true,
+                              "regions": true,
+                              "exterior": true,
+                              "roles": false
+                            },
+                            {
+                              "label": "reinforced443",
+                              "gain": 8.040600000000001,
+                              "source": true,
+                              "retainedSupport": true,
+                              "regions": true,
+                              "exterior": true,
+                              "roles": false
+                            }
+                          ],
+                          "retained": true,
+                          "oldMates": true,
+                          "clash": true,
+                          "physicalFitCertified": false,
+                          "releaseEligible": false,
+                          "heldOutUsedForSelection": false
+                        },
+                        {
+                          "route": "native-stock",
+                          "job": 163766604154,
+                          "artifact": 18302427507,
+                          "digest": "sha256:bbba411b587167044e57fba31fe5b7f3413c6d915a79b21def4c57b019b844ff",
+                          "reason": "No source-qualified native bevel or four-seat strip group.",
+                          "parts": null,
+                          "physicalFitCertified": false,
+                          "releaseEligible": false,
+                          "heldOutUsedForSelection": false
+                        },
+                        {
+                          "route": "broad-shell",
+                          "job": 163766603671,
+                          "artifact": 18302776289,
+                          "digest": "sha256:17c85bffc3699f72b4f3805b9bf38b31b792c251982ed5ebb3a7b6353d32a89b",
+                          "reason": "No fully replayed broad panel alternative improves all actual source checks.",
+                          "parts": null,
+                          "physicalFitCertified": false,
+                          "releaseEligible": false,
+                          "heldOutUsedForSelection": false
+                        }
+                      ],
+                      "status": "All three completed source-only diagnostics. 632 parts with +8.0406 mean four-photo points vs reinforced443; withheld on protected preview roles. Broad and stock produced no qualifying candidate. No holdout or CAD acceptance for 632.",
+                      "heldOutUsedForSelection": false,
+                      "physicalFitCertified": false,
+                      "releaseEligible": false,
+                      "run": 52898286980,
+                      "protectedSearch": {
+                        "branch": "research/minivan-443-protected-contour-continuation",
+                        "head": "408b5fd4b24ebb5b76b499421fd0e3152f7fdefc",
+                        "tree": "27f3845d21a0cee88c6eaa222eaa31888aad41fe",
+                        "parent": "7bd41b239167cefc71eeb00dfd042d40a2f599fb",
+                        "paths": [
+                          {
+                            "path": "car-additive-perspective-role-guard-research.js",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "fd890b859fcc786c45c7d744213c2e723e6ab8c6"
+                          },
+                          {
+                            "path": "car-large-body-refinement.js",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "a8ea6798e56e221e1e8db9918cc6ce098b346bc2"
+                          },
+                          {
+                            "path": "scripts/research-minivan-443-contour-continuation.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "ad66b79b3a2b90ab86fc76efcd6ea7d71f8688c1"
+                          },
+                          {
+                            "path": "scripts/additive-perspective-role-guard-research.test.cjs",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "51583232016d133b45d3af045fbf7956de276119"
+                          },
+                          {
+                            "path": ".github/workflows/minivan-443-protected-contour-continuation.yml",
+                            "mode": "100644",
+                            "type": "blob",
+                            "sha": "6fc98d7f6c368b68653708bfc5d7c2950d5af0e1"
+                          }
+                        ],
+                        "verified": [
+                          {
+                            "path": "car-additive-perspective-role-guard-research.js",
+                            "ok": true
+                          },
+                          {
+                            "path": "car-large-body-refinement.js",
+                            "ok": true
+                          },
+                          {
+                            "path": "scripts/research-minivan-443-contour-continuation.cjs",
+                            "ok": true
+                          },
+                          {
+                            "path": "scripts/additive-perspective-role-guard-research.test.cjs",
+                            "ok": true
+                          },
+                          {
+                            "path": ".github/workflows/minivan-443-protected-contour-continuation.yml",
+                            "ok": true
+                          }
+                        ],
+                        "failedSourceCandidate": {
+                          "parts": 632,
+                          "meanGainFrom443": 8.0406,
+                          "rolePreservation": false
+                        },
+                        "controls": [
+                          {
+                            "name": "unlabelled behind",
+                            "expected": true,
+                            "result": {
+                              "eligible": true,
+                              "lost": 0,
+                              "gained": 0,
+                              "newAmbiguous": 0,
+                              "clipped": false
+                            }
+                          },
+                          {
+                            "name": "unlabelled hides",
+                            "expected": false,
+                            "result": {
+                              "eligible": false,
+                              "lost": 200,
+                              "gained": 0,
+                              "newAmbiguous": 0,
+                              "clipped": false
+                            }
+                          },
+                          {
+                            "name": "tie ambiguity",
+                            "expected": false,
+                            "result": {
+                              "eligible": false,
+                              "lost": 200,
+                              "gained": 0,
+                              "newAmbiguous": 200,
+                              "clipped": false
+                            }
+                          },
+                          {
+                            "name": "same role",
+                            "expected": true,
+                            "result": {
+                              "eligible": true,
+                              "lost": 0,
+                              "gained": 0,
+                              "newAmbiguous": 0,
+                              "clipped": false
+                            }
+                          },
+                          {
+                            "name": "different role",
+                            "expected": false,
+                            "result": {
+                              "eligible": false,
+                              "lost": 200,
+                              "gained": 200,
+                              "newAmbiguous": 0,
+                              "clipped": false
+                            }
+                          },
+                          {
+                            "name": "new visible label",
+                            "expected": false,
+                            "result": {
+                              "eligible": false,
+                              "lost": 0,
+                              "gained": 100,
+                              "newAmbiguous": 0,
+                              "clipped": false
+                            }
+                          },
+                          {
+                            "name": "new unlabelled",
+                            "expected": true,
+                            "result": {
+                              "eligible": true,
+                              "lost": 0,
+                              "gained": 0,
+                              "newAmbiguous": 0,
+                              "clipped": false
+                            }
+                          }
+                        ],
+                        "scope": "Conservative source-only additive role ray preflight, original fixed and estimated views, retains final gates and standard default. No independent holdouts during search.",
+                        "status": "queued strict guarded alternative",
+                        "physicalFitCertified": false,
+                        "releaseEligible": false,
+                        "run": 52899480960
+                      }
+                    },
+                    "instructionGuide": {
+                      "branch": "research/minivan-443-instruction-guide",
+                      "head": "314a911283cf5758a323244f6ad3c89bdcff68b8",
+                      "tree": "561308ae4182e0bb8fe7bc5d91ac151dba796ea7",
+                      "parent": "9af36cc9338daea008b3ad17b5aa435a51e623f3",
+                      "paths": [
+                        {
+                          "path": "car-instruction-booklet.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "94d2c9400770c8dbf9abf8a7724ebf9ff6502f3f"
+                        },
+                        {
+                          "path": "car-instruction-illustrator.js",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "18ecedb985df8997bc71ca4517181a2edadc141a"
+                        },
+                        {
+                          "path": "scripts/research-minivan-443-instruction-guide.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "522ea145a4439e96fbb07f4d631d076ccff9893c"
+                        },
+                        {
+                          "path": ".github/workflows/minivan-443-instruction-guide.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "5f6b469f8ed5fc28a55a1a3752ee143c03a377f6"
+                        }
+                      ],
+                      "verified": [
+                        {
+                          "path": "car-instruction-booklet.js",
+                          "ok": true
+                        },
+                        {
+                          "path": "car-instruction-illustrator.js",
+                          "ok": true
+                        },
+                        {
+                          "path": "scripts/research-minivan-443-instruction-guide.cjs",
+                          "ok": true
+                        },
+                        {
+                          "path": ".github/workflows/minivan-443-instruction-guide.yml",
+                          "ok": true
+                        }
+                      ],
+                      "placementHash": "c19e044789b54502e5b91e5d602e2b1a3fcc3815f900e24f7ece4c26a9a3a393",
+                      "parts": 443,
+                      "chapters": 19,
+                      "filterControls": {
+                        "cases": 320,
+                        "types": [
+                          1922,
+                          461,
+                          624,
+                          89,
+                          452
+                        ],
+                        "exact": true
+                      },
+                      "status": "Full exact offline guide generated; every encoded RGBA pixel independently decoded, 446 operations, 962 diagrams, 16 approach pairs, 19 chapters, 98 chapter cards, 5.54 MB; no browser or physical guide claim.",
+                      "physicalFitCertified": false,
+                      "releaseEligible": false,
+                      "run": 52898841712,
+                      "job": 163768388436,
+                      "artifact": 18302641666,
+                      "digest": "sha256:5446ca123d92aa64e7ee2998612f20618b99eb3da392cba34959687e6acde725",
+                      "hosted": {
+                        "schema": "technic-provisional-instruction-booklet-v1",
+                        "candidateId": "original-443",
+                        "placementHash": "c19e044789b54502e5b91e5d602e2b1a3fcc3815f900e24f7ece4c26a9a3a393",
+                        "parts": 443,
+                        "chapters": 19,
+                        "operations": 446,
+                        "diagrams": 962,
+                        "inventoryDiagrams": 48,
+                        "inventoryStockEntries": 24,
+                        "approachRequested": 16,
+                        "approachPairs": 16,
+                        "approachSkipped": 0,
+                        "approachDiagrams": 32,
+                        "chapterStockCards": 98,
+                        "chapterStockSections": 19,
+                        "bytes": 5542356,
+                        "physicalFitCertified": false,
+                        "independentCADAccepted": false,
+                        "imageAudit": {
+                          "encoded": 1010,
+                          "legacyBytes": 3768147,
+                          "selectedBytes": 3555623,
+                          "opaque": 1010,
+                          "rgb": 428,
+                          "rgba": 582,
+                          "filters": [
+                            142976,
+                            9581,
+                            92796,
+                            0,
+                            7063
+                          ],
+                          "allExact": true
+                        },
+                        "controlCases": 36,
+                        "controlFilters": [
+                          103,
+                          106,
+                          54,
+                          22,
+                          147
+                        ],
+                        "embeddedImages": 1108,
+                        "uniqueImages": 300,
+                        "legacyHtmlEquivalentBytes": 5825732,
+                        "savedHtmlBytes": 283376,
+                        "savedPercent": 4.86421277188858,
+                        "exactRGBA": true,
+                        "releaseEligible": false,
+                        "independentLayoutCADPreviouslyAccepted": true,
+                        "sourceContinuousMotionAccepted": false
+                      }
                     }
                   },
                   "nativeOffline": {
@@ -62582,6 +62952,33 @@
         "current": "6b3591fcffdaf21e4572eb69",
         "url": "https://papaya-otter-4fdc06.netlify.app"
       }
+    },
+    "v313": {
+      "version": "3.13",
+      "main": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
+      "tree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
+      "netlifyDeploy": "6b35a8c6a5a82d76ffce5e96",
+      "state": "ready",
+      "workflowCount": 52,
+      "jobCount": 142,
+      "exactCandidateHead": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
+      "exactPostMergeFileDiff": 0,
+      "publishedAt": "2026-12-31T01:00:44.219Z",
+      "verification": {
+        "id": "6b35a8c6a5a82d76ffce5e96",
+        "state": "ready",
+        "commit": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
+        "context": "production",
+        "published": "2026-12-31T01:00:44.219Z",
+        "current": {
+          "state": "current",
+          "currentDeploy": {
+            "id": "6b35a8c6a5a82d76ffce5e96",
+            "state": "ready"
+          }
+        },
+        "exact": true
+      }
     }
   },
   "carryForwardReleaseCorrections": [
@@ -63076,37 +63473,66 @@
     "pr": 323,
     "workflows": 51,
     "passedAtObservation": {
-      "success": 50,
-      "in_progress": 1
+      "success": 51
     },
-    "verifiedWorkflows": 50,
-    "verifiedJobs": 111,
-    "productionStatus": "v3.13 exact production remains live",
+    "verifiedWorkflows": 51,
+    "verifiedJobs": 141,
+    "productionStatus": "Exact v3.14 production current and ready",
     "pendingJobDetail": {
       "foreground": "all cases passed",
       "coupledRear": "all cases passed",
       "unitSuite": "all ten shards passed",
       "independentCAD": {
         "run": 52875221959,
-        "success": 29,
-        "in_progress": 1,
-        "remaining": [
-          {
-            "id": 163690227989,
-            "name": "external-cad (feedback)",
-            "status": "in_progress"
+        "success": 30,
+        "allExactHead": true
+      }
+    },
+    "production": {
+      "version": "3.14",
+      "main": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
+      "tree": "ef45737e8f884d881d9e80b85dd25d67cb0525e4",
+      "netlifyDeploy": "6b35d525530bc8bb7adf24ce",
+      "state": "ready",
+      "workflowCount": 51,
+      "jobCount": 141,
+      "exactCandidateHead": "84bce73473dbab377616993e9ea29fec5be8f0c5",
+      "exactPostMergeFileDiff": 0,
+      "publishedAt": "2026-12-31T04:09:47.139Z",
+      "verification": {
+        "id": "6b35d525530bc8bb7adf24ce",
+        "state": "ready",
+        "commit": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
+        "context": "production",
+        "publishedAt": "2026-12-31T04:09:47.139Z",
+        "permalink": "https://6b35d525530bc8bb7adf24ce--papaya-otter-4fdc06.netlify.app",
+        "site": "c97cb0f3-b4a1-40cf-a7ad-82e5c9560dd3",
+        "url": "https://papaya-otter-4fdc06.netlify.app",
+        "current": {
+          "state": "current",
+          "currentDeploy": {
+            "id": "6b35d525530bc8bb7adf24ce",
+            "state": "ready"
           }
-        ],
-        "note": "Long aggregate feedback job remains active; no release before complete."
+        },
+        "exact": true
+      },
+      "verifiedPreview": {
+        "id": "6b35a969014f45313a62e983",
+        "state": "ready",
+        "commit_ref": "84bce73473dbab377616993e9ea29fec5be8f0c5",
+        "review_id": 323,
+        "context": "deploy-preview",
+        "url": "https://6b35a969014f45313a62e983--papaya-otter-4fdc06.netlify.app"
       }
     }
   },
   "cumulativeReleaseCandidate": {
-    "head": "368208523bf390b642c1af80f4a30bba7b830798",
-    "tree": "42de2fa8185ee69bba94f1bd959c739f12133691",
-    "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
-    "scope": "v3.14–v3.43 cumulative",
-    "expectedPaths": 297,
+    "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+    "tree": "b6d2666a4ddf98a959878047570cd4c2232c8176",
+    "base": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
+    "scope": "v3.15–v3.43 corrected cumulative, including 29 compatibility repairs",
+    "expectedPaths": 309,
     "missing": [],
     "unexpected": [],
     "wrong": [],
@@ -63115,9 +63541,9 @@
     "branch": "release/v3.43-cumulative-quality-gate",
     "pr": 324,
     "prUrl": "https://github.com/MaviUK/technic-design-lab/pull/324",
-    "prBase": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
-    "prHead": "368208523bf390b642c1af80f4a30bba7b830798",
-    "changedFiles": 297,
+    "prBase": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
+    "prHead": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+    "changedFiles": 309,
     "actualPaths": [
       [
         ".github/workflows/actual-four-photo-end-rail-recovery.yml",
@@ -63204,10 +63630,6 @@
         "added"
       ],
       [
-        ".github/workflows/mixed-slope-seats-browser.yml",
-        "added"
-      ],
-      [
         ".github/workflows/one-click-detailed-photo-body-estate-van.yml",
         "added"
       ],
@@ -63265,10 +63687,6 @@
       ],
       [
         ".github/workflows/wheel-bracketed-shadow-intake.yml",
-        "added"
-      ],
-      [
-        "RELEASE_NOTES/v3.14.md",
         "added"
       ],
       [
@@ -63388,6 +63806,14 @@
         "modified"
       ],
       [
+        "car-broad-shell-actual-ui.test.cjs",
+        "modified"
+      ],
+      [
+        "car-broad-shell-portfolio-ui.test.cjs",
+        "modified"
+      ],
+      [
         "car-browser-native-assets.test.cjs",
         "modified"
       ],
@@ -63432,6 +63858,10 @@
         "added"
       ],
       [
+        "car-construction-recovery-ui.test.cjs",
+        "modified"
+      ],
+      [
         "car-construction-recovery-worker.js",
         "modified"
       ],
@@ -63444,11 +63874,27 @@
         "modified"
       ],
       [
+        "car-dark-paint-window-cues.test.cjs",
+        "modified"
+      ],
+      [
+        "car-dark-paint-window-ui.test.cjs",
+        "modified"
+      ],
+      [
         "car-detailed-finish-policy.js",
         "added"
       ],
       [
         "car-direct-broad-shell.js",
+        "modified"
+      ],
+      [
+        "car-direct-photo-ui.test.cjs",
+        "modified"
+      ],
+      [
+        "car-direct-rear-axle-ui.test.cjs",
         "modified"
       ],
       [
@@ -63548,6 +63994,10 @@
         "modified"
       ],
       [
+        "car-large-body-photo-ui.test.cjs",
+        "modified"
+      ],
+      [
         "car-large-body-repeat.js",
         "modified"
       ],
@@ -63564,16 +64014,8 @@
         "modified"
       ],
       [
-        "car-mixed-slope-seats-evidence.js",
-        "added"
-      ],
-      [
-        "car-mixed-slope-seats-worker.js",
-        "added"
-      ],
-      [
         "car-mixed-slope-seats.js",
-        "added"
+        "modified"
       ],
       [
         "car-native-segmented-rear-axle.js",
@@ -63692,6 +64134,10 @@
         "added"
       ],
       [
+        "car-selected-all-photo-ui.test.cjs",
+        "modified"
+      ],
+      [
         "car-selected-bent-native-corner-carrier.js",
         "added"
       ],
@@ -63720,7 +64166,15 @@
         "modified"
       ],
       [
+        "car-selected-deeper-photo-ui.test.cjs",
+        "modified"
+      ],
+      [
         "car-selected-detail-surface.js",
+        "modified"
+      ],
+      [
+        "car-selected-end-photo-ui.test.cjs",
         "modified"
       ],
       [
@@ -63737,7 +64191,7 @@
       ],
       [
         "car-selected-mixed-slope-seats.js",
-        "added"
+        "modified"
       ],
       [
         "car-selected-native-root-bridge.js",
@@ -63805,6 +64259,14 @@
       ],
       [
         "car-short-crest-evidence.js",
+        "modified"
+      ],
+      [
+        "car-short-crest-ui.test.cjs",
+        "modified"
+      ],
+      [
+        "car-source-aspect-closure-ui.test.cjs",
         "modified"
       ],
       [
@@ -63877,6 +64339,14 @@
       ],
       [
         "car-user-traced-guarded-native.test.cjs",
+        "modified"
+      ],
+      [
+        "car-user-traced-outline-ui.test.cjs",
+        "modified"
+      ],
+      [
+        "car-wheel-arc-fit.js",
         "modified"
       ],
       [
@@ -64177,11 +64647,11 @@
       ],
       [
         "scripts/mixed-slope-seats-browser-preflight.cjs",
-        "added"
+        "modified"
       ],
       [
-        "scripts/mixed-slope-seats.test.cjs",
-        "added"
+        "scripts/multi-band-wheel-arc.test.cjs",
+        "modified"
       ],
       [
         "scripts/native-root-bridge-browser-preflight.cjs",
@@ -64218,6 +64688,10 @@
       [
         "scripts/one-photo-generic-front-relay.cjs",
         "added"
+      ],
+      [
+        "scripts/original-curved-backdrop.test.cjs",
+        "modified"
       ],
       [
         "scripts/original-mesh-depth-vehicle-fixtures.js",
@@ -64310,14 +64784,14 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "success": 53,
-      "failure": 24,
-      "in_progress": 4
+      "in_progress": 11,
+      "success": 7,
+      "queued": 63
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
-    "reason": "Original 81-workflow PR remains intact while seven observed failures are investigated on a separate repair branch; must replay the entire corrected candidate before publication.",
-    "verifiedWorkflows": 53,
-    "verifiedJobs": 115,
+    "reason": "Fresh exact corrected PR gate on published v3.14; all 309 path changes verified against exact reconciled tree, none removed or reverting v3.14. Await all fresh release gates and matching preview.",
+    "verifiedWorkflows": 0,
+    "verifiedJobs": 0,
     "corrections": {
       "branch": "research/cumulative-release-gate-repairs-1",
       "head": "0c328f2db3c6dbda5ef99dab82aa26831d1936b5",
@@ -64679,11 +65153,33 @@
       "simultaneousMotionCertified": false,
       "artifact": 18299468599,
       "digest": "sha256:6188eaa051eb94678f67cf4823ba58c22c2feb81d0528aef9f0444da37657001"
-    }
+    },
+    "priorFailedCandidate": {
+      "head": "368208523bf390b642c1af80f4a30bba7b830798",
+      "tree": "42de2fa8185ee69bba94f1bd959c739f12133691",
+      "base": "d5beb3777b7d2713036d7be0248a90c99e76fc83",
+      "workflowStatus": {
+        "success": 53,
+        "failure": 24,
+        "in_progress": 4
+      },
+      "verifiedWorkflows": 53,
+      "verifiedJobs": 115,
+      "changedFiles": 297,
+      "notPublished": true
+    },
+    "priorCandidate": "368208523bf390b642c1af80f4a30bba7b830798",
+    "repairHead": "0c328f2db3c6dbda5ef99dab82aa26831d1936b5",
+    "expectedDelta": 309,
+    "verifiedTree": true,
+    "verifiedRepairBlobs": 29,
+    "previousFailedHeadNotReleased": true,
+    "status": "corrected exact candidate pushed, fresh full gate required; await PR base snapshot refresh",
+    "releaseEligible": false
   },
   "localExecutorRestored": {
     "status": "offline",
-    "note": "Native source archive recovered and independently checked in V8, GitHub/Dedicated hosted workflows used. No dependency on unavailable local executor for these checks; full corrected cumulative suite still pending."
+    "note": "New local executor recheck returned 502; meaningful exact GitHub and hosted work continued: v3.14 publication, corrected cumulative gate, 443 full guide, role-protected contour research. Not blocked."
   },
   "releaseGatePipelineResearch": {
     "path": "research/release-gate-overlap-audit.json",
