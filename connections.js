@@ -105,9 +105,11 @@
   }else if(def.kind==='slope'){
     // Bottom socket plane at y=0; conservative per-stud bounding volumes.
     // A sloping face or tile never provides a fictitious top stud.
-    for(let x=0;x<def.length;x++){
-      const h=def.plateau&&x<def.plateau?def.height:def.height-(def.height-def.lowHeight)*Math.max(0,x-def.plateau)/(def.length-def.plateau);
-      body([x,h/2,0],[.5,h/2,.5]);clutch(x,0,x<def.plateau?def.height:null,0);
+    for(let x=0;x<def.length;x++)for(let z=0;z<def.width;z++){
+      // Optional source-audited, conservative per-stud heights. The
+      // 4 LDU top-stud extrusion is represented by its mating plane only.
+      const h=def.cellHeights?def.cellHeights[x]:def.plateau&&x<def.plateau?def.height:def.height-(def.height-def.lowHeight)*Math.max(0,x-def.plateau)/(def.length-def.plateau);
+      body([x,h/2,z],[.5,h/2,.5]);clutch(x,z,x<def.plateau?def.height:null,0);
     }
   }else if(def.kind==='beam'){
     for(let i=0;i<def.holes;i++)port([i,0,0],Z,def.portTypes[i]);

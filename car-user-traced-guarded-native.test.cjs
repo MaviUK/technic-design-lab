@@ -49,7 +49,7 @@ async function worker(job){
  const messages=[],fetches=[],ctx=vm.createContext({console,crypto:require('node:crypto').webcrypto,Response,DecompressionStream,TextDecoder,TextEncoder,URL:globalThis.URL,btoa,atob,structuredClone,setTimeout,clearTimeout,fetch:async n=>{assert.match(n,/^cad-native-bundles\/(?:manifest\.json|source-[0-9]{2}\.json\.gz)$/);fetches.push(n);return new Response(fs.readFileSync(P.resolve(__dirname,n)));}});
  ctx.self=ctx;ctx.postMessage=v=>{messages.push(JSON.parse(JSON.stringify(v)));if(v.type==='progress')console.log(v.message);};ctx.importScripts=(...files)=>{for(const n of files){assert.match(n,/^[a-z0-9.-]+\.js$/);vm.runInContext(fs.readFileSync(P.join(__dirname,n),'utf8'),ctx,{filename:n});}};
  vm.runInContext(fs.readFileSync(P.join(__dirname,'car-large-body-refinement-worker.js'),'utf8'),ctx,{filename:'car-large-body-refinement-worker.js'});ctx.jobJson=JSON.stringify(job);await vm.runInContext('self.onmessage({data:JSON.parse(jobJson)})',ctx);
- const m=require('./cad-native-bundles/manifest.json');assert.equal(m.models,95);assert.deepEqual(m.chunks.at(-2).models,['3040b']);assert.deepEqual(m.chunks.at(-1).models,['3710','54200']);assert.deepEqual(fetches,['cad-native-bundles/manifest.json',...m.chunks.map(c=>'cad-native-bundles/'+c.file)]);return messages.at(-1);
+ const m=require('./cad-native-bundles/manifest.json');assert.equal(m.models,100);assert.deepEqual(m.chunks[15].models,['3040b']);assert.deepEqual(m.chunks[16].models,['3710','54200']);assert.deepEqual(fetches,['cad-native-bundles/manifest.json',...m.chunks.map(c=>'cad-native-bundles/'+c.file)]);return messages.at(-1);
 }
 
 (async()=>{
