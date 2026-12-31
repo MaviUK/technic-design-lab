@@ -1,0 +1,52 @@
+name: Complete 443-part minivan provisional guide with lossless diagram verification (research)
+on:
+  push:
+    branches: [research/minivan-443-instruction-guide]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  full-guide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate unchanged original input and tested reinforced candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18243147373/zip > /tmp/frozen-minivan.zip
+          echo 'b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c  /tmp/frozen-minivan.zip' | sha256sum -c -
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18301136119/zip > /tmp/source-qualified-443.zip
+          echo '00a55a3f1a9ba65a195948fbb2625822396eec9ce729179c2774a2dfbb2c893b  /tmp/source-qualified-443.zip' | sha256sum -c -
+          unzip -q /tmp/frozen-minivan.zip -d /tmp/frozen-minivan
+          unzip -q /tmp/source-qualified-443.zip -d /tmp/source-qualified-443
+          p=$(find /tmp/frozen-minivan -type f -name frozen-job.json)
+          test -f "$p"
+          cp "$p" /tmp/minivan-original-job.json
+          echo '856bc846e22e82c6e9fb8d17d52d32521b5f54a8d8b921ee959733a31db14fff  /tmp/minivan-original-job.json' | sha256sum -c -
+          for kind in candidate access; do
+            p=$(find /tmp/source-qualified-443 -type f -path "*/minivan-redundancy-source/original-$kind.json")
+            test -f "$p"
+            cp "$p" "/tmp/443-$kind.json"
+          done
+      - name: Replay original accepted assembly and audit every full-resolution guide image
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          set -euo pipefail
+          node scripts/research-minivan-443-instruction-guide.cjs /tmp/minivan-original-job.json /tmp/443-candidate.json /tmp/443-access.json /tmp/minivan-443-guide
+          test -s /tmp/minivan-443-guide/minivan-443-provisional-guide.html
+          jq -e '.exactRGBA == true and .parts == 443 and .chapters == 19 and .physicalFitCertified == false' /tmp/minivan-443-guide/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-minivan-443-provisional-guide
+          path: /tmp/minivan-443-guide/
+          if-no-files-found: warn
