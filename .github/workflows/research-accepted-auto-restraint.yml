@@ -1,0 +1,57 @@
+name: Exact accepted automatic four-class nominal body restraint audit (research)
+on:
+  push:
+    branches: [research/accepted-auto-structural-restraint-audit]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact nominal rotation controls
+        run: |
+          node --check scripts/research-accepted-auto-restraint.cjs
+          node car-nominal-body-articulation-audit.test.cjs
+      - name: Authenticate accepted original four-class artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/accepted" "$RUNNER_TEMP/audit"
+          get() {
+            local profile="$1" id="$2" sum="$3" head="$4"
+            mkdir -p "$RUNNER_TEMP/accepted/$profile" "$RUNNER_TEMP/unpacked-$profile"
+            gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$id" > "$RUNNER_TEMP/$profile-meta.json"
+            jq -e --arg head "$head" --arg sum "sha256:$sum" --argjson id "$id" '.id==$id and .expired==false and .digest==$sum and .workflow_run.id==52919681316 and .workflow_run.head_sha==$head' "$RUNNER_TEMP/$profile-meta.json"
+            gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$profile.zip"
+            printf '%s  %s\n' "$sum" "$RUNNER_TEMP/$profile.zip" | sha256sum -c -
+            unzip -q "$RUNNER_TEMP/$profile.zip" -d "$RUNNER_TEMP/unpacked-$profile"
+            mapfile -t studies < <(find "$RUNNER_TEMP/unpacked-$profile" -type f -name large-study.json)
+            test "${#studies[@]}" -eq 1
+            local source="$(dirname "${studies[0]}")"
+            for file in report.json large-study.json model.json result.json support-cuts.json provisional-chapters.ldr; do
+              test -f "$source/$file"
+              cp "$source/$file" "$RUNNER_TEMP/accepted/$profile/$file"
+            done
+          }
+          get van 18312321393 7dfd623e1e8fe3b8c5e5dc5b789df6d9ba1c0ccdc0994e66801af7e0bfceb0ae 0b8965a5cca899e7b05ba95d84b7fbff7ca7155d
+          get estate 18312181406 86df457eecc010e1385af7462dff66c9853b727bc5a1fffa7abbd2f435828ad3 0b8965a5cca899e7b05ba95d84b7fbff7ca7155d
+          get crossover 18310879849 1dcbeeb87491dd3a63335dd493d7bb0680e91c1a47b6df0fc3458f80b6b22185 0b8965a5cca899e7b05ba95d84b7fbff7ca7155d
+          get roadster 18310709071 9f48986b8d53691cf632728dcd01cbade65be6a76319bcd7f146daa4e1493520 0b8965a5cca899e7b05ba95d84b7fbff7ca7155d
+      - name: Audit frozen original and accepted final models without changing placement
+        run: node scripts/research-accepted-auto-restraint.cjs "$RUNNER_TEMP/accepted" "$RUNNER_TEMP/audit"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-accepted-auto-four-class-nominal-restraint
+          path: ${{ runner.temp }}/audit/
+          if-no-files-found: warn
