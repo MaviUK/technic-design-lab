@@ -1,0 +1,57 @@
+name: Exact native plate partition and source-observed owner contact diagnostic (research)
+on:
+  push:
+    branches: [research/estate-native-window-partition-contacts]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  contact-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate exact actual 785-to-815 failed stage captured before independent holdout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18310610567 > /tmp/estate-meta.json
+          jq -e '.id == 18310610567 and .name == "exact-estate-three-hole-failed-stage" and .digest == "sha256:8d007edc6554254ae495e2b4a5e17cef48b1020279a4796d9df478df4fbcc412" and .expired == false and .workflow_run.id == 52914805555 and .workflow_run.head_sha == "ad58d25b03f92fd5350a5be6d6ccb9bf3ef273f0"' /tmp/estate-meta.json
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18310610567/zip > /tmp/estate-frozen.zip
+          echo '8d007edc6554254ae495e2b4a5e17cef48b1020279a4796d9df478df4fbcc412  /tmp/estate-frozen.zip' | sha256sum -c -
+          unzip -q /tmp/estate-frozen.zip -d /tmp/estate-frozen
+          mapfile -t paths < <(find /tmp/estate-frozen -type f -name three-hole-frozen-worker-input.json)
+          test "${#paths[@]}" -eq 1
+          d=$(dirname "${paths[0]}")
+          test -f "$d/three-hole-frozen-worker-result.json"
+          test -f "$d/report.json"
+          echo "FROZEN_DIR=$d" >> "$GITHUB_ENV"
+      - name: Authenticate exact source-only window owner observation audit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18309594470 >/tmp/owner-meta.json
+          jq -e '.id == 18309594470 and .name == "exact-estate-window-refine-whole-native-owner" and .digest == "sha256:f8330cd7f291491ce4b121f56853f315a940c3f1ad9e5461bb27c9861ed6ba28" and .expired == false and .workflow_run.id == 52918591187 and .workflow_run.head_sha == "845fb4a58d1acf0b4a6b3fb3d878b15c2d937d70"' /tmp/owner-meta.json
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18309594470/zip >/tmp/window-owner.zip
+          echo 'f8330cd7f291491ce4b121f56853f315a940c3f1ad9e5461bb27c9861ed6ba28  /tmp/window-owner.zip' | sha256sum -c -
+          unzip -q /tmp/window-owner.zip -d /tmp/window-owner
+          p=$(find /tmp/window-owner -type f -name report.json)
+          test -f "$p"
+          echo "OWNER_REPORT=$p" >> "$GITHUB_ENV"
+      - name: Test exact plate footprint, retained physical stud contacts and disconnected negative control
+        run: node car-native-plate-partition-research.test.cjs
+      - name: Audit source-observed neutral stock owners, two-piece partitions, all retained mates and metadata
+        run: node scripts/estate-window-partition-diagnostic.cjs "$FROZEN_DIR" "$OWNER_REPORT" /tmp/window-partition
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-estate-native-window-partition-contact-audit
+          path: /tmp/window-partition/
+          if-no-files-found: warn
