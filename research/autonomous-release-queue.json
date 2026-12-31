@@ -29,7 +29,7 @@
     "head": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
     "tree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
     "base": "6b1382062a4ef40f487ac623db2e17e69df5d783",
-    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 46 passed and 103 successful jobs individually checked, 6 pending; exact Netlify preview passed; no merge until all strict release gates pass."
+    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 47 passed and 104 successful jobs checked, 5 pending; exact Netlify preview passed; no merge until all strict release gates pass."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -26259,7 +26259,65 @@
                             "releaseEligible": false,
                             "heldOutUsedForSelection": false
                           },
-                          "detail": "3 actual 8:24 spur layouts, two independent bearing hosts, 4 free-rotation mates, exact phase 7.5 degrees, local source bearing outside-contact localization and continuous gear pair separation, no unresolved positive/axial changed pairs. All withheld due source silhouette regression; no 8:8 independent bearing port pair on existing chassis."
+                          "detail": "3 actual 8:24 spur layouts, two independent bearing hosts, 4 free-rotation mates, exact phase 7.5 degrees, local source bearing outside-contact localization and continuous gear pair separation, no unresolved positive/axial changed pairs. All withheld due source silhouette regression; no 8:8 independent bearing port pair on existing chassis.",
+                          "chassisPinned": {
+                            "branch": "research/source-pinned-bearing-spur-atlas",
+                            "head": "dad5912eb97c6111dfdf62fee0c09bfb23d3577f",
+                            "tree": "fd2ecbac9e61ea3253bda5c98f17e88ff8480d45",
+                            "paths": [
+                              {
+                                "path": "car-chassis-pinned-bearing-atlas.js",
+                                "mode": "100644",
+                                "type": "blob",
+                                "sha": "568536f2eacc7ad3390acf6737bb31feea7fbedb"
+                              },
+                              {
+                                "path": "scripts/research-source-pinned-bearing-spur-atlas.cjs",
+                                "mode": "100644",
+                                "type": "blob",
+                                "sha": "24fcddf972b7218b860fec829a7d8303d068230a"
+                              },
+                              {
+                                "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                                "mode": "100644",
+                                "type": "blob",
+                                "sha": "8447ed0a2f1074dc64fb61b7875b6fddc77539ba"
+                              }
+                            ],
+                            "run": 52870822197,
+                            "job": 163675578513,
+                            "artifact": 18290299577,
+                            "digest": "f1cd3bab75d434b57f2b7e5c7ba714c4503dccd234af7eba583844a8757ea3ec",
+                            "status": "completed diagnostic withheld",
+                            "result": {
+                              "rootCount": 55,
+                              "control": {
+                                "pairs": 10,
+                                "shaft": true,
+                                "missingIndependentRootRejected": true
+                              },
+                              "rows": 66,
+                              "nominal": 0,
+                              "fixedSource": 0,
+                              "rotor": 0,
+                              "source": 0,
+                              "sourceEligible": 0,
+                              "chosen": null,
+                              "holdout": null,
+                              "access": null,
+                              "accepted": false,
+                              "physicalFitCertified": false,
+                              "runningDriveAccepted": false,
+                              "loadedMotionCertified": false,
+                              "wholeMechanismAccepted": false,
+                              "ordinaryRoundTripAccepted": false,
+                              "releaseEligible": false,
+                              "heldOutUsedForSelection": false
+                            },
+                            "detail": "10 valid self-contained positive-control bearing pair configurations, two independent roots required. On actual 659 model 20 nominal pinned pairs at +-1 horizontal gear offset; 66 rows, no valid complete shaft installation; add-only bearing extension failed. Need co-designed rear mounting frame with open shaft corridors, then revalidate wheel mount, body masks and rotor source surfaces.",
+                            "physicalFitCertified": false,
+                            "releaseEligible": false
+                          }
                         },
                         "physicalFitCertified": false,
                         "releaseEligible": false
@@ -27116,11 +27174,259 @@
                           }
                         ],
                         "run": 52863129649,
-                        "status": "in_progress",
+                        "status": "completed diagnostic withheld",
                         "sourceModelHash": "aad0d2c8c5cdaea07541a1d999f3afa9c259ee2b34251807177334e253d3f3b1",
                         "description": "Source-only overhead gap-weighted independent upper skin rail groups on exact full-size wheel mounted body; strict per-view source, role, arch, support, source clash, assembly access and post-selection held-out gates. Separate comparison to 659-piece small-wheel model; no physical or release assertion.",
                         "physicalFitCertified": false,
-                        "releaseEligible": false
+                        "releaseEligible": false,
+                        "job": 163649446625,
+                        "artifact": 18288849467,
+                        "digest": "816b121ab5a50530d2bf56dcb468568151192a24e82f9444144364fb1d17817d",
+                        "result": {
+                          "localAccepted": false,
+                          "portfolioAccepted": false,
+                          "parts": 500,
+                          "placementHash": "aad0d2c8c5cdaea07541a1d999f3afa9c259ee2b34251807177334e253d3f3b1",
+                          "sourceLocal": {
+                            "eligible": true,
+                            "views": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 49.3304,
+                                "after": 49.3304,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 64.1273,
+                                "after": 64.1273,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 49.3304,
+                                "after": 49.3304,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 63.8296,
+                                "after": 63.8296,
+                                "nonRegression": true
+                              }
+                            ],
+                            "foreground": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 49.3304,
+                                "after": 49.3304,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 64.1179,
+                                "after": 64.1179,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 49.3304,
+                                "after": 49.3304,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 63.8296,
+                                "after": 63.8296,
+                                "nonRegression": true
+                              }
+                            ],
+                            "gain": 0
+                          },
+                          "sourceLatest": {
+                            "eligible": false,
+                            "views": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.7157,
+                                "after": 49.3304,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 65.3932,
+                                "after": 64.1273,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.7157,
+                                "after": 49.3304,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 76.1145,
+                                "after": 63.8296,
+                                "nonRegression": false
+                              }
+                            ],
+                            "foreground": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.7157,
+                                "after": 49.3304,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 65.3839,
+                                "after": 64.1179,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 51.7157,
+                                "after": 49.3304,
+                                "nonRegression": false
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 76.1145,
+                                "after": 63.8296,
+                                "nonRegression": false
+                              }
+                            ],
+                            "gain": -4.580349999999999
+                          },
+                          "sourceOriginal": {
+                            "eligible": false,
+                            "views": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 45.6943,
+                                "after": 49.3304,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.1971,
+                                "after": 64.1273,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 45.6943,
+                                "after": 49.3304,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 69.1749,
+                                "after": 63.8296,
+                                "nonRegression": false
+                              }
+                            ],
+                            "foreground": [
+                              {
+                                "id": "front",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 45.6943,
+                                "after": 49.3304,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "left",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 56.1878,
+                                "after": 64.1179,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "rear",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 45.6943,
+                                "after": 49.3304,
+                                "nonRegression": true
+                              },
+                              {
+                                "id": "overhead",
+                                "basis": "uploaded-photo",
+                                "advisory": false,
+                                "before": 69.1749,
+                                "after": 63.8296,
+                                "nonRegression": false
+                              }
+                            ],
+                            "gain": 2.464275000000004
+                          },
+                          "holdoutLocal": null,
+                          "holdoutGlobal": null,
+                          "residual": 10,
+                          "chapters": 0,
+                          "passes": [
+                            {
+                              "accepted": null,
+                              "rejected": {
+                                "no fixed overhead deficit recovery": 61,
+                                "nominal assembly access": 42,
+                                "visible feature roles": 7,
+                                "protected exterior": 34,
+                                "support path": 2
+                              }
+                            }
+                          ],
+                          "physicalFitCertified": false,
+                          "releaseEligible": false,
+                          "ordinaryMappingAccepted": false,
+                          "runningDriveAccepted": false,
+                          "heldOutUsedForSelection": false,
+                          "sourceContinuousMotionAccepted": false,
+                          "buildabilityPromoted": false
+                        }
                       }
                     },
                     "earlyCabin": {
@@ -56955,12 +57261,12 @@
     },
     "pr": 322,
     "workflows": 52,
-    "passedAtObservation": 46,
-    "queuedOrRunning": 6,
+    "passedAtObservation": 47,
+    "queuedOrRunning": 5,
     "productionStatus": "Fresh independent gates running; no failure observed",
     "previewPassed": true,
-    "verifiedWorkflows": 46,
-    "verifiedJobs": 103,
+    "verifiedWorkflows": 47,
+    "verifiedJobs": 104,
     "previewContext": [
       {
         "context": "netlify/papaya-otter-4fdc06/deploy-preview",
