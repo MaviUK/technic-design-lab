@@ -1,0 +1,887 @@
+{
+  "schema": "original-pickup-fixed-651-finish-v1",
+  "originalFixtureSha256": "2fbbd0d2429efaeb03dd95478f527014ba9316931b81c02f1e834bf2c30a0998",
+  "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6",
+  "baselineHash": "245c767ad249a712bc3837d3fe6438337ae63c5089a697d47db4990093272e5a",
+  "candidateHash": "084a3ba52e287926ff76a09a6f7ef467d2be169fc9ef62a64401005277c89310",
+  "baselineParts": 613,
+  "candidateParts": 651,
+  "added": [
+    {
+      "id": "tile-finish-fa4b15492fcd805be92f",
+      "part": "3069b",
+      "position": [
+        21,
+        11,
+        14.3
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        1,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-d2707308fd7b890525a6",
+      "part": "3069b",
+      "position": [
+        21,
+        11,
+        -14.3
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        1,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-aedaf6d2d85e587d6acd",
+      "part": "3069b",
+      "position": [
+        20,
+        11,
+        14.7
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        1,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-9174151a2751044a04b8",
+      "part": "3069b",
+      "position": [
+        20,
+        11,
+        -14.7
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        1,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-77a612dbc18f5075e9a3",
+      "part": "3069b",
+      "position": [
+        20,
+        9,
+        -14.3
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "along": [
+        1,
+        0,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-71d0dab6d4d1372251e4",
+      "part": "3069b",
+      "position": [
+        20,
+        9,
+        14.3
+      ],
+      "axis": [
+        0,
+        -1,
+        0
+      ],
+      "along": [
+        1,
+        0,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-6ec08218d37370e92e6e",
+      "part": "3069b",
+      "position": [
+        20,
+        10,
+        14.3
+      ],
+      "axis": [
+        0,
+        -1,
+        0
+      ],
+      "along": [
+        1,
+        0,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-66673a5a5fe6a5e23d9f",
+      "part": "3069b",
+      "position": [
+        20,
+        10,
+        -14.3
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "along": [
+        1,
+        0,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-dd5466276da13894f7c5",
+      "part": "3069b",
+      "position": [
+        64,
+        12,
+        -15.3
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        1,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-76aed38f3322d6f05173",
+      "part": "3069b",
+      "position": [
+        63,
+        12,
+        15.3
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        1,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-6eee8d82eb403716683f",
+      "part": "3069b",
+      "position": [
+        63,
+        12,
+        -15.3
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        1,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-62a50c52e511dd0d0b92",
+      "part": "3069b",
+      "position": [
+        64,
+        12,
+        15.3
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        1,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-6158e5a3f4765b21d940",
+      "part": "3069b",
+      "position": [
+        62,
+        12,
+        -15.3
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        1,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-5c9cabab218a5e2b3ec8",
+      "part": "3069b",
+      "position": [
+        62,
+        12,
+        15.3
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        1,
+        0
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-f73be4d4c7dbbd693510",
+      "part": "3069b",
+      "position": [
+        62,
+        18.3,
+        13
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-bf02199aff740363edac",
+      "part": "3069b",
+      "position": [
+        67,
+        18.3,
+        -14
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-a8e6a3091758c14964c2",
+      "part": "3069b",
+      "position": [
+        67,
+        18.3,
+        13
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-a1560d22d04891171a48",
+      "part": "3069b",
+      "position": [
+        69,
+        18.3,
+        -14
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-9929899eccf13eb8f29a",
+      "part": "3069b",
+      "position": [
+        68,
+        18.3,
+        13
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-91f599f68e0ba92763b9",
+      "part": "3069b",
+      "position": [
+        69,
+        18.3,
+        13
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-1b508da7e6dacfff4e16",
+      "part": "3069b",
+      "position": [
+        68,
+        18.3,
+        -14
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-0a3780143c88bc6eef14",
+      "part": "3069b",
+      "position": [
+        62,
+        18.3,
+        -14
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-f7ca3d7e96fa19d7fa91",
+      "part": "3069b",
+      "position": [
+        61,
+        18.3,
+        -14
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-d6509bbaefc8ef8e789b",
+      "part": "3069b",
+      "position": [
+        61,
+        18.3,
+        13
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-cc6f62aaa85f588dc2a3",
+      "part": "3069b",
+      "position": [
+        63,
+        18.3,
+        -14
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-bc1c44c73a0541b22a64",
+      "part": "3069b",
+      "position": [
+        63,
+        18.3,
+        13
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-afedb1548cb9964c2e88",
+      "part": "3069b",
+      "position": [
+        60,
+        18.3,
+        13
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-8a64aa6680b8a02bfebf",
+      "part": "3069b",
+      "position": [
+        64,
+        18.3,
+        -14
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-801c056921db866f242a",
+      "part": "3069b",
+      "position": [
+        66,
+        18.3,
+        -14
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-7bd180b2c26d69b041bd",
+      "part": "3069b",
+      "position": [
+        58,
+        18.3,
+        -14
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-67d29974d03d4cd66d7d",
+      "part": "3069b",
+      "position": [
+        60,
+        18.3,
+        -14
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-54fdc24f6fca6baa6435",
+      "part": "3069b",
+      "position": [
+        64,
+        18.3,
+        13
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-4b8dd18d0ede3d0dcd7f",
+      "part": "3069b",
+      "position": [
+        58,
+        18.3,
+        13
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-16e3069819a35cf58019",
+      "part": "3069b",
+      "position": [
+        66,
+        18.3,
+        13
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-ec239f8d9c4017df239c",
+      "part": "3069b",
+      "position": [
+        59,
+        18.3,
+        -14
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-bb801b6b64a9c0edba62",
+      "part": "3069b",
+      "position": [
+        59,
+        18.3,
+        13
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-b16a5e1ff25b4674d4f5",
+      "part": "3069b",
+      "position": [
+        65,
+        18.3,
+        13
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    },
+    {
+      "id": "tile-finish-01b9e1b47c4e023fd3c0",
+      "part": "3069b",
+      "position": [
+        65,
+        18.3,
+        -14
+      ],
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "along": [
+        0,
+        0,
+        1
+      ],
+      "colour_key": "unspecified"
+    }
+  ],
+  "models": [
+    "11212",
+    "11954",
+    "15458",
+    "2438",
+    "2442",
+    "2445",
+    "2780",
+    "2997",
+    "3020",
+    "3021",
+    "3023b",
+    "3034",
+    "3069b",
+    "3070b",
+    "32000",
+    "32123a",
+    "32278",
+    "32316",
+    "32524",
+    "32525",
+    "3713",
+    "3832",
+    "39794",
+    "41239",
+    "4274",
+    "44772",
+    "50451",
+    "61070",
+    "61071",
+    "64179",
+    "64782",
+    "71709",
+    "78329"
+  ],
+  "expected": [
+    {
+      "parts": 613,
+      "hash": "245c767ad249a712bc3837d3fe6438337ae63c5089a697d47db4990093272e5a",
+      "views": [
+        {
+          "id": "front",
+          "score": 58.12
+        },
+        {
+          "id": "left",
+          "score": 55.87
+        },
+        {
+          "id": "rear",
+          "score": 58.12
+        },
+        {
+          "id": "overhead",
+          "score": 62.83
+        }
+      ]
+    },
+    {
+      "parts": 651,
+      "hash": "084a3ba52e287926ff76a09a6f7ef467d2be169fc9ef62a64401005277c89310",
+      "views": [
+        {
+          "id": "front",
+          "score": 58.28
+        },
+        {
+          "id": "left",
+          "score": 56.02
+        },
+        {
+          "id": "rear",
+          "score": 58.28
+        },
+        {
+          "id": "overhead",
+          "score": 62.83
+        }
+      ]
+    }
+  ],
+  "localEvidence": {
+    "sourceClash": true,
+    "clashStats": {
+      "pairs": 23997,
+      "positive": 4,
+      "mating": 38,
+      "triangleTested": 4,
+      "trianglePairs": 0
+    },
+    "staticReservations": true,
+    "nominalSupport": true,
+    "nominalSupportGain": 0,
+    "priorAccess": {
+      "status": "conditional-nominal-rigid-sequence-found",
+      "chapters": 27,
+      "residual": 0
+    },
+    "candidateAccess": {
+      "status": "conditional-nominal-rigid-sequence-found",
+      "chapters": 28,
+      "residual": 0,
+      "replay": true
+    },
+    "compare": {
+      "ok": true,
+      "newTrappedIds": [],
+      "reason": null
+    },
+    "physicalFitCertified": false,
+    "releaseEligible": false
+  },
+  "sourceBasis": "exact fixed original registered silhouettes, not full foreground and depth",
+  "fullRoleProtectionVerified": false,
+  "physicalFitCertified": false,
+  "releaseEligible": false
+}
