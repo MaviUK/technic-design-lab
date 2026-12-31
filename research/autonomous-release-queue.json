@@ -40841,10 +40841,266 @@
                           "head": "175aecd11b691845158f04d30b5f4829624dfd6a",
                           "parent": "139f5c967b7e15c6db7281185707306bc1b6001b",
                           "scope": "Diagnostic only; exact identity differences and missing mates, no candidate acceptance.",
-                          "status": "Exact changed rows and missing mating keys audit submitted; no gate relaxation or candidate acceptance."
+                          "run": 52916441865,
+                          "job": 163825980707,
+                          "status": "Exact diagnostic: all five 443 onward baselines retained; original 421→443 accepted reinforcement removed 4 historical rows and 16 old mating keys, not a new union loss.",
+                          "results": [
+                            {
+                              "label": "original421",
+                              "changedRows": [
+                                {
+                                  "id": "upper-bonnet-support-0--1",
+                                  "before": {
+                                    "id": "upper-bonnet-support-0--1",
+                                    "part": "39794",
+                                    "position": [
+                                      10,
+                                      9,
+                                      -6
+                                    ],
+                                    "axis": [
+                                      0,
+                                      0,
+                                      1
+                                    ],
+                                    "along": [
+                                      1,
+                                      0,
+                                      0
+                                    ],
+                                    "colour_key": "unspecified"
+                                  },
+                                  "after": null
+                                },
+                                {
+                                  "id": "upper-bonnet-support-0-1",
+                                  "before": {
+                                    "id": "upper-bonnet-support-0-1",
+                                    "part": "39794",
+                                    "position": [
+                                      10,
+                                      9,
+                                      6
+                                    ],
+                                    "axis": [
+                                      0,
+                                      0,
+                                      1
+                                    ],
+                                    "along": [
+                                      1,
+                                      0,
+                                      0
+                                    ],
+                                    "colour_key": "unspecified"
+                                  },
+                                  "after": null
+                                },
+                                {
+                                  "id": "shell-3-0-pin-1",
+                                  "before": {
+                                    "id": "shell-3-0-pin-1",
+                                    "part": "2780",
+                                    "position": [
+                                      11,
+                                      12,
+                                      6.5
+                                    ],
+                                    "axis": [
+                                      0,
+                                      0,
+                                      -1
+                                    ],
+                                    "along": [
+                                      1,
+                                      0,
+                                      0
+                                    ],
+                                    "colour_key": "unspecified"
+                                  },
+                                  "after": null
+                                },
+                                {
+                                  "id": "shell-3-1-pin-1",
+                                  "before": {
+                                    "id": "shell-3-1-pin-1",
+                                    "part": "2780",
+                                    "position": [
+                                      11,
+                                      12,
+                                      -6.5
+                                    ],
+                                    "axis": [
+                                      0,
+                                      0,
+                                      -1
+                                    ],
+                                    "along": [
+                                      1,
+                                      0,
+                                      0
+                                    ],
+                                    "colour_key": "unspecified"
+                                  },
+                                  "after": null
+                                }
+                              ],
+                              "missingMates": [
+                                {
+                                  "shaft": "upper-bonnet-support-pin-0--1-8",
+                                  "host": "upper-bonnet-support-0--1",
+                                  "port": 11,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "upper-bonnet-support-pin-0--1-10",
+                                  "host": "upper-bonnet-support-0--1",
+                                  "port": 15,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "upper-bonnet-support-pin-0-1-8",
+                                  "host": "upper-bonnet-support-0-1",
+                                  "port": 11,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "upper-bonnet-support-pin-0-1-10",
+                                  "host": "upper-bonnet-support-0-1",
+                                  "port": 15,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "upper-bonnet-cross-pin-6--1",
+                                  "host": "upper-bonnet-support-0--1",
+                                  "port": 8,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "upper-bonnet-cross-pin-6-1",
+                                  "host": "upper-bonnet-support-0-1",
+                                  "port": 8,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "upper-bonnet-cross-pin-14--1",
+                                  "host": "upper-bonnet-support-0--1",
+                                  "port": 24,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "upper-bonnet-cross-pin-14-1",
+                                  "host": "upper-bonnet-support-0-1",
+                                  "port": 24,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "shell-3-0-pin-0",
+                                  "host": "upper-bonnet-support-0-1",
+                                  "port": 6,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "shell-3-0-pin-1",
+                                  "host": "upper-bonnet-support-0-1",
+                                  "port": 18,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "shell-3-0-pin-1",
+                                  "host": "shell-3-0",
+                                  "port": 18,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "shell-3-1-pin-0",
+                                  "host": "upper-bonnet-support-0--1",
+                                  "port": 6,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "shell-3-1-pin-1",
+                                  "host": "upper-bonnet-support-0--1",
+                                  "port": 18,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "shell-3-1-pin-1",
+                                  "host": "shell-3-1",
+                                  "port": 17,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "fascia-0-a-pin-1",
+                                  "host": "upper-bonnet-support-0-1",
+                                  "port": 20,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                },
+                                {
+                                  "shaft": "fascia-0-b-pin-1",
+                                  "host": "upper-bonnet-support-0--1",
+                                  "port": 20,
+                                  "type": "pin-joint",
+                                  "friction": true
+                                }
+                              ]
+                            },
+                            {
+                              "label": "443",
+                              "changedRows": [],
+                              "missingMates": []
+                            },
+                            {
+                              "label": "635",
+                              "changedRows": [],
+                              "missingMates": []
+                            },
+                            {
+                              "label": "643",
+                              "changedRows": [],
+                              "missingMates": []
+                            },
+                            {
+                              "label": "645",
+                              "changedRows": [],
+                              "missingMates": []
+                            },
+                            {
+                              "label": "647",
+                              "changedRows": [],
+                              "missingMates": []
+                            }
+                          ],
+                          "physicalFitCertified": false,
+                          "releaseEligible": false
                         },
                         "physicalFitCertified": false,
-                        "releaseEligible": false
+                        "releaseEligible": false,
+                        "corrected": {
+                          "branch": "research/minivan-complementary-retained-baseline",
+                          "head": "b3e94ccade6bc010cfee9e926c579f943b466f44",
+                          "parent": "175aecd11b691845158f04d30b5f4829624dfd6a",
+                          "scope": "Proof original 421→443 four exact replaced rows/16 mating keys, require no additional difference and exact all retained on each validated 443/635/643/645/647. Full original/non-additive source, roles, seven-view checks; no acceptance until CAD.",
+                          "run": 52916729358,
+                          "status": "Running exact lineage check plus all source roles, support, seven independent views, access and external CAD; no claim of acceptance yet",
+                          "physicalFitCertified": false,
+                          "releaseEligible": false
+                        }
                       }
                     }
                   }
@@ -77263,7 +77519,14 @@
                 "releaseEligible": false
               }
             ],
-            "status": "Actual rear role regression isolated; geometry improved all 7 views, source/heldout exact worker replay capturing input/result still running. Source role guard drafted but not validated."
+            "status": "Actual rear role regression isolated; geometry improved all 7 views, source/heldout exact worker replay capturing input/result still running. Source role guard drafted but not validated.",
+            "protectedRoute": {
+              "branch": "research/estate-three-bore-role-protection",
+              "parent": "41e90dd8cad9b1d6fbe7a6c80364f89c85bb7155",
+              "head": "09ae0d8d5cb9d82be1230db37f2d40c950a53237",
+              "scope": "Research only. Exact frozen source worker input, role guards source/estimated, independent check after freeze. Workflow awaits authenticated failed stage artifact.",
+              "status": "Source-only role-protection module prepared in GitHub; exact captured test artifact still pending."
+            }
           }
         },
         "van": {
