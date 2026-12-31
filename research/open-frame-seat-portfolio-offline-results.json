@@ -1,0 +1,60 @@
+{
+  "report": [
+    {
+      "name": "minivan",
+      "z": -6,
+      "seats": 6,
+      "options": 122,
+      "historicalRails": 3,
+      "historicalCoverage": true,
+      "proposals": 20,
+      "searchComplete": false
+    },
+    {
+      "name": "minivan",
+      "z": 6,
+      "seats": 6,
+      "options": 122,
+      "historicalRails": 3,
+      "historicalCoverage": true,
+      "proposals": 20,
+      "searchComplete": false
+    },
+    {
+      "name": "notchback",
+      "z": -6,
+      "seats": 8,
+      "options": 70,
+      "historicalRails": 3,
+      "historicalCoverage": true,
+      "proposals": 20,
+      "searchComplete": false
+    },
+    {
+      "name": "notchback",
+      "z": 6,
+      "seats": 8,
+      "options": 70,
+      "historicalRails": 3,
+      "historicalCoverage": true,
+      "proposals": 20,
+      "searchComplete": false
+    }
+  ],
+  "rotatedKnownRails": 3,
+  "tests": {
+    "incompatiblePairRejected": true,
+    "boundedSearchReported": true,
+    "wrongBoreRejected": true,
+    "duplicateRequirementRejected": true
+  },
+  "providerScope": "Only verified straight stock port metadata replay; no full C.place, assembly validation, native source geometry or role gates run in offline isolate.",
+  "releaseEligible": false,
+  "physicalFitCertified": false,
+  "fixtureBlobs": {
+    "minivan": "f9f46b6e840496b6bc848e9b4e787d242e82ede2",
+    "notchback": "7abf86875bede3ba8f6c923c42957bccbe580a32"
+  },
+  "actualEngineReplayStatus": "prepared; not executed because development executor disconnected",
+  "scope": "Frozen original synthetic seat requirements; exact nominal geometry, source visibility and complete assembly gates pending. No vehicle model or product feature promoted."
+}
