@@ -1,0 +1,3 @@
+# Source-guided upward contour recovery
+
+The exact previously CAD-checked 656-part pickup is retained. Expand the genuine native plate/tile/slope catalogue, include both directions and real seat arrangements with separated support, use only the exact uploaded overhead missing-pixel integral to prioritize bounded proposals, then check all four real source masks, protected prior roles and estimated depth, original nominal support and native clashes, complete access replay. Compare the historical 638 source benchmark only after the generic source search. Independent CAD rerenders the original and new exact models and independently checks role pixels, estimated hull depth and every provisional guide chapter. No physical fit or release promotion.
