@@ -1,0 +1,12 @@
+'use strict';
+const A=require('node:assert/strict'),S=require('./car-source-ranked-seat-cover-research'),P=require('./car-open-frame-seat-portfolio-research');
+const seats=[{id:'a',center:[0,0,0],axis:[0,0,1],type:'round',depth:1},{id:'b',center:[2,0,0],axis:[0,0,1],type:'round',depth:1}];
+const o=(key,mask)=>({key,mask,placement:{key},matches:seats.flatMap((s,i)=>mask&(1<<i)?[{seat:i,id:s.id,port:i}]:[])});
+const p={schema:'exact-seat-portfolio-v1',seats,options:[o('short-a',1),o('short-b',2),o('long-a',1),o('long-b',2),o('single',3)]};
+const e=new Map([['short-a',{gain:[0],spill:[]}],['short-b',{gain:[0],spill:[]}],['long-a',{gain:[0,1,12],spill:[]}],['long-b',{gain:[1,2,13],spill:[]}],['single',{gain:[0,12],spill:[]}]]);
+const r=S.search(p,e,{viewSize:10,deficitByView:[3,2],maxRails:2});A(r.searchExhaustiveWithinRailBound);A.deepEqual(r.results[0].options.sort(),['long-a','long-b']);A.deepEqual(r.results[0].source.recovered,[3,2]);A.equal(r.results[0].source.total,5);
+const blocked=S.search(p,e,{viewSize:10,deficitByView:[3,2],maxRails:2,pairAllowed:(a,b)=>!a.key.startsWith('long')||!b.key.startsWith('long')});A(!blocked.results[0].options.every(k=>k.startsWith('long')));
+const capped=S.search(p,e,{viewSize:10,deficitByView:[3,2],maxRails:2,maxStates:1});A(capped.stateLimit&&!capped.searchExhaustiveWithinRailBound);
+A.throws(()=>S.search(p,new Map([...e,['long-a',{gain:[99],spill:[]}]]),{viewSize:10,deficitByView:[3,2]}));
+A.throws(()=>S.search(p,new Map([...e,['long-a',{gain:[0],spill:[0]}]]),{viewSize:10,deficitByView:[3,2]}));
+console.log('SOURCE_RANKED_SEAT_COVER_CONTROLS_PASS');
