@@ -43,6 +43,8 @@ jobs:
           NODE
           cp ../local-minivan-role-safe-priority-gates/report.json /tmp/minivan-holdout/source-gates.json
           cp ../local-minivan-role-safe-priority-gates/{candidate.json,access.json} /tmp/minivan-holdout/
+      - name: Verify exact native source chapter camera framing before rendering
+        run: node scripts/research-leocad-chapter-camera-preflight.cjs /tmp/minivan-holdout/cad-input.json
       - name: Prepare CAD runner
         run: |
           sudo apt-get update -qq

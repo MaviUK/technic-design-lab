@@ -1,0 +1,289 @@
+{
+  "scope": "Offline exact camera-plan verification; no image/render acceptance yet. Prior hosted 441 source/holdout gates passed and independent CAD failed step-004.png clipped (109,196,800,482); strict PNG verifier and all other acceptance conditions unchanged.",
+  "priorRun": 52887402809,
+  "priorJob": 163730858224,
+  "original": {
+    "name": "selected441",
+    "parts": 441,
+    "stepCount": 20,
+    "allNativeBoundsExact": 441,
+    "originalLdrUnchanged": true,
+    "originalFixedJobsUnchanged": 10,
+    "stepJobs": 20,
+    "visiblePartCounts": [
+      19,
+      43,
+      67,
+      74,
+      98,
+      122,
+      146,
+      170,
+      194,
+      218,
+      242,
+      266,
+      290,
+      314,
+      338,
+      362,
+      386,
+      410,
+      434,
+      441
+    ],
+    "first": {
+      "step": 1,
+      "visiblePlacements": 19,
+      "position": [
+        -1638.390953,
+        -1124.735624,
+        -2308.390953
+      ],
+      "target": [
+        670,
+        -250,
+        0
+      ],
+      "up": [
+        0.183013,
+        -0.965926,
+        0.183013
+      ],
+      "sourceBoundsLdu": {
+        "min": [
+          50,
+          -390,
+          -230
+        ],
+        "max": [
+          1290,
+          -110,
+          230
+        ]
+      },
+      "diagonalLdu": 1351.887569,
+      "distanceLdu": 3379.718923,
+      "orthographic": true,
+      "scope": "Exact source-derived cumulative bounds; rendering and visibility still independently checked.",
+      "physicalFitCertified": false
+    },
+    "step4": {
+      "step": 4,
+      "visiblePlacements": 74,
+      "position": [
+        -1884.194383,
+        -1241.984097,
+        -2644.194383
+      ],
+      "target": [
+        760,
+        -240,
+        0
+      ],
+      "up": [
+        0.183013,
+        -0.965926,
+        0.183013
+      ],
+      "sourceBoundsLdu": {
+        "min": [
+          50,
+          -390,
+          -270
+        ],
+        "max": [
+          1470,
+          -90,
+          270
+        ]
+      },
+      "diagonalLdu": 1548.547707,
+      "distanceLdu": 3871.369267,
+      "orthographic": true,
+      "scope": "Exact source-derived cumulative bounds; rendering and visibility still independently checked.",
+      "physicalFitCertified": false
+    },
+    "last": {
+      "step": 20,
+      "visiblePlacements": 441,
+      "position": [
+        -2165.164576,
+        -1372.761521,
+        -2925.164576
+      ],
+      "target": [
+        760,
+        -264.307315,
+        0
+      ],
+      "up": [
+        0.183013,
+        -0.965926,
+        0.183013
+      ],
+      "sourceBoundsLdu": {
+        "min": [
+          11,
+          -530,
+          -319.5
+        ],
+        "max": [
+          1509,
+          1.38537,
+          319.5
+        ]
+      },
+      "diagonalLdu": 1713.095272,
+      "distanceLdu": 4282.73818,
+      "orthographic": true,
+      "scope": "Exact source-derived cumulative bounds; rendering and visibility still independently checked.",
+      "physicalFitCertified": false
+    },
+    "physicalFitCertified": false,
+    "actualRenderingAccepted": false
+  },
+  "redundantAlternative": {
+    "name": "redundant443",
+    "parts": 443,
+    "stepCount": 19,
+    "allNativeBoundsExact": 443,
+    "originalLdrUnchanged": true,
+    "originalFixedJobsUnchanged": 10,
+    "stepJobs": 19,
+    "visiblePartCounts": [
+      19,
+      43,
+      67,
+      84,
+      108,
+      132,
+      156,
+      180,
+      204,
+      228,
+      252,
+      276,
+      300,
+      324,
+      348,
+      372,
+      396,
+      420,
+      443
+    ],
+    "first": {
+      "step": 1,
+      "visiblePlacements": 19,
+      "position": [
+        -1638.390953,
+        -1124.735624,
+        -2308.390953
+      ],
+      "target": [
+        670,
+        -250,
+        0
+      ],
+      "up": [
+        0.183013,
+        -0.965926,
+        0.183013
+      ],
+      "sourceBoundsLdu": {
+        "min": [
+          50,
+          -390,
+          -230
+        ],
+        "max": [
+          1290,
+          -110,
+          230
+        ]
+      },
+      "diagonalLdu": 1351.887569,
+      "distanceLdu": 3379.718923,
+      "orthographic": true,
+      "scope": "Exact source-derived cumulative bounds; rendering and visibility still independently checked.",
+      "physicalFitCertified": false
+    },
+    "step4": {
+      "step": 4,
+      "visiblePlacements": 84,
+      "position": [
+        -1884.194383,
+        -1241.984097,
+        -2644.194383
+      ],
+      "target": [
+        760,
+        -240,
+        0
+      ],
+      "up": [
+        0.183013,
+        -0.965926,
+        0.183013
+      ],
+      "sourceBoundsLdu": {
+        "min": [
+          50,
+          -390,
+          -270
+        ],
+        "max": [
+          1470,
+          -90,
+          270
+        ]
+      },
+      "diagonalLdu": 1548.547707,
+      "distanceLdu": 3871.369267,
+      "orthographic": true,
+      "scope": "Exact source-derived cumulative bounds; rendering and visibility still independently checked.",
+      "physicalFitCertified": false
+    },
+    "last": {
+      "step": 19,
+      "visiblePlacements": 443,
+      "position": [
+        -2165.164576,
+        -1372.761521,
+        -2925.164576
+      ],
+      "target": [
+        760,
+        -264.307315,
+        0
+      ],
+      "up": [
+        0.183013,
+        -0.965926,
+        0.183013
+      ],
+      "sourceBoundsLdu": {
+        "min": [
+          11,
+          -530,
+          -319.5
+        ],
+        "max": [
+          1509,
+          1.38537,
+          319.5
+        ]
+      },
+      "diagonalLdu": 1713.095272,
+      "distanceLdu": 4282.73818,
+      "orthographic": true,
+      "scope": "Exact source-derived cumulative bounds; rendering and visibility still independently checked.",
+      "physicalFitCertified": false
+    },
+    "physicalFitCertified": false,
+    "actualRenderingAccepted": false
+  },
+  "physicalFitCertified": false,
+  "independentCADAccepted": false,
+  "releaseEligible": false
+}
