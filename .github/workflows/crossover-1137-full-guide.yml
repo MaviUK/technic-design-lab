@@ -1,7 +1,7 @@
-name: Actual 1137-part crossover guide exact archive JSON parity (research)
+name: Full crossover guide with seated X-rays, approach pairs and exact Chromium parity (research)
 on:
   push:
-    branches: [research/crossover-1137-guide-json-zero]
+    branches: [research/crossover-1137-integrated-instructions]
 permissions:
   contents: read
   actions: read
@@ -48,6 +48,9 @@ jobs:
         run: |
           set -euo pipefail
           npm ci --ignore-scripts
+          node scripts/research-seated-source-xray.cjs
+          node car-instruction-illustrator.test.cjs
+          node car-instruction-booklet.test.cjs
           node scripts/build.cjs
           google-chrome --version
           node scripts/research-crossover-1137-full-guide.cjs "$(cat "$RUNNER_TEMP/actual/path")" "$(cat "$RUNNER_TEMP/expected/path")/result.json" /tmp/crossover-full-guide

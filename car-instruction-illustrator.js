@@ -5,7 +5,7 @@
  if(local)module.exports=api;else root.TechnicInstructionIllustrator=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(Access,Surface,B,R,P,N,Parts,C){
  'use strict';
- const schema='technic-provisional-instruction-illustrations-v2',W=N.WIDTH*2,H=N.HEIGHT*2,SIZE=W*H,scope='Provisional diagrams of exact seated nominal operation membership, not physical building instructions. Amber is newly added geometry, not a LEGO colour. Fitted cameras are not comparison scores. Local view selection favours visible new parts and attachment hosts, but may leave parts obscured. Close-up rings mark exact nominal mating centres; arrows show modelled insertion direction, not distance. Approach direction is a conservative bounded model, not a validated insertion path; flexibility, support, fingers/tools, load, motion and physical buildability remain unverified.';
+ const schema='technic-provisional-instruction-illustrations-v2',W=N.WIDTH*2,H=N.HEIGHT*2,SIZE=W*H,scope='Provisional diagrams of exact seated nominal operation membership, not physical building instructions. Amber is newly added geometry, not a LEGO colour. Fitted cameras are not comparison scores. Local view selection favours visible new parts and attachment hosts, but may leave parts obscured. A labelled X-ray overlay may highlight hidden added source geometry at its unchanged seated position; it is not normal visibility. Close-up rings mark exact nominal mating centres; arrows show modelled insertion direction, not distance. Approach direction is a conservative bounded model, not a validated insertion path; flexibility, support, fingers/tools, load, motion and physical buildability remain unverified.';
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  function fit(parts,camera){
    let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
@@ -14,7 +14,7 @@
    const scale=Math.min((N.WIDTH-20)/Math.max(1,r-l),(N.HEIGHT-20)/Math.max(1,t-b));
    return {...camera,scale,ox:N.WIDTH/2-(l+r)*scale/2,oy:N.HEIGHT/2+(b+t)*scale/2};
  }
- function image(parts,camera,added,label,overlay=null,frameOverride=null){
+ function image(parts,camera,added,label,overlay=null,frameOverride=null,reveal=false){
    const frame=frameOverride??fit(parts,camera),depth=new Float64Array(SIZE).fill(-Infinity),data=new Uint8ClampedArray(SIZE*4);
    for(const p of parts){
      const colour=added.has(p.id)?[238,147,40]:Parts.byId[p.part]?.kind==='tyre'?[65,70,77]:[161,175,188];
@@ -26,8 +26,29 @@
      else{foreground++;if(data[i*4]>data[i*4+2]+15)visibleNewPixels++;}
    }
    if(!foreground)throw Error('No visible checked source geometry.');
+   let cutaway=null;
+   // Exact seated source geometry only: redraw the added meshes in a separate
+   // depth buffer. Do not move them or change geometric visibility metrics.
+   if(reveal&&overlay){
+     const newParts=parts.filter(p=>added.has(p.id)),ad=new Float64Array(SIZE).fill(-Infinity),ink=new Uint8ClampedArray(SIZE*4),owner=new Int32Array(SIZE).fill(-1),ambiguous=new Uint8Array(SIZE),counts=[];
+     for(const [i,p] of newParts.entries()){
+       const r=P.project(p.mesh,frame,{depth:ad,data:ink,owner,ownerId:i,ambiguous,colour:[238,147,40]},2);
+       if(r.clipped)throw Error('Seated overlay geometry clipped.');
+       counts.push(r.mask.reduce((n,v)=>n+v,0));
+     }
+     const shown=new Int32Array(newParts.length);let displayedNewPixels=0,occludedPixelCount=0;
+     for(let j=0;j<SIZE;j++)if(owner[j]>=0){
+       displayedNewPixels++;if(!ambiguous[j])shown[owner[j]]++;
+       if(depth[j]>ad[j]+1e-6){occludedPixelCount++;for(let k=0;k<3;k++)data[j*4+k]=Math.round(.84*ink[j*4+k]+.16*data[j*4+k]);}
+     }
+     if(occludedPixelCount){
+       const displayedAddedCount=counts.filter((n,i)=>n&&shown[i]>=4&&shown[i]*5>=n).length;
+       cutaway={schema:'technic-seated-source-xray-v1',drawnAtExactSeatedPosition:true,poseChanged:false,displayedNewPixels,occludedPixelCount,displayedAddedCount,rankingResolution:[W,H],physicalFitCertified:false};
+       label=label.replace('Attachment close-up — rings mark nominal seats, arrows indicate approach','Attachment close-up — X-ray of hidden seated geometry; rings mark nominal seats, arrows indicate approach');
+     }
+   }
    if(overlay?.approach)drawApproach(data,frame,overlay.approach);else if(overlay)drawAttachment(data,frame,overlay);
-   return {label,visibleNewPixels,image:{width:W,height:H,data}};
+   return {label,visibleNewPixels,...(cutaway?{cutaway}:{}),image:{width:W,height:H,data}};
  }
 
  // Score local diagrams only. These fitted low-resolution native triangle
@@ -58,7 +79,7 @@
    return candidates[0];
  }
  function adaptiveImage(parts,cameras,added,label,direction=null,seats=[]){
-   const {camera,quality}=chooseIllustrationCamera(parts,cameras,added,direction,seats),view=image(parts,camera,added,label+' · '+camera.id,seats.length?{seats,direction}:null);
+   const {camera,quality}=chooseIllustrationCamera(parts,cameras,added,direction,seats),view=image(parts,camera,added,label+' · '+camera.id,seats.length?{seats,direction}:null,null,seats.length>0&&quality.visibleAddedCount<quality.addedCount);
    return {...view,illustrationCamera:quality};
  }
  // Mark actual nominal contact centres, overlaid on checked source geometry.
