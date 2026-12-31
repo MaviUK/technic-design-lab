@@ -1,0 +1,53 @@
+name: Frozen roadster riser substitution source and holdout non-regression
+on:
+  push:
+    branches: [research/nominal-riser-coalescence]
+    paths:
+      - '.github/workflows/roadster-riser-source-gate.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-and-heldout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact stock coupon and syntax
+        run: |
+          node tests/car-riser-coalescence-research.test.cjs
+          node --check scripts/roadster-riser-source-gate.cjs
+          node --check scripts/nominal-riser-native-diagnostic.cjs
+      - name: Authenticate the original source artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/original-riser-source"
+          cd "$RUNNER_TEMP/original-riser-source"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18234735794" > metadata.json
+          jq -e '.id == 18234735794 and .name == "original-open-roadster-depth-portfolio-roadster" and .expired == false and .digest == "sha256:ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a7da22c" and .workflow_run.id == 52722891704 and .workflow_run.head_sha == "1b2692276b295f2daa85a8c028cf3768b0b40d92"' metadata.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18234735794/zip" > original.zip
+          printf '%s  original.zip\n' ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a7da22c | sha256sum -c -
+          unzip -q original.zip -d unpacked
+          mapfile -t files < <(find unpacked -type f -name frozen-job.json)
+          test "${#files[@]}" -eq 1
+          dir="$(realpath "$(dirname "${files[0]}")")"
+          for file in frozen-job.json large-study.json result.json support-cuts.json; do test -s "$dir/$file"; done
+          echo "ORIGINAL_RISER_SOURCE=$dir" >> "$GITHUB_ENV"
+      - name: Check source and freeze candidate before independent synthetic holdouts
+        run: node scripts/roadster-riser-source-gate.cjs "$ORIGINAL_RISER_SOURCE" "$RUNNER_TEMP/roadster-riser-source"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: roadster-riser-source-holdout-research
+          path: |
+            ${{ runner.temp }}/roadster-riser-source
+            ${{ runner.temp }}/original-riser-source/metadata.json
+          if-no-files-found: warn
