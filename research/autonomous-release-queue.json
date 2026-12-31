@@ -38,7 +38,7 @@
     "head": "6d15447460b1611b9f66dda6d7d3c0c68d30d3a7",
     "tree": "2b3b38d1d68e725dd5a1f81373bfc7bbb1daf179",
     "base": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
-    "status": "v3.17 exact-parent browser test correction pushed, fresh 56 workflows and new preview required; cumulative v3.43 still historical pickup overhead regression. Minivan exact intact-cut structural repair now closes all measured debts and passes independent CAD."
+    "status": "Exact corrected v3.17 preview ready and 56 fresh jobs in progress. Local executor restored; 1288 v3.43 files verified and source-quality pickup benchmarks now running locally against exact artifacts."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -86794,6 +86794,216 @@
           "releaseEligible": false
         },
         "sourceRoleAccepted": true
+      },
+      "genericConnectedCut": {
+        "head": "92626e2e38cf1b8ca62c31272c8d116a708d96d1",
+        "tree": "d37a3aaf35d411be83269050943ceaff09f10325",
+        "branch": "research/generic-connected-cut-reinforcement",
+        "base": "6d15447460b1611b9f66dda6d7d3c0c68d30d3a7",
+        "entries": [
+          {
+            "path": "car-projected-beam-bridge.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "9f5f5182f752f3185d22b16b67e1e1543b6b08a3"
+          },
+          {
+            "path": "car-projected-seat-bridge.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "5c956399cd24aca30e804adf1526011853c14d26"
+          },
+          {
+            "path": "car-connected-cut-bridge.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "18dc9fcc5d00fd474c5f12495c61e97038e55770"
+          },
+          {
+            "path": "car-connected-cut-bridge.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "bf656a1c9e076091d739adcfea5cc8ae48180ea1"
+          },
+          {
+            "path": "car-projected-beam-bridge.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "bf36ef9680bd91acb19fab04c37adbd68f8a24ef"
+          },
+          {
+            "path": "car-projected-seat-bridge.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "8c38aaef362e3010441423420906b72fabed395b"
+          },
+          {
+            "path": "car-connected-support-reinforcement.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "9739daa4dd111a5b55b3b0f5a1c18f92a0accbe7"
+          },
+          {
+            "path": "car-connected-support-evidence.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "d59e40d07a6c12520ae5be0f46cb773889ca52c1"
+          },
+          {
+            "path": "car-connected-support-reinforcement-worker.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "187aa301f306ec76fa837f458e7640be799047ef"
+          },
+          {
+            "path": "scripts/research-generic-connected-cut.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "2af1c7ce85092b544ffd2512c091631e22adec4b"
+          },
+          {
+            "path": ".github/workflows/generic-connected-cut-reinforcement.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "5da2bbf47b3aa3c0f5a83dadd5b6d8fece0d45f5"
+          },
+          {
+            "path": "research/generic-connected-cut-reinforcement.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "7f2621288febdebd1bcff6dc96e42ff0781ab667"
+          }
+        ],
+        "updated": true,
+        "exactPathsVerified": true,
+        "run": 52957254891,
+        "controls": {
+          "exactDirectPaths": 2,
+          "gain": 7,
+          "protectedHostForgedCutAndRootsWithheld": true,
+          "disconnectedDirect": 3,
+          "stock": 552,
+          "plate": 396,
+          "mixed": 3,
+          "browserGlobalParity": true,
+          "localNodeFullControls": true,
+          "targetRiskRegressionGuard": true
+        },
+        "originalRawDiagnostics": [
+          {
+            "f": "roadster-857",
+            "options": 32,
+            "checked": 32,
+            "best": [
+              {
+                "added": 6,
+                "gain": 45,
+                "improved": 26,
+                "hash": "c299e4a673ede5f378bb642b38a48571b38cc7064ee68001abd636876ab80dc8",
+                "cut": "ext-2-panel-0",
+                "part": "32316"
+              },
+              {
+                "added": 3,
+                "gain": 27,
+                "improved": 13,
+                "hash": "101600936567189d7bc099ab079eb1a643265e8b25c937b788f29a5bbd844d9e",
+                "cut": "ext-2-panel-0",
+                "part": "32316"
+              },
+              {
+                "added": 3,
+                "gain": 27,
+                "improved": 13,
+                "hash": "fd3a5edac4cf1cafa004729421b43d4c9b120e071f3f57a741f4232143ff914c",
+                "cut": "ext-2-panel-0",
+                "part": "40490"
+              },
+              {
+                "added": 3,
+                "gain": 27,
+                "improved": 13,
+                "hash": "8c675fff63502f87af6697c608a1f12a609d80dd462a8bb4a7a376693adb6778",
+                "cut": "ext-2-panel-0",
+                "part": "32526"
+              },
+              {
+                "added": 3,
+                "gain": 27,
+                "improved": 13,
+                "hash": "0033949253b68b28213d17a8f4c6362a68535f8182f115e33ab1b26fc2241d98",
+                "cut": "ext-2-panel-0",
+                "part": "40490"
+              }
+            ],
+            "sourceRoleAccepted": false,
+            "physicalFitCertified": false
+          },
+          {
+            "f": "van-cladding-recovered-1070",
+            "options": 0,
+            "checked": 0,
+            "best": [],
+            "sourceRoleAccepted": false,
+            "physicalFitCertified": false
+          },
+          {
+            "f": "pickup-steered-884",
+            "options": 32,
+            "checked": 32,
+            "best": [
+              {
+                "added": 3,
+                "gain": 26,
+                "improved": 11,
+                "hash": "1ddf43bacd4e295504342e03da09ea5a499051bf38ee920e76c5caf629a4bff5",
+                "cut": "front-support-crossmember",
+                "part": "32526"
+              },
+              {
+                "added": 3,
+                "gain": 26,
+                "improved": 11,
+                "hash": "b8cd2583a260ba83ceb0ff1a1e46f5dae1ec79b4894a494636b105c7c03e1526",
+                "cut": "front-support-crossmember",
+                "part": "32271"
+              },
+              {
+                "added": 3,
+                "gain": 26,
+                "improved": 11,
+                "hash": "c863e73f894cf806db0c47dc95d5574f63129233e86236f574cf37a3df3414ae",
+                "cut": "front-support-crossmember",
+                "part": "40490"
+              },
+              {
+                "added": 3,
+                "gain": 26,
+                "improved": 11,
+                "hash": "1d6ae69d83775f55ec2a05082b0ba95b87a7a4a968fe268394f7dfe09aed1170",
+                "cut": "front-support-crossmember",
+                "part": "32316"
+              },
+              {
+                "added": 3,
+                "gain": 26,
+                "improved": 11,
+                "hash": "6e3e3ce760e7c23a820037eae777f7673ee0e4c9cac10be524225f3c24fc4b8d",
+                "cut": "front-support-crossmember",
+                "part": "32526"
+              }
+            ],
+            "sourceRoleAccepted": false,
+            "physicalFitCertified": false
+          }
+        ],
+        "selection": "intact connected cut projection; exact old mates, every added component spans both sides, fixed original scope per-target loss nonincrease, all source/role/depth/whole native/assembly gates",
+        "threeClassRun": 52957254891,
+        "localActualPickupSession": 94380,
+        "localReport": "resumed-38/connected-pickup-local/report.json",
+        "productionUnchanged": true,
+        "physicalFitCertified": false,
+        "releaseEligible": false
       }
     }
   },
@@ -98872,17 +99082,26 @@
       "prUrl": "https://github.com/MaviUK/technic-design-lab/pull/325",
       "changedFiles": 49,
       "exactHeadVerified": true,
-      "status": "Exact one-test-line checkpoint correction pushed, fresh 56 workflows started. Prior exact preview is stale; fresh matching preview required.",
+      "status": "Corrected exact-head preview ready; all 56 fresh workflows started, 3 successful, 5 running, 48 queued at latest observation. Not published.",
       "releaseEligible": false,
       "workflowCount": 56,
       "workflowStatus": {
-        "queued": 53,
-        "in_progress": 2,
-        "success": 1
+        "queued": 48,
+        "in_progress": 5,
+        "success": 3
       },
       "scope": "Exact earlier v3.15–3.17 automatic connected shell, arched native panels, bounded finishing; 49 recorded changed paths only, previous live v3.14 protection unchanged. No merge before full fresh tests and matching preview.",
       "fullFreshGatesRequired": true,
-      "preview": null,
+      "preview": {
+        "id": "6b3639e5c8e4906533f55388",
+        "state": "ready",
+        "commit": "f92bb852f0b3f96b83bffa56521768249529aa32",
+        "review": 325,
+        "context": "deploy-preview",
+        "exactCommitVerified": true,
+        "url": "https://deploy-preview-325--papaya-otter-4fdc06.netlify.app",
+        "publishedAt": null
+      },
       "prior": {
         "head": "6aa1799b2fb7c64c9455d76a8e586f4d806685d8",
         "tree": "6917d8830046f91f3f13e647a3d71601c152fcba",
@@ -98983,9 +99202,42 @@
     }
   },
   "localExecutorRestored": {
-    "status": "offline",
-    "reason": "Local exec-server 502; independent remote and V8 work continued.",
-    "physicalFitCertified": false
+    "status": "restored and exact source mirror",
+    "base": "6d15447460b1611b9f66dda6d7d3c0c68d30d3a7",
+    "tree": "2b3b38d1d68e725dd5a1f81373bfc7bbb1daf179",
+    "verifiedFiles": 1288,
+    "missing": 0,
+    "workspace": "resumed-38/cumulative",
+    "localUpper": {
+      "head": "d11b7a889ee33dd649b6980aa82c07725df4ccd2",
+      "verifiedFiles": 1323,
+      "testPass": true,
+      "session": 89143,
+      "log": "resumed-38/upper-local.log",
+      "report": "resumed-38/upper-local/report.json"
+    },
+    "localConnected": {
+      "head": "92626e2e38cf1b8ca62c31272c8d116a708d96d1",
+      "verifiedFiles": 1300,
+      "testPass": true,
+      "session": 94380,
+      "log": "resumed-38/connected-pickup-local.log"
+    },
+    "localOwner": {
+      "head": "0cedd442db55a5aa60852128f0b9baf54a4e3512",
+      "verifiedFiles": 1293,
+      "session": 61600,
+      "log": "resumed-38/owner-pickup-local.log"
+    },
+    "authenticatedArtifacts": [
+      18324535380,
+      18321128857,
+      18325855197,
+      18313311475,
+      18315102949,
+      18297892600
+    ],
+    "artifactDigestVerified": true
   },
   "releaseGatePipelineResearch": {
     "path": "research/release-gate-overlap-audit.json",
@@ -99242,6 +99494,46 @@
       },
       "studOwnerRun": 52952941875,
       "upperGapRun": 52952463650,
+      "physicalFitCertified": false,
+      "releaseEligible": false
+    },
+    "turn38": {
+      "release": {
+        "checkpointHead": "f92bb852f0b3f96b83bffa56521768249529aa32",
+        "preview": "6b3639e5c8e4906533f55388",
+        "workflowStatus": {
+          "queued": 48,
+          "in_progress": 5,
+          "success": 3
+        }
+      },
+      "genericConnectedCut": {
+        "run": 52957254891,
+        "exactLocalControls": true,
+        "roadster": {
+          "nominalOnly": true,
+          "bestAdded": 6,
+          "nominalTopologyGain": 45,
+          "targetsImproved": 26
+        },
+        "pickup": {
+          "nominalOnly": true,
+          "bestAdded": 3,
+          "nominalTopologyGain": 26,
+          "targetsImproved": 11
+        },
+        "van": {
+          "options": 0,
+          "withheld": true
+        }
+      },
+      "executorRestored": true,
+      "repositoryAll1288FilesHashVerified": true,
+      "localSessions": [
+        89143,
+        94380,
+        61600
+      ],
       "physicalFitCertified": false,
       "releaseEligible": false
     }
