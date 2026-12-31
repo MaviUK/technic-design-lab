@@ -1,0 +1,141 @@
+name: Exact connected cut stock reinforcement across three original vehicle classes (research)
+on:
+  push:
+    branches: [research/generic-connected-cut-reinforcement]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual-browser-global-source-and-CAD:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: pickup
+            artifact: 18321128857
+            digest: 1d986ec116305ecee0b4c47940edbac2418c009d056eecfbfef1c968f28a7130
+            name: research-pickup-detail-638-vs-600
+            run: 52932853878
+            head: ed14f18c61392e61b424ecfc8c78d172209fd729
+          - profile: hatchback
+            artifact: 18313311475
+            digest: 69e1e7a22aaefb133cf072c6bf642697691faa7ce12004b39d694dd0176b274b
+            name: actual-detail-history-hatchback
+            run: 52922485231
+            head: 6d15447460b1611b9f66dda6d7d3c0c68d30d3a7
+          - profile: van
+            artifact: 18315102949
+            digest: f40d70687e297d351d2ed3179c8aa0b60cc2cc0d492f7327e76762fa0ee53d72
+            name: actual-detail-history-van
+            run: 52922485231
+            head: 6d15447460b1611b9f66dda6d7d3c0c68d30d3a7
+    env:
+      PROFILE: ${{ matrix.profile }}
+      ID: ${{ matrix.artifact }}
+      DIGEST: ${{ matrix.digest }}
+      NAME: ${{ matrix.name }}
+      RUN_ID: ${{ matrix.run }}
+      HEAD: ${{ matrix.head }}
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact connected cut and stock controls
+        run: |
+          node car-connected-cut-bridge.test.cjs
+          node car-projected-beam-bridge.test.cjs
+          node car-projected-seat-bridge.test.cjs
+          node --check car-connected-support-reinforcement-worker.js
+          node --check car-connected-support-evidence.js
+          node --check scripts/research-generic-connected-cut.cjs
+      - name: Authenticate exact current release-quality baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/balanced
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ID" >/tmp/balanced/meta.json
+          jq -e --arg id "$ID" --arg name "$NAME" --arg sha "sha256:$DIGEST" --arg run "$RUN_ID" --arg head "$HEAD" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' /tmp/balanced/meta.json
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ID/zip" >/tmp/balanced/prior.zip
+          printf '%s  /tmp/balanced/prior.zip\n' "$DIGEST" | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path,PurePosixPath
+          p=Path('/tmp/balanced')
+          with zipfile.ZipFile(p/'prior.zip') as z:
+              items=[i for i in z.infolist() if PurePosixPath(i.filename).name=='detail.json']
+              assert len(items)==1 and items[0].file_size<70000000
+              (p/'detail.json').write_bytes(z.read(items[0]))
+          PY
+      - name: Source-only original uploads and actual browser-global worker
+        id: select
+        run: |
+          set -euo pipefail
+          node scripts/coloured-feature-benchmark.cjs "$PROFILE" /tmp/balanced/original
+          node scripts/research-generic-connected-cut.cjs /tmp/balanced/original/model.json /tmp/balanced/detail.json /tmp/balanced/result "$PROFILE"
+          if test -f /tmp/balanced/result/cad-input.json; then echo 'selected=true' >> "$GITHUB_OUTPUT"; else echo 'selected=false' >> "$GITHUB_OUTPUT"; fi
+      - name: Prepare CAD runner
+        if: steps.select.outputs.selected == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact pinned LDraw archive
+        if: steps.select.outputs.selected == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' 'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          jq -e '[.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] | if length == 1 then .[0] else error("Expected exactly one x86 AppImage") end | select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) | select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          cd "$GITHUB_WORKSPACE"
+          bash scripts/acquire-pinned-ldraw.sh scripts/ldraw-cad-source.json "$RUNNER_TEMP/leocad/library.zip" artifact-first
+          unzip -q "$RUNNER_TEMP/leocad/library.zip" -d "$RUNNER_TEMP/leocad/library"
+          lib="$RUNNER_TEMP/leocad/library/ldraw"
+          test -d "$lib/parts" && test -d "$lib/p"
+          echo "LEOCAD_LIB=$lib" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+      - name: Independent original CAD fixed masks, retained role/depth and all assembly chapters
+        if: steps.select.outputs.selected == 'true'
+        run: |
+          set -euo pipefail
+          expected=$(jq '.candidate.placements | length' /tmp/balanced/result/result.json)
+          node scripts/deeper-independent-identity.cjs /tmp/balanced/original /tmp/balanced/detail.json /tmp/balanced/result/result.json "$expected"
+          node scripts/actual-four-input-cad.cjs /tmp/balanced/original /tmp/balanced/evidence
+          node scripts/cad-independent-role-depth.cjs /tmp/balanced/original /tmp/balanced/evidence/role-depth /tmp/balanced/original/large-study.json
+          node scripts/cad-independent-deeper-depth.cjs /tmp/balanced/original /tmp/balanced/evidence /tmp/balanced/evidence/depth.json
+          node scripts/leocad-worker.cjs /tmp/balanced/result/cad-input.json /tmp/balanced/guide
+          cmp /tmp/balanced/result/provisional-chapters.ldr /tmp/balanced/guide/model.ldr
+          node - <<'NODE'
+          const A=require('node:assert/strict'),r=require('/tmp/balanced/guide/report.json'),p=require('/tmp/balanced/result/result.json');A.equal(r.status,'external-cad-evidence-verified');A.equal(r.partCount,p.candidate.placements.length);A.equal(r.csvComparison.matches,true);A.equal(r.artifactEvidence.images.length,9+p.access.report.chapters.length);A.equal(r.physicalFitCertified,false);console.log('GENERIC_CONNECTED_CUT_EXTERNAL_CAD',JSON.stringify({profile:process.env.PROFILE,parts:r.partCount,chapters:p.access.report.chapters.length,images:r.artifactEvidence.images.length,physicalFitCertified:false,releaseEligible:false}));
+          NODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: generic-connected-cut-${{ matrix.profile }}
+          path: |
+            /tmp/balanced/result
+            /tmp/balanced/evidence/*/*.json
+            /tmp/balanced/evidence/*.json
+            /tmp/balanced/guide
+          if-no-files-found: warn
