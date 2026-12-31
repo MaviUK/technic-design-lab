@@ -1,0 +1,5 @@
+'use strict';const A=require('node:assert/strict'),C=require('./connections'),B=require('./cad-bridge'),S=require('./car-directed-surface-cladding');
+const p={id:'rooted-stock',part:'3020',position:[4,4,-.5],axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'},l={placements:[p],dimensions:{lengthStuds:12}};
+const all=S.proposals(l,'owner-control'),groups=all.filter(g=>g.roots.some(r=>r.type==='stud-clutch'&&r.shaft===p.id)),valid=groups.map(g=>({g,v:S.merge(l,g)})).filter(x=>x.v);A(valid.length>0,'Native stud-root group must now merge with the exact original owner');
+for(const {g,v} of valid){A.deepEqual(v.placements.slice(0,1),[p]);A(C.validateAssembly(v.placements).ok&&B.verifyRoundTrip(v.placements).unchanged);A(g.roots.every(r=>typeof r.shaft==='string'&&typeof r.host==='string'));const links=v.validation.mates;A(g.roots.every(r=>links.some(m=>Object.entries(r).every(([k,v])=>v===m[k]))));}
+const g=valid[0].g,bad={...g,roots:g.roots.map((r,i)=>i===0?{...r,shaft:'unrelated'}:r)};A.equal(S.merge(l,bad),null);console.log('DIRECTED_STUD_OWNER_CONTROLS_PASS '+JSON.stringify({groups:groups.length,valid:valid.length,physicalFitCertified:false}));

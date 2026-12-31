@@ -1,0 +1,3 @@
+# Exact original stud-root provenance correction
+
+C.place stud records expose exact ID, center and normal but not owner. Existing directed cladding generated stud-clutch roots with undefined shaft owners, so valid seat geometry was rejected by full nominal verification. Attach the actual original placement ID while flattening free studs and normalize signed zero in new cardinal coordinates. No other source/role/native/access gates change. Exact browser worker, UI history, independent source/CAD and original published reference comparison are all required. Candidate is research-only until it passes every relevant fresh release gate.
