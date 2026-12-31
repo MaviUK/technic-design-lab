@@ -36485,7 +36485,7 @@
                       }
                     ],
                     "run": 52904360506,
-                    "status": "queued",
+                    "status": "completed exact hosted source diagnostic; all three retained-seat scope checks and nominal sequences pass, all accepted photo source silhouettes non-regress, but estimated preview/role sweep failed (10/10/745 lost source-role pixels); no candidate accepted, raw clashes retained.",
                     "scope": "Three exact nominal placements, full conservative source surface coverage in disjoint nominal cell interiors bounded by numerical tolerance; retains all raw clashes. Eight prescribed fixed-orientation source-contact witnesses with nominal seated axles. Source photograph re-evaluation queued; not general collision exemption, physical, independent CAD, or release.",
                     "controls": {
                       "touchingCells": true,
@@ -36529,8 +36529,754 @@
                     "physicalFitCertified": false,
                     "releaseEligible": false,
                     "independentCADAccepted": false,
-                    "heldOutUsedForSelection": false
+                    "heldOutUsedForSelection": false,
+                    "job": 163786487019,
+                    "artifact": {
+                      "id": 18306585870,
+                      "name": "original-notchback-bounded-source-contact",
+                      "digest": "sha256:a2460a210805960341fb2a303889e614a5d5e0ee9e44d72fb99cb2d12fc2800e",
+                      "expired": false,
+                      "head": "d1b28aedc13923b6f23c14bb35b8b58b89eb906e",
+                      "size": 18534
+                    },
+                    "hostedRows": [
+                      {
+                        "name": "3L-1L-inboard-top-double-caps",
+                        "parts": 483,
+                        "hash": "65f1d65f70acfae028edc68eb4b3eff723501b0dc0e2ed27d99637c06965ff5a",
+                        "changed": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-0-retention",
+                          "fascia-1-pin-1",
+                          "fascia-1-pin-1-retention",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-0-retention-neg",
+                          "fascia-3-pin-0-retention-pos",
+                          "fascia-3-pin-1",
+                          "fascia-3-pin-1-retention-neg",
+                          "fascia-3-pin-1-retention-pos"
+                        ],
+                        "exactSource": true,
+                        "sourceViews": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 71.128,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.672,
+                            "after": 51.7516,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 71.128,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 67.7242,
+                            "after": 67.7242,
+                            "nonRegression": true
+                          }
+                        ],
+                        "foregroundViews": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 71.128,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.672,
+                            "after": 51.7516,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 71.128,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 67.7242,
+                            "after": 67.7242,
+                            "nonRegression": true
+                          }
+                        ],
+                        "nominalSource": true,
+                        "regions": true,
+                        "exterior": true,
+                        "protectedSourceRoles": true,
+                        "estimatedPreview": false,
+                        "estimatedRoleSweep": false,
+                        "roleSweepLost": 10,
+                        "roleSweepGained": 0,
+                        "support": true,
+                        "scopedNativeClashFree": false,
+                        "nativeClashes": [
+                          {
+                            "pair": "fascia-1/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              20,
+                              18,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "fascia-1/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              20,
+                              18,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "access": {
+                          "complete": true,
+                          "residual": 0,
+                          "chapters": 21,
+                          "comparison": true
+                        },
+                        "researchBoundaryQualified": false,
+                        "sourceGeometryPass": false,
+                        "boundedAxialWitnessOnly": true,
+                        "releaseEligible": false,
+                        "physicalFitCertified": false,
+                        "independentCADAccepted": false,
+                        "heldOutUsedForSelection": false
+                      },
+                      {
+                        "name": "3L-stopped-inboard-top-double-caps",
+                        "parts": 483,
+                        "hash": "c98fe32a42cb958d7e27515f92cd4cd7e4dbf665229c9f3955e80fed25728364",
+                        "changed": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-0-retention",
+                          "fascia-1-pin-1",
+                          "fascia-1-pin-1-retention",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-0-retention-neg",
+                          "fascia-3-pin-0-retention-pos",
+                          "fascia-3-pin-1",
+                          "fascia-3-pin-1-retention-neg",
+                          "fascia-3-pin-1-retention-pos"
+                        ],
+                        "exactSource": true,
+                        "sourceViews": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 71.128,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.672,
+                            "after": 51.7516,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 71.128,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 67.7242,
+                            "after": 67.7242,
+                            "nonRegression": true
+                          }
+                        ],
+                        "foregroundViews": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 71.128,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.672,
+                            "after": 51.7516,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 71.128,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 67.7242,
+                            "after": 67.7242,
+                            "nonRegression": true
+                          }
+                        ],
+                        "nominalSource": true,
+                        "regions": true,
+                        "exterior": true,
+                        "protectedSourceRoles": true,
+                        "estimatedPreview": false,
+                        "estimatedRoleSweep": false,
+                        "roleSweepLost": 10,
+                        "roleSweepGained": 0,
+                        "support": true,
+                        "scopedNativeClashFree": false,
+                        "nativeClashes": [
+                          {
+                            "pair": "fascia-1/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              20,
+                              18,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "fascia-1/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              20,
+                              18,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "access": {
+                          "complete": true,
+                          "residual": 0,
+                          "chapters": 21,
+                          "comparison": true
+                        },
+                        "researchBoundaryQualified": false,
+                        "sourceGeometryPass": false,
+                        "boundedAxialWitnessOnly": true,
+                        "releaseEligible": false,
+                        "physicalFitCertified": false,
+                        "independentCADAccepted": false,
+                        "heldOutUsedForSelection": false
+                      },
+                      {
+                        "name": "spaced-487",
+                        "parts": 487,
+                        "hash": "025f05bad056412a87002bcc9f076d2f61b1ff65c94cecb8f3391427ec9f27d0",
+                        "changed": [
+                          "fascia-1",
+                          "fascia-3",
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-0-spacer",
+                          "fascia-1-pin-0-retention",
+                          "fascia-1-pin-1",
+                          "fascia-1-pin-1-spacer",
+                          "fascia-1-pin-1-retention",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-0-spacer",
+                          "fascia-3-pin-0-retention-neg",
+                          "fascia-3-pin-0-retention-pos",
+                          "fascia-3-pin-1",
+                          "fascia-3-pin-1-spacer",
+                          "fascia-3-pin-1-retention-neg",
+                          "fascia-3-pin-1-retention-pos"
+                        ],
+                        "exactSource": true,
+                        "sourceViews": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 71.128,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.672,
+                            "after": 51.8153,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 71.128,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 67.7242,
+                            "after": 67.7242,
+                            "nonRegression": true
+                          }
+                        ],
+                        "foregroundViews": [
+                          {
+                            "id": "front",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 71.128,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "left",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 51.672,
+                            "after": 51.8153,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "rear",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 71.128,
+                            "after": 71.128,
+                            "nonRegression": true
+                          },
+                          {
+                            "id": "overhead",
+                            "basis": "uploaded-photo",
+                            "advisory": false,
+                            "before": 67.7242,
+                            "after": 67.7242,
+                            "nonRegression": true
+                          }
+                        ],
+                        "nominalSource": true,
+                        "regions": true,
+                        "exterior": true,
+                        "protectedSourceRoles": false,
+                        "estimatedPreview": false,
+                        "estimatedRoleSweep": false,
+                        "roleSweepLost": 745,
+                        "roleSweepGained": 549,
+                        "support": true,
+                        "scopedNativeClashFree": false,
+                        "nativeClashes": [
+                          {
+                            "pair": "fascia-1-pin-0-spacer/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              10,
+                              18,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-1-pin-1-spacer/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              10,
+                              18,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3-pin-0-spacer/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              10,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3-pin-1-spacer/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              10,
+                              18
+                            ]
+                          }
+                        ],
+                        "access": {
+                          "complete": true,
+                          "residual": 0,
+                          "chapters": 21,
+                          "comparison": true
+                        },
+                        "researchBoundaryQualified": false,
+                        "sourceGeometryPass": false,
+                        "boundedAxialWitnessOnly": true,
+                        "releaseEligible": false,
+                        "physicalFitCertified": false,
+                        "independentCADAccepted": false,
+                        "heldOutUsedForSelection": false
+                      }
+                    ]
                   }
+                },
+                "sourceProtectedMinivanContinuation": {
+                  "head": "408b5fd4b24ebb5b76b499421fd0e3152f7fdefc",
+                  "run": 52899480960,
+                  "job": 163770493812,
+                  "artifact": {
+                    "id": 18305038546,
+                    "name": "original-minivan-protected-continuation-large-body",
+                    "digest": "sha256:42805911803d916d8f3cdec18d37e2c312d854e4ec4a923a3d705bdd62e2fca0",
+                    "expired": false,
+                    "head": "408b5fd4b24ebb5b76b499421fd0e3152f7fdefc",
+                    "size": 20098417
+                  },
+                  "status": "Exact original 421 and accepted reinforced 443 source-contour baselines improved by selected 635-part model; all four uploaded and seven held-out independent view geometry/role/cockpit gates non-regressing. 28 nominal chapters and 37 independently exported LeoCAD views/images; exact native inventory/part count verified.",
+                  "parts": 635,
+                  "chapters": 28,
+                  "source": [
+                    {
+                      "label": "original421",
+                      "gain": 9.138800000000002,
+                      "views": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 51.91,
+                          "after": 63.1967,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.4488,
+                          "after": 62.2733,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 51.91,
+                          "after": 63.1967,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 50.1745,
+                          "after": 58.3318,
+                          "nonRegression": true
+                        }
+                      ]
+                    },
+                    {
+                      "label": "reinforced443",
+                      "gain": 8.253275000000002,
+                      "views": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 52.6996,
+                          "after": 63.1967,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 57.7411,
+                          "after": 62.2733,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 52.6996,
+                          "after": 63.1967,
+                          "nonRegression": true
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 50.8451,
+                          "after": 58.3318,
+                          "nonRegression": true
+                        }
+                      ]
+                    }
+                  ],
+                  "guardSearch": {
+                    "identity": "fe3ddf23074033c87f83fcf52a8b8cbf2ac077b0b645878e5700098b006af5d3",
+                    "views": 21,
+                    "protectedViews": 21,
+                    "counts": {
+                      "comparisons": 50,
+                      "individualRenders": 7077,
+                      "cacheHits": 6277,
+                      "blocked": 18,
+                      "retainedChanged": 0
+                    }
+                  },
+                  "holdout": {
+                    "route": "large-body",
+                    "parts": 635,
+                    "accepted": true,
+                    "comparisons": [
+                      {
+                        "label": "original421",
+                        "gain": 7.147083052042892,
+                        "views": [
+                          {
+                            "view": "left",
+                            "before": 54.161220919711255,
+                            "after": 59.70971373431972,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          },
+                          {
+                            "view": "right",
+                            "before": 54.161220919711255,
+                            "after": 59.70971373431972,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          },
+                          {
+                            "view": "front",
+                            "before": 49.97963028975913,
+                            "after": 60.81702084444106,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          },
+                          {
+                            "view": "rear",
+                            "before": 49.97963028975913,
+                            "after": 60.81702084444106,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          },
+                          {
+                            "view": "top",
+                            "before": 49.355906696764485,
+                            "after": 57.78781038374718,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          },
+                          {
+                            "view": "front-three-quarter",
+                            "before": 76.64949956272471,
+                            "after": 79.9951415037046,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          },
+                          {
+                            "view": "rear-three-quarter",
+                            "before": 73.37603598758038,
+                            "after": 78.85630498533725,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          }
+                        ]
+                      },
+                      {
+                        "label": "reinforced443",
+                        "gain": 6.447493460222221,
+                        "views": [
+                          {
+                            "view": "left",
+                            "before": 55.39983511953834,
+                            "after": 59.70971373431972,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          },
+                          {
+                            "view": "right",
+                            "before": 55.39983511953834,
+                            "after": 59.70971373431972,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          },
+                          {
+                            "view": "front",
+                            "before": 50.70275500331008,
+                            "after": 60.81702084444106,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          },
+                          {
+                            "view": "rear",
+                            "before": 50.70275500331008,
+                            "after": 60.81702084444106,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          },
+                          {
+                            "view": "top",
+                            "before": 49.99548532731377,
+                            "after": 57.78781038374718,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          },
+                          {
+                            "view": "front-three-quarter",
+                            "before": 76.78554076377416,
+                            "after": 79.9951415037046,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          },
+                          {
+                            "view": "rear-three-quarter",
+                            "before": 73.57406547197027,
+                            "after": 78.85630498533725,
+                            "geometry": true,
+                            "role": true,
+                            "cockpit": true
+                          }
+                        ]
+                      }
+                    ],
+                    "physicalFitCertified": false,
+                    "releaseEligible": false,
+                    "heldOutUsedForSelection": false
+                  },
+                  "cad": {
+                    "route": "large-body",
+                    "parts": 635,
+                    "chapters": 28,
+                    "images": 37,
+                    "physicalFitCertified": false,
+                    "releaseEligible": false
+                  },
+                  "independentCADAccepted": true,
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false
                 }
               }
             },
@@ -65175,11 +65921,44 @@
         "sourceRun": 52877167910,
         "sourceArtifact": 18299468599,
         "independentPriorArtifact": 18213414924,
-        "status": "Queued exact full 1137-part Node/Chromium guide proof. No publication.",
+        "status": "Actual guide parity test rejected camera source evidence operation solely because JSON archive canonicalizes negative zero; explicit signed-zero-only test correction, exact nonzero geometry and raster/markup comparison unchanged.",
         "releaseEligible": false,
         "physicalFitCertified": false,
         "run": 52900094028,
-        "job": 163772500151
+        "job": 163772500151,
+        "failedJob": 163772500151,
+        "correction": {
+          "branch": "research/crossover-1137-guide-json-zero",
+          "head": "707a29e519098a7b57a0d749fcde0538c1106d3f",
+          "tree": "b3ad7799a2fb17f7822b83afaea623701eb32631",
+          "entries": [
+            {
+              "path": "scripts/research-crossover-1137-full-guide.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "742d8e68a50348d352bb6bc79b0570ffd1b9cb54"
+            },
+            {
+              "path": ".github/workflows/crossover-1137-full-guide.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "8a5b5beadc5dd6ec509a522401436c1a920d4dc9"
+            }
+          ],
+          "verified": [
+            {
+              "path": "scripts/research-crossover-1137-full-guide.cjs",
+              "exact": true
+            },
+            {
+              "path": ".github/workflows/crossover-1137-full-guide.yml",
+              "exact": true
+            }
+          ],
+          "scope": "Test-only: JSON archive has +0 where exact live camera value is -0. Normalize only signed zero, reject nonfinite and all nonzero differences. Full Node/Chromium markup and pixel parity assertions unchanged.",
+          "run": 52907341230,
+          "status": "queued"
+        }
       },
       "printableMainThreadContract": {
         "branch": "research/printable-approach-ui-contract",
@@ -65357,10 +66136,302 @@
             }
           ]
         },
-        "status": "Exact source committed. Ten tampered nested family controls rejected in V8, original single placement access fixture independently replayed; hosted UI and large guide parity pending.",
+        "status": "Exact hosted UI and main-thread download contract test successfully completed; no product release.",
         "physicalFitCertified": false,
         "releaseEligible": false,
-        "run": 52900786436
+        "run": 52900786436,
+        "job": 163774786820
+      },
+      "seatedSourceXray": {
+        "branch": "research/instruction-seated-xray",
+        "head": "d158652739fabd29b7fc05359fa27e0f2a5e8767",
+        "tree": "f1421aab414741c44662eee4de26a5c1b4095080",
+        "entries": [
+          {
+            "path": "car-instruction-illustrator.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "60611ff3f172bcc3d69c8c63be3878a717b5b302"
+          },
+          {
+            "path": "car-instruction-booklet.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "69cd5f7deaeb5a3340434940ec87a9f2c7b7de10"
+          },
+          {
+            "path": "car-photo-ui.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "ac1667893ff4cd6fc59d8bd8c9d50069ebfc7cfe"
+          },
+          {
+            "path": "scripts/research-seated-source-xray.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "32c9eeb643e1cf27197e76a4dc27ca45950e2bb9"
+          },
+          {
+            "path": "research/instruction-seated-xray/saloon.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "b697ff49a56697a0cc30a4607b5bfe0dff3d1c4e"
+          },
+          {
+            "path": ".github/workflows/instruction-seated-xray.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "cf04edddfb31f1e09512f3776355bc329aefd6e1"
+          }
+        ],
+        "verified": [
+          {
+            "path": "car-instruction-illustrator.js",
+            "exact": true
+          },
+          {
+            "path": "car-instruction-booklet.js",
+            "exact": true
+          },
+          {
+            "path": "car-photo-ui.js",
+            "exact": true
+          },
+          {
+            "path": "scripts/research-seated-source-xray.cjs",
+            "exact": true
+          },
+          {
+            "path": "research/instruction-seated-xray/saloon.json",
+            "exact": true
+          },
+          {
+            "path": ".github/workflows/instruction-seated-xray.yml",
+            "exact": true
+          }
+        ],
+        "scope": "Illustration-only: source poses, real visibility metrics, accepted assembly sequence unchanged. Labelled exact seated X-ray overlay. Physical and independent CAD flags false. Candidate source photos still pending.",
+        "run": 52906926152,
+        "job": 163794848246,
+        "status": "Local exact 483-part saloon native rendering; 21 chapters, 484 operations, 106 stock cards, all 30 stock types visible, 32 sampled operations. Four concealed grille axles revealed by separately labelled X-ray overlay while original normal visibility unchanged. Three control operations unchanged, pose and missing-evidence tamper rejected. Hosted regression queued.",
+        "plan": {
+          "parts": 483,
+          "chapters": 21,
+          "operations": 484,
+          "stockEntries": 30,
+          "chapterStockCards": 106,
+          "grille": [
+            {
+              "chapter": 3,
+              "key": "36",
+              "ids": [
+                "fascia-3-pin-1-retention-neg"
+              ]
+            },
+            {
+              "chapter": 3,
+              "key": "37",
+              "ids": [
+                "fascia-1-pin-1-retention"
+              ]
+            },
+            {
+              "chapter": 3,
+              "key": "40",
+              "ids": [
+                "fascia-3-pin-0-retention-neg"
+              ]
+            },
+            {
+              "chapter": 3,
+              "key": "41",
+              "ids": [
+                "fascia-1-pin-0-retention"
+              ]
+            },
+            {
+              "chapter": 3,
+              "key": "48",
+              "ids": [
+                "fascia-3-pin-1-retention-pos"
+              ]
+            },
+            {
+              "chapter": 3,
+              "key": "49",
+              "ids": [
+                "fascia-3-pin-0-retention-pos"
+              ]
+            },
+            {
+              "chapter": 6,
+              "key": "73",
+              "ids": [
+                "fascia-3"
+              ]
+            },
+            {
+              "chapter": 6,
+              "key": "74",
+              "ids": [
+                "fascia-3-pin-1"
+              ]
+            },
+            {
+              "chapter": 7,
+              "key": "87",
+              "ids": [
+                "fascia-3-pin-0"
+              ]
+            },
+            {
+              "chapter": 7,
+              "key": "88",
+              "ids": [
+                "fascia-1"
+              ]
+            },
+            {
+              "chapter": 7,
+              "key": "89",
+              "ids": [
+                "fascia-1-pin-1"
+              ]
+            },
+            {
+              "chapter": 10,
+              "key": "178",
+              "ids": [
+                "fascia-1-pin-0"
+              ]
+            }
+          ],
+          "scope": "Exact native geometry and access, fitted neutral diagnostic cameras only; no original photograph score or physical proof."
+        },
+        "samples": [
+          {
+            "key": "36",
+            "ids": [
+              "fascia-3-pin-1-retention-neg"
+            ],
+            "actualVisible": 1,
+            "cutaway": null,
+            "tamperRejected": null,
+            "labelRejected": null
+          },
+          {
+            "key": "49",
+            "ids": [
+              "fascia-3-pin-0-retention-pos"
+            ],
+            "actualVisible": 1,
+            "cutaway": null,
+            "tamperRejected": null,
+            "labelRejected": null
+          },
+          {
+            "key": "73",
+            "ids": [
+              "fascia-3"
+            ],
+            "actualVisible": 1,
+            "cutaway": null,
+            "tamperRejected": null,
+            "labelRejected": null
+          },
+          {
+            "key": "74",
+            "ids": [
+              "fascia-3-pin-1"
+            ],
+            "actualVisible": 0,
+            "cutaway": {
+              "schema": "technic-seated-source-xray-v1",
+              "drawnAtExactSeatedPosition": true,
+              "poseChanged": false,
+              "displayedNewPixels": 2754,
+              "occludedPixelCount": 2658,
+              "displayedAddedCount": 1,
+              "rankingResolution": [
+                384,
+                256
+              ],
+              "physicalFitCertified": false
+            },
+            "tamperRejected": true,
+            "labelRejected": true
+          },
+          {
+            "key": "87",
+            "ids": [
+              "fascia-3-pin-0"
+            ],
+            "actualVisible": 0,
+            "cutaway": {
+              "schema": "technic-seated-source-xray-v1",
+              "drawnAtExactSeatedPosition": true,
+              "poseChanged": false,
+              "displayedNewPixels": 2754,
+              "occludedPixelCount": 2658,
+              "displayedAddedCount": 1,
+              "rankingResolution": [
+                384,
+                256
+              ],
+              "physicalFitCertified": false
+            },
+            "tamperRejected": true,
+            "labelRejected": true
+          },
+          {
+            "key": "89",
+            "ids": [
+              "fascia-1-pin-1"
+            ],
+            "actualVisible": 0,
+            "cutaway": {
+              "schema": "technic-seated-source-xray-v1",
+              "drawnAtExactSeatedPosition": true,
+              "poseChanged": false,
+              "displayedNewPixels": 904,
+              "occludedPixelCount": 785,
+              "displayedAddedCount": 1,
+              "rankingResolution": [
+                384,
+                256
+              ],
+              "physicalFitCertified": false
+            },
+            "tamperRejected": true,
+            "labelRejected": true
+          },
+          {
+            "key": "178",
+            "ids": [
+              "fascia-1-pin-0"
+            ],
+            "actualVisible": 0,
+            "cutaway": {
+              "schema": "technic-seated-source-xray-v1",
+              "drawnAtExactSeatedPosition": true,
+              "poseChanged": false,
+              "displayedNewPixels": 904,
+              "occludedPixelCount": 792,
+              "displayedAddedCount": 1,
+              "rankingResolution": [
+                384,
+                256
+              ],
+              "physicalFitCertified": false
+            },
+            "tamperRejected": true,
+            "labelRejected": true
+          }
+        ],
+        "sourcePhotoLikenessTested": false,
+        "releaseEligible": false,
+        "physicalFitCertified": false,
+        "independentCADAccepted": false
       }
     },
     "bodyArticulation": {
@@ -68489,10 +69560,10 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "success": 28,
-      "in_progress": 10,
-      "queued": 42,
-      "failure": 1
+      "success": 40,
+      "in_progress": 13,
+      "queued": 25,
+      "failure": 3
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Fresh exact corrected PR gate on published v3.14; all 309 path changes verified against exact reconciled tree, none removed or reverting v3.14. Await all fresh release gates and matching preview.",
@@ -69022,6 +70093,272 @@
             "conclusion": "success"
           }
         ]
+      },
+      {
+        "run": 52899102745,
+        "name": "Actual uploaded broad body refinement with independent UI acceptance",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256327,
+            "name": "real-ui (van, 18114647339, original-broad-shell-van, 458b815cd5fff085ad3a951142e4e26a610709c82d1e...",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769256670,
+            "name": "real-ui (hatchback, 18113838888, original-broad-shell-hatchback, 802fff48839a19c7fe2689c6706ea3aa...",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769256742,
+            "name": "unit-and-withhold",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102763,
+        "name": "One-action actual single-photo workflow and independent native CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256300,
+            "name": "finished-steering (crossover)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769256811,
+            "name": "finished-steering (van)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102724,
+        "name": "Automatic whole-vehicle portfolio source and CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256250,
+            "name": "research",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769256689,
+            "name": "nominal",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899103057,
+        "name": "Registered local rear source and estate CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769257158,
+            "name": "research (rear)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769257510,
+            "name": "research (front)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899103170,
+        "name": "Supported front kingpin crossmember source and CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769257340,
+            "name": "research",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102772,
+        "name": "Shipped segmented rear coupling source, tamper and independent CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256340,
+            "name": "inline-stock-axle-study (full)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769256870,
+            "name": "inline-stock-axle-study (body)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102818,
+        "name": "Registered continuous front steering exact source worker and evidence",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256361,
+            "name": "registered-continuous-worker (estate-a)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769256960,
+            "name": "registered-continuous-worker (pinned-a)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102473,
+        "name": "Actual original four-photo wide van gap repair, exact retained history and independent CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256159,
+            "name": "finished-steering (van)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102532,
+        "name": "Actual uploaded window insertion interface and exact retained geometry",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769255594,
+            "name": "ui (no-glass)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769255913,
+            "name": "ui (observed-glass)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102390,
+        "name": "Registered body end ladder source and CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769255549,
+            "name": "research (1)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769255813,
+            "name": "research (0)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769255893,
+            "name": "research (2)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102426,
+        "name": "Actual uploaded foreground browser gate",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769255191,
+            "name": "exact-original-photo-workflow (hatchback)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769255497,
+            "name": "exact-original-photo-workflow (van)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769255552,
+            "name": "exact-original-photo-workflow (pickup)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102399,
+        "name": "Registered body source and fixed-view CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769255648,
+            "name": "research (0)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769255867,
+            "name": "research (2)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769255921,
+            "name": "research (1)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
       }
     ],
     "corrections": {
@@ -69408,7 +70745,7 @@
     "previousFailedHeadNotReleased": true,
     "status": "Corrected candidate still withheld, exact fresh PR gate has a failed pickup history job; diagnose; all fresh tests and preview still required.",
     "releaseEligible": false,
-    "workflowStatusNote": "Exact pull_request head; workflow success counted only with individual exact successful job heads. Known pickup UI history test failure; diagnostic queued. No release.",
+    "workflowStatusNote": "Exact pull_request head; each successful workflow individually confirmed by exact job head. Three workflow failures: shared old finishing-history test assertion, missing actual finish policy in four-photo mock. Corrections separately queued; no release.",
     "freshFailedJobs": [
       {
         "run": 52899104143,
@@ -69438,6 +70775,176 @@
           "releaseEligible": false,
           "physicalFitCertified": false,
           "run": 52902647860,
+          "status": "completed-failure confirmed mock dependency parity",
+          "job": 163780866450,
+          "result": "First 477-part recovery was accepted; test harness omitted TechnicPhotoFinishPolicy while exact production index loads it before car-photo-ui. Follow-up canAdd check was therefore unavailable.",
+          "correction": {
+            "branch": "research/pickup-history-policy-parity",
+            "head": "c021f69376397b32e4c72d5095900a4423f8550e",
+            "tree": "0a24a9d321f7aa1a119f248eb6c8ba2040eef9fc",
+            "entries": [
+              {
+                "path": "car-selected-all-photo-ui.test.cjs",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "3e1451f24dfe1f56ce83e394046b39db7c3e7e8c"
+              },
+              {
+                "path": ".github/workflows/pickup-history-policy-parity.yml",
+                "mode": "100644",
+                "type": "blob",
+                "sha": "997893edfb77c854e283c61be7110fd43e63b00f"
+              }
+            ],
+            "verified": [
+              {
+                "path": "car-selected-all-photo-ui.test.cjs",
+                "exact": true
+              },
+              {
+                "path": ".github/workflows/pickup-history-policy-parity.yml",
+                "exact": true
+              }
+            ],
+            "scope": "Test mock parity with exact production index script order; no production guard change. Actual pickup archive revalidation and stage/job assertions unchanged; adds actual policy capacity precondition.",
+            "run": 52907126986,
+            "status": "queued"
+          }
+        }
+      },
+      {
+        "run": 52899102868,
+        "job": 163769256812,
+        "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+        "name": "post-deck-shell",
+        "conclusion": "failure",
+        "evidence": "Exact automatic path after forged post-deck refusal correctly skips stepped route already accepted on selected exact history parent. Old test expected duplicate stepped; actual next support.",
+        "correction": {
+          "branch": "research/finish-history-route-correction",
+          "head": "200bc696773754507b8bf20045f3ae41eb9e6ed5",
+          "tree": "2d7701d31c2ae8492d21b44200ce0af8d806ec99",
+          "entries": [
+            {
+              "path": "car-photo-finish-auto-ui.test.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "2e4c120363846b30bc0ad23acc2a86fe59157234"
+            },
+            {
+              "path": ".github/workflows/finish-history-route-correction.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "133505edb3de4356379da9f39bc6842fcc171a69"
+            }
+          ],
+          "verified": [
+            {
+              "path": "car-photo-finish-auto-ui.test.cjs",
+              "exact": true
+            },
+            {
+              "path": ".github/workflows/finish-history-route-correction.yml",
+              "exact": true
+            }
+          ],
+          "scope": "Test-only change: previously accepted stepped route on exact history parent remains disabled; forged post-deck reply is still refused, correct available next route is support, new post-deck parent can still run stepped. No production UI or evidence gate changes.",
+          "dispatchProof": {
+            "before": "stepped",
+            "replay": "support",
+            "fresh": "stepped",
+            "old": [
+              "post-deck-broad",
+              "support",
+              "wide",
+              "mixed",
+              "repeat",
+              "compact",
+              "frame",
+              "expanded",
+              "three"
+            ],
+            "new": [
+              "post-deck-broad",
+              "stepped",
+              "support",
+              "wide",
+              "mixed",
+              "repeat",
+              "compact",
+              "frame",
+              "expanded",
+              "three"
+            ]
+          },
+          "run": 52905021206,
+          "status": "queued"
+        }
+      },
+      {
+        "run": 52899104088,
+        "job": 163769260697,
+        "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+        "name": "post-deck-shell",
+        "conclusion": "failure",
+        "evidence": "Exact automatic path after forged post-deck refusal correctly skips stepped route already accepted on selected exact history parent. Old test expected duplicate stepped; actual next support.",
+        "correction": {
+          "branch": "research/finish-history-route-correction",
+          "head": "200bc696773754507b8bf20045f3ae41eb9e6ed5",
+          "tree": "2d7701d31c2ae8492d21b44200ce0af8d806ec99",
+          "entries": [
+            {
+              "path": "car-photo-finish-auto-ui.test.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "2e4c120363846b30bc0ad23acc2a86fe59157234"
+            },
+            {
+              "path": ".github/workflows/finish-history-route-correction.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "133505edb3de4356379da9f39bc6842fcc171a69"
+            }
+          ],
+          "verified": [
+            {
+              "path": "car-photo-finish-auto-ui.test.cjs",
+              "exact": true
+            },
+            {
+              "path": ".github/workflows/finish-history-route-correction.yml",
+              "exact": true
+            }
+          ],
+          "scope": "Test-only change: previously accepted stepped route on exact history parent remains disabled; forged post-deck reply is still refused, correct available next route is support, new post-deck parent can still run stepped. No production UI or evidence gate changes.",
+          "dispatchProof": {
+            "before": "stepped",
+            "replay": "support",
+            "fresh": "stepped",
+            "old": [
+              "post-deck-broad",
+              "support",
+              "wide",
+              "mixed",
+              "repeat",
+              "compact",
+              "frame",
+              "expanded",
+              "three"
+            ],
+            "new": [
+              "post-deck-broad",
+              "stepped",
+              "support",
+              "wide",
+              "mixed",
+              "repeat",
+              "compact",
+              "frame",
+              "expanded",
+              "three"
+            ]
+          },
+          "run": 52905021206,
           "status": "queued"
         }
       }
