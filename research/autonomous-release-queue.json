@@ -29,7 +29,7 @@
     "head": "b07f00cc8b204591fb6bd9eaac5b8c2957b77190",
     "tree": "28f9ca5fbe553d42506cf46873f8f3e32f2ea0fd",
     "base": "6b1382062a4ef40f487ac623db2e17e69df5d783",
-    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 39 passed and 78 successful jobs individually checked, 13 pending; exact Netlify preview passed; no merge until all strict release gates pass."
+    "status": "Exact 35-file corrected snapshot delta matches fresh v3.12 main; 52 fresh PR workflows observed, 46 passed and 103 successful jobs individually checked, 6 pending; exact Netlify preview passed; no merge until all strict release gates pass."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -25897,7 +25897,7 @@
                             }
                           ],
                           "run": 52867918983,
-                          "status": "in_progress",
+                          "status": "completed-successful-diagnostic-withheld",
                           "failedAttempt": {
                             "branch": "research/source-phased-small-spur-vehicle-atlas",
                             "head": "ac4e39f5eb5a5681d20a2c77ee2bc92603c3e041",
@@ -25968,7 +25968,298 @@
                           },
                           "correction": "Proper axial source rotation verified zero per-vertex deviation on both source gears. Restrict search to existing legal half-stud gear positions. All continuous exact rotor and source photo gates retained.",
                           "physicalFitCertified": false,
-                          "releaseEligible": false
+                          "releaseEligible": false,
+                          "job": 163665739602,
+                          "artifact": 18287804652,
+                          "digest": "7209571cc89b11c08b3a8bb6a62ebe7064aa1b33907b40659de511510c5014c9",
+                          "result": {
+                            "rows": [
+                              {
+                                "input": "10928",
+                                "delta": [
+                                  0,
+                                  1
+                                ],
+                                "hosts": 0,
+                                "nominal": false,
+                                "reason": "Fewer than two independently hosted available coaxial round bores",
+                                "bearings": null,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              },
+                              {
+                                "input": "10928",
+                                "delta": [
+                                  -1,
+                                  0
+                                ],
+                                "hosts": 0,
+                                "nominal": false,
+                                "reason": "Fewer than two independently hosted available coaxial round bores",
+                                "bearings": null,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              },
+                              {
+                                "input": "10928",
+                                "delta": [
+                                  1,
+                                  0
+                                ],
+                                "hosts": 0,
+                                "nominal": false,
+                                "reason": "Fewer than two independently hosted available coaxial round bores",
+                                "bearings": null,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              },
+                              {
+                                "input": "10928",
+                                "delta": [
+                                  0,
+                                  -1
+                                ],
+                                "hosts": 0,
+                                "nominal": false,
+                                "reason": "Fewer than two independently hosted available coaxial round bores",
+                                "bearings": null,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              },
+                              {
+                                "input": "3648b",
+                                "delta": [
+                                  0,
+                                  2
+                                ],
+                                "hosts": 0,
+                                "nominal": false,
+                                "reason": "Fewer than two independently hosted available coaxial round bores",
+                                "bearings": null,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              },
+                              {
+                                "input": "3648b",
+                                "delta": [
+                                  -2,
+                                  0
+                                ],
+                                "z": 0,
+                                "hosts": 2,
+                                "nominal": true,
+                                "reason": null,
+                                "bearings": 4,
+                                "rotor": {
+                                  "pairs": 3,
+                                  "separated": 1,
+                                  "localizedBearingPairs": 2,
+                                  "axialBoundaryPairs": 0,
+                                  "unresolvedPositiveOrOtherPairs": 0,
+                                  "completeRelativeSourceClearance": false
+                                },
+                                "phase": 7.5,
+                                "source": false,
+                                "sweep": null
+                              },
+                              {
+                                "input": "3648b",
+                                "delta": [
+                                  -2,
+                                  0
+                                ],
+                                "z": -0.5,
+                                "hosts": 2,
+                                "nominal": true,
+                                "reason": null,
+                                "bearings": 4,
+                                "rotor": {
+                                  "pairs": 3,
+                                  "separated": 1,
+                                  "localizedBearingPairs": 2,
+                                  "axialBoundaryPairs": 0,
+                                  "unresolvedPositiveOrOtherPairs": 0,
+                                  "completeRelativeSourceClearance": false
+                                },
+                                "phase": 7.5,
+                                "source": false,
+                                "sweep": null
+                              },
+                              {
+                                "input": "3648b",
+                                "delta": [
+                                  -2,
+                                  0
+                                ],
+                                "z": 0.5,
+                                "hosts": 2,
+                                "nominal": true,
+                                "reason": null,
+                                "bearings": 4,
+                                "rotor": {
+                                  "pairs": 3,
+                                  "separated": 1,
+                                  "localizedBearingPairs": 2,
+                                  "axialBoundaryPairs": 0,
+                                  "unresolvedPositiveOrOtherPairs": 0,
+                                  "completeRelativeSourceClearance": false
+                                },
+                                "phase": 7.5,
+                                "source": false,
+                                "sweep": null
+                              },
+                              {
+                                "input": "3648b",
+                                "delta": [
+                                  -2,
+                                  0
+                                ],
+                                "z": -1,
+                                "hosts": 2,
+                                "nominal": false,
+                                "reason": null,
+                                "bearings": 4,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              },
+                              {
+                                "input": "3648b",
+                                "delta": [
+                                  -2,
+                                  0
+                                ],
+                                "z": 1,
+                                "hosts": 2,
+                                "nominal": false,
+                                "reason": null,
+                                "bearings": 4,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              },
+                              {
+                                "input": "3648b",
+                                "delta": [
+                                  2,
+                                  0
+                                ],
+                                "z": 0,
+                                "hosts": 2,
+                                "nominal": false,
+                                "reason": null,
+                                "bearings": 4,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              },
+                              {
+                                "input": "3648b",
+                                "delta": [
+                                  2,
+                                  0
+                                ],
+                                "z": -0.5,
+                                "hosts": 2,
+                                "nominal": false,
+                                "reason": null,
+                                "bearings": 4,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              },
+                              {
+                                "input": "3648b",
+                                "delta": [
+                                  2,
+                                  0
+                                ],
+                                "z": 0.5,
+                                "hosts": 2,
+                                "nominal": false,
+                                "reason": null,
+                                "bearings": 4,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              },
+                              {
+                                "input": "3648b",
+                                "delta": [
+                                  2,
+                                  0
+                                ],
+                                "z": -1,
+                                "hosts": 2,
+                                "nominal": false,
+                                "reason": null,
+                                "bearings": 4,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              },
+                              {
+                                "input": "3648b",
+                                "delta": [
+                                  2,
+                                  0
+                                ],
+                                "z": 1,
+                                "hosts": 2,
+                                "nominal": false,
+                                "reason": null,
+                                "bearings": 4,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              },
+                              {
+                                "input": "3648b",
+                                "delta": [
+                                  0,
+                                  -2
+                                ],
+                                "hosts": 0,
+                                "nominal": false,
+                                "reason": "Fewer than two independently hosted available coaxial round bores",
+                                "bearings": null,
+                                "rotor": null,
+                                "phase": null,
+                                "source": null,
+                                "sweep": null
+                              }
+                            ],
+                            "sourceEligible": 0,
+                            "chosen": null,
+                            "holdout": null,
+                            "access": null,
+                            "accepted": false,
+                            "physicalFitCertified": false,
+                            "runningDriveAccepted": false,
+                            "loadedMotionCertified": false,
+                            "wholeMechanismAccepted": false,
+                            "ordinaryRoundTripAccepted": false,
+                            "releaseEligible": false,
+                            "heldOutUsedForSelection": false
+                          },
+                          "detail": "3 actual 8:24 spur layouts, two independent bearing hosts, 4 free-rotation mates, exact phase 7.5 degrees, local source bearing outside-contact localization and continuous gear pair separation, no unresolved positive/axial changed pairs. All withheld due source silhouette regression; no 8:8 independent bearing port pair on existing chassis."
                         },
                         "physicalFitCertified": false,
                         "releaseEligible": false
@@ -27356,7 +27647,7 @@
                 }
               ],
               "run": 52864457558,
-              "status": "in_progress",
+              "status": "completed-successful-diagnostic-withheld",
               "profiles": [
                 "notchback",
                 "minivan"
@@ -27395,6 +27686,327 @@
                   }
                 ],
                 "fullBodyLocal": "Duplicate non-frozen reconstruction timed out locally, no result; exact frozen matrix is running."
+              },
+              "artifacts": [
+                {
+                  "id": 18288289450,
+                  "name": "original-early-fascia-reconstruction-notchback",
+                  "digest": "sha256:261b2ba8ef5f26bbdca47fae42d5f8818ebfd6ad2faabe502bbf251921af4e81"
+                },
+                {
+                  "id": 18288094578,
+                  "name": "original-early-fascia-reconstruction-minivan",
+                  "digest": "sha256:e22ac44e9bd600bc920e103a82bb6a8d2fd41167d39281b902f2496eaeeeeaa2"
+                }
+              ],
+              "results": [
+                {
+                  "name": "notchback",
+                  "originalParts": 477,
+                  "originalResidual": 8,
+                  "routes": [
+                    {
+                      "id": "chassis-first-feature",
+                      "seedParts": null,
+                      "parts": null,
+                      "access": null,
+                      "eligible": false,
+                      "reason": "No locally accessible early detail group from the reserved seed"
+                    },
+                    {
+                      "id": "end-support-then-feature",
+                      "seedParts": 168,
+                      "parts": 426,
+                      "access": null,
+                      "eligible": false,
+                      "reason": "Later body did not retain every early visible feature role"
+                    },
+                    {
+                      "id": "end-support-then-feature-unrecessed",
+                      "seedParts": 168,
+                      "parts": 426,
+                      "access": null,
+                      "eligible": false,
+                      "reason": "Later body did not retain every early visible feature role"
+                    }
+                  ],
+                  "selected": null,
+                  "accepted": false,
+                  "holdout": null,
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false,
+                  "details": [
+                    {
+                      "name": "notchback",
+                      "config": "chassis-first-feature",
+                      "seedParts": null,
+                      "parts": null,
+                      "seedResidual": null,
+                      "access": null,
+                      "source": null,
+                      "roles": null,
+                      "regions": null,
+                      "exterior": null,
+                      "preview": null,
+                      "sweep": null,
+                      "clash": null,
+                      "support": null,
+                      "eligible": false,
+                      "reason": "No locally accessible early detail group from the reserved seed"
+                    },
+                    {
+                      "name": "notchback",
+                      "config": "end-support-then-feature",
+                      "seedParts": 168,
+                      "parts": 426,
+                      "seedResidual": 0,
+                      "access": null,
+                      "source": null,
+                      "roles": null,
+                      "regions": null,
+                      "exterior": null,
+                      "preview": null,
+                      "sweep": null,
+                      "clash": null,
+                      "support": null,
+                      "eligible": false,
+                      "reason": "Later body did not retain every early visible feature role"
+                    },
+                    {
+                      "name": "notchback",
+                      "config": "end-support-then-feature-unrecessed",
+                      "seedParts": 168,
+                      "parts": 426,
+                      "seedResidual": 0,
+                      "access": null,
+                      "source": null,
+                      "roles": null,
+                      "regions": null,
+                      "exterior": null,
+                      "preview": null,
+                      "sweep": null,
+                      "clash": null,
+                      "support": null,
+                      "eligible": false,
+                      "reason": "Later body did not retain every early visible feature role"
+                    }
+                  ]
+                },
+                {
+                  "name": "minivan",
+                  "originalParts": 421,
+                  "originalResidual": 16,
+                  "routes": [
+                    {
+                      "id": "chassis-first-feature",
+                      "seedParts": null,
+                      "parts": null,
+                      "access": null,
+                      "eligible": false,
+                      "reason": "No locally accessible early detail group from the reserved seed"
+                    },
+                    {
+                      "id": "end-support-then-feature",
+                      "seedParts": 172,
+                      "parts": 500,
+                      "access": {
+                        "residual": 0,
+                        "chapters": 22,
+                        "complete": true
+                      },
+                      "eligible": false,
+                      "reason": "One or more independent original source, detail, clash, support, exterior or access gates withheld"
+                    },
+                    {
+                      "id": "end-support-then-feature-unrecessed",
+                      "seedParts": 172,
+                      "parts": 500,
+                      "access": {
+                        "residual": 0,
+                        "chapters": 22,
+                        "complete": true
+                      },
+                      "eligible": false,
+                      "reason": "One or more independent original source, detail, clash, support, exterior or access gates withheld"
+                    }
+                  ],
+                  "selected": null,
+                  "accepted": false,
+                  "holdout": null,
+                  "physicalFitCertified": false,
+                  "releaseEligible": false,
+                  "heldOutUsedForSelection": false,
+                  "details": [
+                    {
+                      "name": "minivan",
+                      "config": "chassis-first-feature",
+                      "seedParts": null,
+                      "parts": null,
+                      "seedResidual": null,
+                      "access": null,
+                      "source": null,
+                      "roles": null,
+                      "regions": null,
+                      "exterior": null,
+                      "preview": null,
+                      "sweep": null,
+                      "clash": null,
+                      "support": null,
+                      "eligible": false,
+                      "reason": "No locally accessible early detail group from the reserved seed"
+                    },
+                    {
+                      "name": "minivan",
+                      "config": "end-support-then-feature",
+                      "seedParts": 172,
+                      "parts": 500,
+                      "seedResidual": 0,
+                      "access": {
+                        "residual": 0,
+                        "chapters": 22,
+                        "complete": true
+                      },
+                      "source": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 51.91,
+                          "after": 46.0259,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.4488,
+                          "after": 55.4728,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 51.91,
+                          "after": 46.0259,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 50.1745,
+                          "after": 45.9497,
+                          "nonRegression": false
+                        }
+                      ],
+                      "roles": false,
+                      "regions": false,
+                      "exterior": false,
+                      "preview": false,
+                      "sweep": false,
+                      "clash": true,
+                      "support": {
+                        "retainedTargets": 19,
+                        "originalTargets": 100,
+                        "nonRegression": true
+                      },
+                      "eligible": false,
+                      "reason": "One or more independent original source, detail, clash, support, exterior or access gates withheld"
+                    },
+                    {
+                      "name": "minivan",
+                      "config": "end-support-then-feature-unrecessed",
+                      "seedParts": 172,
+                      "parts": 500,
+                      "seedResidual": 0,
+                      "access": {
+                        "residual": 0,
+                        "chapters": 22,
+                        "complete": true
+                      },
+                      "source": [
+                        {
+                          "id": "front",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 51.91,
+                          "after": 46.0259,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "left",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 56.4488,
+                          "after": 55.4728,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "rear",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 51.91,
+                          "after": 46.0259,
+                          "nonRegression": false
+                        },
+                        {
+                          "id": "overhead",
+                          "basis": "uploaded-photo",
+                          "advisory": false,
+                          "before": 50.1745,
+                          "after": 45.9497,
+                          "nonRegression": false
+                        }
+                      ],
+                      "roles": false,
+                      "regions": false,
+                      "exterior": false,
+                      "preview": false,
+                      "sweep": false,
+                      "clash": true,
+                      "support": {
+                        "retainedTargets": 19,
+                        "originalTargets": 100,
+                        "nonRegression": true
+                      },
+                      "eligible": false,
+                      "reason": "One or more independent original source, detail, clash, support, exterior or access gates withheld"
+                    }
+                  ]
+                }
+              ],
+              "detail": "Actual archived 477-piece notchback produces 426, retained reserved geometry but late replacement paint neutralized reserved visible role; withheld. Actual archived 421-piece minivan produces 500, complete 22-chapter rigid sequence, zero residual and exact source clash gate passed, but all four source scores and roles/exterior regressed; withheld.",
+              "refinement": {
+                "branch": "research/protected-early-fascia-source-refinement",
+                "head": "ad1345d020e0b8c645bdd4929a55627d6189bc4f",
+                "tree": "cfc5024dd69304f33ce32ccb57d3b113a26c95ca",
+                "paths": [
+                  {
+                    "path": "car-fascia.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "cfbe9a43d447a5f09dc256a770f91964cf49f439"
+                  },
+                  {
+                    "path": "scripts/research-protected-early-fascia-refinement.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "a35a7b80edefa609e07010ec09095b75b67ddd2f"
+                  },
+                  {
+                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "f748d0f353841d64f080e36149efe456a826ae76"
+                  }
+                ],
+                "run": 52869459141,
+                "status": "queued",
+                "description": "Prevent late neutral repaint or removal of reserved early feature roles, require actual source visibility; refine complete early-access candidate via original body donor and source carrier repair, independent original floor and holdout remain unchanged. Archive complete but withheld diagnostic alternatives.",
+                "releaseEligible": false,
+                "physicalFitCertified": false
               }
             },
             "sourceChromaSkinDemand": {
@@ -27894,7 +28506,119 @@
                   "sourceHash": "84639adb7da020e2edc12732b9364d5e0143834f510adc01742e96bb6d22dae6"
                 }
               ],
-              "sourceQualification": "16 original synthetic input views: chroma match precision and recall exactly 100%, tamper checks on each. Actual archived utility and lowwedge independent owner maps completed, visible skin improved in all four views but strict per-region/incorrect role non-regression withheld overall. New diagnostic, no claim real-world semantics or physical fit."
+              "sourceQualification": "16 original synthetic input views: chroma match precision and recall exactly 100%, tamper checks on each. Actual archived utility and lowwedge independent owner maps completed, visible skin improved in all four views but strict per-region/incorrect role non-regression withheld overall. New diagnostic, no claim real-world semantics or physical fit.",
+              "targetedRefinement": {
+                "branch": "research/utility-source-chroma-skin-target",
+                "head": "8b4741b70c1bc0f074cae1d8e16e2038f63f3b11",
+                "tree": "99ee638f8a96424e6afe27f873649d9e1265f26b",
+                "paths": [
+                  {
+                    "path": "car-source-chroma-skin-demand.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "0fc29f88113fa79490ca28e87fbbc201b0ed1035"
+                  },
+                  {
+                    "path": "car-targeted-end-skin.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "2cb7f935f4c4ef95af9c344b981cfe92199834a0"
+                  },
+                  {
+                    "path": "car-rooted-end-rails.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "54a531566eb2a43928458ea5453fa9422f0ae7c3"
+                  },
+                  {
+                    "path": "car-upper-shell-skin.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "25cd74f2ec76be8487e01843a7c85d4918ebaf65"
+                  },
+                  {
+                    "path": "car-upper-shell-rails.js",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "04da0bf47916595e25833f03af8f2ebacb6287d2"
+                  },
+                  {
+                    "path": "scripts/research-utility-source-skin-target.cjs",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "225fd2d7c8ceb87cdc3c14512e9f0ba3083ee7ba"
+                  },
+                  {
+                    "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "d36e93f9addc3833ae235d64845fe43f1a6ed1b8"
+                  }
+                ],
+                "run": 52869098903,
+                "status": "in_progress",
+                "isolatedControls": [
+                  {
+                    "id": "identity",
+                    "passed": true,
+                    "gain": 0,
+                    "ambiguous": [
+                      0,
+                      33,
+                      32,
+                      16
+                    ]
+                  },
+                  {
+                    "id": "single",
+                    "passed": true,
+                    "gain": 24,
+                    "ambiguous": [
+                      0,
+                      33,
+                      32,
+                      16
+                    ]
+                  },
+                  {
+                    "id": "same-depth-two",
+                    "passed": true,
+                    "gain": 0,
+                    "ambiguous": [
+                      4,
+                      33,
+                      48,
+                      20
+                    ]
+                  },
+                  {
+                    "id": "shifted-third",
+                    "passed": true,
+                    "gain": 24,
+                    "ambiguous": [
+                      4,
+                      33,
+                      32,
+                      20
+                    ]
+                  },
+                  {
+                    "id": "ground",
+                    "passed": true
+                  },
+                  {
+                    "id": "retained-geometry",
+                    "passed": true
+                  },
+                  {
+                    "id": "retained-role",
+                    "passed": true
+                  }
+                ],
+                "description": "Exact append-only z-buffer/owner/ambiguity state reuse matches independent full redraw for synthetic geometry controls; rejects altered source ground, retained geometry or role. Source-only actual 659-piece utility end and upper supported skins ranked by actual observed colour demand, per-region/role nonregression then full exact replay, existing silhouette, exterior, support, source clash, access and independent holdout gates. Separate original-455 skin floor diagnostic; no physical claim.",
+                "releaseEligible": false,
+                "physicalFitCertified": false
+              }
             }
           },
           "lowwedgeWindow": {
@@ -56231,12 +56955,12 @@
     },
     "pr": 322,
     "workflows": 52,
-    "passedAtObservation": 39,
-    "queuedOrRunning": 13,
+    "passedAtObservation": 46,
+    "queuedOrRunning": 6,
     "productionStatus": "Fresh independent gates running; no failure observed",
     "previewPassed": true,
-    "verifiedWorkflows": 39,
-    "verifiedJobs": 78,
+    "verifiedWorkflows": 46,
+    "verifiedJobs": 103,
     "previewContext": [
       {
         "context": "netlify/papaya-otter-4fdc06/deploy-preview",
