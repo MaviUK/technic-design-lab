@@ -37,7 +37,7 @@ function groups(parent,pass,route='expanded'){
    if(seen.has(key))continue;seen.add(key);
    const tag='native-contour-'+parent.placements.length+'-'+pass+'-'+out.length,make=(id,group,along)=>{
     const t=group[0].t,normal=t.normal,position=t.center.map((v,j)=>v+(!directional ? .4*normal[j] : 0));
-    return {id,part,position,axis:cross(along,normal),along,colour_key:'unspecified'};
+    const canonical=v=>v.map(x=>x===0?0:x);return {id,part,position:canonical(position),axis:canonical(cross(along,normal)),along:canonical(along),colour_key:'unspecified'};
    },added=[make(tag+'-a',first,dir)],roots=first.map(q=>({id:added[0].id,host:q.owner,stud:q.t.id}));
    if(!central){added.push(make(tag+'-b',second,mirror(dir)));roots.push(...second.map(q=>({id:added[1].id,host:q.owner,stud:q.t.id})));}
    out.push({part,added,roots,weight:(first.concat(central?[]:second).reduce((sum,q)=>sum+q.weight,0))/roots.length,region:Math.min(2,Math.floor(3*t.center[0]/L)),axis:t.normal.findIndex(v=>v!==0)});
