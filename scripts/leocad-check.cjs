@@ -17,14 +17,16 @@ function compareCsv(text,expected){
  const difference=[...new Set([...actual.keys(),...wanted.keys()])].sort().flatMap(id=>(actual.get(id)||0)===(wanted.get(id)||0)?[]:[{modelId:id,expected:wanted.get(id)||0,actual:actual.get(id)||0}]);
  return {matches:!difference.length,difference,scope:'Part identities and quantities only; unspecified design colours are not validated.'};
 }
-function plan(raw,out,{frontEnd='left',steps,libpath}={}){
+function plan(raw,out,{frontEnd='left',steps,libpath,stepFraming}={}){
+ if(stepFraming!==undefined&&stepFraming!=='cumulative-bounds')throw Error('Unknown supplied step framing.');
  const exported=B.exportModel(raw,{steps}),roundTrip=B.verifyRoundTrip(raw);
  if(!roundTrip.unchanged)throw Error('Native round-trip changed geometry.');
  const file=path.resolve(out,'model.ldr'),csv=path.resolve(out,'parts.csv'),prefix=[file,...(libpath?['--libpath',path.resolve(libpath)]:[])];
  const final=['--from',String(exported.stepCount),'--to',String(exported.stepCount)];
  const cameras=B.cameras(raw,frontEnd),jobs=[{id:'inventory',file:csv,args:[...prefix,'--export-csv',csv]},
  ...cameras.map(c=>{const file=path.resolve(out,c.id+'.png');return {id:c.id,file,args:[...prefix,'--image',file,...final,'--width','800','--height','600','--orthographic','--camera-position-ldraw',...c.position.map(String),...c.target.map(String),...c.up.map(String)]};})];
- if(exported.explicitSteps)for(let n=1;n<=exported.stepCount;n++){const file=path.resolve(out,'step-'+String(n).padStart(3,'0')+'.png');jobs.push({id:'step-'+n,file,args:[...prefix,'--image',file,'--from',String(n),'--to',String(n),'--width','800','--height','600','--fade-steps','--highlight']});}
+ // Frame each supplied chapter on its cumulative placement bounds; keep the original fixed final model cameras unchanged.
+ if(exported.explicitSteps)for(let n=1;n<=exported.stepCount;n++){const file=path.resolve(out,'step-'+String(n).padStart(3,'0')+'.png');let view=[];if(stepFraming==='cumulative-bounds'){const ids=new Set(steps.slice(0,n).flat()),visible=raw.filter(p=>ids.has(p.id)),c=B.cameras(visible,frontEnd).find(c=>c.id==='front-left');if(visible.length!==ids.size||!c)throw Error('Missing cumulative chapter geometry.');view=['--orthographic','--camera-position-ldraw',...c.position.map(String),...c.target.map(String),...c.up.map(String)];}jobs.push({id:'step-'+n,file,args:[...prefix,'--image',file,'--from',String(n),'--to',String(n),'--width','800','--height','600','--fade-steps','--highlight',...view]});}
  return {exported,roundTrip,jobs,file,csv,cameras,scope:'External CAD images and inventory checks are not engineering validation.'};
 }
 function checkPng(file){const b=fs.readFileSync(file);if(b.length<35||!b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||b.toString('ascii',12,16)!=='IHDR'||b.readUInt32BE(16)!==800||b.readUInt32BE(20)!==600)throw Error('Missing or unexpected PNG: '+path.basename(file));}
@@ -32,9 +34,9 @@ function deriveSequence(raw){const r=require('../assembly-sequence').analyse(raw
 function run(input,out,{execute=false,nominalSequence=false,binary='leocad',libpath,runner=spawnSync}={}){
  const source=JSON.parse(fs.readFileSync(input,'utf8')),raw=source.placements;
  if(nominalSequence&&source.cadStepGroups!==undefined)throw Error('Choose supplied step groups or nominal sequence generation, not both.');
- const p=plan(raw,out,{frontEnd:source.frontEnd||source.plan?.source?.frontEnd||'left',steps:nominalSequence?deriveSequence(raw):source.cadStepGroups,libpath});
+ const p=plan(raw,out,{frontEnd:source.frontEnd||source.plan?.source?.frontEnd||'left',steps:nominalSequence?deriveSequence(raw):source.cadStepGroups,libpath,stepFraming:source.stepFraming});
  fs.mkdirSync(out,{recursive:true});fs.writeFileSync(p.file,p.exported.ldr);
- const manifest={release:p.exported.release,partCount:p.exported.total,inventory:p.exported.inventory,nativeRoundTrip:p.roundTrip,explicitSteps:p.exported.explicitSteps,cameras:p.cameras,jobs:p.jobs,status:'prepared-not-executed',stepBasis:nominalSequence?'nominal-straight-line-sequence':source.cadStepGroups?'supplied':'unsequenced',physicalFitCertified:false};
+ const manifest={release:p.exported.release,partCount:p.exported.total,inventory:p.exported.inventory,nativeRoundTrip:p.roundTrip,explicitSteps:p.exported.explicitSteps,cameras:p.cameras,jobs:p.jobs,status:'prepared-not-executed',stepFraming:source.stepFraming??'legacy-auto',stepBasis:nominalSequence?'nominal-straight-line-sequence':source.cadStepGroups?'supplied':'unsequenced',physicalFitCertified:false};
  const report=path.resolve(out,'report.json'),save=()=>fs.writeFileSync(report,JSON.stringify(manifest,null,2)+'\n');save();
  if(!execute)return manifest;
  const cli=(args)=>{const r=runner(binary,args,{encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024,windowsHide:true});if(r.error||r.status!==0)throw Error('LeoCAD failed: '+(r.error?.message||r.stderr||r.stdout||'exit '+r.status).slice(0,600));return (r.stdout||'')+'\n'+(r.stderr||'');};
