@@ -1,0 +1,72 @@
+name: Exact sparse additive source ranking parity (research)
+on:
+  push:
+    branches: [research/exact-sparse-native-addition-ranking]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: notchback
+            variant: original
+            artifact: 18259686215
+            digest: 75ff72da33d619c3902ae721fde9ee7cccbd6f2f6ec27276b78f6ff4bacbec8d
+          - profile: minivan
+            variant: original
+            artifact: 18243147373
+            digest: b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c
+          - profile: minivan
+            variant: accepted643
+            artifact: 18243147373
+            digest: b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact immutable actual four-photo reference upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          DIGEST: ${{ matrix.digest }}
+        run: |
+          set -euo pipefail
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT/zip" > /tmp/frozen-class.zip
+          echo "$DIGEST  /tmp/frozen-class.zip" | sha256sum -c -
+          unzip -q /tmp/frozen-class.zip -d /tmp/frozen-class
+          p=$(find /tmp/frozen-class -type f -name frozen-job.json)
+          test -f "$p"
+          echo "FROZEN_CLASS_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
+      - name: Authenticate independently accepted 643-part parent
+        if: matrix.variant == 'accepted643'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18307432809/zip > /tmp/accepted643.zip
+          echo 'c4e3439b32f145b2e0fcadcd79c88132aaa8f833c6afe023a55017818f9e50dc  /tmp/accepted643.zip' | sha256sum -c -
+          unzip -q /tmp/accepted643.zip -d /tmp/accepted643
+          p=$(find /tmp/accepted643 -type f -path '*/minivan-next/candidate.json')
+          test -f "$p"
+          echo "ACCEPTED643_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
+      - name: Exact sparse additive native stock ranking, clipping and guard parity
+        run: |
+          node --check cad-bridge.js
+          node --check cad-native-raster.js
+          node --check car-exact-source-evaluator.js
+          node --check scripts/research-exact-sparse-addition-rank.cjs
+          node scripts/research-exact-sparse-addition-rank.cjs "${{ matrix.profile }}" "$FROZEN_CLASS_DIR" /tmp/exact-sparse-rank "${ACCEPTED643_DIR:-}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-sparse-rank-${{ matrix.profile }}-${{ matrix.variant }}
+          path: /tmp/exact-sparse-rank/
+          if-no-files-found: warn
