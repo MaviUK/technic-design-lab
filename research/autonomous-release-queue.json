@@ -38,7 +38,7 @@
     "head": "6d15447460b1611b9f66dda6d7d3c0c68d30d3a7",
     "tree": "2b3b38d1d68e725dd5a1f81373bfc7bbb1daf179",
     "base": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
-    "status": "Exact corrected v3.17 preview ready and 56 fresh jobs in progress. Local executor restored; 1288 v3.43 files verified and source-quality pickup benchmarks now running locally against exact artifacts."
+    "status": "v3.17 exact preview ready, fresh release jobs running (5 successful, 4 in progress, 47 queued at latest check). Corrected actual worker pickup 604 independently verified; previous overhead and depth history remains short. New actual browser upper contour stage with strict gates committed and queued, local generic and production-pickup contour studies running."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -99534,6 +99534,157 @@
         94380,
         61600
       ],
+      "physicalFitCertified": false,
+      "releaseEligible": false
+    },
+    "turn39": {
+      "pickupMissingHistoricalTopPixels": 207,
+      "historicalLongPlateRestoreRejectedByStrictRole": true,
+      "strictSeed": 656,
+      "firstPassAdded": 8,
+      "firstTopGain": 1.7337,
+      "secondPassAdded": 2,
+      "secondTopGain": 1.5776,
+      "thirdPassAdded": 2,
+      "thirdTopGain": 1.2483,
+      "acceptedProvisionalChapters": 29,
+      "outerGatesPending": true,
+      "localResearchSession": 89143,
+      "orientedStockControls": {
+        "stock": 25,
+        "valid": 320,
+        "direct": 26,
+        "lifted": 294,
+        "protected": 0
+      },
+      "physicalFitCertified": false,
+      "releaseEligible": false
+    },
+    "turn40": {
+      "checkpoint": {
+        "head": "f92bb852f0b3f96b83bffa56521768249529aa32",
+        "workflowStatus": {
+          "success": 5,
+          "in_progress": 4,
+          "queued": 47
+        },
+        "preview": "6b3639e5c8e4906533f55388"
+      },
+      "correctedActualPickup": {
+        "artifact": 18326742553,
+        "digest": "7c0ff4961fb35368bf58e12c0d1fe5599bddf62af560a49bac1873d2d59fdc33",
+        "workerRun": 52952941875,
+        "job": 163946799687,
+        "parts": 604,
+        "chapters": 27,
+        "independentCAD": [
+          61.9905,
+          63.6651
+        ],
+        "exactSource": [
+          64.073,
+          54.6275,
+          63.7271,
+          72.2001
+        ],
+        "historicalOverhead": 72.7635,
+        "historicalDepthGain": -0.0265680201742121,
+        "historicalGate": false,
+        "instructionsAndUiVerified": true,
+        "strictOriginalRole": true,
+        "strictPriorRole": true
+      },
+      "actualBrowserUpper": {
+        "tree": "728434127979f78ced04cbcb27e85751b507b860",
+        "head": "a2e63c0d1071cbfb09d2e69c0f37361418d6ebbe",
+        "branch": "research/actual-detail-upper-contours",
+        "success": true,
+        "files": [
+          {
+            "path": "car-upper-gap-cladding.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "440632a95df7b4e2b2d3889faf500c25ae149e5e"
+          },
+          {
+            "path": "car-upper-gap-cladding.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "27f23828f837b7476603e86bbda7ec955997763f"
+          },
+          {
+            "path": "car-selected-detail-surface.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "d263230fc83391dc578930f402618a563308d365"
+          },
+          {
+            "path": "car-detail-surface-worker.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "e59d4f0ecf8ef3c508d780930348c5587bc16aa8"
+          },
+          {
+            "path": ".github/workflows/actual-detail-upper-contours.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "f7f4bcef2bf8ef239553bf27a0f08a4bf02e4b63"
+          },
+          {
+            "path": "docs/actual-detail-upper-contours.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "5672a47c00e6b1ed96897fd6d27d8975e4858451"
+          }
+        ],
+        "workflow": 52959576244,
+        "sourceOnly": true,
+        "controls": {
+          "stock": 25,
+          "valid": 57,
+          "parts": [
+            "3031",
+            "3040b",
+            "3710"
+          ],
+          "browserGlobalImport": true
+        },
+        "strictOriginalSupport": true,
+        "strictHistoricalGateAfterCAD": true
+      },
+      "orientedEdgeResearch": {
+        "tree": "c88efdcbaa10cd082bc5d3477ca0c849cbee20fe",
+        "head": "33cdcda9add60437fb60134c27174a90af43c248",
+        "branch": "research/oriented-source-edge-stock",
+        "success": true,
+        "files": [
+          {
+            "path": "car-oriented-edge-skin-research.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "61700dc9a1add9a4ac86749dcec6d80962d0dcf0"
+          },
+          {
+            "path": "car-oriented-edge-skin-research.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "74b22a55531bece424e3d328f1afdb1ad0927fde"
+          }
+        ],
+        "controlsOnly": true
+      },
+      "localGenericStudy": {
+        "seedParts": 648,
+        "seedHash": "eb1ef6061c51facfa42f2628797b65f69b20568a01571f04fa3194d4a25da156",
+        "seedAllOriginalGates": true,
+        "session": 50370,
+        "actualCorrectedSeedSession": 37393,
+        "priorResearchSessions": [
+          89143,
+          94380,
+          61600
+        ]
+      },
       "physicalFitCertified": false,
       "releaseEligible": false
     }
