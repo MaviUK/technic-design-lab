@@ -51,11 +51,12 @@ function groups(parent,pass){
  const chosen=[];for(const part of ['54200','3710']){const binsFor=[...bins.entries()].filter(([k])=>k.startsWith(part+'/')).sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v);for(let index=0,count=0;count<720&&binsFor.some(b=>b.length>index);index++)for(const b of binsFor){if(b[index]&&count<720){chosen.push(b[index]);count++;}}}
  return chosen;
 }
-async function run(job={},mesh,progress=()=>{}){
+async function run(job={},mesh,progress=()=>{},{earlyExterior=true,deltaSource=true}={}){
+ if(typeof earlyExterior!=='boolean'||typeof deltaSource!=='boolean')throw Error('Invalid native contour evaluation options.');
  const parent=job.parent??job.incumbent,base=job.base;if(!validIdentity(job,parent))throw Error('Select an exact mounted body with its retained base.');
  const ids=identity(job,parent),withheld=(reason,diagnostics=[])=>({schema,candidate:null,access:null,instructionEvidence:null,summary:{...ids,starting:parent.placements.length,reason,diagnostics,...flags},...flags});
  if(!canAttempt(job,parent))return withheld('Four assigned original foreground views and an unrefined mounted body are required.');
- const p=N.prepare(job.target,job.source),ground=parent.mount.groundPlaneStuds,exact=Exact.create(p,mesh,ground),nominal=N.sourceEvaluator(p),depth=Depth.ranker(p,mesh,ground),roles=FV.create(parent,p,mesh),glass=Broad.makeGlassGuard(parent,p,mesh),clash=Clash.create(mesh),accepted=[],diagnostics=[],start=parent;
+ const p=N.prepare(job.target,job.source),ground=parent.mount.groundPlaneStuds,exact=Exact.create(p,mesh,ground,{deltaSource}),nominal=N.sourceEvaluator(p),depth=Depth.ranker(p,mesh,ground),roles=FV.create(parent,p,mesh),glass=Broad.makeGlassGuard(parent,p,mesh),clash=Clash.create(mesh),accepted=[],diagnostics=[],start=parent;
  if(!C.validateAssembly(parent.placements).ok||!B.audit(parent.placements).complete||!B.verifyRoundTrip(parent.placements).unchanged)throw Error('Original assembly or native mapping is invalid.');let current=parent;
  for(let pass=0;pass<4;pass++){
   const prior=current,old=C.validateAssembly(prior.placements),candidateGroups=groups(prior,pass),ranked=[],stats={pass,groups:candidateGroups.length,byStock:Object.fromEntries(['54200','3710'].map(id=>[id,candidateGroups.filter(o=>o.part===id).length])),ranked:0,rejected:{}};diagnostics.push(stats);const reject=k=>stats.rejected[k]=(stats.rejected[k]??0)+1;
@@ -69,7 +70,12 @@ async function run(job={},mesh,progress=()=>{}){
   ranked.sort((a,b)=>b.g-a.g||b.d.gain-a.d.gain||a.o.added.length-b.o.added.length);stats.ranked=ranked.length;stats.rankedByStock=Object.fromEntries(['54200','3710'].map(id=>[id,ranked.filter(o=>o.o.part===id).length]));
   const counts=new Map(),full=ranked.filter(q=>{const n=counts.get(q.o.part)??0;counts.set(q.o.part,n+1);return n<48;});
   for(const {o} of full){
-   const rows=prior.placements.concat(o.added),v=C.validateAssembly(rows),mates=new Set(v.mates.map(m=>JSON.stringify(m)));
+   const rows=prior.placements.concat(o.added);
+   // Reject-only fixed exterior preflight. Every survivor still goes through
+   // all original nominal, CAD, source, depth and final exterior acceptance gates.
+   if(rows.length>C.LEGACY_GENERATION_MAX){reject('nominal/native assembly');continue;}
+   if(earlyExterior&&!Accuracy.protectExterior(start,{...prior,placements:rows},Skin)){reject('exterior protection');continue;}
+   const v=C.validateAssembly(rows),mates=new Set(v.mates.map(m=>JSON.stringify(m)));
    if(!v.ok||v.components.length!==1||!old.mates.every(m=>mates.has(JSON.stringify(m)))||rows.length>C.LEGACY_GENERATION_MAX||!B.audit(rows).complete||!B.verifyRoundTrip(rows).unchanged){reject('nominal/native assembly');continue;}
    if(!o.added.every(p=>{const expected=o.roots.filter(r=>r.id===p.id),m=v.mates.filter(q=>q.host===p.id||q.shaft===p.id);return expected.length===(p.part==='3710'?4:1)&&m.length===expected.length&&expected.every(r=>m.some(q=>q.host===p.id&&q.type==='stud-clutch'&&q.shaft===r.host&&q.stud===r.stud));})){reject('exact stock seat roots');continue;}
    const c=merge(prior,o,pass,v),s=exact.compare(prior,c),combined=exact.compare(start,c);

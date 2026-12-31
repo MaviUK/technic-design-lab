@@ -61,7 +61,67 @@ function createRasters(prepared,meshes,ground=0,{cacheBytes=MAX_CACHE_BYTES,cach
    }
    return result;
  }
- return {raster,stats:()=>({...stats})};
+
+ // A branch-local exact silhouette occupancy index. Maintain coverage
+ // multiplicity rather than a Boolean union: withdrawing a part may expose
+ // a pixel only when no other original or replacement part covers it.
+ // The checked full raster remains the independent parity oracle.
+ function createDelta(placements){
+   const nativeIndex=B.createRecordIndex(placements),baseRecords=nativeIndex.base(),baseById=new Map(baseRecords.map(r=>[r.id,r]));
+   const counts=prepared.frames.map(()=>new Uint32Array(PIXELS)),clipped=prepared.frames.map(()=>0);
+   const deltaStats={comparisons:0,changedRecords:0,unchangedRecords:0,partMaskApplications:0,initialRecords:baseRecords.length,underflows:0};
+   const samePose=(a,b)=>a.modelId===b.modelId&&a.position.every((v,i)=>v===b.position[i])&&a.matrix.every((v,i)=>v===b.matrix[i]);
+   function apply(record,coverage,clips,sign){
+     const views=part(record);deltaStats.partMaskApplications++;
+     for(let i=0;i<views.length;i++){
+       const v=views[i],c=coverage[i];
+       if(v.clipped)clips[i]+=sign;
+       if(clips[i]<0)throw Error('Source delta clipping underflow.');
+       const visit=j=>{
+         if(sign===-1&&c[j]===0){deltaStats.underflows++;throw Error('Source delta coverage underflow.');}
+         c[j]+=sign;
+       };
+       if(v.runEncoded){
+         for(let j=0;j<v.data.length;j+=2)for(let x=v.data[j];x<v.data[j+1];x++)visit(x);
+       }else for(const j of v.data)visit(j);
+     }
+   }
+   function masks(coverage,clips){
+     return coverage.map((c,i)=>{const mask=new Uint8Array(c.length);for(let j=0;j<c.length;j++)mask[j]=c[j]!==0?1:0;return {mask,clipped:clips[i]>0};});
+   }
+   for(const r of baseRecords)apply(r,counts,clipped,1);
+   const baseMasks=masks(counts,clipped);
+   // A mutable per-candidate sparse coverage overlay never alters the base.
+   function applyOverlay(record,overlays,result,clips,sign){
+     const views=part(record);deltaStats.partMaskApplications++;
+     for(let i=0;i<views.length;i++){
+       const v=views[i],c=counts[i],o=overlays[i],m=result[i].mask;
+       if(v.clipped)clips[i]+=sign;
+       if(clips[i]<0)throw Error('Source delta clipping underflow.');
+       const visit=j=>{const d=(o.get(j)??0)+sign,n=c[j]+d;if(n<0){deltaStats.underflows++;throw Error('Source delta coverage underflow.');}if(d)o.set(j,d);else o.delete(j);m[j]=n?1:0;};
+       if(v.runEncoded){for(let j=0;j<v.data.length;j+=2)for(let x=v.data[j];x<v.data[j+1];x++)visit(x);}else for(const j of v.data)visit(j);
+     }
+   }
+   function rasterCandidate(raw){
+     // Preserve the same ordinary-CAD export mapping / duplicate-ID checks.
+     // Empty candidates are allowed, matching the full raster interface.
+     const records=nativeIndex.records(raw),next=new Map(records.map(r=>[r.id,r]));
+     const remove=[],add=[];
+     for(const [id,r] of baseById){const q=next.get(id);if(!q||!samePose(q,r))remove.push(r);}
+     let unchanged=0;for(const [id,r] of next){if(!baseById.has(id)||!samePose(r,baseById.get(id)))add.push(r);else unchanged++;}
+     const cp=clipped.slice(),result=baseMasks.map(v=>({mask:v.mask.slice(),clipped:v.clipped})),overlays=counts.map(()=>new Map());
+     // For non-local changes use the independently retained full raster.
+     if(remove.length+add.length>Math.max(8,baseRecords.length/4)){deltaStats.fullFallbacks=(deltaStats.fullFallbacks??0)+1;return raster(raw);}
+     for(const r of remove)applyOverlay(r,overlays,result,cp,-1);
+     for(const r of add)applyOverlay(r,overlays,result,cp,1);
+     for(let i=0;i<result.length;i++)result[i].clipped=cp[i]>0;
+     deltaStats.comparisons++;deltaStats.changedRecords+=remove.length+add.length;deltaStats.unchangedRecords+=unchanged;
+     return result;
+   }
+   return Object.freeze({base:()=>masks(counts,clipped),raster:rasterCandidate,stats:()=>({...deltaStats,recordIndex:nativeIndex.stats()}),scope:'Exact fixed source-triangle Boolean silhouette union via per-pixel source part multiplicity. No source quality or fit certification.'});
+ }
+
+ return {raster,createDelta,stats:()=>({...stats})};
 }
  return Object.freeze({BASIS,MODE,recordMesh,union,createRasters});
 });

@@ -53,6 +53,29 @@
    const lines=groups.flatMap((g,i)=>[...(i?['0 STEP']:[]),...g.flatMap(r=>['0 !TECHNIC_ID '+r.id,...(researchIds.has(r.id)?['0 '+wheelMarker+' '+r.id]:[]),...(obliqueIds.has(r.id)?['0 '+obliqueMarker+' '+r.id]:[]),'1 '+[r.colour,...r.position,...r.matrix,r.modelId+'.dat'].join(' ')])]);
    return {...a,ldr:header.concat(lines).join('\r\n')+'\r\n',stepCount:groups.length,explicitSteps:steps!==undefined};
  }
+
+ // Immutable mapping index for fixed-source local proposal evaluation.
+ // Reuse is based only on every input consulted by toRecord/C.place,
+ // not generated IDs alone, reference equality or a mutable object hash.
+ function createRecordIndex(raw){
+   const initial=exportModel(raw).records,scalar=['id','part','colour_key','sourceAxialWheelResearch','sourceObliquePanelResearch','sourceBlindKeyResearch','shockSpanStuds'],vector=['position','axis','along'],plain=p=>p&&typeof p==='object'&&(Object.getPrototypeOf(p)===Object.prototype||Object.getPrototypeOf(p)===null)&&scalar.every(k=>p[k]===undefined||p[k]===null||['string','number','boolean'].includes(typeof p[k]))&&vector.every(k=>p[k]===undefined||Array.isArray(p[k])&&p[k].every(Number.isFinite)),snapshot=p=>plain(p)?Object.fromEntries([...scalar.map(k=>[k,p[k]]),...vector.map(k=>[k,Array.isArray(p[k])?Object.freeze(p[k].slice()):p[k]])]):null,same=(p,s)=>s&&plain(p)&&scalar.every(k=>Object.is(p[k],s[k]))&&vector.every(k=>{const a=p[k],b=s[k];return Array.isArray(a)&&Array.isArray(b)?a.length===b.length&&b.every((v,i)=>Object.is(a[i],v)):Object.is(a,b);});
+   const freeze=r=>Object.freeze({...r,position:Object.freeze(r.position.slice()),matrix:Object.freeze(r.matrix.slice())}),base=new Map(raw.map((p,i)=>[p.id,{input:snapshot(p),record:freeze(initial[i])}])),stats={initial:raw.length,reused:0,mapped:0,candidates:0};
+   function records(candidate){
+     if(!Array.isArray(candidate)||candidate.length>MAX)throw Error('Select 1–'+MAX+' actual placements.');
+     if(!candidate.length)return [];
+     const ids=new Set(),changed=[],result=new Array(candidate.length);
+     for(const [i,p] of candidate.entries()){
+       if(ids.has(p?.id))throw Error('Duplicate placement ID.');ids.add(p?.id);
+       const v=base.get(p?.id);if(v&&same(p,v.input)){result[i]=v.record;stats.reused++;}
+       else changed.push({i,p});
+     }
+     // Same checked ordinary CAD export path for every changed record.
+     if(changed.length){const mapped=exportModel(changed.map(x=>x.p)).records;for(const [j,x] of changed.entries())result[x.i]=freeze(mapped[j]);stats.mapped+=changed.length;}
+     stats.candidates++;return result;
+   }
+   return Object.freeze({base:()=>initial.map(freeze),records,stats:()=>({...stats})});
+ }
+
  // Strict, flat LDR reader for neutral assembly interchange; no arbitrary
  // geometry, submodels, reflections, colour meta, or external file access.
  function parseLdr(text){
@@ -111,5 +134,5 @@
    return poses.map(([id,side,end])=>{const oblique=side&&end,ang=oblique?Math.PI/4:end?0:Math.PI/2,e=oblique?Math.PI/12:0,x=f*end*Math.cos(ang),z=-f*side*Math.sin(ang),n=id==='overhead'?[0,1,0]:[x*Math.cos(e),Math.sin(e),z*Math.cos(e)],up=id==='overhead'?[0,0,f]:[-x*Math.sin(e),Math.cos(e),-z*Math.sin(e)];
      return {id,position:mul(F,add(target,scale(n,d))).map(round),target:mul(F,target).map(round),up:mul(F,up).map(round),orthographic:true};});
  }
- return Object.freeze({audit,exportModel,parseLdr,importModel,verifyRoundTrip,cameras,scope});
+ return Object.freeze({audit,exportModel,createRecordIndex,parseLdr,importModel,verifyRoundTrip,cameras,scope});
 });
