@@ -1,0 +1,74 @@
+name: Browser-linked native identification inventory and complete original model guides (release candidate)
+on:
+  push:
+    branches: [release/v3.29-illustrated-native-stock-inventory]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  guides:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: estate
+            artifact: 18189842683
+            name: full-photo-two-level-native-carriers-estate
+            digest: 8a297467c3851101465cd4d164e5b17307c3e1b208693100358f25a41aa78038
+          - profile: crossover
+            artifact: 18190001168
+            name: full-photo-two-level-native-carriers-crossover
+            digest: 1548ae173f5c57143a6391f3fea9e231b24f812c82577015b2eb104b4b1361b2
+          - profile: van
+            artifact: 18190582751
+            name: full-photo-two-level-native-carriers-van
+            digest: 3a47df25933dbd4b87dfe8a3e2cc2d6370a2178ba43077fc39c9f6298468328c
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Retrieve exact prior original model and native evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.artifact }}
+          ARTIFACT_NAME: ${{ matrix.name }}
+          DIGEST: ${{ matrix.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/frozen" "$RUNNER_TEMP/guide"
+          api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$ARTIFACT"
+          curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$RUNNER_TEMP/artifact.json"
+          jq -e --arg id "$ARTIFACT" --arg name "$ARTIFACT_NAME" --arg digest "sha256:$DIGEST" '(.id|tostring)==$id and .name==$name and .expired==false and .digest==$digest and .workflow_run.id==52622632499 and .workflow_run.head_sha=="4a0db3c9fd28931588ec740d0246b3f192dbca15"' "$RUNNER_TEMP/artifact.json"
+          curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$RUNNER_TEMP/frozen.zip"
+          printf '%s  %s\n' "$DIGEST" "$RUNNER_TEMP/frozen.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/frozen.zip" -d "$RUNNER_TEMP/frozen"
+          mapfile -t models < <(find "$RUNNER_TEMP/frozen" -type f -path '*/manual-dual-carriers/result.json')
+          mapfile -t cad < <(find "$RUNNER_TEMP/frozen" -type f -path '*/manual-dual-cad/actual-four-input-summary.json')
+          test "${#models[@]}" = 1
+          test "${#cad[@]}" = 1
+          dir="$(dirname "${models[0]}")"
+          cad_dir="$(dirname "${cad[0]}")"
+          for f in model result proof holdout; do test -s "$dir/$f.json"; done
+          test -s "$cad_dir/refined/design.json"
+          echo "FROZEN_RESULT_DIR=$dir" >> "$GITHUB_ENV"
+          echo "FROZEN_CAD_DIR=$cad_dir" >> "$GITHUB_ENV"
+      - name: Exact browser transport, forged native inventory rejection and production build
+        if: matrix.profile == 'estate'
+        run: |
+          node car-photo-ui.test.cjs
+          node scripts/build.cjs
+          node car-instruction-stock-gallery.test.cjs
+      - name: Actual isolated guide worker, full operation and stock identification PNG coverage
+        run: node scripts/thousand-piece-stock-gallery.cjs "${{ matrix.profile }}" "$FROZEN_RESULT_DIR" "$FROZEN_CAD_DIR" "$RUNNER_TEMP/guide"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: browser-linked-stock-gallery-${{ matrix.profile }}
+          path: ${{ runner.temp }}/guide
+          if-no-files-found: warn

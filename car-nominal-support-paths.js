@@ -48,7 +48,7 @@ function proposals(layout,g,tag,{limit=180}={}){
  const nearHull=box=>{if(box.min[0]<-.5||box.max[0]>L+.5)return false;return [box.min[0],(box.min[0]+box.max[0])/2,box.max[0]].every(x=>{const s=layout.target.stations[Math.max(0,Math.min(L,Math.round(x)))];return s&&[s.top,s.bottom,s.planWidth].every(Number.isFinite)&&box.max[1]<=ground+s.top+.5&&box.min[1]>=ground+s.bottom-.5&&Math.max(Math.abs(box.min[2]),Math.abs(box.max[2]))<=s.planWidth/2+.5;});};
  const raw=(id,part,position,axis,along)=>({id,part,position,axis,along,colour_key:'unspecified'});
  function beam(a,b,d,t,sign,n,offset,id){
-   let [u,v]=[a,b].sort((x,y)=>x.center[t]-y.center[t]),distance=v.center[t]-u.center[t],base=add(add(u.center,axes[t],-offset),axes[d],sign),part=raw(id,beamIds[n],base,axes[d],axes[t]),bp=C.place(part);if(!bp.cells.every(c=>nearHull(c.box)&&Body.reserveFits(layout,c.box)&&!Skin._solidHit(c,solid)))return null;
+   let [u,v]=[a,b].sort((x,y)=>x.center[t]-y.center[t]),distance=v.center[t]-u.center[t],base=add(add(u.center,axes[t],-offset),axes[d],sign),part=raw(id,beamIds[n],base,axes[d],axes[t]),bp=part.position.every(v=>Number.isSafeInteger(v*2))?C.place(part):null;if(!bp)return null;if(!bp.cells.every(c=>nearHull(c.box)&&Body.reserveFits(layout,c.box)&&!Skin._solidHit(c,solid)))return null;
    const added=[part],roots=[],ports=[u,v];
    for(const [i,r] of ports.entries()){const pos=add(r.center,axes[d],sign),seat=bp.ports.find(p=>key(p.center)===key(pos));if(!seat)return null;const pin=raw(id+'-pin-'+i,'2780',add(r.center,axes[d],sign*.5),axes[d],axes[t]);added.push(pin);roots.push({type:'pin-joint',shaft:pin.id,host:r.owner,port:r.index},{type:'pin-joint',shaft:pin.id,host:id,port:seat.index});}
    return {added,roots,hosts:ports.map(x=>x.owner),positions:ports.map(x=>x.center),n,d,t,sign,offset};
@@ -69,7 +69,7 @@ function proposals(layout,g,tag,{limit=180}={}){
      const serial=tag+'-'+stats.nominalEnvelopeClear+'-'+d+'-'+t+'-'+sign+'-'+offset+'-'+n,first=beam(a,b,d,t,sign,n,offset,serial+'-a');if(!first)continue;
      const second=self?null:beam(ma,mb,d,t,d===2?-sign:sign,n,t===2?n-distance-1-offset:offset,serial+'-b');if(!self&&!second)continue;
      const group=[first,...(second?[second]:[])],added=group.flatMap(x=>x.added),roots=group.flatMap(x=>x.roots),shape=added.map(p=>[p.part,key(p.position),axis(p.axis),axis(p.along)]).sort().join('|');
-     if(seen.has(shape)||!B.audit(added).complete||layout.placements.length+added.length>C.MAX)continue;seen.add(shape);stats.nominalEnvelopeClear++;
+     if(seen.has(shape)||!added.every(p=>p.position.every(v=>Number.isSafeInteger(v*2)))||!B.audit(added).complete||layout.placements.length+added.length>C.LEGACY_GENERATION_MAX)continue;seen.add(shape);stats.nominalEnvelopeClear++;
      output.push({added,roots,hosts:group.flatMap(x=>x.hosts),braces:group.map(x=>x.added[0].id),risk:{count:risk.count+mirrorRisk.count,part:risk.part+mirrorRisk.part,mate:risk.mate+mirrorRisk.mate},d,t,n,region:Math.floor(4*(a.center[0]+b.center[0])/2/L)});
    }
   }}
@@ -82,7 +82,7 @@ function proposals(layout,g,tag,{limit=180}={}){
    if(!self&&(new Set([a.id,b.id,ma.id,mb.id]).size!==4||[a.id,b.id].sort().join('|')>[ma.id,mb.id].sort().join('|')))continue;
    const other=self?{count:0,part:0,mate:0}:cross(g,ma.owner,mb.owner);if(!self&&!other.count)continue;
    const id=tag+'-direct-'+stats.nominalEnvelopeClear,make=(u,v,suffix)=>{const pos=u.center.map((x,i)=>(x+v.center[i])/2),p=raw(id+suffix,'2780',pos,axes[d],axes[(d+1)%3]);return {p,r:[u,v].map(q=>({type:'pin-joint',shaft:p.id,host:q.owner,port:q.index}))};},one=make(a,b,'-a'),two=self?null:make(ma,mb,'-b'),z=[one,...(two?[two]:[])],added=z.map(q=>q.p),roots=z.flatMap(q=>q.r),shape=added.map(p=>[p.part,key(p.position),d].join('/')).sort().join('|');
-   if(seen.has(shape)||!B.audit(added).complete||layout.placements.length+added.length>C.MAX)continue;seen.add(shape);stats.nominalEnvelopeClear++;
+   if(seen.has(shape)||!B.audit(added).complete||layout.placements.length+added.length>C.LEGACY_GENERATION_MAX)continue;seen.add(shape);stats.nominalEnvelopeClear++;
    output.push({added,roots,hosts:roots.map(r=>r.host),braces:[],risk:{count:risk.count+other.count,part:risk.part+other.part,mate:risk.mate+other.mate},d,t:d,n:0,region:Math.floor(4*(a.center[0]+b.center[0])/2/L)});
  }
  const bins=new Map();for(const o of output){const k=[o.d,o.t,o.region].join('/');if(!bins.has(k))bins.set(k,[]);bins.get(k).push(o);}

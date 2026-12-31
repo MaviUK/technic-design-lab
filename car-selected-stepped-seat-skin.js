@@ -5,7 +5,7 @@ same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),eps=1e-6,normalKey=(p,n)=>p.ma
 const hash=o=>H.hash(JSON.stringify(o)),four=['front','left','rear','overhead'];
 function validIdentity(job,parent){return !!parent?.bodyFirstStudy&&parent.mount?.status==='nominal-mounted'&&Array.isArray(parent.placements)&&!!job?.base?.placements?.length&&!!job.target&&!!job.source&&same(parent.placements.slice(0,job.base.placements.length),job.base.placements);}
 function identity(job,p=job.parent??job.incumbent){return {parentHash:hash(p.placements),baseHash:hash(job.base.placements),inputHash:hash({target:job.target,source:job.source})};}
-function canAttempt(job,parent=job?.parent??job?.incumbent){try{if(!validIdentity(job,parent)||parent.researchSteppedSeatSkin||['side','front','oppositeEnd','top'].some(k=>job.source[k]?.profile?.outlineEvidence?.method?.startsWith('user-traced')))return false;const p=N.prepare(job.target,job.source);return four.every(id=>p.frames.some((f,i)=>f.pose.id===id&&p.refs[i]?.basis==='uploaded-photo'&&p.registered[i]&&!p.registered[i].clipped&&p.foregroundRegistered?.[i]&&!p.foregroundRegistered[i].clipped&&p.foregroundRegistered[i].mask.some(Boolean)));}catch{return false;}}
+function canAttempt(job,parent=job?.parent??job?.incumbent){try{if(!validIdentity(job,parent)||parent.placements.length>=C.LEGACY_GENERATION_MAX||parent.researchSteppedSeatSkin||['side','front','oppositeEnd','top'].some(k=>job.source[k]?.profile?.outlineEvidence?.method?.startsWith('user-traced')))return false;const p=N.prepare(job.target,job.source);return four.every(id=>p.frames.some((f,i)=>f.pose.id===id&&p.refs[i]?.basis==='uploaded-photo'&&p.registered[i]&&!p.registered[i].clipped&&p.foregroundRegistered?.[i]&&!p.foregroundRegistered[i].clipped&&p.foregroundRegistered[i].mask.some(Boolean)));}catch{return false;}}
 async function run(job={},mesh,progress=()=>{}){
  const parent=job.parent??job.incumbent,base=job.base;if(!validIdentity(job,parent))throw Error('Select an exact mounted body with its retained base.');
  const ids=identity(job,parent),withheld=(reason,diagnostics=[])=>({schema,candidate:null,access:null,instructionEvidence:null,summary:{...ids,starting:parent.placements.length,reason,diagnostics,...flags},...flags});
@@ -13,7 +13,7 @@ async function run(job={},mesh,progress=()=>{}){
  const p=N.prepare(job.target,job.source),ground=parent.mount.groundPlaneStuds,exact=Exact.create(p,mesh,ground),nominal=N.sourceEvaluator(p),depth=Depth.ranker(p,mesh,ground),gap=Gap.create(p,mesh,ground),roles=FV.create(parent,p,mesh),glass=Broad.makeGlassGuard(parent,p,mesh),clash=Clash.create(mesh),accepted=[],diagnostics=[],start=parent;
  if(!C.validateAssembly(parent.placements).ok||!B.audit(parent.placements).complete||!B.verifyRoundTrip(parent.placements).unchanged)throw Error('Original assembly or native mapping is invalid.');let current=parent;
  for(let pass=0;pass<3;pass++){
-  const prior=current,old=C.validateAssembly(prior.placements),portfolio=Deck.proposals(prior,'stepped-skin-'+prior.placements.length+'-'+pass),candidateGroups=portfolio.groups,ranked=[],routes=[...new Set(candidateGroups.map(o=>o.part))],stats={pass,groups:candidateGroups.length,portfolio:portfolio.stats,byStock:Object.fromEntries(routes.map(id=>[id,candidateGroups.filter(o=>o.part===id).length])),ranked:0,rejected:{}};diagnostics.push(stats);const reject=k=>stats.rejected[k]=(stats.rejected[k]??0)+1;
+  const prior=current,old=C.validateAssembly(prior.placements),portfolio=Deck.proposals(prior,'stepped-skin-'+prior.placements.length+'-'+pass),candidateGroups=portfolio.groups.filter(o=>prior.placements.length+o.added.length<=C.LEGACY_GENERATION_MAX),ranked=[],routes=[...new Set(candidateGroups.map(o=>o.part))],stats={pass,groups:candidateGroups.length,portfolio:portfolio.stats,byStock:Object.fromEntries(routes.map(id=>[id,candidateGroups.filter(o=>o.part===id).length])),ranked:0,rejected:{}};diagnostics.push(stats);const reject=k=>stats.rejected[k]=(stats.rejected[k]??0)+1;
   progress('Checking '+candidateGroups.length+' mixed-level four-zone native skin groups (pass '+(pass+1)+' of 3)…');
   for(const o of candidateGroups){
    if(!Mount.screenCladding(prior,o.added).ok){reject('reserved volume');continue;}
@@ -25,7 +25,7 @@ async function run(job={},mesh,progress=()=>{}){
   const counts=new Map(),full=ranked.filter(q=>{const n=counts.get(q.o.part)??0;counts.set(q.o.part,n+1);return n<24;});
   for(const {o} of full){
    const rows=prior.placements.concat(o.added),v=C.validateAssembly(rows),mates=new Set(v.mates.map(m=>JSON.stringify(m)));
-   if(!v.ok||v.components.length!==1||!old.mates.every(m=>mates.has(JSON.stringify(m)))||rows.length>C.MAX||!B.audit(rows).complete||!B.verifyRoundTrip(rows).unchanged){reject('nominal/native assembly');continue;}
+   if(!v.ok||v.components.length!==1||!old.mates.every(m=>mates.has(JSON.stringify(m)))||rows.length>C.LEGACY_GENERATION_MAX||!B.audit(rows).complete||!B.verifyRoundTrip(rows).unchanged){reject('nominal/native assembly');continue;}
    const c=Deck.merge(prior,o,pass);if(!c){reject('exact mixed-level roots');continue;}
    const s=exact.compare(prior,c),combined=exact.compare(start,c),gaps=gap.compare(start,c);
    if(!gated(s)||gain(s)<=0||!gated(combined)){reject('full raw/outline source');continue;}

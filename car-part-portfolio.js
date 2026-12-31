@@ -26,7 +26,7 @@
    let placed=null,b=null;
    if(p.geometryStatus==='nominal'||p.geometryStatus==='preview'){placed=C.place({id:'portfolio',part:p.id,position:[0,0,0],axis:Z,along:X});b=bounds(placed);}
    const nominal=p.geometryStatus==='nominal';
-   return {id:p.id,name:p.name,kind:p.kind,geometryStatus:p.geometryStatus,selectable:nominal,roles:p.cadHandedMate?['cad-handed-skin-v127']:p.cadSkin?['cad-skin-v124']:p.cadPalette?['cad-body-support-v123']:p.cadBodySupport?['cad-body-support']:roleList(p.kind),
+   return {id:p.id,name:p.name,kind:p.kind,geometryStatus:p.geometryStatus,selectable:nominal,roles:p.cadCompactPanel?['cad-compact-native-panel-v316']:p.cadHandedMate?['cad-handed-skin-v127']:p.cadSkin?['cad-skin-v124']:p.cadPalette?['cad-body-support-v123']:p.cadBodySupport?['cad-body-support']:roleList(p.kind),
      source:{url:p.source??null,referenceRelease:p.referenceRelease??null,basis:nominal?'existing source-linked nominal model':p.geometryStatus==='preview'?'visual/candidate evidence only':'pitch reference only'},
      dimensionsStuds:size(b),localBounds:b,localPorts:nominal?placed.ports.map(q=>({index:q.index,type:q.type,center:q.center.slice(),axis:q.axis.slice(),depth:q.depth})):[],
      localStuds:nominal?placed.studs.map(q=>({center:q.center.slice(),normal:q.normal.slice()})):[],

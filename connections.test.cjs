@@ -3,10 +3,10 @@ const assert=require('node:assert/strict'), P=require('./parts.js'), C=require('
 const has=(v,code)=>v.issues.some(i=>i.code===code);
 let n=0;
 function test(name,fn){fn();n++;console.log('PASS',name);}
-test('118 unique IDs, source metadata, 114 nominal, 2 visual-only, 1 pitch-only and 1 explicit research-only part',()=>{
- assert.equal(P.catalog.length,118);
- assert.equal(new Set(P.catalog.map(x=>x.id)).size,118);
- assert.equal(P.catalog.filter(x=>x.geometryStatus==="nominal").length,114);
+test('122 unique IDs, source metadata, 118 nominal, 2 visual-only, 1 pitch-only and 1 explicit research-only part',()=>{
+ assert.equal(P.catalog.length,122);
+ assert.equal(new Set(P.catalog.map(x=>x.id)).size,122);
+ assert.equal(P.catalog.filter(x=>x.geometryStatus==="nominal").length,118);
  assert.equal(P.catalog.filter(x=>x.geometryStatus==='preview').length,2);
  assert.equal(P.catalog.filter(x=>x.geometryStatus==='research').length,1);
  assert.equal(P.catalog.filter(x=>x.geometryStatus==='pitch-only').length,1);
@@ -14,6 +14,7 @@ test('118 unique IDs, source metadata, 114 nominal, 2 visual-only, 1 pitch-only 
  assert.equal(P.byId['3710'].kind,'plate');assert.equal(P.byId['3710'].geometryStatus,'nominal');
  assert.ok(P.catalog.every(x=>x.source.startsWith('https://')));
  assert.equal(P.byId['50450'].kind,'axle');assert.equal(P.byId['50450'].length,32);assert.equal(P.byId['50450'].geometryStatus,'nominal');
+ for(const id of ['2459','80267','80268']){assert.equal(P.byId[id].geometryStatus,'nominal');assert.equal(P.byId[id].cadCompactPanel,true);assert.equal(P.byId[id].ports.length,2);}
  for(const id of ['3031','3032','3035','3958','3036']){assert.equal(P.byId[id].kind,'plate');assert.equal(P.byId[id].geometryStatus,'nominal');}
 });
 test('valid two-pin beam coupon',()=>{
@@ -74,7 +75,7 @@ test('unsupported geometry and invalid inputs fail closed',()=>{
  assert.throws(()=>C.validateAssembly([{id:'b',part:'32524',position:[0,0,0],along:[0,0,1]}]),/perpendicular/);
  assert.throws(()=>C.validateAssembly([{id:'b',part:'32524',position:[0,0,0],axis:[1,1,0]}]),/axis/);
  const raw=C.beamCoupon().placements;raw.push(raw[0]);assert.throws(()=>C.validateAssembly(raw),/Duplicate/);
- assert.throws(()=>C.validateAssembly([]),/1–1000/);
+ assert.throws(()=>C.validateAssembly([]),/1–1300/);
 });
 console.log(n+' connection and catalogue tests passed.');
 

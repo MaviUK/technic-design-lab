@@ -1,0 +1,40 @@
+name: Actual original shared-mesh ground-shadow intake and honest review
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  photo-mask-and-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact previous release source and original paired masks
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git show "$BASE_SHA:car-photo-model.js" > "$RUNNER_TEMP/baseline-photo-model.js"
+          node --check car-photo-model.js
+          node --check car-photo-ui.js
+          node scripts/wheel-bracketed-shadow-benchmark.cjs "$RUNNER_TEMP/baseline-photo-model.js" "$RUNNER_TEMP/shadow-benchmark.json"
+      - name: Built application actual PNG upload and review flow
+        run: |
+          google-chrome --version
+          node scripts/build.cjs
+          cmp car-photo-model.js dist/car-photo-model.js
+          cmp car-photo-ui.js dist/car-photo-ui.js
+          node scripts/wheel-bracketed-shadow-browser.cjs "$RUNNER_TEMP/baseline-photo-model.js" "$RUNNER_TEMP/shadow-browser.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-paired-shadow-intake-browser
+          path: |
+            ${{ runner.temp }}/shadow-benchmark.json
+            ${{ runner.temp }}/shadow-browser.json
+          if-no-files-found: warn

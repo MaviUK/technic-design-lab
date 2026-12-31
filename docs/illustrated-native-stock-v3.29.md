@@ -1,0 +1,5 @@
+# v3.29 — Illustrated native stock inventory
+
+The optional printable guide now links every chapter and operation's native LDraw stock identifiers to an exact per-stock-and-colour gallery. The gallery prints two checked source-mesh orientations for every inventory row, explicitly as example orientations, not insertion or physical fit instructions. Quantities, IDs and native colours are checked against the exact chapter export. The download remains local and self-contained; a wrong or stale inventory, incomplete access replay, non-matching worker ID, invalid image dimensions, cancellation or size budget violation withholds the enhanced guide. The existing non-gallery booklet remains available.
+
+Earlier original 1000+ part research: crossover 1078 parts/48 chapters/1084 operations/44 distinct native stock-colour entries. Van 1083 parts/47 chapters/46 distinct entries. Large frozen source and full UI transport gates are retained in the candidate workflow. These are CAD-derived provisional guides, not evidence of human/tool access, stability, load, actual mould clearances or physical buildability.
