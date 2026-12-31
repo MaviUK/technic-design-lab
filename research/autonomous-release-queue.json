@@ -100912,6 +100912,314 @@
         "motionRefinement": 52966899302,
         "finish651": 52968790877
       }
+    },
+    "turn46": {
+      "release": {
+        "head": "f92bb852f0b3f96b83bffa56521768249529aa32",
+        "passed": 45,
+        "total": 56
+      },
+      "motion": {
+        "run": 52966899302,
+        "crossover": {
+          "parts": 1137,
+          "fixed": 1087,
+          "separated": 1079,
+          "unresolved": 8,
+          "recovered": 22,
+          "nativePanelsClear": 101,
+          "artifact": 18331986082,
+          "sha256": "50c2e991db437b71fc306d94d6430000b430a0847fcd574d5e1791aed406bbf1"
+        },
+        "estate": {
+          "parts": 1056,
+          "fixed": 1008,
+          "separated": 1000,
+          "unresolved": 8,
+          "recovered": 12,
+          "nativePanelsClear": 82,
+          "artifact": 18330163948,
+          "sha256": "2690c999e069265af79cb3a66c22913a9db979630a75c933956c7d5b6b0986e4"
+        },
+        "matedContactAndPhysicalMotionNotCertified": true
+      },
+      "shellQuality": {
+        "run": 52962845755,
+        "artifact": 18330283007,
+        "sha256": "0840e0ca6bd1972372ac8706f8ecbba0904f0694316c078518d637bcb0a7ede9",
+        "changes": [
+          [
+            "hatch615-659",
+            3.227,
+            -1.4741
+          ],
+          [
+            "pickup554-604",
+            2.0313,
+            -0.9696
+          ],
+          [
+            "van616-666",
+            3.2462,
+            -0.4625
+          ],
+          [
+            "pickup656-672",
+            2.6483,
+            -0.7097
+          ]
+        ]
+      },
+      "roadsterRiser": {
+        "run": 52955509882,
+        "oldParts": 857,
+        "newParts": 845,
+        "oldNominalRotationFlags": 43,
+        "newFlags": 19,
+        "retainedSupportAndMatesPass": true,
+        "externalCADAndAccessUnverified": true
+      },
+      "recoveredPickup860": {
+        "path": "research/fixtures/pickup-860-cad-frozen.json.gz",
+        "commit": "82e22870b1749b95f4aa2e980ff5b06c6fe5e5a3",
+        "blob": "418a631a7e2d806df38a8adfd3c995a5bd988f8d",
+        "sha256": "be56f7542bab58cae6156e929f8c2d54ecf4c1bac8957a92c43b6dfbca1fa539",
+        "baselineHash": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+        "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6"
+      },
+      "sourceReconstruction": {
+        "sourceHash": [
+          "ff7169d0fc80028ace49dea6eacfc7014509fe0a961079f9b361fc4f95c98d36",
+          "6c95a295027d6fb219cd00435e075a88af7b6b1e8efddb004f61bde2bba20050"
+        ],
+        "exactRegisteredCameraMasks": true,
+        "allNineMasks": true,
+        "originalSourceJobHashNotReproduced": true,
+        "knownOriginalRoleMetadataOnly": true
+      }
+    },
+    "turn47": {
+      "release": {
+        "head": "f92bb852f0b3f96b83bffa56521768249529aa32",
+        "total": 56,
+        "passed": 53,
+        "remaining": [
+          {
+            "id": 52954999109,
+            "name": "Isolated LeoCAD acceptance",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 52954999067,
+            "name": "Actual uploaded deeper source contours, independent CAD and illustrated operations",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 52954999204,
+            "name": "Actual uploaded connected end cladding, independent CAD and illustrated operations",
+            "status": "in_progress",
+            "conclusion": null
+          }
+        ]
+      },
+      "candidateEvidence": {
+        "path": "research/fixtures/pickup-869-native-smooth-panel-trial.json",
+        "blob": "d4ba1e41b496130a5e035405a38cc5e3ef68c1e0",
+        "sha256": "5e253abd6f735d109e5f21230023bfe6e9fa1041c547e14cb4c0e94cc2ed4108",
+        "parts": 869,
+        "source": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 63.3868,
+            "after": 63.682,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 66.9569,
+            "after": 67.1161,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 63.3868,
+            "after": 63.682,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 74.5426,
+            "after": 75.0183,
+            "nonRegression": true
+          }
+        ],
+        "foreground": [
+          {
+            "id": "front",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 63.3868,
+            "after": 63.682,
+            "nonRegression": true
+          },
+          {
+            "id": "left",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 66.9569,
+            "after": 67.1161,
+            "nonRegression": true
+          },
+          {
+            "id": "rear",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 63.3868,
+            "after": 63.682,
+            "nonRegression": true
+          },
+          {
+            "id": "overhead",
+            "basis": "uploaded-photo",
+            "advisory": false,
+            "before": 74.5426,
+            "after": 75.0183,
+            "nonRegression": true
+          }
+        ],
+        "depth": [
+          {
+            "id": "front",
+            "change": 1038.7670627461878,
+            "samples": 9308,
+            "gain": 0.11159938362120625
+          },
+          {
+            "id": "left",
+            "change": 9.020519360056822,
+            "samples": 6310,
+            "gain": 0.0014295593280597182
+          },
+          {
+            "id": "rear",
+            "change": 1284.382105076046,
+            "samples": 9308,
+            "gain": 0.13798690428406166
+          },
+          {
+            "id": "overhead",
+            "change": 706.1116289643226,
+            "samples": 10748,
+            "gain": 0.06569702539675498
+          }
+        ],
+        "shell": [
+          {
+            "id": "front",
+            "smoothGainPixels": 238,
+            "shellGainPixels": 98
+          },
+          {
+            "id": "left",
+            "smoothGainPixels": 15,
+            "shellGainPixels": 15
+          },
+          {
+            "id": "rear",
+            "smoothGainPixels": 232,
+            "shellGainPixels": 205
+          },
+          {
+            "id": "overhead",
+            "smoothGainPixels": 113,
+            "shellGainPixels": 113
+          }
+        ],
+        "meanSmoothGainPercentagePoints": 1.6963,
+        "meanShellGainPercentagePoints": 1.2072,
+        "clashStats": {
+          "pairs": 7776,
+          "positive": 0,
+          "mating": 12,
+          "triangleTested": 0,
+          "trianglePairs": 0
+        },
+        "knownRoles": true,
+        "knownCues": 3,
+        "rigid": {
+          "status": "conditional-nominal-rigid-sequence-found",
+          "chapters": 39,
+          "residual": 0
+        },
+        "strictCardinal": {
+          "status": "nominal-cardinal-sequence-blocked",
+          "chapters": 0,
+          "residual": 354
+        },
+        "strictCardinalComparison": {
+          "ok": true,
+          "beforeResidualParts": 354,
+          "afterResidualParts": 354,
+          "residualChange": 0,
+          "newlyTrappedRetainedIds": [],
+          "newTrappedIds": [],
+          "releasedRetainedIds": [],
+          "reason": null,
+          "physicalFitCertified": false
+        },
+        "retainedSupportNonRegression": true
+      },
+      "search": {
+        "stock": 21,
+        "freePorts": 1453,
+        "poses": 139608,
+        "proxyRejected": 103,
+        "overlapRejected": 8085,
+        "rootRejected": 130581,
+        "groups": 1031,
+        "selected": 120,
+        "limited": true,
+        "singleGroups": 951,
+        "mirrorPool": 951,
+        "mirrored": 80,
+        "strictSourceShellDepthEligible": 101,
+        "finalChecked": 65,
+        "preAccessRejections": {
+          "mates/nominal": 11,
+          "knownRole": 49,
+          "sourceClash": 2
+        }
+      },
+      "rejected875": {
+        "hash": "c831dbc24f6f701fdf16e0b044ad25faa36ddf645815d57627198503523a2f47",
+        "candidateParts": 875,
+        "strictResidual": [
+          354,
+          360
+        ],
+        "newTrappedIds": [
+          "smooth860-native-7334-panel",
+          "smooth860-native-7334-pin-0-0",
+          "smooth860-native-7334-pin-0-1",
+          "smooth860-native-7337-panel",
+          "smooth860-native-7337-pin-0-0",
+          "smooth860-native-7337-pin-0-1"
+        ]
+      },
+      "independentCADAccepted": false,
+      "releaseEligible": false,
+      "physicalFitCertified": false,
+      "terminalOffline": true
     }
   },
   "executorRestored31": {
