@@ -2,11 +2,11 @@
 (function(root,f){const local=typeof module==='object'&&module.exports,api=f(local?require('./car-large-body-donor'):root.TechnicLargeBodyDonor,local?require('./car-body-graft'):root.TechnicBodyGraft,local?require('./car-nine-view-evaluation'):root.TechnicNineViewEvaluation,local?require('./car-accuracy'):root.TechnicCarAccuracy,local?require('./car-large-body-late'):root.TechnicLargeBodyLate,local?require('./car-large-body-repeat'):root.TechnicLargeBodyRepeat,local?require('./car-fascia-visibility'):root.TechnicFasciaVisibility,local?require('./car-hull-surface-depth'):root.TechnicHullSurfaceDepth);if(local)module.exports=api;else root.TechnicLargeBodyRefinement=api;})(typeof globalThis!=='undefined'?globalThis:this,function(D,G,N,A,L,R,FV,Depth){'use strict';
  const schema='technic-large-body-local-refinement-v1',required=['front','left','rear','overhead'];
  function eligible(prepared){return required.every(id=>prepared?.frames?.some((f,i)=>f.pose.id===id&&prepared.refs[i]?.basis==='uploaded-photo'&&prepared.registered[i]&&!prepared.registered[i].clipped&&prepared.registered[i].mask.some(Boolean)));}
- async function run(job,meshes,progress=()=>{}){
+ async function run(job,meshes,progress=()=>{},{createFeatureGuard=null}={}){
    const {base,incumbent,target,source}=job??{};
    if(!base||!incumbent||!target||!source||!A.preservesSeed(base,incumbent)||incumbent.placements.length>650||!incumbent.bodyFirstStudy)throw Error('Generate an ordinary body-first model before refinement.');
    const fixed=N.prepare(target,source);if(!eligible(fixed))throw Error('Four assigned, scoreable uploaded views (side, overhead, front, rear) are required. AI-derived views do not count.');
-   const featureGuard=FV.create(incumbent,fixed,meshes);
+   const featureGuard=createFeatureGuard?createFeatureGuard(incumbent,fixed,meshes):FV.create(incumbent,fixed,meshes);
    const gain=r=>{const v=r.summary.exactSource?.views.filter(x=>!x.advisory&&Number.isFinite(x.after)&&Number.isFinite(x.before))||[];return r.candidate&&v.length?v.reduce((n,x)=>n+x.after-x.before,0)/v.length:0;};
    let result={candidate:null,summary:{original:incumbent.placements.length,final:incumbent.placements.length,physicalFitCertified:false}},route='none';const alternatives=[];
    progress('Generating a larger connected contour proposal…');
@@ -49,8 +49,8 @@
      }catch(e){alternatives.push({route:route+'+depth-source',parts:null,reason:e.message});}
    }
    const retainedFeatures=featureGuard.compare(result.candidate??incumbent);if(!retainedFeatures.eligible)throw Error('Final retained fascia visibility failed.');
-   const tracePreviewExact=featureGuard.compareExact?.(result.candidate??incumbent);if(tracePreviewExact&&!tracePreviewExact.eligible)return {schema,candidate:null,summary:{original:incumbent.placements.length,final:incumbent.placements.length,reason:'Retained preview detail visibility changed in the fixed or estimated guard views; original preserved.',tracePreviewExact,physicalFitCertified:false},physicalFitCertified:false,independentCADAccepted:false};
-   result.summary={...result.summary,retainedFeatures,...(tracePreviewExact?{tracePreviewExact}:{}),selectedRoute:route,alternatives,selection:'Mean exact silhouette gain among completed candidates, each source-guarded against the same original; a further optional estimated hull-depth pass retains all previous geometry and non-regressive assigned silhouettes.'};
+   const tracePreviewExact=featureGuard.compareExact?.(result.candidate??incumbent);if(tracePreviewExact&&!tracePreviewExact.eligible)return {schema,candidate:null,summary:{original:incumbent.placements.length,final:incumbent.placements.length,reason:'Retained preview detail visibility changed in the fixed or estimated guard views; original preserved.',tracePreviewExact,...(featureGuard.diagnostics?{featureGuardSearch:featureGuard.diagnostics()}:{}),physicalFitCertified:false},physicalFitCertified:false,independentCADAccepted:false};
+   result.summary={...result.summary,retainedFeatures,...(featureGuard.diagnostics?{featureGuardSearch:featureGuard.diagnostics()}:{}),...(tracePreviewExact?{tracePreviewExact}:{}),selectedRoute:route,alternatives,selection:'Mean exact silhouette gain among completed candidates, each source-guarded against the same original; a further optional estimated hull-depth pass retains all previous geometry and non-regressive assigned silhouettes.'};
    return {...result,schema,physicalFitCertified:false,independentCADAccepted:false};
  }
  return Object.freeze({schema,eligible,run});
