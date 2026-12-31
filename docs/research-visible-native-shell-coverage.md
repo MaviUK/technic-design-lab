@@ -1,0 +1,3 @@
+# Visible native shell coverage diagnostic
+
+Measure the nearest exact source-triangle owner of each originally assigned foreground pixel, distinguishing stock panels, curved panels, tiles/slopes, plates, frame/other, missing and ambiguous. The original baseline wheel and protected-feature exclusion is fixed for both layouts. Report connected shell regions and visible frame percentage as a diagnostic, not a photorealism or physical-buildability score. Exact projection, fixed denominator and equal-depth ambiguity controls pass. The remote workflow authenticates the already independently checked hatchback, pickup, van and 672-part pickup artifacts before measuring them. This analysis changes no current release gate or production candidate selection.
