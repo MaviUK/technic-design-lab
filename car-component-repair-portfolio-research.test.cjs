@@ -1,0 +1,14 @@
+'use strict';
+const A=require('node:assert/strict'),D=require('./car-component-repair-portfolio-research');
+const g=(sig,sets,hosts,kind='pair')=>({signature:sig,componentSets:sets,hosts:hosts.map(id=>({id})),kind,predictedComponents:4-sets.reduce((n,s)=>n+s.length-1,0)});
+const restore=new Set(['a:1','b:0']);
+const a=g('a',[[0,1]],['a:1']),b=g('b',[[0,2]],['b:0']),c=g('c',[[1,3]],[]),triple=g('t',[[0,1,2]],['a:1','b:0'],'multi-stock');
+A.equal(D.partition(4,a),'0,1|2|3');A.equal(D.partition(4,triple),'0,1,2|3');A(D.key(4,a,restore)!==D.key(4,b,restore));
+const crowded=Array.from({length:100},(_,i)=>({...a,signature:'repeat-'+i})).concat([b,c,triple]);
+const choose=r=>D.choose(r,{cap:6,head:2,identity:x=>x.signature,family:x=>D.key(4,x,restore)});
+const picked=choose(crowded);A.equal(picked.length,6);A.deepEqual(picked.slice(0,2).map(x=>x.signature),['repeat-0','repeat-1']);A(picked.includes(b)&&picked.includes(c)&&picked.includes(triple));A.deepEqual(choose(crowded),picked);A.equal(new Set(picked.map(x=>x.signature)).size,picked.length);
+const dup=choose([a,a,b,b,c,c]);A.equal(dup.length,3);
+const originalIds=new Set(['root','part','other']),r=new Set(['root:0']);
+const x=D.actualFamily({components:[['root','part','new-1'],['other']]},originalIds,[{host:'root',port:0}],r,'pair'),y=D.actualFamily({components:[['other'],['new-2','part','root']]},originalIds,[{host:'root',port:0}],r,'pair'),z=D.actualFamily({components:[['root','other'],['part']]},originalIds,[{host:'root',port:0}],r,'pair');A.equal(x,y);A(x!==z);
+A.throws(()=>D.partition(4,{...a,predictedComponents:1}));A.throws(()=>D.actualFamily({components:[['root']]},originalIds,[],r,'pair'));
+console.log('COMPONENT_REPAIR_TOPOLOGY_PORTFOLIO_CONTROLS_PASS '+JSON.stringify({originalCandidates:crowded.length,selected:picked.map(x=>x.signature),uniqueFamilies:new Set(picked.map(x=>D.key(4,x,restore))).size,physicalFitCertified:false,sourceAcceptanceChanged:false}));
