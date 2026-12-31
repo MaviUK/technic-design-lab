@@ -13,12 +13,12 @@ function signature(raw,hosts,mirror=false){
  }).sort(),anchors=hosts.map(h=>h.kind+'/'+key(t(h.center))+'/'+(h.kind==='bore'?axis(h.axis):key(t(h.axis)))).sort();
  return JSON.stringify([records,anchors]);
 }
-function enumerate(raw,{near=()=>true,reserveFits=()=>true,maxPoses=30000,maxOptions=4000,mode='both',tag='mixed-seat-bridge'}={}){
+function enumerate(raw,{near=()=>true,reserveFits=()=>true,maxPoses=30000,maxOptions=4000,mode='both',cutPartition=null,tag='mixed-seat-bridge'}={}){
  A(Array.isArray(raw)&&typeof near==='function'&&typeof reserveFits==='function'&&['both','mixed','plate'].includes(mode)&&[maxPoses,maxOptions].every(n=>Number.isInteger(n)&&n>0&&n<=100000)&&/^[a-zA-Z0-9.-]{1,60}$/.test(tag));
- const v=C.validateAssembly(raw);A(v.components.length>1&&v.issues.every(x=>x.code==='DISCONNECTED')&&B.verifyRoundTrip(raw).unchanged);
- const by=new Map(v.components.flatMap((a,i)=>a.map(id=>[id,i]))),usedBore=new Set(v.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),usedStud=new Set(v.mates.map(m=>m.stud).filter(Boolean)),usedSocket=new Set(v.mates.map(m=>m.socket).filter(Boolean)),placed=raw.map(C.place),solid=Skin._solidIndex(placed.filter(p=>!p.rod).flatMap(p=>p.cells)),studs=new Map(),sockets=new Map(),bores=[],ids=new Set(raw.map(p=>p.id)),poses=new Set(),options=new Map(),stats={components:v.components.length,freeBores:0,freeStuds:0,freeSockets:0,poses:0,mixed:0,plate:0,ambiguous:0,colliding:0,limited:false};
+ const v=C.validateAssembly(raw);A((cutPartition?v.ok&&cutPartition instanceof Map&&new Set(cutPartition.values()).size===2:v.components.length>1&&v.issues.every(x=>x.code==='DISCONNECTED'))&&B.verifyRoundTrip(raw).unchanged);
+ const by=cutPartition??new Map(v.components.flatMap((a,i)=>a.map(id=>[id,i]))),componentCount=cutPartition?2:v.components.length,usedBore=new Set(v.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),usedStud=new Set(v.mates.map(m=>m.stud).filter(Boolean)),usedSocket=new Set(v.mates.map(m=>m.socket).filter(Boolean)),placed=raw.map(C.place),solid=Skin._solidIndex(placed.filter(p=>!p.rod).flatMap(p=>p.cells)),studs=new Map(),sockets=new Map(),bores=[],ids=new Set(raw.map(p=>p.id)),poses=new Set(),options=new Map(),stats={components:componentCount,freeBores:0,freeStuds:0,freeSockets:0,poses:0,mixed:0,plate:0,ambiguous:0,colliding:0,limited:false};
  const put=(map,q,kind,owner)=>{const z={...q,kind,owner,component:by.get(owner),axis:q.normal},k=orient(q.center,q.normal),list=map.get(k)??[];list.push(z);map.set(k,list);};
- for(const p of placed){
+ for(const p of (cutPartition?placed.filter(p=>by.has(p.id)).sort((a,b)=>by.get(b.id)-by.get(a.id)):placed)){
   for(const q of p.ports)if(roundBore(q)&&!usedBore.has(q.id)&&near(q.center))bores.push({...q,kind:'bore',component:by.get(p.id)});
   for(const q of p.studs)if(!usedStud.has(q.id)&&near(q.center)){put(studs,q,'stud',p.id);stats.freeStuds++;}
   for(const q of p.sockets)if(!usedSocket.has(q.id)&&near(q.center)){put(sockets,q,'socket',p.id);stats.freeSockets++;}
@@ -49,7 +49,7 @@ function enumerate(raw,{near=()=>true,reserveFits=()=>true,maxPoses=30000,maxOpt
   const ts=templates(plates);
   outer:for(const [map,kind] of [[studs,'socket'],[sockets,'stud']])for(const list of map.values())for(const h of list)for(const t of ts)for(const q of t.placed[kind+'s'].filter(r=>dot(r.normal,h.axis)===1)){candidate(t,add(h.center,q.center,-1));if(stats.limited)break outer;}
  }
- const groups=[],seen=new Set();for(const a of options.values()){if(seen.has(a.sig))continue;const b=options.get(a.mirror);if(!b)continue;const self=a.sig===a.mirror,p=self?[a]:[a,b],added=p.flatMap(x=>x.added),hosts=p.flatMap(x=>x.hosts),roots=p.flatMap(x=>x.roots);if(raw.length+added.length>C.MAX||new Set(added.map(q=>q.id)).size!==added.length||new Set(hosts.map(q=>q.id)).size!==hosts.length)continue;seen.add(a.sig);seen.add(b.sig);groups.push({kind:a.kind,added,hosts,roots,componentSets:p.map(o=>o.components),predictedComponents:Multi.predict(v.components.length,p),selfSymmetric:self,signature:a.sig});}
+ const groups=[],seen=new Set();for(const a of options.values()){if(seen.has(a.sig))continue;const b=options.get(a.mirror);if(!b)continue;const self=a.sig===a.mirror,p=self?[a]:[a,b],added=p.flatMap(x=>x.added),hosts=p.flatMap(x=>x.hosts),roots=p.flatMap(x=>x.roots);if(raw.length+added.length>C.MAX||new Set(added.map(q=>q.id)).size!==added.length||new Set(hosts.map(q=>q.id)).size!==hosts.length)continue;seen.add(a.sig);seen.add(b.sig);groups.push({kind:a.kind,added,hosts,roots,componentSets:p.map(o=>o.components),predictedComponents:Multi.predict(componentCount,p),selfSymmetric:self,signature:a.sig});}
  return {schema:'mixed-seat-component-bridge-research-v1',options:[...options.values()],groups,stats:{...stats,groups:groups.length},...flags};
 }
 module.exports=Object.freeze({enumerate,signature,plates});
