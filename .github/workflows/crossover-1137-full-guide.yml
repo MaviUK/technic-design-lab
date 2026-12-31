@@ -1,0 +1,60 @@
+name: Complete actual 1137-part crossover guide with Chromium lossless parity (research)
+on:
+  push:
+    branches: [research/crossover-1137-full-guide]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  guide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate actual completed four-photo source and independent prior candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          get() {
+            local id="$1" name="$2" sha="$3" run="$4" head="$5" dir="$6" file="$7"
+            local api="https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/$id"
+            mkdir -p "$dir"
+            curl --fail --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api" -o "$dir/meta.json"
+            jq -e --arg id "$id" --arg name "$name" --arg sha "sha256:$sha" --arg run "$run" --arg head "$head" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' "$dir/meta.json"
+            curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' "$api/zip" -o "$dir/original.zip"
+            printf '%s  %s\n' "$sha" "$dir/original.zip" | sha256sum -c -
+            mkdir "$dir/archive"
+            unzip -q "$dir/original.zip" -d "$dir/archive"
+            if [[ "$file" == */* ]]; then
+              mapfile -t found < <(find "$dir/archive" -type f -path "$file")
+            else
+              mapfile -t found < <(find "$dir/archive" -type f -name "$file")
+            fi
+            test "${#found[@]}" -eq 1
+            printf '%s\n' "$(dirname "${found[0]}")" > "$dir/path"
+          }
+          get 18299468599 full-photo-detailed-steering-rear-crossover 6188eaa051eb94678f67cf4823ba58c22c2feb81d0528aef9f0444da37657001 52877167910 368208523bf390b642c1af80f4a30bba7b830798 "$RUNNER_TEMP/actual" '*/manual-steered-rear/result.json'
+          get 18213414924 actual-rear-after-steering-preserving-body-crossover 29c2002f53b27ff5af2594517469d41c8e4d7318522a4a9bc5fd64ff949e299e 52687133435 d4243251a4d9353f23c106b23c274dab85c93da6 "$RUNNER_TEMP/expected" '*/rear-after-steering/result.json'
+      - name: Build exact runtime and audit complete Node and actual Chromium guide
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          node scripts/build.cjs
+          google-chrome --version
+          node scripts/research-crossover-1137-full-guide.cjs "$(cat "$RUNNER_TEMP/actual/path")" "$(cat "$RUNNER_TEMP/expected/path")/result.json" /tmp/crossover-full-guide
+          jq -e '.actualChromium and .actualPriorFourPhotoWorkflow and .exactRGBAAndMarkupParity and .parts == 1137 and .chapters == 48 and .physicalFitCertified == false' /tmp/crossover-full-guide/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-crossover-1137-complete-guide
+          path: /tmp/crossover-full-guide/
+          if-no-files-found: warn
