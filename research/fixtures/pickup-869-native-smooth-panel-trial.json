@@ -1,0 +1,922 @@
+{
+  "schema": "original-pickup-869-native-smooth-panel-trial-v1",
+  "baselineFixture": {
+    "path": "research/fixtures/pickup-860-cad-frozen.json.gz",
+    "commit": "82e22870b1749b95f4aa2e980ff5b06c6fe5e5a3",
+    "blob": "418a631a7e2d806df38a8adfd3c995a5bd988f8d",
+    "sha256": "be56f7542bab58cae6156e929f8c2d54ecf4c1bac8957a92c43b6dfbca1fa539",
+    "baselineHash": "5f68e40e82fba6eb184ed76dc165beb72e437c7d3e5052b10bb48c6b86f365ce",
+    "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6"
+  },
+  "syntheticSourceReconstruction": {
+    "sourceHash": [
+      "ff7169d0fc80028ace49dea6eacfc7014509fe0a961079f9b361fc4f95c98d36",
+      "6c95a295027d6fb219cd00435e075a88af7b6b1e8efddb004f61bde2bba20050"
+    ],
+    "exactRegisteredCameraMasks": true,
+    "allNineMasks": true,
+    "originalSourceJobHashNotReproduced": true,
+    "knownOriginalRoleMetadataOnly": true
+  },
+  "search": {
+    "stock": 21,
+    "freePorts": 1453,
+    "poses": 139608,
+    "proxyRejected": 103,
+    "overlapRejected": 8085,
+    "rootRejected": 130581,
+    "groups": 1031,
+    "selected": 120,
+    "limited": true,
+    "singleGroups": 951,
+    "mirrorPool": 951,
+    "mirrored": 80,
+    "strictSourceShellDepthEligible": 101,
+    "finalChecked": 65,
+    "preAccessRejections": {
+      "mates/nominal": 11,
+      "knownRole": 49,
+      "sourceClash": 2
+    }
+  },
+  "selected": [
+    {
+      "part": "11954",
+      "added": [
+        {
+          "id": "smooth860-native-8083-pin-0-0",
+          "part": "2780",
+          "position": [
+            76.5,
+            16,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "smooth860-native-8083-pin-0-1",
+          "part": "2780",
+          "position": [
+            76.5,
+            16,
+            0
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "smooth860-native-8083-panel",
+          "part": "11954",
+          "position": [
+            78,
+            14,
+            2
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "roots": [
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-8083-pin-0-0",
+          "host": "shell-3-0",
+          "port": 23
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-8083-pin-0-0",
+          "host": "smooth860-native-8083-panel",
+          "port": 0
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-8083-pin-0-1",
+          "host": "upper-boot-panel-1",
+          "port": 11
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-8083-pin-0-1",
+          "host": "smooth860-native-8083-panel",
+          "port": 6
+        }
+      ],
+      "skins": [
+        "smooth860-native-8083-panel"
+      ],
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "face": "end",
+      "metric": {
+        "hit": 0.25800981172621296,
+        "outside": 0.008368755190489704,
+        "score": 0.24823265546795006
+      },
+      "sig": "11954|78,14,2|1,0,0|0,0,-1|0",
+      "rootCount": 2,
+      "hosts": [
+        "shell-3-0",
+        "upper-boot-panel-1"
+      ],
+      "spread": 6,
+      "span": 11,
+      "physicalFitCertified": false,
+      "independentCADAccepted": false,
+      "heldOutUsedForSelection": false,
+      "releaseEligible": false
+    },
+    {
+      "part": "24119",
+      "added": [
+        {
+          "id": "smooth860-native-2211-pin-0-0",
+          "part": "2780",
+          "position": [
+            4.5,
+            16,
+            -3
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "smooth860-native-2211-pin-0-1",
+          "part": "2780",
+          "position": [
+            4.5,
+            16,
+            -7
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "smooth860-native-2211-panel",
+          "part": "24119",
+          "position": [
+            3,
+            18,
+            -5
+          ],
+          "axis": [
+            -1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "smooth860-native-2219-pin-0-0",
+          "part": "2780",
+          "position": [
+            4.5,
+            16,
+            7
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "smooth860-native-2219-pin-0-1",
+          "part": "2780",
+          "position": [
+            4.5,
+            16,
+            3
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "smooth860-native-2219-panel",
+          "part": "24119",
+          "position": [
+            3,
+            18,
+            5
+          ],
+          "axis": [
+            -1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "roots": [
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-2211-pin-0-0",
+          "host": "upper-bonnet-panel-0",
+          "port": 0
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-2211-pin-0-0",
+          "host": "smooth860-native-2211-panel",
+          "port": 0
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-2211-pin-0-1",
+          "host": "shell-1-1",
+          "port": 1
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-2211-pin-0-1",
+          "host": "smooth860-native-2211-panel",
+          "port": 1
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-2219-pin-0-0",
+          "host": "shell-1-0",
+          "port": 1
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-2219-pin-0-0",
+          "host": "smooth860-native-2219-panel",
+          "port": 0
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-2219-pin-0-1",
+          "host": "upper-bonnet-panel-2",
+          "port": 0
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-2219-pin-0-1",
+          "host": "smooth860-native-2219-panel",
+          "port": 1
+        }
+      ],
+      "skins": [
+        "smooth860-native-2211-panel",
+        "smooth860-native-2219-panel"
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "face": "end",
+      "metric": {
+        "hit": 0.21372638565648763,
+        "outside": 0.007003843812116262,
+        "score": 0.21202411038056734
+      },
+      "sig": "24119|3,18,-5|-1,0,0|0,0,-1|0|mirror|24119|3,18,5|-1,0,0|0,0,-1|0",
+      "rootCount": 4,
+      "hosts": [
+        "upper-bonnet-panel-0",
+        "shell-1-1",
+        "shell-1-0",
+        "upper-bonnet-panel-2"
+      ],
+      "spread": 4,
+      "span": 16,
+      "physicalFitCertified": false,
+      "independentCADAccepted": false,
+      "heldOutUsedForSelection": false,
+      "releaseEligible": false,
+      "mirrored": true
+    }
+  ],
+  "excludedAccessRegression": {
+    "hash": "c831dbc24f6f701fdf16e0b044ad25faa36ddf645815d57627198503523a2f47",
+    "added": {
+      "part": "64782",
+      "added": [
+        {
+          "id": "smooth860-native-7337-pin-0-0",
+          "part": "2780",
+          "position": [
+            15.5,
+            16,
+            -7
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "smooth860-native-7337-pin-0-1",
+          "part": "2780",
+          "position": [
+            26.5,
+            17,
+            -7
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "smooth860-native-7337-panel",
+          "part": "64782",
+          "position": [
+            21,
+            17,
+            -7
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "smooth860-native-7334-pin-0-0",
+          "part": "2780",
+          "position": [
+            15.5,
+            16,
+            7
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "smooth860-native-7334-pin-0-1",
+          "part": "2780",
+          "position": [
+            26.5,
+            17,
+            7
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "colour_key": "unspecified"
+        },
+        {
+          "id": "smooth860-native-7334-panel",
+          "part": "64782",
+          "position": [
+            21,
+            17,
+            7
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "along": [
+            1,
+            0,
+            0
+          ],
+          "colour_key": "unspecified"
+        }
+      ],
+      "roots": [
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-7337-pin-0-0",
+          "host": "shell-1-1",
+          "port": 22
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-7337-pin-0-0",
+          "host": "smooth860-native-7337-panel",
+          "port": 0
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-7337-pin-0-1",
+          "host": "upper-cabin-support-1--1",
+          "port": 5
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-7337-pin-0-1",
+          "host": "smooth860-native-7337-panel",
+          "port": 22
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-7334-pin-0-0",
+          "host": "shell-1-0",
+          "port": 22
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-7334-pin-0-0",
+          "host": "smooth860-native-7334-panel",
+          "port": 0
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-7334-pin-0-1",
+          "host": "upper-cabin-support-1-1",
+          "port": 5
+        },
+        {
+          "type": "pin-joint",
+          "shaft": "smooth860-native-7334-pin-0-1",
+          "host": "smooth860-native-7334-panel",
+          "port": 22
+        }
+      ],
+      "skins": [
+        "smooth860-native-7337-panel",
+        "smooth860-native-7334-panel"
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "face": "side",
+      "metric": {
+        "hit": 0.17228843260258053,
+        "outside": 0.0006262721152340692,
+        "score": 0.1720620702242674
+      },
+      "sig": "64782|21,17,-7|0,0,1|1,0,0|0|mirror|64782|21,17,7|0,0,1|1,0,0|0",
+      "rootCount": 4,
+      "hosts": [
+        "shell-1-1",
+        "upper-cabin-support-1--1",
+        "shell-1-0",
+        "upper-cabin-support-1-1"
+      ],
+      "spread": 10.04987562112089,
+      "span": 22,
+      "physicalFitCertified": false,
+      "independentCADAccepted": false,
+      "heldOutUsedForSelection": false,
+      "releaseEligible": false,
+      "mirrored": true
+    },
+    "fullResidualBefore": 354,
+    "fullResidualAfter": 360,
+    "newTrapped": [
+      "smooth860-native-7334-panel",
+      "smooth860-native-7334-pin-0-0",
+      "smooth860-native-7334-pin-0-1",
+      "smooth860-native-7337-panel",
+      "smooth860-native-7337-pin-0-0",
+      "smooth860-native-7337-pin-0-1"
+    ]
+  },
+  "candidate": {
+    "parts": 869,
+    "sha256": "5e253abd6f735d109e5f21230023bfe6e9fa1041c547e14cb4c0e94cc2ed4108",
+    "added": [
+      {
+        "id": "smooth860-native-8083-pin-0-0",
+        "part": "2780",
+        "position": [
+          76.5,
+          16,
+          6
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth860-native-8083-pin-0-1",
+        "part": "2780",
+        "position": [
+          76.5,
+          16,
+          0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth860-native-8083-panel",
+        "part": "11954",
+        "position": [
+          78,
+          14,
+          2
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          0,
+          -1
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth860-native-2211-pin-0-0",
+        "part": "2780",
+        "position": [
+          4.5,
+          16,
+          -3
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth860-native-2211-pin-0-1",
+        "part": "2780",
+        "position": [
+          4.5,
+          16,
+          -7
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth860-native-2211-panel",
+        "part": "24119",
+        "position": [
+          3,
+          18,
+          -5
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          0,
+          -1
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth860-native-2219-pin-0-0",
+        "part": "2780",
+        "position": [
+          4.5,
+          16,
+          7
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth860-native-2219-pin-0-1",
+        "part": "2780",
+        "position": [
+          4.5,
+          16,
+          3
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          1,
+          0
+        ],
+        "colour_key": "unspecified"
+      },
+      {
+        "id": "smooth860-native-2219-panel",
+        "part": "24119",
+        "position": [
+          3,
+          18,
+          5
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "along": [
+          0,
+          0,
+          -1
+        ],
+        "colour_key": "unspecified"
+      }
+    ],
+    "source": [
+      {
+        "id": "front",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 63.3868,
+        "after": 63.682,
+        "nonRegression": true
+      },
+      {
+        "id": "left",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 66.9569,
+        "after": 67.1161,
+        "nonRegression": true
+      },
+      {
+        "id": "rear",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 63.3868,
+        "after": 63.682,
+        "nonRegression": true
+      },
+      {
+        "id": "overhead",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 74.5426,
+        "after": 75.0183,
+        "nonRegression": true
+      }
+    ],
+    "foreground": [
+      {
+        "id": "front",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 63.3868,
+        "after": 63.682,
+        "nonRegression": true
+      },
+      {
+        "id": "left",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 66.9569,
+        "after": 67.1161,
+        "nonRegression": true
+      },
+      {
+        "id": "rear",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 63.3868,
+        "after": 63.682,
+        "nonRegression": true
+      },
+      {
+        "id": "overhead",
+        "basis": "uploaded-photo",
+        "advisory": false,
+        "before": 74.5426,
+        "after": 75.0183,
+        "nonRegression": true
+      }
+    ],
+    "depth": [
+      {
+        "id": "front",
+        "change": 1038.7670627461878,
+        "samples": 9308,
+        "gain": 0.11159938362120625
+      },
+      {
+        "id": "left",
+        "change": 9.020519360056822,
+        "samples": 6310,
+        "gain": 0.0014295593280597182
+      },
+      {
+        "id": "rear",
+        "change": 1284.382105076046,
+        "samples": 9308,
+        "gain": 0.13798690428406166
+      },
+      {
+        "id": "overhead",
+        "change": 706.1116289643226,
+        "samples": 10748,
+        "gain": 0.06569702539675498
+      }
+    ],
+    "shell": [
+      {
+        "id": "front",
+        "smoothGainPixels": 238,
+        "shellGainPixels": 98
+      },
+      {
+        "id": "left",
+        "smoothGainPixels": 15,
+        "shellGainPixels": 15
+      },
+      {
+        "id": "rear",
+        "smoothGainPixels": 232,
+        "shellGainPixels": 205
+      },
+      {
+        "id": "overhead",
+        "smoothGainPixels": 113,
+        "shellGainPixels": 113
+      }
+    ],
+    "meanSmoothGainPercentagePoints": 1.6963,
+    "meanShellGainPercentagePoints": 1.2072,
+    "clashStats": {
+      "pairs": 7776,
+      "positive": 0,
+      "mating": 12,
+      "triangleTested": 0,
+      "trianglePairs": 0
+    },
+    "knownRoles": true,
+    "knownCues": 3,
+    "rigid": {
+      "status": "conditional-nominal-rigid-sequence-found",
+      "chapters": 39,
+      "residual": 0
+    },
+    "strictCardinal": {
+      "status": "nominal-cardinal-sequence-blocked",
+      "chapters": 0,
+      "residual": 354
+    },
+    "strictCardinalComparison": {
+      "ok": true,
+      "beforeResidualParts": 354,
+      "afterResidualParts": 354,
+      "residualChange": 0,
+      "newlyTrappedRetainedIds": [],
+      "newTrappedIds": [],
+      "releasedRetainedIds": [],
+      "reason": null,
+      "physicalFitCertified": false
+    },
+    "retainedSupportNonRegression": true
+  },
+  "independentCADAccepted": false,
+  "physicalFitCertified": false,
+  "releaseEligible": false
+}
