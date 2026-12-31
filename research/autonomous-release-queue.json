@@ -31745,6 +31745,95 @@
                     "releaseEligible": false,
                     "physicalFitCertified": false
                   }
+                },
+                "genericOpenFrameSeatPortfolio": {
+                  "branch": "research/generic-open-frame-seat-portfolio",
+                  "head": "3de44561688d62a61c42f629d2cdb5db92ff84ab",
+                  "tree": "9e9b51b841c5d40805a3af7d9e03783f05a7f25e",
+                  "paths": [
+                    {
+                      "path": "car-open-frame-seat-portfolio-research.js",
+                      "sha": "9359184b668c156c32f062757ec95e28064a85d9",
+                      "type": "blob",
+                      "mode": "100644"
+                    },
+                    {
+                      "path": "scripts/research-open-frame-seat-portfolio.cjs",
+                      "sha": "6c374899f3c06c974a419dfcca99a21151951958",
+                      "type": "blob",
+                      "mode": "100644"
+                    },
+                    {
+                      "path": "research/open-frame-seat-portfolio-offline-results.json",
+                      "sha": "f4ae28b57b0ed71e1663271b67d53ddebf82ca78",
+                      "type": "blob",
+                      "mode": "100644"
+                    },
+                    {
+                      "path": "research/open-frame-seat-portfolio-engine-results.json",
+                      "sha": "54a19a91b1ade7d34a5949063c135a328af99066",
+                      "type": "blob",
+                      "mode": "100644"
+                    },
+                    {
+                      "path": "research/open-frame-seat-portfolio-connected-441-results.json",
+                      "sha": "31ebdfb080a2acebb3aae3d9c5f63d146456e957",
+                      "type": "blob",
+                      "mode": "100644"
+                    },
+                    {
+                      "path": "research/open-frame-seat-portfolio-connected-441-candidate.json",
+                      "sha": "deb38f021c510f0c95d1ea5723f43287b944af7e",
+                      "type": "blob",
+                      "mode": "100644"
+                    },
+                    {
+                      "path": "scripts/research-connected-open-frame-seat-portfolio.cjs",
+                      "sha": "66a0c8af52e250818c274ce243db7a68cb70639e",
+                      "type": "blob",
+                      "mode": "100644"
+                    }
+                  ],
+                  "releaseEligible": false,
+                  "physicalFitCertified": false,
+                  "offlineActualEngine": {
+                    "minivanNotchbackGroups": 4,
+                    "requiredSeats": [
+                      6,
+                      6,
+                      8,
+                      8
+                    ],
+                    "proposals": 128,
+                    "nominalDiagnostics": 128,
+                    "limitedSearch": true,
+                    "sourceAndConnectivityNotAccepted": true
+                  },
+                  "connected441": {
+                    "basePlacementHash": "1976ef7acb2ba7b238b1b9593722bbf40e28fa2994db28806220a324268a7863",
+                    "oneSidedGroups": 2,
+                    "proposals": 64,
+                    "connectedNativeRoundTrip": 64,
+                    "selected": {
+                      "hash": "76a03437b5cddfff375709e42f868844690bff822da69558e6c7e22eeb8730a9",
+                      "status": "conditional-nominal-rigid-sequence-found",
+                      "residual": 0,
+                      "chapters": 20,
+                      "steps": 390,
+                      "verified": true,
+                      "chapterLdrHash": "6f75758ee3c3ac2b88d80571d98cac6edd876be0f762967bdb87b9f1ee521f98",
+                      "partCount": 441,
+                      "physicalFitCertified": false,
+                      "releaseEligible": false,
+                      "sourceRoleAccepted": false,
+                      "independentCADAccepted": false,
+                      "oldStockHoleCount": 50,
+                      "newStockHoleCount": 36,
+                      "retainedOriginalSeats": 16,
+                      "nominalConnected": true
+                    },
+                    "scope": "Generic bounded rail cover preserves every exact original mate; selected symmetric alternative passes complete nominal construction replay with zero residual. Source contour and role, all independent views and independent CAD still mandatory. No physical or release acceptance."
+                  }
                 }
               }
             },
@@ -61893,18 +61982,18 @@
     "pr": 323,
     "workflows": 51,
     "passedAtObservation": {
-      "success": 47,
-      "queued": 3,
+      "success": 48,
+      "queued": 2,
       "in_progress": 1
     },
-    "verifiedWorkflows": 47,
-    "verifiedJobs": 93,
+    "verifiedWorkflows": 48,
+    "verifiedJobs": 98,
     "productionStatus": "v3.13 exact production remains live",
     "pendingJobDetail": {
-      "foreground": "van succeeded; pickup and hatchback running",
-      "coupledRear": "pickup, van and source regressions passed; hatchback queued",
-      "unitSuite": "8 shards passed; shards 1 and 8 queued",
-      "independentCAD": "6 of 30 jobs passed, 24 queued, no failures"
+      "foreground": "van succeeded; remaining cases running",
+      "coupledRear": "workflow completed successfully",
+      "unitSuite": "8 shards passed; two originally queued",
+      "independentCAD": "6/30 completed at last detailed observation; no failed cases"
     }
   },
   "cumulativeReleaseCandidate": {
@@ -63116,28 +63205,32 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "success": 19,
-      "queued": 47,
-      "in_progress": 8,
-      "failure": 7
+      "success": 25,
+      "queued": 33,
+      "in_progress": 13,
+      "failure": 10
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Original 81-workflow PR remains intact while seven observed failures are investigated on a separate repair branch; must replay the entire corrected candidate before publication.",
-    "verifiedWorkflows": 19,
-    "verifiedJobs": 26,
+    "verifiedWorkflows": 25,
+    "verifiedJobs": 38,
     "corrections": {
       "branch": "research/cumulative-release-gate-repairs-1",
-      "head": "98b82eee538e6cf5cfcc28a7838d438a8a54f5b8",
-      "tree": "2dd7324c44d276e120f8473091de5c5332b0fed7",
+      "head": "6b81aefc0a31f62b9dcf242d7a246ec81e4110b0",
+      "tree": "c9422eb13c3ef9b71ae760f3b32eb8beadd20a20",
       "parent": "368208523bf390b642c1af80f4a30bba7b830798",
       "pathSHAs": {
-        "car-photo-finish-auto-ui.test.cjs": "698f604d26d801d757fd86bda39f499ac746ecf6",
+        "car-photo-finish-auto-ui.test.cjs": "d2bb03f4a09e9189c85f763710c3f02898141e37",
         "scripts/verify-compact-panel-source.cjs": "dbcab8f476bfca5bfccf476632cb3441d29eaccb",
         ".github/workflows/segmented-rear-coupling.yml": "38009a6df0cde3636b99dbd5558152276eff247a",
         "car-wheel-arc-fit.js": "af233713da15025f612675c41d427adc6204c3d8",
         "scripts/multi-band-wheel-arc.test.cjs": "e3ad381155cb3cf8a04c19b640d2302e1f6998ac",
         "RELEASE_NOTES/v3.43.md": "b0d54193b6dc14d27985a886334df33c14cb2f15",
-        "car-dark-paint-window-cues.test.cjs": "f8e4852bef186aef9dbbe41c775402f2d2771c07"
+        "car-dark-paint-window-cues.test.cjs": "f8e4852bef186aef9dbbe41c775402f2d2771c07",
+        "car-user-traced-guarded-native.test.cjs": "7e9a6486e6e6f859a8ad85f06f96182eb773996f",
+        "car-uploaded-window-insert-ui.test.cjs": "898cbb34cb49f6e9ca0144cfa09286892853ff76",
+        "car-window-broad-combination-ui.test.cjs": "6850182a95a975028ac8733565cbc3ed1344d238",
+        "car-photo-ui.test.cjs": "4e293621548368535d011bbe7dd3cd402bf7ba5e"
       },
       "failures": [
         52877167642,
@@ -63146,7 +63239,10 @@
         52877167573,
         52877167817,
         52877167416,
-        52877167909
+        52877167909,
+        52877168041,
+        52877167870,
+        52877167968
       ],
       "localValidation": {
         "staticBuildFiles": 459,
@@ -63160,7 +63256,64 @@
         "fullUnitSuite": "297 tests running local exact source snapshot; first 30 all passed when missing fixture dependency was restored; no full-suite verdict yet",
         "uiReplay": "past original stale-count assertion; later complete UI stages still running"
       },
-      "releaseEligible": false
+      "releaseEligible": false,
+      "priorRepairHead": "98b82eee538e6cf5cfcc28a7838d438a8a54f5b8",
+      "traceCorrection": {
+        "branch": "research/cumulative-release-gate-repairs-1",
+        "head": "6b81aefc0a31f62b9dcf242d7a246ec81e4110b0",
+        "tree": "c9422eb13c3ef9b71ae760f3b32eb8beadd20a20",
+        "parent": "98b82eee538e6cf5cfcc28a7838d438a8a54f5b8",
+        "paths": [
+          {
+            "path": "car-user-traced-guarded-native.test.cjs",
+            "sha": "7e9a6486e6e6f859a8ad85f06f96182eb773996f",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-uploaded-window-insert-ui.test.cjs",
+            "sha": "898cbb34cb49f6e9ca0144cfa09286892853ff76",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-window-broad-combination-ui.test.cjs",
+            "sha": "6850182a95a975028ac8733565cbc3ed1344d238",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-photo-finish-auto-ui.test.cjs",
+            "sha": "d2bb03f4a09e9189c85f763710c3f02898141e37",
+            "type": "blob",
+            "mode": "100644"
+          },
+          {
+            "path": "car-photo-ui.test.cjs",
+            "sha": "4e293621548368535d011bbe7dd3cd402bf7ba5e",
+            "type": "blob",
+            "mode": "100644"
+          }
+        ],
+        "sourceTraceGatesUnchanged": true,
+        "fullReplayPending": true
+      },
+      "latestDiagnosis": {
+        "staleNativeCounts": [
+          52877168041,
+          52877167968
+        ],
+        "tracedPhotoHarness": {
+          "run": 52877167870,
+          "jobs": [
+            163696721656,
+            163696722250
+          ],
+          "issue": "Test fixture omitted production root.TechnicConnections; actual candidate uses MAX=1300 and script load order is correct.",
+          "correction": "Added real connection module binding to all five relevant test roots, exact full manifest catalogue membership instead of fixed 104 in three older cases, historical chunk assertions preserved.",
+          "verified": "Exact browser-global UMD smoke and five source syntax checks pass; full traced source replay/go-live gate pending."
+        }
+      }
     }
   },
   "localExecutorRestored": {
