@@ -32911,10 +32911,11 @@
                           }
                         ],
                         "scope": "Conservative source-only additive role ray preflight, original fixed and estimated views, retains final gates and standard default. No independent holdouts during search.",
-                        "status": "queued strict guarded alternative",
+                        "status": "Exact source branch queued, no source selection or independent holdout result yet.",
                         "physicalFitCertified": false,
                         "releaseEligible": false,
-                        "run": 52899480960
+                        "run": 52899480960,
+                        "job": 163770493812
                       }
                     },
                     "instructionGuide": {
@@ -61656,6 +61657,257 @@
             }
           }
         }
+      },
+      "crossoverFullGuide": {
+        "branch": "research/crossover-1137-full-guide",
+        "head": "e3bc1f93b45bbbaecfd38d23eee21f08d37f7b23",
+        "tree": "52917cf6ddc3f5d68b0773dd71fbeac49e5d7923",
+        "parent": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+        "paths": [
+          {
+            "path": "car-instruction-booklet.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "94d2c9400770c8dbf9abf8a7724ebf9ff6502f3f"
+          },
+          {
+            "path": "car-instruction-illustrator.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "18ecedb985df8997bc71ca4517181a2edadc141a"
+          },
+          {
+            "path": "car-instruction-booklet-worker.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "096d6a42d7e64b64abcca5220077b5671aa6ae77"
+          },
+          {
+            "path": "scripts/research-crossover-1137-full-guide.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "663c3e33b7d901851d3d0f498a601199faa53bfc"
+          },
+          {
+            "path": ".github/workflows/crossover-1137-full-guide.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "ddba1645097db23b3a300e21366c80acf9860060"
+          }
+        ],
+        "verified": [
+          {
+            "path": "car-instruction-booklet.js",
+            "ok": true
+          },
+          {
+            "path": "car-instruction-illustrator.js",
+            "ok": true
+          },
+          {
+            "path": "car-instruction-booklet-worker.js",
+            "ok": true
+          },
+          {
+            "path": "scripts/research-crossover-1137-full-guide.cjs",
+            "ok": true
+          },
+          {
+            "path": ".github/workflows/crossover-1137-full-guide.yml",
+            "ok": true
+          }
+        ],
+        "parts": 1137,
+        "chapters": 48,
+        "sourceRun": 52877167910,
+        "sourceArtifact": 18299468599,
+        "independentPriorArtifact": 18213414924,
+        "status": "Queued exact full 1137-part Node/Chromium guide proof. No publication.",
+        "releaseEligible": false,
+        "physicalFitCertified": false,
+        "run": 52900094028,
+        "job": 163772500151
+      },
+      "printableMainThreadContract": {
+        "branch": "research/printable-approach-ui-contract",
+        "head": "ac274a33dbc9b72f069e7e5e3addb7e5056526c9",
+        "tree": "aa88d1b22ebb74182f5bfa07d2d310f31a75694f",
+        "parent": "e3bc1f93b45bbbaecfd38d23eee21f08d37f7b23",
+        "paths": [
+          {
+            "path": "car-photo-ui.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "bcc86d00597f2205d1e410515d451dad43e21030"
+          },
+          {
+            "path": "index.html",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "1eab379d0c06e97a8ef1ac76b98550a040bb769c"
+          },
+          {
+            "path": "scripts/build.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "4ff614235bccafacc2ea2ce5b46126db1d7f174b"
+          },
+          {
+            "path": "car-photo-ui.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "cfd196891c85e08ced3ba5ef50dcc1f783b1ae86"
+          },
+          {
+            "path": "car-guide-approach-contract.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "6fb4d3ed911bb26c46e271cc96f8a225da8ee643"
+          },
+          {
+            "path": "scripts/guide-approach-contract.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "826c03d5b65547b9a5c134e3eecba47884e8632a"
+          },
+          {
+            "path": ".github/workflows/guide-approach-ui-contract.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "5eb4a8c565807eb2f563772ff07fc571601fd851"
+          }
+        ],
+        "verified": [
+          {
+            "path": "car-photo-ui.js",
+            "ok": true
+          },
+          {
+            "path": "index.html",
+            "ok": true
+          },
+          {
+            "path": "scripts/build.cjs",
+            "ok": true
+          },
+          {
+            "path": "car-photo-ui.test.cjs",
+            "ok": true
+          },
+          {
+            "path": "car-guide-approach-contract.js",
+            "ok": true
+          },
+          {
+            "path": "scripts/guide-approach-contract.test.cjs",
+            "ok": true
+          },
+          {
+            "path": ".github/workflows/guide-approach-ui-contract.yml",
+            "ok": true
+          }
+        ],
+        "controls": {
+          "success": {
+            "approachPairs": 1,
+            "approachSkipped": 1,
+            "approachDiagrams": 2
+          },
+          "e": {
+            "operations": [
+              {
+                "key": "1",
+                "chapter": 1,
+                "sub": false,
+                "checkpoint": false
+              },
+              {
+                "key": "2.1",
+                "chapter": 1,
+                "sub": true,
+                "checkpoint": false
+              },
+              {
+                "key": "2.2",
+                "chapter": 1,
+                "sub": true,
+                "checkpoint": false
+              },
+              {
+                "key": "2",
+                "chapter": 1,
+                "sub": false,
+                "checkpoint": true
+              },
+              {
+                "key": "3",
+                "chapter": 2,
+                "sub": false,
+                "checkpoint": true
+              }
+            ],
+            "requested": [
+              "2",
+              "3"
+            ]
+          },
+          "outcomes": [
+            {
+              "name": "changed requested",
+              "rejected": true,
+              "reason": "Printable approach evidence withheld: requested/rendered partition"
+            },
+            {
+              "name": "wrong skipped",
+              "rejected": true,
+              "reason": "Printable approach evidence withheld: requested/rendered partition"
+            },
+            {
+              "name": "count",
+              "rejected": true,
+              "reason": "Printable approach evidence withheld: requested/rendered partition"
+            },
+            {
+              "name": "pair swapped",
+              "rejected": true,
+              "reason": "Printable approach evidence withheld: paired camera, identity or disclaimer 2"
+            },
+            {
+              "name": "misplaced pair",
+              "rejected": true,
+              "reason": "Printable approach evidence withheld: paired camera, identity or disclaimer 3"
+            },
+            {
+              "name": "missing disclaimer",
+              "rejected": true,
+              "reason": "Printable approach evidence withheld: paired camera, identity or disclaimer 2"
+            },
+            {
+              "name": "extra image",
+              "rejected": true,
+              "reason": "Printable approach evidence withheld: operation diagram count 1"
+            },
+            {
+              "name": "unknown op",
+              "rejected": true,
+              "reason": "Printable approach evidence withheld: operation markup order"
+            },
+            {
+              "name": "duplicate outside",
+              "rejected": true,
+              "reason": "Printable approach evidence withheld: misplaced pair or operation"
+            },
+            {
+              "name": "reordered",
+              "rejected": true,
+              "reason": "Printable approach evidence withheld: operation markup order"
+            }
+          ]
+        },
+        "status": "Exact source committed. Ten tampered nested family controls rejected in V8, original single placement access fixture independently replayed; hosted UI and large guide parity pending.",
+        "physicalFitCertified": false,
+        "releaseEligible": false,
+        "run": 52900786436
       }
     },
     "bodyArticulation": {
@@ -64785,8 +65037,8 @@
     "workflowsObserved": 81,
     "workflowStatus": {
       "in_progress": 11,
-      "success": 7,
-      "queued": 63
+      "success": 10,
+      "queued": 60
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Fresh exact corrected PR gate on published v3.14; all 309 path changes verified against exact reconciled tree, none removed or reverting v3.14. Await all fresh release gates and matching preview.",
@@ -65175,11 +65427,13 @@
     "verifiedRepairBlobs": 29,
     "previousFailedHeadNotReleased": true,
     "status": "corrected exact candidate pushed, fresh full gate required; await PR base snapshot refresh",
-    "releaseEligible": false
+    "releaseEligible": false,
+    "workflowStatusNote": "Last nonempty exact push run listing (81); fresh API list unexpectedly empty while exact PR head unchanged. Not evidence of additional successful gates. Require exact fresh job records and preview before merge."
   },
   "localExecutorRestored": {
     "status": "offline",
-    "note": "New local executor recheck returned 502; meaningful exact GitHub and hosted work continued: v3.14 publication, corrected cumulative gate, 443 full guide, role-protected contour research. Not blocked."
+    "reason": "Local exec-server 502; independent remote and V8 work continued.",
+    "physicalFitCertified": false
   },
   "releaseGatePipelineResearch": {
     "path": "research/release-gate-overlap-audit.json",
