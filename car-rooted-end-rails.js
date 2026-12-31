@@ -7,11 +7,11 @@ function rails(layout,tag){
  for(const p of placed)for(const t of p.ports.filter(t=>round(t)&&Math.abs(t.axis[0])===1)){const k=bore(t.center,t.axis),a=all.get(k)||[];a.push(t);all.set(k,a);}
  const free=new Map([...all].filter(([,a])=>a.length===1&&!used.has(a[0].id)&&!protectedRoles.has(appearance[a[0].owner])).map(([k,a])=>[k,a[0]])),stock=Object.values(P.byId).filter(p=>p.kind==='beam'&&N.parts[p.id]&&p.holes>=3&&p.holes<=13&&p.portTypes.every(x=>x==='round')),templates=[];
  for(const p of stock)for(const sign of [-1,1])for(const along of dirs){const axis=[sign,0,0],t=raw('template',p.id,[0,0,0],axis,along),q=C.place(t);templates.push({p:t,q});}
- const found=[],seen=new Set(),stats={freeEndPorts:free.size,templates:templates.length,poses:0,nominalFree:0,multiRoot:0,symmetric:0};let serial=0;
+ const found=[],seen=new Set(),stats={freeEndPorts:free.size,templates:templates.length,poses:0,offGrid:0,nominalFree:0,multiRoot:0,symmetric:0};let serial=0;
  for(const root of free.values())for(const sign of [-1,1]){
   const normal=[sign,0,0];if(root.center[1]<g+2||(sign<0?root.center[0]>L*.30:root.center[0]<L*.70))continue;
   for(const {p,q} of templates.filter(t=>t.p.axis[0]===sign))for(const s of q.ports.filter(round)){
-   const pos=add(add(root.center,normal),s.center,-1),k=key([p.part,pos,p.axis,p.along]);if(seen.has(k))continue;seen.add(k);stats.poses++;
+   const pos=add(add(root.center,normal),s.center,-1),k=key([p.part,pos,p.axis,p.along]);if(seen.has(k))continue;seen.add(k);stats.poses++;if(!pos.every(v=>Math.abs(v*2-Math.round(v*2))<1e-8)){stats.offGrid++;continue;}
    const beam=raw(tag+'-rail-'+serial++,p.part,pos,p.axis,p.along),bp=C.place(beam);if(bp.cells.some(c=>Skin._solidHit(c,solid)||!Body.reserveFits(layout,c.box)))continue;stats.nominalFree++;
    const seats=bp.ports.filter(round).map(t=>({t,root:free.get(bore(add(t.center,normal,-1),normal))})).filter(x=>x.root),pairs=[];
    for(const a of seats)for(const b of seats){if(a.root.owner===b.root.owner||a.t.id>=b.t.id||Math.hypot(...a.t.center.map((v,i)=>v-b.t.center[i]))<2)continue;pairs.push({a,b,span:Math.hypot(...a.t.center.map((v,i)=>v-b.t.center[i]))});}

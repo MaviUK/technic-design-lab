@@ -21,7 +21,7 @@ function footprint(roots,n,w){
 }
 function proposals(layout,tag,{limit=750}={}){
  const v=C.validateAssembly(layout.placements);if(!v.ok)throw Error('Connected mapped parent required.');
- const placed=layout.placements.map(C.place),used=new Set(v.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),usedStuds=new Set(v.mates.filter(m=>m.type==='stud-clutch').map(m=>m.stud)),solid=Skin._solidIndex(placed.flatMap(p=>p.cells)),free=placed.flatMap(p=>p.ports.filter(t=>t.type==='round'&&t.depth===1&&!used.has(t.id))),studs=placed.flatMap(p=>p.studs.filter(t=>!usedStuds.has(t.id)).map(t=>({...t,owner:p.id}))),L=layout.dimensions.lengthStuds,g=layout.mount.groundPlaneStuds??0,found=[],stats={freePorts:free.length,freeStuds:studs.length,seats:0,footprints:0,cornerSupported:0,nominalFree:0,mirrored:0};let serial=0;
+ const placed=layout.placements.map(C.place),used=new Set(v.mates.filter(m=>Number.isInteger(m.port)).map(m=>m.host+':'+m.port)),usedStuds=new Set(v.mates.filter(m=>m.type==='stud-clutch').map(m=>m.stud)),solid=Skin._solidIndex(placed.flatMap(p=>p.cells)),free=placed.flatMap(p=>p.ports.filter(t=>t.type==='round'&&t.depth===1&&!used.has(t.id))),studs=placed.flatMap(p=>p.studs.filter(t=>!usedStuds.has(t.id)).map(t=>({...t,owner:p.id}))),L=layout.dimensions.lengthStuds,g=layout.mount.groundPlaneStuds??0,found=[],stats={freePorts:free.length,freeStuds:studs.length,seats:0,offGridPin:0,footprints:0,cornerSupported:0,nominalFree:0,mirrored:0};let serial=0;
  for(const [normal,along,axis] of [[X,Z,Y],[neg(X),Z,neg(Y)],[X,Y,neg(Z)],[neg(X),Y,Z]]){
   const roots=new Map(),near=p=>p[0]>=-.5&&p[0]<=L+.5&&p[1]>=g+2&&(normal[0]<0?p[0]<=L*.30:p[0]>=L*.70);
   for(const t of free){if(Math.abs(dot(t.axis,normal))<.99||!near(t.center))continue;const c=add(t.center,normal,.5),k=key(c);if(!roots.has(k))roots.set(k,{id:t.id,host:t.owner,t,c,mode:'pin'});}
@@ -35,7 +35,7 @@ function proposals(layout,tag,{limit=750}={}){
    const id=tag+'-'+serial++,plate=raw(id+'-skin',part,pos,axis,along);let p;try{p=C.place(plate);}catch{continue;}
    const sockets=new Set(p.sockets.map(t=>key(t.center)));if(support.selected.some(a=>!sockets.has(key(a.c)))||p.cells.some(c=>Skin._solidHit(c,solid)||!Body.reserveFits(layout,c.box)))continue;stats.nominalFree++;
    const pins=support.selected.filter(a=>a.mode==='pin'),newPins=pins.map((a,i)=>raw(id+'-pin-'+i,'4274',a.t.center,normal,along)),mates=support.selected.filter(a=>a.mode==='stud').map(a=>({type:'stud-clutch',shaft:a.host,host:plate.id,stud:a.id})).concat(pins.flatMap((a,i)=>[{type:'stud-pin-joint',shaft:newPins[i].id,host:a.host,port:a.t.index},{type:'stud-clutch',shaft:newPins[i].id,host:plate.id,stud:newPins[i].id+':stud:0'}]));
-   if(!B.audit(newPins.concat(plate)).complete)continue;
+   if(newPins.some(p=>!p.position.every(v=>Math.abs(v*2-Math.round(v*2))<1e-8))){stats.offGridPin++;continue;}if(!B.audit(newPins.concat(plate)).complete)continue;
    const sock=cs=>cs.map(key).sort().join(';');found.push({p,plate,normal,part,n,w,added:newPins.concat(plate),roots:mates,supportHosts:new Set(support.selected.map(a=>a.host)).size,contacts:support.selected.length,pins:newPins.length,ks:sock(p.sockets.map(t=>t.center)),ms:sock(p.sockets.map(t=>mir(t.center)))});
   }
  }
