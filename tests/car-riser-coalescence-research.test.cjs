@@ -1,0 +1,10 @@
+'use strict';
+const A=require('node:assert/strict'),C=require('./connections'),J=require('./car-nominal-body-articulation-audit'),M=require('./car-riser-coalescence-research');
+const p=(id,part,pos)=>({id,part,position:pos,axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'});
+const raw=[p('base','3023',[0,0,0]),p('riser-a','3024',[0,.4,0]),p('riser-b','3024',[1,.4,0]),p('top','3023',[0,.8,0])],v=C.validateAssembly(raw);A(v.ok&&v.components.length===1);
+const before=J.audit(raw,['base']);A(before.summary.possibleIdealisedRotationTargets.includes('riser-a')&&before.summary.possibleIdealisedRotationTargets.includes('riser-b'));
+const list=M.enumerate(raw,new Set(['riser-a','riser-b']));A.equal(list.groups.length,1);A(list.groups[0].self);
+const merged=M.merge(raw,list.groups);A(merged&&merged.nominalCellUnionUnchanged&&merged.mappedOriginalMatesExact);A.equal(merged.placements.length,3);A.equal(merged.oldMates,merged.newMates);A.equal(merged.seatMap.length,4);const after=J.audit(merged.placements,['base']);A(!after.summary.possibleIdealisedRotationTargets.includes(merged.mapped['riser-a']));
+const bad=JSON.parse(JSON.stringify(list.groups));bad[0].items[0].seats[0].newSeat='forged';A.equal(M.merge(raw,bad),null);
+const changed=raw.map(p=>p.id==='riser-b'?{...p,colour_key:'different'}:p);A.equal(M.enumerate(changed,new Set(['riser-a','riser-b'])).groups.length,0);
+console.log('RISER_COALESCENCE_EXACT_STOCK_CONTROLS_PASS '+JSON.stringify({oldParts:raw.length,newParts:merged.placements.length,oldMates:merged.oldMates,newMates:merged.newMates,oldFlags:before.summary.possibleIdealisedRotationTargets,newFlags:after.summary.possibleIdealisedRotationTargets,physicalFitCertified:false}));
