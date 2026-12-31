@@ -1,0 +1,161 @@
+name: Actual assigned envelope depth and independently seated native panel search (research)
+on:
+  push:
+    branches: [research/actual-multiview-depth-panel]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-source-depth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: hatchback
+            source_view: rear
+            stock_strategy: edge
+          - profile: pickup
+            source_view: left
+            stock_strategy: edge
+          - profile: pickup
+            source_view: overhead
+            stock_strategy: panel
+          - profile: van
+            source_view: front
+            stock_strategy: edge
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Native stock and source projection controls
+        run: |
+          node car-oriented-edge-skin-research.test.cjs
+          node car-multiview-depth-edge-research.test.cjs
+          node car-native-panel-seat-research.test.cjs
+          node car-upper-gap-cladding-research.test.cjs
+          node --check scripts/research-owner-upper-checkpoint.cjs
+          node --check scripts/research-multiview-depth-edge.cjs
+          node --check scripts/depth-edge-independent-four.cjs
+      - name: Authenticate exact actual worker and historical benchmark artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROFILE: ${{ matrix.profile }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/depth-input
+          case "$PROFILE" in
+            hatchback)
+              current=18326909883; current_sha=edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830fa5af38
+              historical=18297082172; historical_sha=8b64a3f093ebb63afb25a2bb8b9dc45c6b568f1b1eaa5bf1945b47e9512922a1 ;;
+            pickup)
+              current=18326742553; current_sha=7c0ff4961fb35368bf58e12c0d1fe5599bddf62af560a49bac1873d2d59fdc33
+              historical=18297892600; historical_sha=bbb65d9f73f6091aa0a18fb9c61ece6556a629e6a53a2def26516c35bd1c7771 ;;
+            van)
+              current=18328206233; current_sha=692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d2208808937
+              historical=18294237592; historical_sha=9617c731b1178e439b6951441a9d64d08983769653df700236fc8a6716db7138 ;;
+            *) exit 2 ;;
+          esac
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$current" >/tmp/depth-input/current-meta.json
+          jq -e --arg id "$current" --arg name "actual-detail-stud-owner-$PROFILE" --arg digest "sha256:$current_sha" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==52952941875 and .workflow_run.head_sha=="0cedd442db55a5aa60852128f0b9baf54a4e3512" and .expired==false' /tmp/depth-input/current-meta.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$historical" >/tmp/depth-input/history-meta.json
+          jq -e --arg id "$historical" --arg name "actual-detail-history-$PROFILE" --arg digest "sha256:$historical_sha" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==52875221787 and .workflow_run.head_sha=="84bce73473dbab377616993e9ea29fec5be8f0c5" and .expired==false' /tmp/depth-input/history-meta.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$current/zip" >/tmp/depth-input/current.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$historical/zip" >/tmp/depth-input/history.zip
+          printf '%s  %s\n' "$current_sha" /tmp/depth-input/current.zip "$historical_sha" /tmp/depth-input/history.zip | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path,PurePosixPath
+          p=Path('/tmp/depth-input')
+          for archive,files in [('current.zip',[('detail-job.json','job.json'),('detail.json','current.json')]),('history.zip',[('detail.json','history.json')])]:
+            with zipfile.ZipFile(p/archive) as z:
+              for src,dst in files:
+                rows=[i for i in z.infolist() if PurePosixPath(i.filename).name==src]
+                assert len(rows)==1 and rows[0].file_size<70000000
+                (p/dst).write_bytes(z.read(rows[0]))
+          PY
+      - name: Reproduce exact local actual pickup contour checkpoint
+        if: matrix.profile == 'pickup'
+        run: node scripts/research-owner-upper-checkpoint.cjs /tmp/depth-input/job.json /tmp/depth-input/current.json /tmp/depth-input/seed.json
+      - name: Exact source-only depth and panel candidate search
+        id: select
+        env:
+          PROFILE: ${{ matrix.profile }}
+          SOURCE_VIEW: ${{ matrix.source_view }}
+          STOCK_STRATEGY: ${{ matrix.stock_strategy }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/depth-result
+          seed=/tmp/depth-input/current.json
+          if [ "$PROFILE" = pickup ]; then seed=/tmp/depth-input/seed.json; fi
+          node scripts/research-multiview-depth-edge.cjs "$PROFILE" /tmp/depth-input/job.json "$seed" /tmp/depth-input/history.json "$SOURCE_VIEW" /tmp/depth-result "$STOCK_STRATEGY"
+          jq -e '.physicalFitCertified==false and .independentCADAccepted==false and .releaseEligible==false' /tmp/depth-result/report.json
+          if jq -e '.selected==true' /tmp/depth-result/report.json >/dev/null; then test -f /tmp/depth-result/cad-input.json; echo 'selected=true' >> "$GITHUB_OUTPUT"; else echo 'selected=false' >> "$GITHUB_OUTPUT"; fi
+      - name: Prepare CAD runner
+        if: steps.select.outputs.selected == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact pinned LDraw archive
+        if: steps.select.outputs.selected == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' 'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          jq -e '[.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] | if length == 1 then .[0] else error("Expected exactly one x86 AppImage") end | select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) | select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          cd "$GITHUB_WORKSPACE"
+          bash scripts/acquire-pinned-ldraw.sh scripts/ldraw-cad-source.json "$RUNNER_TEMP/leocad/library.zip" artifact-first
+          unzip -q "$RUNNER_TEMP/leocad/library.zip" -d "$RUNNER_TEMP/leocad/library"
+          lib="$RUNNER_TEMP/leocad/library/ldraw"
+          test -d "$lib/parts" && test -d "$lib/p"
+          echo "LEOCAD_LIB=$lib" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+      - name: Independent CAD geometry, role retention, strictly improved estimated depth and complete chapter images
+        if: steps.select.outputs.selected == 'true'
+        run: |
+          set -euo pipefail
+          node scripts/depth-edge-independent-four.cjs /tmp/depth-result/original /tmp/depth-result/cad-views
+          node scripts/pickup-upper-independent-role.cjs /tmp/depth-result/original /tmp/depth-result/role-depth /tmp/depth-result/result.json
+          node scripts/pickup-upper-independent-depth.cjs /tmp/depth-result/original /tmp/depth-result/cad-views /tmp/depth-result/hull-depth.json
+          node scripts/leocad-worker.cjs /tmp/depth-result/cad-input.json /tmp/depth-cad
+          cmp /tmp/depth-result/provisional-chapters.ldr /tmp/depth-cad/model.ldr
+          node - <<'NODE'
+          const A=require('node:assert/strict'),r=require('/tmp/depth-cad/report.json'),p=require('/tmp/depth-result/result.json');A.equal(r.status,'external-cad-evidence-verified');A.equal(r.partCount,p.candidate.placements.length);A.equal(r.csvComparison.matches,true);A.equal(r.artifactEvidence.images.length,9+p.access.report.chapters.length);A.equal(r.physicalFitCertified,false);console.log('DEPTH_STOCK_EXTERNAL_CAD',JSON.stringify({parts:r.partCount,chapters:p.access.report.chapters.length,images:r.artifactEvidence.images.length,physicalFitCertified:false,releaseEligible:false}));
+          NODE
+      - name: Record withheld or historical gate separately
+        if: always()
+        run: |
+          if test -f /tmp/depth-result/report.json; then jq '{selected,parts,chapters,historicalGate,physicalFitCertified,releaseEligible}' /tmp/depth-result/report.json; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: actual-depth-${{ matrix.profile }}-${{ matrix.source_view }}-${{ matrix.stock_strategy }}
+          path: |
+            /tmp/depth-result
+            /tmp/depth-cad
+            /tmp/depth-input/current-meta.json
+            /tmp/depth-input/history-meta.json
+          if-no-files-found: warn
