@@ -1,0 +1,103 @@
+name: Combined original roadster interior and exact riser structure
+on:
+  push:
+    branches: [research/roadster-interior-structural-combination]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-source-holdout-and-cad:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate unchanged original and previously independently checked exact 865 model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18234735794" > original-metadata.json
+          jq -e '.id == 18234735794 and .name == "original-open-roadster-depth-portfolio-roadster" and .expired == false and .workflow_run.id == 52722891704 and .workflow_run.head_sha == "1b2692276b295f2daa85a8c028cf3768b0b40d92" and .digest == "sha256:ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a7da22c"' original-metadata.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18234735794/zip" > original.zip
+          printf '%s  %s\n' ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a7da22c original.zip | sha256sum -c -
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18239634475" > lateral-metadata.json
+          jq -e '.id == 18239634475 and .name == "observed-interior-lateral-roadster" and .expired == false and .workflow_run.id == 52748931587 and .workflow_run.head_sha == "7f5ed753477600aa6dfd877b4a6cafb057b4769a" and .digest == "sha256:bd6f42bafb21ede196624a5fff0449f8c67151ae0d106279698c540b5dd008a7"' lateral-metadata.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18239634475/zip" > lateral.zip
+          printf '%s  %s\n' bd6f42bafb21ede196624a5fff0449f8c67151ae0d106279698c540b5dd008a7 lateral.zip | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path,PurePosixPath
+          for archive,folder,files in [('original.zip','original',['frozen-job.json','support-cuts.json']),('lateral.zip','lateral',['candidate.json','report.json'])]:
+              out=Path(folder);out.mkdir()
+              with zipfile.ZipFile(archive) as z:
+                  for name in files:
+                      rows=[r for r in z.infolist() if PurePosixPath(r.filename).name==name]
+                      assert len(rows)==1 and rows[0].file_size<70000000
+                      (out/name).write_bytes(z.read(rows[0]))
+          PY
+      - id: select
+        name: Source-only structure combination, fixed original reference, then independent seven cameras
+        run: |
+          node --check scripts/roadster-interior-riser-source.cjs
+          node --check scripts/roadster-interior-riser-cad.cjs
+          node scripts/roadster-interior-riser-source.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/lateral" "$RUNNER_TEMP/combination"
+          if test -f "$RUNNER_TEMP/combination/independent-holdout.json"; then echo ready=true >> "$GITHUB_OUTPUT"; else echo ready=false >> "$GITHUB_OUTPUT"; fi
+      - if: steps.select.outputs.ready == 'true'
+        name: Install independent CAD runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - if: steps.select.outputs.ready == 'true'
+        name: Acquire exact independent CAD source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' 'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          jq -e '[.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] | if length == 1 then .[0] else error("Expected exactly one Linux x86 AppImage") end | select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) | select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          bash "$GITHUB_WORKSPACE/scripts/acquire-pinned-ldraw.sh" "$GITHUB_WORKSPACE/scripts/ldraw-matched.json" library.zip artifact-first
+          printf '%s  library.zip\n' "$(jq -r .archive_sha256 "$GITHUB_WORKSPACE/scripts/ldraw-matched.json")" | sha256sum -c -
+          unzip -q library.zip -d "$RUNNER_TEMP/leocad"
+          echo "LEOCAD_LIB=$RUNNER_TEMP/leocad/ldraw" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/cad-evidence"
+          cp asset.json "$RUNNER_TEMP/cad-evidence/release-asset.json"
+          sha256sum library.zip > "$RUNNER_TEMP/cad-evidence/library.sha256"
+      - if: steps.select.outputs.ready == 'true'
+        name: Independent CAD source, exact native inventory and all assembly chapter renders
+        run: node scripts/roadster-interior-riser-cad.cjs "$RUNNER_TEMP/original" "$RUNNER_TEMP/lateral" "$RUNNER_TEMP/combination" "$RUNNER_TEMP/combination-cad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: roadster-interior-structure-combination
+          path: |
+            ${{ runner.temp }}/original-metadata.json
+            ${{ runner.temp }}/lateral-metadata.json
+            ${{ runner.temp }}/combination
+            ${{ runner.temp }}/combination-cad
+            ${{ runner.temp }}/cad-evidence
+          if-no-files-found: warn

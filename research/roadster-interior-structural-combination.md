@@ -1,0 +1,3 @@
+# Combine two independently tested original roadster paths
+
+Start from the exact independently checked 865-part visible-interior model, not the separate 857-part structural predecessor. Strictly apply only exact union-preserving native stock riser groups on this model, independently rederive mates, structural flags, support cuts, same four uploaded source masks, visible estimated hull depth, original visible roles, fixed nine masks and provisional sequence. Freeze before testing seven independent original camera views. The independent LeoCAD runner checks both exact designs and all assembly chapter images only on source and holdout acceptance. No publication, physical-fit or real loaded-motion claim. A withheld result is not an accepted improvement.
