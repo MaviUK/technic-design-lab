@@ -87046,6 +87046,81 @@
       },
       "physicalFitCertified": false,
       "releaseEligible": false
+    },
+    "sourceGuidedBodyTileFinish": {
+      "branch": "research/source-guided-body-tile-finish",
+      "head": "602fa2dc8183645abb58c17cb048279710ad28bd",
+      "tree": "e2b2a6bd6ca1e99c632d20ce0855218323ebd564",
+      "files": [
+        {
+          "path": "car-body-tile-finish.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "c43250417d1707c7d18d871cfbe0a2ffc0e7d514"
+        },
+        {
+          "path": "car-body-tile-finish.test.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "fc03d45c23759e732c41e932e85fcd289cf6956f"
+        },
+        {
+          "path": "car-visible-shell-coverage.js",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2fd2346e3839a3ffc50eca3762b67b3599cb3ac4"
+        },
+        {
+          "path": "car-visible-shell-coverage.test.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "019b96bc699c8abb32bd97ec10227dd01ffb9e20"
+        },
+        {
+          "path": "scripts/source-guided-body-tile-finish.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a197a362bfd74fe1bca899ff51230c55b87767e8"
+        },
+        {
+          "path": ".github/workflows/source-guided-body-tile-finish.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a4cee956efff1abc3875ac7287f6789b661f4ac7"
+        },
+        {
+          "path": "research/evidence/original-pickup-two-stud-tile-nominal.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "56475c92e876e78cf4a63a585003e52fb761cef6"
+        }
+      ],
+      "run": 52966176791,
+      "status": "Recovered exact 457-placement original synthetic pickup from verified repository gzip fixture; V8 repository-native connection/CAD checks passed for 501 nominal candidate; incremental exact owner-buffer parity and two-stud fixture controls passed. Source-guided selection on independent actual hatchback, pickup and van frozen uploads queued; full independent visual CAD and actual source-depth acceptance remain required.",
+      "local": {
+        "baselineHash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5",
+        "candidateHash": "6e5a34663373480f8a950f7c4176c5cb7f1549fa2b098f12db74d3a43ec287f9",
+        "baselineParts": 457,
+        "parts": 501,
+        "options": 118,
+        "paintedPlates": 8,
+        "freeStuds": 90,
+        "addedMates": 88,
+        "nativeRoundTripUnchanged": true,
+        "originalMatesRetained": true,
+        "sourceImagesChecked": false,
+        "accessChecked": false,
+        "incrementalQualityBufferParity": true,
+        "fixture": {
+          "path": "research/fixtures/pickup-original-incumbent-457.json.gz",
+          "commit": "d31a4bf9b9e0630b17a9537588c974ce2747f732",
+          "blob": "3fe3aef51a4dbaebebb91346fdc335cca51cf5c1",
+          "placementHash": "e7f9d8a0610f7496fe4417a23181a5854368b1a2f11c0a2be62534fb98dc27f5"
+        }
+      },
+      "scope": "Only exact two-stud cosmetic tiles on painted body plates; source selection fixes original foreground, protects shell and every measured source/feature/depth/support/access gate and refuses moving-mechanism parents until a dedicated guard is applied.",
+      "physicalFitCertified": false,
+      "releaseEligible": false
     }
   },
   "releaseEligible": false,
@@ -100505,6 +100580,19 @@
         "incrementalFixedBodyMotion": 52963904735
       },
       "executor": "offline at turn start; independent repository work continued"
+    },
+    "turn44": {
+      "release": {
+        "pr": 325,
+        "head": "f92bb852f0b3f96b83bffa56521768249529aa32",
+        "success": 32,
+        "inProgress": 8,
+        "queued": 16,
+        "total": 56,
+        "failures": 0
+      },
+      "executor": "recheck explicitly returned environment_offline 409; recovered exact frozen fixture and continued remote/V8 work",
+      "newResearchRun": 52966176791
     }
   },
   "executorRestored31": {
