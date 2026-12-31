@@ -1,0 +1,12 @@
+'use strict';
+const A=require('node:assert/strict'),Q=require('../car-source-split-graft-research');
+const graph=(edges,connectors,groups)=>{const adj=new Map();for(const [a,b] of edges){if(!adj.has(a))adj.set(a,new Set());if(!adj.has(b))adj.set(b,new Set());adj.get(a).add(b);adj.get(b).add(a);}return {adj,connectors:new Set(connectors),groups};};
+const d=graph([['panel','bad-pin'],['bad-pin','anchor'],['bad-pin','blocked'],['panel','safe-pin'],['safe-pin','support'],['support','root-pin'],['root-pin','anchor'],['root-pin','extra']],[ 'bad-pin','safe-pin','root-pin'],[{name:'end',ids:['panel','blocked','bad-pin','support','panel']},{name:'side',ids:['panel','support']}]);
+const shared=new Map([['anchor','retained-anchor']]),forbidden=new Set(['blocked']);
+const a=Q.safeClosure(d,{ids:['panel']},shared,forbidden);A.deepEqual([...a].sort(),['extra','panel','root-pin','safe-pin','support']);
+A.equal(Q.safeClosure(d,{ids:['panel','blocked']},shared,forbidden),null);
+A.equal(Q.safeClosure(d,{ids:['panel']},shared,forbidden,4),null);
+A.equal(Q.safeClosure(d,{ids:['panel']},new Map(),forbidden),null);
+A(Q.groupSeeds(d,shared,forbidden).every(g=>!g.ids.includes('blocked')));A.equal(new Set(Q.groupSeeds(d,shared,forbidden).map(g=>g.ids.join('|'))).size,Q.groupSeeds(d,shared,forbidden).length);
+const u=Q.safeClosure(d,{ids:['panel']},shared,new Set());A.deepEqual([...u].sort(),['bad-pin','blocked','panel']);
+console.log('SAFE_SPLIT_GRAFT_CONTROLS_PASS: blocked shorter path avoided; all connector mates closed; missing anchor and over-budget withheld; safe groups deduplicated.');
