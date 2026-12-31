@@ -121,7 +121,24 @@ function createRasters(prepared,meshes,ground=0,{cacheBytes=MAX_CACHE_BYTES,cach
    return Object.freeze({base:()=>masks(counts,clipped),raster:rasterCandidate,stats:()=>({...deltaStats,recordIndex:nativeIndex.stats()}),scope:'Exact fixed source-triangle Boolean silhouette union via per-pixel source part multiplicity. No source quality or fit certification.'});
  }
 
- return {raster,createDelta,stats:()=>({...stats})};
+ // Exact additive ranking. Count each previously uncovered pixel once, even
+ // if several proposed parts overlap; reuse marks without a full-frame scan.
+ let marks=null;const rankStats={calls:0,visitedPixels:0,newPixels:0,alreadyCovered:0,repeatedPixels:0,clippedViews:0};let stamp=0;
+ function rankUnionDelta(base,additions,refs){
+   if(!Array.isArray(base)||base.length!==prepared.frames.length||!Array.isArray(refs)||refs.length!==base.length||!base.every((r,i)=>r.mask.length===PIXELS&&refs[i].mask.length===PIXELS&&(!refs[i].foreground||refs[i].foreground.length===PIXELS)))throw Error('Invalid fixed additive ranking masks.');
+   const records=additions.length?B.exportModel(additions).records:[];
+   if(!marks)marks=prepared.frames.map(()=>new Uint32Array(PIXELS));
+   if(++stamp===0xffffffff){for(const m of marks)m.fill(0);stamp=1;}
+   rankStats.calls++;
+   const result=base.map(r=>({addedPixels:0,referenceGain:0,foregroundGain:0,clipped:r.clipped}));
+   for(const r of records)for(const [i,v] of part(r).entries()){
+     const q=result[i],old=base[i].mask,seen=marks[i],ref=refs[i].mask,fg=refs[i].foreground;q.clipped||=v.clipped;
+     const visit=j=>{rankStats.visitedPixels++;if(old[j]){rankStats.alreadyCovered++;return;}if(seen[j]===stamp){rankStats.repeatedPixels++;return;}seen[j]=stamp;q.addedPixels++;q.referenceGain+=ref[j]?1:0;q.foregroundGain+=fg?.[j]?1:0;rankStats.newPixels++;};
+     if(v.runEncoded){for(let j=0;j<v.data.length;j+=2)for(let k=v.data[j];k<v.data[j+1];k++)visit(k);}else for(const j of v.data)visit(j);
+   }
+   rankStats.clippedViews+=result.filter(q=>q.clipped).length;return result;
+ }
+ return {raster,createDelta,rankUnionDelta,rankStats:()=>({...rankStats}),stats:()=>({...stats})};
 }
  return Object.freeze({BASIS,MODE,recordMesh,union,createRasters});
 });
