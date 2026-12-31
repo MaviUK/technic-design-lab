@@ -1,0 +1,6 @@
+/* Equal original image roles; convex missing-coverage objective on four
+ * measured uploads only. No benchmark model, held-out view or estimated view.
+ * Full exact masks and every placement gate still decide acceptance. */
+(function(root,f){const api=f();if(typeof module==='object'&&module.exports)module.exports=api;else root.TechnicBalancedUploadedCoverage=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){'use strict';const ids=['front','left','rear','overhead'];
+function rank(comparison){if(!comparison?.eligible||!comparison.foreground?.eligible)return null;const sets=[['canonical',comparison.views],['foreground',comparison.foreground.views]],out=[];let before=0,after=0;for(const [kind,rows] of sets)for(const id of ids){const x=rows?.find(r=>r.id===id);if(!x||x.basis!=='uploaded-photo'||x.advisory||x.nonRegression!==true||![x.before,x.after].every(v=>Number.isFinite(v)&&v>=0&&v<=100)||x.after<x.before-1e-7)return null;const a=100-x.before,b=100-x.after;before+=a*a/100;after+=b*b/100;out.push({kind,id,before:x.before,after:x.after,missingBefore:a,missingAfter:b,gain:(a*a-b*b)/100});}return {before,after,gain:before-after,worstBefore:Math.min(...out.map(x=>x.before)),worstAfter:Math.min(...out.map(x=>x.after)),views:out};}
+return Object.freeze({create:()=>rank,rank});});
