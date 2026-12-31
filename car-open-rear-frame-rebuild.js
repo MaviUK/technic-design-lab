@@ -1,7 +1,7 @@
 'use strict';
 // Original rear mount rebuild: rotate 5x7 frames 90deg in the chassis plane,
 // preserve the inner wheel bores, transfer the outer bearing two studs out,
-// and replace only the original wheel spacer occupied by the new bearing.
+// and remove the original bearing-overlap spacer and adjacent inboard collar; all remaining wheel retention mates must be retained.
 const C=require('./connections'),B=require('./cad-bridge'),Mount=require('./car-wheel-mount');
 const flags={physicalFitCertified:false,runningDriveAccepted:false,loadedMotionCertified:false,sourceClearanceCertified:false,releaseEligible:false};
 const copy=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),raw=(id,part,position,axis=[0,1,0],along=[1,0,0])=>({id,part,position,axis,along,colour_key:'unspecified'});
@@ -19,8 +19,8 @@ function rebuild(layout,shaft){
  const expected=oldMates.filter(m=>m.host===old.id).map(m=>C.place(old).ports[m.port].center[2]).sort((a,b)=>a-b);
  if(!same(expected,[sign*inner,sign*outer].sort((a,b)=>a-b)))return fail('Original rear bearing coordinates changed.');
  const pins=base.filter(p=>p.part==='2780'&&p.id.startsWith('mount-frame-pin-')&&Math.abs(p.position[2]-sign*outer)<1e-8&&Math.abs(p.position[0]-x)<=3&&p.position[1]===y-.5);
- const space=base.filter(p=>p.id.startsWith('mount-spacer-')&&p.part==='3713'&&same(p.position,[x,y,sign*newOuter]));
- if(pins.length!==4||space.length!==1)return fail('Exact four frame rail seats and one substitutable full wheel spacer required.',{sign,pins:pins.map(p=>p.id),spacers:space.map(p=>p.id)});
+ const space=base.filter(p=>p.id.startsWith('mount-spacer-')&&p.part==='3713'&&[newOuter-1,newOuter].some(z=>same(p.position,[x,y,sign*z])));
+ if(pins.length!==4||space.length!==2)return fail('Exact four frame rail seats and two substitutable full wheel spacers required.',{sign,pins:pins.map(p=>p.id),spacers:space.map(p=>p.id)});
  remove.add(old.id);for(const p of pins.concat(space))remove.add(p.id);
  const id='rear-open-frame-'+sign;add.push(raw(id,'64179',[x,y,sign*centre],[0,1,0],[0,0,1]));for(const dx of [-2,2])add.push(raw('rear-open-pin-'+sign+'-'+dx,'2780',[x+dx,y-.5,sign*outer]));
  bearingPositions.push({sign,inner:sign*inner,outer:sign*newOuter,oldOuter:sign*outer,host:id});changedFrames.push({before:old.id,after:id});
