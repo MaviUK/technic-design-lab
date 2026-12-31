@@ -33078,6 +33078,3364 @@
                       }
                     ]
                   }
+                },
+                "notchbackAxialClearance": {
+                  "branch": "research/notchback-axial-clearance",
+                  "head": "0deb3e5e331dc0dd0899f901e03248c726b4b16e",
+                  "tree": "26bf0bcc2006dd4e626dc5a97f0c6d573dad84e7",
+                  "parent": "517247ba9ba7aa91fa8e9a0ffb258309833864e7",
+                  "paths": [
+                    {
+                      "path": "scripts/research-notchback-axial-clearance.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "969c3a31ef1262129a807e189c04d474507e54b0"
+                    },
+                    {
+                      "path": ".github/workflows/notchback-axial-clearance.yml",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "e01709e85c666a95e4426f637fc24ec0f4310c85"
+                    },
+                    {
+                      "path": "research/notchback-axial-clearance/diagnostics.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "4f883808ff0631da3242f87ff8e56dab2eb2fd6d"
+                    },
+                    {
+                      "path": "research/notchback-axial-clearance/candidates.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "92701f034a24360049b55337e4c5516d9a379c73"
+                    },
+                    {
+                      "path": "research/notchback-axial-clearance/original-placements.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "c9c091c0d1764c38f87a9e3077184fc87954cc9c"
+                    }
+                  ],
+                  "verified": [
+                    {
+                      "path": "scripts/research-notchback-axial-clearance.cjs",
+                      "exact": true
+                    },
+                    {
+                      "path": ".github/workflows/notchback-axial-clearance.yml",
+                      "exact": true
+                    },
+                    {
+                      "path": "research/notchback-axial-clearance/diagnostics.json",
+                      "exact": true
+                    },
+                    {
+                      "path": "research/notchback-axial-clearance/candidates.json",
+                      "exact": true
+                    },
+                    {
+                      "path": "research/notchback-axial-clearance/original-placements.json",
+                      "exact": true
+                    }
+                  ],
+                  "candidates": [
+                    {
+                      "name": "3L-1L-inboard",
+                      "hash": "a92215ea11131481088f82ace4519791f5aee2b7349776e2bf2346bf28d0dc55",
+                      "parts": 481,
+                      "expectedNativeClashes": 4,
+                      "expectedResidual": 0,
+                      "expectedChapters": 21,
+                      "roleGeometryShifted": false,
+                      "spacingNotMechanicallyLocked": true
+                    },
+                    {
+                      "name": "3L-stopped-inboard",
+                      "hash": "713cdc264ab4c2c4ab0cb346dbe76fa978b66ccc055d525d02b3d9fbe7a20d55",
+                      "parts": 481,
+                      "expectedNativeClashes": 4,
+                      "expectedResidual": 0,
+                      "expectedChapters": 21,
+                      "roleGeometryShifted": false,
+                      "spacingNotMechanicallyLocked": true
+                    },
+                    {
+                      "name": "half-stud-gap-0",
+                      "hash": "c9b77a0742a0c8d3286c0696dd7408b0c65b680e720bc5f05365f6f6555502fd",
+                      "parts": 483,
+                      "expectedNativeClashes": 0,
+                      "expectedResidual": 0,
+                      "expectedChapters": 21,
+                      "roleGeometryShifted": true,
+                      "spacingNotMechanicallyLocked": true
+                    },
+                    {
+                      "name": "half-stud-gap-1",
+                      "hash": "b76470d22ae70874926a95d48155385f706488685402663aeb2f1bb9d13f4882",
+                      "parts": 481,
+                      "expectedNativeClashes": 0,
+                      "expectedResidual": 0,
+                      "expectedChapters": 21,
+                      "roleGeometryShifted": true,
+                      "spacingNotMechanicallyLocked": true
+                    }
+                  ],
+                  "originalArtifact": {
+                    "id": 18259686215,
+                    "node_id": "MDg6QXJ0aWZhY3QxODI1OTY4NjIxNQ==",
+                    "name": "original-new-class-notchback",
+                    "size_in_bytes": 1974630,
+                    "url": "https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18259686215",
+                    "archive_download_url": "https://api.github.com/repos/MaviUK/technic-design-lab/actions/artifacts/18259686215/zip",
+                    "expired": false,
+                    "digest": "sha256:75ff72da33d619c3902ae721fde9ee7cccbd6f2f6ec27276b78f6ff4bacbec8d",
+                    "created_at": "2026-12-30T16:51:07Z",
+                    "updated_at": "2026-12-30T16:51:07Z",
+                    "expires_at": "2027-03-30T16:22:02Z",
+                    "workflow_run": {
+                      "id": 52790663548,
+                      "repository_id": 1503250968,
+                      "head_repository_id": 1503250968,
+                      "head_branch": "research/original-notchback-trailutility",
+                      "head_sha": "14ce2d798ddbae5533c7e5fe8cd8c324db9efefe"
+                    }
+                  },
+                  "scope": "Exact source gates on frozen original four-photo browser input; no held-out selection, no physical or axial spacing certification; all research withheld until fully qualified.",
+                  "releaseEligible": false,
+                  "physicalFitCertified": false,
+                  "run": 52903039699,
+                  "status": "Exact original placement hash recovered. Four variants complete 21 chapters (0 residual), two shifted variants remove all four scoped original frame-to-grille triangle intersections with no new changed-part intersections. Actual frozen source and all role gates queued; axial retention, spacing locks, physical and independent CAD unverified. No accepted geometry.",
+                  "report": {
+                    "originalParts": 477,
+                    "originalPlacementHash": "3c7964f0af05e46ff1c4398b6cdc81d31abc5a876d6fcb3376402cf42d370ca6",
+                    "sourceIdentity": "0bef4af8fd48825dd9e4e636eca6395bb9c54c47319943a2cfaf91c1998533f8",
+                    "originalResidual": 8,
+                    "nominalTopFasteners": [
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1"
+                        ],
+                        "kind": "3L-half-bushes",
+                        "shift": 0,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 481,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1-retention-neg"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0-retention-neg"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-1",
+                              "regional-shell-0-0"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1"
+                        ],
+                        "kind": "4L-full-bushes",
+                        "shift": 0,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 481,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1-retention-neg"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0-retention-neg"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-1",
+                              "regional-shell-0-0"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1"
+                        ],
+                        "kind": "stopped-plus",
+                        "shift": 0,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": false,
+                        "parts": 479,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "fascia-1-pin-0-retention"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1"
+                        ],
+                        "kind": "stopped-minus",
+                        "shift": 0,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": false,
+                        "parts": 479,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1-retention"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0-retention"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "fascia-1-pin-0-retention"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1"
+                        ],
+                        "kind": "stopped-plus",
+                        "shift": 0.1,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 479,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-1",
+                              "regional-shell-0-0"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1"
+                        ],
+                        "kind": "stopped-minus",
+                        "shift": -0.1,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 479,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1-retention"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0-retention"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-1",
+                              "regional-shell-0-0"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1"
+                        ],
+                        "kind": "stopped-plus",
+                        "shift": 0.4,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 479,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1"
+                        ],
+                        "kind": "stopped-minus",
+                        "shift": -0.4,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 479,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1-retention"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0-retention"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-1",
+                              "regional-shell-0-0"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1"
+                        ],
+                        "kind": "2L-axle-control",
+                        "shift": 0,
+                        "ok": true,
+                        "preserved": true,
+                        "retention": false,
+                        "parts": 477,
+                        "issues": [],
+                        "native": true
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1"
+                        ],
+                        "kind": "frictionless-control",
+                        "shift": 0,
+                        "ok": true,
+                        "preserved": true,
+                        "retention": false,
+                        "parts": 477,
+                        "issues": [],
+                        "native": true
+                      },
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "3L-half-bushes",
+                        "shift": 0,
+                        "ok": true,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 481,
+                        "issues": [],
+                        "native": true
+                      },
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "4L-full-bushes",
+                        "shift": 0,
+                        "ok": true,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 481,
+                        "issues": [],
+                        "native": true
+                      },
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-plus",
+                        "shift": 0,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": false,
+                        "parts": 479,
+                        "issues": [
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-3-pin-0",
+                              "fascia-3-pin-0-retention"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-3-pin-1",
+                              "fascia-3-pin-1-retention"
+                            ]
+                          ],
+                          [
+                            "DISCONNECTED",
+                            [
+                              "wheelbase-rail-0--1",
+                              "fascia-3-pin-0-retention",
+                              "fascia-3-pin-1-retention"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-minus",
+                        "shift": 0,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": false,
+                        "parts": 479,
+                        "issues": [
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-3-pin-0",
+                              "fascia-3-pin-0-retention"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-3-pin-1",
+                              "fascia-3-pin-1-retention"
+                            ]
+                          ],
+                          [
+                            "DISCONNECTED",
+                            [
+                              "wheelbase-rail-0--1",
+                              "fascia-3-pin-0-retention",
+                              "fascia-3-pin-1-retention"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-plus",
+                        "shift": 0.1,
+                        "ok": true,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 479,
+                        "issues": [],
+                        "native": true
+                      },
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-minus",
+                        "shift": -0.1,
+                        "ok": true,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 479,
+                        "issues": [],
+                        "native": true
+                      },
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-plus",
+                        "shift": 0.4,
+                        "ok": true,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 479,
+                        "issues": [],
+                        "native": true
+                      },
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-minus",
+                        "shift": -0.4,
+                        "ok": true,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 479,
+                        "issues": [],
+                        "native": true
+                      },
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "2L-axle-control",
+                        "shift": 0,
+                        "ok": true,
+                        "preserved": true,
+                        "retention": false,
+                        "parts": 477,
+                        "issues": [],
+                        "native": true
+                      },
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "frictionless-control",
+                        "shift": 0,
+                        "ok": true,
+                        "preserved": true,
+                        "retention": false,
+                        "parts": 477,
+                        "issues": [],
+                        "native": true
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "3L-half-bushes",
+                        "shift": 0,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 485,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1-retention-neg"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0-retention-neg"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-1",
+                              "regional-shell-0-0"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "4L-full-bushes",
+                        "shift": 0,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 485,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1-retention-neg"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0-retention-neg"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-1",
+                              "regional-shell-0-0"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-plus",
+                        "shift": 0,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": false,
+                        "parts": 481,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "fascia-1-pin-0-retention"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-minus",
+                        "shift": 0,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": false,
+                        "parts": 481,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1-retention"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0-retention"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "fascia-1-pin-0-retention"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-plus",
+                        "shift": 0.1,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 481,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-1",
+                              "regional-shell-0-0"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-minus",
+                        "shift": -0.1,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 481,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1-retention"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0-retention"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-1",
+                              "regional-shell-0-0"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-plus",
+                        "shift": 0.4,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 481,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-minus",
+                        "shift": -0.4,
+                        "ok": false,
+                        "preserved": true,
+                        "retention": true,
+                        "parts": 481,
+                        "issues": [
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-0",
+                              "fascia-1-pin-1-retention"
+                            ]
+                          ],
+                          [
+                            "BODY_OVERLAP",
+                            [
+                              "regional-shell-0-1",
+                              "fascia-1-pin-0-retention"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-0",
+                              "regional-shell-0-1"
+                            ]
+                          ],
+                          [
+                            "INCOMPATIBLE_INTERSECTION",
+                            [
+                              "fascia-1-pin-1",
+                              "regional-shell-0-0"
+                            ]
+                          ]
+                        ]
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "2L-axle-control",
+                        "shift": 0,
+                        "ok": true,
+                        "preserved": true,
+                        "retention": false,
+                        "parts": 477,
+                        "issues": [],
+                        "native": true
+                      },
+                      {
+                        "family": [
+                          "fascia-1-pin-0",
+                          "fascia-1-pin-1",
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "frictionless-control",
+                        "shift": 0,
+                        "ok": true,
+                        "preserved": true,
+                        "retention": false,
+                        "parts": 477,
+                        "issues": [],
+                        "native": true
+                      }
+                    ],
+                    "topAccess": [
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "3L-half-bushes",
+                        "shift": 0,
+                        "parts": 481,
+                        "hash": "7c17b8a37eb6ef883a6615e1c9c8f3d86d71adf977ab251cff42c2539b11f4a0",
+                        "status": "nominal-rigid-sequence-incomplete",
+                        "residual": 7,
+                        "chapters": 0,
+                        "ms": 14967,
+                        "physicalFitCertified": false,
+                        "releaseEligible": false,
+                        "initialNativeClashesUnresolved": true
+                      },
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-plus",
+                        "shift": 0.1,
+                        "parts": 479,
+                        "hash": "6ea674d59cd6dc663462f460e3ef4a18d3519a129b07db60e815a086c965a969",
+                        "status": "nominal-rigid-sequence-incomplete",
+                        "residual": 5,
+                        "chapters": 0,
+                        "ms": 14600,
+                        "physicalFitCertified": false,
+                        "releaseEligible": false,
+                        "initialNativeClashesUnresolved": true
+                      },
+                      {
+                        "family": [
+                          "fascia-3-pin-0",
+                          "fascia-3-pin-1"
+                        ],
+                        "kind": "stopped-minus",
+                        "shift": -0.1,
+                        "parts": 479,
+                        "hash": "1fb54594078fdb8895ebe1dc0d9e88f8f62aa3037a29b191fe581d17dd20032f",
+                        "status": "nominal-rigid-sequence-incomplete",
+                        "residual": 7,
+                        "chapters": 0,
+                        "ms": 14804,
+                        "physicalFitCertified": false,
+                        "releaseEligible": false,
+                        "initialNativeClashesUnresolved": true
+                      }
+                    ],
+                    "inboard": [
+                      {
+                        "kind": "3L-1L-inboard",
+                        "parts": 481,
+                        "hash": "a92215ea11131481088f82ace4519791f5aee2b7349776e2bf2346bf28d0dc55",
+                        "status": "conditional-nominal-rigid-sequence-found",
+                        "residual": 0,
+                        "chapters": 21,
+                        "allFourOriginalNativePairScreen": [
+                          {
+                            "pair": "fascia-1/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              20,
+                              18,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "fascia-1/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              20,
+                              18,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "changedSourceClashes": [],
+                        "nativeEligible": false,
+                        "elapsedMs": 17867,
+                        "frontEndRetentionUnverified": true,
+                        "physicalFitCertified": false,
+                        "releaseEligible": false
+                      },
+                      {
+                        "kind": "3L-stopped-inboard",
+                        "parts": 481,
+                        "hash": "713cdc264ab4c2c4ab0cb346dbe76fa978b66ccc055d525d02b3d9fbe7a20d55",
+                        "status": "conditional-nominal-rigid-sequence-found",
+                        "residual": 0,
+                        "chapters": 21,
+                        "allFourOriginalNativePairScreen": [
+                          {
+                            "pair": "fascia-1/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              20,
+                              18,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "fascia-1/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              20,
+                              18,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              20,
+                              19
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "41239",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              20,
+                              19
+                            ]
+                          }
+                        ],
+                        "changedSourceClashes": [],
+                        "nativeEligible": false,
+                        "elapsedMs": 17205,
+                        "frontEndRetentionUnverified": true,
+                        "physicalFitCertified": false,
+                        "releaseEligible": false
+                      }
+                    ],
+                    "orientationTests": [
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 0,
+                        "bi": 0,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 0,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 0,
+                        "bi": 2,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 0,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 1,
+                        "bi": 0,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 1,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 1,
+                        "bi": 2,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 1,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 2,
+                        "bi": 0,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 2,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 2,
+                        "bi": 2,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 2,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 3,
+                        "bi": 0,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 3,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 3,
+                        "bi": 2,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 0,
+                        "fi": 3,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 0,
+                        "bi": 0,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 0,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 0,
+                        "bi": 2,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 0,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 1,
+                        "bi": 0,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 1,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 1,
+                        "bi": 2,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 1,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 2,
+                        "bi": 0,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 2,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 2,
+                        "bi": 2,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 2,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 3,
+                        "bi": 0,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 3,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 3,
+                        "bi": 2,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-1",
+                        "side": 1,
+                        "fi": 3,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-1/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 0,
+                        "bi": 0,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 0,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 0,
+                        "bi": 2,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 0,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 1,
+                        "bi": 0,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 1,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 1,
+                        "bi": 2,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 1,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 2,
+                        "bi": 0,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 2,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 2,
+                        "bi": 2,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 2,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 3,
+                        "bi": 0,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 3,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 3,
+                        "bi": 2,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          -1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 0,
+                        "fi": 3,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0--1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 0,
+                        "bi": 0,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 0,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 0,
+                        "bi": 2,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 0,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 1,
+                        "bi": 0,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 1,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 1,
+                        "bi": 2,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 1,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 2,
+                        "bi": 0,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 2,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 2,
+                        "bi": 2,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 2,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          -1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 3,
+                        "bi": 0,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 3,
+                        "bi": 1,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          -1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 3,
+                        "bi": 2,
+                        "nominal": false,
+                        "issues": [
+                          "PIN_NOT_SEATED",
+                          "DISCONNECTED"
+                        ]
+                      },
+                      {
+                        "f": "fascia-3",
+                        "side": 1,
+                        "fi": 3,
+                        "bi": 3,
+                        "nominal": true,
+                        "source": false,
+                        "clashes": [
+                          "fascia-3/upper-bonnet-support-0-1"
+                        ],
+                        "frameAxis": [
+                          0,
+                          0,
+                          1
+                        ],
+                        "frameAlong": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "beamAxis": [
+                          0,
+                          1,
+                          0
+                        ],
+                        "beamAlong": [
+                          0,
+                          0,
+                          1
+                        ]
+                      }
+                    ],
+                    "shiftSpacer": [
+                      {
+                        "kind": 0,
+                        "parts": 487,
+                        "ok": true,
+                        "issues": [],
+                        "retainedOriginalGrilleShiftStuds": 0.5,
+                        "frontEndRetentionUnverified": true,
+                        "native": true,
+                        "sourceClashes": [
+                          {
+                            "pair": "fascia-1-pin-0-spacer/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              10,
+                              18,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-1-pin-1-spacer/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              10,
+                              18,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3-pin-0-spacer/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              10,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3-pin-1-spacer/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              10,
+                              18
+                            ]
+                          }
+                        ],
+                        "sourceClashFree": false
+                      },
+                      {
+                        "kind": 1,
+                        "parts": 485,
+                        "ok": true,
+                        "issues": [],
+                        "retainedOriginalGrilleShiftStuds": 0.5,
+                        "frontEndRetentionUnverified": true,
+                        "native": true,
+                        "sourceClashes": [
+                          {
+                            "pair": "fascia-1-pin-0-spacer/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              10,
+                              18,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-1-pin-1-spacer/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              10,
+                              18,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3-pin-0-spacer/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              10,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3-pin-1-spacer/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              10,
+                              18
+                            ]
+                          }
+                        ],
+                        "sourceClashFree": false
+                      },
+                      {
+                        "kind": 2,
+                        "parts": 487,
+                        "ok": true,
+                        "issues": [],
+                        "retainedOriginalGrilleShiftStuds": 0.5,
+                        "frontEndRetentionUnverified": true,
+                        "native": true,
+                        "sourceClashes": [
+                          {
+                            "pair": "fascia-1-pin-0-spacer/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              10,
+                              18,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-1-pin-1-spacer/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              10,
+                              18,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3-pin-0-spacer/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              10,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3-pin-1-spacer/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              10,
+                              18
+                            ]
+                          }
+                        ],
+                        "sourceClashFree": false
+                      },
+                      {
+                        "kind": 3,
+                        "parts": 487,
+                        "ok": true,
+                        "issues": [],
+                        "retainedOriginalGrilleShiftStuds": 0.5,
+                        "frontEndRetentionUnverified": true,
+                        "native": true,
+                        "sourceClashes": [
+                          {
+                            "pair": "fascia-1-pin-0-spacer/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              10,
+                              18,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-1-pin-1-spacer/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              10,
+                              18,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3-pin-0-spacer/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              10,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3-pin-1-spacer/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              10,
+                              18
+                            ]
+                          }
+                        ],
+                        "sourceClashFree": false
+                      },
+                      {
+                        "kind": 4,
+                        "parts": 485,
+                        "ok": true,
+                        "issues": [],
+                        "retainedOriginalGrilleShiftStuds": 0.5,
+                        "frontEndRetentionUnverified": true,
+                        "native": true,
+                        "sourceClashes": [
+                          {
+                            "pair": "fascia-1-pin-0-spacer/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              10,
+                              18,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-1-pin-1-spacer/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              10,
+                              18,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3-pin-0-spacer/upper-bonnet-support-0--1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              10,
+                              18
+                            ]
+                          },
+                          {
+                            "pair": "fascia-3-pin-1-spacer/upper-bonnet-support-0-1",
+                            "sourceParts": [
+                              "32123a",
+                              "64179"
+                            ],
+                            "spansLdu": [
+                              18,
+                              10,
+                              18
+                            ]
+                          }
+                        ],
+                        "sourceClashFree": false
+                      }
+                    ],
+                    "shiftGap": [
+                      {
+                        "kind": 0,
+                        "parts": 483,
+                        "ok": true,
+                        "issues": [],
+                        "nativeRoundTrip": true,
+                        "roleGeometryShifted": true,
+                        "spacingNotMechanicallyLocked": true,
+                        "releaseEligible": false,
+                        "physicalFitCertified": false,
+                        "nativeClashes": [],
+                        "sourceClashFree": true,
+                        "hash": "c9b77a0742a0c8d3286c0696dd7408b0c65b680e720bc5f05365f6f6555502fd",
+                        "residual": 0,
+                        "chapters": 21,
+                        "status": "conditional-nominal-rigid-sequence-found"
+                      },
+                      {
+                        "kind": 1,
+                        "parts": 481,
+                        "ok": true,
+                        "issues": [],
+                        "nativeRoundTrip": true,
+                        "roleGeometryShifted": true,
+                        "spacingNotMechanicallyLocked": true,
+                        "releaseEligible": false,
+                        "physicalFitCertified": false,
+                        "nativeClashes": [],
+                        "sourceClashFree": true,
+                        "hash": "b76470d22ae70874926a95d48155385f706488685402663aeb2f1bb9d13f4882",
+                        "residual": 0,
+                        "chapters": 21,
+                        "status": "conditional-nominal-rigid-sequence-found"
+                      }
+                    ],
+                    "straightBraceSearch": {
+                      "stats": {
+                        "free": 263,
+                        "anchor": 241,
+                        "templates": 408
+                      },
+                      "families": {
+                        "fascia-1": {
+                          "stats": {
+                            "poses": 26576,
+                            "matching": 0,
+                            "free": 0,
+                            "options": 0
+                          },
+                          "pairs": 0
+                        },
+                        "fascia-3": {
+                          "stats": {
+                            "poses": 26576,
+                            "matching": 0,
+                            "free": 0,
+                            "options": 0
+                          },
+                          "pairs": 0
+                        }
+                      }
+                    },
+                    "halfGridBraceSearch": {
+                      "stats": {
+                        "free": 263,
+                        "anchor": 217,
+                        "templates": 408
+                      },
+                      "families": {
+                        "fascia-1": {
+                          "stats": {
+                            "poses": 26576,
+                            "matching": 1922,
+                            "free": 0,
+                            "options": 0
+                          },
+                          "pairs": 0
+                        },
+                        "fascia-3": {
+                          "stats": {
+                            "poses": 26576,
+                            "matching": 6172,
+                            "free": 1012,
+                            "options": 0
+                          },
+                          "pairs": 0
+                        }
+                      }
+                    },
+                    "scope": "Exact hash-recovered original 477 placements; actual pinned 104 source meshes and nominal engine. No exact original photo masks or withheld independent views used locally. Candidates remain diagnostics: retained-frame variants preserve original beam placement but original native intersections persist; shifted variants clear scoped source intersections but change role geometry and lack verified axial spacing/capture. Never infer physical fit or acceptance.",
+                    "releaseEligible": false,
+                    "physicalFitCertified": false,
+                    "halfDepthCollarSearch": {
+                      "templates": 96,
+                      "stock": [
+                        "6632",
+                        "11478",
+                        "41677",
+                        "4265c"
+                      ],
+                      "targets": [
+                        {
+                          "n": "fascia-1-pin-0",
+                          "gap": [
+                            5.75,
+                            8,
+                            -6
+                          ],
+                          "poses": 13,
+                          "free": 9,
+                          "nominal": 9,
+                          "sourceClear": 0,
+                          "accepted": [],
+                          "reasons": {
+                            "collar-fascia-1-pin-0/upper-bonnet-support-0--1": 9
+                          }
+                        },
+                        {
+                          "n": "fascia-1-pin-1",
+                          "gap": [
+                            5.75,
+                            8,
+                            6
+                          ],
+                          "poses": 13,
+                          "free": 9,
+                          "nominal": 9,
+                          "sourceClear": 0,
+                          "accepted": [],
+                          "reasons": {
+                            "collar-fascia-1-pin-1/upper-bonnet-support-0-1": 9
+                          }
+                        },
+                        {
+                          "n": "fascia-3-pin-0",
+                          "gap": [
+                            8,
+                            9.25,
+                            -6
+                          ],
+                          "poses": 13,
+                          "free": 11,
+                          "nominal": 11,
+                          "sourceClear": 0,
+                          "accepted": [],
+                          "reasons": {
+                            "collar-fascia-3-pin-0/upper-bonnet-support-0--1": 11
+                          }
+                        },
+                        {
+                          "n": "fascia-3-pin-1",
+                          "gap": [
+                            8,
+                            9.25,
+                            6
+                          ],
+                          "poses": 13,
+                          "free": 11,
+                          "nominal": 11,
+                          "sourceClear": 0,
+                          "accepted": [],
+                          "reasons": {
+                            "collar-fascia-3-pin-1/upper-bonnet-support-0-1": 11
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             },
@@ -65036,14 +68394,435 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "in_progress": 11,
-      "success": 10,
-      "queued": 60
+      "success": 22,
+      "in_progress": 12,
+      "queued": 47
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Fresh exact corrected PR gate on published v3.14; all 309 path changes verified against exact reconciled tree, none removed or reverting v3.14. Await all fresh release gates and matching preview.",
-    "verifiedWorkflows": 0,
-    "verifiedJobs": 0,
+    "verifiedWorkflows": 22,
+    "verifiedJobs": [
+      {
+        "run": 52899102822,
+        "name": "Dark paint actual uploaded cue and original control",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256822,
+            "name": "actual-upload (no-glass)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769257155,
+            "name": "original-pixel-cues",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769257198,
+            "name": "actual-upload (dark-coupe)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102986,
+        "name": "Registered local four-wheel steering and estate CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769257237,
+            "name": "research (pinned-b)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769257451,
+            "name": "research (pinned-c)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769257584,
+            "name": "research (estate-b)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769257643,
+            "name": "research (pinned-a)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769257649,
+            "name": "research (estate-a)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102900,
+        "name": "Registered body clash repair source and CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769257239,
+            "name": "research (2)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102767,
+        "name": "Actual selected short contour browser worker, main-thread replay and independent CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256472,
+            "name": "full-roadster",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102931,
+        "name": "Actual cancellable combined mechanisms, distinct source rechecks and independent CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256953,
+            "name": "finished-steering (roadster)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899103018,
+        "name": "Coordinated whole-vehicle estate source and CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256971,
+            "name": "research",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102936,
+        "name": "Exact compact source raster cache and complete original van differential",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769257111,
+            "name": "exact-raster",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102801,
+        "name": "Multi-band actual side wheel contour estimate and browser provenance",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256515,
+            "name": "wheel-arc",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899103090,
+        "name": "Photo visual CAD button and neutral export separation",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769257312,
+            "name": "ui",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102773,
+        "name": "Offset three-beam rear mounting source and CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256354,
+            "name": "research",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899103169,
+        "name": "Compact staggered full-key rail and supported pinion CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769257579,
+            "name": "research",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102802,
+        "name": "v3.34 clean integrated actual single-photo refinements",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256467,
+            "name": "finished-steering (van)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769257034,
+            "name": "finished-steering (crossover)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899103071,
+        "name": "Registered structural route support and independent CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769257059,
+            "name": "research",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102875,
+        "name": "Registered local body optimisation parity",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769257206,
+            "name": "refinement (0)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769257418,
+            "name": "refinement (2)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769257637,
+            "name": "refinement (1)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899104007,
+        "name": "Expanded exact-track source regression",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769260657,
+            "name": "exact (56, 15)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769261035,
+            "name": "exact (56, 15.5)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769261077,
+            "name": "exact (81.6, 27.25)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769261123,
+            "name": "exact (81.6, 25.25)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769261131,
+            "name": "exact (56, 17)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769261181,
+            "name": "exact (81.6, 26.25)",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102535,
+        "name": "v3.34 exact existing angled panel parity after pin-grid correction",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769255639,
+            "name": "gap",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102518,
+        "name": "Learned source clash rebuild and independent CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769256081,
+            "name": "research",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102454,
+        "name": "Original photo intake level advisory",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769255269,
+            "name": "original-intake",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102459,
+        "name": "Actual original side-view contour advisory and unchanged uploaded landmarks",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769255326,
+            "name": "side-lobe-intake",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102427,
+        "name": "Curved studio backdrop exact original silhouette and source regression",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769255246,
+            "name": "exact-original",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102435,
+        "name": "Pinned stock slope mapping, original crossover source and independent CAD",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769255495,
+            "name": "native-crossover",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "run": 52899102466,
+        "name": "Adaptive native instruction cameras and full original high-part-count offline guides",
+        "ok": true,
+        "jobs": [
+          {
+            "id": 163769255560,
+            "name": "exact-illustrations",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769255771,
+            "name": "complete-guide (crossover, 18213479498, full-photo-steering-preserving-body-crossover, 32b6fc87a4...",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          {
+            "id": 163769255936,
+            "name": "complete-guide (van, 18209521998, full-photo-shallow-native-carriers-van, 3fd37ce0316eeee15cfa9fb...",
+            "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+            "attempt": 1,
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
     "corrections": {
       "branch": "research/cumulative-release-gate-repairs-1",
       "head": "0c328f2db3c6dbda5ef99dab82aa26831d1936b5",
@@ -65426,9 +69205,42 @@
     "verifiedTree": true,
     "verifiedRepairBlobs": 29,
     "previousFailedHeadNotReleased": true,
-    "status": "corrected exact candidate pushed, fresh full gate required; await PR base snapshot refresh",
+    "status": "Corrected candidate still withheld, exact fresh PR gate has a failed pickup history job; diagnose; all fresh tests and preview still required.",
     "releaseEligible": false,
-    "workflowStatusNote": "Last nonempty exact push run listing (81); fresh API list unexpectedly empty while exact PR head unchanged. Not evidence of additional successful gates. Require exact fresh job records and preview before merge."
+    "workflowStatusNote": "Fresh exact pull_request run listing, 81 workflows; 22 completed successes individually verified on exact head via their 38 successful jobs. A failed pickup job on exact head observed while workflow still queued/in progress; do not merge. Push list empty (PR event is current fresh gate).",
+    "freshFailedJobs": [
+      {
+        "run": 52899104143,
+        "job": 163769260832,
+        "head": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+        "name": "refine (pickup)",
+        "conclusion": "failure",
+        "evidence": "All three archived actual source foreground comparisons pass non-regression, then fail UI assertion w.terminated&&history.disabled at car-selected-all-photo-ui.test.cjs:43. Exact refusal not logged. Diagnostic branch adds status only without weakening assertions.",
+        "diagnostic": {
+          "branch": "research/pickup-history-response-diagnostic",
+          "head": "ff2ae42a93b3c2fa84d2362238bb137cc91ae72b",
+          "tree": "62194106f5bb37fcf63fee9cc552de0f1a7f568c",
+          "parent": "98d2fda5123e4e7f32602628b1c8c4f6ef0d400f",
+          "verified": [
+            {
+              "path": "car-selected-all-photo-ui.test.cjs",
+              "exact": true
+            },
+            {
+              "path": ".github/workflows/pickup-history-response-diagnostic.yml",
+              "exact": true
+            }
+          ],
+          "scope": "Only adds the underlying refusal status to test assertion. No production guard change, no weakened predicate.",
+          "failedRun": 52899104143,
+          "failedJob": 163769260832,
+          "releaseEligible": false,
+          "physicalFitCertified": false,
+          "run": 52902647860,
+          "status": "queued"
+        }
+      }
+    ]
   },
   "localExecutorRestored": {
     "status": "offline",
