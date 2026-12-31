@@ -252,6 +252,7 @@
  const selectedPortfolio=()=>portfolioResult?.candidates.find(c=>c.design.id===portfolioChoice.value),previewedPortfolio=()=>portfolioResult?.candidates.find(c=>'portfolio:'+c.design.id===shapeSelect.value);
  function portfolioControls(){
    if(!portfolioStart)return;
+   if(MechanismUI?.isResult(largeBodySelection)){for(const b of [portfolioStart,portfolioPreview,portfolioLdr,portfolioHandoff,surfaceButton,accessButton,hullExport,featureExport])if(b)b.disabled=true;portfolioCancel.disabled=!portfolioWorker;return;}
    portfolioStart.disabled=!portfolioJob||!concept||!!portfolioWorker||blocked()||typeof root.Worker!=='function'||!root.TechnicBrowserPortfolio;
    portfolioCancel.disabled=!portfolioWorker;if(hullExport)hullExport.disabled=!portfolioResult?.hullRefinement||blocked();if(featureExport)featureExport.disabled=!portfolioResult?.featureDemand?.regions?.length||blocked();
    const available=!!selectedPortfolio()&&!blocked();
@@ -365,7 +366,7 @@
  }
 
  const large=()=>!!Scale&&scaleMode.value!==''&&scaleMode.value!=='compact',scaleConcept=()=>concept?.schema==='technic-car-scale-layout-v1';
- const mounted=()=>concept?.mount?.status==='nominal-mounted',currentGuides=c=>[...(Mount?.guides(c)||Scale.guides(c)),...(c.cabinBodywork?.plan?.regions?.length?(Cabin?.guides(c)||[]):(Upper?.guides(c)||[])),...(hullToggle.checked&&vehicleTarget?[Target.guides(vehicleTarget,c.mount?.groundPlaneStuds??0)]:[])];
+ const mounted=()=>concept?.mount?.status==='nominal-mounted',currentGuides=c=>c?.mechanismFirstStudy?.partialBodyReplay?(hullToggle.checked&&vehicleTarget?[Target.guides(vehicleTarget,c.mount?.groundPlaneStuds??0)]:[]):[...(Mount?.guides(c)||Scale.guides(c)),...(c.cabinBodywork?.plan?.regions?.length?(Cabin?.guides(c)||[]):(Upper?.guides(c)||[])),...(hullToggle.checked&&vehicleTarget?[Target.guides(vehicleTarget,c.mount?.groundPlaneStuds??0)]:[])];
  const optionalNumber=n=>n.value===''?null:Number(n.value);
  function layoutControls(){const active=large();q('car-scale-settings').classList.toggle('hidden',!active);bodyWidth.disabled=bodyStyle.disabled=active;scaleBodyStyle.disabled=!active||mountStyle.value==='layout';actualLength.required=active&&scaleMode.value.startsWith('1:');q('car-preview-title').textContent=active?'4. Scale model & bodywork':'4. Brick-built concept';q('car-photo-open').textContent=active?'Open model in 3D builder':'Open in 3D builder';q('car-photo-generate').textContent=active?'Generate scale model':'Generate brick concept';}
  const manualEndRole=q('car-end-role'),reverse=q('car-top-reverse'),bodyStyle=q('car-bodywork-style'),frontEnd=q('car-front-end'),refs=Object.fromEntries(['front','top','opposite'].map(k=>[k,{key:k,revision:0,state:'empty',pixels:null,profile:null,file:q('car-'+k+'-file'),canvas:q('car-'+k+'-source'),message:q('car-'+k+'-status'),clear:q('car-'+k+'-clear')}]));
@@ -423,7 +424,7 @@
  const rgbHex=c=>'#'+c.map(x=>x.toString(16).padStart(2,'0')).join(''),rgbArray=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
  const W=()=>({leftX:left.value===''?NaN:Number(left.value),rightX:right.value===''?NaN:Number(right.value),diameter:diameter.value===''?NaN:Number(diameter.value),method:manual?'user-corrected wheel landmarks':profile&&arcAppliedProfile===profile?'multi-band circular contour estimate':profile?.wheels?.method||'bottom-contour estimate'});
  function syncVisualCad(){if(visualCadSave)visualCadSave.disabled=!root.TechnicCarVisualCAD||!concept||concept.schema!=='technic-car-scale-layout-v1'||cadSelection!==null||cadSave.disabled;}
- function controls(){layoutControls();generate.disabled=!profile||blocked();open.disabled=save.disabled=!concept||blocked();cadSave.disabled=!root.TechnicCadBridge||!concept||blocked()||(cadSelection!==null&&!cadSelection?.length);q('car-mark-wheels').disabled=!profile;q('car-photo-reanalyse').disabled=!pixels;for(const r of Object.values(refs)){r.file.disabled=!profile;r.clear.disabled=r.state==='empty';}reverse.disabled=refs.top.state!=='ready';if(manualEndRole)manualEndRole.disabled=refs.front.state!=='ready'||refs.front.basis!=='uploaded-photo';if(refs.opposite)refs.opposite.file.disabled=!profile||refs.front.state!=='ready'||refs.front.basis!=='uploaded-photo'||!['front','rear'].includes(manualEndRole?.value);largeBodyControls();portfolioControls();syncVisualCad();outlineControls();showAspectReview();showWheelArc();}
+ function controls(){layoutControls();shapeSelect.disabled=!!MechanismUI?.isResult(largeBodySelection);generate.disabled=!profile||blocked();open.disabled=save.disabled=!concept||blocked();cadSave.disabled=!root.TechnicCadBridge||!concept||blocked()||(cadSelection!==null&&!cadSelection?.length);q('car-mark-wheels').disabled=!profile;q('car-photo-reanalyse').disabled=!pixels;for(const r of Object.values(refs)){r.file.disabled=!profile;r.clear.disabled=r.state==='empty';}reverse.disabled=refs.top.state!=='ready';if(manualEndRole)manualEndRole.disabled=refs.front.state!=='ready'||refs.front.basis!=='uploaded-photo';if(refs.opposite)refs.opposite.file.disabled=!profile||refs.front.state!=='ready'||refs.front.basis!=='uploaded-photo'||!['front','rear'].includes(manualEndRole?.value);largeBodyControls();portfolioControls();syncVisualCad();outlineControls();showAspectReview();showWheelArc();}
  function discard(){resetLargeBody();resetPortfolio();cadSelection=null;concept=null;vehicleTarget=null;sourcePlan=null;targetError=null;shapeStudy=null;shapeError=null;packageStudy=null;packageError=null;partStudy=null;partError=null;wholeBodyStudy=null;wholeBodyError=null;optimisationStudy=null;mechanicalStudy=null;mechanicalError=null;steeringStudy=null;steeringError=null;reinforcedStudy=null;reinforcedError=null;suspensionStudy=null;suspensionError=null;combinedStudy=null;combinedError=null;shockStudy=null;shockError=null;sprungStudy=null;sprungError=null;sprungSteeringStudy=null;sprungSteeringError=null;sprungBodyStudy=null;sprungBodyError=null;sourceDriveStudy=null;sourceDriveError=null;sourceGearStudy=null;sourceGearError=null;sourceRearStudy=null;sourceRearError=null;drivelineStudy=null;drivelineError=null;gearStudy=null;gearError=null;rearDriveStudy=null;rearDriveError=null;steeringControls=[];frameSave.classList.add('hidden');frameSave.disabled=true;shapeSelect.value='parts';shapeSelect.replaceChildren(shapeOption('parts','LEGO parts'));q('car-shape-key').classList.add('hidden');hullToggle.disabled=guideToggle.disabled=false;hullToggle.checked=false;q('car-hull-key').classList.add('hidden');metrics.replaceChildren();report.replaceChildren();renderer?.setScene([],null,()=>[.5,.5,.5]);q('car-model-empty').classList.remove('hidden');q('car-guide-key').classList.add('hidden');for(const r of Object.values(refs))paintRef(r);controls();}
  async function localPixels(f){
    if(!/^image\/(jpeg|png|webp|avif|gif|bmp)$/i.test(f.type)||f.size>15*1024*1024)throw Error('Choose a JPEG, PNG, WebP or other supported raster image up to 15 MB.');
@@ -1698,7 +1699,29 @@
      detail.append(label,el('p','Green = silhouette overlap · orange = reference missing from assembly · blue = assembly beyond reference. No score for an unavailable or clipped comparison.','note'),feedback,gallery,el('p',study.summary.scope,'note'));report.append(detail);
    }catch(e){report.append(el('p','Nine-angle evaluation unavailable: '+e.message+' — existing model retained.','note'));}
  }
+ function showMechanismPartial(){
+   const r=largeBodySelection,c=concept,d=c.dimensions,v=c.validation;
+   // Recompute only present geometry. Original body stage summaries do not
+   // describe this independently selected partial body and must not be shown.
+   if(Shape)try{c.finalShapeReview=Shape.review(c,{includeOutline:true});}catch{delete c.finalShapeReview;}
+   for(const [label,value] of [['Mapped parts',c.placements.length],['Connected groups',v.components.length],['Provisional chapters',r.chapters],['Steering range',r.steeringRange[0]+'° to '+r.steeringRange[1]+'°']]){
+     const box=el('div',null,'metric');box.append(el('small',label),el('b',String(value)));metrics.append(box);
+   }
+   report.append(el('strong','Partial body geometry'),el('p','Target length '+d.lengthMm+' mm · target width '+d.overallWidthMm+' mm · '+v.issues.length+' nominal connectivity warnings.','note'));
+   const historic=r.schema===MechanismUI.baseline?r.sourceAgainstCompleteOriginal:r.historical;
+   report.append(el('strong','Comparison with the original complete photo body'));
+   for(const row of historic.views)report.append(el('p',row.id.replaceAll('-',' ')+': '+row.before+'% → '+row.after+'% fixed source silhouette overlap'+(row.nonRegression?'':' (body coverage incomplete)')+'.','note'));
+   const roles=(r.knownRoles??r.knownVisibleRolePixels??[]).filter(x=>x.original>0);
+   if(roles.length){const detail=el('details');detail.append(el('summary','Retained original visible detail'));for(const row of roles)detail.append(el('p',row.id.replaceAll(':',' · ')+': '+row.original+' → '+(row.after??row.partial??0)+' visible source samples.','note'));report.append(detail);}
+   const list=el('details');list.append(el('summary','Exact mapped part quantities'));for(const p of c.bom)list.append(el('p',p.quantity+' × '+p.name+' ('+p.id+')','note'));report.append(list);
+   q('car-model-empty').classList.add('hidden');q('car-guide-key').classList.add('hidden');q('car-guide-windscreen').classList.add('hidden');
+   q('car-hull-key').classList.toggle('hidden',!vehicleTarget);
+   if(!renderer)try{renderer=root.TechnicRenderer.makeRenderer(model,m=>say(m,true));}catch(e){report.append(el('p','3D preview unavailable: '+e.message,'error'));}
+   if(renderer){renderer.setScene(c.placements,null,p=>modelPaint(c,p));renderer.setReferenceLines?.(hullToggle.checked?currentGuides(c):[]);renderer.view('iso');renderer.fit();}
+   controls();
+ }
  function show(){
+   if(MechanismUI?.isResult(largeBodySelection)&&concept?.mechanismFirstStudy?.partialBodyReplay){showMechanismPartial();return;}
    if(scaleConcept()){
      if(Shape)concept.finalShapeReview=Shape.review(concept,{includeOutline:true});
      if(vehicleTarget)try{concept.vehicleTarget={...vehicleTarget.summary,modelReview:Target.evaluate(vehicleTarget,concept)};q('car-hull-key').classList.remove('hidden');}

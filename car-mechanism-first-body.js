@@ -18,10 +18,23 @@ async function run(input,meshes,progress=()=>{}){
  let ctx;try {ctx=start(input);}catch(e){return withheld({schema,...flags},e.message);}
  const {job,body,base,parent,identity}=ctx,prep=N.prepare(job.target,job.source),ground=parent.mount.groundPlaneStuds,source=Exact.create(prep,meshes,ground),depth=D.ranker(prep,meshes,ground),priorStrict=Full.analyse(parent.placements);
  progress('Searching steering on the original mounted chassis before adding its body…');
- const r=await Front.run(job,meshes,progress);if(!r.candidate){A(Evidence.withheld(job,r),'Invalid withheld steering evidence');return withheld(identity,r.summary?.reason??'No steering alternative accepted');}
+ const extra={tested:0,passed:0,sourceRejected:0,depthRejected:0,strictRejected:0,examples:[]};
+ const acceptCandidate=q=>{
+   extra.tested++;const sc=source.compare(parent,q),de=depth.compare(parent,q);
+   let reason=null,residual=null,comparison=null;
+   if(!good(sc)){extra.sourceRejected++;reason='source';}
+   else if(!de.eligible){extra.depthRejected++;reason='estimated-depth';}
+   else{const sr=Full.analyse(q.placements);residual=sr.stats.residualParts;comparison=Full.compareReports(parent.placements,q.placements,priorStrict,sr);if(residual!==0||!comparison.ok){extra.strictRejected++;reason='strict-access';}}
+   if(reason){if(extra.examples.length<12)extra.examples.push({reason,hash:hash(q.placements),source:sc.views,estimatedDepth:de.views,strictResidual:residual,strictComparison:comparison});return false;}
+   extra.passed++;return true;
+ };
+ // Continue through the bounded original steering atlas when the first
+ // otherwise valid alternative fails the additional strict chassis gates.
+ const r=await Front.run(job,meshes,progress,{acceptCandidate});
+ if(!r.candidate){A(Evidence.withheld(job,r),'Invalid withheld steering evidence');return withheld(identity,r.summary?.reason??'No steering alternative accepted',{steeringSearch:extra,originalSteeringDiagnostic:r.summary?.diag,retainedStoppedDiagnostic:r.summary?.retainedStoppedDiagnostic?.diag});}
  A(Evidence.verify(job,r),'Steering identity or evidence changed');const q=r.candidate,strict=Full.analyse(q.placements);
- if(!good(source.compare(parent,q))||!depth.compare(parent,q).eligible||strict.stats.residualParts!==0||!Full.compareReports(parent.placements,q.placements,priorStrict,strict).ok)return withheld(identity,'Steering source, estimated-depth or strict access gate withheld');
- return replay(input,r,meshes,progress);
+ A(good(source.compare(parent,q))&&depth.compare(parent,q).eligible&&strict.stats.residualParts===0&&Full.compareReports(parent.placements,q.placements,priorStrict,strict).ok,'Accepted steering failed exact chassis replay');
+ const result=await replay(input,r,meshes,progress);return {...result,stats:{...result.stats,steeringSearch:extra}};
 }
 async function replay(input,r,meshes,progress=()=>{}){
  const {job,body,base,identity:inputIdentity}=start(input);A(Evidence.verify(job,r),'Steering identity or evidence changed');const seed=r.candidate,k=seed.researchSteering.kinematics,motion=r.summary.motion,raw=seed.placements,expectedHash=hash(raw);A.equal(r.access.placementHash,expectedHash);A(r.summary.boundary.remaining===0&&motion.neutral&&motion.minDegrees<=-8&&motion.maxDegrees>=8);

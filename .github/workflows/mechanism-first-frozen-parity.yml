@@ -1,0 +1,142 @@
+name: Frozen mechanism-first geometry non-regression after expanded steering search
+on:
+  push:
+    branches: [research/mechanism-first-photo-ui]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  early-steering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: roadster
+            id: '18234735794'
+            digest: ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a7da22c
+            name: original-open-roadster-depth-portfolio-roadster
+            run: '52722891704'
+            head: 1b2692276b295f2daa85a8c028cf3768b0b40d92
+            context: frozen-job.json
+            parts: '389'
+            hash: 2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5
+            steer: a23515be9ffa4ee3e4589f86bbed5a547ad00ad0eec35aa6cd8528bd985525fc
+            body: c2e62cc7581eba4fac6b8aa73b25f065c29eea9c890280c04fa9e4d90b66af5e
+            checkedId: '18349881833'
+            checkedDigest: be54ac58d91a247c1b1b826b91295d563ef644c03efcd168ac4d5e14e726827c
+          - key: hatchback
+            id: '18326909883'
+            digest: edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830fa5af38
+            name: actual-detail-stud-owner-hatchback
+            run: '52952941875'
+            head: 0cedd442db55a5aa60852128f0b9baf54a4e3512
+            context: detail-job.json
+            parts: '447'
+            hash: fa6c2ea13572e6775c4bbf263abce629b508c73042cde7b60b5f54d41dff2652
+            steer: 2f6230b1156ebd75277cc2cc0d83d9ed937b7730bbcf19901b00280a92773fa8
+            body: dc0230aa7d8e3f50bdf165b522f675c6c65722fb8d85f3c832e2305a45e42b64
+            checkedId: '18348708747'
+            checkedDigest: 83d2c44c6b7642123aec779cf646b7a5717eb9b7f2cce7253a38f71d4e81f344
+          - key: pickup
+            id: '18326742553'
+            digest: 7c0ff4961fb35368bf58e12c0d1fe5599bddf62af560a49bac1873d2d59fdc33
+            name: actual-detail-stud-owner-pickup
+            run: '52952941875'
+            head: 0cedd442db55a5aa60852128f0b9baf54a4e3512
+            context: detail-job.json
+            parts: '445'
+            hash: 1574d5b14dcd64376ae6f18a60e113a3930897f65d39dd1b4b9d2f14d25b2a84
+            steer: bdb782991f737cb1512ecc03f9513abc23e43ae63988a040cda9d2ca02e06578
+            body: 78531a914832b865558dee6bbc46ffeeff15b6269e260e82cf609d19f5e99882
+            checkedId: '18349917082'
+            checkedDigest: 07c1e452ddd0308e1dc45ed994754e4b65075952f735ce84d0c2c24b0f1740f2
+          - key: van
+            id: '18328206233'
+            digest: 692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d2208808937
+            name: actual-detail-stud-owner-van
+            run: '52952941875'
+            head: 0cedd442db55a5aa60852128f0b9baf54a4e3512
+            context: detail-job.json
+            parts: '477'
+            hash: 6968bccd45ba48cd6e54577a5d549eff0c9ddbc83756738dc564a94f2628805a
+            steer: ac33c91a6ddcfa5c7fb0f610c482bf89a8b802b9ed5adfe5fc6a928f99584283
+            body: 9a5d7e2fc0e530ecee4f82e16b91663ca3021276b53d70830733b85ab87dbefc
+            checkedId: '18349559248'
+            checkedDigest: 9a90b15cc270bcb6169daa96eae6134f68f9638fe1807091486e92d2fa44fc01
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+      ARTIFACT_ID: ${{ matrix.id }}
+      ARTIFACT_DIGEST: ${{ matrix.digest }}
+      ARTIFACT_NAME: ${{ matrix.name }}
+      RUN_ID: ${{ matrix.run }}
+      RUN_HEAD: ${{ matrix.head }}
+      CONTEXT_FILE: ${{ matrix.context }}
+      EXPECTED_PARTS: ${{ matrix.parts }}
+      EXPECTED_HASH: ${{ matrix.hash }}
+      VEHICLE_KEY: ${{ matrix.key }}
+      STEERING_HASH: ${{ matrix.steer }}
+      BODY_HASH: ${{ matrix.body }}
+      CHECKED_ID: ${{ matrix.checkedId }}
+      CHECKED_DIGEST: ${{ matrix.checkedDigest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate original and independent CAD evidence; execute actual browser worker
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --check car-mechanism-first-body.js
+          node --check car-mechanism-first-body-worker.js
+          node --check scripts/mechanism-first-browser.cjs
+          dir="$RUNNER_TEMP/pin-input"
+          out="$RUNNER_TEMP/pin-repair"
+          mkdir -p "$dir"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" >"$dir/metadata.json"
+          jq -e --arg id "$ARTIFACT_ID" --arg name "$ARTIFACT_NAME" --arg digest "sha256:$ARTIFACT_DIGEST" --arg run "$RUN_ID" --arg head "$RUN_HEAD" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==($run|tonumber) and .workflow_run.head_sha==$head and .expired==false' "$dir/metadata.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" >"$dir/artifact.zip"
+          printf '%s  %s\n' "$ARTIFACT_DIGEST" "$dir/artifact.zip" | sha256sum -c -
+          python3 - "$dir" "$CONTEXT_FILE" <<'PY'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          p=Path(sys.argv[1])
+          with zipfile.ZipFile(p/'artifact.zip') as z:
+              matches=[i for i in z.infolist() if PurePosixPath(i.filename).name==sys.argv[2]]
+              assert len(matches)==1 and matches[0].file_size<70000000
+              (p/'context.json').write_bytes(z.read(matches[0]))
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$CHECKED_ID" >"$dir/checked-meta.json"
+          jq -e --arg id "$CHECKED_ID" --arg name "mechanism-first-body-replay-$VEHICLE_KEY" --arg digest "sha256:$CHECKED_DIGEST" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==53013556429 and .workflow_run.head_sha=="fb1484447cad72f8ce9aa5a5879fa7272bdf5479" and .expired==false' "$dir/checked-meta.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$CHECKED_ID/zip" >"$dir/checked.zip"
+          printf '%s  %s\n' "$CHECKED_DIGEST" "$dir/checked.zip" | sha256sum -c -
+          python3 - "$dir" <<'PY'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          p=Path(sys.argv[1])
+          with zipfile.ZipFile(p/'checked.zip') as z:
+              for name in ['independent.json','chapters.ldr']:
+                  matches=[i for i in z.infolist() if PurePosixPath(i.filename).name==name]
+                  assert len(matches)==1 and matches[0].file_size<70000000
+                  (p/('checked-'+name)).write_bytes(z.read(matches[0]))
+          PY
+          jq -e --arg original "$EXPECTED_HASH" --arg steer "$STEERING_HASH" --arg body "$BODY_HASH" '.independentCADAccepted==true and .sourceTriangleParity==true and .physicalFitCertified==false and .originalBodyHash==$original and .seedHash==$steer and any(.results[]; .id=="retained-body" and .hash==$body) and .remainingSourceMotion==0 and .chapterImages==.chapters' "$dir/checked-independent.json"
+          node scripts/mechanism-first-browser.cjs "$dir/context.json" "$out" "$VEHICLE_KEY" "$EXPECTED_PARTS" "$EXPECTED_HASH" "$STEERING_HASH" "$BODY_HASH"
+          cmp "$out/chapters.ldr" "$dir/checked-chapters.ldr"
+          cp "$dir/checked-independent.json" "$out/authenticated-independent-reference.json"
+          echo 'Exact independently checked design and illustrated chapter sequence reproduced by Chromium.'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mechanism-first-browser-${{ matrix.key }}
+          path: |
+            ${{ runner.temp }}/pin-repair
+          if-no-files-found: warn
