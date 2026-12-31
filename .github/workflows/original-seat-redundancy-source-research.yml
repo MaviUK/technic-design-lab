@@ -1,0 +1,66 @@
+name: Original minivan and notchback exact seat and redundancy source diagnostics (research)
+on:
+  push:
+    branches: [research/generic-open-frame-seat-portfolio]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frozen-source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify exact original minivan and notchback photo inputs
+        id: freeze
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18243147373/zip > /tmp/frozen-minivan.zip
+          echo 'b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c  /tmp/frozen-minivan.zip' | sha256sum -c -
+          gh api repos/MaviUK/technic-design-lab/actions/artifacts/18259686215/zip > /tmp/frozen-notchback.zip
+          echo '75ff72da33d619c3902ae721fde9ee7cccbd6f2f6ec27276b78f6ff4bacbec8d  /tmp/frozen-notchback.zip' | sha256sum -c -
+          for profile in minivan notchback; do
+            unzip -q "/tmp/frozen-$profile.zip" -d "/tmp/frozen-$profile"
+            p=$(find "/tmp/frozen-$profile" -type f -name frozen-job.json)
+            test -f "$p"
+            cp "$p" "/tmp/$profile-original-job.json"
+          done
+          echo '856bc846e22e82c6e9fb8d17d52d32521b5f54a8d8b921ee959733a31db14fff  /tmp/minivan-original-job.json' | sha256sum -c -
+          echo '72dbe9fd8d705fb6c5d4715ed03061e352dd59bf722d5117e555f9309fa0036f  /tmp/notchback-original-job.json' | sha256sum -c -
+      - name: Replay exact nominal connection redundancy for both minivan variants
+        if: ${{ always() && !cancelled() && steps.freeze.outcome == 'success' }}
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: node scripts/research-minivan-nominal-redundancy.cjs /tmp/minivan-nominal-redundancy
+      - name: Exact source and protected role gates on shorter rail minivan
+        if: ${{ always() && !cancelled() && steps.freeze.outcome == 'success' }}
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: node scripts/research-minivan-generic-frame-source-gate.cjs /tmp/minivan-original-job.json /tmp/minivan-generic-source
+      - name: Exact source and protected role gates on 443-part minivan alternatives
+        if: ${{ always() && !cancelled() && steps.freeze.outcome == 'success' }}
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: node scripts/research-minivan-nominal-redundancy-source-gate.cjs /tmp/minivan-original-job.json /tmp/minivan-redundancy-source
+      - name: Screen all 22 exact mirrored disconnected notchback front-seat alternatives
+        if: ${{ always() && !cancelled() && steps.freeze.outcome == 'success' }}
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: node scripts/research-notchback-generic-front-source-gate.cjs /tmp/notchback-original-job.json /tmp/notchback-generic-source
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-minivan-notchback-nominal-source-diagnostics
+          path: |
+            /tmp/minivan-nominal-redundancy/
+            /tmp/minivan-generic-source/
+            /tmp/minivan-redundancy-source/
+            /tmp/notchback-generic-source/
+          if-no-files-found: warn
