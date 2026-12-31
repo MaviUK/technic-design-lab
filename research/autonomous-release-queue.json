@@ -38,7 +38,7 @@
     "head": "6d15447460b1611b9f66dda6d7d3c0c68d30d3a7",
     "tree": "2b3b38d1d68e725dd5a1f81373bfc7bbb1daf179",
     "base": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
-    "status": "v3.17 exact preview ready, fresh release jobs running (5 successful, 4 in progress, 47 queued at latest check). Corrected actual worker pickup 604 independently verified; previous overhead and depth history remains short. New actual browser upper contour stage with strict gates committed and queued, local generic and production-pickup contour studies running."
+    "status": "v3.17 exact preview ready; 10 of 56 fresh workflow gates succeeded, 7 active, 39 queued. Corrected actual hatchback/pickup/van passed independent CAD and browser handoff. Actual pickup 612 and generic pickup 656 now exceed all prior source contours locally; historical estimated depth still fails. Strict research pickup 672 has 78.4587 top source contour; independent CAD in progress. Connected pickup 606 reduces hypothetical part-removal losses 209→140. Native panel and original-depth stock studies running on actual files."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -99684,6 +99684,332 @@
           94380,
           61600
         ]
+      },
+      "physicalFitCertified": false,
+      "releaseEligible": false
+    },
+    "turn41": {
+      "release": {
+        "head": "f92bb852f0b3f96b83bffa56521768249529aa32",
+        "workflowStatus": {
+          "success": 10,
+          "in_progress": 7,
+          "queued": 39
+        },
+        "preview": "6b3639e5c8e4906533f55388"
+      },
+      "actualOwnerVan": {
+        "artifact": 18328206233,
+        "sha": "692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d2208808937",
+        "history": {
+          "profile": "van",
+          "parts": 666,
+          "accepted": false,
+          "roles": [
+            true,
+            true
+          ],
+          "source": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 62.1617,
+              "after": 62.0766,
+              "nonRegression": false
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 69.1662,
+              "after": 69.3319,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 62.0226,
+              "after": 61.9396,
+              "nonRegression": false
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 61.3341,
+              "after": 63.6915,
+              "nonRegression": true
+            }
+          ],
+          "depth": {
+            "eligible": false,
+            "gain": -0.021925602572481703,
+            "views": [
+              {
+                "id": "front",
+                "change": -806.7066996905141,
+                "samples": 11002,
+                "gain": -0.07332364112802346
+              },
+              {
+                "id": "left",
+                "change": 37.158815880309824,
+                "samples": 8392,
+                "gain": 0.004427885591076004
+              },
+              {
+                "id": "rear",
+                "change": 0,
+                "samples": 11044,
+                "gain": 0
+              },
+              {
+                "id": "overhead",
+                "change": -207.13649544931465,
+                "samples": 11014,
+                "gain": -0.01880665475297936
+              }
+            ],
+            "clipped": false,
+            "physicalFitCertified": false
+          },
+          "chapters": 29
+        },
+        "baseline": {
+          "id": "baseline",
+          "parts": 616,
+          "views": [
+            {
+              "id": "front",
+              "source": 61.51,
+              "independent": 61.51
+            },
+            {
+              "id": "left",
+              "source": 68.04,
+              "independent": 68.04
+            },
+            {
+              "id": "rear",
+              "source": 61.39,
+              "independent": 61.39
+            },
+            {
+              "id": "overhead",
+              "source": 54.77,
+              "independent": 54.84
+            }
+          ],
+          "weightedCAD": 61.4473,
+          "externalCAD": "external-cad-evidence-verified",
+          "nineViews": true,
+          "access": {
+            "complete": true,
+            "chapters": 27,
+            "residual": 0
+          },
+          "physicalFitCertified": false
+        },
+        "refined": {
+          "id": "refined",
+          "parts": 666,
+          "views": [
+            {
+              "id": "front",
+              "source": 62.08,
+              "independent": 62.08
+            },
+            {
+              "id": "left",
+              "source": 69.33,
+              "independent": 69.33
+            },
+            {
+              "id": "rear",
+              "source": 61.94,
+              "independent": 61.94
+            },
+            {
+              "id": "overhead",
+              "source": 63.69,
+              "independent": 63.74
+            }
+          ],
+          "weightedCAD": 64.2727,
+          "externalCAD": "external-cad-evidence-verified",
+          "nineViews": true,
+          "access": {
+            "complete": true,
+            "chapters": 29,
+            "residual": 0
+          },
+          "physicalFitCertified": false
+        },
+        "visual": {
+          "profile": "van",
+          "parts": 666,
+          "distinctPreviewColours": 9,
+          "geometryEqual": true,
+          "csvVisualRGBEqual": true,
+          "views": 9,
+          "colourAvailabilityVerified": false,
+          "physicalFitCertified": false,
+          "scope": "Photo-estimated RGB appearance only. Not an ordering or verified colour inventory. Geometry and source part identities are inherited from the unchanged neutral engineering export; no transparent glazing or physical fit certification."
+        }
+      },
+      "actualOwnerHatchback": {
+        "artifact": 18326909883,
+        "sha": "edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830fa5af38",
+        "parts": 659,
+        "chapters": 28,
+        "independentCAD": [
+          68.0409,
+          70.2661
+        ],
+        "historicalSourceAll": true,
+        "historicalDepthRearGain": -0.002022563780531751,
+        "historicalGate": false
+      },
+      "localUpper": {
+        "generic": {
+          "parts": 656,
+          "sourceAllHistorical": true,
+          "localSevenGates": true,
+          "overhead": [
+            71.1598,
+            72.8936
+          ],
+          "chapters": 28,
+          "hash": "54f10fbb8c0b08381bf7b6799262506db03d27c2a0a1d4982797dff5d796a441",
+          "historicalDepthLeft": -0.04124280669935054,
+          "historicalDepthTop": -0.08742903370450372
+        },
+        "actualOwner": {
+          "parts": 612,
+          "allHistoricalSource": true,
+          "localSevenGates": true,
+          "overhead": [
+            72.2001,
+            74.1245
+          ],
+          "chapters": 27,
+          "hash": "6aef62b3f44b9016ae727c359bd123fac4525ddaf406febf92917d25afa9e833",
+          "historicalDepthLeft": -0.017280750509424916,
+          "historicalDepthTop": -0.06145410605707355
+        },
+        "strictResearch": {
+          "parts": 672,
+          "allHistoricalSource": true,
+          "localAllGates": true,
+          "overhead": [
+            71.8707,
+            78.4587
+          ],
+          "chapters": 29,
+          "hash": "e038c50ae350ce35ddf78d54bf24cefc2f9892e448a22a5c00311c2e77b518f7",
+          "historicalDepthLeft": -0.02405217439987806,
+          "historicalDepthTop": -0.03540979127941006,
+          "independentRun": 52952463650
+        }
+      },
+      "connectedCut": {
+        "parts": 606,
+        "parent": 600,
+        "source": true,
+        "roles": true,
+        "nominalTopologyGain": 97,
+        "partLossSum": [
+          209,
+          140
+        ],
+        "maxPartLoss": [
+          26,
+          14
+        ],
+        "targetsImproved": 52,
+        "originalTargets": 159,
+        "chapters": 26,
+        "localReplay": true,
+        "independentPending": true
+      },
+      "newDepth": {
+        "tree": "323327ff8660d141abad8df080ac8acc16b328bc",
+        "head": "70946ca17f80a3ef1178b85481f82689becb7bf0",
+        "branch": "research/multiview-depth-edge-stock",
+        "success": true,
+        "files": [
+          {
+            "path": "car-multiview-depth-edge-research.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "8a8ab61086c72fbea92f5c54224b3f6d6e14c51a"
+          },
+          {
+            "path": "car-multiview-depth-edge-research.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "692ed1da59ed07a9106252f143e2a946f977c138"
+          },
+          {
+            "path": "scripts/research-multiview-depth-edge.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "90d1e7632d4c58667f47dbe435dd83b609d95390"
+          },
+          {
+            "path": "docs/research-multiview-depth-edge.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "d1b65a9189097c7fa7f51dfe09a9ee04faabbb30"
+          }
+        ],
+        "proxyControlPass": true,
+        "actualHatchRearSession": 25800,
+        "actualPickupLeftSession": 67689,
+        "actualVanFrontSession": 78499
+      },
+      "newPanel": {
+        "tree": "804157e31d67b5a7b62b3d082308a8294e40f990",
+        "head": "dd520988d7f51d2ee6105a211abc4104a2cfe417",
+        "branch": "research/native-technic-panel-seat",
+        "success": true,
+        "files": [
+          {
+            "path": "car-native-panel-seat-research.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "25226fd76183b5ec07ae6d9e64f3586ae3e8e166"
+          },
+          {
+            "path": "car-native-panel-seat-research.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "024aca1c56d6c34bee18859100d9b5ce7cd2208a"
+          },
+          {
+            "path": "car-multiview-depth-edge-research.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "d976da3884d420bcbec952278f037e7ad8e677fd"
+          },
+          {
+            "path": "scripts/research-multiview-depth-edge.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "9e11ea6565ca36b200de24affab1106a37f72e44"
+          }
+        ],
+        "stock": 21,
+        "validControls": 32,
+        "families": [
+          "71709",
+          "61070",
+          "61071"
+        ],
+        "protectedControls": 0,
+        "actualPickupOverheadSession": 86187
       },
       "physicalFitCertified": false,
       "releaseEligible": false
