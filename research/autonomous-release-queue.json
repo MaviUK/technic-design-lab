@@ -21,7 +21,7 @@
     "head": "f4f7349fccbddc2f13fe5ee818fb554466579569",
     "tree": "c3f25257e4c75768f1820998a9518740b0457ece",
     "base": "02f122f0358e1c9da1cbcf9423753138ce5547ca",
-    "status": "Held: 39 of 58 workflows passed, one actual-detail pickup count regression (600 versus fixed 638) with strengthened estimated lamp/preview gates. Do not change production expectation without same-source A/B plus independent CAD and complete history acceptance. Other checks running."
+    "status": "Held, not mergeable on evidence: 55 of 58 checks successful, 1 in progress and 2 failed at recorded checkpoint; protected actual pickup 600 vs old 638 has source/depth regression despite new feature guard. Same exact-parent independent A/B run validated both geometry hashes but old 638 failed strengthened protected estimated-view role guard; 600 passed it. Recovery attempt withheld without eligible native panel additions. Legacy VM harness missing production finish policy staged correction, no removed assertion. Require actual equivalent-or-better pickup quality and independent CAD, correct browser history/harness, then exact full release gates. Do not change expected count to mask regression."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -103422,6 +103422,3777 @@
         }
       ],
       "limitations": "No physical fit/strength/certification. 233 retained strict cardinal residual in pickup remains even with zero hierarchical residual. New release and research gates not completed."
+    },
+    "turn54": {
+      "scope": "Original model quality and mechanism-first body architecture; all work is experimental until exact release gates.",
+      "release": "Held, not mergeable on evidence: 55 of 58 checks successful, 1 in progress and 2 failed at recorded checkpoint; protected actual pickup 600 vs old 638 has source/depth regression despite new feature guard. Same exact-parent independent A/B run validated both geometry hashes but old 638 failed strengthened protected estimated-view role guard; 600 passed it. Recovery attempt withheld without eligible native panel additions. Legacy VM harness missing production finish policy staged correction, no removed assertion. Require actual equivalent-or-better pickup quality and independent CAD, correct browser history/harness, then exact full release gates. Do not change expected count to mask regression.",
+      "independentNativePanelRevised": [
+        {
+          "profile": "van",
+          "run": 53003922408,
+          "job": 164116744906,
+          "artifact": 18347061241,
+          "digest": "sha256:f5d1098ccf425d295bf4e71b35991c73311041ee28686e45e95e519d58f4014b",
+          "report": {
+            "releaseEligible": false,
+            "physicalFitCertified": false,
+            "physicalStrengthCertified": false,
+            "heldOutUsedForSelection": false,
+            "referenceHash": "c1b9a85b7e131afc7976b83a80250a098ea36f9f6e7feacbfbe6bffebae8a537",
+            "priorHash": "4cb992896677d16140c3dbab0fcb683d80c31c8000932cf243c15bf06ba7c23b",
+            "candidateHash": "b219eaaef48ef326b3e50e37b1ff2d9327762546aee7330add75e39c360ee8f4",
+            "results": [
+              {
+                "id": "prior",
+                "parts": 670,
+                "hash": "4cb992896677d16140c3dbab0fcb683d80c31c8000932cf243c15bf06ba7c23b",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 62.0766,
+                    "independent": 62.08
+                  },
+                  {
+                    "id": "left",
+                    "source": 69.3319,
+                    "independent": 69.33
+                  },
+                  {
+                    "id": "rear",
+                    "source": 61.9396,
+                    "independent": 61.94
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 63.6915,
+                    "independent": 63.74
+                  }
+                ],
+                "weightedCAD": 64.2727,
+                "nineViews": true
+              },
+              {
+                "id": "tile",
+                "parts": 679,
+                "hash": "b219eaaef48ef326b3e50e37b1ff2d9327762546aee7330add75e39c360ee8f4",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 71.8383,
+                    "independent": 71.84
+                  },
+                  {
+                    "id": "left",
+                    "source": 69.5484,
+                    "independent": 69.55
+                  },
+                  {
+                    "id": "rear",
+                    "source": 71.463,
+                    "independent": 71.46
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 63.8282,
+                    "independent": 63.88
+                  }
+                ],
+                "weightedCAD": 69.1823,
+                "nineViews": true
+              }
+            ],
+            "sourceTriangleParity": true,
+            "nativeModels": 31,
+            "originalSourceNonRegression": true,
+            "historicalEstimatedDepthNonRegression": true,
+            "historicalEstimatedDepth": [
+              {
+                "id": "front",
+                "change": 1557.4982528794328,
+                "samples": 11002,
+                "gain": 0.14156501116882683
+              },
+              {
+                "id": "left",
+                "change": 4548.455845694263,
+                "samples": 8392,
+                "gain": 0.5419990283239112
+              },
+              {
+                "id": "rear",
+                "change": 5895.902350043914,
+                "samples": 11044,
+                "gain": 0.5338556999315388
+              },
+              {
+                "id": "overhead",
+                "change": 6953.967846616094,
+                "samples": 11014,
+                "gain": 0.631375326549491
+              }
+            ],
+            "priorEstimatedDepthNonRegression": true,
+            "protectedFeatureRoles": true,
+            "retainedMates": true,
+            "retainedNominalSupport": true,
+            "strictNonRegression": true,
+            "strictResidual": [
+              110,
+              110
+            ],
+            "chapters": 29,
+            "nominalResidual": 0,
+            "meanSmoothGain": 6.0595,
+            "meanShellGain": 5.9671,
+            "independentCADAccepted": true,
+            "independentCADNonRegression": true
+          }
+        },
+        {
+          "profile": "hatchback",
+          "run": 53003922408,
+          "job": 164116745349,
+          "artifact": 18346194037,
+          "digest": "sha256:4346de787a7b738df25033b463dca07e0d2e61251dbd6be39ad75755ad0ae06b",
+          "report": {
+            "releaseEligible": false,
+            "physicalFitCertified": false,
+            "physicalStrengthCertified": false,
+            "heldOutUsedForSelection": false,
+            "referenceHash": "a9eb4474cf9e625549b431b8891049d72390c76fd2283add015598a2a1a26b11",
+            "priorHash": "4ab12daf1029844647e6f3e59e3a76764348734cabc8583555ce60225a9cfdc0",
+            "candidateHash": "a0b68a2ba791a9a6b213391b812f7d5adc3db9dc122698ee9674d3a7c2d54f77",
+            "results": [
+              {
+                "id": "prior",
+                "parts": 708,
+                "hash": "4ab12daf1029844647e6f3e59e3a76764348734cabc8583555ce60225a9cfdc0",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 70.1176,
+                    "independent": 70.12
+                  },
+                  {
+                    "id": "left",
+                    "source": 66.0395,
+                    "independent": 66.04
+                  },
+                  {
+                    "id": "rear",
+                    "source": 70.5241,
+                    "independent": 70.52
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 74.9391,
+                    "independent": 74.97
+                  }
+                ],
+                "weightedCAD": 70.4138,
+                "nineViews": true
+              },
+              {
+                "id": "tile",
+                "parts": 717,
+                "hash": "a0b68a2ba791a9a6b213391b812f7d5adc3db9dc122698ee9674d3a7c2d54f77",
+                "views": [
+                  {
+                    "id": "front",
+                    "source": 73.1905,
+                    "independent": 73.19
+                  },
+                  {
+                    "id": "left",
+                    "source": 67.1057,
+                    "independent": 67.11
+                  },
+                  {
+                    "id": "rear",
+                    "source": 73.5355,
+                    "independent": 73.54
+                  },
+                  {
+                    "id": "overhead",
+                    "source": 78.7913,
+                    "independent": 78.83
+                  }
+                ],
+                "weightedCAD": 73.1645,
+                "nineViews": true
+              }
+            ],
+            "sourceTriangleParity": true,
+            "nativeModels": 36,
+            "originalSourceNonRegression": true,
+            "historicalEstimatedDepthNonRegression": true,
+            "historicalEstimatedDepth": [
+              {
+                "id": "front",
+                "change": 7032.870703801491,
+                "samples": 13358,
+                "gain": 0.5264912938914127
+              },
+              {
+                "id": "left",
+                "change": 5664.974393765836,
+                "samples": 5548,
+                "gain": 1.0210840652065314
+              },
+              {
+                "id": "rear",
+                "change": 9016.947931466342,
+                "samples": 13418,
+                "gain": 0.6720038702836744
+              },
+              {
+                "id": "overhead",
+                "change": 11984.563840750941,
+                "samples": 10966,
+                "gain": 1.0928838082027121
+              }
+            ],
+            "priorEstimatedDepthNonRegression": true,
+            "protectedFeatureRoles": true,
+            "retainedMates": true,
+            "retainedNominalSupport": true,
+            "strictNonRegression": true,
+            "strictResidual": [
+              42,
+              42
+            ],
+            "chapters": 30,
+            "nominalResidual": 0,
+            "meanSmoothGain": 4.2781,
+            "meanShellGain": 4.1054,
+            "independentCADAccepted": true,
+            "independentCADNonRegression": true
+          }
+        }
+      ],
+      "pickup877": {
+        "run": 52997833970,
+        "job": 164096259240,
+        "artifact": 18347177357,
+        "digest": "sha256:d858d8ea36239d95077ba8b91e64bbff0f5a2e5417e0af82f737df3edd068852",
+        "report": {
+          "physicalFitCertified": false,
+          "physicalStrengthCertified": false,
+          "loadedMotionCertified": false,
+          "independentCADAccepted": true,
+          "releaseEligible": false,
+          "heldOutUsedForSelection": false,
+          "fullOriginalSourceJobHashReproduced": false,
+          "knownOriginalRoleMetadataOnly": true,
+          "priorHash": "73c952bedc6c29f893fede6807cd17304b566d23b85b5ef303daa861b46f54e1",
+          "candidateHash": "9637705821f6a6016b88b2ae3c377dc8517c0a4bbc5414026bd7eb9c4adb8c8c",
+          "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6",
+          "sourceMaskParity": true,
+          "sourceTriangleParity": true,
+          "models": 50,
+          "source": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.9575,
+              "after": 63.9575,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 67.4685,
+              "after": 68.0035,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.9575,
+              "after": 63.9575,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 77.296,
+              "after": 77.3417,
+              "nonRegression": true
+            }
+          ],
+          "historicalSourceNonRegression": true,
+          "estimatedDepthGain": 0.029565669983013177,
+          "historicalEstimatedDepthNonRegression": true,
+          "smoothGain": 0.7198,
+          "knownRoleCues": 3,
+          "knownRolesRetained": true,
+          "staticReserve": true,
+          "sourceClash": true,
+          "retainedMates": true,
+          "retainedNominalSupport": true,
+          "strictResidual": [
+            233,
+            233
+          ],
+          "chapters": 38,
+          "nominalResidual": 0,
+          "inventoryHash": "e3d29461da5a98f4c9ba76ced1d1435810c9472d2a5a825ec98f47ef5fd6a406",
+          "results": [
+            {
+              "id": "retained874",
+              "parts": 874,
+              "hash": "73c952bedc6c29f893fede6807cd17304b566d23b85b5ef303daa861b46f54e1",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 63.9575,
+                  "independent": 63.96
+                },
+                {
+                  "id": "left",
+                  "source": 67.4685,
+                  "independent": 67.47
+                },
+                {
+                  "id": "rear",
+                  "source": 63.9575,
+                  "independent": 63.96
+                },
+                {
+                  "id": "overhead",
+                  "source": 77.296,
+                  "independent": 77.3
+                }
+              ],
+              "weightedCAD": 68.1699,
+              "nineViews": true
+            },
+            {
+              "id": "panel877",
+              "parts": 877,
+              "hash": "9637705821f6a6016b88b2ae3c377dc8517c0a4bbc5414026bd7eb9c4adb8c8c",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 63.9575,
+                  "independent": 63.96
+                },
+                {
+                  "id": "left",
+                  "source": 68.0035,
+                  "independent": 68
+                },
+                {
+                  "id": "rear",
+                  "source": 63.9575,
+                  "independent": 63.96
+                },
+                {
+                  "id": "overhead",
+                  "source": 77.3417,
+                  "independent": 77.34
+                }
+              ],
+              "weightedCAD": 68.3151,
+              "nineViews": true
+            }
+          ],
+          "independentCADNonRegression": true,
+          "externalCADArtifactsVerified": true
+        }
+      },
+      "pickup880": "Rejected by stronger protected-role guard in independent source run 53004997773 job 164120343577.",
+      "pickup883": {
+        "branch": {
+          "branch": "research/pickup-883-protected-mirrored-panels",
+          "head": "a3b2812926425e4c0e7e7d80ccd14d67cc21a48c",
+          "tree": "62e84dee5801d42a06ed9b4a546eb2d5de307589",
+          "files": [
+            {
+              "path": "research/fixtures/pickup-883-protected-mirrored-panels.json",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "32cccaf1306e943245c20a7e53469e15ba30532f"
+            },
+            {
+              "path": "car-fixed-photo-regional.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "8938cd4cda700a41a460ecce3996ed03ac440cb2"
+            },
+            {
+              "path": "scripts/pickup-883-protected-mirrored-panels.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "b15cce059539fce788b190012dcc2cea3412b6d6"
+            },
+            {
+              "path": ".github/workflows/pickup-883-protected-mirrored-panels.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "311aa13140d88034af0f7d5be7e847ef935d8d52"
+            }
+          ],
+          "fixtureHash": "bb71c28f8976791544e5ea78121b7664811147c85781bbb191227f8b29fd2b17",
+          "candidateHash": "d22ddb9c6ab4f2f7e3671c7f9a88c6b790dff073138d6b7693c85c34753456a1"
+        },
+        "search": {
+          "unique": 585,
+          "reserve": 582,
+          "source": 397,
+          "depth": 397,
+          "shell": 235,
+          "strictScreen": 30,
+          "features": 235,
+          "rejectedFeatures": 0,
+          "strictRejected": 205
+        },
+        "run": 53010557448,
+        "job": 164139038938,
+        "artifact": 18348677027,
+        "digest": "sha256:8b23dad74fe48d0dce8821951eba9a579d94c0f89f1bf854e48d44f4137fbac7",
+        "report": {
+          "physicalFitCertified": false,
+          "physicalStrengthCertified": false,
+          "loadedMotionCertified": false,
+          "independentCADAccepted": true,
+          "releaseEligible": false,
+          "heldOutUsedForSelection": false,
+          "fullOriginalSourceJobHashReproduced": false,
+          "knownOriginalRoleMetadataOnly": true,
+          "priorHash": "9637705821f6a6016b88b2ae3c377dc8517c0a4bbc5414026bd7eb9c4adb8c8c",
+          "candidateHash": "d22ddb9c6ab4f2f7e3671c7f9a88c6b790dff073138d6b7693c85c34753456a1",
+          "referenceHash": "b3656aa4f351925e5b8fbd4fdbf518dce3a13f0fde709c120ef458c45419e4e6",
+          "sourceMaskParity": true,
+          "sourceTriangleParity": true,
+          "models": 50,
+          "source": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.9575,
+              "after": 65.2366,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 68.0035,
+              "after": 68.0897,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.9575,
+              "after": 65.2366,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 77.3417,
+              "after": 77.7991,
+              "nonRegression": true
+            }
+          ],
+          "historicalSourceNonRegression": true,
+          "estimatedDepthGain": 0.045045038139390176,
+          "historicalEstimatedDepthNonRegression": true,
+          "smoothGain": 1.493,
+          "knownRoleCues": 3,
+          "knownRolesRetained": true,
+          "fullEstimatedPreviewRetained": true,
+          "regionalNonRegression": true,
+          "legacyNominalRegionNonRegression": true,
+          "staticReserve": true,
+          "sourceClash": true,
+          "retainedMates": true,
+          "retainedNominalSupport": true,
+          "strictResidual": [
+            233,
+            233
+          ],
+          "chapters": 38,
+          "nominalResidual": 0,
+          "inventoryHash": "2ea33c3f7ff4e4aa6665c1f938d38315388c9d0040a5c6a50bad1e03c9a520f5",
+          "results": [
+            {
+              "id": "retained877",
+              "parts": 877,
+              "hash": "9637705821f6a6016b88b2ae3c377dc8517c0a4bbc5414026bd7eb9c4adb8c8c",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 63.9575,
+                  "independent": 63.96
+                },
+                {
+                  "id": "left",
+                  "source": 68.0035,
+                  "independent": 68
+                },
+                {
+                  "id": "rear",
+                  "source": 63.9575,
+                  "independent": 63.96
+                },
+                {
+                  "id": "overhead",
+                  "source": 77.3417,
+                  "independent": 77.34
+                }
+              ],
+              "weightedCAD": 68.3151,
+              "nineViews": true
+            },
+            {
+              "id": "panel883",
+              "parts": 883,
+              "hash": "d22ddb9c6ab4f2f7e3671c7f9a88c6b790dff073138d6b7693c85c34753456a1",
+              "views": [
+                {
+                  "id": "front",
+                  "source": 65.2366,
+                  "independent": 65.24
+                },
+                {
+                  "id": "left",
+                  "source": 68.0897,
+                  "independent": 68.09
+                },
+                {
+                  "id": "rear",
+                  "source": 65.2366,
+                  "independent": 65.24
+                },
+                {
+                  "id": "overhead",
+                  "source": 77.7991,
+                  "independent": 77.8
+                }
+              ],
+              "weightedCAD": 69.0905,
+              "nineViews": true
+            }
+          ],
+          "independentCADNonRegression": true,
+          "externalCADArtifactsVerified": true
+        }
+      },
+      "releasePickupAB": {
+        "run": 53005922700,
+        "job": 164123466259,
+        "artifact": 18348436294,
+        "digest": "sha256:d67faa1ba3981b0715992723fc1c67c14803ba59ae14c7dba8023f8589416361",
+        "report": {
+          "schema": "original-pickup-protected-detail-ab-v1",
+          "priorHash": "f2e21931fdfaef393d89e0705f7ec86d8ff939af19b1723f20d928ab07918f45",
+          "results": [
+            {
+              "name": "released",
+              "parts": 638,
+              "hash": "68a84f8ed7c6174278720e8fef1742e414bc5987956df719b6f7a13351912905",
+              "source": [
+                {
+                  "id": "front",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 63.2834,
+                  "after": 64.073,
+                  "nonRegression": true
+                },
+                {
+                  "id": "left",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 51.6583,
+                  "after": 54.5754,
+                  "nonRegression": true
+                },
+                {
+                  "id": "rear",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 62.9546,
+                  "after": 63.7271,
+                  "nonRegression": true
+                },
+                {
+                  "id": "overhead",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 70.0329,
+                  "after": 72.7635,
+                  "nonRegression": true
+                }
+              ],
+              "historical": [
+                {
+                  "id": "front",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 58.148,
+                  "after": 64.073,
+                  "nonRegression": true
+                },
+                {
+                  "id": "left",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 44.1917,
+                  "after": 54.5754,
+                  "nonRegression": true
+                },
+                {
+                  "id": "rear",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 57.6762,
+                  "after": 63.7271,
+                  "nonRegression": true
+                },
+                {
+                  "id": "overhead",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 64.7538,
+                  "after": 72.7635,
+                  "nonRegression": true
+                }
+              ],
+              "depth": 0.0967158836663514,
+              "previewRetained": false,
+              "previewViews": [
+                {
+                  "id": "front",
+                  "estimated": false,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 96,
+                      "next": 96,
+                      "preserved": 96,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 446,
+                      "next": 446,
+                      "preserved": 446,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 270,
+                      "next": 270,
+                      "preserved": 270,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "left",
+                  "estimated": false,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 1,
+                      "next": 1,
+                      "preserved": 1,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 5,
+                      "next": 5,
+                      "preserved": 5,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear",
+                  "estimated": false,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 16,
+                      "next": 16,
+                      "preserved": 16,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 270,
+                      "next": 270,
+                      "preserved": 270,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "right",
+                  "estimated": false,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 1,
+                      "next": 1,
+                      "preserved": 1,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 5,
+                      "next": 5,
+                      "preserved": 5,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "overhead",
+                  "estimated": false,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 4,
+                      "next": 4,
+                      "preserved": 4,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "front-left:30:8",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 15,
+                      "next": 15,
+                      "preserved": 15,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 96,
+                      "next": 96,
+                      "preserved": 96,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 40,
+                      "next": 40,
+                      "preserved": 40,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 1,
+                      "next": 1,
+                      "preserved": 1,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "front-left:45:15",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 6,
+                      "next": 6,
+                      "preserved": 6,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 2,
+                      "next": 2,
+                      "preserved": 2,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 22,
+                      "next": 22,
+                      "preserved": 22,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "front-left:60:23",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 10,
+                      "next": 10,
+                      "preserved": 10,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 4,
+                      "next": 4,
+                      "preserved": 4,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 2,
+                      "next": 2,
+                      "preserved": 2,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear-left:30:8",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 58,
+                      "next": 39,
+                      "preserved": 39,
+                      "lost": 19,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 35,
+                      "next": 35,
+                      "preserved": 35,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear-left:45:15",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 3,
+                      "next": 3,
+                      "preserved": 3,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 56,
+                      "next": 48,
+                      "preserved": 48,
+                      "lost": 8,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 18,
+                      "next": 18,
+                      "preserved": 18,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear-left:60:23",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 14,
+                      "next": 14,
+                      "preserved": 14,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear-right:30:8",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 58,
+                      "next": 39,
+                      "preserved": 39,
+                      "lost": 19,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 35,
+                      "next": 35,
+                      "preserved": 35,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear-right:45:15",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 3,
+                      "next": 3,
+                      "preserved": 3,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 56,
+                      "next": 48,
+                      "preserved": 48,
+                      "lost": 8,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 18,
+                      "next": 18,
+                      "preserved": 18,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear-right:60:23",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 14,
+                      "next": 14,
+                      "preserved": 14,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "front-right:30:8",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 15,
+                      "next": 15,
+                      "preserved": 15,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 96,
+                      "next": 96,
+                      "preserved": 96,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 40,
+                      "next": 40,
+                      "preserved": 40,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 1,
+                      "next": 1,
+                      "preserved": 1,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "front-right:45:15",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 6,
+                      "next": 6,
+                      "preserved": 6,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 2,
+                      "next": 2,
+                      "preserved": 2,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 23,
+                      "next": 23,
+                      "preserved": 23,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "front-right:60:23",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 10,
+                      "next": 10,
+                      "preserved": 10,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 4,
+                      "next": 4,
+                      "preserved": 4,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 2,
+                      "next": 2,
+                      "preserved": 2,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                }
+              ],
+              "lamps": [],
+              "strictResidual": [
+                124,
+                124
+              ],
+              "strictNonRegression": true,
+              "roleCues": [
+                {
+                  "id": "front:headlight:image-left",
+                  "baselinePixels": 16,
+                  "afterPixels": 48,
+                  "lostPixels": 0
+                },
+                {
+                  "id": "front:headlight:image-right",
+                  "baselinePixels": 16,
+                  "afterPixels": 48,
+                  "lostPixels": 0
+                },
+                {
+                  "id": "front:grille:2",
+                  "baselinePixels": 370,
+                  "afterPixels": 414,
+                  "lostPixels": 0
+                },
+                {
+                  "id": "front:front-bumper:3",
+                  "baselinePixels": 270,
+                  "afterPixels": 270,
+                  "lostPixels": 0
+                },
+                {
+                  "id": "rear:rear-lamp:image-left",
+                  "baselinePixels": 0,
+                  "afterPixels": 0,
+                  "lostPixels": 0
+                },
+                {
+                  "id": "rear:rear-lamp:image-right",
+                  "baselinePixels": 0,
+                  "afterPixels": 0,
+                  "lostPixels": 0
+                },
+                {
+                  "id": "rear:rear-bumper:2",
+                  "baselinePixels": 270,
+                  "afterPixels": 270,
+                  "lostPixels": 0
+                }
+              ],
+              "chapters": 28,
+              "releaseEligible": false,
+              "physicalFitCertified": false,
+              "independentCADAccepted": false,
+              "heldOutUsedForSelection": false
+            },
+            {
+              "name": "protected",
+              "parts": 600,
+              "hash": "b5ae74e692a54b502af25840fe5c3722e63f61d71f28903dd5ec6bd027db46bf",
+              "source": [
+                {
+                  "id": "front",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 63.2834,
+                  "after": 64.073,
+                  "nonRegression": true
+                },
+                {
+                  "id": "left",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 51.6583,
+                  "after": 53.169,
+                  "nonRegression": true
+                },
+                {
+                  "id": "rear",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 62.9546,
+                  "after": 63.7271,
+                  "nonRegression": true
+                },
+                {
+                  "id": "overhead",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 70.0329,
+                  "after": 70.9691,
+                  "nonRegression": true
+                }
+              ],
+              "historical": [
+                {
+                  "id": "front",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 58.148,
+                  "after": 64.073,
+                  "nonRegression": true
+                },
+                {
+                  "id": "left",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 44.1917,
+                  "after": 53.169,
+                  "nonRegression": true
+                },
+                {
+                  "id": "rear",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 57.6762,
+                  "after": 63.7271,
+                  "nonRegression": true
+                },
+                {
+                  "id": "overhead",
+                  "basis": "uploaded-photo",
+                  "advisory": false,
+                  "before": 64.7538,
+                  "after": 70.9691,
+                  "nonRegression": true
+                }
+              ],
+              "depth": 0.0453392124390152,
+              "previewRetained": true,
+              "previewViews": [
+                {
+                  "id": "front",
+                  "estimated": false,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 96,
+                      "next": 96,
+                      "preserved": 96,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 446,
+                      "next": 446,
+                      "preserved": 446,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 270,
+                      "next": 270,
+                      "preserved": 270,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "left",
+                  "estimated": false,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 1,
+                      "next": 1,
+                      "preserved": 1,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 5,
+                      "next": 5,
+                      "preserved": 5,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear",
+                  "estimated": false,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 16,
+                      "next": 16,
+                      "preserved": 16,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 270,
+                      "next": 270,
+                      "preserved": 270,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "right",
+                  "estimated": false,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 1,
+                      "next": 1,
+                      "preserved": 1,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 5,
+                      "next": 5,
+                      "preserved": 5,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "overhead",
+                  "estimated": false,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 4,
+                      "next": 4,
+                      "preserved": 4,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "front-left:30:8",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 15,
+                      "next": 15,
+                      "preserved": 15,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 96,
+                      "next": 96,
+                      "preserved": 96,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 40,
+                      "next": 40,
+                      "preserved": 40,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 1,
+                      "next": 1,
+                      "preserved": 1,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "front-left:45:15",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 6,
+                      "next": 6,
+                      "preserved": 6,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 2,
+                      "next": 2,
+                      "preserved": 2,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 22,
+                      "next": 22,
+                      "preserved": 22,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "front-left:60:23",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 10,
+                      "next": 10,
+                      "preserved": 10,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 4,
+                      "next": 4,
+                      "preserved": 4,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 2,
+                      "next": 2,
+                      "preserved": 2,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear-left:30:8",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 58,
+                      "next": 58,
+                      "preserved": 58,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 35,
+                      "next": 35,
+                      "preserved": 35,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear-left:45:15",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 3,
+                      "next": 3,
+                      "preserved": 3,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 56,
+                      "next": 56,
+                      "preserved": 56,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 18,
+                      "next": 18,
+                      "preserved": 18,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear-left:60:23",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 14,
+                      "next": 14,
+                      "preserved": 14,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear-right:30:8",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 58,
+                      "next": 58,
+                      "preserved": 58,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 35,
+                      "next": 35,
+                      "preserved": 35,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear-right:45:15",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 3,
+                      "next": 3,
+                      "preserved": 3,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 56,
+                      "next": 56,
+                      "preserved": 56,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 18,
+                      "next": 18,
+                      "preserved": 18,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "rear-right:60:23",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 14,
+                      "next": 14,
+                      "preserved": 14,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "front-right:30:8",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 15,
+                      "next": 15,
+                      "preserved": 15,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 96,
+                      "next": 96,
+                      "preserved": 96,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 40,
+                      "next": 40,
+                      "preserved": 40,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 1,
+                      "next": 1,
+                      "preserved": 1,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "front-right:45:15",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 6,
+                      "next": 6,
+                      "preserved": 6,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 2,
+                      "next": 2,
+                      "preserved": 2,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 23,
+                      "next": 23,
+                      "preserved": 23,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "front-right:60:23",
+                  "estimated": true,
+                  "clipped": false,
+                  "roles": [
+                    {
+                      "role": "glass",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "headlight",
+                      "old": 10,
+                      "next": 10,
+                      "preserved": 10,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-lamp",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "grille",
+                      "old": 4,
+                      "next": 4,
+                      "preserved": 4,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "front-bumper",
+                      "old": 2,
+                      "next": 2,
+                      "preserved": 2,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    },
+                    {
+                      "role": "rear-bumper",
+                      "old": 0,
+                      "next": 0,
+                      "preserved": 0,
+                      "lost": 0,
+                      "gained": 0,
+                      "ambiguousBefore": 0,
+                      "ambiguousAfter": 0
+                    }
+                  ]
+                }
+              ],
+              "lamps": [],
+              "strictResidual": [
+                124,
+                124
+              ],
+              "strictNonRegression": true,
+              "roleCues": [
+                {
+                  "id": "front:headlight:image-left",
+                  "baselinePixels": 16,
+                  "afterPixels": 48,
+                  "lostPixels": 0
+                },
+                {
+                  "id": "front:headlight:image-right",
+                  "baselinePixels": 16,
+                  "afterPixels": 48,
+                  "lostPixels": 0
+                },
+                {
+                  "id": "front:grille:2",
+                  "baselinePixels": 370,
+                  "afterPixels": 414,
+                  "lostPixels": 0
+                },
+                {
+                  "id": "front:front-bumper:3",
+                  "baselinePixels": 270,
+                  "afterPixels": 270,
+                  "lostPixels": 0
+                },
+                {
+                  "id": "rear:rear-lamp:image-left",
+                  "baselinePixels": 0,
+                  "afterPixels": 0,
+                  "lostPixels": 0
+                },
+                {
+                  "id": "rear:rear-lamp:image-right",
+                  "baselinePixels": 0,
+                  "afterPixels": 0,
+                  "lostPixels": 0
+                },
+                {
+                  "id": "rear:rear-bumper:2",
+                  "baselinePixels": 270,
+                  "afterPixels": 270,
+                  "lostPixels": 0
+                }
+              ],
+              "chapters": 26,
+              "releaseEligible": false,
+              "physicalFitCertified": false,
+              "independentCADAccepted": false,
+              "heldOutUsedForSelection": false
+            }
+          ],
+          "protectedRetainsPreview": true,
+          "oldViolatesNewPreview": true,
+          "oldLampsFailEstimatedGate": false,
+          "releaseEligible": false,
+          "physicalFitCertified": false,
+          "independentCADAccepted": false,
+          "heldOutUsedForSelection": false
+        }
+      },
+      "releasePickupQualityRecovery": {
+        "branch": {
+          "branch": "research/protected-pickup-legacy-quality-recovery",
+          "head": "ce4bcf76a71640b759d550fdbcde9984394bd6ef",
+          "tree": "f60062a0ea8fd3600bfca954bbe9c0167c56a98f",
+          "files": [
+            {
+              "path": "scripts/protected-pickup-quality-recovery.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "26e5bf98552c69150978f680941865bf2c3537f5"
+            },
+            {
+              "path": "scripts/protected-pickup-quality-cad.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "7ac50f70cb8dcabdbf81a163a9376d3c7f6db49c"
+            },
+            {
+              "path": ".github/workflows/protected-pickup-legacy-quality-recovery.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "6f7773a329f95a87acb379658c0ee71891598ff2"
+            }
+          ]
+        },
+        "run": 53011371321,
+        "job": 164141771725,
+        "artifact": 18348063318,
+        "digest": "sha256:0d7ff23315e5b08533b69dcd6b66ade8d6c9905812196c99039e3b8d9d7f17a4",
+        "report": {
+          "profile": "pickup",
+          "status": "withheld",
+          "baselineParts": 600,
+          "historicalTileAccess": {
+            "oldHash": "68a84f8ed7c6174278720e8fef1742e414bc5987956df719b6f7a13351912905",
+            "oldParts": 638,
+            "oldSource": [
+              {
+                "id": "front",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "referencePixels": 11724,
+                "modelPixels": 8224,
+                "overlapPixels": 7790,
+                "iouPercent": 64.073,
+                "reason": null
+              },
+              {
+                "id": "left",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "referencePixels": 5287,
+                "modelPixels": 3615,
+                "overlapPixels": 3143,
+                "iouPercent": 54.5754,
+                "reason": null
+              },
+              {
+                "id": "rear",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "referencePixels": 12124,
+                "modelPixels": 8224,
+                "overlapPixels": 7920,
+                "iouPercent": 63.7271,
+                "reason": null
+              },
+              {
+                "id": "overhead",
+                "basis": "uploaded-photo",
+                "advisory": false,
+                "referencePixels": 11516,
+                "modelPixels": 8414,
+                "overlapPixels": 8394,
+                "iouPercent": 72.7635,
+                "reason": null
+              }
+            ],
+            "oldDepthGain": 0.0967158836663514,
+            "oldProtectedPreview": false,
+            "preParts": 554,
+            "preResidual": 124,
+            "tileParts": 600,
+            "tileResidual": 124,
+            "tileStrictNonRegression": true,
+            "tileNewlyTrapped": 0,
+            "tileAddedTrapped": 0
+          },
+          "selected": [],
+          "releaseEligible": false,
+          "physicalFitCertified": false,
+          "physicalStrengthCertified": false,
+          "independentCADAccepted": false,
+          "heldOutUsedForSelection": false
+        },
+        "verdict": "Workflow completed; candidate withheld, no eligible selected additions."
+      },
+      "stagedHarness": {
+        "file": "car-selected-end-photo-ui.test.cjs",
+        "sha": "d378281cf88dce1f798207f44bcc07ba273db312",
+        "scope": "One real production dependency registration plus comment; no assertions changed. Stage with quality correction, no new release run yet."
+      },
+      "chassisFirst": {
+        "branch": {
+          "branch": "research/mechanism-first-mounted-chassis",
+          "head": "c770874ae47064f1279210fd334757be78cd328e",
+          "tree": "084c98ff0681b0a1ece1cfe805e5b364c6c1d5c5",
+          "previous": "637335f2ed4a2887076a44eb700b8feaed1e0d7b",
+          "blob": "da2205a13144dfa44e83341f10a9b94f57177fee"
+        },
+        "run": 53010898655,
+        "jobs": [
+          {
+            "job": 164140178292,
+            "artifact": 18347459857,
+            "digest": "sha256:49cfea7b76d8d5695f534356708d43b913b9bc18a37cefbedbc909f17eb15da5",
+            "report": {
+              "schema": "original-mounted-chassis-steering-first-v1",
+              "profile": "roadster",
+              "parentHash": "ad3e201244aa5dbd8ff910c8cee6654b54058c1ef82793d3cf362aa1505d945c",
+              "sourceHash": "f3f3ef6bbe04f24f9aa01c8d3baad5e0a887679ca942697a0022ac1966f0d08b",
+              "referenceHash": "167ad5858802cdedc06bcd1bc703c468b8c3dbe206c0158b1731a3f82c91bc06",
+              "parentParts": 127,
+              "originalBodyParts": 389,
+              "originalBodyHash": "2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5",
+              "chassisOnly": true,
+              "physicalFitCertified": false,
+              "releaseEligible": false,
+              "heldOutUsedForSelection": false,
+              "independentCADAccepted": true,
+              "sourceContinuousMotionAccepted": false,
+              "sourceMatedContactMotionAccepted": false,
+              "loadedMotionCertified": false,
+              "physicalStrengthCertified": false,
+              "actualChromiumAccepted": false,
+              "candidateHash": "a23515be9ffa4ee3e4589f86bbed5a547ad00ad0eec35aa6cd8528bd985525fc",
+              "results": [
+                {
+                  "id": "original",
+                  "parts": 127,
+                  "hash": "ad3e201244aa5dbd8ff910c8cee6654b54058c1ef82793d3cf362aa1505d945c",
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 24.4223,
+                      "independent": 24.42
+                    },
+                    {
+                      "id": "left",
+                      "source": 22.9072,
+                      "independent": 22.93
+                    },
+                    {
+                      "id": "rear",
+                      "source": 24.4223,
+                      "independent": 24.42
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 19.3102,
+                      "independent": 19.33
+                    }
+                  ],
+                  "weightedCAD": 22.7748,
+                  "nineViews": true
+                },
+                {
+                  "id": "steering",
+                  "parts": 171,
+                  "hash": "a23515be9ffa4ee3e4589f86bbed5a547ad00ad0eec35aa6cd8528bd985525fc",
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 38.711,
+                      "independent": 38.71
+                    },
+                    {
+                      "id": "left",
+                      "source": 23.2784,
+                      "independent": 23.3
+                    },
+                    {
+                      "id": "rear",
+                      "source": 38.711,
+                      "independent": 38.71
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 19.6934,
+                      "independent": 19.71
+                    }
+                  ],
+                  "weightedCAD": 30.1078,
+                  "nineViews": true
+                }
+              ],
+              "strictResidual": [
+                0,
+                0
+              ],
+              "estimatedDepthNonRegression": true,
+              "holdoutNonRegression": null,
+              "sourceMotionScope": "Checked neutral steering alternative, sampled/conditional source motion and boundary evidence only; no loaded or physical fit.",
+              "chapters": 8,
+              "chapterImages": 8,
+              "sourceTriangleParity": true,
+              "externalCADArtifactsVerified": true
+            },
+            "source": {
+              "profile": "roadster",
+              "status": "candidate",
+              "reason": null,
+              "parentParts": 127,
+              "parts": 171,
+              "hash": "a23515be9ffa4ee3e4589f86bbed5a547ad00ad0eec35aa6cd8528bd985525fc",
+              "nominal": 120,
+              "motionTested": 17,
+              "cardinalResidual": [
+                0,
+                0
+              ],
+              "strictNonRegression": true,
+              "estimatedDepthEligible": true,
+              "chapters": 8,
+              "physicalFitCertified": false,
+              "releaseEligible": false,
+              "heldOutUsedForSelection": false,
+              "independentCADAccepted": false,
+              "sourceContinuousMotionAccepted": false,
+              "sourceMatedContactMotionAccepted": false,
+              "loadedMotionCertified": false,
+              "physicalStrengthCertified": false,
+              "actualChromiumAccepted": false
+            }
+          },
+          {
+            "job": 164140178182,
+            "artifact": 18348022956,
+            "digest": "sha256:a304b04b33d24771b007509cc4d136dcf974ea3679b03b12c1b1a21c7cfaad66",
+            "report": {
+              "schema": "original-mounted-chassis-steering-first-v1",
+              "profile": "hatchback",
+              "parentHash": "99c0ee8b317de43a6cfb0a25ad63d25c5101613aacb288de87479c9f732bcd29",
+              "sourceHash": "178f4e8d74a81f2b7dbb2bb8f11ecf590732d203680e677741cf97bfd5e5e65d",
+              "referenceHash": "a9eb4474cf9e625549b431b8891049d72390c76fd2283add015598a2a1a26b11",
+              "parentParts": 127,
+              "originalBodyParts": 447,
+              "originalBodyHash": "fa6c2ea13572e6775c4bbf263abce629b508c73042cde7b60b5f54d41dff2652",
+              "chassisOnly": true,
+              "physicalFitCertified": false,
+              "releaseEligible": false,
+              "heldOutUsedForSelection": false,
+              "independentCADAccepted": true,
+              "sourceContinuousMotionAccepted": false,
+              "sourceMatedContactMotionAccepted": false,
+              "loadedMotionCertified": false,
+              "physicalStrengthCertified": false,
+              "actualChromiumAccepted": false,
+              "candidateHash": "2f6230b1156ebd75277cc2cc0d83d9ed937b7730bbcf19901b00280a92773fa8",
+              "results": [
+                {
+                  "id": "original",
+                  "parts": 127,
+                  "hash": "99c0ee8b317de43a6cfb0a25ad63d25c5101613aacb288de87479c9f732bcd29",
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 16.9919,
+                      "independent": 16.99
+                    },
+                    {
+                      "id": "left",
+                      "source": 16.0539,
+                      "independent": 16.04
+                    },
+                    {
+                      "id": "rear",
+                      "source": 16.9858,
+                      "independent": 16.99
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 15.977,
+                      "independent": 16.01
+                    }
+                  ],
+                  "weightedCAD": 16.5069,
+                  "nineViews": true
+                },
+                {
+                  "id": "steering",
+                  "parts": 171,
+                  "hash": "2f6230b1156ebd75277cc2cc0d83d9ed937b7730bbcf19901b00280a92773fa8",
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 27.5744,
+                      "independent": 27.57
+                    },
+                    {
+                      "id": "left",
+                      "source": 16.2948,
+                      "independent": 16.28
+                    },
+                    {
+                      "id": "rear",
+                      "source": 27.2214,
+                      "independent": 27.22
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 16.0817,
+                      "independent": 16.12
+                    }
+                  ],
+                  "weightedCAD": 21.7978,
+                  "nineViews": true
+                }
+              ],
+              "strictResidual": [
+                0,
+                0
+              ],
+              "estimatedDepthNonRegression": true,
+              "holdoutNonRegression": null,
+              "sourceMotionScope": "Checked neutral steering alternative, sampled/conditional source motion and boundary evidence only; no loaded or physical fit.",
+              "chapters": 8,
+              "chapterImages": 8,
+              "sourceTriangleParity": true,
+              "externalCADArtifactsVerified": true
+            },
+            "source": {
+              "profile": "hatchback",
+              "status": "candidate",
+              "reason": null,
+              "parentParts": 127,
+              "parts": 171,
+              "hash": "2f6230b1156ebd75277cc2cc0d83d9ed937b7730bbcf19901b00280a92773fa8",
+              "nominal": 120,
+              "motionTested": 17,
+              "cardinalResidual": [
+                0,
+                0
+              ],
+              "strictNonRegression": true,
+              "estimatedDepthEligible": true,
+              "chapters": 8,
+              "physicalFitCertified": false,
+              "releaseEligible": false,
+              "heldOutUsedForSelection": false,
+              "independentCADAccepted": false,
+              "sourceContinuousMotionAccepted": false,
+              "sourceMatedContactMotionAccepted": false,
+              "loadedMotionCertified": false,
+              "physicalStrengthCertified": false,
+              "actualChromiumAccepted": false
+            }
+          },
+          {
+            "job": 164140178608,
+            "artifact": 18349445465,
+            "digest": "sha256:1dd8961a4e884b2517d2ad33603668212cbeda93540e1464812077ba1951af2b",
+            "report": {
+              "schema": "original-mounted-chassis-steering-first-v1",
+              "profile": "pickup",
+              "parentHash": "a31a1bd3502f3747a9b46294f3ba4fb9b329886e99829b1b0ff4e0e2a16e2536",
+              "sourceHash": "11bae2c3bf24ef87dd21d644a188de09bfacda924aa6fc905f1e5f8874886648",
+              "referenceHash": "d381d8c18381517919e42141044d9cf382790a7bfa5691de525de9e8a93cc702",
+              "parentParts": 143,
+              "originalBodyParts": 445,
+              "originalBodyHash": "1574d5b14dcd64376ae6f18a60e113a3930897f65d39dd1b4b9d2f14d25b2a84",
+              "chassisOnly": true,
+              "physicalFitCertified": false,
+              "releaseEligible": false,
+              "heldOutUsedForSelection": false,
+              "independentCADAccepted": true,
+              "sourceContinuousMotionAccepted": false,
+              "sourceMatedContactMotionAccepted": false,
+              "loadedMotionCertified": false,
+              "physicalStrengthCertified": false,
+              "actualChromiumAccepted": false,
+              "candidateHash": "bdb782991f737cb1512ecc03f9513abc23e43ae63988a040cda9d2ca02e06578",
+              "results": [
+                {
+                  "id": "original",
+                  "parts": 143,
+                  "hash": "a31a1bd3502f3747a9b46294f3ba4fb9b329886e99829b1b0ff4e0e2a16e2536",
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 14.995,
+                      "independent": 14.99
+                    },
+                    {
+                      "id": "left",
+                      "source": 12.5929,
+                      "independent": 12.59
+                    },
+                    {
+                      "id": "rear",
+                      "source": 14.3969,
+                      "independent": 14.4
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 15.2739,
+                      "independent": 15.27
+                    }
+                  ],
+                  "weightedCAD": 14.3147,
+                  "nineViews": true
+                },
+                {
+                  "id": "steering",
+                  "parts": 167,
+                  "hash": "bdb782991f737cb1512ecc03f9513abc23e43ae63988a040cda9d2ca02e06578",
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 23.3143,
+                      "independent": 23.31
+                    },
+                    {
+                      "id": "left",
+                      "source": 12.6813,
+                      "independent": 12.68
+                    },
+                    {
+                      "id": "rear",
+                      "source": 22.4384,
+                      "independent": 22.44
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 15.5941,
+                      "independent": 15.59
+                    }
+                  ],
+                  "weightedCAD": 18.507,
+                  "nineViews": true
+                }
+              ],
+              "strictResidual": [
+                0,
+                0
+              ],
+              "estimatedDepthNonRegression": true,
+              "holdoutNonRegression": null,
+              "sourceMotionScope": "Checked neutral steering alternative, sampled/conditional source motion and boundary evidence only; no loaded or physical fit.",
+              "chapters": 7,
+              "chapterImages": 7,
+              "sourceTriangleParity": true,
+              "externalCADArtifactsVerified": true
+            },
+            "source": {
+              "profile": "pickup",
+              "status": "candidate",
+              "reason": null,
+              "parentParts": 143,
+              "parts": 167,
+              "hash": "bdb782991f737cb1512ecc03f9513abc23e43ae63988a040cda9d2ca02e06578",
+              "nominal": 40,
+              "motionTested": 1,
+              "cardinalResidual": [
+                0,
+                0
+              ],
+              "strictNonRegression": true,
+              "estimatedDepthEligible": true,
+              "chapters": 7,
+              "physicalFitCertified": false,
+              "releaseEligible": false,
+              "heldOutUsedForSelection": false,
+              "independentCADAccepted": false,
+              "sourceContinuousMotionAccepted": false,
+              "sourceMatedContactMotionAccepted": false,
+              "loadedMotionCertified": false,
+              "physicalStrengthCertified": false,
+              "actualChromiumAccepted": false
+            }
+          },
+          {
+            "job": 164140177857,
+            "artifact": 18349160846,
+            "digest": "sha256:be64ca75a73167bd3783018d01c0564c62f4d2a17f181e098c4ae0e106853bd1",
+            "report": {
+              "schema": "original-mounted-chassis-steering-first-v1",
+              "profile": "van",
+              "parentHash": "65ee2488650e0eb81e4c2c2e0afa41780a30e20be59974f3959b99ef55b845e3",
+              "sourceHash": "a1933a5a217647b1bef0f2c61f44c1a274dfebf030ae70166a07aae55609c5e9",
+              "referenceHash": "c1b9a85b7e131afc7976b83a80250a098ea36f9f6e7feacbfbe6bffebae8a537",
+              "parentParts": 143,
+              "originalBodyParts": 477,
+              "originalBodyHash": "6968bccd45ba48cd6e54577a5d549eff0c9ddbc83756738dc564a94f2628805a",
+              "chassisOnly": true,
+              "physicalFitCertified": false,
+              "releaseEligible": false,
+              "heldOutUsedForSelection": false,
+              "independentCADAccepted": true,
+              "sourceContinuousMotionAccepted": false,
+              "sourceMatedContactMotionAccepted": false,
+              "loadedMotionCertified": false,
+              "physicalStrengthCertified": false,
+              "actualChromiumAccepted": false,
+              "candidateHash": "ac33c91a6ddcfa5c7fb0f610c482bf89a8b802b9ed5adfe5fc6a928f99584283",
+              "results": [
+                {
+                  "id": "original",
+                  "parts": 143,
+                  "hash": "65ee2488650e0eb81e4c2c2e0afa41780a30e20be59974f3959b99ef55b845e3",
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 11.3976,
+                      "independent": 11.4
+                    },
+                    {
+                      "id": "left",
+                      "source": 8.702,
+                      "independent": 8.7
+                    },
+                    {
+                      "id": "rear",
+                      "source": 11.4618,
+                      "independent": 11.46
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 15.8012,
+                      "independent": 15.84
+                    }
+                  ],
+                  "weightedCAD": 11.8492,
+                  "nineViews": true
+                },
+                {
+                  "id": "steering",
+                  "parts": 185,
+                  "hash": "ac33c91a6ddcfa5c7fb0f610c482bf89a8b802b9ed5adfe5fc6a928f99584283",
+                  "views": [
+                    {
+                      "id": "front",
+                      "source": 18.7898,
+                      "independent": 18.79
+                    },
+                    {
+                      "id": "left",
+                      "source": 8.8248,
+                      "independent": 8.82
+                    },
+                    {
+                      "id": "rear",
+                      "source": 18.6047,
+                      "independent": 18.6
+                    },
+                    {
+                      "id": "overhead",
+                      "source": 16.0998,
+                      "independent": 16.13
+                    }
+                  ],
+                  "weightedCAD": 15.5883,
+                  "nineViews": true
+                }
+              ],
+              "strictResidual": [
+                0,
+                0
+              ],
+              "estimatedDepthNonRegression": true,
+              "holdoutNonRegression": null,
+              "sourceMotionScope": "Checked neutral steering alternative, sampled/conditional source motion and boundary evidence only; no loaded or physical fit.",
+              "chapters": 8,
+              "chapterImages": 8,
+              "sourceTriangleParity": true,
+              "externalCADArtifactsVerified": true
+            },
+            "source": {
+              "profile": "van",
+              "status": "candidate",
+              "reason": null,
+              "parentParts": 143,
+              "parts": 185,
+              "hash": "ac33c91a6ddcfa5c7fb0f610c482bf89a8b802b9ed5adfe5fc6a928f99584283",
+              "nominal": 414,
+              "motionTested": 45,
+              "cardinalResidual": [
+                0,
+                0
+              ],
+              "strictNonRegression": true,
+              "estimatedDepthEligible": true,
+              "chapters": 8,
+              "physicalFitCertified": false,
+              "releaseEligible": false,
+              "heldOutUsedForSelection": false,
+              "independentCADAccepted": false,
+              "sourceContinuousMotionAccepted": false,
+              "sourceMatedContactMotionAccepted": false,
+              "loadedMotionCertified": false,
+              "physicalStrengthCertified": false,
+              "actualChromiumAccepted": false
+            }
+          }
+        ],
+        "scope": "Chassis-only, restricted nominal mechanism range; neutral independent CAD and chapter replay; no loaded or continuous source-mated-contact/physical claims."
+      },
+      "bodyReplay": {
+        "branch": {
+          "branch": "research/mechanism-first-body-replay",
+          "head": "859a6375d31cb6ff793f10562a79593881554bd7",
+          "tree": "68815e2e239b5940971a31a3edaed199909eb19b",
+          "files": [
+            {
+              "path": "scripts/mechanism-first-body-replay.cjs",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "376916df78130bfb594c459aabf3ac979be5faea"
+            },
+            {
+              "path": "car-incremental-fixed-body-motion.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "942d1776af378bf7dbf9497dd06c6000e91e2cc1"
+            },
+            {
+              "path": "car-refined-fixed-body-motion.js",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "1494f57a1958fcdb5900697e48ac2b31f507f973"
+            },
+            {
+              "path": ".github/workflows/mechanism-first-body-replay.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "71b901136504cea555618cf03d6b2f6c68263303"
+            }
+          ]
+        },
+        "status": "Queued exact original-body component replay around four independent chassis, checks connectivity, source-triangle clashes, conservative continuous new-body sweep separation, no new moving mates, existing support/strict access and original-vs-partial CAD/guide. This is not final body."
+      },
+      "physicalFitCertified": false,
+      "releaseEligible": false
     }
   },
   "executorRestored31": {
