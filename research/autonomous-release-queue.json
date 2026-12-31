@@ -101973,6 +101973,160 @@
         "sourceRegressionStillWithheld": true
       },
       "terminalOffline": true
+    },
+    "turn49": {
+      "release": {
+        "live": "3.17",
+        "candidate": "3.20",
+        "pr": 326,
+        "head": "053601e8d4db672e57c2e9dd1a1d6ee4737347ad",
+        "checks": {
+          "queued": 17,
+          "success": 31,
+          "in_progress": 10
+        }
+      },
+      "pickup890": {
+        "candidateHash": "e3462f33c3f1fd5a5ccdfaacd5f37daccfe6a2ad52bdea1605136a5927322628",
+        "run": 52982631811,
+        "artifact": 18336957635,
+        "digest": "sha256:206d32e4d3cc062936aac8929bff81e59dc59832dc54daf7b31385b20c0aa1a9",
+        "independentCAD": "passed",
+        "weightedSourceBefore": 67.3746,
+        "weightedSourceAfter": 68.1699,
+        "nominalChapters": 40,
+        "strictResidual": 354
+      },
+      "pinRepair874": {
+        "branch": "research/pickup-874-concealed-pin-repair-cad",
+        "head": "cebabb4af6dfa7dced7a1824a7b95e31f291cc1e",
+        "fixtureHash": "c7122d8fc4dfa04156260d8d7182f8d038f3090559407c42d09b46f52fa4eaba",
+        "candidateHash": "73c952bedc6c29f893fede6807cd17304b566d23b85b5ef303daa861b46f54e1",
+        "run": 52987892752,
+        "independentCAD": "queued",
+        "parts": [
+          890,
+          882,
+          874
+        ],
+        "strictResidual": [
+          354,
+          275,
+          233
+        ],
+        "retainedReleased": 105,
+        "removedPinCount": 16,
+        "nominalChapters": 38,
+        "nominalResidual": 0,
+        "sourceSilhouettes": [
+          63.9575,
+          67.4685,
+          63.9575,
+          77.296
+        ],
+        "sourceDepthChange": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "visibleCoverageUnchanged": true,
+        "roleCuesProtected": true,
+        "supportDifferential": "exact non-regression",
+        "sourceScope": "original synthetic masks reconstructed exactly; full original job hash not reproduced"
+      },
+      "genericRepair": {
+        "branch": "research/source-guided-concealed-pin-repair",
+        "head": "cd366635f9208e1e01f1a90290024834b3932a70",
+        "run": 52988258951,
+        "jobStatus": "queued",
+        "classes": [
+          "hatchback",
+          "pickup",
+          "van"
+        ],
+        "moduleBlob": "adc68a80b1df83d1441d63cb1ac65f3d55b719cc"
+      },
+      "otherVerified": {
+        "pickup651": {
+          "run": 52968790877,
+          "independentCAD": "passed",
+          "weightedBefore": 58.735,
+          "weightedAfter": 58.8539,
+          "chapters": 28
+        },
+        "sourceGuidedTiles": {
+          "run": 52966176791,
+          "results": [
+            {
+              "class": "hatchback",
+              "parts": [
+                659,
+                708
+              ],
+              "smoothGain": 2.2719
+            },
+            {
+              "class": "pickup",
+              "parts": [
+                604,
+                616
+              ],
+              "smoothGain": 0.6196
+            },
+            {
+              "class": "van",
+              "parts": [
+                666,
+                670
+              ],
+              "smoothGain": 0.3112
+            }
+          ],
+          "sourceGates": "passed current prior",
+          "externalCAD": "not yet verified"
+        },
+        "depthEdges": {
+          "run": 52961434191,
+          "hatchback": {
+            "parts": [
+              659,
+              675
+            ],
+            "historicalSourceAndDepth": "passed",
+            "externalCAD": "passed",
+            "chapters": 29
+          },
+          "van": "historical overhead depth deficit remains",
+          "pickup": "historical depth deficits remain"
+        },
+        "connectedCut": {
+          "run": 52957254891,
+          "hatchback": {
+            "parts": [
+              679,
+              680
+            ],
+            "externalCAD": "passed",
+            "chapters": 29
+          },
+          "pickup": {
+            "parts": [
+              600,
+              606
+            ],
+            "externalCAD": "passed",
+            "chapters": 26
+          },
+          "van": "no accepted candidate"
+        },
+        "upperContours": {
+          "run": 52959576244,
+          "status": "failed; withheld"
+        }
+      },
+      "physicalFitCertified": false,
+      "releaseEligible": false
     }
   },
   "executorRestored31": {
