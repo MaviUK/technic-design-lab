@@ -1,0 +1,49 @@
+name: Exact assembly memo on a frozen actual broad-shell route (research)
+on:
+  push:
+    branches: [research/exact-assembly-memo]
+    paths: ['.github/workflows/exact-assembly-memo-actual.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-worker-route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate the previously accepted observed-window estate input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/frozen-estate"
+          cd "$RUNNER_TEMP/frozen-estate"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18122283029" > metadata.json
+          jq -e '.id == 18122283029 and .name == "original-estate-window-then-broad-shell" and .expired == false and .digest == "sha256:f85b8140d36187e9fbae940904057c5047bd85507a12d7b5d3ffd8872beefee9" and .workflow_run.id == 52464775230 and .workflow_run.head_sha == "93da7a29288ef104809cfe0c0cbff99c8ef70b4d"' metadata.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18122283029/zip" > frozen.zip
+          echo "f85b8140d36187e9fbae940904057c5047bd85507a12d7b5d3ffd8872beefee9  frozen.zip" | sha256sum -c -
+          unzip -q frozen.zip -d archive
+          mapfile -t paths < <(find archive -type f -name original-job.json)
+          test "${#paths[@]}" -eq 1
+          dir="$(realpath "$(dirname "${paths[0]}")")"
+          for file in original-job.json job.json model.json; do test -s "$dir/$file"; done
+          echo "ACTUAL_ESTATE_DIR=$dir" >> "$GITHUB_ENV"
+      - name: Exact current production validator and opt-in research session A/B on same inputs
+        run: |
+          node --check research/validator/connections-memo.js
+          node --check scripts/research-exact-assembly-memo-worker.cjs
+          node scripts/research-exact-assembly-memo-worker.cjs "$ACTUAL_ESTATE_DIR" "$RUNNER_TEMP/assembly-memo"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-assembly-memo-estate-actual-worker
+          path: |
+            ${{ runner.temp }}/assembly-memo
+            ${{ runner.temp }}/frozen-estate/metadata.json
+          if-no-files-found: warn
