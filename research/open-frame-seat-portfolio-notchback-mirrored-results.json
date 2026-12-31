@@ -1,0 +1,2035 @@
+{
+  "pairs": [
+    {
+      "negative": 0,
+      "positive": 0,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-0-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "6536",
+          "position": [
+            5,
+            6,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-0-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-0-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "6536",
+          "position": [
+            5,
+            6,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-0-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 1,
+      "positive": 1,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-1-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "6536",
+          "position": [
+            5,
+            7,
+            -5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-1-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-1-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "6536",
+          "position": [
+            5,
+            7,
+            5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-1-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 2,
+      "positive": 2,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-2-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "6536",
+          "position": [
+            5,
+            7,
+            -7
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split--6-2-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-2-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "6536",
+          "position": [
+            5,
+            7,
+            7
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split-6-2-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 3,
+      "positive": 3,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-3-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            6,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-3-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-3-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            6,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-3-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 4,
+      "positive": 4,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-4-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            7,
+            -5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-4-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-4-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            7,
+            5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-4-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 6,
+      "positive": 7,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-6-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            7,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-6-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-7-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            7,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-7-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 9,
+      "positive": 9,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-9-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            5,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-9-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-9-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            5,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-9-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 10,
+      "positive": 10,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-10-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            7,
+            -4
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-10-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-10-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            7,
+            4
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-10-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 11,
+      "positive": 11,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-11-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            7,
+            -5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-11-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-11-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            7,
+            5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-11-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 13,
+      "positive": 14,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-13-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            7,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-13-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-14-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            7,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-14-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 28,
+      "positive": 28,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-28-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32316",
+          "position": [
+            5,
+            7,
+            -4
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-28-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            8,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-28-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32316",
+          "position": [
+            5,
+            7,
+            4
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-28-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 68,
+      "positive": 64,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split--6-68-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "6536",
+          "position": [
+            5,
+            6,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-68-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split-6-64-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "6536",
+          "position": [
+            5,
+            6,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-64-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 69,
+      "positive": 65,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split--6-69-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "6536",
+          "position": [
+            5,
+            7,
+            -5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-69-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split-6-65-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "6536",
+          "position": [
+            5,
+            7,
+            5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-65-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 70,
+      "positive": 66,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split--6-70-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "6536",
+          "position": [
+            5,
+            7,
+            -7
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split--6-70-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split-6-66-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "6536",
+          "position": [
+            5,
+            7,
+            7
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split-6-66-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 71,
+      "positive": 67,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split--6-71-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            6,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-71-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split-6-67-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            6,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-67-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 72,
+      "positive": 68,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split--6-72-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            7,
+            -5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-72-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split-6-68-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            7,
+            5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-68-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 74,
+      "positive": 71,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split--6-74-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            7,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-74-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split-6-71-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "43857",
+          "position": [
+            5,
+            7,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-71-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 77,
+      "positive": 73,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split--6-77-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            5,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split--6-77-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split-6-73-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            5,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            1,
+            0
+          ],
+          "id": "notch-front-split-6-73-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 78,
+      "positive": 74,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split--6-78-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            7,
+            -4
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-78-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split-6-74-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            7,
+            4
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-74-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 79,
+      "positive": 75,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split--6-79-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            7,
+            -5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-79-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split-6-75-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            7,
+            5
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-75-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 81,
+      "positive": 78,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split--6-81-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            7,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-81-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split-6-78-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            7,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-78-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    },
+    {
+      "negative": 96,
+      "positive": 92,
+      "parts": 483,
+      "placements": [
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            -6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split--6-96-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32316",
+          "position": [
+            5,
+            7,
+            -4
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            -1
+          ],
+          "id": "notch-front-split--6-96-1",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32523",
+          "position": [
+            5,
+            10,
+            6
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            -1,
+            0
+          ],
+          "id": "notch-front-split-6-92-0",
+          "colour_key": "unspecified"
+        },
+        {
+          "part": "32316",
+          "position": [
+            5,
+            7,
+            4
+          ],
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "along": [
+            0,
+            0,
+            1
+          ],
+          "id": "notch-front-split-6-92-1",
+          "colour_key": "unspecified"
+        }
+      ],
+      "components": 3,
+      "requiredSeats": 6,
+      "retained": true,
+      "nominalSymmetry": true,
+      "physicalFitCertified": false
+    }
+  ],
+  "originalComponents": 3,
+  "originalParts": 481,
+  "requiredSeats": 6,
+  "sourceRoleAccepted": false,
+  "connectedAssemblyAccepted": false,
+  "releaseEligible": false,
+  "physicalFitCertified": false
+}
