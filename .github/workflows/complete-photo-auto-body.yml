@@ -80,26 +80,29 @@ jobs:
           esac
           cp "$(cat "$RUNNER_TEMP/frozen/path")/$job" "$RUNNER_TEMP/frozen-job.json"
       - name: Authenticate previously independently accepted full route candidate (not used to select parts)
-        if: matrix.profile != 'estate'
         env:
           GH_TOKEN: ${{ github.token }}
           NAME: ${{ matrix.profile }}
         run: |
           set -euo pipefail
+          priorRun=52911807994
+          priorHead=3034c4519574a7c6ad5db3ce54b8fca0eaa65c62
+          priorName="exact-complete-auto-route-parity-$NAME"
           case "$NAME" in
-            roadster) aid=18308691961; sha=d3147866c428eb3063b2ee629bfdd37bf3d5ee1354fbbb2f4039c8389275ae1a ;;
-            crossover) aid=18309256877; sha=2c277212fa1565428fd5153996ac0da733c6d80c97006fa0c8c2a11f1d994939 ;;
-            van) aid=18309876076; sha=4f9b05b819abbf7f123a822ed5f06b058ba68e0b8c3774497f734df555cbfd86 ;;
+            estate) aid=18309889918; sha=67a9f2484842de1012293878276e6556bd4bc696f5a320631292930c5582fe84; priorRun=52917636526; priorHead=99115a28d4a2cda6991ad351a20530a389534515; priorName=exact-cumulative-role-protected-estate; expectedParts=815 ;;
+            roadster) expectedParts=608; aid=18308691961; sha=d3147866c428eb3063b2ee629bfdd37bf3d5ee1354fbbb2f4039c8389275ae1a ;;
+            crossover) expectedParts=643; aid=18309256877; sha=2c277212fa1565428fd5153996ac0da733c6d80c97006fa0c8c2a11f1d994939 ;;
+            van) expectedParts=671; aid=18309876076; sha=4f9b05b819abbf7f123a822ed5f06b058ba68e0b8c3774497f734df555cbfd86 ;;
             *) exit 1 ;;
           esac
           gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$aid" >/tmp/prior-meta.json
-          jq -e --arg id "$aid" --arg name "exact-complete-auto-route-parity-$NAME" --arg sha "sha256:$sha" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == 52911807994 and .workflow_run.head_sha == "3034c4519574a7c6ad5db3ce54b8fca0eaa65c62"' /tmp/prior-meta.json
+          jq -e --arg id "$aid" --arg name "$priorName" --arg sha "sha256:$sha" --arg run "$priorRun" --arg head "$priorHead" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' /tmp/prior-meta.json
           gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$aid/zip" >/tmp/prior.zip
           echo "$sha  /tmp/prior.zip" | sha256sum -c -
           unzip -q /tmp/prior.zip -d /tmp/prior
           p=$(find /tmp/prior -type f -name report.json -path "*/full-auto/report.json")
           test -f "$p"
-          jq -e --arg name "$NAME" '.name == $name and .eligible == true and .final.eligible == true and all(.comparisons[]; .holdout.nonRegression == true) and .physicalFitCertified == false' "$p"
+          jq -e --arg name "$NAME" --arg count "$expectedParts" '.name == $name and .ending == ($count|tonumber) and .eligible == true and .final.eligible == true and all(.comparisons[]; .holdout.nonRegression == true) and .physicalFitCertified == false' "$p"
           test -f "$(dirname "$p")/result.json"
           echo "PRIOR_FINAL=$(dirname "$p")/result.json" >> "$GITHUB_ENV"
       - name: Actual Chromium original photo inputs, complete native workers, cancel and history
