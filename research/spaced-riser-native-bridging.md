@@ -1,0 +1,5 @@
+# Spaced riser reinforcement study
+
+Research-only. On frozen synthetic roadster, van and pickup models, ordinary nominal validation and articulation replay pass. More connected seats reduce possible idealised rotation targets, but the preliminary pinned-native fixed-camera check found visible depth differences in all three tested combinations. These results are not source-role acceptance or real physical fit. Candidate combinations are withheld. An overlapping diagnostic execution also means native results must be re-run bound to the exact candidate hash before using this evidence for acceptance. Next: use fixed native occlusion/clash as a pruning gate for candidate selection, freeze a subset, rerun full resolution and independent source checks.
+
+`node scripts/spaced-riser-native-bridge-replay.cjs` replays the exact frozen nominal candidate, including a forged added-cell rejection test. Native visibility, independent CAD, access, source reference and physical checks are separate; this branch must not be deployed.
