@@ -18,7 +18,18 @@ function benchmark(F,Core){const rows=[];for(const name of Object.keys(F.config)
 const A=require('node:assert/strict'),F=require('./original-mesh-vehicle-fixtures'),Old=require('../.prior-photo-model.cjs'),Next=require('../car-photo-model');
 const previous=benchmark(F,Old),candidate=benchmark(F,Next);A.equal(previous.length,candidate.length);let improved=0;
 for(const [i,q] of candidate.entries()){const p=previous[i];A.equal(q.name,p.name);A.equal(q.v,p.v);A.equal(q.mode,p.mode);A.equal(q.accepted,p.accepted);if(q.mode==='vignette'){A(q.accepted&&q.iou===1&&q.method==='smooth-border-quadratic');if(q.iou>p.iou)improved++;}else A.deepEqual(q,p,'Established photo-intake control changed');}
-A.equal(candidate.filter(q=>q.mode==='vignette').length,28);A.equal(improved,26);
+// Keep the original seven-class benchmark invariant while checking every added
+// class, instead of mistaking a historical 28-view fixture count for the catalogue.
+const historical=["hatchback","pickup","coupe","estate","van","crossover","roadster"],additional=["cabover","fastback"],classes=Object.keys(F.config);
+A(historical.concat(additional).every(name=>classes.includes(name)));
+const vignetteRows=candidate.filter(q=>q.mode==='vignette');
+A.equal(vignetteRows.length,classes.length*views.length);
+for(const name of classes)A.equal(vignetteRows.filter(q=>q.name===name).length,views.length);
+A.equal(vignetteRows.filter(q=>historical.includes(q.name)).length,28);
+A.equal(candidate.filter((q,i)=>q.mode==='vignette'&&historical.includes(q.name)&&q.iou>previous[i].iou).length,26);
+A.equal(vignetteRows.filter(q=>additional.includes(q.name)).length,8);
+A.equal(candidate.filter((q,i)=>q.mode==='vignette'&&additional.includes(q.name)&&q.iou>previous[i].iou).length,6);
+A.equal(improved,candidate.filter((q,i)=>q.mode==='vignette'&&q.iou>previous[i].iou).length);
 function variation(r,mode){const {width:w,height:h,mask,data}=r,out=new Uint8ClampedArray(data);for(let i=0;i<mask.length;i++){const x=i%w,y=i/w|0,u=2*x/(w-1)-1,v=2*y/(h-1)-1,q=u*u+v*v,n=((Math.imul(i+13,1664525)+1013904223)>>>15)%9-4;const a=[...out.subarray(i*4,i*4+3)];if(!mask[i]){for(let k=0;k<3;k++){if(mode==="mild")a[k]-=12*q;else if(mode==="strong")a[k]-=38*q;else if(mode==="combined-noise")a[k]-=25*q;else if(mode==="coloured")a[k]=235-16*k-(18+6*k)*u*u-(29-3*k)*v*v+9*u-8*v;else if(mode==="asymmetric")a[k]-=12*u*u+31*v*v+10*u;else if(mode==="bright-centre-clipped")a[k]+=25-35*q;}}if(mode==="combined-noise")for(let k=0;k<3;k++)a[k]+=n;out.set([...a,255],i*4)}return {width:w,height:h,data:out}}
 function run(C,r,im,v){try{const p=C.analyse(im,{view:v,includeMask:true});let t=0,m=0,tp=0;for(let i=0;i<r.mask.length;i++){t+=r.mask[i];m+=p.foregroundMask[i];tp+=r.mask[i]&&p.foregroundMask[i]?1:0;}return {ok:true,iou:tp/(m+t-tp),method:p.backgroundEvidence?.method??null,fp:m-tp,fn:t-tp}}catch(e){return {ok:false,reason:e.message}}}
 const expandedModes=['mild','strong','combined-noise','coloured','asymmetric','bright-centre-clipped'],expanded=[];
