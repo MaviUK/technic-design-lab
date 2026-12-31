@@ -10,8 +10,8 @@
  function create(hash){
  if(typeof hash!=='function')throw Error('A bound SHA-256 fingerprint provider is required.');
  const A=Assembly.create(hash);
-const schema='technic-cad-rigid-sequence-research-small-exact-v1',policy=Object.freeze({maxClusterParts:24,maxClusterGroups:24,maxDepth:3,maxStates:24,maxInnerStates:8,maxClosuresPerState:36,maxChildren:6,maxEvaluatedClusters:180,chapterMaxParts:24,exactResidualGroups:Small.LIMIT_GROUPS,exactResidualParts:Small.LIMIT_PARTS});
-const scope='Bounded hierarchical construction using the v1.30 nominal paired blocker model. Connected rigid groups may translate together in cardinal directions only; each must have a separately replayable internal assembly sequence and documented exposed seats. Research fallback exhaustively checks every proper subset of up to ten remaining or rewound groups with the same rigid-path rules. Preassembled rim/tyre fit and pin release remain conditional. No flexible motion, rotation, actual rigidity, hand/tool access, clutch, strength or physical buildability verified.';
+const schema='technic-cad-rigid-sequence-research-directed-closure-v2',policy=Object.freeze({maxClusterParts:24,maxClusterGroups:24,maxDepth:3,maxStates:24,maxInnerStates:8,maxClosuresPerState:36,maxChildren:6,maxEvaluatedClusters:180,chapterMaxParts:24,exactResidualGroups:Small.LIMIT_GROUPS,exactResidualParts:Small.LIMIT_PARTS});
+const scope='Bounded hierarchical construction using the v1.30 nominal paired blocker model. Connected rigid groups may translate together in cardinal directions only; each must have a separately replayable internal assembly sequence and documented exposed seats. Research fallback retains the exact exhaustive ten-group search and extends to up to sixteen remaining or rewound groups using exact directed blocker-closed subset unions, same rigid-path and internal replay rules. A deterministic budget-limited result is unresolved, not a proof of impossibility. Preassembled rim/tyre fit and pin release remain conditional. No flexible motion, rotation, actual rigidity, hand/tool access, clutch, strength or physical buildability verified.';
 const directions=['+X','-X','+Y','-Y','+Z','-Z'],key=ids=>[...ids].sort().join('\0'),flip=a=>a.map(v=>-v||0),label=a=>(a.find(v=>v)>0?'+':'-')+'XYZ'[a.findIndex(v=>v)],same=(a,b)=>String(a)===String(b);
 function setup(raw){
  const graph=A.rigidGraph(raw);
@@ -168,7 +168,7 @@ function analyse(raw){
  const active=replay(ctx,ctx.all,solved.removed);
  if(key(active)!==key(solved.remaining))throw Error('Internal replay residual differs.');
  const counts=moves=>moves.reduce((n,m)=>n+(m.internalRemoval?1+counts(m.internalRemoval):0),0);
- report.stats={...stats,scopeLimitsApplied:stats.budgetLimited||stats.clusterSizeWithheld>0||stats.shortlistWithheld>0||stats.branchWithheld>0||stats.depthLimitWithheld>0,singletonResidualParts:ctx.parts(initial.remaining),residualParts:ctx.parts(active),removedParts:raw.length-ctx.parts(active),rigidOperations:counts(solved.removed),topLevelOperations:solved.removed.length};
+ report.stats={...stats,scopeLimitsApplied:stats.budgetLimited||stats.clusterSizeWithheld>0||stats.shortlistWithheld>0||stats.branchWithheld>0||stats.depthLimitWithheld>0||stats.exactFallback.some(x=>x.budgetLimited||x.scopeLimit),singletonResidualParts:ctx.parts(initial.remaining),residualParts:ctx.parts(active),removedParts:raw.length-ctx.parts(active),rigidOperations:counts(solved.removed),topLevelOperations:solved.removed.length};
  report.removals=solved.removed;
  report.subassemblyWitnesses=solved.removed.filter(m=>m.internalRemoval).map(m=>({placementIds:m.placementIds,insertionDirection:m.insertionDirection,travelStuds:m.travelStuds,boundaryMates:m.boundaryMates,internalEvidence:m.internalEvidence,internalSteps:buildSteps(ctx,m.internalRemoval),physicalFitCertified:false}));
  if(active.size){

@@ -1,7 +1,7 @@
-name: Original residual-core exact same-host pin reseating (research)
+name: Original residual sixteen-group exact directed closure search (research)
 on:
   push:
-    branches: [research/original-residual-pin-reseat]
+    branches: [research/original-directed-closure-core16]
 permissions:
   contents: read
   actions: read
@@ -39,14 +39,15 @@ jobs:
           p=$(find /tmp/frozen-class -type f -name frozen-job.json)
           test -f "$p"
           echo "FROZEN_CLASS_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
-      - name: Preserved early detail followed by complete source contour and carrier recovery
+      - name: Exact closed-subset controls and original no-geometry-change residual review
         run: |
-          node --check car-scale-upper.js
-          node --check scripts/research-original-residual-pin-reseat.cjs
-          node scripts/research-original-residual-pin-reseat.cjs "${{ matrix.profile }}" "$FROZEN_CLASS_DIR" /tmp/residual-rescue
+          node --check cad-small-core-exhaustive.js
+          node scripts/research-directed-closure-controls.cjs
+          node --check scripts/research-original-directed-closure-core16.cjs
+          node scripts/research-original-directed-closure-core16.cjs "${{ matrix.profile }}" "$FROZEN_CLASS_DIR" /tmp/directed-closure-core16
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: original-residual-pin-reseat-${{ matrix.profile }}
-          path: /tmp/residual-rescue/
+          name: original-directed-closure-core16-${{ matrix.profile }}
+          path: /tmp/directed-closure-core16/
           if-no-files-found: warn
