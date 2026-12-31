@@ -1,0 +1,125 @@
+name: Cumulative additional original minivan and saloon actual photo browser/CAD (research)
+on:
+  push:
+    branches: [research/cumulative-additional-original-photo-classes]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  complete-photo-body:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: minivan
+            artifact: 18243147373
+            name: oblique-core-new-vehicle-minivan
+            sha: b68d79c3991eaf9c99a2ce82e1abcd2e1a3e07b7554ffb9a1068a830d89c867c
+            run: 52755718796
+            head: 2ee9080a64641cb5ea1c755d243b9688e04ac078
+            file: frozen-job.json
+          - profile: notchback
+            artifact: 18259686215
+            name: original-new-class-notchback
+            sha: 75ff72da33d619c3902ae721fde9ee7cccbd6f2f6ec27276b78f6ff4bacbec8d
+            run: 52790663548
+            head: 14ce2d798ddbae5533c7e5fe8cd8c324db9efefe
+            file: frozen-job.json
+    env:
+      NAME: ${{ matrix.profile }}
+      ID: ${{ matrix.artifact }}
+      ART_NAME: ${{ matrix.name }}
+      DIGEST: ${{ matrix.sha }}
+      RUN_ID: ${{ matrix.run }}
+      SOURCE_HEAD: ${{ matrix.head }}
+      SOURCE_FILE: ${{ matrix.file }}
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: |
+          set -euo pipefail
+          google-chrome --version
+          node car-photo-finish-policy.test.cjs
+          node scripts/three-hole-observed-role-provenance.test.cjs
+          node scripts/leocad-chapter-camera.test.cjs
+          node --check scripts/research-additional-original-photos.cjs
+          node scripts/build.cjs
+          for f in car-photo-finish-policy.js car-photo-ui.js index.html car-expanded-native-portfolio-evidence.js car-three-hole-native-portfolio-evidence.js car-three-hole-native-portfolio-worker.js car-selected-three-hole-native-portfolio.js car-calibrated-holdout-projection.js car-estimated-perspective-role-guard.js; do cmp "$f" "dist/$f"; done
+      - name: Authenticate unchanged original four-upload source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/frozen
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ID" >/tmp/frozen/meta.json
+          jq -e --arg id "$ID" --arg name "$ART_NAME" --arg sha "sha256:$DIGEST" --arg run "$RUN_ID" --arg head "$SOURCE_HEAD" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == ($run|tonumber) and .workflow_run.head_sha == $head' /tmp/frozen/meta.json
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$ID/zip" >/tmp/frozen/original.zip
+          printf '%s  /tmp/frozen/original.zip\n' "$DIGEST" | sha256sum -c -
+          unzip -q /tmp/frozen/original.zip -d /tmp/frozen/archive
+          mapfile -t paths < <(find /tmp/frozen/archive -type f -name "$SOURCE_FILE")
+          test "${#paths[@]}" -eq 1
+          cp "${paths[0]}" /tmp/frozen/frozen-job.json
+      - name: Actual Chromium complete source-only queue, exact evidence for every route, independent held-out geometry and roles
+        run: |
+          set -euo pipefail
+          node scripts/research-additional-original-photos.cjs "$NAME" /tmp/frozen/frozen-job.json /tmp/full-auto
+          node - <<'NODE'
+          const A=require('node:assert/strict'),fs=require('node:fs'),r=require('/tmp/full-auto/result.json'),report=require('/tmp/full-auto/report.json');
+          A(report.eligible&&report.final.eligible&&report.comparisons.every(x=>x.holdout.nonRegression));A.equal(report.physicalFitCertified,false);A.equal(r.access.report.stats.residualParts,0);fs.writeFileSync('/tmp/full-auto/cad-input.json',JSON.stringify({id:'complete-auto-route-parity-'+report.name,frontEnd:r.candidate.source.frontEnd,placements:r.candidate.placements,cadStepGroups:r.access.report.chapters}));
+          NODE
+      - name: Prepare CAD runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglu1-mesa libxcb-xinerama0 libxcb-cursor0 python3-pil unzip
+      - name: Prepare official LeoCAD v26.09 and exact pinned LDraw archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/leocad"
+          cd "$RUNNER_TEMP/leocad"
+          curl --fail --retry 3 --retry-all-errors --retry-delay 2 --silent --show-error --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' 'https://api.github.com/repos/leozide/leocad/releases/tags/v26.09' -o release.json
+          jq -e '[.assets[] | select(.name | test("\\.AppImage$"; "i")) | select(.name | test("arm|aarch"; "i") | not)] | if length == 1 then .[0] else error("Expected exactly one x86 AppImage") end | select(.digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) | select(.browser_download_url | startswith("https://github.com/leozide/leocad/releases/download/v26.09/"))' release.json > asset.json
+          curl --fail --location --retry 2 --silent --show-error "$(jq -r .browser_download_url asset.json)" -o leocad.AppImage
+          printf '%s  leocad.AppImage\n' "$(jq -r .digest asset.json | cut -d: -f2)" | sha256sum -c -
+          chmod +x leocad.AppImage
+          ./leocad.AppImage --appimage-extract >/dev/null
+          cat > "$RUNNER_TEMP/leocad-run" <<'SH'
+          #!/usr/bin/env bash
+          exec xvfb-run -a -s '-screen 0 1280x1024x24' "$RUNNER_TEMP/leocad/squashfs-root/AppRun" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/leocad-run"
+          cd "$GITHUB_WORKSPACE"
+          bash scripts/acquire-pinned-ldraw.sh scripts/ldraw-cad-source.json "$RUNNER_TEMP/leocad/library.zip" artifact-first
+          unzip -q "$RUNNER_TEMP/leocad/library.zip" -d "$RUNNER_TEMP/leocad/library"
+          lib="$RUNNER_TEMP/leocad/library/ldraw"
+          test -d "$lib/parts" && test -d "$lib/p"
+          echo "LEOCAD_LIB=$lib" >> "$GITHUB_ENV"
+          echo "LEOCAD_BIN=$RUNNER_TEMP/leocad-run" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/cad-settings" >> "$GITHUB_ENV"
+      - name: Independent native CAD inventory and complete assembly chapters
+        run: |
+          set -euo pipefail
+          node scripts/leocad-worker.cjs /tmp/full-auto/cad-input.json /tmp/full-auto-cad
+          cmp /tmp/full-auto/provisional-chapters.ldr /tmp/full-auto-cad/model.ldr
+          node - <<'NODE'
+          const A=require('node:assert/strict'),r=require('/tmp/full-auto-cad/report.json'),p=require('/tmp/full-auto/report.json');A.equal(r.status,'external-cad-evidence-verified');A.equal(r.partCount,p.ending);A.equal(r.csvComparison.matches,true);A.equal(r.artifactEvidence.images.length,9+p.chapterCount);A.equal(r.physicalFitCertified,false);console.log('ADDITIONAL_ORIGINAL_PHOTO_CAD_PASS',JSON.stringify({name:p.name,parts:p.ending,chapters:p.chapterCount,images:r.artifactEvidence.images.length,physicalFitCertified:false,releaseEligible:false}));
+          NODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-cumulative-additional-original-${{ matrix.profile }}
+          path: |
+            /tmp/full-auto
+            /tmp/full-auto-cad
+          if-no-files-found: warn
