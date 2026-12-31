@@ -2,7 +2,7 @@
  * geometry only: each panel has separated roots on at least two distinct
  * retained parts, with exact pin mates and no moved or floated stock. */
 'use strict';
-const C=require('./connections'),B=require('./cad-bridge'),P=require('./parts'),Native=require('./cad-native-parts'),Skin=require('./car-exterior-skin'),Mount=require('./car-wheel-mount'),H=require('./car-access-sha256'),Mirror=require('./car-native-panel-mirror-portfolio');
+(function(root,f){const local=typeof module==='object'&&module.exports,api=f(...(local?["connections","cad-bridge","parts","cad-native-parts","car-exterior-skin","car-wheel-mount","car-access-sha256","car-native-panel-mirror-portfolio"].map(n=>require('./'+n)):[root.TechnicConnections,root.TechnicCadBridge,root.TechnicParts,root.TechnicCadNativeParts,root.TechnicCarExteriorSkin,root.TechnicCarMount,root.TechnicAccessSHA256,root.TechnicNativePanelMirrorPortfolio ]));if(local)module.exports=api;else root.TechnicNativePanelSeatResearch=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,B,P,Native,Skin,Mount,H,Mirror){'use strict';
 const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],round=x=>Math.round(x*1e6)/1e6||0,key=v=>v.map(round).join(','),dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),same=(a,b)=>key(a)===key(b),add=(a,b,k=1)=>a.map((x,i)=>round(x+k*b[i])),sub=(a,b)=>add(a,b,-1),dist=(a,b)=>Math.hypot(...sub(a,b)),direction=a=>axes.findIndex(x=>same(x,a)),axisKey=a=>Math.floor(direction(a)/2),canon=a=>axes[axisKey(a)*2],raw=(id,part,position,axis,along)=>({id,part,position,axis,along,colour_key:'unspecified'}),flags={physicalFitCertified:false,independentCADAccepted:false,heldOutUsedForSelection:false,releaseEligible:false};
 const roles=new Set(['glass','side-window','windscreen','rear-window','headlight','rear-lamp','grille','front-bumper','rear-bumper']);
 function stock(){return P.catalog.filter(d=>Native.parts[d.id]&&d.geometryStatus==='nominal'&&['panel','curved-panel'].includes(d.kind));}
@@ -49,4 +49,5 @@ function merge(l,o){
  const oldSkin=l.exteriorSkin??{},partIds=[...(oldSkin.partIds??[]),...o.added.map(p=>p.id)],record={mode:'independently-rooted-native-technic-panel' ,partIds:o.added.map(p=>p.id),skinIds:o.skins,roots:o.roots,hosts:o.hosts,spread:o.spread,mirrored:o.mirrored===true,...flags};
  return {...l,placements,validation:v,bom:C.billOfMaterials(placements),exteriorSkin:{...oldSkin,appearance:{...oldSkin.appearance,...Object.fromEntries(o.skins.map(id=>[id,'body']))},partIds,groups:[...(oldSkin.groups??[]),record],addedParts:partIds.length},researchNativePanel:{groups:[...(l.researchNativePanel?.groups??[]),record],...flags}};
 }
-module.exports=Object.freeze({stock,roots,anchorPairs,bbox,proposals,merge});
+return Object.freeze({stock,roots,anchorPairs,bbox,proposals,merge});
+});

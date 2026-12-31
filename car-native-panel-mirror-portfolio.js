@@ -2,7 +2,7 @@
  * only: pinned source triangle, role, source depth and independent CAD gates
  * still apply before accepting any actual vehicle refinement. */
 'use strict';
-const C=require('./connections'),P=require('./parts'),Native=require('./cad-native-parts');
+(function(root,f){const local=typeof module==='object'&&module.exports,api=f(...(local?["connections","parts","cad-native-parts"].map(n=>require('./'+n)):[root.TechnicConnections,root.TechnicParts,root.TechnicCadNativeParts ]));if(local)module.exports=api;else root.TechnicNativePanelMirrorPortfolio=api;})(typeof globalThis!=='undefined'?globalThis:this,function(C,P,Native){'use strict';
 const handed={'80267':'80268','80268':'80267','2438':'2442','2442':'2438','61071':'61070','61070':'61071','4527':'5426','5426':'4527','67142':'68196','68196':'67142'},mirrorPart=id=>handed[id]??id,round=x=>Math.round(x*1e6)||0,vec=(p,m)=>p.map((v,i)=>round(i===2&&m?-v:v)),axis=a=>a.map(Math.abs).map(round),flags={physicalFitCertified:false,independentCADAccepted:false,heldOutUsedForSelection:false,releaseEligible:false};
 function box(b,m){const a=vec(b.min,m),c=vec(b.max,m);return [a.map((v,i)=>Math.min(v,c[i])),a.map((v,i)=>Math.max(v,c[i]))];}
 function port(p,m){return p?[p.type,vec(p.center,m),axis(p.axis),round(p.depth??0)]:null;}
@@ -26,4 +26,5 @@ function portfolio(singles,{cap=300}={}){
  for(const a of singles){const rows=by.get(signature(a,true))??[];for(const b of rows){if(a.sig.localeCompare(b.sig)>=0)continue;const q=combine(a,b);if(!q||used.has(q.sig))continue;used.add(q.sig);found.push(q);}}
  found.sort((a,b)=>b.metric.score-a.metric.score||b.spread-a.spread||b.span-a.span||a.sig.localeCompare(b.sig));return found.slice(0,cap);
 }
-module.exports=Object.freeze({mirrorPart,partSignature,signature,combine,portfolio});
+return Object.freeze({mirrorPart,partSignature,signature,combine,portfolio});
+});

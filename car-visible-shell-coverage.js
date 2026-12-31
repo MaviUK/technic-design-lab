@@ -2,7 +2,7 @@
  * foreground masks. This is not a physical or aesthetic certification.
  * A fixed baseline wheel/feature exclusion prevents denominator drift. */
 'use strict';
-const P=require('./parts'),B=require('./cad-bridge'),N=require('./car-nine-view-evaluation'),R=require('./cad-native-raster'),Q=require('./cad-fixed-projection');
+(function(root,f){const local=typeof module==='object'&&module.exports,api=f(...(local?["parts","cad-bridge","car-nine-view-evaluation","cad-native-raster","cad-fixed-projection"].map(n=>require('./'+n)):[root.TechnicParts,root.TechnicCadBridge,root.TechnicNineViewEvaluation,root.TechnicCADNativeRaster,root.TechnicCADFixedProjection ]));if(local)module.exports=api;else root.TechnicVisibleShellCoverage=api;})(typeof globalThis!=='undefined'?globalThis:this,function(P,B,N,R,Q){'use strict';
 const protectedRoles=new Set(['glass','side-window','windscreen','rear-window','headlight','rear-lamp','grille','front-bumper','rear-bumper']),keys=['missing','ambiguous','panel','curvedPanel','smoothFinish','plate','frame','other','protected','wheel'],smooth=new Set(['panel','curvedPanel','smoothFinish']),shell=new Set([...smooth,'plate']),excluded=new Set(['protected','wheel']),round=x=>Math.round(x*10000)/10000,scope='Visible nearest pinned source-triangle owner on four fixed uploaded foreground images; classified native stock, not photometric smoothness, actual mould fit, strength, colour availability or appearance certification.';
 function roles(layout){return {...layout.exteriorSkin?.appearance,...layout.featureBodywork?.appearance,...layout.fascia?.appearance,...layout.cabinGlazing?.appearance,...layout.endGlazing?.appearance};}
 function category(part,role){if(protectedRoles.has(role))return 'protected';const k=P.byId[part]?.kind;if(['wheel','tyre'].includes(k))return 'wheel';if(k==='panel')return 'panel';if(k==='curved-panel')return 'curvedPanel';if(k==='tile'||k==='slope')return 'smoothFinish';if(k==='plate')return 'plate';if(['beam','frame','technic-brick','connector','pin','axle','gear','bush','shaft','axle-connector'].includes(k))return 'frame';return 'other';}
@@ -34,4 +34,5 @@ function create(prepared,meshes,baseline){
  function compare(layout){return comparison(score(layout));}
  return {score,compare,compareAdditions,scope};
 }
-module.exports=Object.freeze({category,classify,fixedExclusions,largest,measureBuffer,appendProjected,create,scope});
+return Object.freeze({category,classify,fixedExclusions,largest,measureBuffer,appendProjected,create,scope});
+});

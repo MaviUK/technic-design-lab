@@ -1,0 +1,231 @@
+name: Actual Chromium mechanism-first native panel and carrier body growth (research)
+on:
+  push:
+    branches: [research/mechanism-first-browser-growth]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  early-steering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: pickup
+            id: '18326742553'
+            digest: 7c0ff4961fb35368bf58e12c0d1fe5599bddf62af560a49bac1873d2d59fdc33
+            name: actual-detail-stud-owner-pickup
+            run: '52952941875'
+            head: 0cedd442db55a5aa60852128f0b9baf54a4e3512
+            context: detail-job.json
+            parts: '445'
+            hash: 1574d5b14dcd64376ae6f18a60e113a3930897f65d39dd1b4b9d2f14d25b2a84
+            steer: bdb782991f737cb1512ecc03f9513abc23e43ae63988a040cda9d2ca02e06578
+            partial: 78531a914832b865558dee6bbc46ffeeff15b6269e260e82cf609d19f5e99882
+            browserId: '18353125003'
+            browserDigest: 51895625b33eff086b7b59f0730dd059ed6412566d817d19fc0b09e0b07def68
+            strategy: panel
+            body: 53b97a31113520c0c4b35b36da8418f6cb16d3cc50aa352466c1efd4822dbb68
+            checkedId: '18351301063'
+            checkedDigest: 15052ac0cf63e5c01048db6a4d31227d98e037cd58d7af0224b09ffe37631e20
+            checkedRun: '53014748513'
+            checkedHead: 120c732fc7b2e27ecdd459933d8dc14ca592b74e
+            checkedName: mechanism-first-body-growth-pickup
+          - key: van
+            id: '18328206233'
+            digest: 692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d2208808937
+            name: actual-detail-stud-owner-van
+            run: '52952941875'
+            head: 0cedd442db55a5aa60852128f0b9baf54a4e3512
+            context: detail-job.json
+            parts: '477'
+            hash: 6968bccd45ba48cd6e54577a5d549eff0c9ddbc83756738dc564a94f2628805a
+            steer: ac33c91a6ddcfa5c7fb0f610c482bf89a8b802b9ed5adfe5fc6a928f99584283
+            partial: 9a5d7e2fc0e530ecee4f82e16b91663ca3021276b53d70830733b85ab87dbefc
+            browserId: '18351647639'
+            browserDigest: 9022efcb981b3d63e390b9e49dfdd5bfd7853ba7530877ae4dc558d2ddd0195c
+            strategy: panel
+            body: fb62bbaf90c5f15ccf9b0d59a3e3409c84fb09589dbfafa7f60b7c64a67b6f7d
+            checkedId: '18351971515'
+            checkedDigest: bb99fe7feb724bf691c845c997e1eae39561b058b32bfbcdbf547b507dece95a
+            checkedRun: '53014748513'
+            checkedHead: 120c732fc7b2e27ecdd459933d8dc14ca592b74e
+            checkedName: mechanism-first-body-growth-van
+          - key: van
+            id: '18328206233'
+            digest: 692d950e94f7e0e092c5adf8d086a0dc1d5fad1f2184b1eb8fc31d2208808937
+            name: actual-detail-stud-owner-van
+            run: '52952941875'
+            head: 0cedd442db55a5aa60852128f0b9baf54a4e3512
+            context: detail-job.json
+            parts: '477'
+            hash: 6968bccd45ba48cd6e54577a5d549eff0c9ddbc83756738dc564a94f2628805a
+            steer: ac33c91a6ddcfa5c7fb0f610c482bf89a8b802b9ed5adfe5fc6a928f99584283
+            partial: 9a5d7e2fc0e530ecee4f82e16b91663ca3021276b53d70830733b85ab87dbefc
+            browserId: '18351647639'
+            browserDigest: 9022efcb981b3d63e390b9e49dfdd5bfd7853ba7530877ae4dc558d2ddd0195c
+            strategy: carrier
+            body: 1c48c2076ff5b04fb3f36b631b11304af2ba4220b47d5b413b0a52e467923b96
+            checkedId: '18351133232'
+            checkedDigest: 90e1beb62e823ade9eb09023613e80c1709f841d076e4a848e076afc400e5ab4
+            checkedRun: '53016872873'
+            checkedHead: 3bcf60b7b6031e1cc72291f754674ebaa7f3f152
+            checkedName: mechanism-first-carrier-panel-van
+          - key: roadster
+            id: '18234735794'
+            digest: ae5dd45350c6c44c8299f4d5dfe49e98c24050100b72c20d5dd6e3695a7da22c
+            name: original-open-roadster-depth-portfolio-roadster
+            run: '52722891704'
+            head: 1b2692276b295f2daa85a8c028cf3768b0b40d92
+            context: frozen-job.json
+            parts: '389'
+            hash: 2dbf70ef02a84f96321173aaf2b60eeaed0ef09dce8df8a5a8ee76c1d39152b5
+            steer: a23515be9ffa4ee3e4589f86bbed5a547ad00ad0eec35aa6cd8528bd985525fc
+            partial: c2e62cc7581eba4fac6b8aa73b25f065c29eea9c890280c04fa9e4d90b66af5e
+            browserId: '18352515934'
+            browserDigest: 264a3cfd2e45097a0b01151ffd131db553be8487a03925645084c467051a9c92
+            strategy: panel
+            body: a9130f85e6f4a3f95a9d7fefbceba25ff5b5a2066a228c955382236557b70cea
+            checkedId: '18350898784'
+            checkedDigest: 7cd5f936792f28ee688c7c9c55e1726850d320eef6695bfc349019470ebf3103
+            checkedRun: '53014745424'
+            checkedHead: 2a471709f9bd3aa40796a4ef7af31ebcae834083
+            checkedName: mechanism-first-body-growth-roadster
+          - key: hatchback
+            id: '18326909883'
+            digest: edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830fa5af38
+            name: actual-detail-stud-owner-hatchback
+            run: '52952941875'
+            head: 0cedd442db55a5aa60852128f0b9baf54a4e3512
+            context: detail-job.json
+            parts: '447'
+            hash: fa6c2ea13572e6775c4bbf263abce629b508c73042cde7b60b5f54d41dff2652
+            steer: 2f6230b1156ebd75277cc2cc0d83d9ed937b7730bbcf19901b00280a92773fa8
+            partial: dc0230aa7d8e3f50bdf165b522f675c6c65722fb8d85f3c832e2305a45e42b64
+            browserId: '18351447750'
+            browserDigest: 1c0e6d55fd3a081c8f953ef97218ba7f42c21f005dc537066f39e09c835ee6da
+            strategy: panel
+            body: 46b21315f8eaa2bb9534bd3ff0a3ad53c1cce0094f38e19f8f377be05006f013
+            checkedId: '18351198248'
+            checkedDigest: 282dbb04c448cd40912a1c24a0cf07cf5a64df0f09f29901ae252d26ff414c1f
+            checkedRun: '53014748513'
+            checkedHead: 120c732fc7b2e27ecdd459933d8dc14ca592b74e
+            checkedName: mechanism-first-body-growth-hatchback
+          - key: hatchback
+            id: '18326909883'
+            digest: edfb5baaf0388041714e06733e918f2769d56b86b78e3ed5401fb8830fa5af38
+            name: actual-detail-stud-owner-hatchback
+            run: '52952941875'
+            head: 0cedd442db55a5aa60852128f0b9baf54a4e3512
+            context: detail-job.json
+            parts: '447'
+            hash: fa6c2ea13572e6775c4bbf263abce629b508c73042cde7b60b5f54d41dff2652
+            steer: 2f6230b1156ebd75277cc2cc0d83d9ed937b7730bbcf19901b00280a92773fa8
+            partial: dc0230aa7d8e3f50bdf165b522f675c6c65722fb8d85f3c832e2305a45e42b64
+            browserId: '18351447750'
+            browserDigest: 1c0e6d55fd3a081c8f953ef97218ba7f42c21f005dc537066f39e09c835ee6da
+            strategy: carrier
+            body: e6206967648d80651eb0808a82e08014cd7adf2fb38b386f0f81d4ecc1cff727
+            checkedId: '18353090027'
+            checkedDigest: 06cecaaa518ba4144112c9f09597b7b0fb0a45b0dc1a9e729761ab0d39d923de
+            checkedRun: '53016872873'
+            checkedHead: 3bcf60b7b6031e1cc72291f754674ebaa7f3f152
+            checkedName: mechanism-first-carrier-panel-hatchback
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      QT_QPA_PLATFORM: xcb
+      CAD_PYTHON: /usr/bin/python3
+      ARTIFACT_ID: ${{ matrix.id }}
+      ARTIFACT_DIGEST: ${{ matrix.digest }}
+      ARTIFACT_NAME: ${{ matrix.name }}
+      RUN_ID: ${{ matrix.run }}
+      RUN_HEAD: ${{ matrix.head }}
+      CONTEXT_FILE: ${{ matrix.context }}
+      EXPECTED_PARTS: ${{ matrix.parts }}
+      EXPECTED_HASH: ${{ matrix.hash }}
+      VEHICLE_KEY: ${{ matrix.key }}
+      STEERING_HASH: ${{ matrix.steer }}
+      BODY_HASH: ${{ matrix.body }}
+      CHECKED_ID: ${{ matrix.checkedId }}
+      CHECKED_NAME: ${{ matrix.checkedName }}
+      CHECKED_RUN: ${{ matrix.checkedRun }}
+      CHECKED_HEAD: ${{ matrix.checkedHead }}
+      PARTIAL_HASH: ${{ matrix.partial }}
+      STRATEGY: ${{ matrix.strategy }}
+      BROWSER_ID: ${{ matrix.browserId }}
+      BROWSER_DIGEST: ${{ matrix.browserDigest }}
+      CHECKED_DIGEST: ${{ matrix.checkedDigest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Authenticate original and independent CAD evidence; execute actual browser worker
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --check car-mechanism-first-body.js
+          node --check car-mechanism-first-growth-worker.js
+          node --check car-mechanism-first-body-growth.js
+          node --check scripts/mechanism-first-growth-browser.cjs
+          dir="$RUNNER_TEMP/pin-input"
+          out="$RUNNER_TEMP/pin-repair"
+          mkdir -p "$dir"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" >"$dir/metadata.json"
+          jq -e --arg id "$ARTIFACT_ID" --arg name "$ARTIFACT_NAME" --arg digest "sha256:$ARTIFACT_DIGEST" --arg run "$RUN_ID" --arg head "$RUN_HEAD" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==($run|tonumber) and .workflow_run.head_sha==$head and .expired==false' "$dir/metadata.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" >"$dir/artifact.zip"
+          printf '%s  %s\n' "$ARTIFACT_DIGEST" "$dir/artifact.zip" | sha256sum -c -
+          python3 - "$dir" "$CONTEXT_FILE" <<'PY'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          p=Path(sys.argv[1])
+          with zipfile.ZipFile(p/'artifact.zip') as z:
+              matches=[i for i in z.infolist() if PurePosixPath(i.filename).name==sys.argv[2]]
+              assert len(matches)==1 and matches[0].file_size<70000000
+              (p/'context.json').write_bytes(z.read(matches[0]))
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$BROWSER_ID" >"$dir/browser-meta.json"
+          jq -e --arg id "$BROWSER_ID" --arg name "mechanism-first-browser-$VEHICLE_KEY" --arg digest "sha256:$BROWSER_DIGEST" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==53019372994 and .workflow_run.head_sha=="9ece41d46fd7acd630c999e865f7bb394647ab0e" and .expired==false' "$dir/browser-meta.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$BROWSER_ID/zip" >"$dir/browser.zip"
+          printf '%s  %s\n' "$BROWSER_DIGEST" "$dir/browser.zip" | sha256sum -c -
+          python3 - "$dir" <<'PY'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          p=Path(sys.argv[1])
+          with zipfile.ZipFile(p/'browser.zip') as z:
+              matches=[i for i in z.infolist() if PurePosixPath(i.filename).name=='browser-result.json']
+              assert len(matches)==1 and matches[0].file_size<70000000
+              (p/'browser-result.json').write_bytes(z.read(matches[0]))
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$CHECKED_ID" >"$dir/checked-meta.json"
+          jq -e --arg id "$CHECKED_ID" --arg name "$CHECKED_NAME" --arg digest "sha256:$CHECKED_DIGEST" --arg run "$CHECKED_RUN" --arg head "$CHECKED_HEAD" '.id==($id|tonumber) and .name==$name and .digest==$digest and .workflow_run.id==($run|tonumber) and .workflow_run.head_sha==$head and .expired==false' "$dir/checked-meta.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$CHECKED_ID/zip" >"$dir/checked.zip"
+          printf '%s  %s\n' "$CHECKED_DIGEST" "$dir/checked.zip" | sha256sum -c -
+          python3 - "$dir" <<'PY'
+          import sys,zipfile
+          from pathlib import Path,PurePosixPath
+          p=Path(sys.argv[1])
+          with zipfile.ZipFile(p/'checked.zip') as z:
+              for name in ['independent.json','chapters.ldr']:
+                  matches=[i for i in z.infolist() if PurePosixPath(i.filename).name==name]
+                  assert len(matches)==1 and matches[0].file_size<70000000
+                  (p/('checked-'+name)).write_bytes(z.read(matches[0]))
+          PY
+          jq -e --arg original "$EXPECTED_HASH" --arg steer "$STEERING_HASH" --arg body "$BODY_HASH" --arg partial "$PARTIAL_HASH" '.independentCADAccepted==true and .sourceTriangleParity==true and .physicalFitCertified==false and .originalHash==$original and .seedHash==$steer and .partialHash==$partial and any(.results[]; .id=="grown" and .hash==$body) and .remainingSourceMotion==0 and .chapterImages==.chapters' "$dir/checked-independent.json"
+          node scripts/mechanism-first-growth-browser.cjs "$dir/context.json" "$out" "$VEHICLE_KEY" "$STRATEGY" "$dir/browser-result.json" "$EXPECTED_HASH" "$STEERING_HASH" "$PARTIAL_HASH" "$BODY_HASH"
+          cmp "$out/chapters.ldr" "$dir/checked-chapters.ldr"
+          cp "$dir/checked-independent.json" "$out/authenticated-independent-reference.json"
+          echo 'Exact independently checked design and illustrated chapter sequence reproduced by Chromium.'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mechanism-first-growth-browser-${{ matrix.key }}-${{ matrix.strategy }}
+          path: |
+            ${{ runner.temp }}/pin-repair
+          if-no-files-found: warn
