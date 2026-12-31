@@ -76,13 +76,14 @@ function selectedProof(start,n,prep,evidence,mesh,primary){
  return {sourceColour:score,source,nominalSource,estimatedDepth,retainedFeatures,sourceClash,nominalExterior,nominalRegions};
 }
 async function run(start,prep,evidence,mesh,log=()=>{}){
- const views=validateEvidence(prep,evidence),{groups,stats}=proposals(start,views,'source-win'),rank=sourceRanks(start,views,mesh),exact=E.create(prep,mesh,start.mount.groundPlaneStuds??0),depth=D.ranker(prep,mesh,start.mount.groundPlaneStuds??0),nominal=N.sourceEvaluator(prep),fascia=FV.create(start,prep,mesh),clash=Clash.create(mesh),rows=[],reject={};
+ const views=validateEvidence(prep,evidence),{groups,stats}=proposals(start,views,'source-win-repeat-'+start.placements.length),rank=sourceRanks(start,views,mesh),exact=E.create(prep,mesh,start.mount.groundPlaneStuds??0),depth=D.ranker(prep,mesh,start.mount.groundPlaneStuds??0),nominal=N.sourceEvaluator(prep),fascia=FV.create(start,prep,mesh,{protectEstimated:true}),clash=Clash.create(mesh),rows=[],reject={};
  const no=k=>reject[k]=(reject[k]??0)+1;log('WINDOW_INSERT_PROPOSALS '+JSON.stringify(stats));
  for(const o of groups){if(start.placements.length+o.added.length>C.LEGACY_GENERATION_MAX){no('part capacity');continue;}const score=rank(o);if(!score.eligible){no('native observed colour / estimated depth');continue;}const e=exact.rankAdditions(start,o.added);if(!e.eligible||!e.foreground?.eligible||e.foreground.guardedViews!==4){no('foreground');continue;}rows.push({o,score,e});}
  rows.sort((a,b)=>b.score.match-a.score.match||b.e.gain-a.e.gain||a.o.added.length-b.o.added.length);
  for(const q of rows.slice(0,36)){const n=merge(start,q.o);if(!n||!B.audit(n.placements).complete||!B.verifyRoundTrip(n.placements).unchanged||!Accuracy.protectExterior(start,n,Skin)||!Shape.preservesRegions(Shape.regionalReview(start).regions,Shape.regionalReview(n).regions)||!fascia.compare(n).eligible||!nominal.compare(start,n).eligible||!depth.compare(start,n).eligible||!exact.compare(start,n).eligible||!clash.screen(start.placements,n.placements).eligible){no('root, body, native source or protection');continue;}
+  const allVisibleRoleProof=fascia.compareExact(n);if(!allVisibleRoleProof.eligible||!allVisibleRoleProof.retainedVisible){no('all-visible estimated role depth');continue;}
   const access=await Access.review({id:'observed-window-insert',placements:n.placements},log);if(access.report.stats.residualParts!==0||!access.chaptersLdr){no('provisional access');continue;}
-  return {candidate:n,access,summary:{stats,ranked:rows.length,reject,...selectedProof(start,n,prep,evidence,mesh,q.o.primary),starting:start.placements.length,ending:n.placements.length,...flags},...flags};
+  return {candidate:n,access,summary:{stats,ranked:rows.length,reject,allVisibleRoleProof,...selectedProof(start,n,prep,evidence,mesh,q.o.primary),starting:start.placements.length,ending:n.placements.length,...flags},...flags};
  }
  return {candidate:null,access:null,summary:{stats,ranked:rows.length,reject,starting:start.placements.length,...flags},...flags};
 }
