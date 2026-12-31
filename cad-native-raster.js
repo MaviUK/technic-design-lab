@@ -67,7 +67,7 @@ function createRasters(prepared,meshes,ground=0,{cacheBytes=MAX_CACHE_BYTES,cach
  // a pixel only when no other original or replacement part covers it.
  // The checked full raster remains the independent parity oracle.
  function createDelta(placements){
-   const baseRecords=B.exportModel(placements).records,baseById=new Map(baseRecords.map(r=>[r.id,r]));
+   const nativeIndex=B.createRecordIndex(placements),baseRecords=nativeIndex.base(),baseById=new Map(baseRecords.map(r=>[r.id,r]));
    const counts=prepared.frames.map(()=>new Uint32Array(PIXELS)),clipped=prepared.frames.map(()=>0);
    const deltaStats={comparisons:0,changedRecords:0,unchangedRecords:0,partMaskApplications:0,initialRecords:baseRecords.length,underflows:0};
    const samePose=(a,b)=>a.modelId===b.modelId&&a.position.every((v,i)=>v===b.position[i])&&a.matrix.every((v,i)=>v===b.matrix[i]);
@@ -105,7 +105,7 @@ function createRasters(prepared,meshes,ground=0,{cacheBytes=MAX_CACHE_BYTES,cach
    function rasterCandidate(raw){
      // Preserve the same ordinary-CAD export mapping / duplicate-ID checks.
      // Empty candidates are allowed, matching the full raster interface.
-     const records=raw.length?B.exportModel(raw).records:[],next=new Map(records.map(r=>[r.id,r]));
+     const records=nativeIndex.records(raw),next=new Map(records.map(r=>[r.id,r]));
      const remove=[],add=[];
      for(const [id,r] of baseById){const q=next.get(id);if(!q||!samePose(q,r))remove.push(r);}
      let unchanged=0;for(const [id,r] of next){if(!baseById.has(id)||!samePose(r,baseById.get(id)))add.push(r);else unchanged++;}
@@ -118,7 +118,7 @@ function createRasters(prepared,meshes,ground=0,{cacheBytes=MAX_CACHE_BYTES,cach
      deltaStats.comparisons++;deltaStats.changedRecords+=remove.length+add.length;deltaStats.unchangedRecords+=unchanged;
      return result;
    }
-   return Object.freeze({base:()=>masks(counts,clipped),raster:rasterCandidate,stats:()=>({...deltaStats}),scope:'Exact fixed source-triangle Boolean silhouette union via per-pixel source part multiplicity. No source quality or fit certification.'});
+   return Object.freeze({base:()=>masks(counts,clipped),raster:rasterCandidate,stats:()=>({...deltaStats,recordIndex:nativeIndex.stats()}),scope:'Exact fixed source-triangle Boolean silhouette union via per-pixel source part multiplicity. No source quality or fit certification.'});
  }
 
  return {raster,createDelta,stats:()=>({...stats})};

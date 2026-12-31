@@ -1,7 +1,7 @@
-name: Exact source silhouette delta parity and work reduction (research)
+name: Exact indexed CAD record and source delta parity (research)
 on:
   push:
-    branches: [research/exact-source-delta-occupancy]
+    branches: [research/exact-source-indexed-delta]
 permissions:
   contents: read
   actions: read
@@ -41,6 +41,7 @@ jobs:
           echo "FROZEN_CLASS_DIR=$(dirname "$p")" >> "$GITHUB_ENV"
       - name: Exact original source-triangle raster and full guard parity
         run: |
+          node --check cad-bridge.js
           node --check cad-native-raster.js
           node --check car-exact-source-evaluator.js
           node --check scripts/research-exact-source-delta-occupancy.cjs
@@ -48,6 +49,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: exact-source-delta-occupancy-${{ matrix.profile }}
+          name: exact-source-indexed-delta-${{ matrix.profile }}
           path: /tmp/exact-source-delta/
           if-no-files-found: warn
