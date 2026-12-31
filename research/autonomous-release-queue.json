@@ -38,7 +38,7 @@
     "head": "6d15447460b1611b9f66dda6d7d3c0c68d30d3a7",
     "tree": "2b3b38d1d68e725dd5a1f81373bfc7bbb1daf179",
     "base": "d8ed929e23d5ed8f054ac3028422f8aebe330e06",
-    "status": "v3.17 exact preview ready; 10 of 56 fresh workflow gates succeeded, 7 active, 39 queued. Corrected actual hatchback/pickup/van passed independent CAD and browser handoff. Actual pickup 612 and generic pickup 656 now exceed all prior source contours locally; historical estimated depth still fails. Strict research pickup 672 has 78.4587 top source contour; independent CAD in progress. Connected pickup 606 reduces hypothetical part-removal losses 209→140. Native panel and original-depth stock studies running on actual files."
+    "status": "v3.17 exact preview ready; 15 of 56 fresh workflow gates successful, 10 running and 31 queued, no failures so far. Strict research pickup 672 independently verified with all 29 chapters/38 images, all four historical silhouette views restored; historical estimated side/overhead depth still short. Local executor offline, four exact authenticated remote depth/panel tests and separate visible shell metric run queued. Nominal 21-family mirrored native panel controls passed."
   },
   "publicationRule": "For each version, verify its exact changed paths and carried test repairs against the previous successful production merge, run all applicable release checks on the actual candidate head, authenticate the preview, then merge only the qualifying exact revision; verify the matching production deploy before the next transition. Never substitute research evidence for the release gate.",
   "prepared": [
@@ -100010,6 +100010,439 @@
         ],
         "protectedControls": 0,
         "actualPickupOverheadSession": 86187
+      },
+      "physicalFitCertified": false,
+      "releaseEligible": false
+    },
+    "turn42": {
+      "executor": "offline after recovery timeout; prior local sessions unverified after disconnection, continuing authenticated remote independent research",
+      "release": {
+        "head": "f92bb852f0b3f96b83bffa56521768249529aa32",
+        "workflowStatus": {
+          "success": 15,
+          "in_progress": 10,
+          "queued": 31
+        },
+        "preview": "6b3639e5c8e4906533f55388",
+        "noCompletedFailures": true
+      },
+      "strictPickup672": {
+        "source": {
+          "parts": 672,
+          "hash": "e038c50ae350ce35ddf78d54bf24cefc2f9892e448a22a5c00311c2e77b518f7",
+          "sourceAccepted": true,
+          "history": true,
+          "views": [
+            {
+              "id": "front",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 64.2211,
+              "after": 64.8133,
+              "nonRegression": true
+            },
+            {
+              "id": "left",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 54.8012,
+              "after": 55.9472,
+              "nonRegression": true
+            },
+            {
+              "id": "rear",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 63.8719,
+              "after": 64.4512,
+              "nonRegression": true
+            },
+            {
+              "id": "overhead",
+              "basis": "uploaded-photo",
+              "advisory": false,
+              "before": 71.8707,
+              "after": 78.4587,
+              "nonRegression": true
+            }
+          ],
+          "chapters": 29
+        },
+        "baseline": {
+          "id": "baseline",
+          "parts": 656,
+          "views": [
+            {
+              "id": "front",
+              "source": 64.22,
+              "independent": 64.24
+            },
+            {
+              "id": "left",
+              "source": 54.8,
+              "independent": 54.8
+            },
+            {
+              "id": "rear",
+              "source": 63.87,
+              "independent": 63.89
+            },
+            {
+              "id": "overhead",
+              "source": 71.87,
+              "independent": 71.87
+            }
+          ],
+          "weightedCAD": 63.6994,
+          "externalCAD": "external-cad-evidence-verified",
+          "nineViews": true,
+          "access": {
+            "complete": true,
+            "chapters": 29,
+            "residual": 0
+          },
+          "physicalFitCertified": false
+        },
+        "refined": {
+          "id": "refined",
+          "parts": 672,
+          "views": [
+            {
+              "id": "front",
+              "source": 64.81,
+              "independent": 64.83
+            },
+            {
+              "id": "left",
+              "source": 55.95,
+              "independent": 55.95
+            },
+            {
+              "id": "rear",
+              "source": 64.45,
+              "independent": 64.47
+            },
+            {
+              "id": "overhead",
+              "source": 78.46,
+              "independent": 78.46
+            }
+          ],
+          "weightedCAD": 65.9257,
+          "externalCAD": "external-cad-evidence-verified",
+          "nineViews": true,
+          "access": {
+            "complete": true,
+            "chapters": 29,
+            "residual": 0
+          },
+          "physicalFitCertified": false
+        },
+        "support": {
+          "parts": 672,
+          "gain": 0,
+          "partLossBefore": 233,
+          "partLossAfter": 233,
+          "mateLossBefore": 6,
+          "mateLossAfter": 6,
+          "physicalFitCertified": false
+        },
+        "roles": [
+          {
+            "id": "front:headlight:image-left",
+            "sourceBefore": 48,
+            "independentBefore": 48,
+            "independentAfter": 48,
+            "lostIndependentPixels": 0
+          },
+          {
+            "id": "front:headlight:image-right",
+            "sourceBefore": 48,
+            "independentBefore": 48,
+            "independentAfter": 48,
+            "lostIndependentPixels": 0
+          },
+          {
+            "id": "front:grille:2",
+            "sourceBefore": 414,
+            "independentBefore": 414,
+            "independentAfter": 414,
+            "lostIndependentPixels": 0
+          },
+          {
+            "id": "front:front-bumper:3",
+            "sourceBefore": 270,
+            "independentBefore": 270,
+            "independentAfter": 270,
+            "lostIndependentPixels": 0
+          },
+          {
+            "id": "rear:rear-lamp:image-left",
+            "sourceBefore": 0,
+            "independentBefore": 0,
+            "independentAfter": 0,
+            "lostIndependentPixels": 0
+          },
+          {
+            "id": "rear:rear-lamp:image-right",
+            "sourceBefore": 0,
+            "independentBefore": 0,
+            "independentAfter": 0,
+            "lostIndependentPixels": 0
+          },
+          {
+            "id": "rear:rear-bumper:6",
+            "sourceBefore": 270,
+            "independentBefore": 270,
+            "independentAfter": 270,
+            "lostIndependentPixels": 0
+          }
+        ],
+        "depth": {
+          "rows": [
+            {
+              "name": "baseline",
+              "parts": 656,
+              "views": [
+                {
+                  "id": "front",
+                  "local": 5.3427,
+                  "independent": 5.3427,
+                  "nearLocal": 2.3521,
+                  "nearIndependent": 2.3521
+                },
+                {
+                  "id": "left",
+                  "local": 3.8041,
+                  "independent": 3.8041,
+                  "nearLocal": 22.5355,
+                  "nearIndependent": 22.5355
+                },
+                {
+                  "id": "rear",
+                  "local": 5.3197,
+                  "independent": 5.3188,
+                  "nearLocal": 1.6938,
+                  "nearIndependent": 1.7109
+                },
+                {
+                  "id": "overhead",
+                  "local": 2.7755,
+                  "independent": 2.7746,
+                  "nearLocal": 23.357,
+                  "nearIndependent": 23.357
+                }
+              ]
+            },
+            {
+              "name": "refined",
+              "parts": 672,
+              "views": [
+                {
+                  "id": "front",
+                  "local": 5.3391,
+                  "independent": 5.3391,
+                  "nearLocal": 2.3521,
+                  "nearIndependent": 2.3521
+                },
+                {
+                  "id": "left",
+                  "local": 3.7525,
+                  "independent": 3.7525,
+                  "nearLocal": 22.8904,
+                  "nearIndependent": 22.8904
+                },
+                {
+                  "id": "rear",
+                  "local": 5.3197,
+                  "independent": 5.3188,
+                  "nearLocal": 1.6938,
+                  "nearIndependent": 1.7109
+                },
+                {
+                  "id": "overhead",
+                  "local": 2.7357,
+                  "independent": 2.7348,
+                  "nearLocal": 23.6941,
+                  "nearIndependent": 23.6941
+                }
+              ]
+            }
+          ],
+          "physicalFitCertified": false,
+          "observedPhotoDepthVerified": false
+        },
+        "chapterImages": {
+          "parts": 672,
+          "chapters": 29,
+          "images": 38,
+          "physicalFitCertified": false,
+          "releaseEligible": false
+        },
+        "artifacts": [
+          {
+            "id": 18327104725,
+            "name": "pickup-exact-upper-gap-stock",
+            "digest": "sha256:b34792f8b41ecc7ac9f75fd30b80826d8c83f79975272b258b8496af6fb37b16",
+            "size": 91784859,
+            "head": "d11b7a889ee33dd649b6980aa82c07725df4ccd2"
+          }
+        ],
+        "independentCAD": true,
+        "allHistoricalSource": true,
+        "historicalDepthLeft": -0.02405217439987806,
+        "historicalDepthTop": -0.03540979127941006,
+        "historicalGate": false,
+        "physicalFitCertified": false,
+        "releaseEligible": false
+      },
+      "remoteDepth": {
+        "branch": "research/actual-multiview-depth-panel",
+        "head": "4d86f1fdb38659f001d2dd32b57a5c7b8905100e",
+        "tree": "f267daed7e3434f9a2a7172e4d9fa2f78d2e5f40",
+        "files": [
+          {
+            "path": "scripts/research-owner-upper-checkpoint.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "ec65bf7051f1033d18f3694d292502485cb361e7"
+          },
+          {
+            "path": "scripts/depth-edge-independent-four.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "43e0e97bfb2c0fc4cb5784fda14b19a75e93fb96"
+          },
+          {
+            "path": ".github/workflows/actual-multiview-depth-panel.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "a8a6ffe98a52b58a303bf9fc2f7508641948e5ae"
+          },
+          {
+            "path": "docs/research-actual-multiview-depth-panel.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "7e6b7d836ed8fbe836870164cc53cfa0546949eb"
+          }
+        ],
+        "created": true,
+        "workflow": 52961434191,
+        "matrix": [
+          "hatchback-rear-edge",
+          "pickup-left-edge",
+          "pickup-overhead-panel",
+          "van-front-edge"
+        ],
+        "allOriginalAndHistoricArtifactsAuthenticated": true,
+        "exactOwner612ReproducedBeforeUse": true,
+        "localSessionResultsPreviouslyUnverified": true,
+        "independentDepthNonRegressionRequired": true
+      },
+      "mirrorPortfolio": {
+        "branch": "research/native-panel-mirror-portfolio",
+        "tree": "826abef826e7052f6f08662f947f0cdc4461db58",
+        "head": "a03f3672690b7babeef422e0241f894641298e86",
+        "files": [
+          {
+            "path": "car-native-panel-mirror-portfolio.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "411d7a725709a1efab88b3254f397dba8ad60a95"
+          },
+          {
+            "path": "car-native-panel-mirror-portfolio.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "6dd48b1752ae6cd7a9248f3fd15449948a8e86f7"
+          },
+          {
+            "path": "car-native-panel-seat-research.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "adbe249f575bb2466692dcac2d9945054212fd1a"
+          },
+          {
+            "path": "car-multiview-depth-edge-research.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "58a390f3cd1543a7fd597868f5a2bae36e1ca8cc"
+          },
+          {
+            "path": "docs/research-native-panel-mirror-portfolio.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "4f8e1029ea6829cd5a686cb0b493877f649b3887"
+          }
+        ],
+        "created": true,
+        "exactRepositoryDependencyControls": true,
+        "stockNominalMirrorMatched": 21,
+        "pairedCoupon": {
+          "stats": {
+            "stock": 4,
+            "freePorts": 13,
+            "poses": 2980,
+            "proxyRejected": 0,
+            "overlapRejected": 68,
+            "rootRejected": 2864,
+            "groups": 80,
+            "selected": 80,
+            "limited": false,
+            "singleGroups": 48,
+            "mirrorPool": 48,
+            "mirrored": 32
+          },
+          "validMirrors": 32,
+          "panelKinds": [
+            "71709"
+          ],
+          "physicalFitCertified": false
+        },
+        "actualVehiclePending": true
+      },
+      "visibleShellDiagnostic": {
+        "branch": "research/visible-native-shell-quality",
+        "head": "69ffc4a75fec2cee59a319daee22e4e730cecf55",
+        "tree": "2397cf9a560ed6a731f9faabcf15d0f2c60cb920",
+        "files": [
+          {
+            "path": "car-visible-shell-coverage.js",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "b96d094ab86affea6b266d34465a06fb854ce222"
+          },
+          {
+            "path": "car-visible-shell-coverage.test.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "6c77da8f7cfecf9c9b1d66e3f46ae0bc47684f0a"
+          },
+          {
+            "path": "scripts/measure-visible-shell-coverage.cjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "b5cddb766489f66afc9dfd675de6a0017528dbbd"
+          },
+          {
+            "path": ".github/workflows/visible-native-shell-quality.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "bcdd11afb63e4619a570fe7850f3396b0c237269"
+          },
+          {
+            "path": "docs/research-visible-native-shell-coverage.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "b44cccf1f6a350e715ae832931ea7edbb7b4bb51"
+          }
+        ],
+        "created": true,
+        "workflow": 52962845755,
+        "fixedOwnerProjectionControls": true,
+        "originalDenominatorFixed": true,
+        "diagnosticOnly": true,
+        "actualCandidateMeasurementPending": true
       },
       "physicalFitCertified": false,
       "releaseEligible": false
