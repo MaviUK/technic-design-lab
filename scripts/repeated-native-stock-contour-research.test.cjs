@@ -6,7 +6,7 @@ A(all.length>repeat.length);A.deepEqual([...new Set(repeat.map(g=>g.part))].sort
  counts[g.part]=(counts[g.part]??0)+1;const [L,W,directional]=M.stock[g.part],v=C.validateAssembly(parent.placements.concat(g.added));
  A(v.ok);A.equal(v.components.length,1);A(B.audit(g.added).complete);A(B.verifyRoundTrip(g.added).unchanged);
  A.equal(new Set(g.added.map(p=>p.id)).size,g.added.length);A.equal(new Set(g.roots.map(r=>r.stud)).size,g.roots.length);
- for(const p of g.added){const expected=g.roots.filter(r=>r.id===p.id);A.equal(expected.length,L*W);const m=v.mates.filter(q=>q.host===p.id||q.shaft===p.id);A.equal(m.length,L*W);for(const r of expected)A(m.some(q=>q.host===p.id&&q.type==='stud-clutch'&&q.shaft===r.host&&q.stud===r.stud));}
+ for(const p of g.added){A([...p.position,...p.axis,...p.along].every(x=>!Object.is(x,-0)));const expected=g.roots.filter(r=>r.id===p.id);A.equal(expected.length,L*W);const m=v.mates.filter(q=>q.host===p.id||q.shaft===p.id);A.equal(m.length,L*W);for(const r of expected)A(m.some(q=>q.host===p.id&&q.type==='stud-clutch'&&q.shaft===r.host&&q.stud===r.stud));}
  const a=g.roots.filter(r=>r.id===g.added[0].id).map(r=>key(mirror(studs.get(r.stud).center))).sort(),b=g.roots.filter(r=>r.id===g.added.at(-1).id).map(r=>key(studs.get(r.stud).center)).sort();A.deepEqual(a,b);
  if(directional)A.deepEqual(mirror(g.added[0].along),g.added.at(-1).along);
 }
