@@ -1,7 +1,7 @@
 name: Full crossover guide with seated X-rays, approach pairs and exact Chromium parity (research)
 on:
   push:
-    branches: [research/crossover-1137-integrated-instructions]
+    branches: [research/crossover-1137-integrated-exact-png]
 permissions:
   contents: read
   actions: read
