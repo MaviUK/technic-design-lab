@@ -31727,7 +31727,7 @@
                       }
                     ],
                     "run": 52887402809,
-                    "status": "queued",
+                    "status": "Hosted exact four-source and seven independent holdout gates passed, CAD failed clipped step-004 illustration. Repair rerun queued; no independent CAD acceptance.",
                     "parts": 441,
                     "originalParts": 421,
                     "residualBefore": 16,
@@ -31743,13 +31743,122 @@
                     "cadPreparedJobs": 30,
                     "independentCadAccepted": false,
                     "releaseEligible": false,
-                    "physicalFitCertified": false
+                    "physicalFitCertified": false,
+                    "hosted": {
+                      "run": 52887402809,
+                      "job": 163730858224,
+                      "fourSourceComparisons": [
+                        [
+                          "front",
+                          51.91,
+                          52.6996
+                        ],
+                        [
+                          "left",
+                          56.4488,
+                          57.7411
+                        ],
+                        [
+                          "rear",
+                          51.91,
+                          52.6996
+                        ],
+                        [
+                          "overhead",
+                          50.1745,
+                          50.8451
+                        ]
+                      ],
+                      "independentViews": 7,
+                      "protectedRolesPass": true,
+                      "nominalChapters": 20,
+                      "residual": 0,
+                      "failedCADImage": "step-004.png",
+                      "failedBounds": [
+                        109,
+                        196,
+                        800,
+                        482
+                      ],
+                      "sourceAndHoldoutsAccepted": true,
+                      "independentCADAccepted": false
+                    },
+                    "cameraRepair": {
+                      "branch": "research/minivan-441-split-source-cad",
+                      "head": "39c46795088f38dc3c426add7c68b987205b99b9",
+                      "tree": "fb28aa238df5f030f8eb4c7364a85c53f86fc890",
+                      "parent": "04041acdf083d4c921175138e7bca467114944bb",
+                      "paths": [
+                        {
+                          "path": "scripts/leocad-chapter-camera.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "6b8b001cdccbe0dbe4c64e0b7cd48039d4b37e57"
+                        },
+                        {
+                          "path": "scripts/leocad-check.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "6a85b8dea1511f1657d5a5e2b3de8e65287d35ff"
+                        },
+                        {
+                          "path": "scripts/research-leocad-chapter-camera-preflight.cjs",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "c5e2b5f1023c15f7911e07075cb25077880075e0"
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "6c570aaeb7412862a924b2e949e26818030c51f2"
+                        },
+                        {
+                          "path": "research/minivan-chapter-camera-framing-evidence.json",
+                          "mode": "100644",
+                          "type": "blob",
+                          "sha": "640b27e1d87de2f5deb56deb501479db01bd326e"
+                        }
+                      ],
+                      "verified": [
+                        {
+                          "path": "scripts/leocad-chapter-camera.cjs",
+                          "ok": true
+                        },
+                        {
+                          "path": "scripts/leocad-check.cjs",
+                          "ok": true
+                        },
+                        {
+                          "path": "scripts/research-leocad-chapter-camera-preflight.cjs",
+                          "ok": true
+                        },
+                        {
+                          "path": ".github/workflows/new-class-native-multiaxis-support-loops.yml",
+                          "ok": true
+                        },
+                        {
+                          "path": "research/minivan-chapter-camera-framing-evidence.json",
+                          "ok": true
+                        }
+                      ],
+                      "sourceAndHoldoutPreviousPass": true,
+                      "independentCADPending": true,
+                      "run": 52892894504,
+                      "status": "queued",
+                      "exactSourceBoundsChecked": 441,
+                      "originalLdrUnchanged": true,
+                      "fixedJobsUnchanged": 10,
+                      "strictPngGateUnchanged": true,
+                      "actualRenderAccepted": false,
+                      "physicalFitCertified": false
+                    }
                   }
                 },
                 "genericOpenFrameSeatPortfolio": {
                   "branch": "research/generic-open-frame-seat-portfolio",
-                  "head": "bec4757fc8c79f3c0b157c4d2d9e7137588d9fc9",
-                  "tree": "db84571a82e98f180be872fff0b14056172a0178",
+                  "head": "517247ba9ba7aa91fa8e9a0ffb258309833864e7",
+                  "tree": "a69e5603f04260a687dc10882e2baf82a774aa96",
                   "paths": [
                     {
                       "path": "car-open-frame-seat-portfolio-research.js",
@@ -31816,6 +31925,36 @@
                       "sha": "a484e1289b73f897b7a49a362ba5036ec88fdd20",
                       "type": "blob",
                       "mode": "100644"
+                    },
+                    {
+                      "path": "car-nominal-connection-redundancy-research.js",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "a1c9e12da0c1b810ec1e60f858d86b58353d5001"
+                    },
+                    {
+                      "path": "scripts/research-minivan-nominal-redundancy.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "dcd94b4f45bf966251e5919da273366b2ff03ffc"
+                    },
+                    {
+                      "path": "scripts/research-minivan-nominal-redundancy-source-gate.cjs",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "2e26465b68072daa49cf267b724201695351e5a7"
+                    },
+                    {
+                      "path": "research/minivan-nominal-redundancy-results.json",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "c47ee4aa0590f262cec7ffd900fe23bffba85475"
+                    },
+                    {
+                      "path": ".github/workflows/original-seat-redundancy-source-research.yml",
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": "8231764bbbe1c9f281f78b65170d3bd5d73e763f"
                     }
                   ],
                   "releaseEligible": false,
@@ -31872,7 +32011,93 @@
                   "sourceGateScripts": {
                     "minivan": "scripts/research-minivan-generic-frame-source-gate.cjs",
                     "notchback": "scripts/research-notchback-generic-front-source-gate.cjs",
-                    "status": "Prepared, syntax parsed, exact frozen-job sources require restored executor"
+                    "status": "Hosted exact frozen ZIP and job SHA-256 checks required, queued",
+                    "run": 52893096502,
+                    "nominalRedundancy": "scripts/research-minivan-nominal-redundancy-source-gate.cjs"
+                  },
+                  "redundancy": {
+                    "parent": "bec4757fc8c79f3c0b157c4d2d9e7137588d9fc9",
+                    "paths": [
+                      {
+                        "path": "car-nominal-connection-redundancy-research.js",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "a1c9e12da0c1b810ec1e60f858d86b58353d5001"
+                      },
+                      {
+                        "path": "scripts/research-minivan-nominal-redundancy.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "dcd94b4f45bf966251e5919da273366b2ff03ffc"
+                      },
+                      {
+                        "path": "scripts/research-minivan-nominal-redundancy-source-gate.cjs",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "2e26465b68072daa49cf267b724201695351e5a7"
+                      },
+                      {
+                        "path": "research/minivan-nominal-redundancy-results.json",
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": "c47ee4aa0590f262cec7ffd900fe23bffba85475"
+                      }
+                    ],
+                    "verified": true,
+                    "sourceGatePending": true
+                  },
+                  "sourceWorkflow": {
+                    "path": ".github/workflows/original-seat-redundancy-source-research.yml",
+                    "sha": "8231764bbbe1c9f281f78b65170d3bd5d73e763f",
+                    "frozenZipAndJsonVerifiedRequired": true,
+                    "releaseEligible": false
+                  },
+                  "nominalRedundancy": {
+                    "scope": "Fixed body connection graph only; no physical strength, source visibility or mechanical motion acceptance.",
+                    "testedEligiblePortPairsPerVariant": 145,
+                    "mirroredAdditions": 2,
+                    "originalMatesRetained": 574,
+                    "newMates": 4,
+                    "baseArticulation": 56,
+                    "afterArticulation": 54,
+                    "baseBridgeCount": 46,
+                    "afterBridgeCount": 46,
+                    "variants": {
+                      "original": {
+                        "hash": "c19e044789b54502e5b91e5d602e2b1a3fcc3815f900e24f7ece4c26a9a3a393",
+                        "parts": 443,
+                        "nativeRoundTrip": true,
+                        "status": "conditional-nominal-rigid-sequence-found",
+                        "residual": 0,
+                        "chapters": 19,
+                        "steps": 392,
+                        "verified": true,
+                        "chapterLdrHash": "60050d754842a1c0f1c7f8d8472a83ad65e3b4e8904531ee96d4ebee4ca47002",
+                        "elapsedMs": 13718,
+                        "physicalFitCertified": false,
+                        "sourceRoleAccepted": false,
+                        "independentCADAccepted": false
+                      },
+                      "generic": {
+                        "hash": "4c0332faa39d3d90cef72d78324f8f6a3119778fd703aeb7ac46491d88d0b620",
+                        "parts": 443,
+                        "nativeRoundTrip": true,
+                        "status": "conditional-nominal-rigid-sequence-found",
+                        "residual": 0,
+                        "chapters": 19,
+                        "steps": 392,
+                        "verified": true,
+                        "chapterLdrHash": "7a9bf74b592741c104bfce4d6b31b24bdefb1a598e59c298ed507b6e36618915",
+                        "elapsedMs": 13616,
+                        "physicalFitCertified": false,
+                        "sourceRoleAccepted": false,
+                        "independentCADAccepted": false
+                      }
+                    },
+                    "sourceGateRun": 52893096502,
+                    "sourceGateStatus": "queued",
+                    "releaseEligible": false,
+                    "physicalFitCertified": false
                   }
                 }
               }
@@ -62032,7 +62257,7 @@
       "foreground": "all cases passed",
       "coupledRear": "all cases passed",
       "unitSuite": "all ten shards passed",
-      "independentCAD": "9 of 30 jobs succeeded, 21 queued, exact candidate SHA, no failed cases"
+      "independentCAD": "9 of 30 jobs succeeded, 21 queued at latest observation; exact candidate SHA; no failed cases"
     }
   },
   "cumulativeReleaseCandidate": {
@@ -63244,15 +63469,15 @@
     ],
     "workflowsObserved": 81,
     "workflowStatus": {
-      "queued": 20,
-      "success": 33,
-      "in_progress": 12,
-      "failure": 16
+      "queued": 15,
+      "success": 38,
+      "in_progress": 11,
+      "failure": 17
     },
     "publicationRule": "All fresh workflows and their exact job attempts, exact preview, full current-main delta, changed blobs and production exact deployment required. If v3.14 moves main, revalidate against that exact current base. Never infer physical fit.",
     "reason": "Original 81-workflow PR remains intact while seven observed failures are investigated on a separate repair branch; must replay the entire corrected candidate before publication.",
-    "verifiedWorkflows": 33,
-    "verifiedJobs": 55,
+    "verifiedWorkflows": 38,
+    "verifiedJobs": 72,
     "corrections": {
       "branch": "research/cumulative-release-gate-repairs-1",
       "head": "7404bfec5d1a6c381b2a4db72beea87d4742aeee",
@@ -63289,6 +63514,7 @@
       "failures": [
         52877170263,
         52877170277,
+        52877170299,
         52877167642,
         52877167417,
         52877167522,
@@ -63384,13 +63610,19 @@
         "additionalCountFailures": [
           52877170277,
           52877167973,
-          52877167985
+          52877167985,
+          52877170299
         ],
         "additionalTraceFixtures": [
           52877167844,
           52877167551
         ],
-        "guardPolicy": "Exact full native catalogue membership; preserve historical chunk assertions, source/geometry/role and construction assertions. Full corrected gate not started."
+        "guardPolicy": "Exact full native catalogue membership; preserve historical chunk assertions, source/geometry/role and construction assertions. Full corrected gate not started.",
+        "crossSpanRoofDeck": {
+          "run": 52877170299,
+          "job": 163696728259,
+          "reason": "Existing fixed stale native catalogue count in car-photo-finish-auto-ui.test.cjs, 104 != 103"
+        }
       },
       "rootSweep": {
         "branch": "research/cumulative-release-gate-repairs-1",
@@ -63513,7 +63745,7 @@
   },
   "localExecutorRestored": {
     "status": "offline",
-    "note": "Recheck confirmed HTTP 502 from executor. Independent GitHub and exact in-memory JavaScript validation continued; no full local source/CAD gate verdict."
+    "note": "Recheck on this goal continuation also confirmed HTTP 502. Meaningful independent exact GitHub/V8 and hosted-run progress continues. No local full-unit verdict."
   },
   "releaseGatePipelineResearch": {
     "path": "research/release-gate-overlap-audit.json",
