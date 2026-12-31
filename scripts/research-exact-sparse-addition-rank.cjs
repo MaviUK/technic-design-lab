@@ -13,25 +13,31 @@ const Stock=require('../car-selected-native-stock-contour'),frozen643Hash='5c9d1
  A.deepEqual(old.score(l),fast.score(l));A.deepEqual(old.score(l),combined.score(l));
  // Actual stock-seat proposals, plus overlapping, clipped and deliberately
  // invalid diagnostic additions to test exact rank, not model acceptance.
- const groups=Stock.groups(l,0),stride=Math.max(1,Math.ceil(groups.length/160)),probes=groups.filter((_,i)=>i%stride===0).map(g=>({name:g.part+':'+g.added[0].id,added:g.added,stock:true}));
- A(groups.length>0);const p=l.placements.find(x=>x.part==='2780');A(p);
+ let groups=Stock.groups(l,0),portfolio='fully-seated-native-stock',initialStockGroups=groups.length;
+ if(!groups.length){portfolio='expanded-native-pin-carriers';groups=require('../car-expanded-native-portfolio').proposals(l,'sparse-rank-expanded').groups;}
+ if(!groups.length){portfolio='cross-span-native-carriers';groups=require('../car-cross-span-deck').proposals(l,'sparse-rank-deck').groups;}
+ const stride=Math.max(1,Math.ceil(groups.length/160)),probes=groups.filter((_,i)=>i%stride===0).map(g=>({name:(g.part??portfolio)+':'+g.added[0].id,added:g.added,stock:true,benchmark:true}));
+ const p=l.placements.find(x=>x.part==='2780');A(p);
+ // Bare frame reference can have no eligible stock-seat groups yet.
+ // Diagnostic native pose probes are explicitly not claimed as viable panels.
+ if(!probes.length){portfolio='diagnostic-native-poses-only';const pins=l.placements.filter(x=>x.part==='2780');A(pins.length);for(let i=0;i<100;i++){const q=pins[i%pins.length];probes.push({name:'diagnostic-native-pose-'+i,added:[{...q,id:'rank-bare-probe-'+i,position:q.position.map((x,j)=>x+(j===i%3?1+Math.floor(i/pins.length):0))}],stock:false,benchmark:true});}}
  const copy=(row,id,dx=0)=>({...row,id,position:row.position.map((n,j)=>n+(j===0?dx:0))}),near=copy(p,'rank-probe-pin-near',1),samePose=copy(near,'rank-probe-pin-near-twin'),clip=copy(p,'rank-probe-clip',120);
  probes.push({name:'retained pose',added:[copy(p,'rank-probe-existing-pose')]},{name:'overlapping added poses',added:[near,samePose]},{name:'single clipping',added:[clip]},{name:'two clipping geometry',added:[clip,copy(clip,'rank-probe-clip-2')]},{name:'clipping plus valid addition',added:[near,clip]});
  const run=(engine,rows)=>rows.map(q=>engine.rankAdditions(l,q.added));let t=performance.now(),legacy=run(old,probes),coldLegacy=performance.now()-t;t=performance.now();const sparse=run(fast,probes),coldSparse=performance.now()-t;
  A.deepEqual(sparse,legacy);A.deepEqual(run(combined,probes),legacy,'Sparse additive and indexed full cache composition');
- const controls=probes.filter((q,i)=>!q.stock||i%17===0);
+ const controls=probes.filter((q,i)=>!q.benchmark||i%17===0);
  for(const q of controls){const a=old.rankAdditions(l,q.added),whole={...l,placements:l.placements.concat(q.added)};A.deepEqual(a.after,old.score(whole).views);A.deepEqual(fast.rankAdditions(l,q.added),a);}
  for(const bad of [[{...near,part:'invalid-stock'}],[{...near,colour_key:'invalid-stock-colour'}],[{...near,axis:[1,1,0]}],[near,near],[]]){A.throws(()=>old.rankAdditions(l,bad));A.throws(()=>fast.rankAdditions(l,bad));}
  let changed=copy(p,'rank-probe-mutated',1);A.deepEqual(old.rankAdditions(l,[changed]),fast.rankAdditions(l,[changed]));changed.position[0]+=1;A.deepEqual(old.rankAdditions(l,[changed]),fast.rankAdditions(l,[changed]));
  const clipParent={...l,placements:l.placements.concat(clip)};A.deepEqual(old.rankAdditions(clipParent,[near]),fast.rankAdditions(clipParent,[near]));
  const short=prep.registered.findIndex((r,i)=>r&&!r.clipped&&!prep.frames[i].pose.oblique),preShort={...prep,registered:prep.registered.map((r,i)=>i===short?{...r,mask:r.mask.slice(0,r.mask.length-1)}:r)};
  const oldShort=Exact.create(preShort,mesh,ground),fastShort=Exact.create(preShort,mesh,ground,{sparseRank:true});A.deepEqual(oldShort.rankAdditions(l,[near]),fastShort.rankAdditions(l,[near]));A.equal(fastShort.stats().sparseRank,null);
- A.deepEqual(old.score(l),fast.score(l));const rounds=[],before=fast.stats().sparseRank,stock=probes.filter(q=>q.stock);for(let i=0;i<3;i++){
+ A.deepEqual(old.score(l),fast.score(l));const rounds=[],before=fast.stats().sparseRank,stock=probes.filter(q=>q.benchmark);for(let i=0;i<3;i++){
   let a,b,legacyMs,sparseMs;
   if(i%2){t=performance.now();b=run(fast,stock);sparseMs=performance.now()-t;t=performance.now();a=run(old,stock);legacyMs=performance.now()-t;}
   else{t=performance.now();a=run(old,stock);legacyMs=performance.now()-t;t=performance.now();b=run(fast,stock);sparseMs=performance.now()-t;}
   A.deepEqual(a,b);rounds.push({legacyMs,sparseMs,speedup:legacyMs/sparseMs});
  }
  const after=fast.stats().sparseRank,visited=after.visitedPixels-before.visitedPixels,legacyLower=3*stock.length*frames.length*N.WIDTH*N.HEIGHT;A.equal(after.calls-before.calls,3*stock.length);A(visited<legacyLower,'Sparse ranking did not reduce full-mask scan work on actual local candidates');
- const report={name,parts:l.placements.length,sourceHash:e.source,placementHash:hash(l.placements),groups:groups.length,benchmarkedStock:stock.length,controls:controls.length,invalidControls:5,allRankAndGuardParity:true,fullUnionOracleParity:true,indexedCompositionParity:true,clippedParity:true,mutationParity:true,malformedFallbackParity:true,cold:{legacyMs:coldLegacy,sparseMs:coldSparse,speedup:coldLegacy/coldSparse},rounds,visited,legacyLower,scanReduction:legacyLower/Math.max(1,visited),sparseStats:after,legacyStats:old.stats(),...flags,scope:'Exact native additive candidate-ranking performance only; neither model selection nor physical construction accepted.'};fs.mkdirSync(out,{recursive:true});fs.writeFileSync(P.join(out,'report.json'),JSON.stringify(report,null,2));console.log('SPARSE_ADDITIVE_RANK_PARITY '+JSON.stringify(report));
+ const report={name,parts:l.placements.length,sourceHash:e.source,placementHash:hash(l.placements),groups:groups.length,initialStockGroups,portfolio,benchmarkedStock:stock.filter(q=>q.stock).length,benchmarkedProbes:stock.length,controls:controls.length,invalidControls:5,allRankAndGuardParity:true,fullUnionOracleParity:true,indexedCompositionParity:true,clippedParity:true,mutationParity:true,malformedFallbackParity:true,cold:{legacyMs:coldLegacy,sparseMs:coldSparse,speedup:coldLegacy/coldSparse},rounds,visited,legacyLower,scanReduction:legacyLower/Math.max(1,visited),sparseStats:after,legacyStats:old.stats(),...flags,scope:'Exact native additive candidate-ranking performance only; neither model selection nor physical construction accepted.'};fs.mkdirSync(out,{recursive:true});fs.writeFileSync(P.join(out,'report.json'),JSON.stringify(report,null,2));console.log('SPARSE_ADDITIVE_RANK_PARITY '+JSON.stringify(report));
 })().catch(e=>{console.error(e);process.exitCode=1});
