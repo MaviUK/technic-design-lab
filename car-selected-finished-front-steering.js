@@ -146,7 +146,7 @@ function makeMount(parent,front,c){
 const hash=v=>H.hash(JSON.stringify(v)),four=['front','left','rear','overhead'];
 const {identity,canAttempt,gated}=Contract;
 function motionReview(placements,k,mesh,deep=false){let m=Motion.sweep(placements,k,[],12);if(m.neutral&&(deep||Math.min(-m.minDegrees,m.maxDegrees)>=4)&&Math.min(-m.minDegrees,m.maxDegrees)<8)m=Refined.sweep(placements,k,mesh,8);return m;}
-async function runStandard(job,mesh,progress=()=>{},{relayFrames=null,acceptCandidate=null}={}){
+async function runStandard(job,mesh,progress=()=>{},{relayFrames=null,acceptCandidate=null,acceptResult=null}={}){
  const parent=job.parent??job.incumbent,ids=identity(job,parent),diag={frame:null,frames:[],nominal:0,motionTested:0,sourceAccepted:0,relayTested:0,motionBlockers:[],rejected:{},boundary:0},reject=k=>diag.rejected[k]=(diag.rejected[k]??0)+1,withheld=reason=>({schema,candidate:null,access:null,instructionEvidence:null,summary:{...ids,starting:parent.placements.length,reason,diag,...flags},...flags});
  if(!canAttempt(job,parent))return withheld('Four assigned original source views, an exact mounted body and room for a steering alternative are required.');
  const full=parent.placements,v0=C.validateAssembly(full),by=new Map(full.map(p=>[p.id,p])),records=new Map(B.exportModel(full).records.map(r=>[r.id,r]));if(!v0.ok||v0.components.length!==1||!B.audit(full).complete||!B.verifyRoundTrip(full).unchanged)return withheld('Original native body is not exactly connected.');
@@ -190,7 +190,7 @@ async function runStandard(job,mesh,progress=()=>{},{relayFrames=null,acceptCand
     const source=Boundary.review({records:B.exportModel(n.placements).records,kinematics:k,motion,mates:n.validation.mates,meshes:mesh});diag.boundary++;if(source.remainingUnclassifiedPairs!==0){reject('continuous nonmating source surfaces');continue;}
     const access=await Access.review({id:'finished-front-steering-'+ids.parentHash.slice(0,16),placements:n.placements},progress);if(access.report.status!==Access.complete||access.report.stats.residualParts||access.report.stats.removedParts!==n.placements.length||!access.chaptersLdr||!same(access.placements,n.placements)||access.placementHash!==hash(n.placements)||!same(B.parseLdr(access.chaptersLdr).inventory,access.report.nativeInventory)){reject('complete provisional assembly');continue;}
     const result={...n,researchSteering:{...start.researchSteering,kinematics:k,motion,relay:more?option.relays:[],...flags}},summary={...ids,starting:full.length,ending:n.placements.length,removed:[...removed],frameSettings:replacement.settings,settings:c.settings,bearings,relays:option.relays,neutral,source:checked.source,visibility:vis,risk:option.risk,motion,boundary:{strict:source.strictSourceSurfacePairs,exactPlane:source.exactSharedInvariantPlanePairs,remaining:source.remainingUnclassifiedPairs,conditionalFacePatches:source.sampledCoplanarFacePatchPairs,exactMates:source.exactMatingPairs},access:{status:access.report.status,residual:access.report.stats.residualParts,chapters:access.report.chapters.length},diag,...flags};
-    return {schema,candidate:result,access,summary,instructionEvidence:I.build(result,access,prep,mesh),parentSourceViews:Visuals.packViews(prep.frames,R.createRasters(prep,mesh,parent.mount.groundPlaneStuds).raster(parent.placements)),checkpoints:Checkpoint.build(result,access),...flags};
+    const proposal={schema,candidate:result,access,summary,instructionEvidence:I.build(result,access,prep,mesh),parentSourceViews:Visuals.packViews(prep.frames,R.createRasters(prep,mesh,parent.mount.groundPlaneStuds).raster(parent.placements)),checkpoints:Checkpoint.build(result,access),...flags};if(acceptResult&&!await acceptResult(proposal)){reject('complete caller candidate gate');continue;}return proposal;
    }
   }
  }
@@ -224,7 +224,7 @@ function patchOptions(parent,n,k,arch){
  for(const r of atlas.rows){if(r.n!==loss.length)continue;const key=[r.p.part,r.mask.join(''),r.owner].join('|'),a=groups.get(key)??[];if(a.length<3){a.push(r);groups.set(key,a);}}
  return [...groups.values()].flat().sort((a,b)=>b.n-a.n||a.size-b.size||a.sig.localeCompare(b.sig)).slice(0,200);
 }
-async function runRetainedStopped(job,mesh,progress=()=>{},{acceptCandidate=null}={}){
+async function runRetainedStopped(job,mesh,progress=()=>{},{acceptCandidate=null,acceptResult=null}={}){
  const parent=job.parent??job.incumbent,ids=identity(job,parent),diag={route:'retained-stopped-wheel',atlas:null,nominal:0,motionTested:0,trimmed:0,patchAttempts:0,sourceAccepted:0,boundary:0,rejected:{}},reject=k=>diag.rejected[k]=(diag.rejected[k]??0)+1,withheld=reason=>({schema,candidate:null,access:null,instructionEvidence:null,summary:{...ids,starting:parent.placements.length,reason,diag,...flags},...flags});
  if(!canAttempt(job,parent))return withheld('Four assigned original source views and an exact mounted body are required.');
  const full=parent.placements,v0=C.validateAssembly(full),by=new Map(full.map(p=>[p.id,p]));
@@ -295,7 +295,7 @@ async function runRetainedStopped(job,mesh,progress=()=>{},{acceptCandidate=null
     const access=await Access.review({id:'finished-front-steering-'+ids.parentHash.slice(0,16),placements},progress);
     if(access.report.status!==Access.complete||access.report.stats.residualParts||access.report.stats.removedParts!==placements.length||!access.chaptersLdr||!same(access.placements,placements)||access.placementHash!==hash(placements)||!same(B.parseLdr(access.chaptersLdr).inventory,access.report.nativeInventory)){reject('complete provisional assembly');continue;}
     const retiredTipCoverage=strictExterior(n)?null:tipProof(n),recovery={route:'retained-stopped-wheel-v1',trimmed:t.trim,patch:p?.id??null,...(retiredTipCoverage?{retiredTipCoverage}:{})},result={...n,researchSteering:{settings:c.settings,kinematics:k,removed,bearings,motion,relay:[],recovery,...flags}},summary={...ids,starting:full.length,ending:placements.length,removed,frameSettings:['retained-native-frame'],settings:c.settings,bearings,relays:[],recovery,neutral,source,visibility:vis,risk,motion,boundary:{strict:b.strictSourceSurfacePairs,exactPlane:b.exactSharedInvariantPlanePairs,remaining:b.remainingUnclassifiedPairs,conditionalFacePatches:b.sampledCoplanarFacePatchPairs,exactMates:b.exactMatingPairs},access:{status:access.report.status,residual:access.report.stats.residualParts,chapters:access.report.chapters.length},diag,...flags};
-    return {schema,candidate:result,access,summary,instructionEvidence:I.build(result,access,prep,mesh),parentSourceViews:Visuals.packViews(prep.frames,R.createRasters(prep,mesh,parent.mount.groundPlaneStuds).raster(full)),checkpoints:Checkpoint.build(result,access),...flags};
+    const proposal={schema,candidate:result,access,summary,instructionEvidence:I.build(result,access,prep,mesh),parentSourceViews:Visuals.packViews(prep.frames,R.createRasters(prep,mesh,parent.mount.groundPlaneStuds).raster(full)),checkpoints:Checkpoint.build(result,access),...flags};if(acceptResult&&!await acceptResult(proposal)){reject('complete caller candidate gate');continue;}return proposal;
    }
   }
  }
@@ -303,13 +303,13 @@ async function runRetainedStopped(job,mesh,progress=()=>{},{acceptCandidate=null
 }
 /* Preserve the successful standard route and only try the narrow retained
  * alternative for compatible native wheel stock after a genuine withholding. */
-async function run(job,mesh,progress=()=>{},{acceptCandidate=null}={}){
- const standard=await runStandard(job,mesh,progress,{acceptCandidate});if(standard.candidate)return standard;
+async function run(job,mesh,progress=()=>{},{acceptCandidate=null,acceptResult=null}={}){
+ const standard=await runStandard(job,mesh,progress,{acceptCandidate,acceptResult});if(standard.candidate)return standard;
  const p=job.parent??job.incumbent;if(!canAttempt(job,p))return standard;
  const by=new Map(p.placements.map(x=>[x.id,x])),fx=(p.source.frontEnd==='left'?Math.min:Math.max)(...p.mount.mounts.map(m=>m.centre[0])),front=p.mount.mounts.filter(m=>m.centre[0]===fx).sort((a,b)=>a.centre[2]-b.centre[2]),w=Object.values(J.wheelProfiles).find(q=>front.every(m=>by.get(m.rimId)?.part===q.rim&&by.get(m.tyreId)?.part===q.tyre));
  if(front.length!==2||![8,9,10].some(o=>Steer.stoppedWheelStack('check-',1,fx,front[0].centre[1],o,front[1].centre[2],w)))return standard;
  progress('Standard steering was withheld; checking the original retained frame with compatible stopped wheel stock…');
- const alternative=await runRetainedStopped(job,mesh,progress,{acceptCandidate});
+ const alternative=await runRetainedStopped(job,mesh,progress,{acceptCandidate,acceptResult});
  if(!alternative.candidate){return {...standard,summary:{...standard.summary,retainedStoppedDiagnostic:alternative.summary}};}
  return alternative;
 }

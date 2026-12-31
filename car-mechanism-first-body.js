@@ -31,15 +31,31 @@ async function run(input,meshes,progress=()=>{}){
  // Continue through the bounded original steering atlas when the first
  // otherwise valid alternative fails the additional strict chassis gates.
  const r=await Front.run(job,meshes,progress,{acceptCandidate});
- if(!r.candidate){A(Evidence.withheld(job,r),'Invalid withheld steering evidence');return withheld(identity,r.summary?.reason??'No steering alternative accepted',{steeringSearch:extra,originalSteeringDiagnostic:r.summary?.diag,retainedStoppedDiagnostic:r.summary?.retainedStoppedDiagnostic?.diag});}
+ if(!r.candidate){
+   A(Evidence.withheld(job,r),'Invalid withheld steering evidence');
+   const stat={steeringSearch:extra,originalSteeringDiagnostic:r.summary?.diag,retainedStoppedDiagnostic:r.summary?.retainedStoppedDiagnostic?.diag};
+   if(!extra.depthRejected)return withheld(identity,r.summary?.reason??'No steering alternative accepted',stat);
+   // A bare intermediate chassis can have an estimated surface deficit.
+   // It is never independently exposed as accepted. Attempt full original
+   // body replay on a bounded portfolio; require the final model to recover
+   // every original mounted-chassis source and depth view plus all old gates.
+   const recovery={tested:0,strictRejected:0,attempted:0,accepted:0,trials:[]},limit=4;let recovered=null;
+   progress('No bare steering chassis preserved every estimated depth. Testing fully connected body compensation under the unchanged final gates…');
+   const strictOnly=q=>{if(recovery.attempted>=limit)return false;recovery.tested++;if(!good(source.compare(parent,q)))return false;const sr=Full.analyse(q.placements);if(sr.stats.residualParts!==0||!Full.compareReports(parent.placements,q.placements,priorStrict,sr).ok){recovery.strictRejected++;return false;}return true;};
+   const finishBody=async proposal=>{recovery.attempted++;A(recovery.attempted<=limit);const candidate=await replay(input,proposal,meshes,progress,{allowIntermediateDepthRecovery:true});recovery.trials.push({seedHash:proposal.access.placementHash,status:candidate.status,reason:candidate.reason??null,seedDepth:depth.compare(parent,proposal.candidate).views,finalChassisDepth:candidate.chassisDepth?.views??null,passes:candidate.status==='candidate'?undefined:candidate.stats?.passes});
+     if(candidate.status!=='candidate')return false;recovery.accepted++;recovered=candidate;return true;};
+   const alternative=await Front.run(job,meshes,progress,{acceptCandidate:strictOnly,acceptResult:finishBody});
+   if(alternative.candidate){A(recovered?.status==='candidate'&&recovered.seedHash===alternative.access.placementHash&&recovered.chassisDepth.eligible&&good(recovered.chassisSource));return {...recovered,stats:{...recovered.stats,...stat,bodyCompensation:recovery}};}
+   A(Evidence.withheld(job,alternative),'Invalid withheld compensation evidence');return withheld(identity,'No complete steering-compatible body recovered every original mounted-chassis depth and source gate',{...stat,bodyCompensation:recovery});
+ }
  A(Evidence.verify(job,r),'Steering identity or evidence changed');const q=r.candidate,strict=Full.analyse(q.placements);
  A(good(source.compare(parent,q))&&depth.compare(parent,q).eligible&&strict.stats.residualParts===0&&Full.compareReports(parent.placements,q.placements,priorStrict,strict).ok,'Accepted steering failed exact chassis replay');
  const result=await replay(input,r,meshes,progress);return {...result,stats:{...result.stats,steeringSearch:extra}};
 }
-async function replay(input,r,meshes,progress=()=>{}){
+async function replay(input,r,meshes,progress=()=>{},{allowIntermediateDepthRecovery=false}={}){
  const {job,body,base,identity:inputIdentity}=start(input);A(Evidence.verify(job,r),'Steering identity or evidence changed');const seed=r.candidate,k=seed.researchSteering.kinematics,motion=r.summary.motion,raw=seed.placements,expectedHash=hash(raw);A.equal(r.access.placementHash,expectedHash);A(r.summary.boundary.remaining===0&&motion.neutral&&motion.minDegrees<=-8&&motion.maxDegrees>=8);
  const prep=N.prepare(job.target,job.source),ground=seed.mount.groundPlaneStuds,source=Exact.create(prep,meshes,ground),depth=D.ranker(prep,meshes,ground),clash=Clash.create(meshes),seedV=C.validateAssembly(raw),strict0=Full.analyse(raw),seedIds=new Set(raw.map(p=>p.id)),movingIds=new Set(raw.filter(p=>k.groups[p.id]&&k.groups[p.id]!=='fixed').map(p=>p.id)),front=B.exportModel(raw).records.filter(p=>movingIds.has(p.id)),identity={front,rear:[],k,range:[motion.minDegrees,motion.maxDegrees]},roots=base.placements.filter(p=>seedIds.has(p.id)).map(p=>p.id),support=Support.graph(raw,roots),originalBody=body.placements.slice(base.placements.length),bodyIds=new Set(originalBody.map(p=>p.id)),originalIndex=new Map(originalBody.map((p,i)=>[p.id,i]));
- A.equal(strict0.stats.residualParts,0);A(front.length&&originalBody.every(p=>!seedIds.has(p.id)));A(good(source.compare(job.parent,seed))&&depth.compare(job.parent,seed).eligible&&Full.compareReports(job.parent.placements,raw,Full.analyse(job.parent.placements),strict0).ok);
+ A.equal(strict0.stats.residualParts,0);A(front.length&&originalBody.every(p=>!seedIds.has(p.id)));const seedChassisDepth=depth.compare(job.parent,seed);A(good(source.compare(job.parent,seed))&&(seedChassisDepth.eligible||allowIntermediateDepthRecovery)&&Full.compareReports(job.parent.placements,raw,Full.analyse(job.parent.placements),strict0).ok);
  const initial={...inputIdentity,seedHash:expectedHash,seedParts:raw.length,originalBodyParts:originalBody.length,steeringRange:identity.range};
  const key=m=>JSON.stringify(m),matesKept=v=>seedV.mates.every(m=>v.mates.some(q=>key(q)===key(m))),newMovingMates=v=>v.mates.filter(m=>bodyIds.has(m.host)&&movingIds.has(m.shaft)||bodyIds.has(m.shaft)&&movingIds.has(m.host));
  progress('Checking continuous source-enclosure separation for original body panels…');
@@ -50,16 +66,16 @@ async function replay(input,r,meshes,progress=()=>{}){
    if(!matesKept(v)) {row.issues.seedMates=1;break;}const moving=newMovingMates(v);if(moving.length){drop(moving.flatMap(m=>[m.host,m.shaft]),'new-moving-contact');continue;}
    const clean=clash.screen(raw,placements);if(!clean.eligible){row.issues.sourceClash=clean.nonMatingPositiveSurfaceIntersections.length;const remove=clean.nonMatingPositiveSurfaceIntersections.map(z=>z.pair.split('/').filter(id=>bodyIds.has(id)).sort((a,b)=>originalIndex.get(b)-originalIndex.get(a))[0]).filter(Boolean);if(!drop(remove,'native-source-clash'))break;continue;}
    const sr=Full.analyse(placements);if(sr.stats.residualParts){row.issues.cardinalResidual=sr.stats.residualParts;if(!drop(sr.blockedCore.flatMap(g=>g.partIds),'cardinal-assembly-residual'))break;continue;}
-   A(Full.compareReports(raw,placements,strict0,sr).ok&&Full.verify(placements,sr).designHash===hash(placements));const candidate=layout(seed,body,placements),sc=source.compare(seed,candidate),de=depth.compare(seed,candidate);if(!good(sc)||!de.eligible){row.issues.sourceOrDepth=1;break;}
+   A(Full.compareReports(raw,placements,strict0,sr).ok&&Full.verify(placements,sr).designHash===hash(placements));const candidate=layout(seed,body,placements),sc=source.compare(seed,candidate),de=depth.compare(seed,candidate);if(!good(sc)||!de.eligible){row.issues.sourceOrDepth=1;break;}const chassisSource=source.compare(job.parent,candidate),chassisDepth=depth.compare(job.parent,candidate);if(!good(chassisSource)||!chassisDepth.eligible){row.issues.finalChassisSource=chassisSource.views;row.issues.finalChassisDepth=chassisDepth.views;break;}
    const risk=Support.compare(support,Support.graph(placements,roots,support.targets));if(!risk.nonRegression){row.issues.support=1;break;}const swept=Refine.refine(B.exportModel(added).records,identity,meshes,{maxDepth:3,maxAxes:47});A(swept.unresolved===0);const bb=Boundary.review({records:B.exportModel(placements).records,kinematics:k,motion,mates:v.mates,meshes});if(bb.remainingUnclassifiedPairs!==0){row.issues.remainingSourceMotion=bb.remainingUnclassifiedPairs;break;}
    q=candidate;strict=sr;afterMotion=swept;boundary=bb;retainedSupport=true;break;
   }
 
  const stats={coarseUnresolved:motionClear.coarseUnresolved,refinedRecovered:motionClear.recovered,continuousUnresolved:motionClear.unresolved,omitted:[...omitted].map(([id,reason])=>({id,reason})),passes};
  if(!q)return withheld(initial,'No reconnected original body passed every gate',stats);
- const access=await Access.review({id:'mechanism-first-body-'+expectedHash.slice(0,12),placements:q.placements},progress),sourceDelta=source.compare(seed,q),historical=source.compare(body,q),historicalDepth=depth.compare(body,q);
+ const access=await Access.review({id:'mechanism-first-body-'+expectedHash.slice(0,12),placements:q.placements},progress),sourceDelta=source.compare(seed,q),historical=source.compare(body,q),historicalDepth=depth.compare(body,q),chassisSource=source.compare(job.parent,q),chassisDepth=depth.compare(job.parent,q);A(good(chassisSource)&&chassisDepth.eligible);
  if(access.report.status!==Access.complete||access.report.stats.residualParts||!access.chaptersLdr||!Access.compareReviewed(r.access,access).ok||access.placementHash!==hash(q.placements))return withheld(initial,'Complete hierarchical replay withheld',stats);
  const roleBefore=FR.maps(body,prep,meshes),roleAfter=FR.maps(q,prep,meshes),roles=roleBefore.map(x=>({id:x.id,original:x.indices.length,partial:roleAfter.find(z=>z.id===x.id)?.indices.length??0}));
- return {...initial,status:'candidate',candidate:q,steering:r,access,placementHash:hash(q.placements),parts:q.placements.length,bodyRetained:q.placements.length-raw.length,bodyCompleteness:(q.placements.length-raw.length)/originalBody.length,source:sourceDelta,sourceAgainstCompleteOriginal:historical,historicalDepth,knownVisibleRolePixels:roles,strictResidual:[0,strict.stats.residualParts],continuousNewBodyClearance:afterMotion.unresolved===0,remainingSourceMotion:boundary.remainingUnclassifiedPairs,retainedSupport,seedMatesRetained:true,noNewMovingMates:true,chapters:access.report.chapters.length,stats,...flags};
+ return {...initial,status:'candidate',candidate:q,steering:r,access,placementHash:hash(q.placements),parts:q.placements.length,bodyRetained:q.placements.length-raw.length,bodyCompleteness:(q.placements.length-raw.length)/originalBody.length,source:sourceDelta,sourceAgainstCompleteOriginal:historical,historicalDepth,chassisSource,chassisDepth,seedChassisDepth,intermediateDepthCompensated:!seedChassisDepth.eligible,knownVisibleRolePixels:roles,strictResidual:[0,strict.stats.residualParts],continuousNewBodyClearance:afterMotion.unresolved===0,remainingSourceMotion:boundary.remainingUnclassifiedPairs,retainedSupport,seedMatesRetained:true,noNewMovingMates:true,chapters:access.report.chapters.length,stats,...flags};
 }
 return Object.freeze({schema,start,run,replay});});

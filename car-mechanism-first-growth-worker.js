@@ -8,6 +8,9 @@ function addUIEvidence(result,job,mesh){
  const prep=self.TechnicNineViewEvaluation.prepare(job.target,job.source);
  result.instructionEvidence=self.TechnicDirectInstructionEvidence.build(result.candidate,result.access,prep,mesh);
  result.originalSourceViews=self.TechnicFixedViewVisuals.packViews(prep.frames,self.TechnicCADNativeRaster.createRasters(prep,mesh,job.incumbent.mount.groundPlaneStuds).raster(job.incumbent.placements));
+ const source=self.TechnicExactSourceEvaluator.create(prep,mesh,job.base.mount.groundPlaneStuds),depth=self.TechnicHullSurfaceDepth.ranker(prep,mesh,job.base.mount.groundPlaneStuds),chassisSource=source.compare(job.base,result.candidate),chassisDepth=depth.compare(job.base,result.candidate),seedDepth=depth.compare(job.base,result.steering.candidate);
+ if(!chassisSource.eligible||chassisSource.guardedViews!==4||!chassisSource.foreground?.eligible||chassisSource.foreground.guardedViews!==4||!chassisDepth.eligible)throw Error('Final original mounted chassis source or estimated depth gate withheld.');
+ result.chassisGate={schema:'technic-mechanism-first-chassis-gate-v1',baseHash:self.TechnicAccessSHA256.hash(JSON.stringify(job.base.placements)),source:chassisSource,depth:chassisDepth,seedDepth,intermediateDepthCompensated:!seedDepth.eligible,physicalFitCertified:false};
  return result;
 }
 let active=false;
