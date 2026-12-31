@@ -9,6 +9,13 @@ on:
       - 'car-photo-ui.js'
       - 'car-photo-finish-auto-ui.test.cjs'
       - 'scripts/complete-photo-auto-browser.cjs'
+      - 'scripts/three-hole-observed-role-provenance.test.cjs'
+      - 'scripts/leocad-chapter-camera.test.cjs'
+      - 'car-three-hole-native-portfolio-evidence.js'
+      - 'car-three-hole-native-portfolio-worker.js'
+      - 'car-selected-three-hole-native-portfolio.js'
+      - 'car-calibrated-holdout-projection.js'
+      - 'car-estimated-perspective-role-guard.js'
       - '.github/workflows/complete-photo-auto-body.yml'
 permissions:
   contents: read
@@ -36,8 +43,10 @@ jobs:
         run: |
           google-chrome --version
           node car-photo-finish-policy.test.cjs
+          node scripts/three-hole-observed-role-provenance.test.cjs
+          node scripts/leocad-chapter-camera.test.cjs
           node scripts/build.cjs
-          for file in car-photo-finish-policy.js car-photo-ui.js index.html; do cmp "$file" "dist/$file"; done
+          for file in car-photo-finish-policy.js car-photo-ui.js index.html car-expanded-native-portfolio-evidence.js car-three-hole-native-portfolio-evidence.js car-three-hole-native-portfolio-worker.js car-selected-three-hole-native-portfolio.js car-calibrated-holdout-projection.js car-estimated-perspective-role-guard.js; do cmp "$file" "dist/$file"; done
       - name: Authenticate exact unchanged original four-picture reference
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,8 +79,31 @@ jobs:
             *) exit 1 ;;
           esac
           cp "$(cat "$RUNNER_TEMP/frozen/path")/$job" "$RUNNER_TEMP/frozen-job.json"
+      - name: Authenticate previously independently accepted full route candidate (not used to select parts)
+        if: matrix.profile != 'estate'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          case "$NAME" in
+            roadster) aid=18308691961; sha=d3147866c428eb3063b2ee629bfdd37bf3d5ee1354fbbb2f4039c8389275ae1a ;;
+            crossover) aid=18309256877; sha=2c277212fa1565428fd5153996ac0da733c6d80c97006fa0c8c2a11f1d994939 ;;
+            van) aid=18309876076; sha=4f9b05b819abbf7f123a822ed5f06b058ba68e0b8c3774497f734df555cbfd86 ;;
+            *) exit 1 ;;
+          esac
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$aid" >/tmp/prior-meta.json
+          jq -e --arg id "$aid" --arg name "exact-complete-auto-route-parity-$NAME" --arg sha "sha256:$sha" '.id == ($id|tonumber) and .name == $name and .digest == $sha and .expired == false and .workflow_run.id == 52911807994 and .workflow_run.head_sha == "3034c4519574a7c6ad5db3ce54b8fca0eaa65c62"' /tmp/prior-meta.json
+          gh api "repos/MaviUK/technic-design-lab/actions/artifacts/$aid/zip" >/tmp/prior.zip
+          echo "$sha  /tmp/prior.zip" | sha256sum -c -
+          unzip -q /tmp/prior.zip -d /tmp/prior
+          p=$(find /tmp/prior -type f -name report.json -path "*/full-auto/report.json")
+          test -f "$p"
+          jq -e --arg name "$NAME" '.name == $name and .eligible == true and .final.eligible == true and all(.comparisons[]; .holdout.nonRegression == true) and .physicalFitCertified == false' "$p"
+          test -f "$(dirname "$p")/result.json"
+          echo "PRIOR_FINAL=$(dirname "$p")/result.json" >> "$GITHUB_ENV"
       - name: Actual Chromium original photo inputs, complete native workers, cancel and history
-        run: node scripts/complete-photo-auto-browser.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/frozen-job.json" "$RUNNER_TEMP/full-auto"
+        run: node scripts/complete-photo-auto-browser.cjs "${{ matrix.profile }}" "$RUNNER_TEMP/frozen-job.json" "$RUNNER_TEMP/full-auto" "${PRIOR_FINAL:-}"
       - name: Fetch official pinned catalogue archive
         env:
           GH_TOKEN: ${{ github.token }}
