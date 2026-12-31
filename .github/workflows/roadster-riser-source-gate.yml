@@ -4,6 +4,8 @@ on:
     branches: [research/nominal-riser-coalescence]
     paths:
       - '.github/workflows/roadster-riser-source-gate.yml'
+      - 'tests/car-riser-coalescence-research.test.cjs'
+      - 'tests/car-nominal-body-articulation-audit.test.cjs'
 permissions:
   contents: read
   actions: read
@@ -20,6 +22,7 @@ jobs:
           node-version: '22'
       - name: Exact stock coupon and syntax
         run: |
+          node tests/car-nominal-body-articulation-audit.test.cjs
           node tests/car-riser-coalescence-research.test.cjs
           node --check scripts/roadster-riser-source-gate.cjs
           node --check scripts/nominal-riser-native-diagnostic.cjs

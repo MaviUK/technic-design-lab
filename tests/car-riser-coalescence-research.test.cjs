@@ -1,5 +1,5 @@
 'use strict';
-const A=require('node:assert/strict'),C=require('./connections'),J=require('./car-nominal-body-articulation-audit'),M=require('./car-riser-coalescence-research');
+const A=require('node:assert/strict'),C=require('../connections'),J=require('../car-nominal-body-articulation-audit'),M=require('../car-riser-coalescence-research');
 const p=(id,part,pos)=>({id,part,position:pos,axis:[0,0,1],along:[1,0,0],colour_key:'unspecified'});
 const raw=[p('base','3023',[0,0,0]),p('riser-a','3024',[0,.4,0]),p('riser-b','3024',[1,.4,0]),p('top','3023',[0,.8,0])],v=C.validateAssembly(raw);A(v.ok&&v.components.length===1);
 const before=J.audit(raw,['base']);A(before.summary.possibleIdealisedRotationTargets.includes('riser-a')&&before.summary.possibleIdealisedRotationTargets.includes('riser-b'));
